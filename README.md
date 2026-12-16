@@ -1,3 +1,3 @@
 # makcisscapital-site.
-makcisscapital-site.
+makcisscapital.
 Site officiel.
