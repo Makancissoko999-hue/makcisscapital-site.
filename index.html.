@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MAKCISS CAPITAL</title>
+<meta name="description" content="MAKCISS CAPITAL — un tronc commun, plusieurs branches. Site à accès privé, en construction.">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="theme-color" content="#15204B">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2315204B'/%3E%3Crect x='14' y='6' width='4' height='20' fill='%23F4F6FB'/%3E%3Crect x='18' y='11' width='8' height='3' fill='%23D99A00'/%3E%3C/svg%3E">
+<style>
+:root{
+  --papier:#F4F6FB;
+  --encre:#15204B;
+  --discret:#4A5680;
+  --filet:#15204B;
+  --safran:#D99A00;
+  --max:64rem;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--papier);color:var(--encre);
+  font-family:"Avenir Next","Segoe UI",Roboto,"Helvetica Neue",Arial,system-ui,sans-serif;
+  font-size:1.0625rem;line-height:1.6;
+}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--safran);outline-offset:3px}
+.page{max-width:var(--max);margin:0 auto;padding:3rem 1.5rem 4rem}
+
+/* En-tête */
+.marque{
+  margin:0;font-weight:800;line-height:.95;letter-spacing:-.03em;
+  font-size:clamp(2.75rem,10vw,6.5rem);
+}
+.marque span{display:block}
+.accroche{
+  margin:1.75rem 0 0;max-width:34rem;font-size:1.25rem;line-height:1.45;color:var(--discret);
+}
+.etat{
+  margin:2.25rem 0 0;display:inline-block;padding:.45rem .9rem;
+  border:2px solid var(--encre);font-weight:600;font-size:.95rem;
+}
+
+/* Arbre */
+.arbre{
+  position:relative;margin:4.5rem 0 0;padding:0 0 0 3rem;list-style:none;
+}
+.arbre::before{ /* le tronc */
+  content:"";position:absolute;left:.7rem;top:.4rem;bottom:.4rem;
+  width:4px;background:var(--filet);
+}
+.niveau{position:relative;margin:0 0 3rem}
+.niveau:last-child{margin-bottom:0}
+.niveau>h2{
+  margin:0 0 1.25rem;font-size:1.5rem;line-height:1.2;letter-spacing:-.01em;
+}
+.niveau>h2::before{ /* nœud du niveau */
+  content:"";position:absolute;left:-2.55rem;top:.35rem;
+  width:1.2rem;height:1.2rem;background:var(--papier);border:4px solid var(--encre);
+  border-radius:50%;
+}
+.niveau>p{margin:0 0 1.25rem;max-width:40rem}
+
+.branches{margin:0;padding:0;list-style:none;display:grid;gap:1.5rem}
+.branche{position:relative;max-width:42rem}
+.branche::before{ /* rameau vers le tronc */
+  content:"";position:absolute;left:-2.3rem;top:.85rem;width:1.8rem;height:3px;background:var(--filet);
+}
+.branche h3{margin:0;font-size:1.2rem;line-height:1.3}
+.branche p{margin:.2rem 0 .45rem}
+.statut{
+  display:inline-flex;align-items:center;gap:.55rem;font-size:.95rem;font-weight:600;
+}
+.statut::before{
+  content:"";width:.8rem;height:.8rem;border:3px solid var(--encre);flex:none;
+}
+.statut.en-cours::before{background:var(--safran);border-color:var(--encre)}
+.statut.cadrage::before{background:var(--papier)}
+.statut.attente::before{background:var(--papier);border-style:dashed}
+
+/* Légende et pied */
+.legende{
+  margin:4rem 0 0;padding:1.25rem 0 0;border-top:2px solid var(--encre);
+  display:flex;flex-wrap:wrap;gap:.75rem 2rem;font-size:.95rem;color:var(--discret);
+}
+.legende .statut{color:var(--encre)}
+.pied{margin:2.5rem 0 0;font-size:.9rem;color:var(--discret);max-width:40rem}
+
+@media (max-width:34rem){
+  .page{padding:2rem 1rem 3rem}
+  .arbre{padding-left:2.4rem}
+  .niveau>h2::before{left:-2.0rem}
+  .branche::before{left:-1.75rem;width:1.3rem}
+}
+@media print{
+  body{background:#fff}
+}
+</style>
+</head>
+<body>
+<main class="page">
+
+  <header>
+    <h1 class="marque"><span>MAKCISS</span><span>CAPITAL</span></h1>
+    <p class="accroche">Un tronc commun, plusieurs branches. Chaque projet existe pour résoudre un besoin réel.</p>
+    <p class="etat">Accès privé · version de travail</p>
+  </header>
+
+  <ol class="arbre">
+
+    <li class="niveau">
+      <h2>Racines</h2>
+      <p>Principes retenus pour tout le groupe : le Fondateur garde l’autorité finale ; aucune IA ne modifie seule les règles, ne dépense et ne retire d’argent ; ce qui n’est pas vérifié n’est pas annoncé comme fait.</p>
+    </li>
+
+    <li class="niveau">
+      <h2>Tronc</h2>
+      <ul class="branches">
+        <li class="branche">
+          <h3>1051 OS Enterprise</h3>
+          <p>Couche de coordination du groupe : un système d’exploitation numérique d’entreprise, gouverné par un point central.</p>
+          <span class="statut en-cours">Architecture et spécifications en rédaction</span>
+        </li>
+      </ul>
+    </li>
+
+    <li class="niveau">
+      <h2>Branches</h2>
+      <ul class="branches">
+        <li class="branche">
+          <h3>MAKCISS Commerce</h3>
+          <p>Courtage commercial entre acheteurs, vendeurs et fournisseurs. Pilote prévu au Mali, d’abord en test manuel.</p>
+          <span class="statut cadrage">Cadrage du pilote</span>
+        </li>
+        <li class="branche">
+          <h3>MAXIS</h3>
+          <p>Mise en relation commerciale sans stock, avec accord de commission signé avant chaque mise en relation.</p>
+          <span class="statut en-cours">Spécifications écrites, noyau en développement</span>
+        </li>
+        <li class="branche">
+          <h3>Projet agricole</h3>
+          <p>Plan d’aménagement d’une exploitation au Mali : vergers, maraîchage, élevage et transformation.</p>
+          <span class="statut cadrage">Étude et plan</span>
+        </li>
+        <li class="branche">
+          <h3>MATA</h3>
+          <p>Système d’agents IA organisé autour de l’apprentissage, de la décision et de l’action.</p>
+          <span class="statut en-cours">Prototype en construction</span>
+        </li>
+        <li class="branche">
+          <h3>MAK ONE</h3>
+          <p>Ambassadeur digital permanent de MAKCISS CAPITAL.</p>
+          <span class="statut cadrage">Identité définie</span>
+        </li>
+        <li class="branche">
+          <h3>MAK</h3>
+          <p>Marque de mode, avec une première collection à l’étude.</p>
+          <span class="statut cadrage">Identité de marque en préparation</span>
+        </li>
+        <li class="branche">
+          <h3>Academy</h3>
+          <p>Recherche, apprentissage et formation, au service des autres branches.</p>
+          <span class="statut attente">En réserve, non démarrée</span>
+        </li>
+      </ul>
+    </li>
+
+  </ol>
+
+  <footer>
+    <div class="legende" aria-label="Légende des statuts">
+      <span class="statut en-cours">En construction</span>
+      <span class="statut cadrage">En conception</span>
+      <span class="statut attente">En réserve</span>
+    </div>
+    <p class="pied">Cette page décrit l’état réel des projets à la date de publication. Rien n’est présenté comme disponible tant que ce n’est pas en service.</p>
+  </footer>
+
+</main>
+</body>
+</html>
