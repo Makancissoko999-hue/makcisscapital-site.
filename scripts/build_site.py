@@ -48,15 +48,26 @@ ARBRE = """<svg viewBox="0 0 480 360" role="img" aria-label="Illustration : un a
 <path d="M190 320c10-22 30-28 50-28s40 6 50 28" fill="none" stroke="#15204B" stroke-width="5"/>
 </svg>"""
 
+def icone_grand(nom):
+    return """<svg viewBox="0 0 480 300" role="img" aria-label="Illustration : des pièces de plusieurs devises reliées entre elles">
+<rect width="480" height="300" rx="22" fill="#15204B"/>
+<circle cx="150" cy="150" r="70" fill="#E0A100"/><circle cx="150" cy="150" r="54" fill="none" stroke="#15204B" stroke-width="5"/>
+<text x="150" y="168" text-anchor="middle" font-family="Georgia,serif" font-size="56" font-weight="700" fill="#15204B">€</text>
+<circle cx="330" cy="110" r="52" fill="#F5F6FA"/><text x="330" y="126" text-anchor="middle" font-family="Georgia,serif" font-size="44" font-weight="700" fill="#15204B">$</text>
+<circle cx="340" cy="215" r="46" fill="#2E6B4F"/><text x="340" y="229" text-anchor="middle" font-family="Arial,sans-serif" font-size="28" font-weight="700" fill="#F5F6FA">CFA</text>
+<path d="M222 132c28-20 44-24 58-22M222 172c36 16 58 28 72 34" fill="none" stroke="#F5F6FA" stroke-width="4" stroke-dasharray="2 10" stroke-linecap="round"/>
+</svg>"""
+
+
 # ---------- Gabarit ----------
 NAV = [
     ("index.html", "Accueil"),
     ("marche.html", "Le marché"),
     ("radar.html", "Radar"),
+    ("actualites.html", "Actualités"),
     ("vendre.html", "Vendre"),
     ("acheter.html", "Acheter"),
     ("academie.html", "Académie"),
-    ("a-propos.html", "À propos"),
 ]
 
 def page(fichier, titre, description, corps):
@@ -106,6 +117,8 @@ def page(fichier, titre, description, corps):
           <li><a href="acheter.html">Acheter</a></li>
           <li><a href="vendre.html">Vendre</a></li>
           <li><a href="radar.html">Radar des besoins</a></li>
+          <li><a href="actualites.html">Actualités</a></li>
+          <li><a href="outils.html">Convertisseur de devises</a></li>
           <li><a href="marche.html">Toutes les branches</a></li>
         </ul>
       </div>
@@ -113,6 +126,7 @@ def page(fichier, titre, description, corps):
         <h2>MAKCISS CAPITAL</h2>
         <ul>
           <li><a href="a-propos.html">À propos</a></li>
+          <li><a href="systeme.html">Système en direct</a></li>
           <li><a href="academie.html">Académie</a></li>
           <li><a href="contact.html">Contact</a></li>
         </ul>
@@ -127,6 +141,7 @@ def page(fichier, titre, description, corps):
     </div>
     <div class="pied-bas">
       <span>© 2026 MAKCISS CAPITAL</span>
+      <a class="pouls" href="systeme.html" id="pouls">Agents en service</a>
       <span>Ce site n’utilise aucun cookie de suivi.</span>
     </div>
   </div>
@@ -162,10 +177,10 @@ def appel(titre, texte):
 
 BRANCHES = [
     ("vendeurs", "Vendeurs partenaires", "Vous avez des produits mais pas assez de clients. Nous les présentons aux acheteurs qui les cherchent.", "construction", "En construction", "vendre.html", "Devenir partenaire"),
-    ("radar", "Radar des besoins", "Chaque jour, un agent relève les besoins d’achat publiés par des acheteurs publics européens.", "service", "En service", "radar.html", "Voir le Radar"),
+    ("radar", "Radar des besoins", "Des agents relèvent les besoins d’achat publiés en Europe et dans les projets financés par la Banque mondiale, dont l’Afrique.", "service", "En service", "radar.html", "Voir le Radar"),
     ("affiliation", "Sélection affiliée", "Des produits choisis chez des marchands reconnus. Les liens d’affiliation seront toujours signalés.", "construction", "En préparation", "marche.html#selection", "En savoir plus"),
     ("publicite", "Publicité des produits", "Des vidéos et des textes pour TikTok, Instagram, YouTube et Pinterest, validés avant chaque publication.", "construction", "En préparation", "marche.html#publicite", "En savoir plus"),
-    ("actualites", "Actualités vérifiées", "L’essentiel de l’actualité du commerce, résumé avec la source citée. Sans source fiable, rien n’est publié.", "reserve", "Prochainement", "marche.html#actualites", "En savoir plus"),
+    ("actualites", "Actualités vérifiées", "Les derniers titres de sources officielles (ONU, OMC), chacun avec son lien d’origine.", "service", "En service", "actualites.html", "Lire les actualités"),
     ("studio", "Studio jeunesse", "Des séries animées originales pour les enfants, publiées à heure fixe chaque semaine.", "reserve", "Prochainement", "marche.html#studio", "En savoir plus"),
 ]
 
@@ -252,6 +267,16 @@ f"""<section class="heros">
 
 <section class="section">
   <div class="contenu">
+    <div class="tete-section">
+      <h2>Ce qui bouge dans le commerce mondial</h2>
+      <p>Les derniers titres de sources officielles, relevés automatiquement. <a href="actualites.html">Toutes les actualités</a></p>
+    </div>
+    <ul class="articles" id="actu-liste" data-max="4"></ul>
+  </div>
+</section>
+
+<section class="section section-claire">
+  <div class="contenu">
     <div class="tete-section"><h2>Nos règles</h2></div>
     <ul class="principes">
       <li><strong>Une personne décide</strong><span>Aucune mise en relation, aucune publication, aucun paiement sans validation humaine.</span></li>
@@ -259,6 +284,17 @@ f"""<section class="heros">
       <li><strong>Seulement le vrai</strong><span>Aucun faux avis, faux stock ou faux compte à rebours. Ce qui n’est pas vérifié n’est pas annoncé.</span></li>
       <li><strong>Vos données protégées</strong><span>Elles servent uniquement à traiter votre demande. Vous pouvez les faire supprimer à tout moment.</span></li>
     </ul>
+  </div>
+</section>
+
+<section class="section">
+  <div class="contenu duo">
+    <div class="duo-texte">
+      <h2>Comparez les prix d’un pays à l’autre</h2>
+      <p>Euro, franc CFA, dollar, yuan et plus de 30 devises, aux taux de référence de la Banque centrale européenne mis à jour automatiquement.</p>
+      <div class="boutons"><a class="bouton bouton-indigo" href="outils.html">Ouvrir le convertisseur</a></div>
+    </div>
+    <div>{icone_grand("devises")}</div>
   </div>
 </section>
 
@@ -355,18 +391,71 @@ f"""{tete("Vendez plus loin, sans changer votre façon de travailler", "Vous gar
 {appel("Présentez vos produits", "Choisissez « Vendeur » dans le formulaire.")}""")
 
 PAGES["radar.html"] = ("Radar des besoins d’achat — MAKCISS CAPITAL",
-"Les appels d’offres de fournitures publiés cette semaine par les acheteurs publics européens, relevés chaque jour par notre agent Radar.",
-f"""{tete("Radar des besoins d’achat", "Chaque jour, notre agent Radar relève les appels d’offres de fournitures publiés au Journal officiel de l’Union européenne. Chaque ligne renvoie à l’avis officiel.")}
+"Les besoins d’achat publiés en Europe et dans les projets financés par la Banque mondiale, relevés automatiquement par nos agents.",
+f"""{tete("Radar des besoins d’achat", "Nos agents relèvent les besoins d’achat publiés par des acheteurs publics en Europe et dans les projets financés par la Banque mondiale, dont l’Afrique. Chaque ligne renvoie à l’avis officiel.")}
 <section class="section">
   <div class="contenu">
-    <form class="filtres" role="search" onsubmit="return false">
-      <label>Pays de l’acheteur<select id="filtre-pays"><option value="">Tous les pays</option></select></label>
-      <label>Mot-clé<input id="filtre-texte" type="search" placeholder="Ex. véhicules, textile, ordinateurs"></label>
+    <div class="onglets" role="tablist" aria-label="Zones du Radar">
+      <button type="button" role="tab" aria-selected="true" data-onglet="europe">Europe</button>
+      <button type="button" role="tab" aria-selected="false" data-onglet="monde">Monde et Afrique</button>
+    </div>
+    <div data-panneau="europe">
+      <form class="filtres" role="search" onsubmit="return false">
+        <label>Pays de l’acheteur<select id="filtre-pays"><option value="">Tous les pays</option></select></label>
+        <label>Mot-clé<input id="filtre-texte" type="search" placeholder="Ex. véhicules, textile, ordinateurs"></label>
+      </form>
+      <p class="radar-etat" id="radar-etat" aria-live="polite">Chargement du Radar…</p>
+      <ul class="appels" id="radar-liste"></ul>
+      <p style="margin-top:1rem;color:var(--gris);font-size:.92rem">Source : TED, Tenders Electronic Daily, © Union européenne.</p>
+    </div>
+    <div data-panneau="monde" hidden>
+      <form class="filtres" onsubmit="return false">
+        <label>Catégorie<select id="monde-cat"><option value="">Toutes</option><option>Fournitures</option><option>Travaux</option><option>Conseil</option><option>Autres services</option></select></label>
+      </form>
+      <p class="radar-etat" id="monde-etat" aria-live="polite">Chargement du Radar Monde…</p>
+      <ul class="appels" id="monde-liste"></ul>
+      <p style="margin-top:1rem;color:var(--gris);font-size:.92rem">Source : Banque mondiale, avis de passation de marchés des projets qu’elle finance.</p>
+    </div>
+    <div class="encadre" style="margin-top:2rem">Vous fournissez l’un de ces produits ? <a href="{FORM}">Déposez une demande en tant que vendeur</a> : nous vous aidons à repérer les avis qui vous concernent. La réponse à un avis se fait toujours auprès de l’acheteur, selon ses règles.</div>
+  </div>
+</section>""")
+
+PAGES["actualites.html"] = ("Actualités — MAKCISS CAPITAL",
+"Les derniers titres de sources officielles sur le commerce et le développement, relevés automatiquement avec leur lien d’origine.",
+f"""{tete("Actualités vérifiées", "Les derniers titres de sources officielles sur le commerce mondial et le développement, relevés toutes les 3 heures par notre agent. Nous ne réécrivons rien : chaque titre mène à l’article d’origine.")}
+<section class="section">
+  <div class="contenu">
+    <p class="radar-etat" id="actu-etat" aria-live="polite">Chargement des actualités…</p>
+    <ul class="articles" id="actu-liste" data-max="60"></ul>
+    <p style="margin-top:1.5rem;color:var(--gris);font-size:.92rem">Sources : ONU Info et Organisation mondiale du commerce. Les titres de l’OMC sont publiés en anglais par leur source.</p>
+  </div>
+</section>""")
+
+PAGES["outils.html"] = ("Convertisseur de devises — MAKCISS CAPITAL",
+"Convertissez euros, francs CFA, dollars, yuans et plus de 30 devises avec les taux de référence de la Banque centrale européenne.",
+f"""{tete("Convertisseur de devises", "Pour comparer un prix d’achat et un prix de vente entre deux pays. Taux de référence de la Banque centrale européenne, mis à jour automatiquement, et franc CFA à sa parité fixe.")}
+<section class="section">
+  <div class="contenu">
+    <form class="outil" id="convertisseur" onsubmit="return false">
+      <label style="margin-bottom:1rem">Montant<input id="conv-montant" type="text" inputmode="decimal" value="100"></label>
+      <div class="outil-ligne">
+        <label>De<select id="conv-de"></select></label>
+        <button class="inverser" type="button" id="conv-inverser" aria-label="Inverser les devises">⇄</button>
+        <label>Vers<select id="conv-vers"></select></label>
+      </div>
+      <p class="resultat" id="conv-resultat" aria-live="polite">Chargement des taux…</p>
+      <p class="source" id="conv-source"></p>
     </form>
-    <p class="radar-etat" id="radar-etat" aria-live="polite">Chargement du Radar…</p>
-    <ul class="appels" id="radar-liste"></ul>
-    <div class="encadre" style="margin-top:2rem">Vous fournissez l’un de ces produits ? <a href="{FORM}">Déposez une demande en tant que vendeur</a> : nous vous aidons à repérer les appels qui vous concernent. Répondre à un appel d’offres public se fait toujours auprès de l’acheteur, selon les règles de l’avis.</div>
-    <p style="margin-top:1rem;color:var(--gris);font-size:.92rem">Source : TED, Tenders Electronic Daily, © Union européenne. Données publiques, sans modification de contenu.</p>
+  </div>
+</section>""")
+
+PAGES["systeme.html"] = ("Système en direct — MAKCISS CAPITAL",
+"L’état en direct des agents de MAKCISS CAPITAL : mission, rythme, dernier travail réussi.",
+f"""{tete("Système en direct", "Chaque agent a une seule mission et travaille seul. Voici ce que chacun fait, à quel rythme, et quand il a réussi son dernier travail.")}
+<section class="section">
+  <div class="contenu">
+    <ul class="agents" id="systeme-liste"></ul>
+    <div class="encadre" style="margin-top:2rem;max-width:46rem">Les agents relèvent uniquement des données publiques. Aucun agent ne contacte quelqu’un, ne publie sur les réseaux ou ne touche à de l’argent : ces actions restent validées par une personne.</div>
   </div>
 </section>""")
 
@@ -387,7 +476,7 @@ f"""{tete("Le marché et ses branches", "Un seul tronc, plusieurs branches. Chac
     <h2 id="publicite">Publicité des produits</h2>
     <p>Pour chaque produit validé, nous préparons une vidéo courte et un texte adaptés à TikTok, Instagram, YouTube et Pinterest. Rien n’est publié sans accord du vendeur et validation finale.</p>
     <h2 id="actualites">Actualités vérifiées</h2>
-    <p>Un résumé régulier de l’actualité du commerce et des opportunités, avec la source citée et le lien vers l’article d’origine. Une information sans source fiable n’est pas publiée.</p>
+    <p>Toutes les 3 heures, un agent relève les derniers titres de sources officielles et les affiche avec la source, la date et le lien d’origine. Il ne réécrit rien. <a href="actualites.html">Lire les actualités</a>.</p>
     <h2 id="studio">Studio jeunesse</h2>
     <p>Des séries animées originales pour les enfants, publiées à heure fixe chaque semaine, dans le respect des règles des plateformes pour les contenus jeunesse.</p>
     <h2>Comment les branches travaillent ensemble</h2>

@@ -61,6 +61,10 @@ def main():
             continue
         projet = premier(n, "project_name")
         pays = projet.split(":")[0].strip() if ":" in projet[:40] else ""
+        if not pays:
+            import re
+            m = re.search(r"Country\s*:?\s*(?:</b>|</strong>)?\s*([^<]{2,60})", premier(n, "notice_text"))
+            pays = m.group(1).strip() if m else ""
         avis.append({
             "id": ident,
             "titre": titre[:220],
