@@ -1,11 +1,11 @@
 {
  "agent": "Actualités",
  "statut": "ok",
- "mis_a_jour": "2026-12-17T23:40:01Z",
- "essai": "2026-12-17T23:40:01Z",
+ "mis_a_jour": "2026-12-17T23:40:35Z",
+ "essai": "2026-12-17T23:40:35Z",
  "sources": [
   {
-   "nom": "ONU Info — Développement économique",
+   "nom": "ONU Info",
    "statut": "echec",
    "erreur": "not well-formed (invalid token): line 1, column 0"
   },
@@ -18,14 +18,15 @@
    "nom": "Organisation mondiale du commerce",
    "statut": "ok",
    "articles": 8
-  },
-  {
-   "nom": "FAO — Actualités",
-   "statut": "echec",
-   "erreur": "HTTP Error 404: Not Found"
   }
  ],
  "articles": [
+  {
+   "titre": "Corne de l’Afrique : le chef de l’ONU s’inquiète des répercussions régionales de la guerre au Soudan",
+   "lien": "https://news.un.org/feed/view/fr/story/2026/12/1160032",
+   "source": "ONU Info — Afrique",
+   "date": "2026-12-17T12:00:00Z"
+  },
   {
    "titre": "Panel to review additional duties imposed by the United States on products from Brazil",
    "lien": "https://www.wto.org/english/news_e/news26_e/dsb_17dec26_587_e.htm",
@@ -89,12 +90,6 @@
   {
    "titre": "Soudan : le Conseil de sécurité reconduit les sanctions, faute d’accord sur leur élargissement",
    "lien": "https://news.un.org/feed/view/fr/story/2026/12/1160000",
-   "source": "ONU Info — Afrique",
-   "date": "2026-12-11T12:00:00Z"
-  },
-  {
-   "titre": "La guerre au Soudan menace de déstabiliser l’Afrique centrale",
-   "lien": "https://news.un.org/feed/view/fr/story/2026/12/1159998",
    "source": "ONU Info — Afrique",
    "date": "2026-12-11T12:00:00Z"
   },
