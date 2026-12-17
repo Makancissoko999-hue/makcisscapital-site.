@@ -23,9 +23,23 @@ def premier(d, *cles):
     return ""
 
 
+OUVERTS = ("Invitation for Bids", "Request for Expression of Interest", "Invitation for Prequalification", "General Procurement Notice")
+CATEGORIES = {"GO": "Fournitures", "CW": "Travaux", "CS": "Conseil", "NC": "Autres services"}
+
+
+def date_avis(brut):
+    from datetime import datetime
+    for fmt in ("%d-%b-%Y", "%Y-%m-%dT%H:%M:%SZ", "%Y-%m-%d"):
+        try:
+            return datetime.strptime(brut[:20], fmt).strftime("%Y-%m-%d")
+        except ValueError:
+            continue
+    return brut[:10]
+
+
 def main():
     precedent = ancien("radar_monde.json")
-    params = {"format": "json", "rows": "120", "os": "0", "srt": "noticedate", "order": "desc", "apilang": "fr"}
+    params = {"format": "json", "rows": "500", "os": "0", "srt": "noticedate", "order": "desc", "apilang": "fr"}
     try:
         brut = json.loads(lire(API + "?" + urllib.parse.urlencode(params), accept="application/json"))
     except Exception as e:
@@ -43,21 +57,21 @@ def main():
             continue
         ident = premier(n, "id")
         titre = premier(n, "bid_description", "project_name", "notice_text")
-        if not ident or not titre:
+        if not ident or not titre or premier(n, "notice_type") not in OUVERTS:
             continue
+        projet = premier(n, "project_name")
+        pays = projet.split(":")[0].strip() if ":" in projet[:40] else ""
         avis.append({
             "id": ident,
             "titre": titre[:220],
             "projet": premier(n, "project_name")[:160],
-            "pays": premier(n, "project_ctry_name", "countryname"),
-            "region": premier(n, "regionname"),
+            "pays": premier(n, "project_ctry_name", "countryname") or pays,
             "type": premier(n, "notice_type"),
-            "categorie": premier(n, "procurement_group", "procurement_group_desc"),
-            "publie": premier(n, "noticedate", "notice_posted_date")[:10],
+            "categorie": CATEGORIES.get(premier(n, "procurement_group"), premier(n, "procurement_group")),
+            "publie": date_avis(premier(n, "noticedate", "notice_posted_date")),
             "date_limite": premier(n, "submission_deadline_date", "submission_date")[:10],
             "lien": premier(n, "url") or f"https://projects.worldbank.org/fr/projects-operations/procurement-detail/{ident}",
         })
-    exemple = {k: (str(v)[:60]) for k, v in list(notices[0].items())[:CHAMPS_DEBUG]} if notices and isinstance(notices[0], dict) else {}
     resultat = {
         "agent": "Radar Monde",
         "statut": "ok" if avis else "echec",
@@ -67,7 +81,6 @@ def main():
         "source_url": "https://projects.worldbank.org/fr/projects-operations/procurement",
         "total_trouve": brut.get("total"),
         "avis": avis or precedent.get("avis", []),
-        "champs_source": exemple,
     }
     ecrire("radar_monde.json", resultat)
     print(resultat["statut"], len(avis))

@@ -12,10 +12,9 @@ from email.utils import parsedate_to_datetime
 from commun import ancien, ecrire, lire, maintenant
 
 SOURCES = [
-    ("ONU Info — Développement économique", "https://news.un.org/feed/subscribe/fr/news/topic/economic-development/feed/rss.xml"),
+    ("ONU Info", "https://news.un.org/feed/subscribe/fr/news/all/rss.xml"),
     ("ONU Info — Afrique", "https://news.un.org/feed/subscribe/fr/news/region/africa/feed/rss.xml"),
     ("Organisation mondiale du commerce", "https://www.wto.org/library/rss/latest_news_e.xml"),
-    ("FAO — Actualités", "https://www.fao.org/newsroom/rss/fr/"),
 ]
 PAR_SOURCE = 8
 
