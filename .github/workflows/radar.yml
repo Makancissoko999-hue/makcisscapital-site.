@@ -1,0 +1,38 @@
+name: Agent Radar
+
+on:
+  schedule:
+    - cron: "17 5 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/radar_ted.py"
+      - ".github/workflows/radar.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: radar
+  cancel-in-progress: false
+
+jobs:
+  radar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Lire les appels d'achat publics (TED)
+        run: python scripts/radar_ted.py
+      - name: Enregistrer les résultats
+        if: always()
+        run: |
+          git config user.name "Agent Radar"
+          git config user.email "radar@makcisscapital.com"
+          git add data/radar.json
+          git diff --cached --quiet || git commit -m "Radar : mise à jour des appels d'achat publics"
+          git push

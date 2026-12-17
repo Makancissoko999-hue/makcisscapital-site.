@@ -87,6 +87,31 @@ a{color:inherit}
 .legende .statut{color:var(--encre)}
 .pied{margin:2.5rem 0 0;font-size:.9rem;color:var(--discret);max-width:40rem}
 
+/* Agir */
+.agir{margin:3.5rem 0 0;padding:1.75rem;border:3px solid var(--encre);background:#fff}
+.agir h2{margin:0 0 .5rem;font-size:1.5rem;line-height:1.2}
+.agir p{margin:0 0 1.25rem;max-width:40rem}
+.boutons{display:flex;flex-wrap:wrap;gap:.9rem}
+.bouton{
+  display:inline-block;padding:.85rem 1.3rem;font-weight:700;text-decoration:none;
+  border:3px solid var(--encre);background:var(--encre);color:var(--papier);
+}
+.bouton.clair{background:var(--papier);color:var(--encre)}
+.bouton:hover{background:var(--safran);color:var(--encre)}
+.note{margin:1rem 0 0;font-size:.9rem;color:var(--discret)}
+
+/* Radar */
+.radar{margin:4rem 0 0}
+.radar h2{margin:0 0 .5rem;font-size:1.5rem}
+.radar>p{margin:0 0 1rem;max-width:40rem}
+.radar-etat{font-size:.95rem;color:var(--discret);margin:0 0 1.25rem}
+.appels{list-style:none;margin:0;padding:0;display:grid;gap:1rem}
+.appel{padding:1rem 1.1rem;background:#fff;border-left:5px solid var(--safran)}
+.appel a{font-weight:700;text-decoration:none}
+.appel a:hover{text-decoration:underline}
+.appel .meta{margin:.35rem 0 0;font-size:.92rem;color:var(--discret)}
+.plus{margin:1rem 0 0;font-weight:600}
+
 @media (max-width:34rem){
   .page{padding:2rem 1rem 3rem}
   .arbre{padding-left:2.4rem}
@@ -104,8 +129,26 @@ a{color:inherit}
   <header>
     <h1 class="marque"><span>MAKCISS</span><span>CAPITAL</span></h1>
     <p class="accroche">Un marché mondial sans stock. Un tronc commun, plusieurs branches, une Académie. Chaque branche existe pour résoudre un besoin réel.</p>
-    <p class="etat">Accès privé · version de travail</p>
+    <p class="etat">Version de travail</p>
   </header>
+
+  <section class="agir" aria-labelledby="titre-agir">
+    <h2 id="titre-agir">Vous achetez ou vous vendez ?</h2>
+    <p>Déposez votre demande, où que vous soyez. Chaque demande est vérifiée à la main avant toute mise en relation. Le service est gratuit pour déposer.</p>
+    <div class="boutons">
+      <a class="bouton" href="https://mak22.app.n8n.cloud/form/makciss-demande" rel="noopener">Je veux acheter</a>
+      <a class="bouton clair" href="https://mak22.app.n8n.cloud/form/makciss-demande" rel="noopener">Je veux vendre</a>
+    </div>
+    <p class="note">Formulaire en français, anglais et espagnol. Vos données servent uniquement à traiter votre demande.</p>
+  </section>
+
+  <section class="radar" aria-labelledby="titre-radar">
+    <h2 id="titre-radar">Radar : besoins d’achat publics</h2>
+    <p>Appels d’offres de fournitures publiés ces 7 derniers jours au Journal officiel de l’Union européenne. Liste mise à jour automatiquement chaque jour par notre agent Radar.</p>
+    <p class="radar-etat" id="radar-etat">Chargement du Radar…</p>
+    <ul class="appels" id="radar-liste"></ul>
+    <p class="plus" id="radar-plus" hidden></p>
+  </section>
 
   <ol class="arbre">
 
@@ -217,5 +260,40 @@ a{color:inherit}
   </footer>
 
 </main>
+<script>
+(function(){
+  var etat=document.getElementById('radar-etat');
+  var liste=document.getElementById('radar-liste');
+  var plus=document.getElementById('radar-plus');
+  var PAYS={ESP:'Espagne',FRA:'France',DEU:'Allemagne',ITA:'Italie',PRT:'Portugal',BEL:'Belgique',NLD:'Pays-Bas',POL:'Pologne',AUT:'Autriche',SWE:'Suède',DNK:'Danemark',FIN:'Finlande',IRL:'Irlande',ROU:'Roumanie',CZE:'Tchéquie',GRC:'Grèce',HUN:'Hongrie',BGR:'Bulgarie',HRV:'Croatie',SVK:'Slovaquie',SVN:'Slovénie',LTU:'Lituanie',LVA:'Lettonie',EST:'Estonie',LUX:'Luxembourg',CYP:'Chypre',MLT:'Malte',NOR:'Norvège',CHE:'Suisse'};
+  function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt)e.textContent=txt;return e;}
+  fetch('data/radar.json',{cache:'no-store'}).then(function(r){
+    if(!r.ok)throw new Error('absent');return r.json();
+  }).then(function(d){
+    var appels=d.appels||[];
+    var quand=d.mis_a_jour?new Date(d.mis_a_jour).toLocaleString('fr-FR',{dateStyle:'medium',timeStyle:'short'}):'inconnue';
+    etat.textContent=(d.statut==='ok'?'':'Dernière mise à jour en échec, résultats précédents affichés. ')+
+      appels.length+' appels affichés'+(d.total_trouve?' sur '+d.total_trouve+' trouvés':'')+
+      ' · mise à jour : '+quand+' · source : '+(d.source||'TED');
+    appels.slice(0,25).forEach(function(a){
+      var li=el('li','appel');
+      var lien=el('a',null,a.titre||('Avis '+a.numero));
+      lien.href=a.lien;lien.rel='noopener';lien.target='_blank';
+      li.appendChild(lien);
+      var m=[];
+      if(a.acheteur)m.push(a.acheteur);
+      if(a.pays)m.push(PAYS[a.pays]||a.pays);
+      if(a.publie)m.push('publié le '+a.publie);
+      if(a.date_limite)m.push('réponse avant le '+a.date_limite);
+      li.appendChild(el('p','meta',m.join(' · ')));
+      liste.appendChild(li);
+    });
+    if(appels.length>25){plus.hidden=false;plus.textContent='Et '+(appels.length-25)+' autres dans le registre.';}
+    if(!appels.length&&d.statut==='ok')etat.textContent='Aucun appel trouvé sur la période. Mise à jour : '+quand+'.';
+  }).catch(function(){
+    etat.textContent='Le Radar n’a pas encore produit de résultats. Revenez après sa prochaine mise à jour.';
+  });
+})();
+</script>
 </body>
 </html>
