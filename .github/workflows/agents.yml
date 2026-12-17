@@ -1,0 +1,51 @@
+name: Agents (Actualités, Radar Monde, Devises)
+
+on:
+  schedule:
+    - cron: "41 */3 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/actualites.py"
+      - "scripts/radar_monde.py"
+      - "scripts/devises.py"
+      - "scripts/commun.py"
+      - ".github/workflows/agents.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: agents
+  cancel-in-progress: false
+
+jobs:
+  agents:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      # Chaque agent travaille seul : l'échec de l'un n'arrête pas les autres.
+      - name: Agent Actualités
+        continue-on-error: true
+        run: python scripts/actualites.py
+      - name: Agent Radar Monde
+        continue-on-error: true
+        run: python scripts/radar_monde.py
+      - name: Agent Devises
+        continue-on-error: true
+        run: python scripts/devises.py
+      - name: Enregistrer
+        if: always()
+        run: |
+          git config user.name "Agents MAKCISS"
+          git config user.email "agents@makcisscapital.com"
+          git add data/
+          git diff --cached --quiet && exit 0
+          git commit -m "Agents : mise à jour des données"
+          for i in 1 2 3; do git pull --rebase -q && git push && exit 0; sleep 5; done
+          exit 1

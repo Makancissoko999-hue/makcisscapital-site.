@@ -35,4 +35,4 @@ jobs:
           git config user.email "radar@makcisscapital.com"
           git add data/radar.json
           git diff --cached --quiet || git commit -m "Radar : mise à jour des appels d'achat publics"
-          git push
+          for i in 1 2 3; do git pull --rebase -q && git push && exit 0; sleep 5; done; exit 1
