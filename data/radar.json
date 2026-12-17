@@ -1,551 +1,2261 @@
 {
  "statut": "ok",
- "mis_a_jour": "2026-12-17T23:22:45Z",
+ "mis_a_jour": "2026-12-17T23:30:57Z",
  "source": "TED - Tenders Electronic Daily, (c) Union européenne",
  "source_url": "https://ted.europa.eu",
  "periode_jours": 7,
- "total_trouve": 3762,
+ "total_trouve": 4486,
  "requete": "contract-nature IN (supplies) AND form-type=competition AND publication-date>=20261210 SORT BY publication-number DESC",
  "appels": [
   {
-   "numero": "880156-2026",
-   "titre": "Hongrie – Véhicules à moteur – Gépjárművek beszerzése",
-   "acheteur": "Fővárosi Csatornázási Művek Zrt.",
-   "pays": "HUN",
-   "publie": "2026-12-17",
-   "date_limite": "2027-01-15",
-   "lien": "https://ted.europa.eu/fr/notice/-/detail/880156-2026"
+   "numero": "884881-2026",
+   "titre": "Suède – Machines, appareils, équipements et consommables électriques; éclairage – Skyltar",
+   "acheteur": "Migrationsverket",
+   "pays": "SWE",
+   "publie": "2026-12-18",
+   "date_limite": "2027-02-10",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/884881-2026"
   },
   {
-   "numero": "880151-2026",
-   "titre": "Tchéquie – Logiciels de gestion de systèmes – SW pro centrální správu koncových stanic a mobilních zařízení",
-   "acheteur": "Krajská zdravotní, a.s.",
-   "pays": "CZE",
-   "publie": "2026-12-17",
-   "date_limite": "2027-01-20",
-   "lien": "https://ted.europa.eu/fr/notice/-/detail/880151-2026"
-  },
-  {
-   "numero": "880150-2026",
-   "titre": "Tchéquie – Équipements d'exposition – Obnova a rozšíření expozic Krkonošského muzea – II. zadání",
-   "acheteur": "Správa Krkonošského národního parku",
-   "pays": "CZE",
-   "publie": "2026-12-17",
-   "date_limite": "2027-01-18",
-   "lien": "https://ted.europa.eu/fr/notice/-/detail/880150-2026"
-  },
-  {
-   "numero": "880147-2026",
-   "titre": "Pologne – Appareils de radiographie – Postępowania o udzielenie zamówienia publicznego prowadzonego w trybie przetargu nieograniczonego o wartości powyżej 10 000 000 Euro na dostawę lampy RTG z osprzętem do tomografu kom",
-   "acheteur": "Wojewódzkie Wielospecjalistyczne Centrum Onkologii i Traumatologii im. M. Kopernika w Łodzi",
-   "pays": "POL",
-   "publie": "2026-12-17",
-   "date_limite": "2027-01-05",
-   "lien": "https://ted.europa.eu/fr/notice/-/detail/880147-2026"
-  },
-  {
-   "numero": "880132-2026",
-   "titre": "Italie – Systèmes de diagnostic – AUSL -Prelievi bis",
-   "acheteur": "IN.VA. S.P.A.",
-   "pays": "ITA",
-   "publie": "2026-12-17",
-   "date_limite": "2027-02-01",
-   "lien": "https://ted.europa.eu/fr/notice/-/detail/880132-2026"
-  },
-  {
-   "numero": "880131-2026",
-   "titre": "Italie – Équipement divers – Fornitura e posa in opera di scaffalature metalliche porta pallet e di magazzini automatici tipo verticale con relativo service manutentivo presso IMC Milano Martesana e IMC Roma Smto",
-   "acheteur": "Trenitalia SPA",
-   "pays": "ITA",
-   "publie": "2026-12-17",
-   "date_limite": "2027-03-01",
-   "lien": "https://ted.europa.eu/fr/notice/-/detail/880131-2026"
-  },
-  {
-   "numero": "880129-2026",
-   "titre": "Italie – Équipements pour terrain de jeux – Fornitura e posa in opera di elementi di arredo urbano e di nuove attrezzature ludiche e sportive in aree pubbliche del Comune di Ribera. Potenziamento dei servizi e delle infr",
-   "acheteur": "CITTA' METROPOLITANA DI CATANIA",
-   "pays": "ITA",
-   "publie": "2026-12-17",
+   "numero": "884874-2026",
+   "titre": "France – Panneaux de signalisation routière – Fourniture et livraison de produits de balisage et panneaux de signalisations pour le Conseil Départemental de la Corrèze",
+   "acheteur": "Conseil Départemental de la Corrèze",
+   "pays": "FRA",
+   "publie": "2026-12-18",
    "date_limite": "2027-01-28",
-   "lien": "https://ted.europa.eu/fr/notice/-/detail/880129-2026"
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/884874-2026"
   },
   {
-   "numero": "880118-2026",
-   "titre": "Portugal – Consommables médicaux – 12004627 - Material de Deformidades Infantis e Adolescentes Complexas",
-   "acheteur": "Unidade Local de Saúde de São José, EPE",
-   "pays": "PRT",
-   "publie": "2026-12-17",
-   "date_limite": "2027-01-17",
-   "lien": "https://ted.europa.eu/fr/notice/-/detail/880118-2026"
-  },
-  {
-   "numero": "880116-2026",
-   "titre": "Pologne – Appareils et instruments médicaux divers – Dostawa materiałów do sterylizacji Zad. 1 – Test biologiczny szybkiego odczytu do sterylizacji parą wodną wraz z najmem autoczytnika",
-   "acheteur": "Górnośląskie Centrum Medyczne im. prof. Leszka Gieca Śląskiego Uniwersytetu Medycznego w Katowicach",
-   "pays": "POL",
-   "publie": "2026-12-17",
-   "date_limite": "2027-01-11",
-   "lien": "https://ted.europa.eu/fr/notice/-/detail/880116-2026"
-  },
-  {
-   "numero": "880098-2026",
-   "titre": "Allemagne – Bennes à ordures – Offenes Verfahren für die Lieferung und gebrauchsfertige Inbetriebnahme eines Niederflur-Drehtrommelmüllsammelfahrzeuges für den Fuhrpark der Entsorgungs-Betriebe der der Stadt Ulm nach VgV",
-   "acheteur": "Stadt Ulm - Zentrale Vergabestelle Liefer- und Dienstleistungen",
-   "pays": "DEU",
-   "publie": "2026-12-17",
-   "date_limite": "2027-01-22",
-   "lien": "https://ted.europa.eu/fr/notice/-/detail/880098-2026"
-  },
-  {
-   "numero": "880089-2026",
-   "titre": "Italie – Utilitaires généraux – GE2629- Rinnovo sottoscrizioni Atlassian",
-   "acheteur": "InfoCamere ScpA",
-   "pays": "ITA",
-   "publie": "2026-12-17",
-   "date_limite": "2027-01-18",
-   "lien": "https://ted.europa.eu/fr/notice/-/detail/880089-2026"
-  },
-  {
-   "numero": "880078-2026",
-   "titre": "Tchéquie – Appareils de radiographie – Skiagrafické RTG přístroje včetně zajištění full servisu",
-   "acheteur": "Fakultní nemocnice Hradec Králové",
-   "pays": "CZE",
-   "publie": "2026-12-17",
-   "date_limite": "2027-01-12",
-   "lien": "https://ted.europa.eu/fr/notice/-/detail/880078-2026"
-  },
-  {
-   "numero": "880069-2026",
-   "titre": "Roumanie – Véhicules à usage spécial – Autocamion transport tabără mobilă finanțat prin Grantul nr 101122724 – RescEU – CBRN – DSIM - RO",
-   "acheteur": "Inspectoratul General pentru Situatii de Urgenta",
-   "pays": "ROU",
-   "publie": "2026-12-17",
-   "date_limite": "2027-01-21",
-   "lien": "https://ted.europa.eu/fr/notice/-/detail/880069-2026"
-  },
-  {
-   "numero": "880065-2026",
-   "titre": "Slovénie – Produits alimentaires, boissons, tabac et produits connexes – Sukcesivna dobava konvencionalnih živil in živil iz shem kakovosti",
-   "acheteur": "DOM UPOKOJENCEV ŠMARJE PRI JELŠAH",
+   "numero": "884873-2026",
+   "titre": "Slovénie – Équipement de sécurité, de lutte contre l'incendie, de police et de défense – Javno naročilo za oddajo naročila blaga po odprtem postopku za nabavo zaščitnih rokavic za zaščito pred nalezljivimi boleznimi",
+   "acheteur": "MINISTRSTVO ZA NOTRANJE ZADEVE IN JAVNO UPRAVO",
    "pays": "SVN",
-   "publie": "2026-12-17",
-   "date_limite": "2026-12-24",
-   "lien": "https://ted.europa.eu/fr/notice/-/detail/880065-2026"
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-28",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/884873-2026"
   },
   {
-   "numero": "880060-2026",
-   "titre": "Portugal – Produits pharmaceutiques – 271A000044 - Reagentes para Laboratório de Imunoserologia e Autoimunidade, do Serviço de Patologia Clínica",
-   "acheteur": "Unidade Local de Saúde de Santa Maria, EPE",
-   "pays": "PRT",
-   "publie": "2026-12-17",
-   "date_limite": "2027-01-04",
-   "lien": "https://ted.europa.eu/fr/notice/-/detail/880060-2026"
+   "numero": "884867-2026",
+   "titre": "Lettonie – Carburant diesel – Dīzeļdegvielas un AdBlue piegāde",
+   "acheteur": "SIA \"Atkritumu apsaimniekošanas sabiedrība \"PIEJŪRA\"\"",
+   "pays": "LVA",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-20",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/884867-2026"
   },
   {
-   "numero": "880059-2026",
-   "titre": "France – Locomotives et matériel roulant de chemin de fer et de tramway et pièces détachées – Appel à manifestation d'intérêt (AMI) Renouvellement du parc de TER 2N de première génération de la Région Provence-Alpes-Côte",
-   "acheteur": "Région Provence-Alpes-Côte d'Azur",
+   "numero": "884862-2026",
+   "titre": "Islande – Appareillage de commutation – Dynamic Purchasing System - High Voltage Switchgear and Accessories",
+   "acheteur": "Landsnet hf.",
+   "pays": "ISL",
+   "publie": "2026-12-18",
+   "date_limite": "",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/884862-2026"
+  },
+  {
+   "numero": "884849-2026",
+   "titre": "France – Pièces détachées et accessoires pour véhicules et moteurs de véhicules – Accord-Cadre de fourniture de pièces détachées pour tracteurs agricoles de marque CLAAS",
+   "acheteur": "Conseil Départemental du Nord",
    "pays": "FRA",
-   "publie": "2026-12-17",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-28",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/884849-2026"
+  },
+  {
+   "numero": "884847-2026",
+   "titre": "Norvège – Téléphones mobiles – Mobile telephones and tablets for the health authorities in Norway",
+   "acheteur": "SYKEHUSINNKJØP HF",
+   "pays": "NOR",
+   "publie": "2026-12-18",
+   "date_limite": "",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/884847-2026"
+  },
+  {
+   "numero": "884841-2026",
+   "titre": "Grèce – Équipements médicaux – Προμήθεια Ιατροτεχνολογικού Εξοπλισμού για την κάλυψη των αναγκών του Γ.Ν.Ι. «Γ. Χατζηκώστα» στο Πλαίσιο της Πράξης «Ιατροτεχνολογικός εξοπλισμός Γ.Ν.Ι. \"Γ. Χατζηκώστα\"» (ΟΠΣ: 6038805) που ",
+   "acheteur": "ΓΕΝΙΚΟ ΝΟΣΟΚΟΜΕΙΟ ΙΩΑΝΝΙΝΩΝ \"Γ. ΧΑΤΖΗΚΩΣΤΑ\"",
+   "pays": "GRC",
+   "publie": "2026-12-18",
    "date_limite": "2027-01-29",
-   "lien": "https://ted.europa.eu/fr/notice/-/detail/880059-2026"
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/884841-2026"
   },
   {
-   "numero": "880052-2026",
-   "titre": "Pologne – Chargeurs de batterie – Dostawa, montaż i uruchomienie 3 sztuk ładowarek pantografowych, szybkiego ładowania oraz 5 sztuk podwójnych ładowarek mobilnych wolnego ładowania autobusów elektrycznych wraz z infrastr",
-   "acheteur": "Miejski Zakład Komunikacji w Toruniu spółka z ograniczoną odpowiedzialnością",
-   "pays": "POL",
-   "publie": "2026-12-17",
-   "date_limite": "2026-12-29",
-   "lien": "https://ted.europa.eu/fr/notice/-/detail/880052-2026"
-  },
-  {
-   "numero": "880044-2026",
-   "titre": "France – Machines de revêtement routier – Fourniture d’une microcentrale d’enrobé à l’émulsion sur remorque.",
-   "acheteur": "Conseil Départemental de la Meuse",
-   "pays": "FRA",
-   "publie": "2026-12-17",
+   "numero": "884837-2026",
+   "titre": "Estonie – Appareils de distribution et de commande électriques – Robootikalabori tehnoloogiline sisustamine (Tallinna Tehnoloogiakolledž)",
+   "acheteur": "Riigi Tugiteenuste Keskus",
+   "pays": "EST",
+   "publie": "2026-12-18",
    "date_limite": "2027-01-22",
-   "lien": "https://ted.europa.eu/fr/notice/-/detail/880044-2026"
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/884837-2026"
   },
   {
-   "numero": "880025-2026",
-   "titre": "Roumanie – Consommables médicaux – Dispozitive de sutura si sisteme de protezare",
+   "numero": "884832-2026",
+   "titre": "Italie – Mobilier et équipements divers – Gara europea a procedura aperta per la fornitura e installazione di arredo tecnico per laboratori, attrezzature di laboratorio, arredo da ufficio e complementi di arredo presso l",
+   "acheteur": "AREA APPALTI E CONTRATTI",
+   "pays": "ITA",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-28",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/884832-2026"
+  },
+  {
+   "numero": "884829-2026",
+   "titre": "France – Ponts roulants – Fourniture d'un troisième pont roulant",
+   "acheteur": "SYNCHROTRON SOLEIL",
+   "pays": "FRA",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-29",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/884829-2026"
+  },
+  {
+   "numero": "884802-2026",
+   "titre": "Pologne – Équipements médicaux – Dostawa sprzętu medycznego do Szpitala Klinicznego im. dr. Emila Warmińskiego Politechniki Bydgoskiej - SPZOZ w Bydgoszczy",
+   "acheteur": "SZPITAL KLINICZNY IM. DR. E. WARMIŃSKIEGO POLITECHNIKI BYDGOSKIEJ SPZOZ W BYDGOSZCZY",
+   "pays": "POL",
+   "publie": "2026-12-18",
+   "date_limite": "2026-12-30",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/884802-2026"
+  },
+  {
+   "numero": "884800-2026",
+   "titre": "Belgique – Logiciels et systèmes d'information – Aankoop Software en Integratie voor containerplanning",
+   "acheteur": "EcoWerf",
+   "pays": "BEL",
+   "publie": "2026-12-18",
+   "date_limite": "",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/884800-2026"
+  },
+  {
+   "numero": "884793-2026",
+   "titre": "Pologne – Machines diverses à usage général et à usage spécial – Dostawa do Zakładów JSW S.A. azotu pozyskiwanego z powietrza atmosferycznego",
+   "acheteur": "Jastrzębska Spółka Węglowa S.A. z siedzibą w Jastrzębiu Zdroju, Zakład Wsparcia Produkcji",
+   "pays": "POL",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-18",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/884793-2026"
+  },
+  {
+   "numero": "884787-2026",
+   "titre": "Grèce – Appareils et instruments pour bloc opératoire – ΠΡΟΜΗΘΕΙΑ ΧΕΙΡΟΥΡΓΙΚΩΝ ΕΡΓΑΛΕΙΩΝ - ΟΡΓΑΝΑ ΣΥΣΚΕΥΩΝ ΕΝΔΟΣΚΟΠΙΚΩΝ ΕΠΕΜΒΑΣΕΩΝ (ΛΑΠΑΡΟΣΚΟΠΙΚΑ ΥΛΙΚΑ), ΔΙΑΡΚΕΙΑΣ ΔΥΟ (2) ΕΤΩΝ.",
+   "acheteur": "ΓΕΝΙΚΟ ΝΟΣΟΚΟΜΕΙΟ ΑΙΤ/ΝΙΑΣ ΝΟΣΗΛΕΥΤΙΚΗ ΜΟΝΑΔΑ ΑΓΡΙΝΙΟΥ",
+   "pays": "GRC",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-07",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/884787-2026"
+  },
+  {
+   "numero": "884779-2026",
+   "titre": "Italie – Mobilier de bibliothèque – Procedura aperta per la fornitura e posa degli arredi e allestimenti della Nuova biblioteca unificata dei Dipartimenti di Giurisprudenza e di Scienze Politiche e Sociali dell'Universit",
+   "acheteur": "Università degli Studi di Pavia",
+   "pays": "ITA",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-29",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/884779-2026"
+  },
+  {
+   "numero": "884762-2026",
+   "titre": "Roumanie – Produits pharmaceutiques – Furnizare medicamente - acord cadru",
+   "acheteur": "Centrul Medical de Evaluare,Terapie,Educatie Medicala Specifica si Recup pentru Copii si Tineri \"Cristian Serban\" Buzias",
+   "pays": "ROU",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-20",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/884762-2026"
+  },
+  {
+   "numero": "884756-2026",
+   "titre": "Allemagne – Véhicules de lutte contre l'incendie – Hemer - DLK",
+   "acheteur": "Stadt Hemer",
+   "pays": "DEU",
+   "publie": "2026-12-18",
+   "date_limite": "2027-02-02",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/884756-2026"
+  },
+  {
+   "numero": "884753-2026",
+   "titre": "Hongrie – Échangeurs de chaleur, matériel de climatisation et de réfrigération et matériel de filtration – ELTE LC fan-coil berendezések beszerzése 2.",
+   "acheteur": "Eötvös Loránd Tudományegyetem",
+   "pays": "HUN",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-20",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/884753-2026"
+  },
+  {
+   "numero": "884747-2026",
+   "titre": "France – Munitions – Fourniture de munitions calibre 9x19 mm",
+   "acheteur": "Office Français de la Biodiversité",
+   "pays": "FRA",
+   "publie": "2026-12-18",
+   "date_limite": "2027-02-12",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/884747-2026"
+  },
+  {
+   "numero": "884744-2026",
+   "titre": "Lituanie – Instruments de chirurgie – Vienkartinės medicinos priemonės. Bipoliarinės bei ultragarsinės koaguliuojančios žnyplės",
+   "acheteur": "VšĮ Klaipėdos universiteto ligoninė (Perkančioji organizacija)",
+   "pays": "LTU",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-25",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/884744-2026"
+  },
+  {
+   "numero": "884723-2026",
+   "titre": "Autriche – Mobilier de bureau – - Lieferung von Büromöbeln und Besucherstühlen",
+   "acheteur": "ÖBB-Holding AG mit allen verbundenen Unternehmen",
+   "pays": "AUT",
+   "publie": "2026-12-18",
+   "date_limite": "",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/884723-2026"
+  },
+  {
+   "numero": "884714-2026",
+   "titre": "Italie – Appareils et instruments médicaux divers – FORNITURA DI PROTESI VISCERALI OCCORRENTI ALLA SC GASTROENTEROLOGIA DELL'ASL CITTA' DI TORINO PER 36 MESI",
+   "acheteur": "Azienda Sanitaria Locale Città di Torino",
+   "pays": "ITA",
+   "publie": "2026-12-18",
+   "date_limite": "2027-02-17",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/884714-2026"
+  },
+  {
+   "numero": "884704-2026",
+   "titre": "Pays-Bas – Matériel informatique – DAS Laptops",
+   "acheteur": "Stichting Openbaar Primair Onderwijs Wassenaar",
+   "pays": "NLD",
+   "publie": "2026-12-18",
+   "date_limite": "",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/884704-2026"
+  },
+  {
+   "numero": "884690-2026",
+   "titre": "Espagne – Boîtiers de distribution par câble – Suministros de infraestructura y equipamiento para las salas del centro de procesamiento de datos de Cogersa y servicios de instalación, configuración y soporte.",
+   "acheteur": "Consejo de Administración de la Compañía para la Gestión de Residuos Sólidos en Asturias S.A.",
+   "pays": "ESP",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-18",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/884690-2026"
+  },
+  {
+   "numero": "884685-2026",
+   "titre": "Grèce – Équipement électromécanique – «Προμήθεια Η/Μ υλικών (Β΄ Φάση)», για τις ανάγκες του υπ’ αρ. 15 υποέργου: «Προμήθεια Η/Μ υλικών Φάση Β' για το υποέργο 1», της Πράξης: «Νέα εγκατάσταση τηλεθέρμανσης και αποκατάστασ",
+   "acheteur": "ΙΕΡΑ ΚΟΙΝΟΤΗΤΑ ΑΓΙΟΥ ΟΡΟΥΣ",
+   "pays": "GRC",
+   "publie": "2026-12-18",
+   "date_limite": "2026-12-18",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/884685-2026"
+  },
+  {
+   "numero": "884684-2026",
+   "titre": "Belgique – Produits du bois – R.O.K. LEVERING VAN DIVERSE HOUTPRODUCTEN",
+   "acheteur": "BELGOPROCESS NV",
+   "pays": "BEL",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-25",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/884684-2026"
+  },
+  {
+   "numero": "884681-2026",
+   "titre": "Allemagne – Matériel pour unité centrale – Beschaffung und Einführung einer On-Premises KI-RAG-Plattform einschließlich Basishardware mit vier GPUs",
+   "acheteur": "JEN Jülicher Entsorgungsgesellschaft für Nuklearanlagen mbH",
+   "pays": "DEU",
+   "publie": "2026-12-18",
+   "date_limite": "",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/884681-2026"
+  },
+  {
+   "numero": "884680-2026",
+   "titre": "Grèce – Oxygène – ΠΡΟΜΗΘΕΙΑ ΥΓΡΟΥ ΟΞΥΓΟΝΟΥ, ΙΑΤΡΙΚΩΝ ΑΕΡΙΩΝ ΚΑΙ ΥΓΡΟΥ ΑΖΩΤΟΥ ΓΙΑ ΤΗΝ ΚΑΛΥΨΗ ΤΩΝ ΑΝΑΓΚΩΝ ΤΟΥ ΓΕΝΙΚΟΥ ΝΟΣΟΚΟΜΕΙΟΥ ΑΓΡΙΝΙΟΥ, ΔΙΑΡΚΕΙΑΣ ΔΥΟ (2) ΕΤΩΝ",
+   "acheteur": "ΓΕΝΙΚΟ ΝΟΣΟΚΟΜΕΙΟ ΑΙΤ/ΝΙΑΣ ΝΟΣΗΛΕΥΤΙΚΗ ΜΟΝΑΔΑ ΑΓΡΙΝΙΟΥ",
+   "pays": "GRC",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-05",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/884680-2026"
+  },
+  {
+   "numero": "884677-2026",
+   "titre": "Suède – Appareils de purification de l'eau – Vattenförsörjningssystem",
+   "acheteur": "Myndigheten för Civilt Försvar",
+   "pays": "SWE",
+   "publie": "2026-12-18",
+   "date_limite": "2027-02-08",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/884677-2026"
+  },
+  {
+   "numero": "884675-2026",
+   "titre": "Danemark – Machines, appareils, équipements et consommables électriques; éclairage – Kvalifikationsordning på højspændingskomponenter",
+   "acheteur": "NETSELSKABET ELVÆRK A/S",
+   "pays": "DNK",
+   "publie": "2026-12-18",
+   "date_limite": "",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/884675-2026"
+  },
+  {
+   "numero": "884673-2026",
+   "titre": "Portugal – Systèmes de classement – 49/CP/AT/2026 - Fornecimento e montagem de estantes compactas móveis",
+   "acheteur": "Autoridade Tributária e Aduaneira",
+   "pays": "PRT",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-15",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/884673-2026"
+  },
+  {
+   "numero": "884669-2026",
+   "titre": "Estonie – Logiciels médicaux – Hindamisinstrumentide tarkvara ja selle integratsioonid",
+   "acheteur": "Tervisekassa",
+   "pays": "EST",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-12",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/884669-2026"
+  },
+  {
+   "numero": "884662-2026",
+   "titre": "Allemagne – Vêtements professionnels, vêtements de travail spéciaux et accessoires – Lieferung von Warn- und Werkstattbekleidung",
+   "acheteur": "LBM Rheinland-Pfalz Zentrale",
+   "pays": "DEU",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-21",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/884662-2026"
+  },
+  {
+   "numero": "884660-2026",
+   "titre": "Danemark – Instruments et appareils de dentisterie et de ses sous-spécialités – Ny central Tandklinik, Rødovre Centrum",
+   "acheteur": "Rødovre Kommune",
+   "pays": "DNK",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-29",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/884660-2026"
+  },
+  {
+   "numero": "884621-2026",
+   "titre": "Allemagne – Équipement multimédia – 34EU/26 - 063.1 Medientechnik - Hauptfeuerwache mit Rettungswache und Integrierter Leitstelle",
+   "acheteur": "Stadt Trier",
+   "pays": "DEU",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-27",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/884621-2026"
+  },
+  {
+   "numero": "884614-2026",
+   "titre": "Allemagne – Véhicules de lutte contre l'incendie – Neubeschaffung eines Feuerwehrkranes FwK für die Feuerwehr Wuppertal",
+   "acheteur": "Stadt Wuppertal",
+   "pays": "DEU",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-20",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/884614-2026"
+  },
+  {
+   "numero": "884611-2026",
+   "titre": "Pologne – Appareils d'angiographie numérique – 340/PN/2026 Dostawa angiografów wraz z wykonaniem prac adaptacyjnych dla UCK",
+   "acheteur": "Uniwersyteckie Centrum Kliniczne",
+   "pays": "POL",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-22",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/884611-2026"
+  },
+  {
+   "numero": "884609-2026",
+   "titre": "Tchéquie – Combustibles – Bezhotovostní odběr pohonných hmot formou platebních – palivových karet",
+   "acheteur": "Fakultní nemocnice Bulovka",
+   "pays": "CZE",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-20",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/884609-2026"
+  },
+  {
+   "numero": "884581-2026",
+   "titre": "Lettonie – Unités de mémoire – Datu glabāšanas risinājuma iegāde",
+   "acheteur": "Latvijas Nacionālā bibliotēka",
+   "pays": "LVA",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-19",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/884581-2026"
+  },
+  {
+   "numero": "884578-2026",
+   "titre": "Allemagne – Systèmes d'information et serveurs – Lieferung und Installation eines Backup-System mit Support und Updateleistungen",
+   "acheteur": "Leibniz-Institut für Oberflächenmodifizierung e.V.",
+   "pays": "DEU",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-27",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/884578-2026"
+  },
+  {
+   "numero": "884565-2026",
+   "titre": "Tchéquie – Fournitures pour diagnostic – „Dodávka diagnostik pro imunochemická vyšetření a bezplatná výpůjčka analyzátoru pro laboratoř Náchod“",
+   "acheteur": "Oblastní nemocnice Náchod a.s.",
+   "pays": "CZE",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-18",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/884565-2026"
+  },
+  {
+   "numero": "884562-2026",
+   "titre": "Pologne – Réactifs chimiques – Dostawa odczynników do diagnostyki NGS, paneli genowych oraz diagnostyki QF PCR",
+   "acheteur": "Instytut Matki i Dziecka",
+   "pays": "POL",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-18",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/884562-2026"
+  },
+  {
+   "numero": "884554-2026",
+   "titre": "Pologne – Consommables médicaux – Akcesoria do urządzeń medycznych będących w posiadaniu szpitala oraz inne wyroby medyczne",
+   "acheteur": "Wojewódzki Specjalistyczny Szpital Dziecięcy im. prof. dr Stanisława Popowskiego w Olsztynie",
+   "pays": "POL",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-22",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/884554-2026"
+  },
+  {
+   "numero": "884550-2026",
+   "titre": "France – Meubles (y compris les meubles de bureau), aménagements, appareils électroménagers (à l'exclusion de l'éclairage) et produits de nettoyage – Fourniture de mobilier intérieur et extérieur et accessoires associés",
+   "acheteur": "Ville de Plaisir",
+   "pays": "FRA",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-18",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/884550-2026"
+  },
+  {
+   "numero": "884547-2026",
+   "titre": "Allemagne – Matériel roulant – Fahrzeuglieferung Niddertalbahn",
+   "acheteur": "Hessische Landesbahn GmbH",
+   "pays": "DEU",
+   "publie": "2026-12-18",
+   "date_limite": "",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/884547-2026"
+  },
+  {
+   "numero": "884537-2026",
+   "titre": "Allemagne – Produits pharmaceutiques – Open house Arzneimittelrabattverträge zum Wirkstoff Peginterferon beta-1a, ATC L03AB13",
+   "acheteur": "AOK Rheinland-Pfalz/Saarland - Die Gesundheitskasse",
+   "pays": "DEU",
+   "publie": "2026-12-18",
+   "date_limite": "2028-11-30",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/884537-2026"
+  },
+  {
+   "numero": "884524-2026",
+   "titre": "Pologne – Services de réparation et d'entretien – Usługi konserwacji nieruchomości zabudowanej położonej w obszarze działania Oddziału Terenowego Mazowieckiego przy ul. Radiowej 20, 20A-K w Warszawie",
+   "acheteur": "AMW Towarzystwo Budownictwa Społecznego \"KWATERA\" Sp. z o.o.",
+   "pays": "POL",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-18",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/884524-2026"
+  },
+  {
+   "numero": "884517-2026",
+   "titre": "Slovénie – Produits alimentaires, boissons, tabac et produits connexes – Sukcesivna dobava konvencionalnih živil in živil iz shem kakovosti po sklopih za dvoletno obdobje (2027-2029) za potrebe Vrtca Semedela",
+   "acheteur": "JAVNI VZGOJNO-IZOBRAŽEVALNI ZAVOD - ENTE PUBBLICO DI EDUCAZIONE ED ISTRUZIONE VRTEC SEMEDELA",
+   "pays": "SVN",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-21",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/884517-2026"
+  },
+  {
+   "numero": "884511-2026",
+   "titre": "Allemagne – Appareils de contrôle et d'essai – Lieferung einer Thermogravimetrischen Analyseeinheit",
+   "acheteur": "Deutsches Zentrum für Luft- und Raumfahrt e.V. (DLR)",
+   "pays": "DEU",
+   "publie": "2026-12-18",
+   "date_limite": "2027-02-01",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/884511-2026"
+  },
+  {
+   "numero": "884509-2026",
+   "titre": "Portugal – Réactifs et produits de contraste – Aquisição de Reagentes no Âmbito da Saúde Materna, Diagnóstico Pré Natal e outras, com colocação de equipamento",
+   "acheteur": "Unidade Local de Saúde de Matosinhos, EPE",
+   "pays": "PRT",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-19",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/884509-2026"
+  },
+  {
+   "numero": "884502-2026",
+   "titre": "Italie – Prothèses orthopédiques – PROCEDURA APERTA FINALIZZATA ALL’AFFIDAMENTO DELLA FORNITURA TRIENNALE DI PROTESI, MATERIALE PROTESICO E DISPOSITIVI MEDICI PER LA CHIRURGIA ORTOPEDICA PER LE ESIGENZE DELLA ASL ROMA 1",
+   "acheteur": "ASL Roma 1",
+   "pays": "ITA",
+   "publie": "2026-12-18",
+   "date_limite": "2027-02-01",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/884502-2026"
+  },
+  {
+   "numero": "884490-2026",
+   "titre": "Allemagne – Méthanol – Lieferung Methanol",
+   "acheteur": "Technische Universität Bergakademie Freiberg",
+   "pays": "DEU",
+   "publie": "2026-12-18",
+   "date_limite": "2027-02-04",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/884490-2026"
+  },
+  {
+   "numero": "884459-2026",
+   "titre": "Belgique – Mobilier de bureau – ACCORD-CADRE POUR L’ACHAT, LA LIVRAISON ET LE PLACEMENT DE MOBILIER A LA STIB",
+   "acheteur": "Société des Transports Intercommunaux de Bruxelles",
+   "pays": "BEL",
+   "publie": "2026-12-18",
+   "date_limite": "",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/884459-2026"
+  },
+  {
+   "numero": "884448-2026",
+   "titre": "Allemagne – Matériaux d'entretien routier hivernal – Rahmenvereinbarung zur Lieferung von Streumaterial 2027-2029",
+   "acheteur": "Kreisstadt Homburg Zentrale Vergabestelle",
+   "pays": "DEU",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-18",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/884448-2026"
+  },
+  {
+   "numero": "884440-2026",
+   "titre": "Tchéquie – Instruments de mesure – ALFAGEN – ANALYZÁTOR ORGANICKY VÁZANÝCH HALOGENŮ (AOX)",
+   "acheteur": "AL INVEST Břidličná, a.s.",
+   "pays": "CZE",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-18",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/884440-2026"
+  },
+  {
+   "numero": "884438-2026",
+   "titre": "Pologne – Matériel de recyclage – Dostawa i montaż mobilnej instalacji segregacji odpadów pobudowlanych dla Międzygminnego Kompleksu Unieszkodliwiania Odpadów ProNatura Sp. z o.o.",
+   "acheteur": "Międzygminny Kompleks Unieszkodliwiania Odpadów ProNatura Sp. z o.o.",
+   "pays": "POL",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-18",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/884438-2026"
+  },
+  {
+   "numero": "884434-2026",
+   "titre": "Allemagne – Logiciels et systèmes d'information – Rahmenvertrag - Lieferung von Splunk Lizenzen im Auftrag der neu-itec GmbH",
+   "acheteur": "neu-itec GmbH",
+   "pays": "DEU",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-28",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/884434-2026"
+  },
+  {
+   "numero": "884432-2026",
+   "titre": "France – Poissons, crustacés et produits aquatiques – Fourniture de poissons frais et de produits de la mer",
+   "acheteur": "Ville de Rennes",
+   "pays": "FRA",
+   "publie": "2026-12-18",
+   "date_limite": "2027-02-02",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/884432-2026"
+  },
+  {
+   "numero": "884430-2026",
+   "titre": "Allemagne – Consommables médicaux – 1/DLII6/VM130_RV_Tubus",
+   "acheteur": "Bundesamt für Infrastruktur, Umweltschutz und Dienstleistungen der Bundeswehr",
+   "pays": "DEU",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-18",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/884430-2026"
+  },
+  {
+   "numero": "884413-2026",
+   "titre": "Roumanie – Réactifs de laboratoire – Reactivi de laborator, reactivi chimici si consumabile de laborator -3 loturi in cadrul proiectului de cercetare Grant Agreement nr. 101227725/01.12.2025",
+   "acheteur": "Universitatea de Medicina si Farmacie \"Iuliu Hatieganu\" Cluj-Napoca",
+   "pays": "ROU",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-20",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/884413-2026"
+  },
+  {
+   "numero": "884408-2026",
+   "titre": "Allemagne – Système de radiodiagnostic – VERGABE FRK C-BOGEN",
+   "acheteur": "Frankfurter Rotkreuz-Kliniken e.V.",
+   "pays": "DEU",
+   "publie": "2026-12-18",
+   "date_limite": "",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/884408-2026"
+  },
+  {
+   "numero": "884398-2026",
+   "titre": "Pays-Bas – Machines, matériel et fournitures de bureau, excepté ordinateurs, imprimantes et meubles – Europese aanbesteding Multifunctionals SCOT, OPOHvT, KONOT en SKOLO",
+   "acheteur": "Stichting Christelijk Onderwijs Twenterand en Omstreken",
+   "pays": "NLD",
+   "publie": "2026-12-18",
+   "date_limite": "2027-02-25",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/884398-2026"
+  },
+  {
+   "numero": "884392-2026",
+   "titre": "France – Fruits et légumes transformés – Fourniture de Fruits et légumes crus et cuits 4ème et 5ème gamme pour 9 établissements du GHT Hôpitaux Publics Grand Lille",
+   "acheteur": "CHU de Lille - ES du GHT HPGL",
+   "pays": "FRA",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-22",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/884392-2026"
+  },
+  {
+   "numero": "884390-2026",
+   "titre": "France – Ventilateurs – Acquisition de ventilateurs de plafond et services associés au profit de l’AMPA et de ses adhérents",
+   "acheteur": "Association marchés publics d'Aquitaine - AMPA",
+   "pays": "FRA",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-18",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/884390-2026"
+  },
+  {
+   "numero": "884387-2026",
+   "titre": "Slovaquie – Ostéodensitomètres – Denzitometer",
+   "acheteur": "Fakultná nemocnica Trenčín",
+   "pays": "SVK",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-19",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/884387-2026"
+  },
+  {
+   "numero": "884379-2026",
+   "titre": "Pologne – Logiciels et systèmes d'information – „Dostawa pakietów wsparcia producenta oraz przedłużenie subskrypcji dla eksploatowanego przez Zamek Królewski na Wawelu systemu Infoblox Universal DDI i Infoblox Threat Def",
+   "acheteur": "Zamek Królewski na Wawelu - Państwowe Zbiory Sztuki",
+   "pays": "POL",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-11",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/884379-2026"
+  },
+  {
+   "numero": "884374-2026",
+   "titre": "Grèce – Services de leasing financier – «Ενοίκια χρηματοδοτικής μίσθωσης leasing αυτοκινήτων Δήμου Ιεράπετρας» (με δικαίωμα εξαγοράς στη λήξη της μίσθωσης)",
+   "acheteur": "ΔΗΜΟΣ ΙΕΡΑΠΕΤΡΑΣ",
+   "pays": "GRC",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-13",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/884374-2026"
+  },
+  {
+   "numero": "884371-2026",
+   "titre": "Grèce – Sacs et sachets à ordures en polyéthylène – ΠΡΟΜΗΘΕΙΑ ΕΙΔΩΝ ΚΑΘΑΡΙΟΤΗΤΑΣ ΚΑΙ ΕΥΠΡΕΠΙΣΜΟΥ ΚΑΙ ΛΟΙΠΩΝ ΕΙΔΩΝ ΥΓΙΕΙΝΗΣ ΚΑΙ ΚΑΘΑΡΙΟΤΗΤΑΣ",
+   "acheteur": "ΔΗΜΟΣ ΑΜΑΡΟΥΣΙΟΥ",
+   "pays": "GRC",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-22",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/884371-2026"
+  },
+  {
+   "numero": "884366-2026",
+   "titre": "Pologne – Consommables médicaux – Sukcesywna dostawa różnych wyrobów medycznych m.in. czepki, maski, szczotki, śliniaki, wstrzykiwacze, elektrody, osłony, dreny, łyżki, cewniki, dmuchawki, drenaże, prześcieradła, podkład",
+   "acheteur": "Krakowski Szpital Specjalistyczny im. św. Jana Pawła II",
+   "pays": "POL",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-27",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/884366-2026"
+  },
+  {
+   "numero": "884362-2026",
+   "titre": "Bulgarie – Accessoires de sécurité – Доставка на елементи, балони и плондери за обезопасяване на газопроводи",
+   "acheteur": "БУЛГАРТРАНСГАЗ ЕАД",
+   "pays": "BGR",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-18",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/884362-2026"
+  },
+  {
+   "numero": "884361-2026",
+   "titre": "Belgique – Produits alimentaires, boissons, tabac et produits connexes – Drankenportfolio De Medemens 2027-2031",
+   "acheteur": "FOD Beleid en Ondersteuning",
+   "pays": "BEL",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-22",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/884361-2026"
+  },
+  {
+   "numero": "884354-2026",
+   "titre": "Lituanie – Consommables médicaux – Vienkartinės priemonės aortos stentavimui",
+   "acheteur": "Viešoji įstaiga CPO LT",
+   "pays": "LTU",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-20",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/884354-2026"
+  },
+  {
+   "numero": "884353-2026",
+   "titre": "Pologne – Armes, munitions et pièces associées – Dostawa technicznych środków materiałowych, sprawdzianów i narzędzi specjalnych do broni strzeleckiej i lekkich moździerzy.",
+   "acheteur": "1 REGIONALNA BAZA LOGISTYCZNA",
+   "pays": "POL",
+   "publie": "2026-12-18",
+   "date_limite": "",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/884353-2026"
+  },
+  {
+   "numero": "884348-2026",
+   "titre": "Pologne – Caméras de télévision – Modernizacja systemu CCTV na odcinku A21-A23 oraz C09-C15 wraz z upgradem systemu VMS oraz Desigo CC.",
+   "acheteur": "Zarząd Transportu Miejskiego w Warszawie, działający na podstawie udzielonych pełnomocnictw w imieniu i na rzecz Miasta Stołecznego Warszawa",
+   "pays": "POL",
+   "publie": "2026-12-18",
+   "date_limite": "2026-12-29",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/884348-2026"
+  },
+  {
+   "numero": "884335-2026",
+   "titre": "France – Produits en fonte – 2026F0382_0385EAOOC",
+   "acheteur": "SDEA Alsace-Moselle",
+   "pays": "FRA",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-22",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/884335-2026"
+  },
+  {
+   "numero": "884330-2026",
+   "titre": "Belgique – Équipement de cuisine industrielle – Fourniture, implantation et installation de cellules de refroidissement rapide",
+   "acheteur": "Intercommunale de Soins Spécialisés de Liège",
+   "pays": "BEL",
+   "publie": "2026-12-18",
+   "date_limite": "2026-12-23",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/884330-2026"
+  },
+  {
+   "numero": "884328-2026",
+   "titre": "France – Systèmes d'information dans le domaine médical – Fourniture, installation, paramétrage, mise en service, formation, maintenance et support d’un logiciel dédié à l’identité vigilance dans le cadre des activités d",
+   "acheteur": "CHU AMIENS PICARDIE",
+   "pays": "FRA",
+   "publie": "2026-12-18",
+   "date_limite": "2026-12-22",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/884328-2026"
+  },
+  {
+   "numero": "884322-2026",
+   "titre": "Slovénie – Produits d'information et de promotion – Dobava promocijskega materiala za potrebe Univerze na Primorskem za obdobje štirih let",
+   "acheteur": "UNIVERZA NA PRIMORSKEM UNIVERSITA DEL LITORALE",
+   "pays": "SVN",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-20",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/884322-2026"
+  },
+  {
+   "numero": "884320-2026",
+   "titre": "Croatie – Logiciels et systèmes d'information – Unapređenje sigurnosnih komponenti mreže",
+   "acheteur": "HRVATSKA NARODNA BANKA",
+   "pays": "HRV",
+   "publie": "2026-12-18",
+   "date_limite": "2026-12-24",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/884320-2026"
+  },
+  {
+   "numero": "884317-2026",
+   "titre": "Belgique – Produits de l'élevage, viande et produits à base de viande – VIANDE PROCEDURE OUVERTE 2027",
+   "acheteur": "CPAS de Celles",
+   "pays": "BEL",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-29",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/884317-2026"
+  },
+  {
+   "numero": "884315-2026",
+   "titre": "Portugal – Consommables médicaux – 142000527 - AQUISIÇÃO DE COMPRESSAS PARA A ULSLO EPE, 2027-2029",
+   "acheteur": "Unidade Local de Saúde de Lisboa Ocidental, EPE",
+   "pays": "PRT",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-19",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/884315-2026"
+  },
+  {
+   "numero": "884313-2026",
+   "titre": "France – Services de développement de logiciels de développement de réseaux – Fourniture, déploiement et maintenance d'un logiciel de supervision des infrastructures de recharge pour véhicules électriques",
+   "acheteur": "Syndicat Intercommunal d'Énergies de Maine-et-Loire (Siéml)",
+   "pays": "FRA",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-08",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/884313-2026"
+  },
+  {
+   "numero": "884312-2026",
+   "titre": "Espagne – Réactifs de laboratoire – Antígenos de microorganismos con cesión de autoanalizadores_27SM0174Q",
+   "acheteur": "Consorci Corporació Sanitària Parc Taulí de Sabadell",
+   "pays": "ESP",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-15",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/884312-2026"
+  },
+  {
+   "numero": "884304-2026",
+   "titre": "Pologne – Médicaments divers – Dostawa produktów leczniczych, leków do programów lekowych oraz chemioterapii dla USK-1 w Szczecinie",
+   "acheteur": "Uniwersytecki Szpital Kliniczny nr 1 im. prof. Tadeusza Sokołowskiego PUM w Szczecinie",
+   "pays": "POL",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-19",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/884304-2026"
+  },
+  {
+   "numero": "884288-2026",
+   "titre": "Pologne – Système de surveillance vidéo – „Nowoczesny Monitoring dla bezpiecznych Starachowic” – Etap 2: Dostawa, modernizacja, rozbudowa i wdrożenie systemu Monitoringu Miejskiego",
+   "acheteur": "Gmina Starachowice - Centrum Usług Wspólnych jednostka organizacyjna",
+   "pays": "POL",
+   "publie": "2026-12-18",
+   "date_limite": "2027-02-10",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/884288-2026"
+  },
+  {
+   "numero": "884286-2026",
+   "titre": "Allemagne – Véhicules de lutte contre l'incendie – Wechselladerfahrzeug mit Fahrschulausstattung für die Berufsfeuerwehr Hanau nach DIN 14505:2015-01 bzw. EN 1846-1-3",
+   "acheteur": "Magistrat der Stadt Hanau Amt für Brand- und Bevölkerungsschutz",
+   "pays": "DEU",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-19",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/884286-2026"
+  },
+  {
+   "numero": "884282-2026",
+   "titre": "Allemagne – Papier d'impression – Rahmenvereinbarung zur Lieferung von Büropapier",
+   "acheteur": "Stadt Aachen - Zentrale Vergabestelle FB60/300",
+   "pays": "DEU",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-06",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/884282-2026"
+  },
+  {
+   "numero": "884280-2026",
+   "titre": "Hongrie – Générateurs – Hálózatpótló aggregátorok beszerzése 2027.",
+   "acheteur": "Védelmi Beszerzési Ügynökség Zártkörűen Működő Részvénytársaság",
+   "pays": "HUN",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-20",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/884280-2026"
+  },
+  {
+   "numero": "884279-2026",
+   "titre": "Pologne – Tous les autres produits thérapeutiques – Dostawy asortymentu medycznego jednorazowego użytku oraz asortymentu jednorazowego dla oddziału neurochirurgii na okres 24 miesięcy - sprawa nr Z/107/PN/26",
+   "acheteur": "Regionalny Szpital Specjalistyczny im. dr Władysława Biegańskiego",
+   "pays": "POL",
+   "publie": "2026-12-18",
+   "date_limite": "2026-12-29",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/884279-2026"
+  },
+  {
+   "numero": "884274-2026",
+   "titre": "France – Pièces détachées pour locomotives ou matériel ferroviaire roulant – Fabrication et livraison de bielles de traction et d'écrous des bogies des autorails AMG 800 de l'EPIC CFC",
+   "acheteur": "EPIC U Caminu di Ferru di a Corsica",
+   "pays": "FRA",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-29",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/884274-2026"
+  },
+  {
+   "numero": "884269-2026",
+   "titre": "Finlande – Matériels médicaux, pharmaceutiques et produits de soins personnnels – Leikkaustakit vahvistettu kk, raskaaseen käyttöön traumatologiaan",
+   "acheteur": "HUS-yhtymä",
+   "pays": "FIN",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-19",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/884269-2026"
+  },
+  {
+   "numero": "884260-2026",
+   "titre": "Belgique – Microscopes – Fourniture, installation, mise en service d'un microscope opératoire 3D et OCT et d'un appareil de vitrectomie ainsi que la fourniture des dispositifs médicaux et accessoires associés pour le ser",
+   "acheteur": "Grand Hôpital de Charleroi",
+   "pays": "BEL",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-19",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/884260-2026"
+  },
+  {
+   "numero": "884259-2026",
+   "titre": "Estonie – Matériel roulant – Rail Baltica regionaalse reisijateveo veeremi hange",
+   "acheteur": "AS Eesti Liinirongid",
+   "pays": "EST",
+   "publie": "2026-12-18",
+   "date_limite": "",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/884259-2026"
+  },
+  {
+   "numero": "884248-2026",
+   "titre": "France – Propane liquéfié – Fourniture de gaz propane liquéfié (GPL) et prestations d'exploitation des réseaux propane sur le patrimoine de Creusalis, O.P.H de la Creuse",
+   "acheteur": "Creusalis - Office Public de l'Habitat de la Creuse",
+   "pays": "FRA",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-18",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/884248-2026"
+  },
+  {
+   "numero": "884245-2026",
+   "titre": "Grèce – Défenses d'accostage – Προμήθεια πενήντα (50) πλωτών προσκρουστήρων, τοποθέτηση 39 προσκρουστήρων αφρού και αποξήλωση υφιστάμενων προσκρουστήρων στον λιμένα Κέρκυρας",
+   "acheteur": "ΟΡΓΑΝΙΣΜΟΣ ΛΙΜΕΝΟΣ ΚΕΡΚΥΡΑΣ",
+   "pays": "GRC",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-26",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/884245-2026"
+  },
+  {
+   "numero": "884242-2026",
+   "titre": "Lituanie – Voitures particulières – Automobilių nuomos pirkimas (Atviras konkursas (Tarptautinis))",
+   "acheteur": "Lietuvos sveikatos mokslų universitetas (PV)",
+   "pays": "LTU",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-21",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/884242-2026"
+  },
+  {
+   "numero": "884238-2026",
+   "titre": "Italie – Appareils et instruments médicaux divers – FORNITURA DI DISPOSITIVI MEDICI PER OFTALMOLOGIA",
+   "acheteur": "ASL Roma 2",
+   "pays": "ITA",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-28",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/884238-2026"
+  },
+  {
+   "numero": "884234-2026",
+   "titre": "France – Services de restauration scolaire – Accord cadre à BC avec un maximum relatif à : • La restauration scolaire des élèves des écoles maternelles et élémentaires communales et du Collège Rose SAINT JUST de La Trini",
+   "acheteur": "CAISSE DES ECOLES DE LA TRINITE",
+   "pays": "FRA",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-05",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/884234-2026"
+  },
+  {
+   "numero": "884233-2026",
+   "titre": "Pologne – Imprimantes et traceurs – Dostawa drukarek i komputerów PC dla UMG",
+   "acheteur": "Uniwersytet Morski w Gdyni",
+   "pays": "POL",
+   "publie": "2026-12-18",
+   "date_limite": "2026-12-30",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/884233-2026"
+  },
+  {
+   "numero": "884214-2026",
+   "titre": "Portugal – Bitume et asphalte – Aquisição de bens - Betão betuminoso a quente",
+   "acheteur": "Município de Guimarães",
+   "pays": "PRT",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-15",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/884214-2026"
+  },
+  {
+   "numero": "884206-2026",
+   "titre": "Pologne – Équipements médicaux – Przetarg nieograniczony na sukcesywne dostawy materiałów jednorazowego użytku",
+   "acheteur": "Samodzielny Publiczny Zakład Opieki Zdrowotnej Ministerstwa Spraw Wewnętrznych i Administracji w Białymstoku im. Mariana Zyndrama-Kościałkow",
+   "pays": "POL",
+   "publie": "2026-12-18",
+   "date_limite": "2026-12-30",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/884206-2026"
+  },
+  {
+   "numero": "884204-2026",
+   "titre": "Autriche – Équipements de laboratoire, d'optique et de précision (excepté les lunettes) – Hochdurchsatz-Analysesystem für klinische Chemie und Immunologie",
+   "acheteur": "Tauernkliniken GmbH A.ö. Tauernklinikum - Standort Zell am See",
+   "pays": "AUT",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-19",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/884204-2026"
+  },
+  {
+   "numero": "884203-2026",
+   "titre": "France – Véhicules d'incendie – Acquisition et maintenance des Véhicules Incendie Mousse (VIM) de l’Aéroport La Réunion Roland Garros",
+   "acheteur": "Aéroport de La Réunion Roland Garros (974)",
+   "pays": "FRA",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-11",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/884203-2026"
+  },
+  {
+   "numero": "884197-2026",
+   "titre": "Pologne – Réactifs de laboratoire – Dostawa testów oraz zestawów diagnostycznych dla Zakładu Higieny Weterynaryjnej w Warszawie.",
+   "acheteur": "Wojewódzki Inspektorat Weterynarii z siedzibą w Siedlcach",
+   "pays": "POL",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-18",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/884197-2026"
+  },
+  {
+   "numero": "884193-2026",
+   "titre": "Pologne – Produits pharmaceutiques – DRUGIE POSTĘPOWANIE NA DOSTAWĘ LEKÓW W RAMACH PROGRAMU LEKOWEGO",
+   "acheteur": "„Uzdrowisko Busko-Zdrój” S.A.",
+   "pays": "POL",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-19",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/884193-2026"
+  },
+  {
+   "numero": "884191-2026",
+   "titre": "France – Matériaux de construction routière – Fourniture et livraison de matériaux pour les travaux de voirie communautaire",
+   "acheteur": "Communauté de Communes du Civraisien en Poitou (86)",
+   "pays": "FRA",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-21",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/884191-2026"
+  },
+  {
+   "numero": "884186-2026",
+   "titre": "Allemagne – Véhicules à usage paramédical – Los 40 Fahrzeug Mobile Arztpraxis Mansfeld-Südharz",
+   "acheteur": "Landkreis Mansfeld-Südharz",
+   "pays": "DEU",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-25",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/884186-2026"
+  },
+  {
+   "numero": "884170-2026",
+   "titre": "Espagne – Produits de soins personnels – Contrato Acuerdo Marco de Suministro (CONTR 2026 0000423700)",
+   "acheteur": "Servicio Andaluz de Salud. Complejo Hospitalario Torrecárdenas.",
+   "pays": "ESP",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-20",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/884170-2026"
+  },
+  {
+   "numero": "884160-2026",
+   "titre": "Suisse – Équipement audiovisuel – Berufsbildungszentrum Kanton Schaffhausen - Submission AV-Medien",
+   "acheteur": "Berufsbildungszentrum Kanton Schaffhausen (BBZ) (Drees & Sommer)",
+   "pays": "CHE",
+   "publie": "2026-12-18",
+   "date_limite": "2027-02-08",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/884160-2026"
+  },
+  {
+   "numero": "884159-2026",
+   "titre": "France – Poids lourds – Fourniture et livraison de véhicules divers et engins neufs pour les besoins du Département de l'Aveyron (6 lots)",
+   "acheteur": "DEPARTEMENT DE L'AVEYRON (CD12)",
+   "pays": "FRA",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-20",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/884159-2026"
+  },
+  {
+   "numero": "884154-2026",
+   "titre": "Suisse – Mobilier – Appel d'offres : \"Acquisition en contrat-cadre de mobiliers scolaires\"",
+   "acheteur": "Direction des achats et de la logistique (DAL)",
+   "pays": "CHE",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-08",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/884154-2026"
+  },
+  {
+   "numero": "884138-2026",
+   "titre": "Belgique – Eau lourde, autres isotopes et leurs composés – Supply and delivery of GD-160",
+   "acheteur": "SCK CEN Stichting van Openbaar Nut",
+   "pays": "BEL",
+   "publie": "2026-12-18",
+   "date_limite": "",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/884138-2026"
+  },
+  {
+   "numero": "884137-2026",
+   "titre": "Danemark, Norvège, Islande, Suède – Produits pharmaceutiques – Joint Nordic Procurement of Pharmaceuticals 2028 NF2.1302.a",
+   "acheteur": "Amgros I/S",
+   "pays": "DNK",
+   "publie": "2026-12-18",
+   "date_limite": "2027-02-23",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/884137-2026"
+  },
+  {
+   "numero": "884128-2026",
+   "titre": "Grèce – Carburant diesel – Προμήθεια καυσίμων κίνησης (βενζίνη, πετρέλαιο κίνησης) και πετρελαίου θέρμανσης για τη κάλυψη αναγκών της Περιφερειακής Ενότητας Ευρυτανίας για τα έτη 2027-2028-2029",
+   "acheteur": "ΠΕΡΙΦΕΡΕΙΑ ΣΤΕΡΕΑΣ ΕΛΛΑΔΑΣ",
+   "pays": "GRC",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-25",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/884128-2026"
+  },
+  {
+   "numero": "884122-2026",
+   "titre": "Danemark – Pelles mécaniques, excavateurs, chouleurs et machines de mines – Levering af gravemaskine til AFLD",
+   "acheteur": "AFLD I/S - AFLD I/S",
+   "pays": "DNK",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-05",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/884122-2026"
+  },
+  {
+   "numero": "884119-2026",
+   "titre": "Pologne – Réactifs de laboratoire – DZP.271.40.2026 \"Sukcesywna dostawa odczynników\"",
+   "acheteur": "Wojewódzki Specjalistyczny Szpital Dziecięcy im. św. Ludwika w Krakowie",
+   "pays": "POL",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-05",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/884119-2026"
+  },
+  {
+   "numero": "884114-2026",
+   "titre": "Norvège – Matériaux de construction et articles connexes – Procurement of a framework agreement for construction materials and wood",
+   "acheteur": "Lillehammer Kommune",
+   "pays": "NOR",
+   "publie": "2026-12-18",
+   "date_limite": "2027-02-03",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/884114-2026"
+  },
+  {
+   "numero": "884111-2026",
+   "titre": "Autriche – Appareils et instruments médicaux divers – Rahmenvereinbarung medizinischer Wand- und Deckenversorgungseinheiten",
+   "acheteur": "Tirol Kliniken GmbH",
+   "pays": "AUT",
+   "publie": "2026-12-18",
+   "date_limite": "",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/884111-2026"
+  },
+  {
+   "numero": "884097-2026",
+   "titre": "Espagne – Vaccins – Adquisición de vacunas año 2027",
+   "acheteur": "Departament de Salut",
+   "pays": "ESP",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-18",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/884097-2026"
+  },
+  {
+   "numero": "884090-2026",
+   "titre": "France – Pièces détachées et accessoires pour véhicules et moteurs de véhicules – Accord-cadre de Fourniture de pièces détachées pour les matériels de marque NOREMAT",
+   "acheteur": "Conseil Départemental du Nord",
+   "pays": "FRA",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-28",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/884090-2026"
+  },
+  {
+   "numero": "884087-2026",
+   "titre": "Danemark – Incubateurs – Indkøb af åbne- og lukkede kuvøser - reservedele og tilbehør",
+   "acheteur": "Region Syddanmark",
+   "pays": "DNK",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-18",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/884087-2026"
+  },
+  {
+   "numero": "884083-2026",
+   "titre": "Tchéquie – Équipement de lutte contre l'incendie, de sauvetage et de sécurité – Speciální technické prostředky pro hasiče",
+   "acheteur": "Statutární město Brno",
+   "pays": "CZE",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-21",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/884083-2026"
+  },
+  {
+   "numero": "884081-2026",
+   "titre": "Tchéquie – Produits désinfectants pour les mains – Průběžné dodávky dezinfekčních přípravků",
+   "acheteur": "Městská nemocnice Ostrava, příspěvková organizace",
+   "pays": "CZE",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-18",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/884081-2026"
+  },
+  {
+   "numero": "884077-2026",
+   "titre": "France – Vaccins – Prestations pharmaceutiques dans le cadre du projet NIPH GUARD",
+   "acheteur": "INSERM - Délégation Régionale Paris-IDF Centre-Est",
+   "pays": "FRA",
+   "publie": "2026-12-18",
+   "date_limite": "2027-02-03",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/884077-2026"
+  },
+  {
+   "numero": "884074-2026",
+   "titre": "Portugal – Consommables médicaux – Aquisição de Rinolaringeos com contra colocação de Equipamentos",
+   "acheteur": "Unidade Local de Saúde de Gaia/Espinho, EPE",
+   "pays": "PRT",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-18",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/884074-2026"
+  },
+  {
+   "numero": "884072-2026",
+   "titre": "Bulgarie – Mobilier – „Изработка, доставка и монтаж на обзавждане за нуждите на студентско общежитие Блок 53А към база СОССБОС при МУ-София“",
+   "acheteur": "МЕДИЦИНСКИ УНИВЕРСИТЕТ",
+   "pays": "BGR",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-18",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/884072-2026"
+  },
+  {
+   "numero": "884071-2026",
+   "titre": "Pologne – Postes de travail – Rozbudowa systemu PACS NetRAAD o stacje robocze, licencje przeglądarkowe badań obrazowych, licencje akwizycji i transmisji badań z pracowni diagnostycznych (działanie 5.1.11) oraz dostawa ur",
+   "acheteur": "Narodowy Instytut Kardiologii Stefana Kardynała Wyszyńskiego - Państwowy Instytut Badawczy",
+   "pays": "POL",
+   "publie": "2026-12-18",
+   "date_limite": "2026-12-28",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/884071-2026"
+  },
+  {
+   "numero": "884056-2026",
+   "titre": "France – Conteneurs et poubelles de déchets – Fourniture et implantation de conteneurs enterrés (et pièces détachées), destinés à la collecte des déchets ménagers en point d'apport volontaire sur le territoire de Grand B",
+   "acheteur": "Grand Besançon Métropole",
+   "pays": "FRA",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-25",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/884056-2026"
+  },
+  {
+   "numero": "884054-2026",
+   "titre": "France – Matériel pédagogique – Achat d’un banc de TP sur la liquéfaction de l’azote",
+   "acheteur": "Université Grenoble Alpes",
+   "pays": "FRA",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-25",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/884054-2026"
+  },
+  {
+   "numero": "884048-2026",
+   "titre": "Belgique – Matériel de sonorisation – Fourniture, l'installation et la mise en service d’équipements scénographiques pour la maison rurale \"La Cigale",
+   "acheteur": "Administration Communale de Frasnes-lez-Anvaing",
+   "pays": "BEL",
+   "publie": "2026-12-18",
+   "date_limite": "2026-12-21",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/884048-2026"
+  },
+  {
+   "numero": "884043-2026",
+   "titre": "France – Équipement de sauvetage et d'urgence – Fourniture d'équipements de secours aquatique, de plongée et de surveillance des milieux nautiques",
+   "acheteur": "SDIS76 - Service Départemental d'Incendie et de Secours de la Seine-Maritime",
+   "pays": "FRA",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-19",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/884043-2026"
+  },
+  {
+   "numero": "884039-2026",
+   "titre": "Tchéquie – Unités de disque dur – Rámcová dohoda na dodávku zařízení B2D",
+   "acheteur": "VŠEOBECNÁ ZDRAVOTNÍ POJIŠŤOVNA ČESKÉ REPUBLIKY",
+   "pays": "CZE",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-25",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/884039-2026"
+  },
+  {
+   "numero": "884038-2026",
+   "titre": "France – Bracelet d'identité – FOURNITURE DE BRACELETS D'IDENTIFICATION DES PATIENTS V2",
+   "acheteur": "HUS-Etablissement support du GHT 10",
+   "pays": "FRA",
+   "publie": "2026-12-18",
+   "date_limite": "2027-02-04",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/884038-2026"
+  },
+  {
+   "numero": "884024-2026",
+   "titre": "Pays-Bas – Produits agricoles, de l'élevage, de la pêche, de la sylviculture et produits connexes – DAS Beplanting gemeente Utrecht",
+   "acheteur": "Gemeente Utrecht",
+   "pays": "NLD",
+   "publie": "2026-12-18",
+   "date_limite": "",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/884024-2026"
+  },
+  {
+   "numero": "884023-2026",
+   "titre": "Allemagne – Véhicules de lutte contre l'incendie – Beschaffung eines Tanklöschfahrzeugs TLF 4000 Stadt Quickborn",
+   "acheteur": "Stadt Quickborn",
+   "pays": "DEU",
+   "publie": "2026-12-18",
+   "date_limite": "2027-02-03",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/884023-2026"
+  },
+  {
+   "numero": "884020-2026",
+   "titre": "Pologne – Matériel de recyclage – Dostawa i montaż instalacji do recyklingu odpadów remontowo – budowlanych do RZGO Słajsino",
+   "acheteur": "Celowy Związek Gmin R-XXI",
+   "pays": "POL",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-21",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/884020-2026"
+  },
+  {
+   "numero": "884004-2026",
+   "titre": "Roumanie – Réactifs chimiques – Acord-cadru 48 luni de furnizare reactivi pentru analizoarele și echipamentele periferice din dotarea Serviciului Anatomie Patologică, Secția ATI și UPU",
+   "acheteur": "SPITALUL JUDETEAN DE URGENTA BACAU",
+   "pays": "ROU",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-18",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/884004-2026"
+  },
+  {
+   "numero": "884000-2026",
+   "titre": "Allemagne – Rechargeurs – Beschaffung von AC-Ladestationen",
+   "acheteur": "Berliner Stadtwerke KommunalPartner GmbH",
+   "pays": "DEU",
+   "publie": "2026-12-18",
+   "date_limite": "2026-12-22",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/884000-2026"
+  },
+  {
+   "numero": "883997-2026",
+   "titre": "Finlande – Combustibles à base de bois – Tervolan kunnan lämpökeskuksen puupolttoaineen toimitus",
+   "acheteur": "Tervolan kunta",
+   "pays": "FIN",
+   "publie": "2026-12-18",
+   "date_limite": "2027-02-03",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/883997-2026"
+  },
+  {
+   "numero": "883988-2026",
+   "titre": "Tchéquie – Serveurs – Dodávka 6 ks rackových serverů x86 a související podpory",
+   "acheteur": "Státní pokladna Centrum sdílených služeb, s. p.",
+   "pays": "CZE",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-19",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/883988-2026"
+  },
+  {
+   "numero": "883979-2026",
+   "titre": "France – Outils à main – Fourniture et livraison de mallettes de 1er équipement pour les apprentis de l'AFPA",
+   "acheteur": "AFPA",
+   "pays": "FRA",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-27",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/883979-2026"
+  },
+  {
+   "numero": "883975-2026",
+   "titre": "Pays-Bas – Système de contrôle des accès – IRDC-systemen verzamelcontainers restafval en PBD gemeente Arnhem",
+   "acheteur": "Gemeente Arnhem",
+   "pays": "NLD",
+   "publie": "2026-12-18",
+   "date_limite": "2027-03-10",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/883975-2026"
+  },
+  {
+   "numero": "883973-2026",
+   "titre": "Roumanie – Consommables médicaux – STENT ENTERAL AUTOEXPANDABIL",
    "acheteur": "Spitalul Clinic de Urgenta Bucuresti",
    "pays": "ROU",
-   "publie": "2026-12-17",
-   "date_limite": "2027-01-28",
-   "lien": "https://ted.europa.eu/fr/notice/-/detail/880025-2026"
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-20",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/883973-2026"
   },
   {
-   "numero": "880016-2026",
-   "titre": "Pologne – Endoscopes – (DFP.271.260.2026.EP) Zakup aparatury medycznej ujęty w projekcie pn. „Doposażenie Szpitala Uniwersyteckiego w Krakowie w specjalistyczny sprzęt medyczny, w tym diagnostyczny służący ambulatoryjnej",
-   "acheteur": "SZPITAL UNIWERSYTECKI W KRAKOWIE",
-   "pays": "POL",
-   "publie": "2026-12-17",
-   "date_limite": "2027-01-18",
-   "lien": "https://ted.europa.eu/fr/notice/-/detail/880016-2026"
-  },
-  {
-   "numero": "880014-2026",
-   "titre": "Roumanie – Autobus électriques – MODERNIZAREA SISTEMULUI DE TRANSAPORT PUBLIC DE CALATORI DIN MUNICIPIUL SIBIU, COD SMIS: 350195, constand in Achiziția de autobuze electrice și sisteme conexe",
-   "acheteur": "Municipiul Sibiu",
+   "numero": "883969-2026",
+   "titre": "Roumanie – Équipements médicaux – Acord-cadru de instalare, punere in functiune, instruire personal si service in perioada de garantie diverse aparatură medicală, instrumente chirurgicale, mobilier medical și echipamente",
+   "acheteur": "SPITALUL MUNICIPAL \"DR.POP MIRCEA\" MARGHITA",
    "pays": "ROU",
-   "publie": "2026-12-17",
-   "date_limite": "2026-12-22",
-   "lien": "https://ted.europa.eu/fr/notice/-/detail/880014-2026"
-  },
-  {
-   "numero": "880004-2026",
-   "titre": "Allemagne – Équipement de transport et produits auxiliaires pour le transport – Beschaffung eines automatisierten Shuttlebusses Level4ÖV für einen Testbetrieb in Magdeburg in Verbindung mit dem Einsatz einer Technischen ",
-   "acheteur": "Otto-von-Guericke-Universität Magdeburg, Abt. Beschaffung, Zahlstelle (K13)",
-   "pays": "DEU",
-   "publie": "2026-12-17",
-   "date_limite": "",
-   "lien": "https://ted.europa.eu/fr/notice/-/detail/880004-2026"
-  },
-  {
-   "numero": "879985-2026",
-   "titre": "Espagne – Bandelettes réactives – Suministro de tiras reactivas para la determinación y control del tratamiento anticoagulante oral (tao)",
-   "acheteur": "Servicio Murciano de Salud - Junta de Compras",
-   "pays": "ESP",
-   "publie": "2026-12-17",
-   "date_limite": "2026-12-17",
-   "lien": "https://ted.europa.eu/fr/notice/-/detail/879985-2026"
-  },
-  {
-   "numero": "879981-2026",
-   "titre": "Lettonie – Matériels médicaux, pharmaceutiques et produits de soins personnnels – Medicīnisko iekārtu piederumu piegāde II",
-   "acheteur": "Valsts sabiedrība ar ierobežotu atbildību \"Paula Stradiņa klīniskā universitātes slimnīca\"",
-   "pays": "LVA",
-   "publie": "2026-12-17",
-   "date_limite": "2027-01-18",
-   "lien": "https://ted.europa.eu/fr/notice/-/detail/879981-2026"
-  },
-  {
-   "numero": "879980-2026",
-   "titre": "Portugal – Produits pharmaceutiques – 271A000014 - vários bens - SGTF aquisição",
-   "acheteur": "Unidade Local de Saúde de Santa Maria, EPE",
-   "pays": "PRT",
-   "publie": "2026-12-17",
-   "date_limite": "2027-01-15",
-   "lien": "https://ted.europa.eu/fr/notice/-/detail/879980-2026"
-  },
-  {
-   "numero": "879979-2026",
-   "titre": "Espagne – Produits agrochimiques – CONTRATACIÓN POR LOTES DEL SUMINISTRO DE Bacillus thuringiensis sub. Kurstaki Y ABONO FOLIAR PARA EL FORTALECIMIENTO DE MASAS DE LOS PINOS EN GALICIA, POR PROCEDIMIENTO ABIERTO ARMONIZA",
-   "acheteur": "EMPRESA PUBLICA DE SERVIZOS AGRARIOS GALEGOS, S.A.",
-   "pays": "ESP",
-   "publie": "2026-12-17",
-   "date_limite": "2027-01-20",
-   "lien": "https://ted.europa.eu/fr/notice/-/detail/879979-2026"
-  },
-  {
-   "numero": "879975-2026",
-   "titre": "Finlande – Navires et bateaux – C-luokan monitoimiveneet Etelä-Karjalan pelastuslaitokselle",
-   "acheteur": "Etelä-Karjalan hyvinvointialue",
-   "pays": "FIN",
-   "publie": "2026-12-17",
-   "date_limite": "2027-01-20",
-   "lien": "https://ted.europa.eu/fr/notice/-/detail/879975-2026"
-  },
-  {
-   "numero": "879970-2026",
-   "titre": "Slovaquie – Installations de climatisation – Doplnenie vzduchotechniky do archívov Mestského súdu Bratislava III",
-   "acheteur": "Mestský súd Bratislava III",
-   "pays": "SVK",
-   "publie": "2026-12-17",
-   "date_limite": "2027-01-15",
-   "lien": "https://ted.europa.eu/fr/notice/-/detail/879970-2026"
-  },
-  {
-   "numero": "879968-2026",
-   "titre": "Espagne – Moniteurs – Suministro, instalación y puesta en marcha de equipos asistenciales (aparatos y dispositivos), destinados al plan de montaje de la Unidad de Cuidados Intensivos del Hospital Comarcal del Noroeste",
-   "acheteur": "Servicio Murciano de Salud - Gerencia",
-   "pays": "ESP",
-   "publie": "2026-12-17",
-   "date_limite": "2027-01-20",
-   "lien": "https://ted.europa.eu/fr/notice/-/detail/879968-2026"
-  },
-  {
-   "numero": "879965-2026",
-   "titre": "Italie – Antiseptiques et désinfectants – PROCEDURA APERTA, AI SENSI DELL’ART. 71 DEL D.LGS. 36/2023, PER L’AFFIDAMENTO DELLA FORNITURA ANNUALE DI ANTISETTICI E DISINFETTANTI (CLOREXIDINA), OCCORRENTI ALL’AORN A.CARDAREL",
-   "acheteur": "A.O. CARDARELLI",
-   "pays": "ITA",
-   "publie": "2026-12-17",
-   "date_limite": "2027-01-20",
-   "lien": "https://ted.europa.eu/fr/notice/-/detail/879965-2026"
-  },
-  {
-   "numero": "879953-2026",
-   "titre": "Pays-Bas – Vêtements professionnels, vêtements de travail spéciaux et accessoires – Levering Dienstkleding en persoonlijke beschermingsmiddelen",
-   "acheteur": "Waterschap Noorderzijlvest",
-   "pays": "NLD",
-   "publie": "2026-12-17",
-   "date_limite": "2027-02-03",
-   "lien": "https://ted.europa.eu/fr/notice/-/detail/879953-2026"
-  },
-  {
-   "numero": "879950-2026",
-   "titre": "Espagne – Services relatifs à l'impression – Prestación integral del servicio de impresión, copia y escaneado de la Universidad de La Laguna, con continuidad sobre el parque de 270 equipos multifunción de su propiedad, i",
-   "acheteur": "Rectorado de la Universidad de La Laguna",
-   "pays": "ESP",
-   "publie": "2026-12-17",
-   "date_limite": "2027-01-26",
-   "lien": "https://ted.europa.eu/fr/notice/-/detail/879950-2026"
-  },
-  {
-   "numero": "879946-2026",
-   "titre": "Pologne – Vêtements de protection et de sécurité – Dostawa przedmiotów umundurowania i wyekwipowania - kurtka zimowa czołgisty",
-   "acheteur": "3 Regionalna Baza Logistyczna",
-   "pays": "POL",
-   "publie": "2026-12-17",
-   "date_limite": "",
-   "lien": "https://ted.europa.eu/fr/notice/-/detail/879946-2026"
-  },
-  {
-   "numero": "879942-2026",
-   "titre": "Suisse – Installations de chaudières – EBP-711 KVA Ersatz Seitenwände Feuerraum",
-   "acheteur": "Energie Wasser Bern",
-   "pays": "CHE",
-   "publie": "2026-12-17",
-   "date_limite": "2027-01-25",
-   "lien": "https://ted.europa.eu/fr/notice/-/detail/879942-2026"
-  },
-  {
-   "numero": "879940-2026",
-   "titre": "Lettonie – Travaux de construction de stations de pompage des eaux usées – Notekūdeņu attīrīšanas kompleksa rekonstrukcija un jaunas ēkas projektēšana un būvniecība poligonā “Ķīvītes”",
-   "acheteur": "SIA \"LIEPĀJAS RAS\"",
-   "pays": "LVA",
-   "publie": "2026-12-17",
-   "date_limite": "2027-01-18",
-   "lien": "https://ted.europa.eu/fr/notice/-/detail/879940-2026"
-  },
-  {
-   "numero": "879935-2026",
-   "titre": "Espagne – Détecteurs de gaz – Servicio de mantenimiento y suministro de detectores de gases DGPEIS",
-   "acheteur": "Departament d'Interior i Seguretat Pública",
-   "pays": "ESP",
-   "publie": "2026-12-17",
-   "date_limite": "2027-01-18",
-   "lien": "https://ted.europa.eu/fr/notice/-/detail/879935-2026"
-  },
-  {
-   "numero": "879925-2026",
-   "titre": "Belgique – Chariot élévateurs – Marché de fournitures ayant pour objet l’acquisition de chariots élévateurs",
-   "acheteur": "Office Wallon de la formation professionnelle et de l'emploi",
-   "pays": "BEL",
-   "publie": "2026-12-17",
-   "date_limite": "2027-01-26",
-   "lien": "https://ted.europa.eu/fr/notice/-/detail/879925-2026"
-  },
-  {
-   "numero": "879924-2026",
-   "titre": "Croatie – Véhicules à moteur – Nabava motornih vozila putem operativnog leasinga s ostatkom vrijednosti - operativni leasing 3 grupe na 6 godina",
-   "acheteur": "Hrvatske vode, pravna osoba za upravljanje vodama",
-   "pays": "HRV",
-   "publie": "2026-12-17",
+   "publie": "2026-12-18",
    "date_limite": "2026-12-29",
-   "lien": "https://ted.europa.eu/fr/notice/-/detail/879924-2026"
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/883969-2026"
   },
   {
-   "numero": "879912-2026",
-   "titre": "Pologne – Matériel et fournitures informatiques – Dostawa sprzętu komputerowego dla jednostek Uniwersytetu w Białymstoku (VI)",
-   "acheteur": "Uniwersytet w Białymstoku",
-   "pays": "POL",
-   "publie": "2026-12-17",
-   "date_limite": "2026-12-21",
-   "lien": "https://ted.europa.eu/fr/notice/-/detail/879912-2026"
+   "numero": "883965-2026",
+   "titre": "Belgique – Appareils extincteurs – Raamovereenkomst voor de levering en hervulling van kleine blusmiddelen en bijhorende blusmiddelen voor gebruik tijdens brandweeropleidingen van PAULO",
+   "acheteur": "Provincie Oost-Vlaanderen",
+   "pays": "BEL",
+   "publie": "2026-12-18",
+   "date_limite": "",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/883965-2026"
   },
   {
-   "numero": "879888-2026",
-   "titre": "Italie – Équipement ferroviaire – Fornitura di Dispositivi CEG",
-   "acheteur": "Rete Ferroviaria Italiana S.p.A.",
-   "pays": "ITA",
-   "publie": "2026-12-17",
+   "numero": "883959-2026",
+   "titre": "Autriche – Produits alimentaires, boissons, tabac et produits connexes – Back- und Konditorwaren",
+   "acheteur": "Auftraggeber sind in Los 01-14 die Rep. Österreich (Bund), die BBG sowie alle lt. Kundenliste, in Los 15 die Rep. Österreich (Bund), vertret",
+   "pays": "AUT",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-28",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/883959-2026"
+  },
+  {
+   "numero": "883958-2026",
+   "titre": "Allemagne – Véhicules de lutte contre l'incendie – Lieferung von zwei Gerätenwagen-Logistik 1 für die Freiwillige Feuerwehr Singen",
+   "acheteur": "Stadt Singen, Abteilung Feuerwehr",
+   "pays": "DEU",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-27",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/883958-2026"
+  },
+  {
+   "numero": "883947-2026",
+   "titre": "Grèce – Produits alimentaires, boissons, tabac et produits connexes – ΠΡΟΜΗΘΕΙΑ ΤΡΟΦΙΜΩΝ ΓΙΑ ΤΙΣ ΑΝΑΓΚΕΣ ΤΟΥ ΚΟΙΝΩΝΙΚΟΥ ΠΑΝΤΟΠΩΛΕΙΟΥ ΚΑΙ ΤΩΝ ΒΡΕΦΟΝΗΠΙΑΚΩΝ ΣΤΑΘΜΩΝ ΤΟΥ Δ.Ι",
+   "acheteur": "ΔΗΜΟΣ ΝΕΑΣ ΙΩΝΙΑΣ",
+   "pays": "GRC",
+   "publie": "2026-12-18",
    "date_limite": "2027-01-22",
-   "lien": "https://ted.europa.eu/fr/notice/-/detail/879888-2026"
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/883947-2026"
   },
   {
-   "numero": "879886-2026",
-   "titre": "France – Vaccins – Fourniture de vaccins pour les services de la Collectivité Territoriale de Martinique",
-   "acheteur": "Collectivité Territoriale de Martinique",
-   "pays": "FRA",
-   "publie": "2026-12-17",
-   "date_limite": "2027-01-18",
-   "lien": "https://ted.europa.eu/fr/notice/-/detail/879886-2026"
+   "numero": "883935-2026",
+   "titre": "Bulgarie – Produits alimentaires divers – „Периодични доставки на хранителни продукти до детски и социални заведения на територията на община Априлци за период от две години”",
+   "acheteur": "ОБЩИНА АПРИЛЦИ",
+   "pays": "BGR",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-12",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/883935-2026"
   },
   {
-   "numero": "879882-2026",
-   "titre": "Pologne – Accessoires de cathéter – Dostawa wyrobów medycznych do inwazyjnych zabiegów kardiologicznych",
-   "acheteur": "Górnośląskie Centrum Medyczne im. prof. Leszka Gieca Śląskiego Uniwersytetu Medycznego w Katowicach",
-   "pays": "POL",
-   "publie": "2026-12-17",
-   "date_limite": "2027-01-05",
-   "lien": "https://ted.europa.eu/fr/notice/-/detail/879882-2026"
+   "numero": "883928-2026",
+   "titre": "Pays-Bas – Équipements pour terrain de jeux – Raamovereenkomst Spelen ISNV",
+   "acheteur": "ISNV",
+   "pays": "NLD",
+   "publie": "2026-12-18",
+   "date_limite": "2027-02-08",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/883928-2026"
   },
   {
-   "numero": "879874-2026",
-   "titre": "Pologne – Réactifs de laboratoire – Dostawa materiałów zużywalnych i odczynników wraz z dzierżawą analizatorów do wykonywania badań równowagi kwasowo-zasadowej",
-   "acheteur": "Wielospecjalistyczny Szpital Wojewódzki w Gorzowie Wlkp. Spółka z ograniczoną odpowiedzialnością",
-   "pays": "POL",
-   "publie": "2026-12-17",
+   "numero": "883902-2026",
+   "titre": "Allemagne – Mobilier – Möblierung / Ausstattung - Neubau X & XV",
+   "acheteur": "Universität Konstanz",
+   "pays": "DEU",
+   "publie": "2026-12-18",
+   "date_limite": "2027-02-03",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/883902-2026"
+  },
+  {
+   "numero": "883896-2026",
+   "titre": "Tchéquie – Équipements d'exposition – Dodávka a realizace expozice a interiérů v 1. NP Žerotínského zámku v rámci projektu \"Žerotínský zámek – centrum relaxace a poznání“ II",
+   "acheteur": "Moravskoslezský kraj",
+   "pays": "CZE",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-25",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/883896-2026"
+  },
+  {
+   "numero": "883890-2026",
+   "titre": "Portugal – Réactifs et produits de contraste – Aquisição de testes por sequenciação massiva paralela, reagentes e consumíveis, com contra-consumo de equipamentos",
+   "acheteur": "Instituto Português de Oncologia do Porto Francisco Gentil, EPE",
+   "pays": "PRT",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-17",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/883890-2026"
+  },
+  {
+   "numero": "883887-2026",
+   "titre": "Estonie – Logiciels de sécurité – Procurement of an Authorization Management System, a File Security Control Solution, and Servers (Moldova)",
+   "acheteur": "E-riigi Akadeemia Sihtasutus",
+   "pays": "EST",
+   "publie": "2026-12-18",
    "date_limite": "2027-01-19",
-   "lien": "https://ted.europa.eu/fr/notice/-/detail/879874-2026"
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/883887-2026"
   },
   {
-   "numero": "879870-2026",
-   "titre": "Pologne – Machines diverses à usage spécifique – dostawa elektrycznego zestawu frezującego wraz z usługą wykonania zabudowy na aucie, dostosowanej do pracy z urządzeniem oraz posiadanym zestawem do bezwykopowej renowacji",
-   "acheteur": "Zakład Wodociągów i Kanalizacji spółka z ograniczoną odpowiedzialnością (ZWiK sp. z o.o.)",
+   "numero": "883876-2026",
+   "titre": "Pologne – Produits agricoles, de l'élevage, de la pêche, de la sylviculture et produits connexes – Sukcesywne dostawy produktów żywnościowych do Szkoły Podstawowej nr 381 im. Krzysztofa Kamila Baczyńskiego w Warszawie w ",
+   "acheteur": "Szkoła Podstawowa nr 381 im. Krzysztofa Kamila Baczyńskiego",
    "pays": "POL",
-   "publie": "2026-12-17",
-   "date_limite": "2027-01-19",
-   "lien": "https://ted.europa.eu/fr/notice/-/detail/879870-2026"
-  },
-  {
-   "numero": "879868-2026",
-   "titre": "Pologne – Système de manutention des bagages – Zakup, montaż i uruchomienie zespołu taśmociągów oraz karuzeli bagażowej w Terminalu C",
-   "acheteur": "Górnośląskie Towarzystwo Lotnicze S.A.",
-   "pays": "POL",
-   "publie": "2026-12-17",
+   "publie": "2026-12-18",
    "date_limite": "2027-01-04",
-   "lien": "https://ted.europa.eu/fr/notice/-/detail/879868-2026"
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/883876-2026"
   },
   {
-   "numero": "879863-2026",
-   "titre": "France – Pain – FOURNITURE DE PAIN ET DE VIENNOISERIES POUR LES ETABLISSEMENTS DU GROUPEMENT HOSPITALIER NORD DAUPHINE (GHND)",
-   "acheteur": "CH PIERRE OUDOT",
+   "numero": "883864-2026",
+   "titre": "Slovaquie – Appareillage de commutation pour l'extérieur – VVN vypínače bez SF6",
+   "acheteur": "Stredoslovenská distribučná, a.s.",
+   "pays": "SVK",
+   "publie": "2026-12-18",
+   "date_limite": "",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/883864-2026"
+  },
+  {
+   "numero": "883862-2026",
+   "titre": "Roumanie – Équipement divers – Echipamente depuneri filme subțiri - Echipament pentru depunere în straturi atomice (ALD)",
+   "acheteur": "I.N.C.D. pentru Microtehnologie - I.M.T Bucuresti",
+   "pays": "ROU",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-27",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/883862-2026"
+  },
+  {
+   "numero": "883857-2026",
+   "titre": "Pays-Bas – Feux de circulation – 1-L-0083878-26 Verkeerslantaarns en toebehoren voor de verkeersregelinstallaties van de gemeente Rotterdam",
+   "acheteur": "Gemeente Rotterdam",
+   "pays": "NLD",
+   "publie": "2026-12-18",
+   "date_limite": "2027-02-11",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/883857-2026"
+  },
+  {
+   "numero": "883856-2026",
+   "titre": "Pologne – Consommables médicaux – Dostawa sprzętu jednorazowego użytku do elektrofizjologii wraz z dzierżawą systemu elektroanatomicznego do mapowania 3D z generatorem, dwoma pompami i jednostką przetwarzania sygnału w o",
+   "acheteur": "Specjalistyczny Szpital Miejski im. M. Kopernika w Toruniu",
+   "pays": "POL",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-08",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/883856-2026"
+  },
+  {
+   "numero": "883851-2026",
+   "titre": "Pays-Bas – Mobilier de bureau – Kantoorinrichting",
+   "acheteur": "Omgevingsdienst Noord-Holland Noord",
+   "pays": "NLD",
+   "publie": "2026-12-18",
+   "date_limite": "2027-02-03",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/883851-2026"
+  },
+  {
+   "numero": "883850-2026",
+   "titre": "France – Livres imprimés – Appel d'offres ouvert - Procédure formalisée",
+   "acheteur": "UTLN",
    "pays": "FRA",
-   "publie": "2026-12-17",
-   "date_limite": "2027-01-15",
-   "lien": "https://ted.europa.eu/fr/notice/-/detail/879863-2026"
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-18",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/883850-2026"
   },
   {
-   "numero": "879861-2026",
-   "titre": "Espagne – Caméscopes – SUMINISTRO DE LOS ELEMENTOS NECESARIOS PARA LA AMPLIACIÓN DE LOS PUNTOS DE CONTROL DE VEHÍCULOS Y VIDEOVIGILANCIA EN LA HORTA DE LLEIDA (SUB_OBE_2026_0008)",
-   "acheteur": "Ajuntament de Lleida",
-   "pays": "ESP",
-   "publie": "2026-12-17",
-   "date_limite": "2026-08-03",
-   "lien": "https://ted.europa.eu/fr/notice/-/detail/879861-2026"
+   "numero": "883838-2026",
+   "titre": "France – Gaz naturel – Fourniture et acheminement de gaz naturel et services associés pour les besoins d'Hamaris,d'Ideha et d'Orvitis",
+   "acheteur": "IDELIANS",
+   "pays": "FRA",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-25",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/883838-2026"
   },
   {
-   "numero": "879857-2026",
+   "numero": "883833-2026",
+   "titre": "Lituanie – Gravier, sable, pierre concassée et agrégats – Įvairaus smėlio, augalinio sijoto grunto, žvyro, granito, dolomito ar kito akmens skaldos, atsijų pirkimas",
+   "acheteur": "Grinda UAB (PV)",
+   "pays": "LTU",
+   "publie": "2026-12-18",
+   "date_limite": "",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/883833-2026"
+  },
+  {
+   "numero": "883825-2026",
+   "titre": "Pologne – Équipements et appareils de radio, de télévision, de communication, de télécommunication et équipements connexes – Dostawa wyposażenia scenicznego",
+   "acheteur": "Teatr Polski we Wrocławiu",
+   "pays": "POL",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-20",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/883825-2026"
+  },
+  {
+   "numero": "883800-2026",
+   "titre": "Pologne – Huile diesel – Sukcesywne dostawy oleju napędowego w 2027 roku.",
+   "acheteur": "Zakład Komunikacji Miejskiej Zawiercie sp. z o.o. Organizator postępowania",
+   "pays": "POL",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-19",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/883800-2026"
+  },
+  {
+   "numero": "883798-2026",
+   "titre": "Italie – Mobilier scolaire – Avviso pubblico del Ministero dell&#8217;Istruzione e del Merito &#8211; Unit&#224; di Missione del PNRR, prot. n. 22870 del 03/02/2026, per la fornitura di arredi didattici innovativi destin",
+   "acheteur": "Comune di Cursi",
+   "pays": "ITA",
+   "publie": "2026-12-18",
+   "date_limite": "2026-12-31",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/883798-2026"
+  },
+  {
+   "numero": "883781-2026",
+   "titre": "Allemagne – Bacs-chargeurs – Kettenbagger",
+   "acheteur": "Land Baden-Württemberg, vertreten durch das Regierungspräsidium Karlsruhe - Referat 53.2",
+   "pays": "DEU",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-25",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/883781-2026"
+  },
+  {
+   "numero": "883779-2026",
+   "titre": "Autriche – Produits chimiques – Kauf von Pflanzenschutzmittel Wirkstoff Flazasulfuron - Pflanzenschutzmittel Wirkstoff Flazasulfuron",
+   "acheteur": "ÖBB-Infrastruktur AG",
+   "pays": "AUT",
+   "publie": "2026-12-18",
+   "date_limite": "",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/883779-2026"
+  },
+  {
+   "numero": "883773-2026",
+   "titre": "Allemagne – Produits pharmaceutiques – Open house Arzneimittelrabattverträge zum Wirkstoff Minoxidil, ATC C02DC01",
+   "acheteur": "AOK Rheinland-Pfalz/Saarland - Die Gesundheitskasse",
+   "pays": "DEU",
+   "publie": "2026-12-18",
+   "date_limite": "2028-11-30",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/883773-2026"
+  },
+  {
+   "numero": "883769-2026",
    "titre": "France – Couches en papier – Fourniture de changes complets jetables standards et éco labellisés pour les jeunes enfants",
    "acheteur": "Mairie Tours",
    "pays": "FRA",
-   "publie": "2026-12-17",
+   "publie": "2026-12-18",
    "date_limite": "2027-01-15",
-   "lien": "https://ted.europa.eu/fr/notice/-/detail/879857-2026"
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/883769-2026"
   },
   {
-   "numero": "879856-2026",
-   "titre": "Pologne – Appareils d'endoscopie et d'endochirurgie – Dostawa narzędzi endoskopowych z podziałem na 2 zadania",
-   "acheteur": "Wojewódzki Szpital Zespolony im. L. Rydygiera w Toruniu",
-   "pays": "POL",
-   "publie": "2026-12-17",
-   "date_limite": "2027-01-21",
-   "lien": "https://ted.europa.eu/fr/notice/-/detail/879856-2026"
+   "numero": "883760-2026",
+   "titre": "Grèce – Balayeuses aspiratrices – ΠΡΟΜΗΘΕΙΑ ΗΛΕΚΤΡΙΚΩΝ ΑΝΑΡΡΟΦΗΤΙΚΩΝ ΣΑΡΩΘΡΩΝ ΠΕΖΟΥ ΧΕΙΡΙΣΤΗ",
+   "acheteur": "ΔΗΜΟΣ ΑΘΗΝΑΙΩΝ",
+   "pays": "GRC",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-11",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/883760-2026"
   },
   {
-   "numero": "879844-2026",
-   "titre": "France – Sèche-linge – Fourniture, livraison, installation, mise en service d'équipements de blanchisserie et travaux connexes",
-   "acheteur": "GIE Blanchisserie Hospitalière SAUCONA",
-   "pays": "FRA",
-   "publie": "2026-12-17",
-   "date_limite": "2027-02-05",
-   "lien": "https://ted.europa.eu/fr/notice/-/detail/879844-2026"
+   "numero": "883759-2026",
+   "titre": "Pays-Bas – Logiciels et systèmes d'information – Sociaal Domein-software",
+   "acheteur": "Gemeente Nijkerk",
+   "pays": "NLD",
+   "publie": "2026-12-18",
+   "date_limite": "2027-02-08",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/883759-2026"
   },
   {
-   "numero": "879818-2026",
-   "titre": "Bulgarie – Camions à benne basculante – „Доставка на нова специализирана техника за нуждите на „ВиК“ ООД -Русе“, по две обособени позиции",
-   "acheteur": "ВОДОСНАБДЯВАНЕ И КАНАЛИЗАЦИЯ ООД",
-   "pays": "BGR",
-   "publie": "2026-12-17",
-   "date_limite": "2027-01-18",
-   "lien": "https://ted.europa.eu/fr/notice/-/detail/879818-2026"
-  },
-  {
-   "numero": "879816-2026",
-   "titre": "Italie – Appareils et instruments médicaux divers – FORNITURA IN SOMMINISTRAZIONE PER ANNI QUATTRO DI DISPOSITIVI COMPATIBILI CON SISTEMA STRYKER NEPTUNE 3 PER LA UOSD BLOCCO OPERATORIO DEL GOM",
-   "acheteur": "GRANDE OSPEDALE METROPOLITANO BIANCHI MELACRINO MORELLI",
+   "numero": "883743-2026",
+   "titre": "Italie – Balais et brosses et autres articles de divers types – PROCEDURA APERTA PER L'AFFIDAMENTO DELLA FORNITURA DI ATTREZZI E MATERIALI VARI PER SPAZZAMENTO SUDDIVISA IN 3 LOTTI, PER UN PERIODO DI 36 (TRENTASEI) MESI",
+   "acheteur": "AMA S.p.A.",
    "pays": "ITA",
-   "publie": "2026-12-17",
-   "date_limite": "2027-02-17",
-   "lien": "https://ted.europa.eu/fr/notice/-/detail/879816-2026"
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-28",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/883743-2026"
   },
   {
-   "numero": "879810-2026",
-   "titre": "Allemagne – Produits de nettoyage – Rahmenvereinbarung Kauf und Lieferung von Reinigungsartikeln",
-   "acheteur": "Land Schleswig-Holstein vertreten durch die Gebäudemanagement Schleswig-Holstein AöR",
-   "pays": "DEU",
-   "publie": "2026-12-17",
-   "date_limite": "2027-01-29",
-   "lien": "https://ted.europa.eu/fr/notice/-/detail/879810-2026"
-  },
-  {
-   "numero": "879804-2026",
-   "titre": "Tchéquie – Systèmes d'information dans le domaine financier – ÚVN-VoFN Praha - Modernizace klíčových informačních systémů v ÚVN - Ekonomický informační systém",
-   "acheteur": "Ústřední vojenská nemocnice - Vojenská fakultní nemocnice Praha",
-   "pays": "CZE",
-   "publie": "2026-12-17",
-   "date_limite": "2027-01-12",
-   "lien": "https://ted.europa.eu/fr/notice/-/detail/879804-2026"
-  },
-  {
-   "numero": "879802-2026",
-   "titre": "Croatie – Produits alimentaires divers – Namirnice",
-   "acheteur": "Opća bolnica \"Dr. Anđelko Višić\" Bjelovar",
-   "pays": "HRV",
-   "publie": "2026-12-17",
-   "date_limite": "2026-12-24",
-   "lien": "https://ted.europa.eu/fr/notice/-/detail/879802-2026"
-  },
-  {
-   "numero": "879801-2026",
-   "titre": "Suède – Systèmes d'alarme – Upphandling central lösning för trygghetslarm och trygghetsskapande teknik",
-   "acheteur": "Äldreförvaltningen",
-   "pays": "SWE",
-   "publie": "2026-12-17",
-   "date_limite": "2027-01-29",
-   "lien": "https://ted.europa.eu/fr/notice/-/detail/879801-2026"
-  },
-  {
-   "numero": "879800-2026",
-   "titre": "Croatie – Pneus pour charges légères et lourdes – AUTOGUME",
-   "acheteur": "ČISTOĆA d.o.o.",
-   "pays": "HRV",
-   "publie": "2026-12-17",
-   "date_limite": "2027-01-05",
-   "lien": "https://ted.europa.eu/fr/notice/-/detail/879800-2026"
-  },
-  {
-   "numero": "879799-2026",
-   "titre": "France – Machines-outils pour le travail de la céramique – Upgrade machine de stéréolithographie",
-   "acheteur": "UCBL",
-   "pays": "FRA",
-   "publie": "2026-12-17",
-   "date_limite": "2027-01-29",
-   "lien": "https://ted.europa.eu/fr/notice/-/detail/879799-2026"
-  },
-  {
-   "numero": "879798-2026",
-   "titre": "Autriche – Équipements médicaux – AKH CTMT - 6256 - Automatisiertes Portionierungssystem",
-   "acheteur": "Wiener Gesundheitsverbund - Universitätsklinikum AKH Wien",
-   "pays": "AUT",
-   "publie": "2026-12-17",
-   "date_limite": "2027-01-22",
-   "lien": "https://ted.europa.eu/fr/notice/-/detail/879798-2026"
-  },
-  {
-   "numero": "879787-2026",
-   "titre": "Roumanie – Spectromètre de masse – Achizitie de Spectrometre pentru analiza calitativa si cantitativa în cadrul proiectului “Hub-ul Român de Hidrogen și Noi Tehnologii Energetice – Ro-HydroHub” Cod SMIS 351358",
-   "acheteur": "INSTITUTUL NATIONAL DE CERCETARE-DEZVOLTARE PENTRU TEHNOLOGII CRIOGENICE SI IZOTOPICE - ICSI RM. VALCEA",
+   "numero": "883738-2026",
+   "titre": "Roumanie – Autobus et cars – Achiziție de 5 cpl - Autobuz pentru implementarea Proiectului ”Creșterea mobilității tactice pentru susținerea centrelor integrate de screening și asigurarea ordinii publice în zona frontiere",
+   "acheteur": "Unitatea Militara 0251 Bucuresti",
    "pays": "ROU",
-   "publie": "2026-12-17",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-29",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/883738-2026"
+  },
+  {
+   "numero": "883735-2026",
+   "titre": "Pologne – Produits alimentaires, boissons, tabac et produits connexes – Sukcesywna dostawa artykułów spożywczych do SP ZOZ Sanatorium Uzdrowiskowego MSWiA w Sopocie.",
+   "acheteur": "Samodzielny Publiczny Zakład Opieki Zdrowotnej Sanatorium Uzdrowiskowe Ministerstwa Spraw Wewnętrznych i Administracji w Sopocie",
+   "pays": "POL",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-05",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/883735-2026"
+  },
+  {
+   "numero": "883729-2026",
+   "titre": "Hongrie – Rails et accessoires – Csavarbiztosító gyűrű beszerzése 2027",
+   "acheteur": "MÁV Pályaműködtetési Zártkörűen Működő Részvénytársaság",
+   "pays": "HUN",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-19",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/883729-2026"
+  },
+  {
+   "numero": "883722-2026",
+   "titre": "Bulgarie – Articles d'habillement – Изработка и доставка на униформено облекло за служителите на Столичен Инспекторат към Столична община",
+   "acheteur": "СТОЛИЧНА ОБЩИНА",
+   "pays": "BGR",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-21",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/883722-2026"
+  },
+  {
+   "numero": "883717-2026",
+   "titre": "Lettonie – Matériels médicaux, pharmaceutiques et produits de soins personnnels – Medicīnas ierīču trombektomijas procedūras veikšanai akūtu cerebrālu infarktu gadījumos un invazīvās kardioloģijas medicīnas preču piegāde",
+   "acheteur": "Sabiedrība ar ierobežotu atbildību \"Daugavpils reģionālā slimnīca\"",
+   "pays": "LVA",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-04",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/883717-2026"
+  },
+  {
+   "numero": "883695-2026",
+   "titre": "France – Panneaux de signalisation routière – FOURNITURE ET LIVRAISON DE DIVERS MATERIELS DE SIGNALISATION ROUTIERE POUR LA VILLE DE LORIENT",
+   "acheteur": "VILLE DE LORIENT",
+   "pays": "FRA",
+   "publie": "2026-12-18",
+   "date_limite": "2027-02-15",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/883695-2026"
+  },
+  {
+   "numero": "883686-2026",
+   "titre": "Espagne – Consommables médicaux – Contrato Acuerdo Marco de Suministro (CONTR 2026 0000429062)",
+   "acheteur": "Servicio Andaluz de Salud. Hospital Universitario de Málaga",
+   "pays": "ESP",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-18",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/883686-2026"
+  },
+  {
+   "numero": "883684-2026",
+   "titre": "Belgique – Rechargeurs – Raamovereenkomst laadpalen voor (dienst)voertuigen stad Leuven - aankoop, levering, plaatsing en onderhoud 2027-2033",
+   "acheteur": "Leuven",
+   "pays": "BEL",
+   "publie": "2026-12-18",
+   "date_limite": "",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/883684-2026"
+  },
+  {
+   "numero": "883675-2026",
+   "titre": "Allemagne – Logiciels et systèmes d'information – Pflege von ALM-Software",
+   "acheteur": "Informationstechnikzentrum Bund (ITZBund)",
+   "pays": "DEU",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-14",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/883675-2026"
+  },
+  {
+   "numero": "883670-2026",
+   "titre": "Allemagne – Analyseurs de sang – Vernetzte Blutzuckermessung RKH Gesundheit",
+   "acheteur": "RKH Regionale Kliniken Holding und Services GmbH",
+   "pays": "DEU",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-05",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/883670-2026"
+  },
+  {
+   "numero": "883657-2026",
+   "titre": "Slovaquie – Chaudière de chauffage urbain – Rozšírenie zdroja tepla a teplovodné prípojky CZT v Detve",
+   "acheteur": "BYTES, s.r.o.",
+   "pays": "SVK",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-29",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/883657-2026"
+  },
+  {
+   "numero": "883646-2026",
+   "titre": "Chypre – Huiles lubrifiantes et agents lubrifiants – 694/2026_Supply of Cylinder Oil for ICE Plant No.1 at Dhekelia Power Station",
+   "acheteur": "Electricity Authority of Cyprus",
+   "pays": "CYP",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-08",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/883646-2026"
+  },
+  {
+   "numero": "883633-2026",
+   "titre": "Suède – Mobilier scolaire – Skolmöbler 2026",
+   "acheteur": "Specialpedagogiska Skolmyndigheten",
+   "pays": "SWE",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-31",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/883633-2026"
+  },
+  {
+   "numero": "883632-2026",
+   "titre": "France – Réactifs de laboratoire – fourniture de produits chimiques, huiles à immersion pour microscopie, réactifs pour anatomie cytologie pathologiques et prestations de service associées destinée à l’ensemble des établ",
+   "acheteur": "AGEPS APHP",
+   "pays": "FRA",
+   "publie": "2026-12-18",
+   "date_limite": "2027-02-01",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/883632-2026"
+  },
+  {
+   "numero": "883631-2026",
+   "titre": "Belgique – Outils, serrures, clés, charnières, fermoirs, chaînes et ressorts – Raamovereenkomst voor het leveren van gereedschappen, ijzerwaren, beslag en sloten",
+   "acheteur": "Woonhaven Antwerpen",
+   "pays": "BEL",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-06",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/883631-2026"
+  },
+  {
+   "numero": "883623-2026",
+   "titre": "Allemagne – Véhicules de lutte contre l'incendie – Einsatzleitwagen 1 für die Feuerwehren der Gemeinden des Amtes Landhagen gemäß DIN SPEC 14507-2 inklusive feuerwehrtechnischem Ausbau sowie Funk-und Kommunikationstechni",
+   "acheteur": "Amt Landhagen",
+   "pays": "DEU",
+   "publie": "2026-12-18",
+   "date_limite": "2027-02-09",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/883623-2026"
+  },
+  {
+   "numero": "883619-2026",
+   "titre": "Bulgarie – Câble blindé – Доставка на екранирани контролни кабели",
+   "acheteur": "Електроразпределение Юг ЕАД",
+   "pays": "BGR",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-22",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/883619-2026"
+  },
+  {
+   "numero": "883615-2026",
+   "titre": "Pays-Bas – Mobilier – Refurbishment and logistic services for seats and seat components in rolling stock.",
+   "acheteur": "NS Groep N.V.",
+   "pays": "NLD",
+   "publie": "2026-12-18",
+   "date_limite": "",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/883615-2026"
+  },
+  {
+   "numero": "883607-2026",
+   "titre": "Pologne – Simulateur de recherche, d'essai et scientifique et technique – Dostawa małoobszarowego ksenonowego symulatora światła słonecznego dla Wydziału Matematyki, Fizyki i Informatyki Uniwersytetu Gdańskiego",
+   "acheteur": "Uniwersytet Gdański",
+   "pays": "POL",
+   "publie": "2026-12-18",
+   "date_limite": "2026-12-30",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/883607-2026"
+  },
+  {
+   "numero": "883601-2026",
+   "titre": "Pologne – Balayeuses – Dostawa zamiatarki samojezdnej",
+   "acheteur": "Międzygminny Kompleks Unieszkodliwiania Odpadów ProNatura Sp. z o.o.",
+   "pays": "POL",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-18",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/883601-2026"
+  },
+  {
+   "numero": "883600-2026",
+   "titre": "Espagne – Mobilier de laboratoire – Suministro de mobiliario técnico, equipamiento auxiliar y material de apoyo para las nuevas instalaciones de nivel 3 de contención biológica para el Laboratorio Central de Veterinaria ",
+   "acheteur": "Dirección General de Sanidad de la Producción Agroalimentaria y Bienestar Animal",
+   "pays": "ESP",
+   "publie": "2026-12-18",
    "date_limite": "2027-01-25",
-   "lien": "https://ted.europa.eu/fr/notice/-/detail/879787-2026"
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/883600-2026"
+  },
+  {
+   "numero": "883598-2026",
+   "titre": "Pays-Bas – Poids lourds – Kraan-haakarm vrachtwagen met afzetcontainers voor de Gemeente Leudal",
+   "acheteur": "Gemeente Leudal",
+   "pays": "NLD",
+   "publie": "2026-12-18",
+   "date_limite": "2027-02-04",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/883598-2026"
+  },
+  {
+   "numero": "883592-2026",
+   "titre": "Espagne – Systèmes et appareils de surveillance et de sécurité – Am Sica Suministro E Instalación De Equipamiento De Seguridad, Edición 6",
+   "acheteur": "Aena. Presidencia. Consejero Delegado",
+   "pays": "ESP",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-18",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/883592-2026"
+  },
+  {
+   "numero": "883591-2026",
+   "titre": "Irlande – Graines – Pre-Qualification Questionnaire for admittance to a Dynamic Purchasing System for the provision Forest Reproductive Material 2026 - 2036",
+   "acheteur": "Coillte CGA",
+   "pays": "IRL",
+   "publie": "2026-12-18",
+   "date_limite": "",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/883591-2026"
+  },
+  {
+   "numero": "883576-2026",
+   "titre": "Pologne – Services de réparation et d'entretien – Usługi konserwacji nieruchomości zabudowanej położonej w obszarze działania Oddziału Terenowego Warmińsko - Mazurskiego przy al. Wojska Polskiego 9A w Giżycku.",
+   "acheteur": "AMW Towarzystwo Budownictwa Społecznego \"KWATERA\" Sp. z o.o.",
+   "pays": "POL",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-18",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/883576-2026"
+  },
+  {
+   "numero": "883569-2026",
+   "titre": "Pologne – Équipements médicaux – Dostawa elementów zużywalnych wraz z dzierżawą wiertarek operacyjnych dla SPWSZ",
+   "acheteur": "Samodzielny Publiczny Wojewódzki Szpital Zespolony w Szczecinie",
+   "pays": "POL",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-22",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/883569-2026"
+  },
+  {
+   "numero": "883565-2026",
+   "titre": "Croatie – Machines à cintrer, à plier, à dresser ou à aplanir – UREĐAJ ZA SAVIJANJE I RAVNANJE TRAMVAJSKIH TRAČNICA",
+   "acheteur": "GRAD ZAGREB",
+   "pays": "HRV",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-22",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/883565-2026"
+  },
+  {
+   "numero": "883556-2026",
+   "titre": "Tchéquie – Services horticoles – Údržba zeleně, zahradních a květinových ploch a související arboristické služby na území statutárního města Kladna - II",
+   "acheteur": "Statutární město Kladno",
+   "pays": "CZE",
+   "publie": "2026-12-18",
+   "date_limite": "",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/883556-2026"
+  },
+  {
+   "numero": "883543-2026",
+   "titre": "Lituanie – Véhicules à moteur – Transporto nuoma",
+   "acheteur": "Lietuvos kariuomenės Generolo Adolfo Ramanausko kovinio rengimo centras",
+   "pays": "LTU",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-06",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/883543-2026"
+  },
+  {
+   "numero": "883539-2026",
+   "titre": "Italie – Réactifs de laboratoire – Fornitura in service di sistemi analitici completi per elettroforesi delle proteine nel siero ed in altri liquidi biologici e materiale di consumo",
+   "acheteur": "ASL BR",
+   "pays": "ITA",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-21",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/883539-2026"
+  },
+  {
+   "numero": "883538-2026",
+   "titre": "Pays-Bas – Conteneurs à déchets – Leveren, plaatsen en onderhouden van perscontainers voor oud papier en karton",
+   "acheteur": "Gemeente Zoetermeer",
+   "pays": "NLD",
+   "publie": "2026-12-18",
+   "date_limite": "2027-02-05",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/883538-2026"
+  },
+  {
+   "numero": "883535-2026",
+   "titre": "Suède – Équipements médicaux – Intensivvårdsventilatorer (IVA)",
+   "acheteur": "Region Gotland",
+   "pays": "SWE",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-26",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/883535-2026"
+  },
+  {
+   "numero": "883509-2026",
+   "titre": "Italie – Réactifs de laboratoire – Service Anatomia Patologica",
+   "acheteur": "A.O. SANTOBONO PAUSILIPON",
+   "pays": "ITA",
+   "publie": "2026-12-18",
+   "date_limite": "2027-02-10",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/883509-2026"
+  },
+  {
+   "numero": "883500-2026",
+   "titre": "Allemagne – Unité centrale de traitement – Beschaffung eines GPU-basierten Hochleistungsrechners",
+   "acheteur": "Otto-von-Guericke-Universität Magdeburg, Abt. Beschaffung, Zahlstelle (K13)",
+   "pays": "DEU",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-29",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/883500-2026"
+  },
+  {
+   "numero": "883495-2026",
+   "titre": "Portugal – Fournitures jetables pour restauration – PR2026/5791 - Descart. Mat. N/ Recup. EPI Mat. Lim",
+   "acheteur": "Serviço de Utilização Comum dos Hospitais",
+   "pays": "PRT",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-18",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/883495-2026"
+  },
+  {
+   "numero": "883489-2026",
+   "titre": "France – Oxygène – FOURNITURE DE GAZ MEDICAUX ET LOCATION DE BOUTEILLES SOUS FORME DE SPECIALITE PHARMACEUTIQUE",
+   "acheteur": "SDIS du Pas-de-Calais",
+   "pays": "FRA",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-19",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/883489-2026"
+  },
+  {
+   "numero": "883487-2026",
+   "titre": "Estonie – Logiciels et systèmes informatiques divers – Taastuvenergia haldussüsteemi (REMS) juurutus ja litsentsid",
+   "acheteur": "Eesti Energia AS",
+   "pays": "EST",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-22",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/883487-2026"
+  },
+  {
+   "numero": "883486-2026",
+   "titre": "Espagne – Caméscopes – CONTRACTACIÓN MIXTA DEL SUMINISTRO, OBRA Y SERVICIOS PARA LA IMPLANTACIÓN DELS SISTEMA DE VIDEOVIGILÁNCIA AL MUNICIPIO DE SANT JUST DESVERN.",
+   "acheteur": "Ajuntament de Sant Just Desvern",
+   "pays": "ESP",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-18",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/883486-2026"
+  },
+  {
+   "numero": "883465-2026",
+   "titre": "Allemagne – Machines, appareils, équipements et consommables électriques; éclairage – Kernkomponenten der Leistungselektronik und Prüffeld-Ausstattung",
+   "acheteur": "Brandenburgische Technische Universität Cottbus-Senftenberg",
+   "pays": "DEU",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-19",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/883465-2026"
+  },
+  {
+   "numero": "883464-2026",
+   "titre": "France – Mobilier médical – Acquisition de mobiliers, d’équipements et de solutions d’aménagement dédiés aux espaces de soins et à la prise en charge ambulatoire",
+   "acheteur": "RESAH",
+   "pays": "FRA",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-15",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/883464-2026"
+  },
+  {
+   "numero": "883462-2026",
+   "titre": "Autriche – Pièces détachées pour locomotives ou matériel ferroviaire roulant – - Beschaffung von Hauptschalter für ÖBB Lokomotiven",
+   "acheteur": "ÖBB-Technische Services-Gesellschaft mbH",
+   "pays": "AUT",
+   "publie": "2026-12-18",
+   "date_limite": "",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/883462-2026"
+  },
+  {
+   "numero": "883459-2026",
+   "titre": "France – Acier – FOURNITURE DE LA MATIERE PREMIERE DANS LE CADRE DE LA FABRICATION DES TINS DU DOCK &amp;quot;ARCHIMEDE&amp;quot; - HAROPA PORT ROUEN",
+   "acheteur": "Grand port fluvio maritime de l'axe Seine - Direction territoriale de Rouen",
+   "pays": "FRA",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-25",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/883459-2026"
+  },
+  {
+   "numero": "883443-2026",
+   "titre": "Finlande – Pipelines, tuyauterie, conduites, gainage, tubage et articles connexes – Muoviputket ja kaivot",
+   "acheteur": "Stara (Helsingin kaupungin rakentamispalveluliikelaitos)",
+   "pays": "FIN",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-20",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/883443-2026"
+  },
+  {
+   "numero": "883436-2026",
+   "titre": "Bulgarie – Éléments automobiles – Доставка на резервни части, консумативи, гуми и други компоненти, включваща тяхното вграждане и поддръжката на автомобилния парк на Възложителя, PPD26-145",
+   "acheteur": "Електроразпределителни мрежи Запад ЕАД",
+   "pays": "BGR",
+   "publie": "2026-12-18",
+   "date_limite": "2027-02-01",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/883436-2026"
+  },
+  {
+   "numero": "883422-2026",
+   "titre": "Allemagne – Microscopes électroniques à balayage – Rasterelektronenmikroskop mit gekoppelter energiedispersiver Röntgenspektroskopie (REM-EDX)",
+   "acheteur": "Zentrum für BrennstoffzellenTechnik GmbH",
+   "pays": "DEU",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-18",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/883422-2026"
+  },
+  {
+   "numero": "883420-2026",
+   "titre": "France – Appareils de détection – Remplacement des portiques de détection radiologique",
+   "acheteur": "Commissariat à l'énergie atomique et aux énergies alternatives",
+   "pays": "FRA",
+   "publie": "2026-12-18",
+   "date_limite": "",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/883420-2026"
+  },
+  {
+   "numero": "883408-2026",
+   "titre": "Pays-Bas – Appareils de contrôle et d'essai – Meetversterkers / Data acquisition systems",
+   "acheteur": "Rijksdienst voor het wegverkeer",
+   "pays": "NLD",
+   "publie": "2026-12-18",
+   "date_limite": "2027-03-11",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/883408-2026"
+  },
+  {
+   "numero": "883398-2026",
+   "titre": "France – Équipements de laboratoire, d'optique et de précision (excepté les lunettes) – Fourniture, livraison, installation, mise en service et formation d’un système de dépôt par ablation laser pulsé (PLD) pour le dépôt",
+   "acheteur": "Centre National de la Recherche Scientifique Délégation Ile de France Gif sur Yvette",
+   "pays": "FRA",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-11",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/883398-2026"
+  },
+  {
+   "numero": "883395-2026",
+   "titre": "Roumanie – Produits nutritionnels spéciaux – ALIMENTATIE SPECIFICA",
+   "acheteur": "Spitalul Clinic de Urgenta pentru Copii Louis Turcanu",
+   "pays": "ROU",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-29",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/883395-2026"
+  },
+  {
+   "numero": "883385-2026",
+   "titre": "Finlande – Électricité – Sähköenergian hankinta",
+   "acheteur": "Pirkan Opiskelija-asunnot Oy",
+   "pays": "FIN",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-20",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/883385-2026"
+  },
+  {
+   "numero": "883375-2026",
+   "titre": "Pologne – Consommables médicaux – Dostawa sprzętu medycznego jednorazowego i wielorazowego użytku.",
+   "acheteur": "Wojewódzki Szpital Zespolony im. Stanisława Rybickiego w Skierniewicach",
+   "pays": "POL",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-20",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/883375-2026"
+  },
+  {
+   "numero": "883373-2026",
+   "titre": "Pologne – Logiciels et systèmes d'information – Dostawa licencji do gotowej Aplikacji typu Symptom Checker.",
+   "acheteur": "Centrum e-Zdrowia",
+   "pays": "POL",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-15",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/883373-2026"
+  },
+  {
+   "numero": "883372-2026",
+   "titre": "France – Machines diverses à usage général et à usage spécial – Achat d’une ligne automatisée de traitement des biberons d’animalerie pour le LEAT antenne Imagine de la SFR Necker INSERM US24",
+   "acheteur": "Université Paris Cité",
+   "pays": "FRA",
+   "publie": "2026-12-18",
+   "date_limite": "2027-02-11",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/883372-2026"
+  },
+  {
+   "numero": "883368-2026",
+   "titre": "Tchéquie – Énergie solaire – „Instalace FVE na budově sportovního komplexu STaRS Třinec“",
+   "acheteur": "Správa tělovýchovných a rekreačních služeb města Třinec (STaRS)",
+   "pays": "CZE",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-13",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/883368-2026"
+  },
+  {
+   "numero": "883367-2026",
+   "titre": "Allemagne – Combustibles à base de bois – Lieferung von Holzpellets als Brennstoff",
+   "acheteur": "Landeshauptstadt Hannover - Fachbereich Gebäudemanagement",
+   "pays": "DEU",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-18",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/883367-2026"
+  },
+  {
+   "numero": "883365-2026",
+   "titre": "Lituanie – Chemises polo – Vasariniai marškinėliai trump. rankovėmis (polo)",
+   "acheteur": "Viešojo saugumo tarnyba prie Vidaus reikalų ministerijos",
+   "pays": "LTU",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-28",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/883365-2026"
+  },
+  {
+   "numero": "883360-2026",
+   "titre": "Croatie – Mobilier de bibliothèque – NAMJEŠTAJ I OPREMA ZA KNJIŽNICE OSNOVNIH ŠKOLA",
+   "acheteur": "GRAD ZAGREB",
+   "pays": "HRV",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-05",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/883360-2026"
+  },
+  {
+   "numero": "883353-2026",
+   "titre": "Allemagne – Vêtements d'extérieur – Lieferung Blouson Feuerwehr",
+   "acheteur": "Logistik Zentrum Niedersachsen - Landesbetrieb",
+   "pays": "DEU",
+   "publie": "2026-12-18",
+   "date_limite": "2027-03-04",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/883353-2026"
+  },
+  {
+   "numero": "883348-2026",
+   "titre": "Belgique – Produits d'alimentation entérale – RAAMOVEREENKOMST VOOR LEVERINGEN - Sondevoeding, sondes en andere toebehoren voor AZ Ganda",
+   "acheteur": "Algemeen Ziekenhuis Jan Palfijn Gent AV",
+   "pays": "BEL",
+   "publie": "2026-12-18",
+   "date_limite": "",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/883348-2026"
+  },
+  {
+   "numero": "883329-2026",
+   "titre": "Pays-Bas – Logiciels de reconnaissance vocale – Gesprekstranscriptietool Sociaal Domein Gemeente Sittard-Geleen",
+   "acheteur": "gemeente Sittard-Geleen",
+   "pays": "NLD",
+   "publie": "2026-12-18",
+   "date_limite": "2027-02-16",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/883329-2026"
+  },
+  {
+   "numero": "883326-2026",
+   "titre": "Portugal – Consommables médicaux – 142000527 - AQUISIÇÃO DE COMPRESSAS PARA A ULSLO EPE, 2027-2029",
+   "acheteur": "Unidade Local de Saúde de Lisboa Ocidental, EPE",
+   "pays": "PRT",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-19",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/883326-2026"
+  },
+  {
+   "numero": "883323-2026",
+   "titre": "Italie – Bitume – ID.4748 - GARA EUROPEA A PROCEDURA APERTA PER L&#8217;ATTIVAZIONE DI UNA CONVENZIONE AI SENSI DELL&#8217;ART. 26 L.488/99 PER LA FORNITURA DI CONGLOMERATO BITUMINOSO A FREDDO RIVOLTA AGLI ENTI PUBBLICI ",
+   "acheteur": "Città metropolitana di Genova",
+   "pays": "ITA",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-21",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/883323-2026"
+  },
+  {
+   "numero": "883319-2026",
+   "titre": "Slovaquie – Machines et appareils à usage spécifique – „Olejová regulovateľná tlmivka 400 kV“ - dodávka",
+   "acheteur": "Slovenská elektrizačná prenosová sústava, a.s.",
+   "pays": "SVK",
+   "publie": "2026-12-18",
+   "date_limite": "2027-02-02",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/883319-2026"
+  },
+  {
+   "numero": "883310-2026",
+   "titre": "Portugal – Serveurs – Aquisição de Servidores para Infraestrutura de Inteligência Artificial",
+   "acheteur": "Ordem dos Contabilistas Certificados",
+   "pays": "PRT",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-18",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/883310-2026"
+  },
+  {
+   "numero": "883295-2026",
+   "titre": "Suède – Équipement de chauffage – Dieselvärmare med tillhörande elverk",
+   "acheteur": "Jönköpings kommun",
+   "pays": "SWE",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-19",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/883295-2026"
+  },
+  {
+   "numero": "883286-2026",
+   "titre": "France – Équipement de commande des processus industriels et matériel de télécommande – Acquisition d’un ensemble d’équipements pour l’Institut FOTON ; CPER Photbreizh phase 4 ; Site de Lannion 2ème consultation (consult",
+   "acheteur": "UNIVERSITE DE RENNES",
+   "pays": "FRA",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-25",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/883286-2026"
+  },
+  {
+   "numero": "883278-2026",
+   "titre": "Pologne – Produits pharmaceutiques – Postępowanie o udzielenie zamówienia publicznego na dostawę produktów leczniczych dla Wojewódzkiego Wielospecjalistycznego Centrum Onkologii i Traumatologii im. M. Kopernika w Łodzi p",
+   "acheteur": "Wojewódzkie Wielospecjalistyczne Centrum Onkologii i Traumatologii im. M. Kopernika w Łodzi",
+   "pays": "POL",
+   "publie": "2026-12-18",
+   "date_limite": "2026-12-29",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/883278-2026"
+  },
+  {
+   "numero": "883274-2026",
+   "titre": "Roumanie – Système de surveillance des patients – Furnizare consumabile de diabet",
+   "acheteur": "SPITALUL JUDETEAN DE URGENTA PITESTI",
+   "pays": "ROU",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-12",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/883274-2026"
+  },
+  {
+   "numero": "883273-2026",
+   "titre": "Pays-Bas – Matériel informatique – DAS Desktops",
+   "acheteur": "Stichting Openbaar Primair Onderwijs Wassenaar",
+   "pays": "NLD",
+   "publie": "2026-12-18",
+   "date_limite": "",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/883273-2026"
+  },
+  {
+   "numero": "883259-2026",
+   "titre": "Roumanie – Feux de balisage de piste – Furnizare de instalații electrice de balizaj mobil pentru aerodrom și instalații electrice de balizaj mobil pentru elicoptere",
+   "acheteur": "MINISTERUL APARARII-UNITATEA MILITARA 01829",
+   "pays": "ROU",
+   "publie": "2026-12-18",
+   "date_limite": "2027-02-17",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/883259-2026"
+  },
+  {
+   "numero": "883258-2026",
+   "titre": "Suède – Matériels médicaux, pharmaceutiques et produits de soins personnnels – Kirurgiska instrument och haksystem del II",
+   "acheteur": "Västra Götalandsregionen",
+   "pays": "SWE",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-24",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/883258-2026"
+  },
+  {
+   "numero": "883255-2026",
+   "titre": "France – Matériel d'entretien de terrains – Fourniture de matériel d'entretien des espaces verts et extérieurs",
+   "acheteur": "Ville de Sevran",
+   "pays": "FRA",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-26",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/883255-2026"
+  },
+  {
+   "numero": "883253-2026",
+   "titre": "Roumanie – Pipelines, tuyauterie, conduites, gainage, tubage et articles connexes – „Furnizare conducte și articole conexe pentru lucrări de extindere sau de reabilitare rețele de alimentare cu apă și de canalizare menaj",
+   "acheteur": "VITAL S.A. BAIA MARE",
+   "pays": "ROU",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-05",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/883253-2026"
+  },
+  {
+   "numero": "883249-2026",
+   "titre": "Allemagne – Véhicules de lutte contre l'incendie – Beschaffung eines Rüstwagens für die Staatliche Feuerwehrschule Geretsried",
+   "acheteur": "Staatliche Feuerwehrschule Regensburg",
+   "pays": "DEU",
+   "publie": "2026-12-18",
+   "date_limite": "2027-02-25",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/883249-2026"
+  },
+  {
+   "numero": "883241-2026",
+   "titre": "Portugal – Implants chirurgicaux – 12005727 - Endoproteses e extensões para o tratamento da aorta iliaca",
+   "acheteur": "Unidade Local de Saúde de São José, EPE",
+   "pays": "PRT",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-18",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/883241-2026"
+  },
+  {
+   "numero": "883224-2026",
+   "titre": "Espagne – Quincaillerie – suministro de materiales de ferretería necesarios para el mantenimiento ordinario de los edificios e instalaciones municipales, señalización vial, parques, vías públicas y alumbrado público (C-2",
+   "acheteur": "Junta de Gobierno Local del Ayuntamiento de Alcalá de Guadaíra",
+   "pays": "ESP",
+   "publie": "2026-12-18",
+   "date_limite": "2027-01-18",
+   "lien": "https://ted.europa.eu/fr/notice/-/detail/883224-2026"
   }
  ]
 }
