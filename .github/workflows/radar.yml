@@ -8,10 +8,11 @@ on:
     branches: [main]
     paths:
       - "scripts/radar_ted.py"
+      - "scripts/vers_supabase.py"
       - ".github/workflows/radar.yml"
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: radar
@@ -28,11 +29,9 @@ jobs:
           python-version: "3.12"
       - name: Lire les appels d'achat publics (TED)
         run: python scripts/radar_ted.py
-      - name: Enregistrer les résultats
-        if: always()
-        run: |
-          git config user.name "Agent Radar"
-          git config user.email "radar@makcisscapital.com"
-          git add data/radar.json
-          git diff --cached --quiet || git commit -m "Radar : mise à jour des appels d'achat publics"
-          for i in 1 2 3; do git pull --rebase -q && git push && exit 0; sleep 5; done; exit 1
+      # Les résultats ne sont jamais publiés sur le site : ils vont dans l'espace privé.
+      - name: Déposer dans l'espace privé
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+        run: python scripts/vers_supabase.py

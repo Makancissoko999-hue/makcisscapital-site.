@@ -1,0 +1,90 @@
+/* Application MAKCISS : coque mobile d'abord */
+.app{min-height:100vh;display:flex;flex-direction:column;background:var(--papier)}
+.app-haut{background:var(--nuit);color:var(--papier);position:sticky;top:0;z-index:10}
+.app-haut .contenu{display:flex;align-items:center;justify-content:space-between;min-height:3.75rem;gap:1rem}
+.app-qui{font-size:.9rem;color:#C9CFE6;text-align:right;line-height:1.3}
+.app-qui strong{color:var(--blanc);display:block}
+.app-corps{flex:1;padding:1.5rem 0 6rem}
+.app-nav{position:fixed;bottom:0;left:0;right:0;background:var(--blanc);border-top:1px solid var(--filet);display:flex;justify-content:space-around;z-index:10;padding:.35rem 0 calc(.35rem + env(safe-area-inset-bottom))}
+.app-nav a{display:flex;flex-direction:column;align-items:center;gap:.15rem;font-size:.78rem;font-weight:700;color:var(--gris);text-decoration:none;padding:.35rem .6rem;border-radius:.5rem;position:relative}
+.app-nav a svg{width:1.5rem;height:1.5rem}
+.app-nav a[aria-current=page]{color:var(--indigo)}
+.app-nav a[aria-current=page] svg{color:var(--safran)}
+.pastille{position:absolute;top:.1rem;right:.4rem;background:#D6423A;color:#fff;border-radius:1rem;font-size:.7rem;padding:0 .35rem;min-width:1.1rem;text-align:center}
+@media (min-width:60rem){.app-nav{position:static;justify-content:center;gap:1rem;border-top:0;border-bottom:1px solid var(--filet)}.app-corps{padding-bottom:3rem}}
+
+.titre-vue{display:flex;justify-content:space-between;align-items:center;gap:1rem;margin-bottom:1.25rem;flex-wrap:wrap}
+.titre-vue h1{font-size:clamp(1.6rem,4vw,2.2rem)}
+.carte{background:var(--blanc);border:1px solid var(--filet);border-radius:.9rem;padding:1.25rem}
+.pile{display:grid;gap:1rem}
+.vide{text-align:center;color:var(--gris);padding:2.5rem 1rem}
+.vide strong{display:block;color:var(--indigo);font-family:var(--titre);font-size:1.2rem;margin-bottom:.4rem}
+.alerte{padding:.85rem 1rem;border-radius:.6rem;margin-bottom:1rem;font-weight:600}
+.alerte-erreur{background:#FDECEA;color:#8E2A22}
+.alerte-ok{background:#E3F1EA;color:var(--baobab)}
+.alerte-info{background:var(--safran-clair);color:#6B4700}
+
+/* Formulaires */
+.form{display:grid;gap:1rem;max-width:34rem}
+.form label{display:grid;gap:.35rem;font-weight:700;font-size:.95rem}
+.form input,.form select,.form textarea{font:inherit;font-weight:400;padding:.75rem .85rem;border:2px solid var(--filet);border-radius:.55rem;background:var(--blanc);color:var(--indigo);width:100%}
+.form input:focus,.form select:focus,.form textarea:focus{border-color:var(--indigo-2);outline:none}
+.form .aide{font-weight:400;color:var(--gris);font-size:.88rem}
+.choix-roles{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem}
+.choix-roles label{display:block;border:2px solid var(--filet);border-radius:.6rem;padding:.75rem;cursor:pointer;text-align:center;font-weight:700}
+.choix-roles input{position:absolute;opacity:0}
+.choix-roles label:has(input:checked){border-color:var(--safran);background:var(--safran-clair)}
+.bascule{background:none;border:0;color:var(--indigo-2);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer;padding:0}
+button.bouton{cursor:pointer;font:inherit;font-weight:700}
+.bouton-petit{min-height:2.4rem;padding:.45rem .9rem;font-size:.92rem}
+.bouton-danger{background:#FDECEA;color:#8E2A22}
+
+/* Catalogue */
+.recherche{display:flex;gap:.6rem;flex-wrap:wrap;margin-bottom:1.25rem}
+.recherche input,.recherche select{font:inherit;padding:.65rem .8rem;border:2px solid var(--filet);border-radius:.55rem;background:var(--blanc);color:var(--indigo);flex:1;min-width:10rem}
+.grille-produits{display:grid;grid-template-columns:repeat(auto-fill,minmax(14rem,1fr));gap:1rem}
+.produit{background:var(--blanc);border:1px solid var(--filet);border-radius:.9rem;overflow:hidden;text-decoration:none;color:inherit;display:flex;flex-direction:column}
+.produit:hover{border-color:var(--indigo-2)}
+.produit-image{aspect-ratio:4/3;background:#E8EBF4 center/cover no-repeat;display:grid;place-items:center;color:var(--gris);font-size:.85rem}
+.produit-corps{padding:.9rem 1rem;display:grid;gap:.3rem}
+.produit-corps h3{font-size:1.05rem}
+.prix{font-family:var(--titre);font-weight:800;font-size:1.2rem}
+.meta{color:var(--gris);font-size:.88rem}
+.galerie{display:grid;grid-template-columns:repeat(auto-fill,minmax(9rem,1fr));gap:.6rem}
+.galerie img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:.6rem}
+.fiche{display:grid;grid-template-columns:1.1fr .9fr;gap:2rem}
+@media (max-width:52rem){.fiche{grid-template-columns:1fr}}
+
+/* Listes */
+.ligne{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;flex-wrap:wrap}
+.actions{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.8rem}
+
+/* Messagerie */
+.conversations a{display:flex;justify-content:space-between;gap:1rem;padding:1rem;background:var(--blanc);border:1px solid var(--filet);border-radius:.8rem;text-decoration:none;color:inherit}
+.conversations a:hover{border-color:var(--indigo-2)}
+.chat{display:flex;flex-direction:column;height:calc(100vh - 11.5rem);background:var(--blanc);border:1px solid var(--filet);border-radius:1rem;overflow:hidden}
+@media (min-width:60rem){.chat{height:calc(100vh - 13rem)}}
+.chat-haut{display:flex;justify-content:space-between;align-items:center;gap:.8rem;padding:.8rem 1rem;border-bottom:1px solid var(--filet)}
+.chat-haut h2{font-size:1.1rem}
+.fil{flex:1;overflow-y:auto;padding:1rem;display:flex;flex-direction:column;gap:.5rem;background:#EEF0F7}
+.bulle{max-width:78%;padding:.6rem .8rem;border-radius:.9rem;background:var(--blanc);align-self:flex-start;box-shadow:0 1px 0 rgba(21,32,75,.08);overflow-wrap:anywhere}
+.bulle.moi{align-self:flex-end;background:#DCE6FF}
+.bulle img{border-radius:.6rem;max-height:16rem;margin-bottom:.25rem}
+.bulle audio{max-width:15rem}
+.bulle time{display:block;font-size:.72rem;color:var(--gris);text-align:right;margin-top:.15rem}
+.bulle.systeme{align-self:center;background:transparent;box-shadow:none;color:var(--gris);font-size:.85rem}
+.saisie{display:flex;gap:.4rem;align-items:center;padding:.6rem;border-top:1px solid var(--filet)}
+.saisie input[type=text]{flex:1;font:inherit;padding:.7rem .9rem;border:2px solid var(--filet);border-radius:1.5rem;min-width:0}
+.icone-bouton{width:2.75rem;height:2.75rem;flex:none;border-radius:50%;border:0;background:#EEF0F7;color:var(--indigo);display:grid;place-items:center;cursor:pointer}
+.icone-bouton svg{width:1.35rem;height:1.35rem}
+.icone-bouton.principal{background:var(--safran);color:var(--nuit)}
+.icone-bouton.enregistre{background:#D6423A;color:#fff}
+.icone-bouton.appel{background:var(--baobab);color:#fff}
+
+/* Appel */
+.ecran-appel{position:fixed;inset:0;background:rgba(14,22,56,.96);color:var(--blanc);z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.25rem;text-align:center;padding:2rem}
+.ecran-appel h2{font-size:1.8rem;color:var(--blanc)}
+.ecran-appel p{color:#C9CFE6}
+.ecran-appel .boutons{justify-content:center}
+.raccrocher{background:#D6423A;color:#fff}
+.decrocher{background:var(--baobab);color:#fff}

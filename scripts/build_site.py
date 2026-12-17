@@ -63,8 +63,6 @@ def icone_grand(nom):
 NAV = [
     ("index.html", "Accueil"),
     ("marche.html", "Le marché"),
-    ("radar.html", "Radar"),
-    ("actualites.html", "Actualités"),
     ("vendre.html", "Vendre"),
     ("acheter.html", "Acheter"),
     ("academie.html", "Académie"),
@@ -97,7 +95,8 @@ def page(fichier, titre, description, corps):
     <button class="menu-bouton" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
     <nav class="nav" id="nav" aria-label="Navigation principale">
 {liens}
-      <a class="nav-action" href="{FORM}">Déposer une demande</a>
+      <a href="app.html">Espace membres</a>
+      <a class="nav-action" href="app.html">Se connecter</a>
     </nav>
   </div>
 </header>
@@ -116,8 +115,7 @@ def page(fichier, titre, description, corps):
         <ul>
           <li><a href="acheter.html">Acheter</a></li>
           <li><a href="vendre.html">Vendre</a></li>
-          <li><a href="radar.html">Radar des besoins</a></li>
-          <li><a href="actualites.html">Actualités</a></li>
+          <li><a href="app.html">Espace membres</a></li>
           <li><a href="outils.html">Convertisseur de devises</a></li>
           <li><a href="marche.html">Toutes les branches</a></li>
         </ul>
@@ -126,7 +124,6 @@ def page(fichier, titre, description, corps):
         <h2>MAKCISS CAPITAL</h2>
         <ul>
           <li><a href="a-propos.html">À propos</a></li>
-          <li><a href="systeme.html">Système en direct</a></li>
           <li><a href="academie.html">Académie</a></li>
           <li><a href="contact.html">Contact</a></li>
         </ul>
@@ -141,7 +138,6 @@ def page(fichier, titre, description, corps):
     </div>
     <div class="pied-bas">
       <span>© 2026 MAKCISS CAPITAL</span>
-      <a class="pouls" href="systeme.html" id="pouls">Agents en service</a>
       <span>Ce site n’utilise aucun cookie de suivi.</span>
     </div>
   </div>
@@ -176,11 +172,11 @@ def appel(titre, texte):
 </section>"""
 
 BRANCHES = [
-    ("vendeurs", "Vendeurs partenaires", "Vous avez des produits mais pas assez de clients. Nous les présentons aux acheteurs qui les cherchent.", "construction", "En construction", "vendre.html", "Devenir partenaire"),
-    ("radar", "Radar des besoins", "Des agents relèvent les besoins d’achat publiés en Europe et dans les projets financés par la Banque mondiale, dont l’Afrique.", "service", "En service", "radar.html", "Voir le Radar"),
+    ("vendeurs", "Vendeurs partenaires", "Publiez vos produits avec photos. Après vérification, ils apparaissent dans le catalogue de l’application.", "service", "Dans l’application", "app.html", "Créer un compte vendeur"),
+    ("radar", "Radar des besoins", "Nos agents repèrent chaque jour, dans le monde entier, ceux qui cherchent à acheter. Un outil interne au service de nos partenaires.", "service", "En service", "vendre.html", "Devenir partenaire"),
     ("affiliation", "Sélection affiliée", "Des produits choisis chez des marchands reconnus. Les liens d’affiliation seront toujours signalés.", "construction", "En préparation", "marche.html#selection", "En savoir plus"),
     ("publicite", "Publicité des produits", "Des vidéos et des textes pour TikTok, Instagram, YouTube et Pinterest, validés avant chaque publication.", "construction", "En préparation", "marche.html#publicite", "En savoir plus"),
-    ("actualites", "Actualités vérifiées", "Les derniers titres de sources officielles (ONU, OMC), chacun avec son lien d’origine.", "service", "En service", "actualites.html", "Lire les actualités"),
+    ("actualites", "Messagerie et appels", "Discutez avec le vendeur, envoyez photos, documents et messages vocaux, appelez depuis l’application.", "service", "Dans l’application", "app.html", "Ouvrir l’application"),
     ("studio", "Studio jeunesse", "Des séries animées originales pour les enfants, publiées à heure fixe chaque semaine.", "reserve", "Prochainement", "marche.html#studio", "En savoir plus"),
 ]
 
@@ -207,22 +203,12 @@ f"""<section class="heros">
       <h1>Vous vendez. Quelqu’un, quelque part, vous cherche.</h1>
       <p class="chapeau">MAKCISS CAPITAL est un marché mondial sans stock. Nous trouvons les acheteurs, nous vérifions les vendeurs, puis nous les mettons en relation.</p>
       <div class="boutons">
-        <a class="bouton bouton-plein" href="{FORM}">Je veux acheter</a>
-        <a class="bouton bouton-ligne" href="{FORM}">Je veux vendre</a>
+        <a class="bouton bouton-plein" href="app.html">Créer mon compte</a>
+        <a class="bouton bouton-ligne" href="{FORM}">Déposer une demande</a>
       </div>
-      <p class="petit">Déposer une demande est gratuit. Chaque demande est relue par une personne.</p>
+      <p class="petit">Clients, vendeurs et livreurs : chacun son espace. Inscription gratuite.</p>
     </div>
-    <aside class="panneau" aria-labelledby="titre-panneau">
-      <div class="panneau-haut">
-        {RADAR}
-        <div>
-          <p class="chiffre" id="radar-chiffre">…</p>
-          <p id="titre-panneau">besoins d’achat publics relevés cette semaine par notre agent Radar</p>
-        </div>
-      </div>
-      <ul class="flux" id="radar-flux"></ul>
-      <p class="panneau-bas"><span id="radar-maj"></span> Source : Journal officiel de l’Union européenne (TED). <a href="radar.html">Voir tous les besoins</a></p>
-    </aside>
+    <div>{ETALS}</div>
   </div>
 </section>
 <div class="motif" aria-hidden="true"></div>
@@ -262,16 +248,6 @@ f"""<section class="heros">
       <p>Notre commission est fixée par un accord signé avant la première mise en relation, et elle n’est due que sur les ventes réellement payées.</p>
       <div class="boutons"><a class="bouton bouton-indigo" href="vendre.html">Devenir vendeur partenaire</a></div>
     </div>
-  </div>
-</section>
-
-<section class="section">
-  <div class="contenu">
-    <div class="tete-section">
-      <h2>Ce qui bouge dans le commerce mondial</h2>
-      <p>Les derniers titres de sources officielles, relevés automatiquement. <a href="actualites.html">Toutes les actualités</a></p>
-    </div>
-    <ul class="articles" id="actu-liste" data-max="4"></ul>
   </div>
 </section>
 
@@ -390,47 +366,6 @@ f"""{tete("Vendez plus loin, sans changer votre façon de travailler", "Vous gar
 </section>
 {appel("Présentez vos produits", "Choisissez « Vendeur » dans le formulaire.")}""")
 
-PAGES["radar.html"] = ("Radar des besoins d’achat — MAKCISS CAPITAL",
-"Les besoins d’achat publiés en Europe et dans les projets financés par la Banque mondiale, relevés automatiquement par nos agents.",
-f"""{tete("Radar des besoins d’achat", "Nos agents relèvent les besoins d’achat publiés par des acheteurs publics en Europe et dans les projets financés par la Banque mondiale, dont l’Afrique. Chaque ligne renvoie à l’avis officiel.")}
-<section class="section">
-  <div class="contenu">
-    <div class="onglets" role="tablist" aria-label="Zones du Radar">
-      <button type="button" role="tab" aria-selected="true" data-onglet="europe">Europe</button>
-      <button type="button" role="tab" aria-selected="false" data-onglet="monde">Monde et Afrique</button>
-    </div>
-    <div data-panneau="europe">
-      <form class="filtres" role="search" onsubmit="return false">
-        <label>Pays de l’acheteur<select id="filtre-pays"><option value="">Tous les pays</option></select></label>
-        <label>Mot-clé<input id="filtre-texte" type="search" placeholder="Ex. véhicules, textile, ordinateurs"></label>
-      </form>
-      <p class="radar-etat" id="radar-etat" aria-live="polite">Chargement du Radar…</p>
-      <ul class="appels" id="radar-liste"></ul>
-      <p style="margin-top:1rem;color:var(--gris);font-size:.92rem">Source : TED, Tenders Electronic Daily, © Union européenne.</p>
-    </div>
-    <div data-panneau="monde" hidden>
-      <form class="filtres" onsubmit="return false">
-        <label>Catégorie<select id="monde-cat"><option value="">Toutes</option><option>Fournitures</option><option>Travaux</option><option>Conseil</option><option>Autres services</option></select></label>
-      </form>
-      <p class="radar-etat" id="monde-etat" aria-live="polite">Chargement du Radar Monde…</p>
-      <ul class="appels" id="monde-liste"></ul>
-      <p style="margin-top:1rem;color:var(--gris);font-size:.92rem">Source : Banque mondiale, avis de passation de marchés des projets qu’elle finance.</p>
-    </div>
-    <div class="encadre" style="margin-top:2rem">Vous fournissez l’un de ces produits ? <a href="{FORM}">Déposez une demande en tant que vendeur</a> : nous vous aidons à repérer les avis qui vous concernent. La réponse à un avis se fait toujours auprès de l’acheteur, selon ses règles.</div>
-  </div>
-</section>""")
-
-PAGES["actualites.html"] = ("Actualités — MAKCISS CAPITAL",
-"Les derniers titres de sources officielles sur le commerce et le développement, relevés automatiquement avec leur lien d’origine.",
-f"""{tete("Actualités vérifiées", "Les derniers titres de sources officielles sur le commerce mondial et le développement, relevés toutes les 3 heures par notre agent. Nous ne réécrivons rien : chaque titre mène à l’article d’origine.")}
-<section class="section">
-  <div class="contenu">
-    <p class="radar-etat" id="actu-etat" aria-live="polite">Chargement des actualités…</p>
-    <ul class="articles" id="actu-liste" data-max="60"></ul>
-    <p style="margin-top:1.5rem;color:var(--gris);font-size:.92rem">Sources : ONU Info et Organisation mondiale du commerce. Les titres de l’OMC sont publiés en anglais par leur source.</p>
-  </div>
-</section>""")
-
 PAGES["outils.html"] = ("Convertisseur de devises — MAKCISS CAPITAL",
 "Convertissez euros, francs CFA, dollars, yuans et plus de 30 devises avec les taux de référence de la Banque centrale européenne.",
 f"""{tete("Convertisseur de devises", "Pour comparer un prix d’achat et un prix de vente entre deux pays. Taux de référence de la Banque centrale européenne, mis à jour automatiquement, et franc CFA à sa parité fixe.")}
@@ -446,16 +381,6 @@ f"""{tete("Convertisseur de devises", "Pour comparer un prix d’achat et un pri
       <p class="resultat" id="conv-resultat" aria-live="polite">Chargement des taux…</p>
       <p class="source" id="conv-source"></p>
     </form>
-  </div>
-</section>""")
-
-PAGES["systeme.html"] = ("Système en direct — MAKCISS CAPITAL",
-"L’état en direct des agents de MAKCISS CAPITAL : mission, rythme, dernier travail réussi.",
-f"""{tete("Système en direct", "Chaque agent a une seule mission et travaille seul. Voici ce que chacun fait, à quel rythme, et quand il a réussi son dernier travail.")}
-<section class="section">
-  <div class="contenu">
-    <ul class="agents" id="systeme-liste"></ul>
-    <div class="encadre" style="margin-top:2rem;max-width:46rem">Les agents relèvent uniquement des données publiques. Aucun agent ne contacte quelqu’un, ne publie sur les réseaux ou ne touche à de l’argent : ces actions restent validées par une personne.</div>
   </div>
 </section>""")
 
@@ -476,7 +401,7 @@ f"""{tete("Le marché et ses branches", "Un seul tronc, plusieurs branches. Chac
     <h2 id="publicite">Publicité des produits</h2>
     <p>Pour chaque produit validé, nous préparons une vidéo courte et un texte adaptés à TikTok, Instagram, YouTube et Pinterest. Rien n’est publié sans accord du vendeur et validation finale.</p>
     <h2 id="actualites">Actualités vérifiées</h2>
-    <p>Toutes les 3 heures, un agent relève les derniers titres de sources officielles et les affiche avec la source, la date et le lien d’origine. Il ne réécrit rien. <a href="actualites.html">Lire les actualités</a>.</p>
+    <p>Toutes les 3 heures, un agent relève les derniers titres de sources officielles, avec la source, la date et le lien d’origine. Il ne réécrit rien. Ces informations servent au travail interne de MAKCISS CAPITAL.</p>
     <h2 id="studio">Studio jeunesse</h2>
     <p>Des séries animées originales pour les enfants, publiées à heure fixe chaque semaine, dans le respect des règles des plateformes pour les contenus jeunesse.</p>
     <h2>Comment les branches travaillent ensemble</h2>
@@ -552,9 +477,7 @@ f"""{tete("Mentions légales", "Informations sur l’éditeur et l’hébergemen
     <p>MAKCISS CAPITAL, nom commercial. Contact : <a href="mailto:{EMAIL}">{EMAIL}</a>.</p>
     <p>L’identité complète du titulaire, son adresse et son numéro d’identification fiscale seront publiés ici dès l’immatriculation de l’activité.</p>
     <h2>Hébergement</h2>
-    <p>Site hébergé par GitHub Pages (GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis). Formulaire de demande opéré avec n8n.</p>
-    <h2>Données publiques</h2>
-    <p>Les informations du Radar proviennent de TED, Tenders Electronic Daily, © Union européenne, et renvoient aux avis officiels.</p>
+    <p>Site hébergé par GitHub Pages (GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis). Application et données des membres hébergées par Supabase, région Union européenne. Formulaire de demande opéré avec n8n.</p>
     <h2>Propriété</h2>
     <p>Les textes, illustrations et le logo de ce site sont la propriété de MAKCISS CAPITAL, sauf mention contraire.</p>
   </div>
@@ -566,13 +489,14 @@ f"""{tete("Confidentialité", "Ce que nous collectons, pourquoi, combien de temp
 <section class="section section-claire">
   <div class="contenu prose">
     <h2>Données collectées</h2>
+    <p>Quand vous créez un compte : rôle (client, vendeur ou livreur), nom, email, téléphone, pays, ville et entreprise. Quand vous utilisez l’application : produits publiés et leurs photos, commandes, adresses de livraison, messages, photos, documents et messages vocaux échangés, preuves de livraison. Les appels audio passent directement entre les deux appareils : ils ne sont ni enregistrés ni stockés ; seule leur durée est notée dans la conversation.</p>
     <p>Quand vous déposez une demande : nom, email, téléphone, pays, ville, langue, rôle (acheteur ou vendeur), produit, quantité, prix, devise et pays de livraison.</p>
     <h2>Pourquoi</h2>
     <p>Pour traiter votre demande et, après vérification manuelle et avec votre accord, vous mettre en relation avec un acheteur ou un vendeur. Base légale : votre consentement, donné dans le formulaire.</p>
     <h2>Durée de conservation</h2>
     <p>12 mois après votre dernière demande, puis suppression automatique.</p>
     <h2>Qui y a accès</h2>
-    <p>MAKCISS CAPITAL uniquement. Vos coordonnées ne sont transmises qu’au partenaire retenu, au moment de la mise en relation et avec votre accord. Nous ne vendons aucune donnée.</p>
+    <p>Dans l’application, chacun voit seulement ce qui le concerne : un client voit ses commandes et ses conversations, un vendeur les commandes de ses produits, un livreur les livraisons qui lui sont confiées. MAKCISS CAPITAL voit l’ensemble pour vérifier et protéger les échanges. Vos coordonnées ne sont transmises qu’au partenaire retenu, au moment de la mise en relation et avec votre accord. Nous ne vendons aucune donnée.</p>
     <h2>Vos droits</h2>
     <p>Accès, correction, suppression, opposition : écrivez à <a href="mailto:{EMAIL}">{EMAIL}</a>. Vous pouvez aussi saisir l’autorité de protection des données de votre pays.</p>
     <h2>Cookies</h2>

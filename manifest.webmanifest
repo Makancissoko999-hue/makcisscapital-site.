@@ -1,0 +1,10 @@
+{
+  "name": "MAKCISS CAPITAL",
+  "short_name": "MAKCISS",
+  "start_url": "app.html",
+  "display": "standalone",
+  "background_color": "#F5F6FA",
+  "theme_color": "#0E1638",
+  "lang": "fr",
+  "icons": [{"src": "assets/logo.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"}]
+}

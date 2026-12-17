@@ -1,0 +1,553 @@
+// Application MAKCISS CAPITAL : comptes par rôle, catalogue, commandes, livraisons,
+// messagerie (texte, photo, document, vocal) et appels audio.
+const { createClient } = window.supabase;
+
+const CFG = window.MAKCISS_CONFIG || {};
+const racine = document.getElementById('app');
+const FORM = 'https://mak22.app.n8n.cloud/form/makciss-demande';
+const CATEGORIES = ['Agroalimentaire', 'Agriculture et matières premières', 'Textile et mode', 'Électronique', 'Matériaux de construction', 'Machines et équipements', 'Cosmétiques et beauté', 'Automobile et pièces', 'Maison et mobilier', 'Autre'];
+const DEVISES = ['EUR', 'XOF', 'USD', 'GBP', 'CNY', 'XAF'];
+const ROLES = {client: 'Client', vendeur: 'Vendeur', livreur: 'Livreur', fondateur: 'Fondateur'};
+const ETATS_CMD = {nouvelle: 'Nouvelle', acceptee: 'Acceptée par le vendeur', refusee: 'Refusée', en_livraison: 'En livraison', livree: 'Livrée', annulee: 'Annulée'};
+const ETATS_PROD = {brouillon: 'Brouillon', en_verification: 'En vérification', publie: 'Publié', retire: 'Retiré'};
+
+// ---------- Petits outils d'affichage ----------
+function h(tag, attrs, ...enfants) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v == null || v === false) continue;
+    if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else if (k === 'class') e.className = v;
+    else if (k === 'style') e.setAttribute('style', v);
+    else e.setAttribute(k, v === true ? '' : v);
+  }
+  for (const c of enfants.flat()) if (c != null && c !== false) e.append(c instanceof Node ? c : document.createTextNode(String(c)));
+  return e;
+}
+const ICONES = {
+  catalogue: 'M4 7h16l-1.5 10h-13zM8 7V5a4 4 0 0 1 8 0v2',
+  commandes: 'M5 4h14v16H5zM9 9h6M9 13h6M9 17h3',
+  messages: 'M4 5h16v11H9l-5 4z',
+  vendre: 'M4 10h16l-2-5H6zM6 10v9h12v-9M10 19v-5h4v5',
+  prive: 'M6 11V8a6 6 0 0 1 12 0v3M5 11h14v9H5zM12 15v2',
+  profil: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0',
+  photo: 'M4 8h4l2-3h4l2 3h4v11H4zM12 17a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z',
+  fichier: 'M14 3H6v18h12V7zM14 3v4h4',
+  micro: 'M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM5 11a7 7 0 0 0 14 0M12 18v3',
+  envoyer: 'M4 12l16-8-6 16-3-7z',
+  telephone: 'M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z',
+  stop: 'M7 7h10v10H7z'
+};
+function icone(nom) {
+  const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('fill', 'none'); s.setAttribute('stroke', 'currentColor');
+  s.setAttribute('stroke-width', '2'); s.setAttribute('stroke-linecap', 'round'); s.setAttribute('stroke-linejoin', 'round'); s.setAttribute('aria-hidden', 'true');
+  const p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); p.setAttribute('d', ICONES[nom]); s.append(p);
+  return s;
+}
+const argent = (m, d) => Number(m).toLocaleString('fr-FR', {maximumFractionDigits: 2}) + ' ' + d;
+const date = iso => new Date(iso).toLocaleString('fr-FR', {dateStyle: 'medium', timeStyle: 'short'});
+const heure = iso => new Date(iso).toLocaleTimeString('fr-FR', {hour: '2-digit', minute: '2-digit'});
+function alerte(texte, type = 'erreur') { return h('div', {class: 'alerte alerte-' + type, role: type === 'erreur' ? 'alert' : 'status'}, texte); }
+function vide(titre, texte, action) { return h('div', {class: 'vide carte'}, h('strong', {}, titre), h('p', {}, texte), action || null); }
+function erreurLisible(e) {
+  const m = (e && (e.message || e.error_description)) || String(e);
+  if (/Invalid login credentials/i.test(m)) return 'Email ou mot de passe incorrect.';
+  if (/already registered/i.test(m)) return 'Un compte existe déjà avec cet email. Connectez-vous.';
+  if (/Email not confirmed/i.test(m)) return 'Confirmez d’abord votre email : ouvrez le lien reçu dans votre boîte.';
+  if (/Password should be/i.test(m)) return 'Le mot de passe doit contenir au moins 8 caractères.';
+  return m;
+}
+
+// ---------- Démarrage ----------
+if (!CFG.supabaseUrl || !CFG.supabaseAnonKey) {
+  racine.replaceChildren(h('main', {class: 'contenu', style: 'padding:3rem 1.5rem'},
+    vide('Application en cours de raccordement', 'L’espace membres ouvrira dès que la base de données sera branchée. En attendant, vous pouvez déposer une demande.',
+      h('a', {class: 'bouton bouton-plein', href: FORM}, 'Déposer une demande'))));
+  throw new Error('Configuration Supabase absente');
+}
+const sb = createClient(CFG.supabaseUrl, CFG.supabaseAnonKey);
+let moi = null;      // profil connecté
+let nonLus = 0;
+let canalPerso = null;
+
+sb.auth.onAuthStateChange((evt) => { if (evt === 'SIGNED_OUT' || evt === 'SIGNED_IN') demarrer(); });
+window.addEventListener('hashchange', () => afficher());
+demarrer();
+
+async function demarrer() {
+  const {data: {session}} = await sb.auth.getSession();
+  if (!session) { moi = null; return afficherConnexion(); }
+  const {data, error} = await sb.from('profils').select('*').eq('id', session.user.id).single();
+  if (error) { racine.replaceChildren(h('main', {class: 'contenu'}, alerte('Profil introuvable : ' + error.message))); return; }
+  moi = data;
+  ecouterAppels();
+  ecouterMessages();
+  afficher();
+}
+
+// ---------- Coque ----------
+function onglets() {
+  const t = [['catalogue', 'Catalogue'], ['commandes', moi.role === 'livreur' ? 'Livraisons' : 'Commandes'], ['messages', 'Messages']];
+  if (moi.role === 'vendeur') t.push(['vendre', 'Mes produits']);
+  if (moi.role === 'fondateur') t.push(['prive', 'Privé']);
+  t.push(['profil', 'Profil']);
+  return t;
+}
+function coque(vue, contenu) {
+  const nav = h('nav', {class: 'app-nav', 'aria-label': 'Navigation de l’application'},
+    onglets().map(([id, nom]) => h('a', {href: '#' + id, 'aria-current': vue === id ? 'page' : null}, icone(id), nom,
+      id === 'messages' && nonLus ? h('span', {class: 'pastille'}, nonLus) : null)));
+  racine.replaceChildren(h('div', {class: 'app'},
+    h('header', {class: 'app-haut'}, h('div', {class: 'contenu'},
+      h('a', {class: 'logo', href: 'index.html'}, h('img', {src: 'assets/logo.svg', alt: '', width: 32, height: 32}), h('span', {}, 'MAKCISS CAPITAL')),
+      h('div', {class: 'app-qui'}, h('strong', {}, moi.nom || 'Mon compte'), ROLES[moi.role] + (moi.statut === 'a_verifier' ? ' · compte en vérification' : '')))),
+    window.innerWidth >= 960 ? nav : null,
+    h('main', {class: 'app-corps', id: 'principal'}, h('div', {class: 'contenu'}, contenu)),
+    window.innerWidth < 960 ? nav : null));
+}
+
+function afficher() {
+  if (!moi) return afficherConnexion();
+  const [vue, id] = (location.hash.slice(1) || 'catalogue').split('/');
+  const vues = {catalogue: vueCatalogue, produit: vueProduit, commandes: vueCommandes, messages: vueMessages, conversation: vueConversation, vendre: vueVendre, prive: vuePrive, profil: vueProfil};
+  (vues[vue] || vueCatalogue)(id);
+}
+
+// ---------- Connexion / inscription ----------
+function afficherConnexion(mode = 'connexion', message) {
+  const msg = h('div');
+  if (message) msg.append(message);
+  const champs = mode === 'inscription' ? [
+    h('fieldset', {style: 'border:0;padding:0;margin:0'}, h('legend', {style: 'font-weight:700;margin-bottom:.4rem'}, 'Je suis'),
+      h('div', {class: 'choix-roles'}, ['client', 'vendeur', 'livreur'].map((r, i) => h('label', {}, h('input', {type: 'radio', name: 'role', value: r, checked: i === 0}), ROLES[r])))),
+    h('label', {}, 'Nom complet', h('input', {name: 'nom', required: true, autocomplete: 'name'})),
+    h('label', {}, 'Téléphone avec indicatif', h('input', {name: 'telephone', type: 'tel', placeholder: '+34 600 000 000', autocomplete: 'tel'})),
+    h('label', {}, 'Pays', h('input', {name: 'pays', required: true, autocomplete: 'country-name'})),
+    h('label', {}, 'Ville', h('input', {name: 'ville', autocomplete: 'address-level2'})),
+    h('label', {}, 'Entreprise (vendeurs et livreurs)', h('input', {name: 'entreprise', autocomplete: 'organization'}))
+  ] : [];
+  const form = h('form', {class: 'form', onsubmit: async (ev) => {
+    ev.preventDefault();
+    const f = new FormData(form), bouton = form.querySelector('button[type=submit]');
+    bouton.disabled = true; msg.replaceChildren();
+    try {
+      if (mode === 'connexion') {
+        const {error} = await sb.auth.signInWithPassword({email: f.get('email'), password: f.get('motdepasse')});
+        if (error) throw error;
+      } else {
+        const {data, error} = await sb.auth.signUp({email: f.get('email'), password: f.get('motdepasse'), options: {
+          emailRedirectTo: location.origin + location.pathname,
+          data: {role: f.get('role'), nom: f.get('nom'), telephone: f.get('telephone'), pays: f.get('pays'), ville: f.get('ville'), entreprise: f.get('entreprise')}}});
+        if (error) throw error;
+        if (!data.session) afficherConnexion('connexion', alerte('Compte créé. Ouvrez le lien reçu par email pour confirmer, puis connectez-vous.', 'ok'));
+      }
+    } catch (e) { msg.replaceChildren(alerte(erreurLisible(e))); }
+    bouton.disabled = false;
+  }},
+    msg, ...champs,
+    h('label', {}, 'Email', h('input', {name: 'email', type: 'email', required: true, autocomplete: 'email'})),
+    h('label', {}, 'Mot de passe', h('input', {name: 'motdepasse', type: 'password', required: true, minlength: 8, autocomplete: mode === 'connexion' ? 'current-password' : 'new-password'}),
+      mode === 'inscription' ? h('span', {class: 'aide'}, 'Au moins 8 caractères.') : null),
+    h('button', {class: 'bouton bouton-indigo', type: 'submit'}, mode === 'connexion' ? 'Se connecter' : 'Créer mon compte'),
+    mode === 'inscription' ? h('p', {class: 'aide'}, 'Les comptes vendeur et livreur sont vérifiés par MAKCISS CAPITAL avant activation. Vos données sont traitées selon notre ', h('a', {href: 'confidentialite.html'}, 'politique de confidentialité'), '.') : null,
+    h('p', {}, mode === 'connexion' ? 'Pas encore de compte ? ' : 'Déjà inscrit ? ',
+      h('button', {type: 'button', class: 'bascule', onclick: () => afficherConnexion(mode === 'connexion' ? 'inscription' : 'connexion')}, mode === 'connexion' ? 'Créer un compte' : 'Se connecter')));
+  racine.replaceChildren(h('div', {class: 'app'},
+    h('header', {class: 'app-haut'}, h('div', {class: 'contenu'}, h('a', {class: 'logo', href: 'index.html'}, h('img', {src: 'assets/logo.svg', alt: '', width: 32, height: 32}), h('span', {}, 'MAKCISS CAPITAL')))),
+    h('main', {class: 'app-corps', id: 'principal'}, h('div', {class: 'contenu'},
+      h('div', {class: 'titre-vue'}, h('h1', {}, mode === 'connexion' ? 'Connexion' : 'Créer un compte')), form))));
+}
+
+// ---------- Catalogue ----------
+async function vueCatalogue() {
+  const liste = h('div', {class: 'grille-produits'});
+  const q = h('input', {type: 'search', placeholder: 'Rechercher un produit', 'aria-label': 'Rechercher un produit'});
+  const cat = h('select', {'aria-label': 'Catégorie'}, h('option', {value: ''}, 'Toutes les catégories'), CATEGORIES.map(c => h('option', {}, c)));
+  coque('catalogue', [h('div', {class: 'titre-vue'}, h('h1', {}, 'Catalogue')), h('div', {class: 'recherche'}, q, cat), liste]);
+  async function charger() {
+    let req = sb.from('produits').select('id,titre,prix,devise,unite,photos,categorie,pays_livraison').eq('statut', 'publie').order('cree_le', {ascending: false}).limit(60);
+    if (cat.value) req = req.eq('categorie', cat.value);
+    if (q.value.trim()) req = req.ilike('titre', '%' + q.value.trim() + '%');
+    const {data, error} = await req;
+    if (error) return liste.replaceChildren(alerte(error.message));
+    if (!data.length) return liste.replaceChildren(vide('Aucun produit pour le moment', 'Les produits apparaissent ici dès qu’un vendeur vérifié les publie.'));
+    liste.replaceChildren(...data.map(p => h('a', {class: 'produit', href: '#produit/' + p.id},
+      h('div', {class: 'produit-image', style: p.photos[0] ? `background-image:url("${photoPublique(p.photos[0])}")` : null}, p.photos[0] ? null : 'Pas de photo'),
+      h('div', {class: 'produit-corps'}, h('h3', {}, p.titre), h('span', {class: 'prix'}, argent(p.prix, p.devise), h('span', {class: 'meta'}, ' / ' + p.unite)),
+        h('span', {class: 'meta'}, p.categorie + (p.pays_livraison.length ? ' · livre : ' + p.pays_livraison.join(', ') : ''))))));
+  }
+  let minuterie; q.addEventListener('input', () => { clearTimeout(minuterie); minuterie = setTimeout(charger, 300); });
+  cat.addEventListener('change', charger); charger();
+}
+const photoPublique = chemin => sb.storage.from('produits').getPublicUrl(chemin).data.publicUrl;
+
+async function vueProduit(id) {
+  const {data: p, error} = await sb.from('produits').select('*, vendeur:profils(nom, entreprise, pays)').eq('id', id).single();
+  if (error) return coque('catalogue', alerte('Produit introuvable.'));
+  const zone = h('div');
+  const form = h('form', {class: 'form carte', onsubmit: async ev => {
+    ev.preventDefault(); const f = new FormData(form);
+    const {data, error} = await sb.from('commandes').insert({produit_id: p.id, quantite: +f.get('quantite'), adresse_livraison: f.get('adresse'), telephone_livraison: f.get('telephone'), note: f.get('note'),
+      client_id: moi.id, vendeur_id: p.vendeur_id, prix_unitaire: p.prix, devise: p.devise}).select('numero').single();
+    zone.replaceChildren(error ? alerte(error.message) : alerte('Commande ' + data.numero + ' envoyée au vendeur. Suivez-la dans « Commandes ».', 'ok'));
+    if (!error) form.reset();
+  }},
+    h('h2', {style: 'font-size:1.3rem'}, 'Commander'),
+    h('label', {}, 'Quantité (' + p.unite + ')', h('input', {name: 'quantite', type: 'number', min: 1, value: 1, required: true})),
+    h('label', {}, 'Adresse de livraison', h('textarea', {name: 'adresse', rows: 2, required: true})),
+    h('label', {}, 'Téléphone pour le livreur', h('input', {name: 'telephone', type: 'tel', value: moi.telephone || ''})),
+    h('label', {}, 'Note pour le vendeur', h('input', {name: 'note'})),
+    h('p', {class: 'aide'}, 'Le paiement se règle à la livraison ou directement avec le vendeur. MAKCISS CAPITAL ne détient jamais votre argent.'),
+    h('button', {class: 'bouton bouton-plein', type: 'submit'}, 'Envoyer la commande'));
+  const proprietaire = p.vendeur_id === moi.id;
+  coque('catalogue', [
+    h('p', {}, h('a', {href: '#catalogue'}, 'Retour au catalogue')),
+    h('div', {class: 'fiche'},
+      h('div', {class: 'pile'},
+        p.photos.length ? h('div', {class: 'galerie'}, p.photos.map(c => h('img', {src: photoPublique(c), alt: p.titre, loading: 'lazy'}))) : h('div', {class: 'produit-image', style: 'border-radius:.9rem'}, 'Pas de photo'),
+        h('div', {class: 'carte'}, h('h1', {style: 'font-size:1.8rem'}, p.titre), h('p', {class: 'prix', style: 'margin:.5rem 0'}, argent(p.prix, p.devise) + ' / ' + p.unite),
+          h('p', {class: 'meta'}, p.categorie + (p.stock_disponible != null ? ' · ' + p.stock_disponible + ' disponibles' : '')),
+          p.pays_livraison.length ? h('p', {class: 'meta'}, 'Livraison possible : ' + p.pays_livraison.join(', ')) : null,
+          h('p', {style: 'margin-top:1rem;white-space:pre-line'}, p.description),
+          p.vendeur ? h('p', {class: 'meta', style: 'margin-top:1rem'}, 'Vendeur : ' + (p.vendeur.entreprise || p.vendeur.nom) + (p.vendeur.pays ? ', ' + p.vendeur.pays : '')) : null)),
+      h('div', {class: 'pile'}, zone, proprietaire ? alerte('C’est votre produit.', 'info') : [form,
+        h('button', {class: 'bouton bouton-indigo', onclick: async () => {
+          const {data, error} = await sb.rpc('ouvrir_conversation', {p_produit: p.id});
+          if (error) return zone.replaceChildren(alerte(error.message));
+          location.hash = 'conversation/' + data;
+        }}, 'Écrire au vendeur')]))]);
+}
+
+// ---------- Commandes ----------
+async function vueCommandes() {
+  const zone = h('div', {class: 'pile'});
+  coque('commandes', [h('div', {class: 'titre-vue'}, h('h1', {}, moi.role === 'livreur' ? 'Mes livraisons' : moi.role === 'fondateur' ? 'Toutes les commandes' : 'Mes commandes')), zone]);
+  const {data, error} = await sb.from('commandes').select('*, produit:produits(titre, unite), client:profils!commandes_client_id_fkey(nom), vendeur:profils!commandes_vendeur_id_fkey(nom, entreprise), livreur:profils!commandes_livreur_id_fkey(nom)').order('cree_le', {ascending: false});
+  if (error) return zone.replaceChildren(alerte(error.message));
+  if (!data.length) return zone.replaceChildren(vide('Aucune commande', moi.role === 'client' ? 'Parcourez le catalogue pour passer votre première commande.' : 'Les commandes apparaîtront ici.', moi.role === 'client' ? h('a', {class: 'bouton bouton-indigo', href: '#catalogue'}, 'Voir le catalogue') : null));
+  let livreurs = [];
+  if (moi.role === 'fondateur') livreurs = (await sb.from('profils').select('id, nom, entreprise').eq('role', 'livreur').eq('statut', 'actif')).data || [];
+  zone.replaceChildren(...data.map(c => carteCommande(c, livreurs)));
+}
+function carteCommande(c, livreurs) {
+  const msg = h('div');
+  async function changer(maj) {
+    const {error} = await sb.from('commandes').update(maj).eq('id', c.id);
+    if (error) return msg.replaceChildren(alerte(error.message));
+    vueCommandes();
+  }
+  const actions = [];
+  if (moi.id === c.client_id && c.statut === 'nouvelle') actions.push(h('button', {class: 'bouton bouton-petit bouton-danger', onclick: () => confirm('Annuler cette commande ?') && changer({statut: 'annulee'})}, 'Annuler'));
+  if (moi.id === c.vendeur_id && c.statut === 'nouvelle') actions.push(
+    h('button', {class: 'bouton bouton-petit bouton-indigo', onclick: () => changer({statut: 'acceptee'})}, 'Accepter'),
+    h('button', {class: 'bouton bouton-petit bouton-danger', onclick: () => changer({statut: 'refusee'})}, 'Refuser'));
+  if (moi.id === c.livreur_id && c.statut === 'acceptee') actions.push(h('button', {class: 'bouton bouton-petit bouton-indigo', onclick: () => changer({statut: 'en_livraison'})}, 'Colis récupéré'));
+  if (moi.id === c.livreur_id && c.statut === 'en_livraison') {
+    const fichier = h('input', {type: 'file', accept: 'image/*', capture: 'environment', hidden: true, onchange: async () => {
+      const f = fichier.files[0]; if (!f) return;
+      const chemin = c.id + '/' + Date.now() + '-' + f.name.replace(/[^\w.-]/g, '_');
+      const {error} = await sb.storage.from('preuves').upload(chemin, f);
+      if (error) return msg.replaceChildren(alerte(error.message));
+      changer({statut: 'livree', preuve_livraison: chemin});
+    }});
+    actions.push(fichier, h('button', {class: 'bouton bouton-petit bouton-plein', onclick: () => fichier.click()}, 'Photo de livraison et confirmer'));
+  }
+  if (moi.role === 'fondateur' && ['nouvelle', 'acceptee'].includes(c.statut)) {
+    const sel = h('select', {'aria-label': 'Attribuer un livreur'}, h('option', {value: ''}, 'Attribuer un livreur'), livreurs.map(l => h('option', {value: l.id, selected: l.id === c.livreur_id}, l.entreprise || l.nom)));
+    sel.addEventListener('change', () => sel.value && changer({livreur_id: sel.value}));
+    actions.push(sel);
+  }
+  actions.push(h('button', {class: 'bouton bouton-petit', style: 'background:#EEF0F7;color:var(--indigo)', onclick: async () => {
+    const {data, error} = await sb.rpc('ouvrir_conversation', {p_commande: c.id});
+    if (error) return msg.replaceChildren(alerte(error.message));
+    location.hash = 'conversation/' + data;
+  }}, 'Discuter'));
+  if (c.preuve_livraison) actions.push(h('button', {class: 'bouton bouton-petit', style: 'background:#E3F1EA;color:var(--baobab)', onclick: async () => {
+    const {data} = await sb.storage.from('preuves').createSignedUrl(c.preuve_livraison, 600);
+    if (data) window.open(data.signedUrl, '_blank', 'noopener');
+  }}, 'Voir la preuve'));
+  return h('article', {class: 'carte'},
+    h('div', {class: 'ligne'}, h('div', {}, h('h3', {}, c.produit ? c.produit.titre : 'Produit'), h('p', {class: 'meta'}, c.numero + ' · ' + date(c.cree_le))),
+      h('span', {class: 'etat ' + (c.statut === 'livree' ? 'etat-service' : ['refusee', 'annulee'].includes(c.statut) ? 'etat-reserve' : 'etat-construction')}, ETATS_CMD[c.statut])),
+    h('p', {style: 'margin-top:.6rem'}, c.quantite + ' ' + (c.produit ? c.produit.unite : '') + ' × ' + argent(c.prix_unitaire, c.devise) + ' = ', h('strong', {}, argent(c.quantite * c.prix_unitaire, c.devise))),
+    h('p', {class: 'meta'}, [moi.role !== 'client' && c.client ? 'Client : ' + c.client.nom : null, moi.role !== 'vendeur' && c.vendeur ? 'Vendeur : ' + (c.vendeur.entreprise || c.vendeur.nom) : null, c.livreur ? 'Livreur : ' + c.livreur.nom : null].filter(Boolean).join(' · ')),
+    moi.id !== c.client_id ? h('p', {class: 'meta'}, 'Livraison : ' + c.adresse_livraison + (c.telephone_livraison ? ' · ' + c.telephone_livraison : '')) : null,
+    c.note ? h('p', {class: 'meta'}, 'Note : ' + c.note) : null,
+    msg, h('div', {class: 'actions'}, actions));
+}
+
+// ---------- Messagerie ----------
+async function vueMessages() {
+  nonLus = 0;
+  const zone = h('div', {class: 'pile conversations'});
+  coque('messages', [h('div', {class: 'titre-vue'}, h('h1', {}, 'Messages')), zone]);
+  const {data, error} = await sb.from('conversations').select('id, dernier_message_le, produit:produits(titre), commande:commandes(numero), participants(profil:profils(id, nom, entreprise))').order('dernier_message_le', {ascending: false});
+  if (error) return zone.replaceChildren(alerte(error.message));
+  if (!data.length) return zone.replaceChildren(vide('Aucune conversation', 'Écrivez à un vendeur depuis une fiche produit, ou discutez d’une commande.'));
+  zone.replaceChildren(...data.map(c => {
+    const autres = c.participants.map(p => p.profil).filter(p => p && p.id !== moi.id).map(p => p.entreprise || p.nom).join(', ');
+    return h('a', {href: '#conversation/' + c.id}, h('div', {}, h('strong', {}, autres || 'Conversation'), h('p', {class: 'meta'}, c.commande ? 'Commande ' + c.commande.numero : c.produit ? c.produit.titre : '')), h('span', {class: 'meta'}, date(c.dernier_message_le)));
+  }));
+}
+
+let canalConversation = null;
+async function vueConversation(id) {
+  if (canalConversation) { sb.removeChannel(canalConversation); canalConversation = null; }
+  const {data: conv, error} = await sb.from('conversations').select('id, produit:produits(titre), commande:commandes(numero), participants(profil:profils(id, nom, entreprise))').eq('id', id).single();
+  if (error) return coque('messages', alerte('Conversation introuvable.'));
+  const autres = conv.participants.map(p => p.profil).filter(p => p && p.id !== moi.id);
+  const nomAutres = autres.map(p => p.entreprise || p.nom).join(', ') || 'Conversation';
+  const fil = h('div', {class: 'fil', 'aria-live': 'polite'});
+  const info = h('div');
+  const texte = h('input', {type: 'text', placeholder: 'Écrire un message', 'aria-label': 'Message', autocomplete: 'off'});
+  const photo = h('input', {type: 'file', accept: 'image/*', hidden: true, onchange: () => envoyerFichier(photo.files[0], 'photo')});
+  const doc = h('input', {type: 'file', hidden: true, onchange: () => envoyerFichier(doc.files[0], 'document')});
+  const micro = h('button', {class: 'icone-bouton', type: 'button', 'aria-label': 'Enregistrer un message vocal', onclick: () => basculerVocal()}, icone('micro'));
+  const deja = new Set();
+
+  async function ajouter(m) {
+    if (deja.has(m.id)) return; deja.add(m.id);
+    const b = h('div', {class: 'bulle' + (m.auteur_id === moi.id ? ' moi' : '') + (m.type === 'appel' ? ' systeme' : '')});
+    if (m.fichier) {
+      const {data} = await sb.storage.from('messages').createSignedUrl(m.fichier, 3600);
+      const url = data && data.signedUrl;
+      if (m.type === 'photo') b.append(h('a', {href: url, target: '_blank', rel: 'noopener'}, h('img', {src: url, alt: 'Photo envoyée'})));
+      else if (m.type === 'vocal') b.append(h('audio', {controls: true, src: url, preload: 'none'}));
+      else b.append(h('a', {href: url, target: '_blank', rel: 'noopener'}, icone('fichier'), ' ' + (m.nom_fichier || 'Document')));
+    }
+    if (m.contenu) b.append(h('div', {}, m.contenu));
+    b.append(h('time', {datetime: m.envoye_le}, heure(m.envoye_le)));
+    fil.append(b); fil.scrollTop = fil.scrollHeight;
+  }
+  async function envoyer(champs) {
+    const {data, error} = await sb.from('messages').insert({conversation_id: id, auteur_id: moi.id, ...champs}).select().single();
+    if (error) return info.replaceChildren(alerte(error.message));
+    info.replaceChildren(); ajouter(data);
+  }
+  async function envoyerFichier(f, type, nom) {
+    if (!f) return;
+    if (f.size > 25 * 1024 * 1024) return info.replaceChildren(alerte('Fichier trop lourd (25 Mo maximum).'));
+    info.replaceChildren(alerte('Envoi en cours…', 'info'));
+    const propre = (nom || f.name || 'fichier').replace(/[^\w.-]/g, '_');
+    const chemin = id + '/' + moi.id + '-' + Date.now() + '-' + propre;
+    const {error} = await sb.storage.from('messages').upload(chemin, f, {contentType: f.type || undefined});
+    if (error) return info.replaceChildren(alerte(error.message));
+    envoyer({type, fichier: chemin, nom_fichier: nom || f.name});
+  }
+  let enregistreur = null, morceaux = [];
+  async function basculerVocal() {
+    if (enregistreur) { enregistreur.stop(); return; }
+    if (!navigator.mediaDevices || !window.MediaRecorder) return info.replaceChildren(alerte('Ce navigateur ne permet pas d’enregistrer un message vocal.'));
+    try {
+      const flux = await navigator.mediaDevices.getUserMedia({audio: true});
+      morceaux = []; enregistreur = new MediaRecorder(flux);
+      enregistreur.ondataavailable = e => e.data.size && morceaux.push(e.data);
+      enregistreur.onstop = () => {
+        flux.getTracks().forEach(t => t.stop());
+        const type = enregistreur.mimeType || 'audio/webm';
+        const ext = type.includes('mp4') ? 'm4a' : type.includes('ogg') ? 'ogg' : 'webm';
+        enregistreur = null; micro.classList.remove('enregistre'); micro.replaceChildren(icone('micro'));
+        envoyerFichier(new Blob(morceaux, {type}), 'vocal', 'vocal.' + ext);
+      };
+      enregistreur.start(); micro.classList.add('enregistre'); micro.replaceChildren(icone('stop'));
+      info.replaceChildren(alerte('Enregistrement… touchez le bouton rouge pour envoyer.', 'info'));
+    } catch (e) { info.replaceChildren(alerte('Micro refusé : autorisez-le dans votre navigateur.')); }
+  }
+
+  coque('messages', [h('div', {class: 'chat'},
+    h('div', {class: 'chat-haut'}, h('div', {}, h('h2', {}, nomAutres), h('p', {class: 'meta'}, conv.commande ? 'Commande ' + conv.commande.numero : conv.produit ? conv.produit.titre : '')),
+      autres.length === 1 ? h('button', {class: 'icone-bouton appel', type: 'button', 'aria-label': 'Appeler ' + nomAutres, onclick: () => appeler(autres[0], id)}, icone('telephone')) : null),
+    fil, info,
+    h('form', {class: 'saisie', onsubmit: ev => { ev.preventDefault(); const t = texte.value.trim(); if (t) { envoyer({type: 'texte', contenu: t}); texte.value = ''; } }},
+      photo, doc,
+      h('button', {class: 'icone-bouton', type: 'button', 'aria-label': 'Envoyer une photo', onclick: () => photo.click()}, icone('photo')),
+      h('button', {class: 'icone-bouton', type: 'button', 'aria-label': 'Envoyer un document', onclick: () => doc.click()}, icone('fichier')),
+      texte, micro,
+      h('button', {class: 'icone-bouton principal', type: 'submit', 'aria-label': 'Envoyer'}, icone('envoyer'))))]);
+
+  const {data: msgs} = await sb.from('messages').select('*').eq('conversation_id', id).order('envoye_le').limit(300);
+  for (const m of msgs || []) await ajouter(m);
+  await sb.from('participants').update({lu_le: new Date().toISOString()}).eq('conversation_id', id).eq('profil_id', moi.id);
+  canalConversation = sb.channel('conv-' + id).on('postgres_changes', {event: 'INSERT', schema: 'public', table: 'messages', filter: 'conversation_id=eq.' + id}, p => ajouter(p.new)).subscribe();
+}
+
+function ecouterMessages() {
+  sb.channel('mes-messages').on('postgres_changes', {event: 'INSERT', schema: 'public', table: 'messages'}, p => {
+    if (p.new.auteur_id === moi.id || location.hash === '#conversation/' + p.new.conversation_id) return;
+    nonLus++; const b = document.querySelector('.app-nav a[href="#messages"]');
+    if (b) { b.querySelector('.pastille')?.remove(); b.append(h('span', {class: 'pastille'}, nonLus)); }
+  }).subscribe();
+}
+
+// ---------- Appels audio (WebRTC, signalisation par Supabase Realtime) ----------
+const ICE = {iceServers: [{urls: 'stun:stun.l.google.com:19302'}, {urls: 'stun:stun1.l.google.com:19302'}]};
+let appel = null;
+function ecouterAppels() {
+  if (canalPerso) sb.removeChannel(canalPerso);
+  canalPerso = sb.channel('u-' + moi.id).on('broadcast', {event: 'sonnerie'}, ({payload}) => {
+    if (appel) return; // déjà en appel
+    afficherEcranAppel(payload.nom + ' vous appelle', 'Appel audio MAKCISS', [
+      h('button', {class: 'bouton decrocher', onclick: () => rejoindre(payload, true)}, 'Décrocher'),
+      h('button', {class: 'bouton raccrocher', onclick: () => { envoyerA(payload.de, 'refus', {}); fermerEcran(); }}, 'Refuser')]);
+  }).on('broadcast', {event: 'refus'}, () => { terminer('Appel refusé.'); }).subscribe();
+}
+async function envoyerA(id, evenement, payload) {
+  const c = sb.channel('u-' + id);
+  await new Promise(r => c.subscribe(s => s === 'SUBSCRIBED' && r()));
+  await c.send({type: 'broadcast', event: evenement, payload});
+  sb.removeChannel(c);
+}
+function afficherEcranAppel(titre, texte, boutons) {
+  fermerEcran();
+  document.body.append(h('div', {class: 'ecran-appel', id: 'ecran-appel', role: 'dialog', 'aria-modal': 'true', 'aria-label': titre},
+    h('h2', {}, titre), h('p', {id: 'appel-etat'}, texte), h('div', {class: 'boutons'}, boutons)));
+}
+function fermerEcran() { document.getElementById('ecran-appel')?.remove(); }
+async function appeler(autre, conversation) {
+  if (appel) return;
+  const salle = 'appel-' + conversation + '-' + Date.now();
+  afficherEcranAppel('Appel de ' + (autre.entreprise || autre.nom), 'Sonnerie…', [h('button', {class: 'bouton raccrocher', onclick: () => terminer()}, 'Raccrocher')]);
+  await rejoindre({salle, de: moi.id, nom: moi.nom, conversation}, false);
+  envoyerA(autre.id, 'sonnerie', {salle, de: moi.id, nom: moi.nom, conversation});
+  appel.delai = setTimeout(() => appel && !appel.connecte && terminer('Pas de réponse.'), 45000);
+}
+async function rejoindre(info, appele) {
+  let flux;
+  try { flux = await navigator.mediaDevices.getUserMedia({audio: true}); }
+  catch (e) { afficherEcranAppel('Micro indisponible', 'Autorisez le micro dans votre navigateur pour appeler.', [h('button', {class: 'bouton bouton-plein', onclick: fermerEcran}, 'Fermer')]); return; }
+  const pc = new RTCPeerConnection(ICE);
+  const son = h('audio', {autoplay: true}); document.body.append(son);
+  flux.getTracks().forEach(t => pc.addTrack(t, flux));
+  pc.ontrack = e => { son.srcObject = e.streams[0]; };
+  const canal = sb.channel(info.salle, {config: {broadcast: {self: false}}});
+  appel = {pc, flux, son, canal, debut: null, connecte: false, conversation: info.conversation, appelant: !appele};
+  pc.onicecandidate = e => e.candidate && canal.send({type: 'broadcast', event: 'ice', payload: e.candidate.toJSON()});
+  pc.onconnectionstatechange = () => {
+    if (pc.connectionState === 'connected' && appel) {
+      appel.connecte = true; appel.debut = Date.now();
+      afficherEcranAppel('En communication', 'Appel audio chiffré de bout en bout.', [h('button', {class: 'bouton raccrocher', onclick: () => terminer()}, 'Raccrocher')]);
+    }
+    if (['failed', 'disconnected'].includes(pc.connectionState)) terminer(pc.connectionState === 'failed' ? 'La connexion a échoué (réseau trop restrictif).' : 'Appel terminé.');
+  };
+  canal.on('broadcast', {event: 'offre'}, async ({payload}) => {
+    await pc.setRemoteDescription(payload); const r = await pc.createAnswer(); await pc.setLocalDescription(r);
+    canal.send({type: 'broadcast', event: 'reponse', payload: pc.localDescription.toJSON()});
+  }).on('broadcast', {event: 'reponse'}, ({payload}) => pc.setRemoteDescription(payload))
+    .on('broadcast', {event: 'ice'}, ({payload}) => pc.addIceCandidate(payload).catch(() => {}))
+    .on('broadcast', {event: 'pret'}, async () => {
+      if (!appele) { const o = await pc.createOffer(); await pc.setLocalDescription(o); canal.send({type: 'broadcast', event: 'offre', payload: pc.localDescription.toJSON()}); }
+    })
+    .on('broadcast', {event: 'fin'}, () => terminer('Appel terminé.'));
+  await new Promise(r => canal.subscribe(s => s === 'SUBSCRIBED' && r()));
+  if (appele) { afficherEcranAppel('Connexion…', 'Mise en relation audio.', [h('button', {class: 'bouton raccrocher', onclick: () => terminer()}, 'Raccrocher')]); canal.send({type: 'broadcast', event: 'pret', payload: {}}); }
+}
+async function terminer(message) {
+  if (!appel) { fermerEcran(); return; }
+  const a = appel; appel = null;
+  clearTimeout(a.delai);
+  try { a.canal.send({type: 'broadcast', event: 'fin', payload: {}}); } catch (e) {}
+  a.pc.close(); a.flux.getTracks().forEach(t => t.stop()); a.son.remove(); sb.removeChannel(a.canal);
+  if (a.appelant) {
+    const duree = a.debut ? Math.round((Date.now() - a.debut) / 1000) : 0;
+    await sb.from('messages').insert({conversation_id: a.conversation, auteur_id: moi.id, type: 'appel',
+      contenu: duree ? 'Appel audio, ' + (duree >= 60 ? Math.floor(duree / 60) + ' min ' : '') + (duree % 60) + ' s' : 'Appel audio sans réponse'});
+  }
+  if (message) { afficherEcranAppel(message, '', [h('button', {class: 'bouton bouton-plein', onclick: fermerEcran}, 'Fermer')]); setTimeout(fermerEcran, 2500); }
+  else fermerEcran();
+}
+
+// ---------- Espace vendeur ----------
+async function vueVendre() {
+  if (moi.role !== 'vendeur') return vueCatalogue();
+  const zone = h('div', {class: 'pile'}), msg = h('div');
+  if (moi.statut !== 'actif') return coque('vendre', [h('div', {class: 'titre-vue'}, h('h1', {}, 'Mes produits')), alerte('Votre compte vendeur est en vérification. Vous pourrez publier dès qu’il sera activé.', 'info')]);
+  const photos = h('input', {type: 'file', name: 'photos', accept: 'image/*', multiple: true});
+  const form = h('form', {class: 'form carte', onsubmit: async ev => {
+    ev.preventDefault(); const f = new FormData(form), bouton = form.querySelector('button[type=submit]');
+    bouton.disabled = true; msg.replaceChildren(alerte('Envoi en cours…', 'info'));
+    const chemins = [];
+    for (const fichier of [...photos.files].slice(0, 6)) {
+      const chemin = moi.id + '/' + Date.now() + '-' + fichier.name.replace(/[^\w.-]/g, '_');
+      const {error} = await sb.storage.from('produits').upload(chemin, fichier);
+      if (error) { bouton.disabled = false; return msg.replaceChildren(alerte(error.message)); }
+      chemins.push(chemin);
+    }
+    const {error} = await sb.from('produits').insert({vendeur_id: moi.id, titre: f.get('titre'), description: f.get('description'), categorie: f.get('categorie'),
+      prix: +f.get('prix'), devise: f.get('devise'), unite: f.get('unite'), stock_disponible: f.get('stock') ? +f.get('stock') : null,
+      pays_livraison: String(f.get('pays')).split(',').map(s => s.trim()).filter(Boolean), photos: chemins});
+    bouton.disabled = false;
+    if (error) return msg.replaceChildren(alerte(error.message));
+    form.reset(); msg.replaceChildren(alerte('Produit envoyé. Il sera visible dans le catalogue après vérification.', 'ok')); charger();
+  }},
+    h('h2', {style: 'font-size:1.3rem'}, 'Ajouter un produit'), msg,
+    h('label', {}, 'Titre', h('input', {name: 'titre', required: true, minlength: 3, maxlength: 140})),
+    h('label', {}, 'Description', h('textarea', {name: 'description', rows: 4})),
+    h('label', {}, 'Catégorie', h('select', {name: 'categorie'}, CATEGORIES.map(c => h('option', {}, c)))),
+    h('div', {style: 'display:grid;grid-template-columns:1fr 1fr 1fr;gap:.6rem'},
+      h('label', {}, 'Prix', h('input', {name: 'prix', type: 'number', min: 0, step: '0.01', required: true})),
+      h('label', {}, 'Devise', h('select', {name: 'devise'}, DEVISES.map(d => h('option', {}, d)))),
+      h('label', {}, 'Unité', h('input', {name: 'unite', value: 'pièce', required: true}))),
+    h('label', {}, 'Quantité disponible', h('input', {name: 'stock', type: 'number', min: 0})),
+    h('label', {}, 'Pays de livraison', h('input', {name: 'pays', placeholder: 'Espagne, France, Mali'}), h('span', {class: 'aide'}, 'Séparés par des virgules.')),
+    h('label', {}, 'Photos (6 maximum)', photos),
+    h('button', {class: 'bouton bouton-plein', type: 'submit'}, 'Envoyer pour vérification'));
+  coque('vendre', [h('div', {class: 'titre-vue'}, h('h1', {}, 'Mes produits')), h('div', {class: 'fiche'}, zone, form)]);
+  async function charger() {
+    const {data, error} = await sb.from('produits').select('*').eq('vendeur_id', moi.id).order('cree_le', {ascending: false});
+    if (error) return zone.replaceChildren(alerte(error.message));
+    if (!data.length) return zone.replaceChildren(vide('Aucun produit', 'Ajoutez votre premier produit avec le formulaire.'));
+    zone.replaceChildren(...data.map(p => h('article', {class: 'carte'},
+      h('div', {class: 'ligne'}, h('h3', {}, p.titre), h('span', {class: 'etat ' + (p.statut === 'publie' ? 'etat-service' : 'etat-construction')}, ETATS_PROD[p.statut])),
+      h('p', {class: 'meta'}, argent(p.prix, p.devise) + ' / ' + p.unite + ' · ' + p.categorie),
+      h('div', {class: 'actions'},
+        p.statut !== 'retire' ? h('button', {class: 'bouton bouton-petit bouton-danger', onclick: async () => { await sb.from('produits').update({statut: 'retire'}).eq('id', p.id); charger(); }}, 'Retirer') : null,
+        p.statut === 'publie' ? h('a', {class: 'bouton bouton-petit bouton-indigo', href: '#produit/' + p.id}, 'Voir') : null))));
+  }
+  charger();
+}
+
+// ---------- Espace privé du fondateur ----------
+async function vuePrive() {
+  if (moi.role !== 'fondateur') return vueCatalogue();
+  const comptes = h('div', {class: 'pile'}), produits = h('div', {class: 'pile'}), radar = h('div', {class: 'pile'});
+  coque('prive', [h('div', {class: 'titre-vue'}, h('h1', {}, 'Espace privé')),
+    alerte('Visible par vous seul : la base refuse ces données à tout autre compte.', 'info'),
+    h('h2', {style: 'margin:1.5rem 0 .8rem'}, 'Comptes à vérifier'), comptes,
+    h('h2', {style: 'margin:2rem 0 .8rem'}, 'Produits à valider'), produits,
+    h('h2', {style: 'margin:2rem 0 .8rem'}, 'Radar privé'), radar]);
+  const {data: cs} = await sb.from('profils').select('*').eq('statut', 'a_verifier').order('cree_le');
+  comptes.replaceChildren(...(cs && cs.length ? cs.map(c => h('article', {class: 'carte'},
+    h('div', {class: 'ligne'}, h('h3', {}, (c.entreprise ? c.entreprise + ' · ' : '') + c.nom), h('span', {class: 'etat etat-construction'}, ROLES[c.role])),
+    h('p', {class: 'meta'}, [c.telephone, c.ville, c.pays].filter(Boolean).join(' · ')),
+    h('div', {class: 'actions'},
+      h('button', {class: 'bouton bouton-petit bouton-indigo', onclick: async () => { await sb.from('profils').update({statut: 'actif'}).eq('id', c.id); vuePrive(); }}, 'Activer'),
+      h('button', {class: 'bouton bouton-petit bouton-danger', onclick: async () => { await sb.from('profils').update({statut: 'suspendu'}).eq('id', c.id); vuePrive(); }}, 'Refuser')))) : [vide('Rien à vérifier', 'Les nouveaux vendeurs et livreurs apparaîtront ici.')]));
+  const {data: ps} = await sb.from('produits').select('*, vendeur:profils(nom, entreprise)').eq('statut', 'en_verification').order('cree_le');
+  produits.replaceChildren(...(ps && ps.length ? ps.map(p => h('article', {class: 'carte'},
+    h('div', {class: 'ligne'}, h('h3', {}, p.titre), h('span', {class: 'meta'}, p.vendeur ? (p.vendeur.entreprise || p.vendeur.nom) : '')),
+    p.photos.length ? h('div', {class: 'galerie', style: 'margin:.6rem 0'}, p.photos.map(c => h('img', {src: photoPublique(c), alt: ''}))) : null,
+    h('p', {class: 'meta'}, argent(p.prix, p.devise) + ' / ' + p.unite + ' · ' + p.categorie), h('p', {style: 'white-space:pre-line'}, p.description),
+    h('div', {class: 'actions'},
+      h('button', {class: 'bouton bouton-petit bouton-indigo', onclick: async () => { await sb.from('produits').update({statut: 'publie'}).eq('id', p.id); vuePrive(); }}, 'Publier'),
+      h('button', {class: 'bouton bouton-petit bouton-danger', onclick: async () => { await sb.from('produits').update({statut: 'retire'}).eq('id', p.id); vuePrive(); }}, 'Refuser')))) : [vide('Rien à valider', 'Les produits envoyés par les vendeurs apparaîtront ici.')]));
+  const {data: rs} = await sb.from('prive_radar').select('*').order('releve_le', {ascending: false}).limit(50);
+  radar.replaceChildren(...(rs && rs.length ? rs.map(r => h('article', {class: 'carte'}, h('a', {href: r.lien, target: '_blank', rel: 'noopener'}, h('strong', {}, r.titre)),
+    h('p', {class: 'meta'}, [r.zone, r.pays, r.acheteur, r.date_limite ? 'avant le ' + r.date_limite : null].filter(Boolean).join(' · ')))) : [vide('Radar privé en attente', 'Les agents écriront ici dès que leur clé serveur sera installée.')]));
+}
+
+// ---------- Profil ----------
+function vueProfil() {
+  const msg = h('div');
+  const form = h('form', {class: 'form carte', onsubmit: async ev => {
+    ev.preventDefault(); const f = new FormData(form);
+    const {error} = await sb.from('profils').update({nom: f.get('nom'), telephone: f.get('telephone'), pays: f.get('pays'), ville: f.get('ville'), entreprise: f.get('entreprise')}).eq('id', moi.id);
+    if (error) return msg.replaceChildren(alerte(error.message));
+    Object.assign(moi, Object.fromEntries(f)); msg.replaceChildren(alerte('Profil enregistré.', 'ok'));
+  }}, msg,
+    ...[['nom', 'Nom complet'], ['telephone', 'Téléphone'], ['pays', 'Pays'], ['ville', 'Ville'], ['entreprise', 'Entreprise']].map(([k, l]) => h('label', {}, l, h('input', {name: k, value: moi[k] || ''}))),
+    h('button', {class: 'bouton bouton-indigo', type: 'submit'}, 'Enregistrer'));
+  coque('profil', [h('div', {class: 'titre-vue'}, h('h1', {}, 'Mon profil'), h('button', {class: 'bouton bouton-petit bouton-danger', onclick: () => sb.auth.signOut()}, 'Se déconnecter')),
+    h('p', {class: 'meta', style: 'margin-bottom:1rem'}, 'Rôle : ' + ROLES[moi.role] + ' · Statut : ' + (moi.statut === 'actif' ? 'actif' : moi.statut === 'a_verifier' ? 'en vérification' : 'suspendu')),
+    form, h('p', {class: 'meta', style: 'margin-top:1rem'}, 'Pour supprimer votre compte et vos données, écrivez à makancissoko999@gmail.com.')]);
+}
