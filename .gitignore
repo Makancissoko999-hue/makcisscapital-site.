@@ -1,3 +1,4 @@
 data/radar.json
 data/radar_monde.json
 data/actualites.json
+__pycache__/
