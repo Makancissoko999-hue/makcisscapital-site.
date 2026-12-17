@@ -14,7 +14,7 @@ from pathlib import Path
 API = "https://api.ted.europa.eu/v3/notices/search"
 OUT = Path(__file__).resolve().parent.parent / "data" / "radar.json"
 JOURS = 7
-MAX = 60
+MAX = 250
 LANGUES = ("fra", "eng", "spa")
 
 FIELDS = [

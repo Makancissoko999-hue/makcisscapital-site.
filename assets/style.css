@@ -1,0 +1,197 @@
+/* MAKCISS CAPITAL — charte du site
+   Indigo de nuit, safran, papier bleuté, vert baobab.
+   Motif : bande géométrique inspirée du bogolan, dessinée en SVG original. */
+:root{
+  --nuit:#0E1638;
+  --indigo:#15204B;
+  --indigo-2:#24337A;
+  --safran:#E0A100;
+  --safran-clair:#FFF3D1;
+  --baobab:#2E6B4F;
+  --papier:#F5F6FA;
+  --blanc:#FFFFFF;
+  --gris:#5A6485;
+  --filet:#D9DDEA;
+  --titre:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
+  --texte:"Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif;
+  --max:72rem;
+  --mesure:38rem;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+body{margin:0;background:var(--papier);color:var(--indigo);font-family:var(--texte);font-size:1.0625rem;line-height:1.6}
+img,svg{max-width:100%;display:block}
+a{color:var(--indigo-2);text-underline-offset:.2em}
+a:hover{color:var(--indigo)}
+:focus-visible{outline:3px solid var(--safran);outline-offset:3px}
+h1,h2,h3{font-family:var(--titre);line-height:1.08;letter-spacing:-.02em;margin:0;font-weight:700}
+h1{font-size:clamp(2.4rem,6vw,4.4rem)}
+h2{font-size:clamp(1.75rem,3.4vw,2.6rem)}
+h3{font-size:1.25rem;line-height:1.25}
+p{margin:0}
+.contenu{max-width:var(--max);margin:0 auto;padding:0 1.5rem}
+.mesure{max-width:var(--mesure)}
+.lien-evitement{position:absolute;left:-999px;top:0;background:var(--safran);color:var(--nuit);padding:.6rem 1rem;z-index:20}
+.lien-evitement:focus{left:1rem}
+
+/* En-tête */
+.entete{background:var(--nuit);color:var(--papier);position:sticky;top:0;z-index:10}
+.entete .contenu{display:flex;align-items:center;justify-content:space-between;gap:1rem;min-height:4.25rem}
+.logo{display:flex;align-items:center;gap:.65rem;color:var(--papier);text-decoration:none;font-family:var(--titre);font-weight:800;font-size:1.15rem;letter-spacing:-.01em}
+.logo svg{width:2rem;height:2rem}
+.logo:hover{color:var(--papier)}
+.nav{display:flex;align-items:center;gap:.25rem}
+.nav a{color:#C9CFE6;text-decoration:none;padding:.55rem .7rem;border-radius:.4rem;font-size:.98rem}
+.nav a:hover,.nav a[aria-current=page]{color:var(--blanc);background:rgba(255,255,255,.08)}
+.nav .nav-action{background:var(--safran);color:var(--nuit);font-weight:700;margin-left:.4rem}
+.nav .nav-action:hover{background:#F2B726;color:var(--nuit)}
+.menu-bouton{display:none;background:none;border:2px solid #39457A;color:var(--papier);border-radius:.4rem;padding:.45rem .7rem;font:inherit;font-weight:700;cursor:pointer}
+@media (max-width:60rem){
+  .menu-bouton{display:block}
+  .nav{display:none;position:absolute;left:0;right:0;top:100%;background:var(--nuit);flex-direction:column;align-items:stretch;padding:.5rem 1rem 1.25rem;gap:.15rem;border-top:1px solid #2A3566}
+  .nav.ouvert{display:flex}
+  .nav a{padding:.8rem .6rem}
+  .nav .nav-action{margin:.5rem 0 0;text-align:center}
+}
+
+/* Motif bogolan */
+.motif{height:22px;background:url("motif.svg") repeat-x;background-size:auto 22px}
+
+/* Boutons */
+.boutons{display:flex;flex-wrap:wrap;gap:.8rem}
+.bouton{display:inline-flex;align-items:center;justify-content:center;min-height:3rem;padding:.75rem 1.35rem;border-radius:.5rem;font-weight:700;text-decoration:none;border:2px solid transparent;font-size:1.02rem}
+.bouton-plein{background:var(--safran);color:var(--nuit)}
+.bouton-plein:hover{background:#F2B726;color:var(--nuit)}
+.bouton-ligne{border-color:currentColor;color:var(--blanc)}
+.bouton-ligne:hover{background:rgba(255,255,255,.1);color:var(--blanc)}
+.bouton-indigo{background:var(--indigo);color:var(--blanc)}
+.bouton-indigo:hover{background:var(--indigo-2);color:var(--blanc)}
+
+/* Héros d'accueil */
+.heros{background:var(--indigo);color:var(--papier);overflow:hidden}
+.heros .contenu{display:grid;grid-template-columns:1.1fr .9fr;gap:3rem;align-items:center;padding-top:4.5rem;padding-bottom:4.5rem}
+.heros h1{color:var(--blanc);max-width:14ch}
+.heros .chapeau{margin:1.4rem 0 2rem;font-size:1.2rem;color:#D3D8EC;max-width:34rem}
+.heros .boutons{margin-bottom:1.25rem}
+.heros .petit{color:#AEB6D6;font-size:.95rem}
+@media (max-width:52rem){.heros .contenu{grid-template-columns:1fr;padding-top:3rem;padding-bottom:3rem;gap:2.25rem}}
+
+/* Panneau Radar en direct */
+.panneau{background:var(--nuit);border:1px solid #2C3870;border-radius:1rem;padding:1.5rem;position:relative}
+.panneau-haut{display:flex;align-items:center;gap:1rem;margin-bottom:1.1rem}
+.panneau-haut svg{width:4.25rem;height:4.25rem;flex:none}
+.panneau-haut .chiffre{font-family:var(--titre);font-size:2.6rem;font-weight:800;color:var(--safran);line-height:1}
+.panneau-haut p{color:#C9CFE6;font-size:.95rem;line-height:1.4}
+.flux{list-style:none;margin:0;padding:0;display:grid;gap:.6rem}
+.flux li{background:#162152;border-radius:.6rem;padding:.75rem .9rem}
+.flux a{color:var(--blanc);text-decoration:none;font-weight:700;font-size:.97rem;line-height:1.35;display:block}
+.flux a:hover{text-decoration:underline}
+.flux span{display:block;color:#AEB6D6;font-size:.86rem;margin-top:.2rem}
+.panneau-bas{margin-top:1rem;font-size:.86rem;color:#8E98C2}
+.panneau-bas a{color:#D3D8EC}
+.balayage{transform-origin:50% 50%;animation:balayer 4s linear infinite}
+@keyframes balayer{to{transform:rotate(360deg)}}
+
+/* Sections */
+.section{padding:5rem 0}
+.section-claire{background:var(--blanc)}
+.section-safran{background:var(--safran-clair)}
+.tete-section{margin-bottom:2.5rem;max-width:44rem}
+.tete-section p{margin-top:.9rem;color:var(--gris);font-size:1.12rem}
+
+/* Étapes (vraie séquence) */
+.etapes{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:2rem;counter-reset:etape}
+.etapes li{counter-increment:etape;border-top:4px solid var(--indigo);padding-top:1.2rem}
+.etapes li::before{content:counter(etape);font-family:var(--titre);font-weight:800;font-size:2.2rem;color:var(--safran);display:block;line-height:1;margin-bottom:.6rem}
+.etapes p{margin-top:.5rem;color:var(--gris)}
+@media (max-width:52rem){.etapes{grid-template-columns:1fr}}
+
+/* Branches */
+.branches{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem}
+.branche{background:var(--blanc);border:1px solid var(--filet);border-radius:.9rem;padding:1.6rem;display:flex;flex-direction:column;gap:.7rem}
+.section-claire .branche{background:var(--papier)}
+.branche svg{width:3.25rem;height:3.25rem}
+.branche p{color:var(--gris)}
+.branche .lien{margin-top:auto;font-weight:700}
+.etat{display:inline-flex;align-items:center;gap:.45rem;font-size:.88rem;font-weight:700;align-self:flex-start;padding:.25rem .6rem;border-radius:2rem}
+.etat::before{content:"";width:.55rem;height:.55rem;border-radius:50%;background:currentColor}
+.etat-service{color:var(--baobab);background:#E3F1EA}
+.etat-construction{color:#8A5A00;background:var(--safran-clair)}
+.etat-reserve{color:var(--gris);background:#ECEEF5}
+@media (max-width:60rem){.branches{grid-template-columns:1fr 1fr}}
+@media (max-width:40rem){.branches{grid-template-columns:1fr}}
+
+/* Bloc deux colonnes */
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:3rem;align-items:center}
+.duo-texte p{margin-top:1rem;color:var(--gris)}
+.duo-texte .boutons{margin-top:1.75rem}
+@media (max-width:52rem){.duo{grid-template-columns:1fr;gap:2rem}}
+
+/* Principes */
+.principes{display:grid;grid-template-columns:repeat(2,1fr);gap:1.25rem 2.5rem;margin:0;padding:0;list-style:none}
+.principes li{padding-left:1.4rem;position:relative}
+.principes li::before{content:"";position:absolute;left:0;top:.55rem;width:.6rem;height:.6rem;background:var(--safran);transform:rotate(45deg)}
+.principes strong{display:block;font-family:var(--titre);font-size:1.1rem}
+.principes span{color:var(--gris)}
+@media (max-width:44rem){.principes{grid-template-columns:1fr}}
+
+/* Bandeau d'appel */
+.appel{background:var(--nuit);color:var(--papier);border-radius:1.2rem;padding:3rem;display:grid;grid-template-columns:1fr auto;gap:2rem;align-items:center}
+.appel h2{color:var(--blanc)}
+.appel p{color:#C9CFE6;margin-top:.7rem}
+@media (max-width:52rem){.appel{grid-template-columns:1fr;padding:2rem}}
+
+/* Pages intérieures */
+.tete-page{background:var(--indigo);color:var(--papier);padding:3.5rem 0 3rem}
+.tete-page h1{color:var(--blanc);font-size:clamp(2.1rem,5vw,3.4rem)}
+.tete-page p{margin-top:1rem;font-size:1.15rem;color:#D3D8EC;max-width:40rem}
+.tete-page .boutons{margin-top:1.75rem}
+.prose{max-width:var(--mesure)}
+.prose h2{font-size:1.7rem;margin:2.75rem 0 .8rem}
+.prose h2:first-child{margin-top:0}
+.prose h3{margin:1.75rem 0 .5rem}
+.prose p,.prose ul,.prose ol{margin:0 0 1rem}
+.prose ul,.prose ol{padding-left:1.25rem}
+.prose li{margin-bottom:.4rem}
+.encadre{background:var(--safran-clair);border-left:5px solid var(--safran);padding:1.1rem 1.3rem;border-radius:.4rem;margin:1.5rem 0}
+
+/* Questions */
+.questions{max-width:46rem}
+.questions details{border-bottom:1px solid var(--filet);padding:1rem 0}
+.questions summary{cursor:pointer;font-family:var(--titre);font-weight:700;font-size:1.12rem;list-style:none;display:flex;justify-content:space-between;gap:1rem}
+.questions summary::-webkit-details-marker{display:none}
+.questions summary::after{content:"+";color:var(--safran);font-size:1.5rem;line-height:1}
+.questions details[open] summary::after{content:"−"}
+.questions details p{margin-top:.7rem;color:var(--gris)}
+
+/* Radar complet */
+.filtres{display:flex;flex-wrap:wrap;gap:1rem;align-items:flex-end;margin-bottom:1.5rem}
+.filtres label{display:flex;flex-direction:column;gap:.35rem;font-weight:700;font-size:.95rem}
+.filtres input,.filtres select{font:inherit;padding:.65rem .8rem;border:2px solid var(--filet);border-radius:.5rem;background:var(--blanc);color:var(--indigo);min-width:14rem}
+.filtres input:focus,.filtres select:focus{border-color:var(--indigo-2);outline:none}
+.radar-etat{color:var(--gris);margin-bottom:1.25rem}
+.appels{list-style:none;margin:0;padding:0;display:grid;gap:.9rem}
+.appels li{background:var(--blanc);border:1px solid var(--filet);border-left:5px solid var(--safran);border-radius:.6rem;padding:1.1rem 1.25rem;display:grid;grid-template-columns:1fr auto;gap:.4rem 1.5rem;align-items:start}
+.appels a{font-weight:700;text-decoration:none;color:var(--indigo)}
+.appels a:hover{text-decoration:underline}
+.appels .acheteur{grid-column:1;color:var(--gris);font-size:.95rem}
+.appels .delai{grid-column:2;grid-row:1/3;text-align:right;font-size:.9rem;color:var(--gris);white-space:nowrap}
+.appels .delai strong{display:block;color:var(--indigo);font-size:1rem}
+@media (max-width:40rem){.appels li{grid-template-columns:1fr}.appels .delai{grid-column:1;grid-row:auto;text-align:left}}
+
+/* Contact */
+.cartes-contact{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem}
+@media (max-width:52rem){.cartes-contact{grid-template-columns:1fr}}
+
+/* Pied */
+.pied{background:var(--nuit);color:#AEB6D6;padding:3.5rem 0 2rem;font-size:.96rem}
+.pied-grille{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:2rem}
+.pied h2{font-size:1rem;color:var(--blanc);margin-bottom:.8rem;letter-spacing:0}
+.pied ul{list-style:none;margin:0;padding:0;display:grid;gap:.45rem}
+.pied a{color:#C9CFE6;text-decoration:none}
+.pied a:hover{color:var(--blanc);text-decoration:underline}
+.pied .logo{margin-bottom:.8rem}
+.pied-bas{border-top:1px solid #26305E;margin-top:2.5rem;padding-top:1.5rem;display:flex;flex-wrap:wrap;justify-content:space-between;gap:1rem;font-size:.88rem}
+@media (max-width:52rem){.pied-grille{grid-template-columns:1fr 1fr}}
+@media (max-width:34rem){.pied-grille{grid-template-columns:1fr}}

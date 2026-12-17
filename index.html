@@ -3,297 +3,228 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MAKCISS CAPITAL</title>
-<meta name="description" content="MAKCISS CAPITAL — un marché mondial sans stock : un tronc commun, plusieurs branches, une Académie. Site en construction.">
-<meta name="robots" content="noindex, nofollow, noarchive">
-<meta name="theme-color" content="#15204B">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2315204B'/%3E%3Crect x='14' y='6' width='4' height='20' fill='%23F4F6FB'/%3E%3Crect x='18' y='11' width='8' height='3' fill='%23D99A00'/%3E%3C/svg%3E">
-<style>
-:root{
-  --papier:#F4F6FB;
-  --encre:#15204B;
-  --discret:#4A5680;
-  --filet:#15204B;
-  --safran:#D99A00;
-  --max:64rem;
-}
-*{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
-body{
-  margin:0;background:var(--papier);color:var(--encre);
-  font-family:"Avenir Next","Segoe UI",Roboto,"Helvetica Neue",Arial,system-ui,sans-serif;
-  font-size:1.0625rem;line-height:1.6;
-}
-a{color:inherit}
-:focus-visible{outline:3px solid var(--safran);outline-offset:3px}
-.page{max-width:var(--max);margin:0 auto;padding:3rem 1.5rem 4rem}
-
-/* En-tête */
-.marque{
-  margin:0;font-weight:800;line-height:.95;letter-spacing:-.03em;
-  font-size:clamp(2.75rem,10vw,6.5rem);
-}
-.marque span{display:block}
-.accroche{
-  margin:1.75rem 0 0;max-width:34rem;font-size:1.25rem;line-height:1.45;color:var(--discret);
-}
-.etat{
-  margin:2.25rem 0 0;display:inline-block;padding:.45rem .9rem;
-  border:2px solid var(--encre);font-weight:600;font-size:.95rem;
-}
-
-/* Arbre */
-.arbre{
-  position:relative;margin:4.5rem 0 0;padding:0 0 0 3rem;list-style:none;
-}
-.arbre::before{ /* le tronc */
-  content:"";position:absolute;left:.7rem;top:.4rem;bottom:.4rem;
-  width:4px;background:var(--filet);
-}
-.niveau{position:relative;margin:0 0 3rem}
-.niveau:last-child{margin-bottom:0}
-.niveau>h2{
-  margin:0 0 1.25rem;font-size:1.5rem;line-height:1.2;letter-spacing:-.01em;
-}
-.niveau>h2::before{ /* nœud du niveau */
-  content:"";position:absolute;left:-2.55rem;top:.35rem;
-  width:1.2rem;height:1.2rem;background:var(--papier);border:4px solid var(--encre);
-  border-radius:50%;
-}
-.niveau>p{margin:0 0 1.25rem;max-width:40rem}
-
-.branches{margin:0;padding:0;list-style:none;display:grid;gap:1.5rem}
-.branche{position:relative;max-width:42rem}
-.branche::before{ /* rameau vers le tronc */
-  content:"";position:absolute;left:-2.3rem;top:.85rem;width:1.8rem;height:3px;background:var(--filet);
-}
-.branche h3{margin:0;font-size:1.2rem;line-height:1.3}
-.branche p{margin:.2rem 0 .45rem}
-.statut{
-  display:inline-flex;align-items:center;gap:.55rem;font-size:.95rem;font-weight:600;
-}
-.statut::before{
-  content:"";width:.8rem;height:.8rem;border:3px solid var(--encre);flex:none;
-}
-.statut.en-cours::before{background:var(--safran);border-color:var(--encre)}
-.statut.cadrage::before{background:var(--papier)}
-.statut.attente::before{background:var(--papier);border-style:dashed}
-
-/* Légende et pied */
-.legende{
-  margin:4rem 0 0;padding:1.25rem 0 0;border-top:2px solid var(--encre);
-  display:flex;flex-wrap:wrap;gap:.75rem 2rem;font-size:.95rem;color:var(--discret);
-}
-.legende .statut{color:var(--encre)}
-.pied{margin:2.5rem 0 0;font-size:.9rem;color:var(--discret);max-width:40rem}
-
-/* Agir */
-.agir{margin:3.5rem 0 0;padding:1.75rem;border:3px solid var(--encre);background:#fff}
-.agir h2{margin:0 0 .5rem;font-size:1.5rem;line-height:1.2}
-.agir p{margin:0 0 1.25rem;max-width:40rem}
-.boutons{display:flex;flex-wrap:wrap;gap:.9rem}
-.bouton{
-  display:inline-block;padding:.85rem 1.3rem;font-weight:700;text-decoration:none;
-  border:3px solid var(--encre);background:var(--encre);color:var(--papier);
-}
-.bouton.clair{background:var(--papier);color:var(--encre)}
-.bouton:hover{background:var(--safran);color:var(--encre)}
-.note{margin:1rem 0 0;font-size:.9rem;color:var(--discret)}
-
-/* Radar */
-.radar{margin:4rem 0 0}
-.radar h2{margin:0 0 .5rem;font-size:1.5rem}
-.radar>p{margin:0 0 1rem;max-width:40rem}
-.radar-etat{font-size:.95rem;color:var(--discret);margin:0 0 1.25rem}
-.appels{list-style:none;margin:0;padding:0;display:grid;gap:1rem}
-.appel{padding:1rem 1.1rem;background:#fff;border-left:5px solid var(--safran)}
-.appel a{font-weight:700;text-decoration:none}
-.appel a:hover{text-decoration:underline}
-.appel .meta{margin:.35rem 0 0;font-size:.92rem;color:var(--discret)}
-.plus{margin:1rem 0 0;font-weight:600}
-
-@media (max-width:34rem){
-  .page{padding:2rem 1rem 3rem}
-  .arbre{padding-left:2.4rem}
-  .niveau>h2::before{left:-2.0rem}
-  .branche::before{left:-1.75rem;width:1.3rem}
-}
-@media print{
-  body{background:#fff}
-}
-</style>
+<title>MAKCISS CAPITAL — le marché mondial sans stock</title>
+<meta name="description" content="MAKCISS CAPITAL réunit vendeurs et acheteurs du monde entier, sans stock, avec une vérification humaine avant chaque mise en relation.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0E1638">
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
-<main class="page">
-
-  <header>
-    <h1 class="marque"><span>MAKCISS</span><span>CAPITAL</span></h1>
-    <p class="accroche">Un marché mondial sans stock. Un tronc commun, plusieurs branches, une Académie. Chaque branche existe pour résoudre un besoin réel.</p>
-    <p class="etat">Version de travail</p>
-  </header>
-
-  <section class="agir" aria-labelledby="titre-agir">
-    <h2 id="titre-agir">Vous achetez ou vous vendez ?</h2>
-    <p>Déposez votre demande, où que vous soyez. Chaque demande est vérifiée à la main avant toute mise en relation. Le service est gratuit pour déposer.</p>
-    <div class="boutons">
-      <a class="bouton" href="https://mak22.app.n8n.cloud/form/makciss-demande" rel="noopener">Je veux acheter</a>
-      <a class="bouton clair" href="https://mak22.app.n8n.cloud/form/makciss-demande" rel="noopener">Je veux vendre</a>
+<a class="lien-evitement" href="#principal">Aller au contenu</a>
+<header class="entete">
+  <div class="contenu">
+    <a class="logo" href="index.html"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="9" fill="#E0A100"/><path d="M20 33V13" stroke="#0E1638" stroke-width="3.4" stroke-linecap="round"/><path d="M20 21l-8-7M20 17l8-7M20 26l7-5" stroke="#0E1638" stroke-width="3" stroke-linecap="round"/><circle cx="12" cy="14" r="2.6" fill="#0E1638"/><circle cx="28" cy="10" r="2.6" fill="#0E1638"/><circle cx="27" cy="21" r="2.6" fill="#0E1638"/></svg><span>MAKCISS CAPITAL</span></a>
+    <button class="menu-bouton" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+    <nav class="nav" id="nav" aria-label="Navigation principale">
+      <a href="index.html" aria-current="page">Accueil</a>
+      <a href="marche.html">Le marché</a>
+      <a href="radar.html">Radar</a>
+      <a href="vendre.html">Vendre</a>
+      <a href="acheter.html">Acheter</a>
+      <a href="academie.html">Académie</a>
+      <a href="a-propos.html">À propos</a>
+      <a class="nav-action" href="https://mak22.app.n8n.cloud/form/makciss-demande">Déposer une demande</a>
+    </nav>
+  </div>
+</header>
+<main id="principal">
+<section class="heros">
+  <div class="contenu">
+    <div>
+      <h1>Vous vendez. Quelqu’un, quelque part, vous cherche.</h1>
+      <p class="chapeau">MAKCISS CAPITAL est un marché mondial sans stock. Nous trouvons les acheteurs, nous vérifions les vendeurs, puis nous les mettons en relation.</p>
+      <div class="boutons">
+        <a class="bouton bouton-plein" href="https://mak22.app.n8n.cloud/form/makciss-demande">Je veux acheter</a>
+        <a class="bouton bouton-ligne" href="https://mak22.app.n8n.cloud/form/makciss-demande">Je veux vendre</a>
+      </div>
+      <p class="petit">Déposer une demande est gratuit. Chaque demande est relue par une personne.</p>
     </div>
-    <p class="note">Formulaire en français, anglais et espagnol. Vos données servent uniquement à traiter votre demande.</p>
-  </section>
+    <aside class="panneau" aria-labelledby="titre-panneau">
+      <div class="panneau-haut">
+        <svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="37" fill="#162152" stroke="#2C3870" stroke-width="2"/><circle cx="40" cy="40" r="25" fill="none" stroke="#2C3870" stroke-width="2"/><circle cx="40" cy="40" r="13" fill="none" stroke="#2C3870" stroke-width="2"/><g class="balayage"><path d="M40 40L40 3A37 37 0 0 1 72 22Z" fill="#E0A100" opacity=".28"/><path d="M40 40L40 3" stroke="#E0A100" stroke-width="2.5"/></g><circle cx="56" cy="24" r="3.4" fill="#E0A100"/><circle cx="26" cy="52" r="3" fill="#F5F6FA"/><circle cx="50" cy="58" r="2.6" fill="#F5F6FA" opacity=".7"/><circle cx="40" cy="40" r="3" fill="#E0A100"/></svg>
+        <div>
+          <p class="chiffre" id="radar-chiffre">…</p>
+          <p id="titre-panneau">besoins d’achat publics relevés cette semaine par notre agent Radar</p>
+        </div>
+      </div>
+      <ul class="flux" id="radar-flux"></ul>
+      <p class="panneau-bas"><span id="radar-maj"></span> Source : Journal officiel de l’Union européenne (TED). <a href="radar.html">Voir tous les besoins</a></p>
+    </aside>
+  </div>
+</section>
+<div class="motif" aria-hidden="true"></div>
 
-  <section class="radar" aria-labelledby="titre-radar">
-    <h2 id="titre-radar">Radar : besoins d’achat publics</h2>
-    <p>Appels d’offres de fournitures publiés ces 7 derniers jours au Journal officiel de l’Union européenne. Liste mise à jour automatiquement chaque jour par notre agent Radar.</p>
-    <p class="radar-etat" id="radar-etat">Chargement du Radar…</p>
-    <ul class="appels" id="radar-liste"></ul>
-    <p class="plus" id="radar-plus" hidden></p>
-  </section>
-
-  <ol class="arbre">
-
-    <li class="niveau">
-      <h2>Racines</h2>
-      <p>Principes retenus pour tout le groupe : le Fondateur garde l’autorité finale ; aucune IA ne modifie seule les règles, ne dépense et ne retire d’argent ; ce qui n’est pas vérifié n’est pas annoncé comme fait.</p>
-    </li>
-
-    <li class="niveau">
-      <h2>Tronc : le moteur</h2>
-      <p>Un registre central unique. Chaque agent IA reçoit une seule mission et des droits limités, ne parle à aucun autre agent et dépose son travail dans le registre. Le Fondateur valide ce qui sort : publications, contrats, argent.</p>
-      <ul class="branches">
-        <li class="branche">
-          <h3>Registre central et accueil des demandes</h3>
-          <p>Formulaire mondial en trois langues, enregistrement de chaque demande, rapprochement acheteur–vendeur, alerte au Fondateur.</p>
-          <span class="statut en-cours">En service, en phase d’essai</span>
-        </li>
-      </ul>
-    </li>
-
-    <li class="niveau">
-      <h2>Le Marché</h2>
-      <p>Un seul marché, ouvert au monde entier, sans stock. Chaque branche a sa mission et sa limite.</p>
-      <ul class="branches">
-        <li class="branche">
-          <h3>Vendeurs partenaires</h3>
-          <p>Des vendeurs ont des produits mais pas de clients. Nous publions leurs produits et touchons une commission, prévue par un accord signé avant toute mise en relation.</p>
-          <span class="statut cadrage">Accord de commission à finaliser</span>
-        </li>
-        <li class="branche">
-          <h3>Sélection affiliée</h3>
-          <p>Des produits choisis, d’abord en mode et accessoires, publiés avec un lien d’affiliation clairement signalé. Le vendeur encaisse, livre et verse une commission.</p>
-          <span class="statut cadrage">Inscription au programme à faire</span>
-        </li>
-        <li class="branche">
-          <h3>Radar</h3>
-          <p>Détecte les besoins d’achat et les offres de vente dans des sources publiques vérifiables. Sans preuve, rien n’est enregistré. Première source branchée : les appels d’offres de fournitures du Journal officiel de l’UE.</p>
-          <span class="statut en-cours">En service : mise à jour automatique chaque jour</span>
-        </li>
-        <li class="branche">
-          <h3>Publicité multi-plateformes</h3>
-          <p>Prépare les publications pour TikTok, YouTube, Instagram et Pinterest. Rien n’est publié sans validation.</p>
-          <span class="statut cadrage">Conçu, non construit</span>
-        </li>
-        <li class="branche">
-          <h3>Actualités vérifiées</h3>
-          <p>Résume l’actualité utile au commerce et à la jeunesse, avec la source citée et le lien. Une information sans source fiable n’est pas publiée.</p>
-          <span class="statut attente">En réserve, non démarrée</span>
-        </li>
-        <li class="branche">
-          <h3>Studio jeunesse</h3>
-          <p>Séries animées originales pour enfants, publiées selon un calendrier fixe et selon les règles des plateformes pour les contenus jeunesse.</p>
-          <span class="statut attente">En réserve, non démarrée</span>
-        </li>
-      </ul>
-    </li>
-
-    <li class="niveau">
-      <h2>L’Académie</h2>
-      <p>Apprend chaque semaine des résultats réels du marché et propose des améliorations. Elle ne modifie rien seule et n’invente aucun chiffre.</p>
-      <span class="statut attente">En réserve, non démarrée</span>
-    </li>
-
-    <li class="niveau">
-      <h2>Autres projets du groupe</h2>
-      <ul class="branches">
-        <li class="branche">
-          <h3>1051 OS Enterprise</h3>
-          <p>Couche de coordination du groupe : un système d’exploitation numérique d’entreprise, gouverné par un point central.</p>
-          <span class="statut en-cours">Architecture et spécifications en rédaction</span>
-        </li>
-        <li class="branche">
-          <h3>MAXIS</h3>
-          <p>Mise en relation commerciale sans stock, avec accord de commission signé avant chaque mise en relation.</p>
-          <span class="statut en-cours">Spécifications écrites, noyau en développement</span>
-        </li>
-        <li class="branche">
-          <h3>Projet agricole</h3>
-          <p>Plan d’aménagement d’une exploitation au Mali : vergers, maraîchage, élevage et transformation.</p>
-          <span class="statut cadrage">Étude et plan</span>
-        </li>
-        <li class="branche">
-          <h3>MATA</h3>
-          <p>Système d’agents IA organisé autour de l’apprentissage, de la décision et de l’action.</p>
-          <span class="statut en-cours">Prototype en construction</span>
-        </li>
-        <li class="branche">
-          <h3>MAK ONE</h3>
-          <p>Ambassadeur digital permanent de MAKCISS CAPITAL.</p>
-          <span class="statut cadrage">Identité définie</span>
-        </li>
-        <li class="branche">
-          <h3>MAK</h3>
-          <p>Marque de mode, avec une première collection à l’étude.</p>
-          <span class="statut cadrage">Identité de marque en préparation</span>
-        </li>
-      </ul>
-    </li>
-
-  </ol>
-
-  <footer>
-    <div class="legende" aria-label="Légende des statuts">
-      <span class="statut en-cours">En construction</span>
-      <span class="statut cadrage">En conception</span>
-      <span class="statut attente">En réserve</span>
+<section class="section section-claire">
+  <div class="contenu">
+    <div class="tete-section">
+      <h2>Comment ça marche</h2>
+      <p>Trois étapes, et une personne qui vérifie à chacune d’elles.</p>
     </div>
-    <p class="pied">Cette page décrit l’état réel des projets à la date de publication. Rien n’est présenté comme disponible tant que ce n’est pas en service.</p>
-  </footer>
+    <ol class="etapes">
+      <li><h3>Vous déposez votre demande</h3><p>Ce que vous vendez ou cherchez, la quantité, le prix, les pays de livraison. En français, anglais ou espagnol.</p></li>
+      <li><h3>Nous vérifions et cherchons</h3><p>Nous contrôlons la demande, puis nous cherchons l’acheteur ou le vendeur qui correspond.</p></li>
+      <li><h3>Nous vous mettons en relation</h3><p>Seulement après accord des deux côtés. Le paiement et la livraison se font directement entre vous.</p></li>
+    </ol>
+  </div>
+</section>
 
+<section class="section">
+  <div class="contenu">
+    <div class="tete-section">
+      <h2>Un seul marché, plusieurs branches</h2>
+      <p>Chaque branche a une seule mission. Toutes partagent le même registre et les mêmes règles.</p>
+    </div>
+    <div class="branches">
+      <article class="branche">
+        <svg viewBox="0 0 52 52" aria-hidden="true"><rect width="52" height="52" rx="12" fill="#FFF3D1"/><path d="M11 22h30l-3-9H14z" fill="none" stroke="#15204B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 22v16h24V22" fill="none" stroke="#15204B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M22 38v-8h8v8" fill="none" stroke="#15204B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <h3>Vendeurs partenaires</h3>
+        <p>Vous avez des produits mais pas assez de clients. Nous les présentons aux acheteurs qui les cherchent.</p>
+        <span class="etat etat-construction">En construction</span>
+        <a class="lien" href="vendre.html">Devenir partenaire</a>
+      </article>
+      <article class="branche">
+        <svg viewBox="0 0 52 52" aria-hidden="true"><rect width="52" height="52" rx="12" fill="#FFF3D1"/><circle cx="26" cy="26" r="14" fill="none" stroke="#15204B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="26" cy="26" r="6" fill="none" stroke="#15204B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M26 26l9-9" fill="none" stroke="#15204B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="34" cy="32" r="2.4" fill="#E0A100"/></svg>
+        <h3>Radar des besoins</h3>
+        <p>Chaque jour, un agent relève les besoins d’achat publiés par des acheteurs publics européens.</p>
+        <span class="etat etat-service">En service</span>
+        <a class="lien" href="radar.html">Voir le Radar</a>
+      </article>
+      <article class="branche">
+        <svg viewBox="0 0 52 52" aria-hidden="true"><rect width="52" height="52" rx="12" fill="#FFF3D1"/><path d="M22 30l8-8" fill="none" stroke="#15204B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M24 18l3-3a6 6 0 0 1 9 9l-3 3" fill="none" stroke="#15204B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M28 34l-3 3a6 6 0 0 1-9-9l3-3" fill="none" stroke="#15204B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <h3>Sélection affiliée</h3>
+        <p>Des produits choisis chez des marchands reconnus. Les liens d’affiliation seront toujours signalés.</p>
+        <span class="etat etat-construction">En préparation</span>
+        <a class="lien" href="marche.html#selection">En savoir plus</a>
+      </article>
+      <article class="branche">
+        <svg viewBox="0 0 52 52" aria-hidden="true"><rect width="52" height="52" rx="12" fill="#FFF3D1"/><path d="M13 22v8h6l12 7V15l-12 7z" fill="none" stroke="#15204B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M36 21a7 7 0 0 1 0 10" fill="none" stroke="#15204B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <h3>Publicité des produits</h3>
+        <p>Des vidéos et des textes pour TikTok, Instagram, YouTube et Pinterest, validés avant chaque publication.</p>
+        <span class="etat etat-construction">En préparation</span>
+        <a class="lien" href="marche.html#publicite">En savoir plus</a>
+      </article>
+      <article class="branche">
+        <svg viewBox="0 0 52 52" aria-hidden="true"><rect width="52" height="52" rx="12" fill="#FFF3D1"/><rect x="12" y="13" width="28" height="26" rx="3" fill="none" stroke="#15204B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 20h18M17 26h18M17 32h11" fill="none" stroke="#15204B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <h3>Actualités vérifiées</h3>
+        <p>L’essentiel de l’actualité du commerce, résumé avec la source citée. Sans source fiable, rien n’est publié.</p>
+        <span class="etat etat-reserve">Prochainement</span>
+        <a class="lien" href="marche.html#actualites">En savoir plus</a>
+      </article>
+      <article class="branche">
+        <svg viewBox="0 0 52 52" aria-hidden="true"><rect width="52" height="52" rx="12" fill="#FFF3D1"/><rect x="11" y="15" width="30" height="21" rx="3" fill="none" stroke="#15204B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M23 21v9l8-4.5z" fill="#15204B"/><path d="M20 40h12" fill="none" stroke="#15204B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <h3>Studio jeunesse</h3>
+        <p>Des séries animées originales pour les enfants, publiées à heure fixe chaque semaine.</p>
+        <span class="etat etat-reserve">Prochainement</span>
+        <a class="lien" href="marche.html#studio">En savoir plus</a>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="section section-claire">
+  <div class="contenu duo">
+    <div><svg viewBox="0 0 480 360" role="img" aria-label="Illustration : des étals de marché reliés à un même tronc">
+<rect width="480" height="360" rx="22" fill="#15204B"/>
+<path d="M240 330V150" stroke="#E0A100" stroke-width="10" stroke-linecap="round"/>
+<path d="M240 230L120 150M240 200L360 120M240 270L370 220M240 250L110 260" stroke="#E0A100" stroke-width="6" stroke-linecap="round"/>
+<g><rect x="62" y="104" width="116" height="74" rx="8" fill="#F5F6FA"/><path d="M58 112h124l-10-26H68z" fill="#E0A100"/><path d="M68 86l10 26M88 86l6 26M108 86l2 26M128 86l-2 26M148 86l-6 26M168 86l-10 26" stroke="#15204B" stroke-width="3"/><circle cx="92" cy="150" r="11" fill="#2E6B4F"/><rect x="112" y="138" width="22" height="24" rx="3" fill="#24337A"/><circle cx="152" cy="152" r="9" fill="#E0A100"/></g>
+<g><rect x="302" y="74" width="116" height="74" rx="8" fill="#F5F6FA"/><path d="M298 82h124l-10-26H308z" fill="#F5F6FA" stroke="#E0A100" stroke-width="4"/><rect x="318" y="100" width="20" height="34" rx="4" fill="#15204B"/><rect x="346" y="96" width="20" height="38" rx="4" fill="#24337A"/><rect x="374" y="104" width="26" height="30" rx="4" fill="#E0A100"/></g>
+<g><rect x="316" y="196" width="108" height="64" rx="8" fill="#F5F6FA"/><path d="M332 214h76M332 230h60M332 246h40" stroke="#15204B" stroke-width="5" stroke-linecap="round"/></g>
+<g><rect x="54" y="232" width="110" height="64" rx="8" fill="#F5F6FA"/><path d="M72 280l18-22 14 14 10-10 22 18" fill="none" stroke="#2E6B4F" stroke-width="6" stroke-linejoin="round"/></g>
+<circle cx="240" cy="150" r="14" fill="#E0A100"/><circle cx="240" cy="150" r="6" fill="#15204B"/>
+<path d="M150 330h180" stroke="#F5F6FA" stroke-width="4" stroke-linecap="round" opacity=".5"/>
+</svg></div>
+    <div class="duo-texte">
+      <h2>Vous avez les produits. Nous amenons les clients.</h2>
+      <p>Fabricants, grossistes, artisans, commerçants : vous gardez votre stock et votre livraison. Nous présentons vos produits aux acheteurs qui en ont besoin, dans tous les pays où vous livrez.</p>
+      <p>Notre commission est fixée par un accord signé avant la première mise en relation, et elle n’est due que sur les ventes réellement payées.</p>
+      <div class="boutons"><a class="bouton bouton-indigo" href="vendre.html">Devenir vendeur partenaire</a></div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="contenu">
+    <div class="tete-section"><h2>Nos règles</h2></div>
+    <ul class="principes">
+      <li><strong>Une personne décide</strong><span>Aucune mise en relation, aucune publication, aucun paiement sans validation humaine.</span></li>
+      <li><strong>Pas de stock, pas d’argent retenu</strong><span>Nous ne gardons jamais l’argent des clients. Le paiement se fait entre acheteur et vendeur.</span></li>
+      <li><strong>Seulement le vrai</strong><span>Aucun faux avis, faux stock ou faux compte à rebours. Ce qui n’est pas vérifié n’est pas annoncé.</span></li>
+      <li><strong>Vos données protégées</strong><span>Elles servent uniquement à traiter votre demande. Vous pouvez les faire supprimer à tout moment.</span></li>
+    </ul>
+  </div>
+</section>
+
+<section class="section section-safran">
+  <div class="contenu duo">
+    <div class="duo-texte">
+      <h2>L’Académie apprend de chaque vente</h2>
+      <p>Chaque semaine, l’Académie étudie les résultats réels du marché : ce qui se vend, où, à quel prix. Elle propose des améliorations, sans rien changer seule, et ne travaille qu’avec des chiffres vérifiés.</p>
+      <div class="boutons"><a class="bouton bouton-indigo" href="academie.html">Découvrir l’Académie</a></div>
+    </div>
+    <div><svg viewBox="0 0 480 360" role="img" aria-label="Illustration : un arbre dont chaque feuille est une connaissance">
+<rect width="480" height="360" rx="22" fill="#FFF3D1"/>
+<path d="M240 320V170" stroke="#15204B" stroke-width="14" stroke-linecap="round"/>
+<path d="M240 220l-70-60M240 195l75-70M240 250l90-40M240 240l-95-30" stroke="#15204B" stroke-width="8" stroke-linecap="round"/>
+<g fill="#2E6B4F"><circle cx="160" cy="150" r="28"/><circle cx="322" cy="116" r="32"/><circle cx="338" cy="204" r="24"/><circle cx="138" cy="206" r="22"/><circle cx="240" cy="120" r="36"/></g>
+<g fill="#E0A100"><rect x="232" y="112" width="16" height="16" rx="2" transform="rotate(45 240 120)"/><rect x="314" y="108" width="14" height="14" rx="2" transform="rotate(45 321 115)"/><rect x="153" y="143" width="14" height="14" rx="2" transform="rotate(45 160 150)"/></g>
+<path d="M150 320h180" stroke="#15204B" stroke-width="6" stroke-linecap="round"/>
+<path d="M190 320c10-22 30-28 50-28s40 6 50 28" fill="none" stroke="#15204B" stroke-width="5"/>
+</svg></div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="contenu">
+    <div class="appel">
+      <div><h2>Prêt à trouver votre acheteur ou votre fournisseur ?</h2><p>Déposez votre demande en deux minutes. Nous revenons vers vous après vérification.</p></div>
+      <div class="boutons"><a class="bouton bouton-plein" href="https://mak22.app.n8n.cloud/form/makciss-demande">Déposer une demande</a></div>
+    </div>
+  </div>
+</section>
 </main>
-<script>
-(function(){
-  var etat=document.getElementById('radar-etat');
-  var liste=document.getElementById('radar-liste');
-  var plus=document.getElementById('radar-plus');
-  var PAYS={ESP:'Espagne',FRA:'France',DEU:'Allemagne',ITA:'Italie',PRT:'Portugal',BEL:'Belgique',NLD:'Pays-Bas',POL:'Pologne',AUT:'Autriche',SWE:'Suède',DNK:'Danemark',FIN:'Finlande',IRL:'Irlande',ROU:'Roumanie',CZE:'Tchéquie',GRC:'Grèce',HUN:'Hongrie',BGR:'Bulgarie',HRV:'Croatie',SVK:'Slovaquie',SVN:'Slovénie',LTU:'Lituanie',LVA:'Lettonie',EST:'Estonie',LUX:'Luxembourg',CYP:'Chypre',MLT:'Malte',NOR:'Norvège',CHE:'Suisse'};
-  function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt)e.textContent=txt;return e;}
-  fetch('data/radar.json',{cache:'no-store'}).then(function(r){
-    if(!r.ok)throw new Error('absent');return r.json();
-  }).then(function(d){
-    var appels=d.appels||[];
-    var quand=d.mis_a_jour?new Date(d.mis_a_jour).toLocaleString('fr-FR',{dateStyle:'medium',timeStyle:'short'}):'inconnue';
-    etat.textContent=(d.statut==='ok'?'':'Dernière mise à jour en échec, résultats précédents affichés. ')+
-      appels.length+' appels affichés'+(d.total_trouve?' sur '+d.total_trouve+' trouvés':'')+
-      ' · mise à jour : '+quand+' · source : '+(d.source||'TED');
-    appels.slice(0,25).forEach(function(a){
-      var li=el('li','appel');
-      var lien=el('a',null,a.titre||('Avis '+a.numero));
-      lien.href=a.lien;lien.rel='noopener';lien.target='_blank';
-      li.appendChild(lien);
-      var m=[];
-      if(a.acheteur)m.push(a.acheteur);
-      if(a.pays)m.push(PAYS[a.pays]||a.pays);
-      if(a.publie)m.push('publié le '+a.publie);
-      if(a.date_limite)m.push('réponse avant le '+a.date_limite);
-      li.appendChild(el('p','meta',m.join(' · ')));
-      liste.appendChild(li);
-    });
-    if(appels.length>25){plus.hidden=false;plus.textContent='Et '+(appels.length-25)+' autres dans le registre.';}
-    if(!appels.length&&d.statut==='ok')etat.textContent='Aucun appel trouvé sur la période. Mise à jour : '+quand+'.';
-  }).catch(function(){
-    etat.textContent='Le Radar n’a pas encore produit de résultats. Revenez après sa prochaine mise à jour.';
-  });
-})();
-</script>
+<footer class="pied">
+  <div class="contenu">
+    <div class="pied-grille">
+      <div>
+        <a class="logo" href="index.html"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="9" fill="#E0A100"/><path d="M20 33V13" stroke="#0E1638" stroke-width="3.4" stroke-linecap="round"/><path d="M20 21l-8-7M20 17l8-7M20 26l7-5" stroke="#0E1638" stroke-width="3" stroke-linecap="round"/><circle cx="12" cy="14" r="2.6" fill="#0E1638"/><circle cx="28" cy="10" r="2.6" fill="#0E1638"/><circle cx="27" cy="21" r="2.6" fill="#0E1638"/></svg><span>MAKCISS CAPITAL</span></a>
+        <p>Un marché mondial sans stock. Nous réunissons ceux qui vendent et ceux qui cherchent, avec une vérification humaine à chaque étape.</p>
+      </div>
+      <div>
+        <h2>Le marché</h2>
+        <ul>
+          <li><a href="acheter.html">Acheter</a></li>
+          <li><a href="vendre.html">Vendre</a></li>
+          <li><a href="radar.html">Radar des besoins</a></li>
+          <li><a href="marche.html">Toutes les branches</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>MAKCISS CAPITAL</h2>
+        <ul>
+          <li><a href="a-propos.html">À propos</a></li>
+          <li><a href="academie.html">Académie</a></li>
+          <li><a href="contact.html">Contact</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>Informations</h2>
+        <ul>
+          <li><a href="mentions-legales.html">Mentions légales</a></li>
+          <li><a href="confidentialite.html">Confidentialité</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="pied-bas">
+      <span>© 2026 MAKCISS CAPITAL</span>
+      <span>Ce site n’utilise aucun cookie de suivi.</span>
+    </div>
+  </div>
+</footer>
+<script src="assets/site.js" defer></script>
 </body>
 </html>
