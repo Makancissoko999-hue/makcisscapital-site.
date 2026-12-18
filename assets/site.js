@@ -44,11 +44,16 @@
   var grille = document.getElementById('cat-grille');
   if (grille && window.supabase && window.MAKCISS_CONFIG && window.MAKCISS_CONFIG.supabaseUrl) {
     var sb = window.supabase.createClient(window.MAKCISS_CONFIG.supabaseUrl, window.MAKCISS_CONFIG.supabaseAnonKey, {auth: {persistSession: false}});
-    var texte = document.getElementById('cat-texte'), cat = document.getElementById('cat-categorie'), etat = document.getElementById('cat-etat');
+    var texte = document.getElementById('cat-texte') || {value: '', addEventListener: function () {}};
+    var cat = document.getElementById('cat-categorie') || {value: '', addEventListener: function () {}};
+    var etat = document.getElementById('cat-etat');
+    var max = parseInt(grille.getAttribute('data-max') || '60', 10);
+    var demande = new URLSearchParams(location.search).get('categorie');
+    if (demande && cat.options) cat.value = demande;
     var minuterie;
     function photo(chemin) { return sb.storage.from('produits').getPublicUrl(chemin).data.publicUrl; }
     function charger() {
-      var req = sb.from('produits').select('id,titre,prix,devise,unite,photos,categorie,pays_livraison,vendeur_affiche,vendeur_pays').eq('statut', 'publie').order('cree_le', {ascending: false}).limit(60);
+      var req = sb.from('produits').select('id,titre,prix,devise,unite,photos,categorie,pays_livraison,vendeur_affiche,vendeur_pays').eq('statut', 'publie').order('cree_le', {ascending: false}).limit(max);
       if (cat.value) req = req.eq('categorie', cat.value);
       if (texte.value.trim()) req = req.ilike('titre', '%' + texte.value.trim() + '%');
       req.then(function (res) {

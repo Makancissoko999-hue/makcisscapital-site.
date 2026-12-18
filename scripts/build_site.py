@@ -63,14 +63,50 @@ def icone_grand(nom):
 CATEGORIES = ["Agroalimentaire", "Agriculture et matières premières", "Textile et mode", "Électronique", "Matériaux de construction", "Machines et équipements", "Cosmétiques et beauté", "Automobile et pièces", "Maison et mobilier", "Autre"]
 
 
+CATEGORIES_PICTOS = [
+    ("Agroalimentaire", "Nourriture", '<path d="M10 30h32a16 16 0 0 1-32 0z" fill="#E0A100"/><path d="M17 22c3-4 1-7 4-10M26 22c3-4 1-7 4-10M35 22c3-4 1-7 4-10" stroke="#15204B" stroke-width="3" fill="none" stroke-linecap="round"/>'),
+    ("Agriculture et matières premières", "Agriculture", '<path d="M26 44V16" stroke="#15204B" stroke-width="3.5" stroke-linecap="round"/><g fill="#E0A100"><ellipse cx="20" cy="20" rx="4" ry="7" transform="rotate(-30 20 20)"/><ellipse cx="32" cy="20" rx="4" ry="7" transform="rotate(30 32 20)"/><ellipse cx="20" cy="31" rx="4" ry="7" transform="rotate(-30 20 31)"/><ellipse cx="32" cy="31" rx="4" ry="7" transform="rotate(30 32 31)"/><ellipse cx="26" cy="11" rx="3.5" ry="6"/></g>'),
+    ("Textile et mode", "Vêtements", '<path d="M18 10l-9 7 5 7 4-3v21h16V21l4 3 5-7-9-7c-1 4-4 6-8 6s-7-2-8-6z" fill="#E0A100" stroke="#15204B" stroke-width="2.5" stroke-linejoin="round"/>'),
+    ("Électronique", "Téléphones", '<rect x="16" y="7" width="20" height="38" rx="4" fill="#15204B"/><rect x="19" y="12" width="14" height="25" rx="1.5" fill="#E0A100"/><circle cx="26" cy="41" r="1.8" fill="#E0A100"/>'),
+    ("Matériaux de construction", "Construction", '<g fill="#E0A100" stroke="#15204B" stroke-width="2.5"><rect x="8" y="30" width="17" height="10"/><rect x="27" y="30" width="17" height="10"/><rect x="17" y="18" width="17" height="10"/></g>'),
+    ("Machines et équipements", "Machines", '<circle cx="26" cy="26" r="9" fill="#E0A100" stroke="#15204B" stroke-width="3"/><path d="M26 8v6M26 38v6M8 26h6M38 26h6M13 13l4 4M35 35l4 4M13 39l4-4M35 17l4-4" stroke="#15204B" stroke-width="4" stroke-linecap="round"/><circle cx="26" cy="26" r="3" fill="#15204B"/>'),
+    ("Cosmétiques et beauté", "Beauté", '<rect x="16" y="20" width="20" height="25" rx="5" fill="#E0A100" stroke="#15204B" stroke-width="2.5"/><rect x="21" y="9" width="10" height="11" rx="2" fill="#15204B"/>'),
+    ("Automobile et pièces", "Voitures", '<path d="M8 32l4-10c1-3 3-4 6-4h16c3 0 5 1 6 4l4 10v7H8z" fill="#E0A100" stroke="#15204B" stroke-width="2.5" stroke-linejoin="round"/><circle cx="16" cy="39" r="4.5" fill="#15204B"/><circle cx="36" cy="39" r="4.5" fill="#15204B"/>'),
+    ("Maison et mobilier", "Maison", '<path d="M8 25L26 10l18 15" stroke="#15204B" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M13 23v19h26V23" fill="#E0A100" stroke="#15204B" stroke-width="2.5"/><rect x="22" y="31" width="8" height="11" fill="#15204B"/>'),
+    ("Autre", "Autres", '<rect x="10" y="18" width="32" height="24" rx="3" fill="#E0A100" stroke="#15204B" stroke-width="2.5"/><path d="M10 24h32M22 18v8h8v-8" stroke="#15204B" stroke-width="2.5" fill="none"/>'),
+]
+
+
+def picto(svg, taille=52):
+    return f'<svg viewBox="0 0 52 52" width="{taille}" height="{taille}" aria-hidden="true">{svg}</svg>'
+
+
+def tuiles_categories():
+    return "\n".join(
+        f'<a class="tuile" href="catalogue.html?categorie={nom.replace(" ", "+")}">{picto(svg, 56)}<span>{court}</span></a>'
+        for nom, court, svg in CATEGORIES_PICTOS)
+
+
+PICTO_ETAPES = [
+    ('<circle cx="26" cy="18" r="8" fill="#E0A100"/><path d="M11 44a15 15 0 0 1 30 0z" fill="#15204B"/>', "Créez votre compte"),
+    ('<rect x="9" y="13" width="34" height="26" rx="4" fill="#15204B"/><circle cx="20" cy="23" r="4" fill="#E0A100"/><path d="M13 36l9-8 6 5 5-4 6 7z" fill="#E0A100"/>', "Choisissez un produit"),
+    ('<path d="M9 13h30v19H22l-8 7v-7H9z" fill="#E0A100" stroke="#15204B" stroke-width="2.5" stroke-linejoin="round"/><circle cx="17" cy="22" r="2" fill="#15204B"/><circle cx="24" cy="22" r="2" fill="#15204B"/><circle cx="31" cy="22" r="2" fill="#15204B"/>', "Parlez au vendeur"),
+    ('<rect x="6" y="17" width="25" height="17" fill="#E0A100" stroke="#15204B" stroke-width="2.5"/><path d="M31 22h8l6 7v5H31z" fill="#15204B"/><circle cx="14" cy="38" r="4.5" fill="#15204B"/><circle cx="38" cy="38" r="4.5" fill="#15204B"/>', "Recevez la livraison"),
+]
+
+
+def etapes_illustrees():
+    return "\n".join(
+        f'<li><div class="etape-picto">{picto(svg, 64)}</div><strong>{texte}</strong></li>' for svg, texte in PICTO_ETAPES)
+
+
 # ---------- Gabarit ----------
 NAV = [
     ("index.html", "Accueil"),
     ("catalogue.html", "Catalogue"),
-    ("marche.html", "Le marché"),
-    ("vendre.html", "Vendre"),
     ("acheter.html", "Acheter"),
-    ("academie.html", "Académie"),
+    ("vendre.html", "Vendre"),
+    ("livrer.html", "Livrer"),
 ]
 
 def page(fichier, titre, description, corps):
@@ -132,14 +168,13 @@ def page(fichier, titre, description, corps):
           <li><a href="vendre.html">Vendre</a></li>
           <li><a href="app.html">Espace membres</a></li>
           <li><a href="outils.html">Convertisseur de devises</a></li>
-          <li><a href="marche.html">Toutes les branches</a></li>
+          <li><a href="livrer.html">Livrer</a></li>
         </ul>
       </div>
       <div>
         <h2>MAKCISS CAPITAL</h2>
         <ul>
           <li><a href="a-propos.html">À propos</a></li>
-          <li><a href="academie.html">Académie</a></li>
           <li><a href="contact.html">Contact</a></li>
         </ul>
       </div>
@@ -157,7 +192,7 @@ def page(fichier, titre, description, corps):
     </div>
   </div>
 </footer>
-{'<script src="assets/config.js"></script><script src="assets/vendor/supabase-2.120.1.js"></script>' if fichier == "catalogue.html" else ""}
+{'<script src="assets/config.js"></script><script src="assets/vendor/supabase-2.120.1.js"></script>' if fichier in ("catalogue.html", "index.html") else ""}
 <script src="assets/site.js" defer></script>
 </body>
 </html>
@@ -212,96 +247,61 @@ def cartes_branches():
 PAGES = {}
 
 PAGES["index.html"] = ("MAKCISS CAPITAL — le marché mondial sans stock",
-"MAKCISS CAPITAL réunit vendeurs et acheteurs du monde entier, sans stock, avec une vérification humaine avant chaque mise en relation.",
-f"""<section class="heros">
+"Achetez et vendez dans le monde entier : vendeurs vérifiés, messagerie, appels et livraison suivie. Inscription gratuite.",
+f"""<section class="heros heros-marche">
   <div class="contenu">
     <div>
-      <h1>Vous vendez. Quelqu’un, quelque part, vous cherche.</h1>
-      <p class="chapeau">MAKCISS CAPITAL est un marché mondial sans stock. Nous trouvons les acheteurs, nous vérifions les vendeurs, puis nous les mettons en relation.</p>
-      <div class="boutons">
-        <a class="bouton bouton-plein" href="app.html">Créer mon compte</a>
-        <a class="bouton bouton-ligne" href="catalogue.html">Voir le catalogue</a>
+      <h1>Le marché du monde, dans votre téléphone.</h1>
+      <p class="chapeau">Achetez, vendez, livrez. Vendeurs vérifiés, discussion directe et livraison suivie.</p>
+      <div class="boutons boutons-geants">
+        <a class="bouton-geant acheter" href="catalogue.html">{picto(PICTO_ETAPES[1][0], 44)}<span>J’achète</span></a>
+        <a class="bouton-geant vendre" href="app.html#inscription-vendeur">{picto(CATEGORIES_PICTOS[9][2], 44)}<span>Je vends</span></a>
+        <a class="bouton-geant livrer" href="livrer.html">{picto(PICTO_ETAPES[3][0], 44)}<span>Je livre</span></a>
       </div>
-      <p class="petit">Clients, vendeurs et livreurs : chacun son espace. Inscription gratuite.</p>
     </div>
     <div>{ETALS}</div>
   </div>
 </section>
 <div class="motif" aria-hidden="true"></div>
 
+<section class="section">
+  <div class="contenu">
+    <h2 class="titre-section-picto">Que cherchez-vous ?</h2>
+    <nav class="tuiles" aria-label="Catégories">
+      {tuiles_categories()}
+    </nav>
+  </div>
+</section>
+
 <section class="section section-claire">
   <div class="contenu">
-    <div class="tete-section">
-      <h2>Comment ça marche</h2>
-      <p>Trois étapes, et une vérification humaine à chacune d’elles.</p>
-    </div>
-    <ol class="etapes">
-      <li><h3>Vous créez votre compte</h3><p>Client, vendeur ou livreur. Les vendeurs et les livreurs sont vérifiés par une personne avant de commencer.</p></li>
-      <li><h3>Les vendeurs publient, vous commandez</h3><p>Chaque produit est validé avant d’apparaître au catalogue. Vous écrivez au vendeur, envoyez photos et messages vocaux, ou l’appelez.</p></li>
-      <li><h3>La livraison est suivie</h3><p>Un livreur vérifié vous apporte la commande et confirme la remise par une photo. Le paiement se fait directement avec le vendeur.</p></li>
+    <div class="ligne-titre"><h2>Nouveautés du marché</h2><a class="lien-fort" href="catalogue.html">Tout voir</a></div>
+    <div class="grille-publique" id="cat-grille" data-max="8"></div>
+    <p class="radar-etat" id="cat-etat" aria-live="polite"></p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="contenu">
+    <h2 class="titre-section-picto">Comment ça marche</h2>
+    <ol class="etapes-picto">
+      {etapes_illustrees()}
     </ol>
   </div>
 </section>
 
-<section class="section">
-  <div class="contenu">
-    <div class="tete-section">
-      <h2>Un seul marché, plusieurs branches</h2>
-      <p>Chaque branche a une seule mission. Toutes partagent le même registre et les mêmes règles.</p>
-    </div>
-    <div class="branches">
-      {cartes_branches()}
-    </div>
-  </div>
-</section>
-
-<section class="section section-claire">
-  <div class="contenu duo">
-    <div>{ETALS}</div>
-    <div class="duo-texte">
-      <h2>Vous avez les produits. Nous amenons les clients.</h2>
-      <p>Fabricants, grossistes, artisans, commerçants : vous gardez votre stock et votre livraison. Nous présentons vos produits aux acheteurs qui en ont besoin, dans tous les pays où vous livrez.</p>
-      <p>Notre commission est fixée par un accord signé avant la première mise en relation, et elle n’est due que sur les ventes réellement payées.</p>
-      <div class="boutons"><a class="bouton bouton-indigo" href="vendre.html">Devenir vendeur partenaire</a></div>
-    </div>
-  </div>
-</section>
-
 <section class="section section-claire">
   <div class="contenu">
-    <div class="tete-section"><h2>Nos règles</h2></div>
-    <ul class="principes">
-      <li><strong>Une personne décide</strong><span>Aucune mise en relation, aucune publication, aucun paiement sans validation humaine.</span></li>
-      <li><strong>Pas de stock, pas d’argent retenu</strong><span>Nous ne gardons jamais l’argent des clients. Le paiement se fait entre acheteur et vendeur.</span></li>
-      <li><strong>Seulement le vrai</strong><span>Aucun faux avis, faux stock ou faux compte à rebours. Ce qui n’est pas vérifié n’est pas annoncé.</span></li>
-      <li><strong>Vos données protégées</strong><span>Elles servent uniquement à traiter votre demande. Vous pouvez les faire supprimer à tout moment.</span></li>
+    <ul class="garanties">
+      <li>{picto('<path d="M26 6l16 6v12c0 10-7 18-16 22-9-4-16-12-16-22V12z" fill="#2E6B4F"/><path d="M18 26l6 6 11-12" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>', 48)}<strong>Vendeurs vérifiés</strong><span>Identité contrôlée avant toute vente.</span></li>
+      <li>{picto('<rect x="8" y="14" width="36" height="24" rx="4" fill="#15204B"/><path d="M8 20h36" stroke="#E0A100" stroke-width="4"/><path d="M14 31h10" stroke="#E0A100" stroke-width="3" stroke-linecap="round"/>', 48)}<strong>Argent protégé</strong><span>Nous ne gardons jamais votre argent.</span></li>
+      <li>{picto(PICTO_ETAPES[2][0], 48)}<strong>Discussion directe</strong><span>Messages, photos, vocaux et appels.</span></li>
+      <li>{picto(PICTO_ETAPES[3][0], 48)}<strong>Livraison suivie</strong><span>Confirmée par une photo du livreur.</span></li>
     </ul>
   </div>
 </section>
 
-<section class="section">
-  <div class="contenu duo">
-    <div class="duo-texte">
-      <h2>Comparez les prix d’un pays à l’autre</h2>
-      <p>Euro, franc CFA, dollar, yuan et plus de 30 devises, aux taux de référence de la Banque centrale européenne mis à jour automatiquement.</p>
-      <div class="boutons"><a class="bouton bouton-indigo" href="outils.html">Ouvrir le convertisseur</a></div>
-    </div>
-    <div>{icone_grand("devises")}</div>
-  </div>
-</section>
-
-<section class="section section-safran">
-  <div class="contenu duo">
-    <div class="duo-texte">
-      <h2>L’Académie apprend de chaque vente</h2>
-      <p>Chaque semaine, l’Académie étudie les résultats réels du marché : ce qui se vend, où, à quel prix. Elle propose des améliorations, sans rien changer seule, et ne travaille qu’avec des chiffres vérifiés.</p>
-      <div class="boutons"><a class="bouton bouton-indigo" href="academie.html">Découvrir l’Académie</a></div>
-    </div>
-    <div>{ARBRE}</div>
-  </div>
-</section>
-
-{appel("Prêt à acheter ou à vendre ?", "Créez votre compte en deux minutes : client, vendeur ou livreur.")}""")
+{appel("Rejoignez le marché", "Inscription gratuite pour acheter, vendre ou livrer.")}""")
 
 PAGES["catalogue.html"] = ("Catalogue — MAKCISS CAPITAL",
 "Les produits publiés par les vendeurs vérifiés de MAKCISS CAPITAL. Commandez et discutez avec le vendeur depuis l’application.",
@@ -401,6 +401,21 @@ f"""{tete("Vendez plus loin, sans changer votre façon de travailler", "Vous gar
 </section>
 {appel("Présentez vos produits", "Créez un compte « Vendeur ». Après vérification, vous publiez vos produits avec photos.")}""")
 
+PAGES["livrer.html"] = ("Livrer — MAKCISS CAPITAL",
+"Devenez livreur partenaire : recevez des livraisons près de chez vous et confirmez chaque remise par une photo.",
+f"""{tete("Devenez livreur", "Recevez des livraisons près de chez vous. Chaque remise est confirmée par une photo, et tout le monde voit où en est la commande.", '<div class="boutons"><a class="bouton bouton-plein" href="app.html#inscription-livreur">Devenir livreur</a></div>')}
+<section class="section">
+  <div class="contenu">
+    <ol class="etapes-picto">
+      <li><div class="etape-picto">{picto(PICTO_ETAPES[0][0], 64)}</div><strong>Inscrivez-vous et faites vérifier votre identité</strong></li>
+      <li><div class="etape-picto">{picto(PICTO_ETAPES[2][0], 64)}</div><strong>Recevez une livraison et discutez avec le client</strong></li>
+      <li><div class="etape-picto">{picto(PICTO_ETAPES[3][0], 64)}</div><strong>Récupérez le colis et livrez</strong></li>
+      <li><div class="etape-picto">{picto(PICTO_ETAPES[1][0], 64)}</div><strong>Prenez une photo pour confirmer</strong></li>
+    </ol>
+  </div>
+</section>
+{appel("Prêt à livrer ?", "Créez votre compte livreur. Il est activé après vérification.")}""")
+
 PAGES["outils.html"] = ("Convertisseur de devises — MAKCISS CAPITAL",
 "Convertissez euros, francs CFA, dollars, yuans et plus de 30 devises avec les taux de référence de la Banque centrale européenne.",
 f"""{tete("Convertisseur de devises", "Pour comparer un prix d’achat et un prix de vente entre deux pays. Taux de référence de la Banque centrale européenne, mis à jour automatiquement, et franc CFA à sa parité fixe.")}
@@ -419,58 +434,6 @@ f"""{tete("Convertisseur de devises", "Pour comparer un prix d’achat et un pri
   </div>
 </section>""")
 
-PAGES["marche.html"] = ("Le marché — MAKCISS CAPITAL",
-"Les branches du marché MAKCISS CAPITAL : vendeurs partenaires, Radar, sélection affiliée, publicité, actualités vérifiées et studio jeunesse.",
-f"""{tete("Le marché et ses branches", "Un seul tronc, plusieurs branches. Chacune a une mission précise, des limites claires, et passe par une validation humaine.")}
-<section class="section">
-  <div class="contenu">
-    <div class="branches">
-      {cartes_branches()}
-    </div>
-  </div>
-</section>
-<section class="section section-claire">
-  <div class="contenu prose">
-    <h2 id="selection">Sélection affiliée</h2>
-    <p>Des produits choisis chez des marchands reconnus, d’abord en mode et accessoires. Le marchand encaisse, livre et gère les retours. Chaque lien d’affiliation est signalé clairement.</p>
-    <h2 id="publicite">Publicité des produits</h2>
-    <p>Pour chaque produit validé, nous préparons une vidéo courte et un texte adaptés à TikTok, Instagram, YouTube et Pinterest. Rien n’est publié sans accord du vendeur et validation finale.</p>
-    <h2 id="actualites">Actualités vérifiées</h2>
-    <p>Toutes les 3 heures, un agent relève les derniers titres de sources officielles, avec la source, la date et le lien d’origine. Il ne réécrit rien. Ces informations servent au travail interne de MAKCISS CAPITAL.</p>
-    <h2 id="studio">Studio jeunesse</h2>
-    <p>Des séries animées originales pour les enfants, publiées à heure fixe chaque semaine, dans le respect des règles des plateformes pour les contenus jeunesse.</p>
-    <h2>Comment les branches travaillent ensemble</h2>
-    <p>Chaque branche est conduite par un agent qui n’a qu’une mission et des droits limités. Les agents ne communiquent pas entre eux : chacun dépose son travail dans un registre central unique, et le fondateur valide ce qui sort.</p>
-  </div>
-</section>
-{appel("Rejoignez le marché", "Un seul compte pour acheter, vendre ou livrer.")}""")
-
-PAGES["academie.html"] = ("Académie — MAKCISS CAPITAL",
-"L’Académie MAKCISS CAPITAL apprend des résultats réels du marché et propose des améliorations, sans jamais inventer un chiffre.",
-f"""{tete("L’Académie", "Le centre d’apprentissage du marché. Elle étudie ce qui marche vraiment et le transforme en améliorations.")}
-<section class="section section-claire">
-  <div class="contenu duo">
-    <div>{ARBRE}</div>
-    <div class="duo-texte">
-      <h2>Apprendre du réel</h2>
-      <p>Chaque semaine, l’Académie analyse les demandes reçues, les mises en relation et les ventes confirmées. Elle repère les produits recherchés, les pays actifs et les prix acceptés.</p>
-      <p>Elle propose ensuite trois améliorations, chacune avec ses sources. Elle ne modifie rien seule.</p>
-    </div>
-  </div>
-</section>
-<section class="section">
-  <div class="contenu">
-    <div class="tete-section"><h2>Ce qu’elle étudie</h2></div>
-    <ul class="principes">
-      <li><strong>Les besoins</strong><span>Quels produits sont demandés, en quelle quantité, dans quels pays.</span></li>
-      <li><strong>Les ventes</strong><span>Ce qui se vend réellement, et pourquoi certaines demandes n’aboutissent pas.</span></li>
-      <li><strong>Les méthodes</strong><span>Les façons de présenter un produit et de trouver des clients, testées sur nos propres résultats.</span></li>
-      <li><strong>La sécurité</strong><span>Les signaux de fraude, pour protéger acheteurs et vendeurs.</span></li>
-    </ul>
-    <div class="encadre" style="margin-top:2.5rem;max-width:44rem">L’Académie démarrera quand le marché aura assez de résultats réels à étudier. Aucun chiffre ne sera publié avant.</div>
-  </div>
-</section>""")
-
 PAGES["a-propos.html"] = ("À propos — MAKCISS CAPITAL",
 "MAKCISS CAPITAL : un tronc commun, plusieurs branches. Notre vision, nos règles et nos projets.",
 f"""{tete("Un tronc commun, plusieurs branches", "MAKCISS CAPITAL est né d’une idée simple : beaucoup ont des produits sans clients, beaucoup cherchent sans trouver. Nous construisons le marché qui les réunit.")}
@@ -478,7 +441,7 @@ f"""{tete("Un tronc commun, plusieurs branches", "MAKCISS CAPITAL est né d’un
   <div class="contenu prose">
     <h2>Notre vision</h2>
     <p>Un marché ouvert au monde entier, de l’Afrique à l’Europe, de l’Asie aux Amériques, où l’on peut vendre sans stock et acheter en confiance.</p>
-    <p>Le système est organisé comme un arbre. Les racines sont nos règles. Le tronc est le moteur : un registre central et des agents qui ont chacun une seule mission. Les branches sont les services du marché. L’Académie fait grandir l’ensemble.</p>
+    <p>Le marché est organisé comme un arbre : un tronc commun et solide, et des branches pour chaque type de produit et de service.</p>
     <h2>Nos règles</h2>
     <ul>
       <li>Le fondateur garde la décision finale. Aucune IA ne modifie seule les règles, ne dépense ni ne retire d’argent.</li>
@@ -486,8 +449,6 @@ f"""{tete("Un tronc commun, plusieurs branches", "MAKCISS CAPITAL est né d’un
       <li>Ce qui n’est pas vérifié n’est pas annoncé comme fait.</li>
       <li>Un fraudeur est bloqué, les preuves sont conservées, et nous cessons de travailler avec lui.</li>
     </ul>
-    <h2>Les autres projets du groupe</h2>
-    <p><strong>1051 OS Enterprise</strong>, couche de coordination du groupe. <strong>MAXIS</strong>, mise en relation commerciale sans stock. Un <strong>projet agricole</strong> au Mali. <strong>MATA</strong>, système d’agents IA. <strong>MAK ONE</strong>, ambassadeur digital. <strong>MAK</strong>, marque de mode.</p>
   </div>
 </section>
 {appel("Travaillons ensemble", "Vendeur, acheteur ou livreur : commencez par créer votre compte.")}""")
