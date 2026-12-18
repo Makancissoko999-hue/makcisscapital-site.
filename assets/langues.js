@@ -160,6 +160,8 @@
     [/^Vendeur vérifié : (.+)$/, 'Vendedor verificado: $1', 'Verified seller: $1'],
     [/^(-\d+ %) jusqu’au (.+)$/, '$1 hasta el $2', '$1 until $2']
   ];
+  var UNITES = {sac: ['saco', 'bag'], 'pièce': ['unidad', 'piece'], carton: ['caja', 'box'], lot: ['lote', 'lot'], 'véhicule': ['vehículo', 'vehicle'], ensemble: ['conjunto', 'set'], 'vélo': ['bici', 'bike'], paire: ['par', 'pair'], pot: ['tarro', 'jar'], panneau: ['panel', 'panel'], kg: ['kg', 'kg'], tonne: ['tonelada', 'tonne'], litre: ['litro', 'litre'], 'mètre': ['metro', 'metre'], 'carton(s)': ['caja(s)', 'box(es)']};
+  var PAYS = {'Espagne': ['España', 'Spain'], 'Sénégal': ['Senegal', 'Senegal'], 'Guinée': ['Guinea', 'Guinea'], 'Côte d’Ivoire': ['Costa de Marfil', 'Ivory Coast'], 'Maroc': ['Marruecos', 'Morocco'], 'Algérie': ['Argelia', 'Algeria'], 'Tunisie': ['Túnez', 'Tunisia'], 'Cameroun': ['Camerún', 'Cameroon'], 'Bénin': ['Benín', 'Benin'], 'Allemagne': ['Alemania', 'Germany'], 'Italie': ['Italia', 'Italy'], 'Belgique': ['Bélgica', 'Belgium'], 'Royaume-Uni': ['Reino Unido', 'United Kingdom'], 'États-Unis': ['Estados Unidos', 'United States'], 'Chine': ['China', 'China'], 'Mauritanie': ['Mauritania', 'Mauritania'], 'Gambie': ['Gambia', 'Gambia']};
   var CHOIX = {fr: 'Français', es: 'Español', en: 'English'};
   function langue() {
     try { var l = localStorage.getItem('mk-langue'); if (CHOIX[l]) return l; } catch (e) {}
@@ -175,6 +177,9 @@
     var s = txt.replace(/\s+/g, ' ').trim();
     if (!s) return null;
     if (D[s]) return D[s];
+    var m = s.match(/^([\d\s ,.]+ [A-Z]{3}) \/ (.+)$/);
+    if (m && UNITES[m[2]]) return m[1] + ' / ' + UNITES[m[2]][col - 1];
+    if (/^(Livre|Livraison|Livraison possible) : /.test(s)) s = s.replace(/: (.+)$/, function (x, l) { return ': ' + l.split(', ').map(function (p) { return PAYS[p] ? PAYS[p][col - 1] : p; }).join(', '); });
     for (var i = 0; i < MOTIFS.length; i++) if (MOTIFS[i][0].test(s)) return s.replace(MOTIFS[i][0], MOTIFS[i][col]);
     return null;
   }
