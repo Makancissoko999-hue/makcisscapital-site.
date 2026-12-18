@@ -390,6 +390,14 @@ async function vueCommandes() {
   if (moi.role === 'fondateur') livreurs = (await sb.from('profils').select('id, nom, entreprise').eq('role', 'livreur').eq('statut', 'actif')).data || [];
   zone.replaceChildren(...data.map(c => carteCommande(c, livreurs)));
 }
+// Suivi en étapes, comme sur les grands marchés : le client voit d'un coup d'œil où en est sa commande
+function suiviCommande(c) {
+  if (['refusee', 'annulee'].includes(c.statut)) return null;
+  const etapes = [['nouvelle', 'Commandée'], ['acceptee', 'Acceptée'], ['livreur', 'Livreur trouvé'], ['en_livraison', 'En route'], ['livree', 'Livrée']];
+  const rang = {nouvelle: 0, acceptee: c.livreur_id ? 2 : 1, en_livraison: 3, livree: 4}[c.statut] ?? 0;
+  return h('ol', {class: 'suivi', 'aria-label': 'Suivi de la commande'}, etapes.map(([, nom], i) =>
+    h('li', {class: i < rang ? 'fait' : i === rang ? 'actuel' : ''}, h('span', {class: 'suivi-point'}, i < rang ? '✓' : String(i + 1)), h('span', {}, nom))));
+}
 function carteCommande(c, livreurs) {
   const msg = h('div');
   async function changer(maj) {
@@ -443,6 +451,7 @@ function carteCommande(c, livreurs) {
   return h('article', {class: 'carte'},
     h('div', {class: 'ligne'}, h('div', {}, h('h3', {}, c.produit ? c.produit.titre : 'Produit'), h('p', {class: 'meta'}, c.numero + ' · ' + date(c.cree_le))),
       h('span', {class: 'etat ' + (c.statut === 'livree' ? 'etat-service' : ['refusee', 'annulee'].includes(c.statut) ? 'etat-reserve' : 'etat-construction')}, ETATS_CMD[c.statut])),
+    suiviCommande(c),
     h('p', {style: 'margin-top:.6rem'}, c.quantite + ' ' + (c.produit ? c.produit.unite : '') + ' × ' + argent(c.prix_unitaire, c.devise) + ' = ', h('strong', {}, argent(c.quantite * c.prix_unitaire, c.devise))),
     h('p', {class: 'meta'}, [moi.role !== 'client' && c.client ? 'Client : ' + c.client.nom : null, moi.role !== 'vendeur' && c.vendeur ? 'Vendeur : ' + (c.vendeur.entreprise || c.vendeur.nom) : null, c.livreur ? 'Livreur : ' + c.livreur.nom : null].filter(Boolean).join(' · ')),
     moi.id !== c.client_id ? h('p', {class: 'meta'}, 'Livraison : ' + c.adresse_livraison + (c.telephone_livraison ? ' · ' + c.telephone_livraison : '')) : null,

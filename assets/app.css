@@ -335,3 +335,11 @@ button.bouton{cursor:pointer;font:inherit;font-weight:700}
 .stat span { font-size: .78rem; color: var(--gris); line-height: 1.2; }
 @media (min-width: 700px) { .stats { grid-template-columns: repeat(6, 1fr); } }
 .lien-favori { text-decoration: none; color: inherit; padding: .5rem 0; border-bottom: 1px solid #EEF0F6; }
+.suivi { list-style: none; margin: .8rem 0 .2rem; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); position: relative; }
+.suivi::before { content: ""; position: absolute; top: .95rem; left: 10%; right: 10%; height: 3px; background: #E2E5EF; border-radius: 3px; }
+.suivi li { display: grid; justify-items: center; gap: .3rem; text-align: center; font-size: .72rem; color: var(--gris); position: relative; }
+.suivi-point { width: 1.9rem; height: 1.9rem; border-radius: 50%; display: grid; place-items: center; background: #fff; border: 2px solid #D5D9E6; font-weight: 800; font-size: .8rem; z-index: 1; }
+.suivi li.fait .suivi-point { background: #2E6B4F; border-color: #2E6B4F; color: #fff; }
+.suivi li.actuel .suivi-point { background: linear-gradient(135deg,#FFC93C,#E0A100); border-color: #E0A100; color: #0E1638; box-shadow: 0 0 0 5px rgba(224,161,0,.2); }
+.suivi li.actuel, .suivi li.fait { color: #15204B; font-weight: 700; }
+@media (max-width:59.99rem){.app-nav a{font-size:.62rem;letter-spacing:-.01em}}
