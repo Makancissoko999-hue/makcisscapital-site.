@@ -232,3 +232,4 @@ button.bouton{cursor:pointer;font:inherit;font-weight:700}
 .autre-methode { margin: .6rem 0; }
 .autre-methode summary { cursor: pointer; font-weight: 600; color: #15204B; }
 [hidden] { display: none !important; }
+.image-exemple img, .image-demo img { width: 100%; height: 100%; object-fit: cover; display: block; }

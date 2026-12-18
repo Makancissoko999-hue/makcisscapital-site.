@@ -341,3 +341,4 @@ p{margin:0}
 @media (min-width: 900px) { .grille-deux { grid-template-columns: 1fr 1fr; align-items: start; } }
 .piege { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
 [hidden] { display: none !important; }
+.carte-exemple .carte-produit-image img, .image-exemple img, .image-demo img { width: 100%; height: 100%; object-fit: cover; display: block; }

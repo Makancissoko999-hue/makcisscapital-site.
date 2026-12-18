@@ -1,6 +1,6 @@
 // Produits d'EXEMPLE : ils montrent à quoi ressemble le marché avant l'arrivée des vrais vendeurs.
 // Toujours marqués « EXEMPLE », jamais commandables. Ils disparaissent un par un quand les vrais produits arrivent :
-// il en reste (8 − nombre de vrais produits affichés).
+// il en reste (7 − nombre de vrais produits affichés).
 (function () {
   var compteur = 0;
   function fond(c1, c2, contenu) {
@@ -20,20 +20,21 @@
     mangues: fond('#FFF0D9', '#F6C27A', '<path d="M80 240h240l-16 80H96z" fill="#B8864B" stroke="#7A5530" stroke-width="5"/><path d="M90 268h220" stroke="#7A5530" stroke-width="4"/><g stroke="#5B3A1E" stroke-width="3"><ellipse cx="140" cy="220" rx="44" ry="36" fill="#F2A93B"/><ellipse cx="200" cy="205" rx="46" ry="38" fill="#E86F2C"/><ellipse cx="262" cy="222" rx="44" ry="35" fill="#9BBF3A"/></g><path d="M200 168c4-14 16-22 30-20-4 12-14 20-30 20z" fill="#2E6B4F"/><path d="M140 186c3-12 14-18 26-16-4 10-12 16-26 16z" fill="#2E6B4F"/>'),
     karite: fond('#F7EEE2', '#E3CBA8', '<rect x="115" y="150" width="170" height="150" rx="22" fill="#FFF8EC" stroke="#A9865B" stroke-width="5"/><rect x="105" y="118" width="190" height="46" rx="14" fill="#2E6B4F"/><path d="M150 230c20-30 80-30 100 0-20 30-80 30-100 0z" fill="#F0DDB8"/><text x="200" y="285" text-anchor="middle" font-family="system-ui" font-size="17" font-weight="800" fill="#7A5530">KARITÉ 500 g</text><path d="M200 196c-6 14-6 24 0 34 6-10 6-20 0-34z" fill="#2E6B4F"/>')
   };
+  // Vraies photos (Unsplash : libres d'utilisation, y compris commerciale). Vérifiées une par une.
+  var P = function (id) { return 'https://images.unsplash.com/' + id + '?w=800&q=70&fm=jpg&fit=crop&auto=format'; };
   var EXEMPLES = [
-    {id: 'ex-riz', titre: 'Riz parfumé, sac de 25 kg', prix: 18500, devise: 'XOF', unite: 'sac', categorie: 'Agroalimentaire', pays: ['Mali', 'Sénégal'], vendeur: 'Boutique exemple', dessin: 'riz'},
-    {id: 'ex-tel', titre: 'Smartphone Android 128 Go', prix: 89000, devise: 'XOF', unite: 'pièce', categorie: 'Électronique', pays: ['Mali', 'Côte d’Ivoire'], vendeur: 'Boutique exemple', dessin: 'telephone'},
-    {id: 'ex-pagne', titre: 'Pagne wax, 6 yards', prix: 12000, devise: 'XOF', unite: 'pièce', categorie: 'Textile et mode', pays: ['Mali', 'Burkina Faso'], vendeur: 'Boutique exemple', dessin: 'pagne'},
-    {id: 'ex-baskets', titre: 'Baskets homme, du 40 au 45', prix: 35, devise: 'EUR', unite: 'paire', categorie: 'Textile et mode', pays: ['Espagne', 'France'], vendeur: 'Boutique exemple', dessin: 'baskets'},
-    {id: 'ex-ciment', titre: 'Ciment, sac de 50 kg', prix: 5500, devise: 'XOF', unite: 'sac', categorie: 'Matériaux de construction', pays: ['Mali'], vendeur: 'Boutique exemple', dessin: 'ciment'},
-    {id: 'ex-huile', titre: 'Huile d’arachide, bidon de 5 L', prix: 7500, devise: 'XOF', unite: 'bidon', categorie: 'Agroalimentaire', pays: ['Mali', 'Guinée'], vendeur: 'Boutique exemple', dessin: 'huile'},
-    {id: 'ex-mangues', titre: 'Mangues Kent, carton de 10 kg', prix: 14, devise: 'EUR', unite: 'carton', categorie: 'Agriculture et matières premières', pays: ['Mali', 'Espagne'], vendeur: 'Boutique exemple', dessin: 'mangues'},
-    {id: 'ex-karite', titre: 'Beurre de karité pur, 500 g', prix: 6, devise: 'EUR', unite: 'pot', categorie: 'Cosmétiques et beauté', pays: ['Mali', 'France', 'Espagne'], vendeur: 'Boutique exemple', dessin: 'karite'}
+    {id: 'ex-riz', titre: 'Riz parfumé, sac de 25 kg', prix: 18500, devise: 'XOF', unite: 'sac', categorie: 'Agroalimentaire', pays: ['Mali', 'Sénégal'], vendeur: 'Boutique exemple', photo: P('photo-1644377949116-c4a6b529241c')},
+    {id: 'ex-tel', titre: 'Smartphone Android 256 Go, neuf en boîte', prix: 145000, devise: 'XOF', unite: 'pièce', categorie: 'Électronique', pays: ['Mali', 'Côte d’Ivoire'], vendeur: 'Boutique exemple', photo: P('photo-1764155072109-186c56ce3891')},
+    {id: 'ex-pagne', titre: 'Pagne wax, 6 yards', prix: 12000, devise: 'XOF', unite: 'pièce', categorie: 'Textile et mode', pays: ['Mali', 'Burkina Faso'], vendeur: 'Boutique exemple', photo: P('photo-1768212565426-58b089b6386d')},
+    {id: 'ex-baskets', titre: 'Baskets blanches, du 40 au 45', prix: 45, devise: 'EUR', unite: 'paire', categorie: 'Textile et mode', pays: ['Espagne', 'France'], vendeur: 'Boutique exemple', photo: P('photo-1641792669588-b9754e4257ac')},
+    {id: 'ex-ciment', titre: 'Ciment, sac de 50 kg', prix: 5500, devise: 'XOF', unite: 'sac', categorie: 'Matériaux de construction', pays: ['Mali'], vendeur: 'Boutique exemple', photo: P('photo-1773394089934-3e29f2a3d6a9')},
+    {id: 'ex-mangues', titre: 'Mangues Kent, carton de 10 kg', prix: 14, devise: 'EUR', unite: 'carton', categorie: 'Agriculture et matières premières', pays: ['Mali', 'Espagne'], vendeur: 'Boutique exemple', photo: P('photo-1757281096712-d0c9fb17d608')},
+    {id: 'ex-oignons', titre: 'Oignons rouges, sac de 25 kg', prix: 9000, devise: 'XOF', unite: 'sac', categorie: 'Agroalimentaire', pays: ['Mali', 'Guinée'], vendeur: 'Boutique exemple', photo: P('photo-1642582037312-9b9639be89e6')}
   ];
   // Combien d'exemples montrer, selon le nombre de vrais produits déjà affichés.
   function choisir(nbReels, categorie, max) {
     var reste = Math.max(0, (max || 8) - nbReels);
     return EXEMPLES.filter(function (e) { return !categorie || e.categorie === categorie; }).slice(0, reste);
   }
-  window.MakExemples = {liste: EXEMPLES, dessin: function (e) { return DESSINS[e.dessin]; }, choisir: choisir};
+  window.MakExemples = {liste: EXEMPLES, dessin: function (e) { return e.photo ? '<img src="' + e.photo + '" alt="' + e.titre.replace(/"/g, '') + '" loading="lazy" decoding="async">' : DESSINS[e.dessin]; }, choisir: choisir};
 })();
