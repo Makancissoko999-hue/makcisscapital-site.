@@ -281,14 +281,24 @@ async function vueCatalogue() {
         return b;
       }));
   const noteEx = h('p', {class: 'note-exemples', hidden: true}, 'Le marché démarre. Les produits marqués EXEMPLE vous montrent comment ça marche : touchez-en un pour voir comment acheter.');
-  coque('catalogue', [h('div', {class: 'titre-vue'}, h('h1', {}, 'Le marché')), h('div', {class: 'recherche'}, q), tuiles, noteEx, liste]);
+  const debutant = h('div');
+  coque('catalogue', [h('div', {class: 'titre-vue'}, h('h1', {}, 'Le marché')), debutant, h('div', {class: 'recherche'}, q), tuiles, noteEx, liste]);
+  (async () => {
+    if (moi.role === 'fondateur') return;
+    const table = moi.role === 'vendeur' ? 'produits' : 'commandes', col = moi.role === 'vendeur' ? 'vendeur_id' : moi.role === 'livreur' ? 'livreur_id' : 'client_id';
+    const {count} = await sb.from(table).select('id', {count: 'exact', head: true}).eq(col, moi.id);
+    if (count) return;
+    const cle = PARCOURS_ROLE[moi.role];
+    const texte = {acheter: 'Nouveau ? Regardez comment acheter, en images, en 1 minute.', vendre: 'Nouveau ? Regardez comment vendre votre premier produit.', livrer: 'Nouveau ? Regardez comment se passe une livraison.'}[cle];
+    debutant.replaceChildren(h('button', {class: 'bandeau-debutant', type: 'button', onclick: () => ouvrirGuide(cle)}, h('span', {class: 'grand-picto petit'}, icone('aide')), h('span', {}, texte), h('strong', {}, '›')));
+  })();
   async function charger() {
     let req = sb.from('produits').select('id,titre,prix,devise,unite,photos,categorie,pays_livraison').eq('statut', 'publie').order('cree_le', {ascending: false}).limit(60);
     if (cat.value) req = req.eq('categorie', cat.value);
     if (q.value.trim()) req = req.ilike('titre', '%' + q.value.trim() + '%');
     const {data, error} = await req;
     if (error) return liste.replaceChildren(alerte(error.message));
-    const exemples = !q.value.trim() && window.MakExemples ? window.MakExemples.choisir(data.length, cat.value, 8) : [];
+    const exemples = !q.value.trim() && window.MakExemples ? window.MakExemples.choisir(data.length, cat.value, 12) : [];
     if (!data.length && !exemples.length) return liste.replaceChildren(vide('Aucun produit pour le moment', 'Les produits apparaissent ici dès qu’un vendeur vérifié les publie.'));
     noteEx.hidden = !exemples.length;
     liste.replaceChildren(...data.map(p => h('a', {class: 'produit', href: '#produit/' + p.id},
@@ -1048,6 +1058,19 @@ function boutonSignaler(cible, zone) {
   }}, '⚠ Signaler');
 }
 
+// ---------- Atelier du fondateur : tous les outils pour construire et réparer le système ----------
+function atelier() {
+  const outils = [
+    ['Claude Code', 'Parlez à l’IA qui écrit le code : elle ajoute, répare et construit dans votre dépôt GitHub, comme pendant nos séances.', 'https://claude.ai/code'],
+    ['Code du site (GitHub)', 'Toutes les pages, l’application, les agents et les migrations. Chaque changement est gardé dans l’historique.', 'https://github.com/Makancissoko999-hue/makcisscapital-site.'],
+    ['Base de données (Supabase)', 'Membres, produits, commandes, agents, sécurité, réglages d’authentification.', 'https://supabase.com/dashboard/project/enwpmycfpbuavyvihiov'],
+    ['Agents automatiques (GitHub Actions)', 'Radar, actualités et devises qui tournent sur les serveurs de GitHub.', 'https://github.com/Makancissoko999-hue/makcisscapital-site./actions'],
+    ['Automatisations (n8n)', 'Vos scénarios n8n existants.', 'https://mak22.app.n8n.cloud'],
+    ['Test complet du marché', 'Le scénario de 36 contrôles, à relancer dans Supabase > SQL Editor après un gros changement.', 'https://github.com/Makancissoko999-hue/makcisscapital-site./blob/main/supabase/tests/scenario_complet.sql']];
+  return h('div', {class: 'pile'}, h('p', {class: 'meta'}, 'Visible par vous seul. Chaque lien s’ouvre avec votre propre compte.'),
+    ...outils.map(([t, d, u]) => h('a', {class: 'carte outil-atelier', href: u, target: '_blank', rel: 'noopener'}, h('strong', {}, t), h('span', {class: 'meta'}, d))));
+}
+
 // ---------- Espace privé du fondateur ----------
 // ---------- Vérification d'identité (obligatoire avant toute action) ----------
 const DOCUMENTS = [['passeport', 'Passeport', 'passeport'], ['carte_identite', 'Carte d’identité', 'carte'], ['permis', 'Permis de conduire', 'permis'], ['titre_sejour', 'Titre de séjour', 'sejour']];
@@ -1166,7 +1189,8 @@ async function vuePrive() {
     ...section('Radar privé', 'catalogue', radar),
     ...section('Actualités', 'journal', actus),
     ...section('Agents', 'agents', agentsBloc),
-    ...section('Journal des actions sensibles', 'journal', journal)]);
+    ...section('Journal des actions sensibles', 'journal', journal),
+    ...section('Atelier de construction', 'agents', atelier())]);
 
   // Identités
   const [{data: vs, error: ev}, {data: sans}] = await Promise.all([

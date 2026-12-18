@@ -61,7 +61,7 @@
         if (res.error) { etat.textContent = 'Le catalogue n’a pas pu être chargé. Réessayez dans quelques minutes.'; return; }
         var data = res.data || [];
         etat.textContent = data.length ? data.length + ' produit' + (data.length > 1 ? 's' : '') + ' publié' + (data.length > 1 ? 's' : '') + '.' : '';
-        var exemples = (!texte.value.trim() && window.MakExemples) ? window.MakExemples.choisir(data.length, cat.value, Math.min(max, 8)) : [];
+        var exemples = (!texte.value.trim() && window.MakExemples) ? window.MakExemples.choisir(data.length, cat.value, Math.min(max, 12)) : [];
         if (!data.length && !exemples.length) {
           var v = el('div', 'vide-public');
           v.appendChild(el('strong', null, texte.value || cat.value ? 'Aucun produit ne correspond.' : 'Les premiers produits arrivent bientôt.'));
@@ -113,15 +113,23 @@
     var sbp = window.supabase.createClient(window.MAKCISS_CONFIG.supabaseUrl, window.MAKCISS_CONFIG.supabaseAnonKey, {auth: {persistSession: false}});
     sbp.from('annonces').select('id,titre,texte,image,produit_id,vendeur_affiche').eq('statut', 'publie').gt('fin_le', new Date().toISOString()).order('cree_le', {ascending: false}).limit(10)
       .then(function (res) {
-        var data = (res && res.data) || [];
-        if (!data.length) return;
+        var data = ((res && res.data) || []).slice();
+        // Publicités de MAKCISS CAPITAL elle-même : de vrais services, avec de vraies photos.
+        var U = function (id) { return 'https://images.unsplash.com/' + id + '?w=900&q=70&fm=jpg&fit=crop&auto=format'; };
+        var MAISON = [
+          {titre: 'Vendez sans boutique : on vous trouve les acheteurs', texte: 'Publiez vos produits gratuitement. Vendeurs vérifiés, paiement direct.', photo: U('photo-1768212565426-58b089b6386d'), lien: 'app.html#inscription-vendeur'},
+          {titre: 'Dites ce que vous cherchez, on le trouve pour vous', texte: 'Le Courtier MAKCISS prévient les vendeurs qui l’ont.', photo: U('photo-1644377949116-c4a6b529241c'), lien: 'app.html#inscription'},
+          {titre: 'Devenez livreur MAKCISS', texte: 'À moto, à vélo ou en camion : livrez près de chez vous.', photo: U('photo-1618762044398-ec1e7e048bbd'), lien: 'livrer.html'},
+          {titre: 'Usines, plateformes, marques : collaborons', texte: 'Catalogue ouvert, vendeurs vérifiés, la porte est ouverte.', photo: U('photo-1509391366360-2e959784a276'), lien: 'partenaires.html'}
+        ];
         var piste = document.getElementById('pubs-piste');
+        MAISON.slice(0, Math.max(1, 6 - data.length)).forEach(function (m) { data.push({maison: true, titre: m.titre, texte: m.texte, photo: m.photo, lien: m.lien}); });
         data.forEach(function (a) {
-          var c = el('a', 'pub'); c.href = a.produit_id ? 'app.html#produit/' + a.produit_id : 'catalogue.html';
-          var img = el('img'); img.src = sbp.storage.from('publicites').getPublicUrl(a.image).data.publicUrl; img.alt = ''; img.loading = 'lazy';
+          var c = el('a', 'pub'); c.href = a.maison ? a.lien : a.produit_id ? 'app.html#produit/' + a.produit_id : 'catalogue.html';
+          var img = el('img'); img.src = a.maison ? a.photo : sbp.storage.from('publicites').getPublicUrl(a.image).data.publicUrl; img.alt = ''; img.loading = 'lazy';
           c.appendChild(img);
           var t = el('div', 'pub-texte');
-          t.appendChild(el('span', 'pub-marque', 'Publicité · ' + a.vendeur_affiche));
+          t.appendChild(el('span', 'pub-marque', a.maison ? 'MAKCISS CAPITAL' : 'Publicité · ' + a.vendeur_affiche));
           t.appendChild(el('strong', null, a.titre));
           if (a.texte) t.appendChild(el('span', null, a.texte));
           c.appendChild(t); piste.appendChild(c);
