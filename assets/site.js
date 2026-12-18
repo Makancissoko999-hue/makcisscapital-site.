@@ -111,4 +111,31 @@
         zonePubs.hidden = false;
       });
   }
+
+  // Guide illustré (exemples pas à pas, avec la voix)
+  function demarrerGuides() {
+    if (!window.MakGuide) return;
+    document.querySelectorAll('[data-guide]').forEach(function (bloc) {
+      var zone = bloc.querySelector('.zone-guide'), boutons = bloc.querySelectorAll('[data-parcours]');
+      function choisir(cle, parle) {
+        boutons.forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-parcours') === cle)); });
+        zone.replaceChildren(window.MakGuide.lecteur(cle, {parlerDebut: parle}));
+      }
+      boutons.forEach(function (b) { b.addEventListener('click', function () { choisir(b.getAttribute('data-parcours'), true); }); });
+      choisir('acheter', false);
+    });
+    // Bouton « Écouter » : lit la page à voix haute, pour ceux qui ne lisent pas.
+    if ('speechSynthesis' in window && !document.querySelector('.bouton-ecouter')) {
+      var ecoute = el('button', 'bouton-ecouter'); ecoute.type = 'button';
+      ecoute.innerHTML = '<span aria-hidden="true">🔊</span> Écouter';
+      var enCours = false;
+      ecoute.addEventListener('click', function () {
+        if (enCours) { window.MakGuide.taire(); enCours = false; ecoute.innerHTML = '<span aria-hidden="true">🔊</span> Écouter'; return; }
+        window.MakGuide.lirePage(); enCours = true; ecoute.innerHTML = '<span aria-hidden="true">⏹</span> Arrêter';
+        var fin = setInterval(function () { if (!speechSynthesis.speaking) { clearInterval(fin); enCours = false; ecoute.innerHTML = '<span aria-hidden="true">🔊</span> Écouter'; } }, 800);
+      });
+      document.body.appendChild(ecoute);
+    }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', demarrerGuides); else demarrerGuides();
 })();

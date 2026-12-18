@@ -104,10 +104,23 @@ def etapes_illustrees():
 NAV = [
     ("index.html", "Accueil"),
     ("catalogue.html", "Catalogue"),
+    ("comment-faire.html", "Comment faire"),
     ("acheter.html", "Acheter"),
     ("vendre.html", "Vendre"),
     ("livrer.html", "Livrer"),
 ]
+
+def bloc_guide():
+    return f"""<div class="bloc-guide" data-guide>
+      <div class="onglets-guide" role="group" aria-label="Choisir un exemple">
+        <button type="button" data-parcours="acheter" aria-pressed="true">{picto(PICTO_ETAPES[1][0], 32)}J’achète</button>
+        <button type="button" data-parcours="vendre" aria-pressed="false">{picto(CATEGORIES_PICTOS[9][2], 32)}Je vends</button>
+        <button type="button" data-parcours="livrer" aria-pressed="false">{picto(PICTO_ETAPES[3][0], 32)}Je livre</button>
+      </div>
+      <div class="zone-guide"></div>
+      <noscript><p>Activez JavaScript pour voir les exemples en images.</p></noscript>
+    </div>"""
+
 
 def page(fichier, titre, description, corps):
     liens = "\n".join(
@@ -193,6 +206,7 @@ def page(fichier, titre, description, corps):
   </div>
 </footer>
 {'<script src="assets/config.js"></script><script src="assets/vendor/supabase-2.120.1.js"></script>' if fichier in ("catalogue.html", "index.html") else ""}
+<script src="assets/guide.js" defer></script>
 <script src="assets/site.js" defer></script>
 </body>
 </html>
@@ -288,12 +302,11 @@ f"""<section class="heros heros-marche">
   </div>
 </section>
 
-<section class="section">
+<section class="section" id="comment">
   <div class="contenu">
-    <h2 class="titre-section-picto">Comment ça marche</h2>
-    <ol class="etapes-picto">
-      {etapes_illustrees()}
-    </ol>
+    <div class="ligne-titre"><h2>Regardez comment faire</h2><a class="lien-fort" href="comment-faire.html">Plein écran</a></div>
+    <p class="intro-guide">Touchez une image. Écoutez avec 🔊. Passez à l’étape suivante avec ›.</p>
+    {bloc_guide()}
   </div>
 </section>
 
@@ -407,6 +420,19 @@ f"""{tete("Vendez plus loin, sans changer votre façon de travailler", "Vous gar
   </div>
 </section>
 {appel("Présentez vos produits", "Créez un compte « Vendeur ». Après vérification, vous publiez vos produits avec photos.")}""")
+
+PAGES["comment-faire.html"] = ("Comment faire — MAKCISS CAPITAL",
+"Exemples en images et à écouter : acheter, vendre et livrer sur MAKCISS CAPITAL, étape par étape.",
+f"""{tete("Comment faire", "Des exemples en images, à écouter. Choisissez : acheter, vendre ou livrer.")}
+<section class="section section-claire">
+  <div class="contenu">
+    {bloc_guide()}
+    <div class="boutons" style="justify-content:center;margin-top:2rem">
+      <a class="bouton bouton-plein" href="app.html#inscription">Créer mon compte</a>
+      <a class="bouton bouton-indigo" href="catalogue.html">Voir le marché</a>
+    </div>
+  </div>
+</section>""")
 
 PAGES["livrer.html"] = ("Livrer — MAKCISS CAPITAL",
 "Devenez livreur partenaire : recevez des livraisons près de chez vous et confirmez chaque remise par une photo.",
@@ -523,6 +549,11 @@ def main():
     (RACINE / "assets" / "logo.svg").write_text(
         LOGO.replace('<svg viewBox', '<svg xmlns="http://www.w3.org/2000/svg" viewBox').replace(' aria-hidden="true"', ''),
         encoding="utf-8")
+    # Pictogrammes des catégories, partagés avec l'application (source unique).
+    import json as _json
+    (RACINE / "assets" / "categories.js").write_text(
+        "// Généré par scripts/build_site.py : ne pas modifier à la main.\nwindow.MAK_CATEGORIES = "
+        + _json.dumps([list(c) for c in CATEGORIES_PICTOS], ensure_ascii=False) + ";\n", encoding="utf-8")
     print(f"{len(PAGES)} pages écrites")
 
 

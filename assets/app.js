@@ -46,6 +46,9 @@ const ICONES = {
   sablier: 'M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9',
   academie: 'M2 9l10-5 10 5-10 5zM6 11v5c3 2 9 2 12 0v-5',
   video: 'M3 7h12v10H3zM15 10l6-3v10l-6-3',
+  livrer: 'M2 7h12v9H2zM14 10h4l3 3v3h-7zM6 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM17 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4z',
+  aide: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17h.01',
+  son: 'M4 9v6h4l5 4V5L8 9zM16 8a5 5 0 0 1 0 8M19 5a9 9 0 0 1 0 14',
   agents: 'M8 8h8v8H8zM12 3v5M12 16v5M3 12h5M16 12h5M5 5l3 3M16 16l3 3M19 5l-3 3M8 16l-3 3',
   journal: 'M5 4h14v16H5zM8 8h8M8 12h8M8 16h5',
   pub: 'M3 10v4h3l6 4V6L6 10zM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12',
@@ -70,6 +73,30 @@ function erreurLisible(e) {
   if (/Email not confirmed/i.test(m)) return 'Confirmez d’abord votre email : ouvrez le lien reçu dans votre boîte.';
   if (/Password should be/i.test(m)) return 'Le mot de passe doit contenir au moins 8 caractères.';
   return m;
+}
+
+// ---------- Aide : exemples en images et voix ----------
+const PARCOURS_ROLE = {client: 'acheter', vendeur: 'vendre', livreur: 'livrer', fondateur: 'acheter'};
+// Où commencer l'exemple : après l'inscription si le compte existe déjà, à la pièce d'identité s'il n'est pas vérifié.
+const DEBUT_ACTIF = {acheter: 5, vendre: 4, livrer: 4}, DEBUT_IDENTITE = {acheter: 3, vendre: 2, livrer: 2};
+function debutGuide(cle) { return !moi ? 0 : moi.statut === 'actif' ? DEBUT_ACTIF[cle] : DEBUT_IDENTITE[cle]; }
+function ouvrirGuide(cle, debut) {
+  if (debut == null) debut = cle === PARCOURS_ROLE[moi && moi.role] ? debutGuide(cle) : 0;
+  if (!window.MakGuide) return;
+  fermerGuide();
+  const fermer = h('button', {class: 'guide-fermer', type: 'button', 'aria-label': 'Fermer l’exemple', onclick: fermerGuide}, '✕');
+  const onglets = h('div', {class: 'onglets-guide'}, [['acheter', 'catalogue', 'J’achète'], ['vendre', 'vendre', 'Je vends'], ['livrer', 'livrer', 'Je livre']].map(([k, ic, l]) =>
+    h('button', {type: 'button', 'aria-pressed': String(k === cle), onclick: () => ouvrirGuide(k)}, icone(ic), l)));
+  document.body.append(h('div', {class: 'fenetre-guide', id: 'fenetre-guide', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Exemple en images'},
+    h('div', {class: 'fenetre-guide-corps'}, fermer, onglets, window.MakGuide.lecteur(cle, {parlerDebut: true, fin: fermerGuide, debut}))));
+  fermer.focus();
+}
+function fermerGuide() { window.MakGuide && window.MakGuide.taire(); document.getElementById('fenetre-guide')?.remove(); }
+document.addEventListener('keydown', e => { if (e.key === 'Escape') fermerGuide(); });
+function boutonsAide(cle) {
+  return h('div', {class: 'boutons-aide'},
+    'speechSynthesis' in window ? h('button', {class: 'aide-rond', type: 'button', 'aria-label': 'Écouter cette page', onclick: () => window.MakGuide && window.MakGuide.lirePage(document.getElementById('principal'))}, icone('son')) : null,
+    h('button', {class: 'aide-rond', type: 'button', 'aria-label': 'Voir l’exemple en images', onclick: () => ouvrirGuide(cle)}, icone('aide')));
 }
 
 // ---------- Démarrage ----------
@@ -118,6 +145,10 @@ async function demarrer() {
   ecouterAppels();
   ecouterMessages();
   afficher();
+  try {
+    const cle = 'mk-guide-vu-' + moi.id;
+    if (moi.role !== 'fondateur' && !localStorage.getItem(cle)) { localStorage.setItem(cle, '1'); setTimeout(() => ouvrirGuide(PARCOURS_ROLE[moi.role]), 600); }
+  } catch (e) {}
 }
 
 // ---------- Coque ----------
@@ -136,7 +167,8 @@ function coque(vue, contenu) {
   racine.replaceChildren(h('div', {class: 'app'},
     h('header', {class: 'app-haut'}, h('div', {class: 'contenu'},
       h('a', {class: 'logo', href: 'index.html'}, h('img', {src: 'assets/logo.svg', alt: '', width: 32, height: 32}), h('span', {}, 'MAKCISS CAPITAL')),
-      h('div', {class: 'app-qui'}, h('strong', {}, moi.nom || 'Mon compte'), ROLES[moi.role] + (moi.statut === 'a_verifier' ? ' · compte en vérification' : '')))),
+      h('div', {class: 'app-droite'}, boutonsAide(PARCOURS_ROLE[moi.role]),
+        h('div', {class: 'app-qui'}, h('strong', {}, moi.nom || 'Mon compte'), ROLES[moi.role] + (moi.statut === 'a_verifier' ? ' · en vérification' : ''))))),
     window.innerWidth >= 960 ? nav : null,
     h('main', {class: 'app-corps', id: 'principal'}, h('div', {class: 'contenu'}, contenu)),
     window.innerWidth < 960 ? nav : null));
@@ -158,12 +190,17 @@ function afficherConnexion(mode = 'connexion', message, rolePrevu) {
   if (message) msg.append(message);
   const champs = mode === 'inscription' ? [
     h('fieldset', {style: 'border:0;padding:0;margin:0'}, h('legend', {style: 'font-weight:700;margin-bottom:.4rem'}, 'Je suis'),
-      h('div', {class: 'choix-roles'}, ['client', 'vendeur', 'livreur'].map(r => h('label', {}, h('input', {type: 'radio', name: 'role', value: r, checked: r === (rolePrevu || 'client')}), ROLES[r])))),
+      h('div', {class: 'choix-roles roles-images'}, [['client', 'catalogue', 'J’achète'], ['vendeur', 'vendre', 'Je vends'], ['livreur', 'livrer', 'Je livre']].map(([r, ic, l]) =>
+        h('label', {}, h('input', {type: 'radio', name: 'role', value: r, checked: r === (rolePrevu || 'client'), onchange: () => {
+          form.querySelector('.champ-entreprise').hidden = r === 'client';
+        }}), icone(ic), h('span', {}, l)))),
+      h('button', {type: 'button', class: 'bouton-exemple', onclick: () => ouvrirGuide(PARCOURS_ROLE[(form.querySelector('input[name=role]:checked') || {}).value || 'client'])},
+        icone('aide'), 'Voir l’exemple en images')),
     h('label', {}, 'Nom complet', h('input', {name: 'nom', required: true, autocomplete: 'name'})),
     h('label', {}, 'Téléphone avec indicatif', h('input', {name: 'telephone', type: 'tel', placeholder: '+34 600 000 000', autocomplete: 'tel'})),
     h('label', {}, 'Pays', h('input', {name: 'pays', required: true, autocomplete: 'country-name'})),
     h('label', {}, 'Ville', h('input', {name: 'ville', autocomplete: 'address-level2'})),
-    h('label', {}, 'Entreprise (vendeurs et livreurs)', h('input', {name: 'entreprise', autocomplete: 'organization'}))
+    h('label', {class: 'champ-entreprise', hidden: !rolePrevu || rolePrevu === 'client'}, 'Nom de votre commerce (facultatif)', h('input', {name: 'entreprise', autocomplete: 'organization'}))
   ] : [];
   const form = h('form', {class: 'form', onsubmit: async (ev) => {
     ev.preventDefault();
@@ -204,7 +241,8 @@ function afficherConnexion(mode = 'connexion', message, rolePrevu) {
     h('p', {}, mode === 'connexion' ? 'Pas encore de compte ? ' : 'Déjà inscrit ? ',
       h('button', {type: 'button', class: 'bascule', onclick: () => afficherConnexion(mode === 'connexion' ? 'inscription' : 'connexion')}, mode === 'connexion' ? 'Créer un compte' : 'Se connecter')));
   racine.replaceChildren(h('div', {class: 'app'},
-    h('header', {class: 'app-haut'}, h('div', {class: 'contenu'}, h('a', {class: 'logo', href: 'index.html'}, h('img', {src: 'assets/logo.svg', alt: '', width: 32, height: 32}), h('span', {}, 'MAKCISS CAPITAL')))),
+    h('header', {class: 'app-haut'}, h('div', {class: 'contenu'}, h('a', {class: 'logo', href: 'index.html'}, h('img', {src: 'assets/logo.svg', alt: '', width: 32, height: 32}), h('span', {}, 'MAKCISS CAPITAL')),
+      boutonsAide(PARCOURS_ROLE[rolePrevu === 'vendeur' ? 'vendeur' : rolePrevu === 'livreur' ? 'livreur' : 'client']))),
     h('main', {class: 'app-corps', id: 'principal'}, h('div', {class: 'contenu'},
       h('div', {class: 'titre-vue'}, h('h1', {}, mode === 'connexion' ? 'Connexion' : 'Créer un compte')), form))));
 }
@@ -213,8 +251,17 @@ function afficherConnexion(mode = 'connexion', message, rolePrevu) {
 async function vueCatalogue() {
   const liste = h('div', {class: 'grille-produits'});
   const q = h('input', {type: 'search', placeholder: 'Rechercher un produit', 'aria-label': 'Rechercher un produit'});
-  const cat = h('select', {'aria-label': 'Catégorie'}, h('option', {value: ''}, 'Toutes les catégories'), CATEGORIES.map(c => h('option', {}, c)));
-  coque('catalogue', [h('div', {class: 'titre-vue'}, h('h1', {}, 'Catalogue')), h('div', {class: 'recherche'}, q, cat), liste]);
+  const cat = {value: ''};
+  const tuiles = h('div', {class: 'tuiles-app', role: 'group', 'aria-label': 'Catégories'},
+    [['', 'Tout', '<rect x="10" y="10" width="14" height="14" rx="3" fill="#15204B"/><rect x="28" y="10" width="14" height="14" rx="3" fill="#E0A100"/><rect x="10" y="28" width="14" height="14" rx="3" fill="#E0A100"/><rect x="28" y="28" width="14" height="14" rx="3" fill="#15204B"/>']]
+      .concat(window.MAK_CATEGORIES || []).map(([valeur, court, svg]) => {
+        const b = h('button', {type: 'button', class: 'tuile-app', 'aria-pressed': String(valeur === ''), onclick: () => {
+          cat.value = valeur; tuiles.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); charger();
+        }});
+        b.innerHTML = '<svg viewBox="0 0 52 52" aria-hidden="true">' + svg + '</svg>'; b.append(h('span', {}, court));
+        return b;
+      }));
+  coque('catalogue', [h('div', {class: 'titre-vue'}, h('h1', {}, 'Le marché')), h('div', {class: 'recherche'}, q), tuiles, liste]);
   async function charger() {
     let req = sb.from('produits').select('id,titre,prix,devise,unite,photos,categorie,pays_livraison').eq('statut', 'publie').order('cree_le', {ascending: false}).limit(60);
     if (cat.value) req = req.eq('categorie', cat.value);
@@ -228,7 +275,7 @@ async function vueCatalogue() {
         h('span', {class: 'meta'}, p.categorie + (p.pays_livraison.length ? ' · livre : ' + p.pays_livraison.join(', ') : ''))))));
   }
   let minuterie; q.addEventListener('input', () => { clearTimeout(minuterie); minuterie = setTimeout(charger, 300); });
-  cat.addEventListener('change', charger); charger();
+  charger();
 }
 const photoPublique = chemin => sb.storage.from('produits').getPublicUrl(chemin).data.publicUrl;
 

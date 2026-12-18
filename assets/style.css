@@ -292,3 +292,29 @@ p{margin:0}
 .pub-marque { font-size: .78rem; color: #F3C64B; font-weight: 600; }
 .pub:focus-visible { outline: 3px solid #E0A100; outline-offset: 3px; }
 .etoiles-publiques { color: #B07E00; font-size: .9rem; margin-top: .2rem; }
+
+/* ---------- Guide illustré + voix ---------- */
+.guide { display: grid; gap: 1rem; background: var(--blanc, #fff); border-radius: 1.4rem; padding: 1.2rem; box-shadow: 0 1px 0 #D9DDEA, 0 12px 32px rgba(14,22,56,.08); max-width: 30rem; margin-inline: auto; }
+.guide-image { display: grid; place-items: center; background: #EEF0F7; border-radius: 1rem; padding: 1rem .5rem; touch-action: pan-y; }
+.guide-image svg { width: min(100%, 15rem); height: auto; display: block; }
+.guide-bas { display: grid; gap: .6rem; text-align: center; }
+.guide-num { font-weight: 700; color: #B07E00; font-size: .95rem; margin: 0; }
+.guide-texte { font-size: 1.3rem; line-height: 1.4; font-weight: 600; color: #15204B; margin: 0; min-height: 3.6em; }
+.guide-points { display: flex; gap: .35rem; justify-content: center; flex-wrap: wrap; }
+.guide-points span { width: .55rem; height: .55rem; border-radius: 50%; background: #D9DDEA; }
+.guide-points span.actif { background: #E0A100; width: 1.4rem; border-radius: 1rem; }
+.guide-boutons { display: flex; gap: .8rem; justify-content: center; }
+.guide-boutons button { width: 4.2rem; height: 4.2rem; border-radius: 50%; border: 0; font-size: 2rem; line-height: 1; cursor: pointer; background: #15204B; color: #fff; font-weight: 700; }
+.guide-boutons .guide-voix { background: #E0A100; color: #0E1638; font-size: 1.6rem; }
+.guide-boutons .guide-suiv { background: #2E6B4F; }
+.guide-boutons button:disabled { opacity: .3; cursor: default; }
+.guide-boutons button:focus-visible { outline: 3px solid #E0A100; outline-offset: 3px; }
+.onglets-guide { display: grid; grid-template-columns: repeat(3, 1fr); gap: .6rem; max-width: 30rem; margin: 0 auto 1.2rem; }
+.onglets-guide button { display: flex; flex-direction: column; align-items: center; gap: .3rem; padding: .8rem .4rem; border-radius: 1rem; border: 2px solid #D9DDEA; background: #fff; font: inherit; font-weight: 700; color: #15204B; cursor: pointer; }
+.onglets-guide button svg { width: 2rem; height: 2rem; }
+.onglets-guide button[aria-pressed="true"] { border-color: #E0A100; background: #FFF7E0; }
+.bouton-ecouter { position: fixed; right: 1rem; bottom: calc(1rem + env(safe-area-inset-bottom)); z-index: 40; display: inline-flex; align-items: center; gap: .45rem; padding: .8rem 1.1rem; border-radius: 2rem; border: 0; background: #E0A100; color: #0E1638; font: inherit; font-weight: 800; box-shadow: 0 6px 20px rgba(14,22,56,.25); cursor: pointer; }
+.bouton-ecouter span { font-size: 1.3rem; line-height: 1; }
+@media (prefers-reduced-motion: reduce) { .g-doigt animate { display: none; } }
+.intro-guide { color: var(--gris, #5A6380); margin: -.4rem 0 1.2rem; font-size: 1.05rem; }
+.onglets-guide button .picto, .onglets-guide button svg { width: 2rem; height: 2rem; }

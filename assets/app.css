@@ -146,3 +146,36 @@ button.bouton{cursor:pointer;font:inherit;font-weight:700}
 .bouton-commande svg { width: 1.1rem; height: 1.1rem; }
 .cle-agent { background: #FFF7E0; display: grid; gap: .5rem; }
 .cle-agent input { font-family: ui-monospace, monospace; font-size: .85rem; }
+
+/* ---------- Aide en images et voix ---------- */
+.app-haut .contenu { display: flex; align-items: center; justify-content: space-between; gap: .6rem; }
+.app-droite { display: flex; align-items: center; gap: .7rem; }
+.boutons-aide { display: flex; gap: .4rem; }
+.aide-rond { width: 2.6rem; height: 2.6rem; border-radius: 50%; border: 0; background: #E0A100; color: #0E1638; display: grid; place-items: center; cursor: pointer; flex: none; }
+.aide-rond svg { width: 1.4rem; height: 1.4rem; }
+.aide-rond:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+@media (max-width: 420px) { .app-qui { display: none; } }
+.fenetre-guide { position: fixed; inset: 0; z-index: 60; background: rgba(14,22,56,.88); display: grid; place-items: center; padding: .8rem; overflow-y: auto; }
+.fenetre-guide-corps { position: relative; width: min(100%, 30rem); display: grid; gap: .7rem; padding-top: 2.8rem; }
+.fenetre-guide .onglets-guide { margin: 0; }
+.fenetre-guide .onglets-guide button { padding: .5rem .3rem; font-size: .9rem; }
+.fenetre-guide .onglets-guide svg { width: 1.6rem; height: 1.6rem; }
+.fenetre-guide .guide { padding: .9rem; }
+.fenetre-guide .guide-image svg { width: min(100%, 12.5rem); }
+.fenetre-guide .guide-texte { font-size: 1.15rem; min-height: 3em; }
+.guide-fermer { position: absolute; top: 0; right: 0; width: 2.6rem; height: 2.6rem; border-radius: 50%; border: 0; background: #fff; color: #0E1638; font-size: 1.2rem; font-weight: 800; cursor: pointer; }
+.roles-images label { display: flex; flex-direction: column; align-items: center; gap: .35rem; padding: 1rem .4rem; border-radius: 1rem; font-size: 1rem; }
+.roles-images label svg { width: 2.6rem; height: 2.6rem; color: #15204B; }
+.bouton-exemple { margin-top: .7rem; display: inline-flex; align-items: center; gap: .45rem; border: 0; background: #FFF7E0; color: #15204B; font: inherit; font-weight: 700; padding: .65rem 1rem; border-radius: 2rem; cursor: pointer; }
+.bouton-exemple svg { width: 1.3rem; height: 1.3rem; }
+.tuiles-app { display: grid; grid-auto-flow: column; grid-auto-columns: 5.6rem; gap: .55rem; overflow-x: auto; padding: .2rem .1rem .7rem; margin-bottom: .6rem; scroll-snap-type: x proximity; }
+.tuile-app { scroll-snap-align: start; display: flex; flex-direction: column; align-items: center; gap: .3rem; padding: .6rem .3rem; border-radius: 1rem; border: 2px solid #D9DDEA; background: #fff; font: inherit; font-size: .82rem; font-weight: 700; color: #15204B; cursor: pointer; }
+.tuile-app svg { width: 2.4rem; height: 2.4rem; }
+.tuile-app[aria-pressed="true"] { border-color: #E0A100; background: #FFF7E0; }
+@media (max-width: 600px) {
+  .grille-produits { grid-template-columns: repeat(2, 1fr); gap: .6rem; }
+  .produit-image { aspect-ratio: 1 / 1; }
+  .produit-corps { padding: .6rem !important; gap: .15rem; }
+  .produit-corps h3 { font-size: .95rem; line-height: 1.25; }
+  .produit-corps .prix { font-size: 1rem; }
+}
