@@ -331,3 +331,13 @@ p{margin:0}
   .grille-publique .prix { font-size: 1rem; }
   .grille-publique .vide-public { grid-column: 1 / -1; }
 }
+.guide.en-lecture .guide-image { box-shadow: inset 0 0 0 3px #E0A100; }
+.guide-entree { animation: guide-apparait .45s ease-out; }
+@keyframes guide-apparait { from { opacity: .2; transform: scale(.97); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .guide-entree { animation: none; } }
+.guide-boutons .guide-lecture { background: #E0A100; color: #0E1638; font-size: 1.3rem; }
+.tuiles-partenaires { grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); margin-bottom: 2.5rem; }
+.grille-deux { display: grid; gap: 2rem; grid-template-columns: 1fr; }
+@media (min-width: 900px) { .grille-deux { grid-template-columns: 1fr 1fr; align-items: start; } }
+.piege { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+[hidden] { display: none !important; }

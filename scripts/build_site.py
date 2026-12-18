@@ -108,6 +108,7 @@ NAV = [
     ("acheter.html", "Acheter"),
     ("vendre.html", "Vendre"),
     ("livrer.html", "Livrer"),
+    ("partenaires.html", "Collaborer"),
 ]
 
 def bloc_guide():
@@ -207,7 +208,7 @@ def page(fichier, titre, description, corps):
     </div>
   </div>
 </footer>
-{'<script src="assets/config.js"></script><script src="assets/vendor/supabase-2.120.1.js"></script><script src="assets/exemples.js"></script>' if fichier in ("catalogue.html", "index.html") else ""}
+{'<script src="assets/config.js"></script><script src="assets/vendor/supabase-2.120.1.js"></script><script src="assets/exemples.js"></script>' if fichier in ("catalogue.html", "index.html", "partenaires.html") else ""}
 <script src="assets/guide.js" defer></script>
 <script src="assets/site.js" defer></script>
 </body>
@@ -432,6 +433,59 @@ f"""{tete("Comment faire", "Des exemples en images, à écouter. Choisissez : ac
     <div class="boutons" style="justify-content:center;margin-top:2rem">
       <a class="bouton bouton-plein" href="app.html#inscription">Créer mon compte</a>
       <a class="bouton bouton-indigo" href="catalogue.html">Voir le marché</a>
+    </div>
+  </div>
+</section>""")
+
+PAGES["partenaires.html"] = ("Collaborer avec MAKCISS CAPITAL",
+"Plateformes, usines, transporteurs, marques, services de paiement : travaillons ensemble. Flux catalogue ouvert, vendeurs vérifiés.",
+f"""{tete("Collaborons", "Vous avez quelque chose à vendre, à transporter, à faire connaître ou un service à brancher ? La porte est ouverte.")}
+<section class="section section-claire">
+  <div class="contenu">
+    <div class="tuiles tuiles-partenaires">
+      <div class="tuile">{picto(CATEGORIES_PICTOS[3][2], 44)}<span>Plateformes et marketplaces</span></div>
+      <div class="tuile">{picto(CATEGORIES_PICTOS[5][2], 44)}<span>Usines et fournisseurs</span></div>
+      <div class="tuile">{picto(PICTO_ETAPES[3][0], 44)}<span>Transport et livraison</span></div>
+      <div class="tuile">{picto(CATEGORIES_PICTOS[9][2], 44)}<span>Marques et grossistes</span></div>
+    </div>
+    <div class="grille-deux">
+      <div class="prose">
+        <h2>Ce que nous apportons</h2>
+        <ul>
+          <li>Des vendeurs et des livreurs dont l’identité est contrôlée.</li>
+          <li>Des acheteurs qui disent ce qu’ils cherchent : nous trouvons le bon fournisseur.</li>
+          <li>Un catalogue ouvert que votre plateforme peut lire automatiquement.</li>
+          <li>Des règles claires : nous ne gardons jamais l’argent des clients.</li>
+        </ul>
+        <h2>Flux catalogue</h2>
+        <p>Lisez nos produits publiés, mis à jour en continu :</p>
+        <p><a class="lien-fort" href="https://enwpmycfpbuavyvihiov.supabase.co/functions/v1/catalogue">Format JSON</a> · <a class="lien-fort" href="https://enwpmycfpbuavyvihiov.supabase.co/functions/v1/catalogue?format=csv">Format CSV (tableur)</a></p>
+        <p class="meta">Seulement des informations publiques : jamais de nom, de téléphone ni d’adresse de membre.</p>
+      </div>
+      <form class="form carte" id="form-partenaire">
+        <h2>Proposer une collaboration</h2>
+        <div id="partenaire-msg" aria-live="polite"></div>
+        <label>Organisation<input name="organisation" required minlength="2" maxlength="120" autocomplete="organization"></label>
+        <label>Votre nom<input name="contact_nom" required minlength="2" maxlength="120" autocomplete="name"></label>
+        <label>Email<input name="email" type="email" required maxlength="160" autocomplete="email"></label>
+        <label>Téléphone (facultatif)<input name="telephone" type="tel" maxlength="40" autocomplete="tel"></label>
+        <label>Pays<input name="pays" maxlength="80" autocomplete="country-name"></label>
+        <label>Site ou page (facultatif)<input name="site" maxlength="200" placeholder="https://"></label>
+        <label>Vous êtes
+          <select name="type" required>
+            <option value="plateforme">Une plateforme ou marketplace</option>
+            <option value="fournisseur">Une usine ou un fournisseur</option>
+            <option value="marque">Une marque ou un grossiste</option>
+            <option value="transport">Un transporteur ou livreur</option>
+            <option value="paiement">Un service de paiement</option>
+            <option value="publicite">Publicité, médias, créateurs</option>
+            <option value="autre">Autre</option>
+          </select></label>
+        <label>Votre proposition<textarea name="message" rows="4" required minlength="10" maxlength="2000"></textarea></label>
+        <input name="site_web" tabindex="-1" autocomplete="off" class="piege" aria-hidden="true">
+        <button class="bouton bouton-plein" type="submit">Envoyer</button>
+        <p class="meta">Nous répondons par email. Vos informations servent seulement à vous répondre.</p>
+      </form>
     </div>
   </div>
 </section>""")

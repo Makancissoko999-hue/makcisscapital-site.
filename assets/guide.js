@@ -158,6 +158,7 @@
   var voixActive = true;
   try { voixActive = localStorage.getItem('mk-voix') !== 'non'; } catch (e) {}
   function parler(t) {
+    return;
     if (!('speechSynthesis' in window) || !voixActive) return;
     speechSynthesis.cancel();
     var u = new SpeechSynthesisUtterance(t.replace(/«|»/g, '')); u.lang = 'fr-FR'; u.rate = 0.92;
@@ -175,7 +176,7 @@
       '<div class="guide-bas"><p class="guide-num"></p><p class="guide-texte"></p>' +
       '<div class="guide-points" aria-hidden="true"></div>' +
       '<div class="guide-boutons"><button type="button" class="guide-prec" aria-label="Étape précédente">‹</button>' +
-      '<button type="button" class="guide-voix" aria-label="Écouter">🔊</button>' +
+      '<button type="button" class="guide-lecture" aria-label="Pause">❚❚</button>' +
       '<button type="button" class="guide-suiv" aria-label="Étape suivante">›</button></div></div>';
     var img = racine.querySelector('.guide-image'), txt = racine.querySelector('.guide-texte'), num = racine.querySelector('.guide-num'), points = racine.querySelector('.guide-points');
     points.innerHTML = p.etapes.map(function () { return '<span></span>'; }).join('');
@@ -189,11 +190,26 @@
       var suiv = racine.querySelector('.guide-suiv');
       suiv.textContent = i === p.etapes.length - 1 ? '✓' : '›';
       suiv.setAttribute('aria-label', i === p.etapes.length - 1 ? 'Terminer' : 'Étape suivante');
-      if (parle) parler(e[1]);
+      img.firstChild && img.firstChild.classList && img.firstChild.classList.add('guide-entree');
     }
     racine.querySelector('.guide-prec').onclick = function () { if (i > 0) { i--; montrer(true); } };
     racine.querySelector('.guide-suiv').onclick = function () { if (i < p.etapes.length - 1) { i++; montrer(true); } else { taire(); if (options.fin) options.fin(); else { i = 0; montrer(false); } } };
-    racine.querySelector('.guide-voix').onclick = function () { voixActive = true; try { localStorage.setItem('mk-voix', 'oui'); } catch (e) {} parler(p.etapes[i][1]); };
+    // Lecture automatique : l'exemple se joue tout seul, étape après étape, comme une vidéo.
+    var lecture = !window.matchMedia('(prefers-reduced-motion: reduce)').matches, minuterie = null;
+    var btn = racine.querySelector('.guide-lecture');
+    function planifier() {
+      clearTimeout(minuterie);
+      btn.textContent = lecture ? '❚❚' : '▶'; btn.setAttribute('aria-label', lecture ? 'Pause' : 'Lecture');
+      racine.classList.toggle('en-lecture', lecture);
+      if (!lecture) return;
+      minuterie = setTimeout(function () {
+        if (!document.body.contains(racine)) return;
+        i = i < p.etapes.length - 1 ? i + 1 : 0; montrer(false); planifier();
+      }, 3600);
+    }
+    btn.onclick = function () { lecture = !lecture; planifier(); };
+    ['.guide-prec', '.guide-suiv'].forEach(function (sel) { racine.querySelector(sel).addEventListener('click', function () { lecture = false; planifier(); }); });
+    setTimeout(planifier, 0);
     var x0 = null;
     img.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, {passive: true});
     img.addEventListener('touchend', function (e) { if (x0 === null) return; var d = e.changedTouches[0].clientX - x0; x0 = null;

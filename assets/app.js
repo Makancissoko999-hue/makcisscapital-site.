@@ -99,7 +99,6 @@ function fermerGuide() { window.MakGuide && window.MakGuide.taire(); document.ge
 document.addEventListener('keydown', e => { if (e.key === 'Escape') fermerGuide(); });
 function boutonsAide(cle) {
   return h('div', {class: 'boutons-aide'},
-    'speechSynthesis' in window ? h('button', {class: 'aide-rond', type: 'button', 'aria-label': 'Écouter cette page', onclick: () => window.MakGuide && window.MakGuide.lirePage(document.getElementById('principal'))}, icone('son')) : null,
     h('button', {class: 'aide-rond', type: 'button', 'aria-label': 'Voir l’exemple en images', onclick: () => ouvrirGuide(cle)}, icone('aide')));
 }
 
@@ -137,6 +136,10 @@ demarrer();
 
 async function demarrer() {
   const {data: {session}} = await sb.auth.getSession();
+  if (location.hash.startsWith('#exemple/')) {
+    if (session && !moi) { const {data} = await sb.from('profils').select('*').eq('id', session.user.id).single(); moi = data; }
+    return vueExemple(location.hash.split('/')[1]);
+  }
   if (!session) {
     moi = null;
     const ancre = location.hash.slice(1);
@@ -178,18 +181,23 @@ function coque(vue, contenu) {
   racine.replaceChildren(h('div', {class: 'app'},
     h('header', {class: 'app-haut'}, h('div', {class: 'contenu'},
       h('a', {class: 'logo', href: 'index.html'}, h('img', {src: 'assets/logo.svg', alt: '', width: 32, height: 32}), h('span', {}, 'MAKCISS CAPITAL')),
-      h('div', {class: 'app-droite'}, boutonCloche(), boutonsAide(PARCOURS_ROLE[moi.role]),
-        h('div', {class: 'app-qui'}, h('strong', {}, moi.nom || 'Mon compte'), ROLES[moi.role] + (moi.statut === 'a_verifier' ? ' · en vérification' : ''))))),
+      h('div', {class: 'app-droite'}, boutonCloche(), boutonsAide(PARCOURS_ROLE[moi.role])))),
     window.innerWidth >= 960 ? nav : null,
     h('main', {class: 'app-corps', id: 'principal'}, h('div', {class: 'contenu'}, contenu)),
     window.innerWidth < 960 ? nav : null));
 }
 
 function afficher() {
-  if (!moi) return afficherConnexion();
+  if (!moi) {
+    const ancre = location.hash.slice(1);
+    if (ancre.startsWith('exemple/')) return vueExemple(ancre.split('/')[1]);
+    if (ancre.startsWith('inscription')) return afficherConnexion('inscription', null, ancre.split('-')[1]);
+    return afficherConnexion();
+  }
   let ancre = location.hash.slice(1);
   if (ancre.startsWith('inscription')) { ancre = 'catalogue'; history.replaceState(null, '', '#catalogue'); }
   const [vue, id] = (ancre || 'catalogue').split('/');
+  if (vue === 'exemple') return vueExemple(id);
   if (moi.role !== 'fondateur' && moi.statut !== 'actif' && !['profil', 'notifications'].includes(vue)) return vueVerification();
   const vues = {demandes: vueDemandes, notifications: vueNotifications, catalogue: vueCatalogue, produit: vueProduit, commandes: vueCommandes, messages: vueMessages, conversation: vueConversation, vendre: vueVendre, prive: vuePrive, profil: vueProfil};
   (vues[vue] || vueCatalogue)(id);
@@ -290,7 +298,7 @@ async function vueCatalogue() {
       ...exemples.map(e => {
         const image = h('div', {class: 'produit-image image-exemple'}, h('span', {class: 'ruban-exemple'}, 'EXEMPLE'));
         image.insertAdjacentHTML('afterbegin', window.MakExemples.dessin(e));
-        return h('button', {class: 'produit produit-exemple', type: 'button', 'aria-label': 'Exemple : ' + e.titre + '. Voir comment acheter.', onclick: () => ouvrirGuide('acheter', 6)},
+        return h('button', {class: 'produit produit-exemple', type: 'button', 'aria-label': 'Exemple : ' + e.titre + '. Voir comment acheter.', onclick: () => { location.hash = 'exemple/' + e.id; }},
           image, h('div', {class: 'produit-corps'}, h('h3', {}, e.titre), h('span', {class: 'prix'}, argent(e.prix, e.devise), h('span', {class: 'meta'}, ' / ' + e.unite)),
             h('span', {class: 'meta'}, 'Livre : ' + e.pays.join(', '))));
       }));
@@ -559,10 +567,12 @@ async function blocDoubleProtection() {
       ? 'Fortement conseillé pour vous : même si quelqu’un vole votre mot de passe, il ne pourra pas ouvrir l’espace privé sans le code de votre téléphone.'
       : 'Même si quelqu’un vole votre mot de passe, il ne pourra pas entrer sans le code de votre téléphone.'),
     msg,
-    h('button', {class: 'bouton bouton-petit bouton-indigo', onclick: async () => {
-      for (const x of (f.totp || []).filter(x => x.status !== 'verified')) await sb.auth.mfa.unenroll({factorId: x.id});
+    h('button', {class: 'bouton bouton-petit bouton-indigo', onclick: async e => {
+      e.target.disabled = true; e.target.textContent = 'Préparation…';
+      for (const x of (f.all || []).filter(x => x.status !== 'verified')) await sb.auth.mfa.unenroll({factorId: x.id});
       const {data, error} = await sb.auth.mfa.enroll({factorType: 'totp', friendlyName: 'MAKCISS ' + Date.now()});
-      if (error) return msg.replaceChildren(alerte(erreurLisible(error)));
+      if (error) { e.target.disabled = false; e.target.textContent = 'Activer'; return msg.replaceChildren(alerte(erreurLisible(error))); }
+      e.target.hidden = true;
       const code = champCode();
       const form = h('form', {class: 'form', onsubmit: async ev => {
         ev.preventDefault();
@@ -570,11 +580,16 @@ async function blocDoubleProtection() {
         if (error) return msg.replaceChildren(alerte('Code incorrect. Réessayez avec le code affiché maintenant.'));
         vueProfil();
       }},
-        h('p', {}, '1. Installez une application d’authentification (Google Authenticator ou Microsoft Authenticator).'),
-        h('p', {}, '2. Dans l’application, touchez « + », puis scannez ce code. Sur ce même téléphone : choisissez « Saisir une clé » et copiez la clé.'),
-        h('img', {src: data.totp.qr_code, alt: 'Code QR à scanner', class: 'qr-mfa'}),
-        h('p', {class: 'meta'}, 'Clé : ', h('code', {class: 'cle-mfa'}, data.totp.secret)),
-        h('p', {}, '3. Écrivez ici le code à 6 chiffres qu’elle affiche :'), code,
+        h('p', {}, h('strong', {}, '1.'), ' Installez « Google Authenticator » (gratuit, App Store ou Play Store).'),
+        h('p', {}, h('strong', {}, '2.'), ' Touchez ce bouton : il ajoute MAKCISS dans l’application.'),
+        h('a', {class: 'bouton bouton-plein', href: data.totp.uri}, 'Ajouter dans Google Authenticator'),
+        h('details', {class: 'autre-methode'}, h('summary', {}, 'Le bouton ne marche pas ? Autres façons'),
+          h('p', {}, 'Dans Google Authenticator : « + », puis « Saisir une clé de configuration ». Nom : MAKCISS. Clé :'),
+          h('div', {class: 'ligne'}, h('code', {class: 'cle-mfa'}, data.totp.secret),
+            h('button', {type: 'button', class: 'bouton bouton-petit', onclick: async ev => { try { await navigator.clipboard.writeText(data.totp.secret); ev.target.textContent = 'Copiée'; } catch (x) {} }}, 'Copier')),
+          h('p', {}, 'Depuis un autre téléphone, vous pouvez aussi scanner ce code :'),
+          h('img', {src: data.totp.qr_code, alt: 'Code QR', class: 'qr-mfa'})),
+        h('p', {}, h('strong', {}, '3.'), ' Revenez ici et écrivez le code à 6 chiffres affiché pour MAKCISS (il change toutes les 30 secondes) :'), code,
         h('button', {class: 'bouton bouton-plein', type: 'submit'}, 'Activer la double protection'));
       msg.replaceChildren(form);
     }}, 'Activer'));
@@ -832,6 +847,69 @@ async function vueVendre() {
   charger();
 }
 
+// ---------- Démonstration : acheter un produit d'exemple de bout en bout ----------
+function cadreDemo(contenu) {
+  if (moi) return coque('catalogue', contenu);
+  racine.replaceChildren(h('div', {class: 'app'},
+    h('header', {class: 'app-haut'}, h('div', {class: 'contenu'}, h('a', {class: 'logo', href: 'index.html'}, h('img', {src: 'assets/logo.svg', alt: '', width: 32, height: 32}), h('span', {}, 'MAKCISS CAPITAL')),
+      h('a', {class: 'bouton bouton-petit bouton-plein', href: '#inscription'}, 'Créer un compte'))),
+    h('main', {class: 'app-corps', id: 'principal'}, h('div', {class: 'contenu'}, contenu))));
+}
+function vueExemple(id) {
+  const e = (window.MakExemples ? window.MakExemples.liste : []).find(x => x.id === id);
+  if (!e) { location.hash = moi ? 'catalogue' : ''; return moi ? afficher() : afficherConnexion(); }
+  const image = h('div', {class: 'image-demo'}, h('span', {class: 'ruban-exemple'}, 'EXEMPLE'));
+  image.insertAdjacentHTML('afterbegin', window.MakExemples.dessin(e));
+  const zone = h('div', {class: 'pile'});
+  const qte = h('input', {name: 'quantite', type: 'number', min: 1, value: 2, required: true});
+  const adresse = h('textarea', {name: 'adresse', rows: 2, required: true}, 'Hamdallaye ACI 2000, Bamako');
+  const total = h('strong', {});
+  const majTotal = () => { total.textContent = argent((+qte.value || 0) * e.prix, e.devise); };
+  qte.addEventListener('input', majTotal); majTotal();
+  const form = h('form', {class: 'form carte', onsubmit: ev => { ev.preventDefault(); form.hidden = true; jouerCommande(); }},
+    h('h2', {style: 'font-size:1.3rem'}, 'Commander'),
+    h('label', {}, 'Quantité (' + e.unite + ')', qte),
+    h('label', {}, 'Adresse de livraison', adresse),
+    h('p', {}, 'Total : ', total),
+    h('p', {class: 'aide'}, 'Démonstration : rien n’est vraiment commandé et aucun argent ne bouge. Touchez le bouton pour voir ce qui se passe.'),
+    h('button', {class: 'bouton bouton-plein', type: 'submit'}, 'Envoyer la commande'));
+  const discussion = h('div', {class: 'carte demo-discussion'},
+    h('strong', {}, 'Écrire au vendeur'),
+    h('div', {class: 'fil-demo'}, h('div', {class: 'bulle'}, 'Bonjour, c’est combien ?'),
+      h('div', {class: 'bulle assistant'}, h('span', {class: 'etiquette-assistant'}, '🤖 Assistant automatique MAKCISS'),
+        'Le prix est de ' + argent(e.prix, e.devise) + ' / ' + e.unite + '. Livraison possible : ' + e.pays.join(', ') + '. Pour acheter, touchez « Commander ».')),
+    h('p', {class: 'meta'}, 'Dans le vrai marché, l’assistant répond tout de suite, puis le vendeur aussi : texte, photos, messages vocaux et appels.'));
+  const ETAPES = [['commandes', 'Commande envoyée', 'Le vendeur la reçoit immédiatement.'], ['vendre', 'Acceptée par le vendeur', 'Le stock est réservé pour vous.'],
+    ['livrer', 'Livreur vérifié désigné', 'Il récupère le colis chez le vendeur.'], ['livrer', 'En route', 'Vous suivez la livraison et pouvez lui écrire.'],
+    ['photo', 'Livrée', 'Le livreur prend une photo comme preuve. Vous payez à la livraison.'], ['verification', 'Vous notez le vendeur', '★★★★★ Les étoiles aident les autres acheteurs.']];
+  function jouerCommande() {
+    const liste = h('ol', {class: 'suivi-demo'});
+    const fin = h('div');
+    zone.replaceChildren(h('div', {class: 'carte'}, h('div', {class: 'ligne'}, h('h2', {style: 'font-size:1.2rem'}, 'Commande MK-EXEMPLE'), h('span', {class: 'ruban-exemple statique'}, 'DÉMONSTRATION')),
+      h('p', {class: 'meta'}, qte.value + ' × ' + e.titre + ' · ' + total.textContent), liste, fin));
+    ETAPES.forEach(([ic, titre, texte], i) => setTimeout(() => {
+      liste.querySelectorAll('li').forEach(li => li.classList.remove('en-cours'));
+      liste.append(h('li', {class: 'en-cours'}, h('span', {class: 'pastille-etape'}, icone(ic)), h('span', {}, h('strong', {}, titre), h('span', {class: 'meta'}, texte))));
+      if (i === ETAPES.length - 1) setTimeout(() => {
+        liste.querySelectorAll('li').forEach(li => li.classList.remove('en-cours'));
+        fin.replaceChildren(alerte('C’était une démonstration : aucune vraie commande, aucun argent. Sur le vrai marché, tout se passe exactement comme ça, avec des vendeurs et des livreurs vérifiés.', 'ok'),
+          h('div', {class: 'actions'}, moi ? h('a', {class: 'bouton bouton-indigo', href: '#catalogue'}, 'Voir les vrais produits') : h('a', {class: 'bouton bouton-plein', href: '#inscription'}, 'Créer mon compte'),
+            h('button', {class: 'bouton', type: 'button', onclick: () => { form.hidden = false; zone.replaceChildren(); }}, 'Recommencer')));
+      }, 1200);
+    }, i * 1500));
+  }
+  cadreDemo([
+    h('p', {}, h('a', {href: moi ? '#catalogue' : 'index.html'}, 'Retour au marché')),
+    h('div', {class: 'bandeau-demo'}, '👀 Produit d’exemple : essayez de l’acheter pour voir comment ça marche. Rien n’est vraiment commandé.'),
+    h('div', {class: 'fiche'},
+      h('div', {class: 'pile'}, image,
+        h('div', {class: 'carte'}, h('h1', {style: 'font-size:1.8rem'}, e.titre), h('p', {class: 'prix', style: 'margin:.5rem 0'}, argent(e.prix, e.devise) + ' / ' + e.unite),
+          h('p', {class: 'meta'}, e.categorie + ' · Livraison : ' + e.pays.join(', ')),
+          h('p', {style: 'margin-top:.8rem'}, 'Voici à quoi ressemble une fiche produit : photos, prix, pays de livraison, et les étoiles laissées par les acheteurs.'),
+          h('p', {class: 'meta', style: 'margin-top:.8rem'}, 'Vendeur vérifié : ' + e.vendeur), h('p', {}, etoiles(4.6, 18)))),
+      h('div', {class: 'pile'}, zone, form, discussion))]);
+}
+
 // ---------- Je cherche (demandes d'achat) ----------
 async function vueDemandes() {
   const msg = h('div'), liste = h('div', {class: 'pile'});
@@ -1072,7 +1150,7 @@ async function vueVerification() {
 // ---------- Espace privé du fondateur ----------
 async function vuePrive() {
   if (moi.role !== 'fondateur') return vueCatalogue();
-  const identites = h('div', {class: 'pile'}), publicites = h('div', {class: 'pile'}), signaux = h('div', {class: 'pile'}), produits = h('div', {class: 'pile'}), academie = h('div', {class: 'pile'}), radar = h('div', {class: 'pile'}), agentsBloc = h('div', {class: 'pile'}), actus = h('div', {class: 'pile'}), alertes = h('div', {class: 'pile'}), brouillons = h('div', {class: 'pile'}), journal = h('div', {class: 'pile'}), rechercheBloc = h('div', {class: 'pile'});
+  const identites = h('div', {class: 'pile'}), publicites = h('div', {class: 'pile'}), signaux = h('div', {class: 'pile'}), produits = h('div', {class: 'pile'}), academie = h('div', {class: 'pile'}), radar = h('div', {class: 'pile'}), agentsBloc = h('div', {class: 'pile'}), actus = h('div', {class: 'pile'}), alertes = h('div', {class: 'pile'}), brouillons = h('div', {class: 'pile'}), journal = h('div', {class: 'pile'}), rechercheBloc = h('div', {class: 'pile'}), partenaires = h('div', {class: 'pile'});
   const section = (titre, ic, bloc) => [h('h2', {class: 'titre-section-prive'}, icone(ic), titre), bloc];
   coque('prive', [h('div', {class: 'titre-vue'}, h('h1', {}, 'Espace privé')),
     alerte('Visible par vous seul : la base refuse ces données à tout autre compte.', 'info'), blocPush(),
@@ -1083,6 +1161,7 @@ async function vuePrive() {
     ...section('Publicités à valider', 'pub', publicites),
     ...section('Textes prêts à poster', 'pub', brouillons),
     ...section('Académie', 'academie', academie),
+    ...section('Partenariats', 'pub', partenaires),
     ...section('Recherches des acheteurs', 'chercher', rechercheBloc),
     ...section('Radar privé', 'catalogue', radar),
     ...section('Actualités', 'journal', actus),
@@ -1189,6 +1268,28 @@ async function vuePrive() {
   chargerAcademie();
 
   blocAcheteurs(rechercheBloc);
+
+  // Partenariats proposés depuis la page « Collaborer »
+  const TYPES_P = {plateforme: 'Plateforme', fournisseur: 'Usine / fournisseur', marque: 'Marque / grossiste', transport: 'Transport', paiement: 'Paiement', publicite: 'Publicité / médias', autre: 'Autre'};
+  const ETATS_P = {nouvelle: ['Nouvelle', 'etat-construction'], en_discussion: ['En discussion', 'etat-construction'], acceptee: ['Acceptée', 'etat-service'], refusee: ['Refusée', 'etat-reserve']};
+  async function chargerPartenaires() {
+    const {data: ps, error} = await sb.from('partenariats').select('*').order('cree_le', {ascending: false}).limit(50);
+    if (error) return partenaires.replaceChildren(alerte(error.message));
+    const maj = async (id, statut) => { await sb.from('partenariats').update({statut}).eq('id', id); chargerPartenaires(); };
+    partenaires.replaceChildren(h('p', {class: 'meta'}, 'Page publique : makcisscapital.com/partenaires.html · Flux catalogue ouvert aux plateformes (JSON et CSV).'),
+      ...(ps.length ? ps.map(x => h('article', {class: 'carte'},
+        h('div', {class: 'ligne'}, h('h3', {}, x.organisation), h('span', {class: 'etat ' + ETATS_P[x.statut][1]}, ETATS_P[x.statut][0])),
+        h('p', {class: 'meta'}, [TYPES_P[x.type], x.pays, x.contact_nom, date(x.cree_le)].filter(Boolean).join(' · ')),
+        h('p', {style: 'white-space:pre-line'}, x.message),
+        h('div', {class: 'actions'},
+          h('a', {class: 'bouton bouton-petit bouton-indigo', href: 'mailto:' + x.email + '?subject=' + encodeURIComponent('MAKCISS CAPITAL : votre proposition de partenariat'), onclick: () => x.statut === 'nouvelle' && maj(x.id, 'en_discussion')}, 'Répondre par email'),
+          x.telephone ? h('a', {class: 'bouton bouton-petit', href: 'tel:' + x.telephone}, 'Appeler') : null,
+          x.site ? h('a', {class: 'bouton bouton-petit', href: /^https?:/.test(x.site) ? x.site : 'https://' + x.site, target: '_blank', rel: 'noopener noreferrer'}, 'Voir le site') : null,
+          x.statut !== 'acceptee' ? h('button', {class: 'bouton bouton-petit', onclick: () => maj(x.id, 'acceptee')}, 'Accepter') : null,
+          x.statut !== 'refusee' ? h('button', {class: 'bouton bouton-petit bouton-danger', onclick: () => maj(x.id, 'refusee')}, 'Refuser') : null))) :
+        [vide('Aucune proposition pour le moment', 'Les plateformes, usines, transporteurs et marques peuvent vous écrire depuis la page « Collaborer ».')]));
+  }
+  chargerPartenaires();
 
   // Journal (personne ne peut le modifier depuis l'application)
   sb.from('prive_journal').select('*').order('quand', {ascending: false}).limit(40).then(({data: js, error}) => {

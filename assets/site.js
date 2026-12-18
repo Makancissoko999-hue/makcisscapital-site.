@@ -88,8 +88,8 @@
           grille.parentNode.insertBefore(note, grille);
           if (grille._note) grille._note.remove(); grille._note = note;
           exemples.forEach(function (e) {
-            var c = el('a', 'carte-produit carte-exemple'); c.href = 'comment-faire.html';
-            c.setAttribute('aria-label', 'Exemple : ' + e.titre + '. Voir comment acheter.');
+            var c = el('a', 'carte-produit carte-exemple'); c.href = 'app.html#exemple/' + e.id;
+            c.setAttribute('aria-label', 'Exemple : ' + e.titre + '. Essayer de l’acheter.');
             var img = el('div', 'carte-produit-image'); img.innerHTML = window.MakExemples.dessin(e);
             img.appendChild(el('span', 'ruban-exemple', 'EXEMPLE'));
             c.appendChild(img);
@@ -142,18 +142,23 @@
       boutons.forEach(function (b) { b.addEventListener('click', function () { choisir(b.getAttribute('data-parcours'), true); }); });
       choisir('acheter', false);
     });
-    // Bouton « Écouter » : lit la page à voix haute, pour ceux qui ne lisent pas.
-    if ('speechSynthesis' in window && !document.querySelector('.bouton-ecouter')) {
-      var ecoute = el('button', 'bouton-ecouter'); ecoute.type = 'button';
-      ecoute.innerHTML = '<span aria-hidden="true">🔊</span> Écouter';
-      var enCours = false;
-      ecoute.addEventListener('click', function () {
-        if (enCours) { window.MakGuide.taire(); enCours = false; ecoute.innerHTML = '<span aria-hidden="true">🔊</span> Écouter'; return; }
-        window.MakGuide.lirePage(); enCours = true; ecoute.innerHTML = '<span aria-hidden="true">⏹</span> Arrêter';
-        var fin = setInterval(function () { if (!speechSynthesis.speaking) { clearInterval(fin); enCours = false; ecoute.innerHTML = '<span aria-hidden="true">🔊</span> Écouter'; } }, 800);
+  }
+  // Formulaire de partenariat
+  var fp = document.getElementById('form-partenaire');
+  if (fp && window.supabase && window.MAKCISS_CONFIG) {
+    var sbf = window.supabase.createClient(window.MAKCISS_CONFIG.supabaseUrl, window.MAKCISS_CONFIG.supabaseAnonKey, {auth: {persistSession: false}});
+    fp.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var f = new FormData(fp), msg = document.getElementById('partenaire-msg'), b = fp.querySelector('button[type=submit]');
+      if (f.get('site_web')) return; // piège à robots
+      b.disabled = true; msg.textContent = 'Envoi…'; msg.className = '';
+      sbf.from('partenariats').insert({organisation: f.get('organisation'), contact_nom: f.get('contact_nom'), email: f.get('email'), telephone: f.get('telephone') || null,
+        pays: f.get('pays') || '', site: f.get('site') || null, type: f.get('type'), message: f.get('message')}).then(function (r) {
+        b.disabled = false;
+        if (r.error) { msg.className = 'alerte alerte-erreur'; msg.textContent = /Trop/.test(r.error.message) ? 'Trop de demandes. Réessayez demain.' : 'Envoi impossible. Vérifiez les champs et réessayez.'; return; }
+        fp.reset(); msg.className = 'alerte alerte-ok'; msg.textContent = 'Merci ! Votre proposition est arrivée chez MAKCISS CAPITAL. Nous vous répondons par email.';
       });
-      document.body.appendChild(ecoute);
-    }
+    });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', demarrerGuides); else demarrerGuides();
 })();
