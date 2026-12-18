@@ -183,7 +183,7 @@ async function vueCatalogue() {
 const photoPublique = chemin => sb.storage.from('produits').getPublicUrl(chemin).data.publicUrl;
 
 async function vueProduit(id) {
-  const {data: p, error} = await sb.from('produits').select('*, vendeur:profils(nom, entreprise, pays)').eq('id', id).single();
+  const {data: p, error} = await sb.from('produits').select('*').eq('id', id).single();
   if (error) return coque('catalogue', alerte('Produit introuvable.'));
   const zone = h('div');
   const form = h('form', {class: 'form carte', onsubmit: async ev => {
@@ -210,7 +210,7 @@ async function vueProduit(id) {
           h('p', {class: 'meta'}, p.categorie + (p.stock_disponible != null ? ' · ' + p.stock_disponible + ' disponibles' : '')),
           p.pays_livraison.length ? h('p', {class: 'meta'}, 'Livraison possible : ' + p.pays_livraison.join(', ')) : null,
           h('p', {style: 'margin-top:1rem;white-space:pre-line'}, p.description),
-          p.vendeur ? h('p', {class: 'meta', style: 'margin-top:1rem'}, 'Vendeur : ' + (p.vendeur.entreprise || p.vendeur.nom) + (p.vendeur.pays ? ', ' + p.vendeur.pays : '')) : null)),
+          p.vendeur_affiche ? h('p', {class: 'meta', style: 'margin-top:1rem'}, 'Vendeur : ' + p.vendeur_affiche + (p.vendeur_pays ? ', ' + p.vendeur_pays : '')) : null)),
       h('div', {class: 'pile'}, zone, proprietaire ? alerte('C’est votre produit.', 'info') : [form,
         h('button', {class: 'bouton bouton-indigo', onclick: async () => {
           const {data, error} = await sb.rpc('ouvrir_conversation', {p_produit: p.id});
@@ -523,9 +523,9 @@ async function vuePrive() {
     h('div', {class: 'actions'},
       h('button', {class: 'bouton bouton-petit bouton-indigo', onclick: async () => { await sb.from('profils').update({statut: 'actif'}).eq('id', c.id); vuePrive(); }}, 'Activer'),
       h('button', {class: 'bouton bouton-petit bouton-danger', onclick: async () => { await sb.from('profils').update({statut: 'suspendu'}).eq('id', c.id); vuePrive(); }}, 'Refuser')))) : [vide('Rien à vérifier', 'Les nouveaux vendeurs et livreurs apparaîtront ici.')]));
-  const {data: ps} = await sb.from('produits').select('*, vendeur:profils(nom, entreprise)').eq('statut', 'en_verification').order('cree_le');
+  const {data: ps} = await sb.from('produits').select('*').eq('statut', 'en_verification').order('cree_le');
   produits.replaceChildren(...(ps && ps.length ? ps.map(p => h('article', {class: 'carte'},
-    h('div', {class: 'ligne'}, h('h3', {}, p.titre), h('span', {class: 'meta'}, p.vendeur ? (p.vendeur.entreprise || p.vendeur.nom) : '')),
+    h('div', {class: 'ligne'}, h('h3', {}, p.titre), h('span', {class: 'meta'}, p.vendeur_affiche || '')),
     p.photos.length ? h('div', {class: 'galerie', style: 'margin:.6rem 0'}, p.photos.map(c => h('img', {src: photoPublique(c), alt: ''}))) : null,
     h('p', {class: 'meta'}, argent(p.prix, p.devise) + ' / ' + p.unite + ' · ' + p.categorie), h('p', {style: 'white-space:pre-line'}, p.description),
     h('div', {class: 'actions'},

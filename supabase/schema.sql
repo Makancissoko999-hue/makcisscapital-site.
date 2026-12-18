@@ -343,3 +343,57 @@ create policy "preuves lecture" on storage.objects for select using (
 create policy "preuves envoi" on storage.objects for insert with check (
   bucket_id = 'preuves' and exists (select 1 from public.commandes c where c.id::text = (storage.foldername(name))[1]
     and auth.uid() = c.livreur_id));
+
+-- ============ Droits d'accès de l'API (les règles RLS ci-dessus filtrent ensuite les lignes) ============
+grant usage on schema public to anon, authenticated, service_role;
+grant select on public.produits to anon;
+grant select, insert, update, delete on public.profils, public.produits, public.commandes,
+  public.conversations, public.participants, public.messages to authenticated;
+grant select on public.prive_radar, public.prive_actualites, public.prive_agents to authenticated;
+grant all on all tables in schema public to service_role;
+grant execute on function public.ouvrir_conversation(uuid, uuid), public.est_fondateur(), public.mon_role(),
+  public.dans_conversation(uuid) to authenticated;
+
+-- ============ Migration 2 : durcissement des fonctions ============
+alter function public.contexte_serveur() set search_path = public;
+revoke execute on function public.avancer_commande(), public.message_envoye(), public.nouveau_profil(),
+  public.preparer_commande(), public.proteger_produit(), public.proteger_profil()
+  from public, anon, authenticated;
+revoke execute on function public.ouvrir_conversation(uuid, uuid), public.mon_role() from public, anon;
+grant execute on function public.ouvrir_conversation(uuid, uuid), public.mon_role() to authenticated;
+grant execute on function public.est_fondateur(), public.dans_conversation(uuid), public.contexte_serveur() to anon, authenticated;
+
+-- ============ Migration 3 : fiches vendeurs protégées ============
+revoke all on all tables in schema public from anon, authenticated;
+grant select on public.produits to anon;
+grant select, insert, update, delete on public.profils, public.produits, public.commandes,
+  public.conversations, public.participants, public.messages to authenticated;
+grant select on public.prive_radar, public.prive_actualites, public.prive_agents to authenticated;
+alter default privileges in schema public revoke all on tables from anon, authenticated;
+alter table public.produits add column vendeur_affiche text not null default '', add column vendeur_pays text;
+create or replace function public.proteger_produit() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare pr public.profils;
+begin
+  if not public.contexte_serveur() and not public.est_fondateur() then
+    if tg_op = 'INSERT' then new.statut := 'en_verification';
+    elsif new.statut = 'publie' and old.statut <> 'publie' then
+      raise exception 'La publication est validée par le fondateur';
+    elsif old.statut = 'publie' and new.statut = 'publie'
+      and (new.titre, new.description, new.prix, new.photos) is distinct from (old.titre, old.description, old.prix, old.photos) then
+      new.statut := 'en_verification';
+    end if;
+  end if;
+  select * into pr from public.profils where id = new.vendeur_id;
+  new.vendeur_affiche := coalesce(nullif(pr.entreprise, ''), pr.nom, '');
+  new.vendeur_pays := pr.pays;
+  new.modifie_le := now();
+  return new;
+end $$;
+revoke execute on function public.proteger_produit() from public, anon, authenticated;
+drop policy "mes contacts" on public.profils;
+create policy "mes contacts" on public.profils for select to authenticated using (
+  exists (select 1 from public.participants a join public.participants b on a.conversation_id = b.conversation_id
+          where a.profil_id = auth.uid() and b.profil_id = profils.id)
+  or exists (select 1 from public.commandes c where auth.uid() in (c.client_id, c.vendeur_id, c.livreur_id)
+             and profils.id in (c.client_id, c.vendeur_id, c.livreur_id)));
