@@ -46,7 +46,9 @@ const ICONES = {
   sablier: 'M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9',
   academie: 'M2 9l10-5 10 5-10 5zM6 11v5c3 2 9 2 12 0v-5',
   video: 'M3 7h12v10H3zM15 10l6-3v10l-6-3',
+  demandes: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4',
   livrer: 'M2 7h12v9H2zM14 10h4l3 3v3h-7zM6 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM17 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4z',
+  chercher: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4',
   bouclier: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM12 9v4M12 16h.01',
   cloche: 'M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0',
   aide: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17h.01',
@@ -161,7 +163,9 @@ async function demarrer() {
 // ---------- Coque ----------
 function onglets() {
   if (moi.role !== 'fondateur' && moi.statut !== 'actif') return [['verification', 'Identité'], ['profil', 'Profil']];
-  const t = [['catalogue', 'Catalogue'], ['commandes', moi.role === 'livreur' ? 'Livraisons' : 'Commandes'], ['messages', 'Messages']];
+  const t = [['catalogue', 'Catalogue']];
+  if (moi.role === 'client') t.push(['demandes', 'Je cherche']);
+  t.push(['commandes', moi.role === 'livreur' ? 'Livraisons' : 'Commandes'], ['messages', 'Messages']);
   if (moi.role === 'vendeur') t.push(['vendre', 'Mes produits']);
   if (moi.role === 'fondateur') t.push(['prive', 'Privé']);
   t.push(['profil', 'Profil']);
@@ -187,7 +191,7 @@ function afficher() {
   if (ancre.startsWith('inscription')) { ancre = 'catalogue'; history.replaceState(null, '', '#catalogue'); }
   const [vue, id] = (ancre || 'catalogue').split('/');
   if (moi.role !== 'fondateur' && moi.statut !== 'actif' && !['profil', 'notifications'].includes(vue)) return vueVerification();
-  const vues = {notifications: vueNotifications, catalogue: vueCatalogue, produit: vueProduit, commandes: vueCommandes, messages: vueMessages, conversation: vueConversation, vendre: vueVendre, prive: vuePrive, profil: vueProfil};
+  const vues = {demandes: vueDemandes, notifications: vueNotifications, catalogue: vueCatalogue, produit: vueProduit, commandes: vueCommandes, messages: vueMessages, conversation: vueConversation, vendre: vueVendre, prive: vuePrive, profil: vueProfil};
   (vues[vue] || vueCatalogue)(id);
 }
 
@@ -418,7 +422,7 @@ async function vueMessages() {
 let canalConversation = null;
 async function vueConversation(id) {
   if (canalConversation) { sb.removeChannel(canalConversation); canalConversation = null; }
-  const {data: conv, error} = await sb.from('conversations').select('id, produit:produits(id, titre), commande:commandes(numero), participants(profil:profils(id, nom, entreprise))').eq('id', id).single();
+  const {data: conv, error} = await sb.from('conversations').select('id, demande_id, produit:produits(id, titre), commande:commandes(numero), participants(profil:profils(id, nom, entreprise))').eq('id', id).single();
   if (error) return coque('messages', alerte('Conversation introuvable.'));
   const autres = conv.participants.map(p => p.profil).filter(p => p && p.id !== moi.id);
   const nomAutres = autres.map(p => p.entreprise || p.nom).join(', ') || 'Conversation';
@@ -798,10 +802,12 @@ async function vueVendre() {
     h('label', {}, 'Pays de livraison', h('input', {name: 'pays', placeholder: 'Espagne, France, Mali'}), h('span', {class: 'aide'}, 'Séparés par des virgules.')),
     h('label', {}, 'Photos (6 maximum)', photos),
     h('button', {class: 'bouton bouton-plein', type: 'submit'}, 'Envoyer pour vérification'));
-  const pubs = h('div', {class: 'pile'});
-  coque('vendre', [h('div', {class: 'titre-vue'}, h('h1', {}, 'Mes produits')), h('div', {class: 'fiche'}, zone, form),
+  const pubs = h('div', {class: 'pile'}), acheteurs = h('div', {class: 'pile'});
+  coque('vendre', [h('div', {class: 'titre-vue'}, h('h1', {}, 'Mes produits')),
+    h('h2', {class: 'titre-section-prive'}, icone('chercher'), 'Des acheteurs cherchent'), acheteurs,
+    h('div', {class: 'fiche', style: 'margin-top:1.5rem'}, zone, form),
     h('h2', {class: 'titre-section-prive'}, icone('pub'), 'Mes publicités'), pubs]);
-  vosPublicites(pubs);
+  vosPublicites(pubs); blocAcheteurs(acheteurs);
   async function charger() {
     const {data, error} = await sb.from('produits').select('*').eq('vendeur_id', moi.id).order('cree_le', {ascending: false});
     if (error) return zone.replaceChildren(alerte(error.message));
@@ -824,6 +830,65 @@ async function vueVendre() {
         p.statut === 'publie' ? h('a', {class: 'bouton bouton-petit bouton-indigo', href: '#produit/' + p.id}, 'Voir') : null))));
   }
   charger();
+}
+
+// ---------- Je cherche (demandes d'achat) ----------
+async function vueDemandes() {
+  const msg = h('div'), liste = h('div', {class: 'pile'});
+  const form = h('form', {class: 'form carte', onsubmit: async ev => {
+    ev.preventDefault(); const f = new FormData(form), b = form.querySelector('button[type=submit]'); b.disabled = true;
+    const {error} = await sb.from('demandes').insert({client_id: moi.id, titre: f.get('titre'), details: f.get('details') || '', categorie: f.get('categorie'),
+      quantite: f.get('quantite') || '', budget: f.get('budget') ? +f.get('budget') : null, devise: f.get('devise'), pays: f.get('pays') || ''});
+    b.disabled = false;
+    if (error) return msg.replaceChildren(alerte(erreurLisible(error)));
+    form.reset(); msg.replaceChildren(alerte('C’est noté. Le Courtier MAKCISS cherche pour vous et prévient les vendeurs. Vous recevrez une notification.', 'ok')); charger();
+  }}, h('div', {class: 'ligne'}, h('h2', {style: 'font-size:1.3rem'}, 'Dites ce que vous cherchez'), h('span', {class: 'grand-picto petit'}, icone('chercher'))), msg,
+    h('label', {}, 'Je cherche', h('input', {name: 'titre', required: true, minlength: 3, maxlength: 120, placeholder: 'Ex. riz parfumé, moto Jakarta, ciment…'})),
+    h('label', {}, 'Catégorie', h('select', {name: 'categorie'}, CATEGORIES.map(c => h('option', {}, c)))),
+    h('div', {style: 'display:grid;grid-template-columns:1fr 1fr;gap:.6rem'},
+      h('label', {}, 'Quantité', h('input', {name: 'quantite', placeholder: 'Ex. 10 sacs'})),
+      h('label', {}, 'Pays de livraison', h('input', {name: 'pays', value: moi.pays || ''}))),
+    h('div', {style: 'display:grid;grid-template-columns:2fr 1fr;gap:.6rem'},
+      h('label', {}, 'Budget maximum (facultatif)', h('input', {name: 'budget', type: 'number', min: 0, step: '0.01'})),
+      h('label', {}, 'Devise', h('select', {name: 'devise'}, DEVISES.map(d => h('option', {}, d))))),
+    h('label', {}, 'Précisions', h('textarea', {name: 'details', rows: 2, maxlength: 1000, placeholder: 'Qualité, couleur, taille, délai…'})),
+    h('p', {class: 'aide'}, 'Votre nom et votre téléphone ne sont jamais montrés aux vendeurs : ils vous répondent dans la messagerie MAKCISS.'),
+    h('button', {class: 'bouton bouton-plein', type: 'submit'}, 'Lancer la recherche'));
+  coque('demandes', [h('div', {class: 'titre-vue'}, h('h1', {}, 'Je cherche')), form, h('h2', {class: 'titre-section-prive'}, icone('chercher'), 'Mes recherches'), liste]);
+  async function charger() {
+    const {data, error} = await sb.from('demandes').select('*, correspondances(score, produit:produits(id, titre, prix, devise, unite, photos, vendeur_affiche, statut))').order('cree_le', {ascending: false});
+    if (error) return liste.replaceChildren(alerte(error.message));
+    liste.replaceChildren(...(data.length ? data.map(d => {
+      const trouves = (d.correspondances || []).filter(c => c.produit && c.produit.statut === 'publie').sort((a, b) => b.score - a.score);
+      return h('article', {class: 'carte'},
+        h('div', {class: 'ligne'}, h('h3', {}, d.titre), h('span', {class: 'etat ' + (d.statut === 'ouverte' ? 'etat-construction' : 'etat-service')}, d.statut === 'ouverte' ? 'Recherche en cours' : d.statut === 'trouvee' ? 'Trouvé' : 'Fermée')),
+        h('p', {class: 'meta'}, [d.categorie, d.quantite, d.pays, d.budget != null ? 'budget ' + argent(d.budget, d.devise) : null].filter(Boolean).join(' · ')),
+        trouves.length ? h('div', {class: 'grille-produits', style: 'margin-top:.7rem'}, trouves.map(c => h('a', {class: 'produit', href: '#produit/' + c.produit.id},
+          h('div', {class: 'produit-image', style: c.produit.photos[0] ? `background-image:url("${photoPublique(c.produit.photos[0])}")` : null}, c.produit.photos[0] ? null : 'Pas de photo'),
+          h('div', {class: 'produit-corps'}, h('h3', {}, c.produit.titre), h('span', {class: 'prix'}, argent(c.produit.prix, c.produit.devise), h('span', {class: 'meta'}, ' / ' + c.produit.unite)))))) :
+          h('p', {class: 'meta'}, d.statut === 'ouverte' ? 'Pas encore de produit trouvé. Les vendeurs voient votre recherche et peuvent vous écrire.' : ''),
+        d.statut === 'ouverte' ? h('div', {class: 'actions'},
+          h('button', {class: 'bouton bouton-petit bouton-indigo', onclick: async () => { await sb.from('demandes').update({statut: 'trouvee'}).eq('id', d.id); charger(); }}, 'J’ai trouvé'),
+          h('button', {class: 'bouton bouton-petit', onclick: async () => { await sb.from('demandes').update({statut: 'fermee'}).eq('id', d.id); charger(); }}, 'Arrêter la recherche')) : null);
+    }) : [vide('Aucune recherche', 'Écrivez ce que vous cherchez : le Courtier MAKCISS vous prévient dès qu’un vendeur l’a.')]));
+  }
+  charger();
+}
+async function blocAcheteurs(bloc) {
+  const {data, error} = await sb.rpc('demandes_ouvertes');
+  if (error) return bloc.replaceChildren(alerte(error.message));
+  bloc.replaceChildren(...(data.length ? data.slice(0, 30).map(d => {
+    const zone = h('div');
+    return h('article', {class: 'carte'},
+      h('div', {class: 'ligne'}, h('h3', {}, d.titre), h('span', {class: 'meta'}, date(d.cree_le))),
+      h('p', {class: 'meta'}, [d.categorie, d.quantite, d.pays ? 'livrer : ' + d.pays : null, d.budget != null ? 'budget ' + argent(d.budget, d.devise) : null].filter(Boolean).join(' · ')),
+      d.details ? h('p', {}, d.details) : null, zone,
+      h('button', {class: 'bouton bouton-petit bouton-plein', onclick: async () => {
+        const {data: c, error} = await sb.rpc('proposer_a_demande', {p_demande: d.id});
+        if (error) return zone.replaceChildren(alerte(error.message));
+        location.hash = 'conversation/' + c;
+      }}, 'Proposer mon produit'));
+  }) : [vide('Aucune recherche ouverte', 'Quand un acheteur cherche quelque chose, sa recherche apparaît ici (sans son identité).')]));
 }
 
 // ---------- Publicités du vendeur ----------
@@ -1007,7 +1072,7 @@ async function vueVerification() {
 // ---------- Espace privé du fondateur ----------
 async function vuePrive() {
   if (moi.role !== 'fondateur') return vueCatalogue();
-  const identites = h('div', {class: 'pile'}), publicites = h('div', {class: 'pile'}), signaux = h('div', {class: 'pile'}), produits = h('div', {class: 'pile'}), academie = h('div', {class: 'pile'}), radar = h('div', {class: 'pile'}), agentsBloc = h('div', {class: 'pile'}), actus = h('div', {class: 'pile'}), alertes = h('div', {class: 'pile'}), brouillons = h('div', {class: 'pile'}), journal = h('div', {class: 'pile'});
+  const identites = h('div', {class: 'pile'}), publicites = h('div', {class: 'pile'}), signaux = h('div', {class: 'pile'}), produits = h('div', {class: 'pile'}), academie = h('div', {class: 'pile'}), radar = h('div', {class: 'pile'}), agentsBloc = h('div', {class: 'pile'}), actus = h('div', {class: 'pile'}), alertes = h('div', {class: 'pile'}), brouillons = h('div', {class: 'pile'}), journal = h('div', {class: 'pile'}), rechercheBloc = h('div', {class: 'pile'});
   const section = (titre, ic, bloc) => [h('h2', {class: 'titre-section-prive'}, icone(ic), titre), bloc];
   coque('prive', [h('div', {class: 'titre-vue'}, h('h1', {}, 'Espace privé')),
     alerte('Visible par vous seul : la base refuse ces données à tout autre compte.', 'info'), blocPush(),
@@ -1018,6 +1083,7 @@ async function vuePrive() {
     ...section('Publicités à valider', 'pub', publicites),
     ...section('Textes prêts à poster', 'pub', brouillons),
     ...section('Académie', 'academie', academie),
+    ...section('Recherches des acheteurs', 'chercher', rechercheBloc),
     ...section('Radar privé', 'catalogue', radar),
     ...section('Actualités', 'journal', actus),
     ...section('Agents', 'agents', agentsBloc),
@@ -1121,6 +1187,8 @@ async function vuePrive() {
   }
   academie.replaceChildren(h('details', {class: 'carte lecon'}, h('summary', {}, h('strong', {}, '+ Ajouter une leçon')), formA), listeA);
   chargerAcademie();
+
+  blocAcheteurs(rechercheBloc);
 
   // Journal (personne ne peut le modifier depuis l'application)
   sb.from('prive_journal').select('*').order('quand', {ascending: false}).limit(40).then(({data: js, error}) => {
