@@ -135,3 +135,7 @@ begin
 end $$;
 revoke execute on function public.agent_orchestrateur() from public, anon, authenticated;
 select cron.schedule('agent-orchestrateur', '*/15 * * * *', 'select public.agent_orchestrateur()');
+
+-- pg_net déplacé dans le schéma extensions (recommandation Supabase)
+drop extension if exists pg_net;
+create extension pg_net with schema extensions;
