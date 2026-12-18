@@ -76,7 +76,7 @@ def main():
     if a:
         n = deposer(cle, "prive_actualites", [{"lien": x["lien"], "titre": x["titre"], "source": x["source"], "publie": x["date"] or None}
                                               for x in a.get("articles", [])])
-        agents.append({"nom": "Actualités", "statut": a.get("statut") or "ok", "resultat": f"{n} titres déposés",
+        agents.append({"nom": "Veille", "statut": a.get("statut") or "ok", "resultat": f"{n} titres déposés",
                        "dernier_succes": a.get("mis_a_jour"), "dernier_passage": a.get("essai") or a.get("mis_a_jour")})
     if agents:
         deposer(cle, "prive_agents", agents)

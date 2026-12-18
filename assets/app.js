@@ -837,14 +837,16 @@ async function vueVerification() {
 // ---------- Espace privé du fondateur ----------
 async function vuePrive() {
   if (moi.role !== 'fondateur') return vueCatalogue();
-  const identites = h('div', {class: 'pile'}), publicites = h('div', {class: 'pile'}), signaux = h('div', {class: 'pile'}), produits = h('div', {class: 'pile'}), academie = h('div', {class: 'pile'}), radar = h('div', {class: 'pile'}), agentsBloc = h('div', {class: 'pile'}), actus = h('div', {class: 'pile'});
+  const identites = h('div', {class: 'pile'}), publicites = h('div', {class: 'pile'}), signaux = h('div', {class: 'pile'}), produits = h('div', {class: 'pile'}), academie = h('div', {class: 'pile'}), radar = h('div', {class: 'pile'}), agentsBloc = h('div', {class: 'pile'}), actus = h('div', {class: 'pile'}), alertes = h('div', {class: 'pile'}), brouillons = h('div', {class: 'pile'});
   const section = (titre, ic, bloc) => [h('h2', {class: 'titre-section-prive'}, icone(ic), titre), bloc];
   coque('prive', [h('div', {class: 'titre-vue'}, h('h1', {}, 'Espace privé')),
     alerte('Visible par vous seul : la base refuse ces données à tout autre compte.', 'info'),
+    ...section('Alertes des agents', 'alerte', alertes),
     ...section('Identités à contrôler', 'verification', identites),
     ...section('Signalements', 'alerte', signaux),
     ...section('Produits à valider', 'vendre', produits),
     ...section('Publicités à valider', 'pub', publicites),
+    ...section('Textes prêts à poster', 'pub', brouillons),
     ...section('Académie', 'academie', academie),
     ...section('Radar privé', 'catalogue', radar),
     ...section('Actualités', 'journal', actus),
@@ -949,11 +951,47 @@ async function vuePrive() {
   academie.replaceChildren(h('details', {class: 'carte lecon'}, h('summary', {}, h('strong', {}, '+ Ajouter une leçon')), formA), listeA);
   chargerAcademie();
 
-  // Agents : état et clés
+  // Alertes des agents
+  const GRAVITE = {urgent: ['Urgent', 'etat-reserve'], attention: ['Attention', 'etat-construction'], info: ['À savoir', 'etat-service']};
+  async function chargerAlertes() {
+    const {data: als, error} = await sb.from('prive_alertes').select('*').eq('statut', 'ouverte').order('cree_le', {ascending: false}).limit(50);
+    if (error) return alertes.replaceChildren(alerte(error.message));
+    const ordre = {urgent: 0, attention: 1, info: 2};
+    alertes.replaceChildren(...(als.length ? als.sort((a, b) => ordre[a.gravite] - ordre[b.gravite]).map(x => h('article', {class: 'carte alerte-agent alerte-' + x.gravite},
+      h('div', {class: 'ligne'}, h('h3', {}, x.titre), h('span', {class: 'etat ' + GRAVITE[x.gravite][1]}, GRAVITE[x.gravite][0])),
+      h('p', {}, x.detail),
+      h('p', {class: 'meta'}, 'Agent ' + x.agent + ' · ' + date(x.cree_le)),
+      h('div', {class: 'actions'},
+        x.cible_type === 'produit' ? h('a', {class: 'bouton bouton-petit bouton-indigo', href: '#produit/' + x.cible_id}, 'Voir le produit') : null,
+        x.cible_type === 'commande' ? h('a', {class: 'bouton bouton-petit bouton-indigo', href: '#commandes'}, 'Voir les commandes') : null,
+        h('button', {class: 'bouton bouton-petit', onclick: async () => { await sb.from('prive_alertes').update({statut: 'traitee'}).eq('id', x.id); chargerAlertes(); }}, 'C’est traité')))) :
+      [vide('Aucune alerte', 'Les agents surveillent le marché jour et nuit. Leurs alertes arrivent ici.')]));
+  }
+  chargerAlertes();
+
+  // Textes de publicité préparés par l'Annonceur
+  async function chargerBrouillons() {
+    const {data: bs, error} = await sb.from('prive_brouillons_pub').select('*, produit:produits(titre, photos)').eq('statut', 'a_publier').order('cree_le', {ascending: false}).limit(30);
+    if (error) return brouillons.replaceChildren(alerte(error.message));
+    brouillons.replaceChildren(...(bs.length ? bs.map(b => h('details', {class: 'carte lecon'},
+      h('summary', {}, h('strong', {}, b.plateforme), h('span', {class: 'meta'}, ' · ' + (b.produit ? b.produit.titre : ''))),
+      h('pre', {class: 'texte-pub'}, b.texte),
+      h('div', {class: 'actions'},
+        h('button', {class: 'bouton bouton-petit bouton-indigo', onclick: async e => { try { await navigator.clipboard.writeText(b.texte); e.target.textContent = 'Copié'; } catch (x) {} }}, 'Copier'),
+        b.produit && b.produit.photos[0] ? h('a', {class: 'bouton bouton-petit', href: photoPublique(b.produit.photos[0]), target: '_blank', rel: 'noopener'}, 'Photo') : null,
+        h('button', {class: 'bouton bouton-petit', onclick: async () => { await sb.from('prive_brouillons_pub').update({statut: 'publie'}).eq('id', b.id); chargerBrouillons(); }}, 'Je l’ai posté'),
+        h('button', {class: 'bouton bouton-petit bouton-danger', onclick: async () => { await sb.from('prive_brouillons_pub').update({statut: 'ignore'}).eq('id', b.id); chargerBrouillons(); }}, 'Ignorer')))) :
+      [vide('Rien à poster pour le moment', 'Dès qu’un produit est publié, l’agent Annonceur prépare ici ses textes pour TikTok, Instagram, Facebook et WhatsApp.')]));
+  }
+  chargerBrouillons();
+
+  // Agents : postes, état et clés
   async function chargerAgents() {
-    const [{data: ags}, {data: cles}] = await Promise.all([
+    const [{data: ags}, {data: cles}, {data: postes}] = await Promise.all([
       sb.from('prive_agents').select('*').order('nom'),
-      sb.from('prive_cles_agents').select('*').order('cree_le', {ascending: false})]);
+      sb.from('prive_cles_agents').select('*').order('cree_le', {ascending: false}),
+      sb.from('prive_postes').select('*').order('ordre')]);
+    const etat = Object.fromEntries((ags || []).map(a => [a.nom, a]));
     const zoneCle = h('div');
     const creer = h('button', {class: 'bouton bouton-indigo', onclick: async () => {
       const nom = prompt('Nom de cette clé (où vont tourner les agents) :', 'Ordinateur du bureau'); if (!nom) return;
@@ -973,10 +1011,18 @@ async function vuePrive() {
         h('button', {class: 'bouton bouton-petit', onclick: () => chargerAgents()}, 'J’ai copié la clé')));
     }}, '+ Créer une clé agent');
     agentsBloc.replaceChildren(
-      ...(ags && ags.length ? ags.map(a => h('article', {class: 'carte'},
-        h('div', {class: 'ligne'}, h('h3', {}, a.nom), h('span', {class: 'etat ' + (a.statut === 'ok' ? 'etat-service' : 'etat-construction')}, a.statut === 'ok' ? 'Fonctionne' : a.statut)),
-        h('p', {class: 'meta'}, (a.resultat || '') + (a.dernier_passage ? ' · dernier passage ' + date(a.dernier_passage) : '')))) :
-        [vide('Aucun agent n’a encore déposé', 'Créez une clé agent, puis lancez les agents sur votre ordinateur (fichier agents/LISEZ-MOI.md du site).')]),
+      h('p', {class: 'meta'}, 'Niveau 1 pour tous : ils cherchent, contrôlent et préparent. Vous seul décidez.'),
+      ...(postes || []).map(p => {
+        const a = etat[p.nom];
+        const ok = a && a.statut === 'ok', attendu = p.lieu === 'ordinateur' && !a;
+        return h('article', {class: 'carte poste-agent'},
+          h('div', {class: 'ligne'}, h('div', {}, h('h3', {}, p.nom), h('p', {class: 'meta'}, p.poste + ' · ' + p.frequence + ' · ' + (p.lieu === 'base' ? 'tourne dans la base, 24 h/24' : 'tourne sur votre ordinateur'))),
+            h('span', {class: 'etat ' + (ok ? 'etat-service' : 'etat-construction')}, ok ? 'En service' : attendu ? 'En attente de l’ordinateur' : (a ? a.statut : 'Pas encore passé'))),
+          h('p', {}, p.mission),
+          h('p', {class: 'interdits'}, h('strong', {}, 'Interdit : '), p.interdits.join(' · ')),
+          a ? h('p', {class: 'meta'}, (a.resultat || '') + (a.dernier_passage ? ' · dernier passage ' + date(a.dernier_passage) : '')) : null);
+      }),
+      h('h3', {style: 'margin-top:1rem'}, 'Clés des agents de l’ordinateur'),
       creer, zoneCle,
       ...(cles || []).map(k => h('div', {class: 'ligne carte'},
         h('div', {}, h('strong', {}, k.nom + (k.revoquee ? ' (révoquée)' : '')), h('p', {class: 'meta'}, 'Créée le ' + date(k.cree_le) + (k.derniere_utilisation ? ' · utilisée le ' + date(k.derniere_utilisation) : ' · jamais utilisée'))),
