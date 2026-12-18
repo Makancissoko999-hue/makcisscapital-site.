@@ -67,6 +67,7 @@ function icone(nom) {
   const p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); p.setAttribute('d', ICONES[nom]); s.append(p);
   return s;
 }
+const remise = p => p.prix_barre && Number(p.prix_barre) > Number(p.prix) ? Math.round((1 - p.prix / p.prix_barre) * 100) : 0;
 const argent = (m, d) => Number(m).toLocaleString('fr-FR', {maximumFractionDigits: 2}) + ' ' + d;
 const date = iso => new Date(iso).toLocaleString('fr-FR', {dateStyle: 'medium', timeStyle: 'short'});
 const heure = iso => new Date(iso).toLocaleTimeString('fr-FR', {hour: '2-digit', minute: '2-digit'});
@@ -288,7 +289,12 @@ async function vueCatalogue() {
       }));
   const noteEx = h('p', {class: 'note-exemples', hidden: true}, 'Le marché démarre. Les produits marqués EXEMPLE vous montrent comment ça marche : touchez-en un pour voir comment acheter.');
   const debutant = h('div');
-  coque('catalogue', [h('div', {class: 'titre-vue'}, h('h1', {}, 'Le marché')), debutant, h('div', {class: 'recherche'}, q), tuiles, noteEx, liste]);
+  const tri = h('select', {'aria-label': 'Trier'}, h('option', {value: 'recent'}, 'Plus récents'), h('option', {value: 'prix_asc'}, 'Prix : du moins cher'), h('option', {value: 'prix_desc'}, 'Prix : du plus cher'));
+  const paysF = h('input', {placeholder: 'Livré dans quel pays ?', 'aria-label': 'Pays de livraison', list: 'liste-pays-filtre'});
+  const promoF = h('label', {class: 'filtre-promo'}, h('input', {type: 'checkbox'}), h('span', {}, 'En promotion'));
+  [tri, paysF].forEach(x => x.addEventListener('change', () => charger())); promoF.firstChild.addEventListener('change', () => charger());
+  const filtres = h('div', {class: 'filtres-app'}, tri, paysF, promoF, h('datalist', {id: 'liste-pays-filtre'}, listePays().map(n => h('option', {value: n}))));
+  coque('catalogue', [h('div', {class: 'titre-vue'}, h('h1', {}, 'Le marché')), debutant, h('div', {class: 'recherche'}, q), filtres, tuiles, noteEx, liste]);
   (async () => {
     if (moi.role === 'fondateur') return;
     const table = moi.role === 'vendeur' ? 'produits' : 'commandes', col = moi.role === 'vendeur' ? 'vendeur_id' : moi.role === 'livreur' ? 'livreur_id' : 'client_id';
@@ -299,7 +305,10 @@ async function vueCatalogue() {
     debutant.replaceChildren(h('button', {class: 'bandeau-debutant', type: 'button', onclick: () => ouvrirGuide(cle)}, h('span', {class: 'grand-picto petit'}, icone('aide')), h('span', {}, texte), h('strong', {}, '›')));
   })();
   async function charger() {
-    let req = sb.from('produits').select('id,titre,prix,devise,unite,photos,categorie,pays_livraison').eq('statut', 'publie').order('cree_le', {ascending: false}).limit(60);
+    let req = sb.from('produits').select('id,titre,prix,prix_barre,devise,unite,photos,categorie,pays_livraison').eq('statut', 'publie').limit(60);
+    req = tri.value === 'prix_asc' ? req.order('prix', {ascending: true}) : tri.value === 'prix_desc' ? req.order('prix', {ascending: false}) : req.order('cree_le', {ascending: false});
+    if (paysF.value.trim()) req = req.contains('pays_livraison', [paysF.value.trim()]);
+    if (promoF.firstChild.checked) req = req.not('prix_barre', 'is', null);
     if (cat.value) req = req.eq('categorie', cat.value);
     if (q.value.trim()) req = req.ilike('titre', '%' + q.value.trim() + '%');
     const {data, error} = await req;
@@ -308,8 +317,8 @@ async function vueCatalogue() {
     if (!data.length && !exemples.length) return liste.replaceChildren(vide('Aucun produit pour le moment', 'Les produits apparaissent ici dès qu’un vendeur vérifié les publie.'));
     noteEx.hidden = !exemples.length;
     liste.replaceChildren(...data.map(p => h('a', {class: 'produit', href: '#produit/' + p.id},
-      h('div', {class: 'produit-image', style: p.photos[0] ? `background-image:url("${photoPublique(p.photos[0])}")` : null}, p.photos[0] ? null : 'Pas de photo'),
-      h('div', {class: 'produit-corps'}, h('h3', {}, p.titre), h('span', {class: 'prix'}, argent(p.prix, p.devise), h('span', {class: 'meta'}, ' / ' + p.unite)),
+      h('div', {class: 'produit-image', style: p.photos[0] ? `background-image:url("${photoPublique(p.photos[0])}")` : null}, p.photos[0] ? null : 'Pas de photo', remise(p) ? h('span', {class: 'badge-promo'}, '-' + remise(p) + ' %') : null),
+      h('div', {class: 'produit-corps'}, h('h3', {}, p.titre), h('span', {class: 'prix'}, argent(p.prix, p.devise), h('span', {class: 'meta'}, ' / ' + p.unite)), remise(p) ? h('s', {class: 'prix-barre'}, argent(p.prix_barre, p.devise)) : null,
         h('span', {class: 'meta'}, p.categorie + (p.pays_livraison.length ? ' · livre : ' + p.pays_livraison.join(', ') : ''))))),
       ...exemples.map(e => {
         const image = h('div', {class: 'produit-image image-exemple'}, h('span', {class: 'ruban-exemple'}, 'EXEMPLE'));
@@ -363,7 +372,7 @@ async function vueProduit(id) {
     h('div', {class: 'fiche'},
       h('div', {class: 'pile'},
         p.photos.length ? h('div', {class: 'galerie'}, p.photos.map(c => h('img', {src: photoPublique(c), alt: p.titre, loading: 'lazy'}))) : h('div', {class: 'produit-image', style: 'border-radius:.9rem'}, 'Pas de photo'),
-        h('div', {class: 'carte'}, h('h1', {style: 'font-size:1.8rem'}, p.titre), h('p', {class: 'prix', style: 'margin:.5rem 0'}, argent(p.prix, p.devise) + ' / ' + p.unite),
+        h('div', {class: 'carte'}, h('h1', {style: 'font-size:1.8rem'}, p.titre), h('p', {class: 'prix', style: 'margin:.5rem 0'}, argent(p.prix, p.devise) + ' / ' + p.unite, remise(p) ? h('s', {class: 'prix-barre'}, ' ' + argent(p.prix_barre, p.devise)) : null, remise(p) ? h('span', {class: 'badge-promo en-ligne'}, '-' + remise(p) + ' % jusqu’au ' + new Date(p.promo_fin).toLocaleDateString('fr-FR')) : null),
           h('p', {class: 'meta'}, p.categorie + (p.stock_disponible != null ? ' · ' + p.stock_disponible + ' disponibles' : '')),
           p.pays_livraison.length ? h('p', {class: 'meta'}, 'Livraison possible : ' + p.pays_livraison.join(', ')) : null,
           h('p', {style: 'margin-top:1rem;white-space:pre-line'}, p.description),
@@ -910,6 +919,16 @@ async function vueVendre() {
         }}))) : null,
       h('div', {class: 'actions'},
         p.statut !== 'retire' ? h('button', {class: 'bouton bouton-petit bouton-danger', onclick: async () => { await sb.from('produits').update({statut: 'retire'}).eq('id', p.id); charger(); }}, 'Retirer') : null,
+        p.statut === 'publie' && !p.prix_barre ? h('button', {class: 'bouton bouton-petit bouton-plein', onclick: async () => {
+          const nouveau = prompt('Prix en promotion (' + p.devise + ') — prix actuel : ' + argent(p.prix, p.devise) + '. Baisse de 5 à 70 %.');
+          if (!nouveau) return;
+          const jours = prompt('Pendant combien de jours ? (1 à 30)', '7');
+          if (!jours) return;
+          const {error} = await sb.rpc('lancer_promo', {p_produit: p.id, p_nouveau_prix: Number(String(nouveau).replace(/\s/g, '').replace(',', '.')), p_jours: parseInt(jours, 10)});
+          if (error) return msg.replaceChildren(alerte(erreurLisible(error)));
+          msg.replaceChildren(alerte('Promotion lancée : le prix barré s’affiche partout. L’ancien prix reviendra tout seul.', 'ok')); charger();
+        }}, 'Mettre en promotion') : null,
+        p.prix_barre ? h('button', {class: 'bouton bouton-petit', onclick: async () => { const {error} = await sb.rpc('arreter_promo', {p_produit: p.id}); if (error) return msg.replaceChildren(alerte(erreurLisible(error))); charger(); }}, 'Arrêter la promo (-' + remise(p) + ' %)') : null,
         p.statut === 'publie' ? h('a', {class: 'bouton bouton-petit bouton-indigo', href: '#produit/' + p.id}, 'Voir') : null))));
   }
   charger();

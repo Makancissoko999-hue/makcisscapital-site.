@@ -59,6 +59,11 @@
       <input id="cat-texte" type="search" placeholder="Rechercher un produit" aria-label="Rechercher un produit">
       <select id="cat-categorie" aria-label="Catégorie"><option value="">Toutes les catégories</option><option>Agroalimentaire</option><option>Agriculture et matières premières</option><option>Textile et mode</option><option>Électronique</option><option>Matériaux de construction</option><option>Machines et équipements</option><option>Cosmétiques et beauté</option><option>Automobile et pièces</option><option>Maison et mobilier</option><option>Autre</option></select>
     </div>
+    <div class="filtres-publics">
+      <select id="cat-tri" aria-label="Trier"><option value="recent">Plus récents</option><option value="prix_asc">Prix : du moins cher</option><option value="prix_desc">Prix : du plus cher</option></select>
+      <input id="cat-pays" placeholder="Livré dans quel pays ?" aria-label="Pays de livraison">
+      <label class="filtre-promo"><input id="cat-promo" type="checkbox"> <span>En promotion</span></label>
+    </div>
     <p class="radar-etat" id="cat-etat" aria-live="polite">Chargement du catalogue…</p>
     <div class="grille-publique" id="cat-grille"></div>
   </div>

@@ -12,6 +12,7 @@ try { var codeInv = new URLSearchParams(location.search).get('invite'); if (code
     });
   }
 
+  function remise(p) { return p.prix_barre && Number(p.prix_barre) > Number(p.prix) ? Math.round((1 - p.prix / p.prix_barre) * 100) : 0; }
   function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
   function jour(iso) {
     if (!iso) return '';
@@ -55,7 +56,11 @@ try { var codeInv = new URLSearchParams(location.search).get('invite'); if (code
     var minuterie;
     function photo(chemin) { return sb.storage.from('produits').getPublicUrl(chemin).data.publicUrl; }
     function charger() {
-      var req = sb.from('produits').select('id,titre,prix,devise,unite,photos,categorie,pays_livraison,vendeur_affiche,vendeur_pays,vendeur_note,vendeur_nb_avis').eq('statut', 'publie').order('cree_le', {ascending: false}).limit(max);
+      var tri = document.getElementById('cat-tri'), paysF = document.getElementById('cat-pays'), promoF = document.getElementById('cat-promo');
+      var req = sb.from('produits').select('id,titre,prix,prix_barre,devise,unite,photos,categorie,pays_livraison,vendeur_affiche,vendeur_pays,vendeur_note,vendeur_nb_avis').eq('statut', 'publie').limit(max);
+      req = tri && tri.value === 'prix_asc' ? req.order('prix', {ascending: true}) : tri && tri.value === 'prix_desc' ? req.order('prix', {ascending: false}) : req.order('cree_le', {ascending: false});
+      if (paysF && paysF.value.trim()) req = req.contains('pays_livraison', [paysF.value.trim()]);
+      if (promoF && promoF.checked) req = req.not('prix_barre', 'is', null);
       if (cat.value) req = req.eq('categorie', cat.value);
       if (texte.value.trim()) req = req.ilike('titre', '%' + texte.value.trim() + '%');
       req.then(function (res) {
@@ -75,10 +80,12 @@ try { var codeInv = new URLSearchParams(location.search).get('invite'); if (code
           var carte = el('a', 'carte-produit'); carte.href = 'produit.html?id=' + p.id;
           var img = el('div', 'carte-produit-image');
           if (p.photos && p.photos[0]) img.style.backgroundImage = 'url("' + photo(p.photos[0]) + '")'; else img.textContent = 'Pas de photo';
+          if (remise(p)) img.appendChild(el('span', 'badge-promo', '-' + remise(p) + ' %'));
           carte.appendChild(img);
           var corps = el('div', 'carte-produit-corps');
           corps.appendChild(el('h3', null, p.titre));
           corps.appendChild(el('p', 'prix', Number(p.prix).toLocaleString('fr-FR') + ' ' + p.devise + ' / ' + p.unite));
+          if (remise(p)) corps.appendChild(el('s', 'prix-barre', Number(p.prix_barre).toLocaleString('fr-FR') + ' ' + p.devise));
           corps.appendChild(el('p', 'meta', [p.vendeur_affiche, p.vendeur_pays].filter(Boolean).join(', ')));
           if (p.vendeur_nb_avis) { var n = Math.round(p.vendeur_note); corps.appendChild(el('p', 'etoiles-publiques', '★'.repeat(n) + '☆'.repeat(5 - n) + ' ' + p.vendeur_nb_avis + ' avis')); }
           if (p.pays_livraison && p.pays_livraison.length) corps.appendChild(el('p', 'meta', 'Livre : ' + p.pays_livraison.join(', ')));
@@ -106,6 +113,7 @@ try { var codeInv = new URLSearchParams(location.search).get('invite'); if (code
     }
     texte.addEventListener('input', function () { clearTimeout(minuterie); minuterie = setTimeout(charger, 300); });
     cat.addEventListener('change', charger);
+    ['cat-tri', 'cat-pays', 'cat-promo'].forEach(function (i) { var x = document.getElementById(i); if (x) x.addEventListener('change', charger); });
     charger();
   }
 
@@ -187,7 +195,7 @@ try { var codeInv = new URLSearchParams(location.search).get('invite'); if (code
     var sbf = sbPublic(), idp = new URLSearchParams(location.search).get('id');
     var pasTrouve = function () { fiche.innerHTML = ''; var v = el('div', 'vide-public'); v.appendChild(el('strong', null, 'Ce produit n’est plus en vente.')); var a = el('a', 'bouton bouton-plein', 'Voir le marché'); a.href = 'catalogue.html'; v.appendChild(a); fiche.appendChild(v); };
     if (!idp || !/^[0-9a-f-]{36}$/.test(idp)) pasTrouve();
-    else sbf.from('produits').select('id,titre,description,prix,devise,unite,photos,categorie,pays_livraison,vendeur_id,vendeur_affiche,vendeur_pays,vendeur_note,vendeur_nb_avis,stock_disponible').eq('id', idp).eq('statut', 'publie').maybeSingle().then(function (res) {
+    else sbf.from('produits').select('id,titre,description,prix,prix_barre,promo_fin,devise,unite,photos,categorie,pays_livraison,vendeur_id,vendeur_affiche,vendeur_pays,vendeur_note,vendeur_nb_avis,stock_disponible').eq('id', idp).eq('statut', 'publie').maybeSingle().then(function (res) {
       var p = res.data; if (!p) return pasTrouve();
       document.title = p.titre + ' — MAKCISS CAPITAL';
       sbf.rpc('produit_vue', {p_id: p.id});
@@ -201,6 +209,7 @@ try { var codeInv = new URLSearchParams(location.search).get('invite'); if (code
       info.appendChild(el('span', 'etiquette-secteur', p.categorie));
       info.appendChild(el('h1', null, p.titre));
       info.appendChild(el('p', 'fiche-prix', Number(p.prix).toLocaleString('fr-FR') + ' ' + p.devise + ' / ' + p.unite));
+      if (remise(p)) { var pr = el('p', 'fiche-promo'); pr.appendChild(el('s', 'prix-barre', Number(p.prix_barre).toLocaleString('fr-FR') + ' ' + p.devise)); pr.appendChild(el('span', 'badge-promo en-ligne', '-' + remise(p) + ' % jusqu’au ' + new Date(p.promo_fin).toLocaleDateString('fr-FR'))); info.appendChild(pr); }
       var vend = el('a', 'fiche-vendeur'); vend.href = 'boutique.html?v=' + p.vendeur_id;
       vend.appendChild(el('strong', null, '✓ ' + (p.vendeur_affiche || 'Vendeur vérifié')));
       vend.appendChild(el('span', null, [p.vendeur_pays, p.vendeur_nb_avis ? '★ ' + Number(p.vendeur_note).toFixed(1) + ' (' + p.vendeur_nb_avis + ' avis)' : 'Nouveau vendeur', 'Voir sa boutique ›'].filter(Boolean).join(' · ')));
@@ -225,7 +234,7 @@ try { var codeInv = new URLSearchParams(location.search).get('invite'); if (code
   if (boutique && window.supabase && window.MAKCISS_CONFIG) {
     var sbb = sbPublic(), idv = new URLSearchParams(location.search).get('v'), gb = document.getElementById('boutique-grille');
     if (!idv || !/^[0-9a-f-]{36}$/.test(idv)) boutique.innerHTML = '<p class="radar-etat">Boutique introuvable.</p>';
-    else sbb.from('produits').select('id,titre,prix,devise,unite,photos,categorie,pays_livraison,vendeur_affiche,vendeur_pays,vendeur_note,vendeur_nb_avis').eq('vendeur_id', idv).eq('statut', 'publie').order('cree_le', {ascending: false}).limit(120).then(function (res) {
+    else sbb.from('produits').select('id,titre,prix,prix_barre,devise,unite,photos,categorie,pays_livraison,vendeur_affiche,vendeur_pays,vendeur_note,vendeur_nb_avis').eq('vendeur_id', idv).eq('statut', 'publie').order('cree_le', {ascending: false}).limit(120).then(function (res) {
       var l = res.data || []; boutique.innerHTML = '';
       if (!l.length) { boutique.appendChild(el('p', 'radar-etat', 'Cette boutique n’a pas de produit en vente pour l’instant.')); return; }
       var v = l[0]; document.title = (v.vendeur_affiche || 'Boutique') + ' — MAKCISS CAPITAL';

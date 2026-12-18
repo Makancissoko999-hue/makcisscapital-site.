@@ -477,3 +477,11 @@ h1{font-weight:800}
 .boutique-tete h1{color:#fff;font-size:clamp(1.7rem,4vw,2.6rem)}
 .boutique-tete .meta{color:#CDD3F0;margin:.3rem 0 .6rem}
 .boutique-avatar{width:4.5rem;height:4.5rem;border-radius:50%;display:grid;place-items:center;font-family:var(--titre);font-weight:800;font-size:2rem;background:var(--degrade-safran);color:#0E1638}
+.filtres-publics{display:flex;flex-wrap:wrap;gap:.6rem;margin:-.2rem 0 1rem;align-items:center}
+.filtres-publics select,.filtres-publics input:not([type=checkbox]){font:inherit;font-size:.95rem;padding:.7rem 1rem;border:1.5px solid #E2E5EF;border-radius:2rem;background:#fff;color:var(--indigo);flex:1;min-width:10rem}
+.filtre-promo{display:inline-flex;align-items:center;gap:.4rem;font-weight:700;color:#C2183C;white-space:nowrap}
+.carte-produit-image{position:relative}
+.badge-promo{position:absolute;top:.6rem;right:.6rem;background:#E5254B;color:#fff;font-weight:800;font-size:.82rem;padding:.25rem .6rem;border-radius:1rem;box-shadow:0 4px 12px rgba(229,37,75,.35)}
+.badge-promo.en-ligne{position:static;display:inline-block;margin-left:.6rem;vertical-align:middle}
+.prix-barre{color:#8A93B5;font-size:.92rem}
+.fiche-promo{display:flex;align-items:center;gap:.4rem;margin-top:-.4rem}
