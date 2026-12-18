@@ -485,3 +485,8 @@ h1{font-weight:800}
 .badge-promo.en-ligne{position:static;display:inline-block;margin-left:.6rem;vertical-align:middle}
 .prix-barre{color:#8A93B5;font-size:.92rem}
 .fiche-promo{display:flex;align-items:center;gap:.4rem;margin-top:-.4rem}
+.choix-langue{font:inherit;font-weight:700;font-size:.85rem;padding:.4rem .5rem;border-radius:2rem;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;cursor:pointer;margin-left:auto;margin-right:.4rem}
+.choix-langue option{color:#15204B}
+@media (min-width:60rem){.choix-langue{order:3;margin-right:0;margin-left:.6rem}}
+.logo svg,.logo img{flex:none}
+@media (max-width:60rem){.entete .contenu{gap:.5rem}.menu-bouton{padding:.45rem .8rem}.choix-langue{margin-right:0}}

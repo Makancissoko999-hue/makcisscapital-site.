@@ -209,6 +209,7 @@ def page(fichier, titre, description, corps):
   </div>
 </footer>
 {'<script src="assets/config.js"></script><script src="assets/vendor/supabase-2.120.1.js"></script><script src="assets/exemples.js"></script>' if fichier in ("catalogue.html", "index.html", "partenaires.html", "produit.html", "boutique.html") else ""}
+<script src="assets/langues.js"></script>
 <script src="assets/guide.js" defer></script>
 <script src="assets/site.js" defer></script>
 </body>
@@ -441,7 +442,7 @@ f"""{tete("Vendez plus loin, sans changer votre façon de travailler", "Vous gar
     <div class="prose">
       <h2>Notre commission</h2>
       <p>Elle est fixée dans l’accord signé avec vous, avant la première mise en relation. Elle n’est due que sur les ventes réellement payées, après retours et remboursements.</p>
-      <p>Pas de frais d’inscription, pas d’abonnement.</p>
+      <p>Inscription gratuite. L’abonnement Pro est facultatif.</p>
       <div class="encadre">Nous ne transmettons jamais vos coordonnées à un acheteur sans accord signé.</div>
     </div>
     <div class="questions">
@@ -457,7 +458,7 @@ f"""{tete("Vendez plus loin, sans changer votre façon de travailler", "Vous gar
 
 PAGES["comment-faire.html"] = ("Comment faire — MAKCISS CAPITAL",
 "Exemples en images et à écouter : acheter, vendre et livrer sur MAKCISS CAPITAL, étape par étape.",
-f"""{tete("Comment faire", "Des exemples en images, à écouter. Choisissez : acheter, vendre ou livrer.")}
+f"""{tete("Comment faire", "Des exemples en images. Choisissez : acheter, vendre ou livrer.")}
 <section class="section section-claire">
   <div class="contenu">
     {bloc_guide()}
