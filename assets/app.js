@@ -112,6 +112,9 @@ if (!CFG.supabaseUrl || !CFG.supabaseAnonKey) {
   throw new Error('Configuration Supabase absente');
 }
 const sb = createClient(CFG.supabaseUrl, CFG.supabaseAnonKey);
+// Lien d'invitation : app.html?invite=CODE (gardé jusqu'à l'inscription)
+try { const code = new URLSearchParams(location.search).get('invite'); if (code && /^[A-Za-z0-9]{5,12}$/.test(code)) localStorage.setItem('mk-invite', code.toUpperCase()); } catch (e) {}
+const codeInvite = () => { try { return localStorage.getItem('mk-invite') || ''; } catch (e) { return ''; } };
 let moi = null;      // profil connecté
 let nonLus = 0;
 let canalPerso = null;
@@ -235,7 +238,7 @@ function afficherConnexion(mode = 'connexion', message, rolePrevu) {
       } else {
         const {data, error} = await sb.auth.signUp({email: f.get('email'), password: f.get('motdepasse'), options: {
           emailRedirectTo: location.origin + location.pathname,
-          data: {role: f.get('role'), nom: f.get('nom'), telephone: f.get('telephone'), pays: f.get('pays'), ville: f.get('ville'), entreprise: f.get('entreprise')}}});
+          data: {role: f.get('role'), nom: f.get('nom'), telephone: f.get('telephone'), pays: f.get('pays'), ville: f.get('ville'), entreprise: f.get('entreprise'), invite: codeInvite()}}});
         if (error) throw error;
         if (!data.session) afficherConnexion('connexion', alerte('Compte créé. Ouvrez le lien reçu par email pour confirmer, puis connectez-vous.', 'ok'));
       }
@@ -640,7 +643,7 @@ function ecouterNotifs() {
 function boutonCloche() {
   return h('a', {class: 'aide-rond cloche', href: '#notifications', 'aria-label': 'Notifications'}, icone('cloche'), h('span', {class: 'cloche-nb', hidden: !nbNotifs}, nbNotifs));
 }
-const ICONE_NOTIF = {message: 'messages', commande: 'commandes', livraison: 'livrer', produit: 'vendre', publicite: 'pub', identite: 'verification', validation: 'prive', signalement: 'alerte', alerte: 'alerte', argent: 'argent'};
+const ICONE_NOTIF = {message: 'messages', commande: 'commandes', livraison: 'livrer', produit: 'vendre', publicite: 'pub', identite: 'verification', validation: 'prive', signalement: 'alerte', alerte: 'alerte', argent: 'argent', invitation: 'profil'};
 async function vueNotifications() {
   const zone = h('div', {class: 'pile'});
   coque('notifications', [h('div', {class: 'titre-vue'}, h('h1', {}, 'Notifications')), blocPush(), zone]);
@@ -1387,6 +1390,29 @@ async function blocVideosFondateur(bloc) {
       h('button', {class: 'bouton bouton-petit bouton-danger', onclick: async () => { await sb.from('videos').update({statut: 'retire'}).eq('id', v.id); blocVideosFondateur(bloc); }}, 'Refuser')))));
 }
 
+// ---------- Invitations : chaque membre fait venir des vendeurs, des clients, des livreurs ----------
+async function blocInviter(bloc) {
+  if (!moi.code_invitation) { const {data} = await sb.from('profils').select('code_invitation').eq('id', moi.id).single(); if (data) moi.code_invitation = data.code_invitation; }
+  if (!moi.code_invitation) return;
+  const lien = location.origin + '/app.html?invite=' + moi.code_invitation + '#inscription';
+  const texte = 'Rejoins-moi sur MAKCISS CAPITAL : le marché du monde dans ton téléphone. Vendeurs vérifiés, livraison suivie, inscription gratuite : ' + lien;
+  const etat = h('span', {class: 'meta'}), liste = h('div', {class: 'pile'});
+  bloc.replaceChildren(h('div', {class: 'carte inviter'},
+    h('h2', {style: 'font-size:1.2rem'}, 'Inviter des gens'),
+    h('p', {}, 'Vendeurs, clients, livreurs, fournisseurs : partagez votre lien. Vous êtes prévenu à chaque inscription.'),
+    h('input', {value: lien, readonly: true, 'aria-label': 'Votre lien d’invitation', onclick: e => e.target.select()}),
+    h('div', {class: 'actions'},
+      h('a', {class: 'bouton bouton-petit bouton-whatsapp', href: 'https://wa.me/?text=' + encodeURIComponent(texte), target: '_blank', rel: 'noopener'}, 'WhatsApp'),
+      h('a', {class: 'bouton bouton-petit bouton-indigo', href: 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(lien), target: '_blank', rel: 'noopener'}, 'Facebook'),
+      h('button', {class: 'bouton bouton-petit', onclick: async () => {
+        try { if (navigator.share) await navigator.share({title: 'MAKCISS CAPITAL', text: texte}); else { await navigator.clipboard.writeText(texte); etat.textContent = 'Copié.'; } } catch (e) {}
+      }}, navigator.share ? 'Partager…' : 'Copier'), etat),
+    h('h3', {style: 'margin-top:1rem;font-size:1rem'}, 'Mes invités'), liste));
+  const {data} = await sb.rpc('mes_invites');
+  liste.replaceChildren(...(data && data.length ? data.map(i => h('div', {class: 'ligne'}, h('span', {}, i.nom + ' · ' + (ROLES[i.role] || i.role)), h('span', {class: 'etat ' + (i.verifie ? 'etat-service' : 'etat-construction')}, i.verifie ? 'Vérifié' : 'En vérification')))
+    : [h('p', {class: 'meta'}, 'Personne pour l’instant. Envoyez votre lien à 5 personnes de confiance pour commencer.')]));
+}
+
 // ---------- Atelier du fondateur : tous les outils pour construire et réparer le système ----------
 function atelier() {
   const outils = [
@@ -1502,7 +1528,7 @@ async function vueVerification() {
 // ---------- Espace privé du fondateur ----------
 async function vuePrive() {
   if (moi.role !== 'fondateur') return vueCatalogue();
-  const identites = h('div', {class: 'pile'}), publicites = h('div', {class: 'pile'}), signaux = h('div', {class: 'pile'}), produits = h('div', {class: 'pile'}), academie = h('div', {class: 'pile'}), radar = h('div', {class: 'pile'}), agentsBloc = h('div', {class: 'pile'}), actus = h('div', {class: 'pile'}), alertes = h('div', {class: 'pile'}), brouillons = h('div', {class: 'pile'}), journal = h('div', {class: 'pile'}), rechercheBloc = h('div', {class: 'pile'}), partenaires = h('div', {class: 'pile'}), argentBloc = h('div', {class: 'pile'}), videosBloc = h('div', {class: 'pile'});
+  const identites = h('div', {class: 'pile'}), publicites = h('div', {class: 'pile'}), signaux = h('div', {class: 'pile'}), produits = h('div', {class: 'pile'}), academie = h('div', {class: 'pile'}), radar = h('div', {class: 'pile'}), agentsBloc = h('div', {class: 'pile'}), actus = h('div', {class: 'pile'}), alertes = h('div', {class: 'pile'}), brouillons = h('div', {class: 'pile'}), journal = h('div', {class: 'pile'}), rechercheBloc = h('div', {class: 'pile'}), partenaires = h('div', {class: 'pile'}), argentBloc = h('div', {class: 'pile'}), videosBloc = h('div', {class: 'pile'}), ambassadeurs = h('div', {class: 'pile'});
   const section = (titre, ic, bloc) => [h('h2', {class: 'titre-section-prive'}, icone(ic), titre), bloc];
   coque('prive', [h('div', {class: 'titre-vue'}, h('h1', {}, 'Espace privé')),
     alerte('Visible par vous seul : la base refuse ces données à tout autre compte.', 'info'), blocPush(),
@@ -1516,6 +1542,7 @@ async function vuePrive() {
     ...section('Textes prêts à poster', 'pub', brouillons),
     ...section('Académie', 'academie', academie),
     ...section('Partenariats', 'pub', partenaires),
+    ...section('Ambassadeurs (qui fait venir du monde)', 'profil', ambassadeurs),
     ...section('Recherches des acheteurs', 'chercher', rechercheBloc),
     ...section('Radar privé', 'catalogue', radar),
     ...section('Actualités', 'journal', actus),
@@ -1524,6 +1551,10 @@ async function vuePrive() {
     ...section('Atelier de construction', 'agents', atelier())]);
 
   blocArgentFondateur(argentBloc); blocVideosFondateur(videosBloc);
+  sb.rpc('meilleurs_ambassadeurs').then(({data, error}) => ambassadeurs.replaceChildren(error ? alerte(error.message) : !data || !data.length
+    ? h('p', {class: 'meta'}, 'Personne n’a encore fait venir de membre avec son lien. Chaque membre trouve son lien dans Profil > Inviter.')
+    : h('div', {class: 'carte defile'}, h('table', {class: 'tableau'}, h('thead', {}, h('tr', {}, ['Membre', 'Rôle', 'Invités', 'Vérifiés'].map(t => h('th', {}, t)))),
+        h('tbody', {}, data.map(a => h('tr', {}, h('td', {}, a.nom || '—'), h('td', {}, ROLES[a.role] || a.role), h('td', {}, a.invites), h('td', {}, a.verifies))))))));
   // Identités
   const [{data: vs, error: ev}, {data: sans}] = await Promise.all([
     sb.from('verifications').select('*, profil:profils!verifications_profil_id_fkey(nom, role, telephone, pays, ville, entreprise)').eq('statut', 'en_attente').order('cree_le'),
@@ -1764,10 +1795,11 @@ function vueProfil() {
   }}, msg,
     ...[['nom', 'Nom complet'], ['telephone', 'Téléphone'], ['pays', 'Pays'], ['ville', 'Ville'], ['entreprise', 'Entreprise']].map(([k, l]) => h('label', {}, l, h('input', {name: k, value: moi[k] || ''}))),
     h('button', {class: 'bouton bouton-indigo', type: 'submit'}, 'Enregistrer'));
-  const secu = h('div');
+  const secu = h('div'), invit = h('div');
   blocDoubleProtection().then(b => secu.replaceChildren(b));
+  blocInviter(invit);
   coque('profil', [h('div', {class: 'titre-vue'}, h('h1', {}, 'Mon profil'), h('button', {class: 'bouton bouton-petit bouton-danger', onclick: () => sb.auth.signOut()}, 'Se déconnecter')),
-    secu, blocPush(),
+    invit, secu, blocPush(),
     h('p', {class: 'meta', style: 'margin-bottom:1rem'}, 'Rôle : ' + ROLES[moi.role] + ' · Statut : ' + (moi.statut === 'actif' ? 'actif' : moi.statut === 'a_verifier' ? 'en vérification' : 'suspendu')),
     form, h('p', {class: 'meta', style: 'margin-top:1rem'}, 'Pour supprimer votre compte et vos données, écrivez à makancissoko999@gmail.com.')]);
 }

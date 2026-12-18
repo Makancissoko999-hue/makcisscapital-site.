@@ -286,3 +286,5 @@ button.bouton{cursor:pointer;font:inherit;font-weight:700}
 .defile { overflow-x: auto; -webkit-overflow-scrolling: touch; }
 .carte p { overflow-wrap: anywhere; }
 @media (max-width: 640px) { .facture { grid-template-columns: auto 1fr; } .facture-droite { grid-column: 2; justify-items: start; text-align: left; grid-auto-flow: column; align-items: center; justify-content: start; gap: .7rem; } }
+.inviter input[readonly] { width: 100%; margin: .6rem 0; font-size: .9rem; padding: .7rem .8rem; border: 1px solid #D5D9E6; border-radius: .7rem; background: #F6F7FB; }
+.bouton-whatsapp { background: #1F8F4E; color: #fff; }

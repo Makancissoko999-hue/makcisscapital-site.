@@ -1,3 +1,5 @@
+// Lien d'invitation venu d'une page publique : on le garde pour l'inscription
+try { var codeInv = new URLSearchParams(location.search).get('invite'); if (codeInv && /^[A-Za-z0-9]{5,12}$/.test(codeInv)) localStorage.setItem('mk-invite', codeInv.toUpperCase()); } catch (e) {}
 (function () {
   // Menu mobile
   var bouton = document.querySelector('.menu-bouton');
