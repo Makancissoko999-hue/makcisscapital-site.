@@ -288,3 +288,41 @@ button.bouton{cursor:pointer;font:inherit;font-weight:700}
 @media (max-width: 640px) { .facture { grid-template-columns: auto 1fr; } .facture-droite { grid-column: 2; justify-items: start; text-align: left; grid-auto-flow: column; align-items: center; justify-content: start; gap: .7rem; } }
 .inviter input[readonly] { width: 100%; margin: .6rem 0; font-size: .9rem; padding: .7rem .8rem; border: 1px solid #D5D9E6; border-radius: .7rem; background: #F6F7FB; }
 .bouton-whatsapp { background: #1F8F4E; color: #fff; }
+.opportunite { display: grid; gap: .45rem; border-left: 5px solid #5B4BFF; }
+.opportunite a strong { color: #15204B; }
+.opp-vendeurs { font-size: .9rem; color: #8A5A00; background: #FFF3D1; border-radius: .7rem; padding: .4rem .7rem; }
+.opp-vendeurs.ok { color: #1F6B47; background: #E3F1EA; }
+
+/* =====================================================================
+   Thème « Marché lumineux 2027 » pour l'application
+   ===================================================================== */
+.app{background:#F4F5FB}
+.app-haut{background:rgba(14,22,56,.82);backdrop-filter:saturate(1.6) blur(16px);-webkit-backdrop-filter:saturate(1.6) blur(16px);border-bottom:1px solid rgba(255,255,255,.08)}
+.titre-vue h1{font-weight:800;letter-spacing:-.03em}
+.carte{border:0;border-radius:1.3rem;box-shadow:0 1px 2px rgba(14,22,56,.05),0 8px 24px rgba(14,22,56,.07)}
+.bouton{border-radius:2rem}
+.bouton-plein{background:linear-gradient(135deg,#FFC93C 0%,#E0A100 55%,#F08A00 100%);box-shadow:0 8px 20px rgba(224,161,0,.3)}
+.bouton-indigo{background:linear-gradient(135deg,#2B3B8F,#15204B);box-shadow:0 8px 20px rgba(21,32,75,.22)}
+.form input,.form select,.form textarea,.recherche input,.recherche select{border:1.5px solid #E2E5EF;border-radius:1rem;background:#fff;padding:.8rem 1rem}
+.form input:focus,.form select:focus,.form textarea:focus{border-color:#5B4BFF;box-shadow:0 0 0 4px rgba(91,75,255,.12)}
+.titre-section-prive{font-weight:800;letter-spacing:-.02em}
+.etat{border-radius:2rem}
+.produit-carte,.carte-produit{border:0;border-radius:1.3rem;overflow:hidden;box-shadow:0 1px 2px rgba(14,22,56,.05),0 8px 24px rgba(14,22,56,.08);transition:transform .2s ease,box-shadow .2s ease}
+.produit-carte:hover,.carte-produit:hover{transform:translateY(-3px);box-shadow:0 2px 6px rgba(14,22,56,.08),0 18px 40px rgba(14,22,56,.14)}
+
+/* Barre du bas flottante, en verre */
+@media (max-width:59.99rem){
+  .app-corps{padding-bottom:7.5rem}
+  .app-nav{left:.6rem;right:.6rem;bottom:calc(.6rem + env(safe-area-inset-bottom));padding:.4rem .3rem;border:1px solid rgba(255,255,255,.6);border-radius:1.6rem;background:rgba(255,255,255,.82);backdrop-filter:saturate(1.8) blur(18px);-webkit-backdrop-filter:saturate(1.8) blur(18px);box-shadow:0 12px 36px rgba(14,22,56,.18)}
+  .app-nav a{border-radius:1.1rem}
+  .app-nav a[aria-current=page]{background:#15204B;color:#fff}
+  .app-nav a[aria-current=page] svg{color:#FFC93C}
+}
+@media (min-width:60rem){
+  .app-nav{background:rgba(255,255,255,.85);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);padding:.5rem;gap:.4rem}
+  .app-nav a{border-radius:2rem;padding:.5rem 1rem;flex-direction:row;font-size:.92rem}
+  .app-nav a[aria-current=page]{background:#15204B;color:#fff}
+}
+.bandeau-debutant{background:linear-gradient(135deg,#2B3B8F,#15204B 60%,#3A2E9E);border-radius:1.3rem;box-shadow:0 12px 30px rgba(21,32,75,.25)}
+.toast{border-radius:1.2rem}
+.titre-vue .bouton{white-space:nowrap}

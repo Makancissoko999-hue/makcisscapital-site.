@@ -342,3 +342,112 @@ p{margin:0}
 .piege { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
 [hidden] { display: none !important; }
 .carte-exemple .carte-produit-image img, .image-exemple img, .image-demo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+/* =====================================================================
+   Thème « Marché lumineux 2027 » : mêmes couleurs, allure jeune et vivante.
+   Grands arrondis, lumière douce, verre flouté, vraies photos, mouvements discrets.
+   ===================================================================== */
+:root{
+  --violet:#5B4BFF;
+  --corail:#FF6B4A;
+  --ombre-douce:0 1px 2px rgba(14,22,56,.06),0 8px 24px rgba(14,22,56,.08);
+  --ombre-forte:0 2px 6px rgba(14,22,56,.08),0 18px 48px rgba(14,22,56,.16);
+  --rayon:1.4rem;
+  --degrade-safran:linear-gradient(135deg,#FFC93C 0%,#E0A100 55%,#F08A00 100%);
+  --degrade-nuit:radial-gradient(60rem 30rem at 85% -10%,rgba(91,75,255,.55),transparent 60%),radial-gradient(40rem 26rem at -10% 110%,rgba(224,161,0,.35),transparent 60%),#0E1638;
+}
+body{background:#F7F8FC;font-size:1.05rem}
+h1,h2,h3{letter-spacing:-.03em}
+h1{font-weight:800}
+
+/* En-tête en verre */
+.entete{background:rgba(14,22,56,.72);backdrop-filter:saturate(1.6) blur(16px);-webkit-backdrop-filter:saturate(1.6) blur(16px);border-bottom:1px solid rgba(255,255,255,.08)}
+.nav a{border-radius:2rem;padding:.5rem .95rem}
+.nav .nav-action{background:var(--degrade-safran);border-radius:2rem;box-shadow:0 6px 18px rgba(224,161,0,.35)}
+.menu-bouton{border-radius:2rem;border-color:rgba(255,255,255,.25);padding:.5rem 1rem}
+.motif{display:none}
+
+/* Boutons en pilule */
+.bouton{border-radius:2rem;padding:.8rem 1.5rem;transition:transform .15s ease,box-shadow .15s ease,background .15s ease}
+.bouton:hover{transform:translateY(-1px)}
+.bouton-plein{background:var(--degrade-safran);box-shadow:0 8px 22px rgba(224,161,0,.35)}
+.bouton-plein:hover{background:var(--degrade-safran);box-shadow:0 10px 28px rgba(224,161,0,.45)}
+.bouton-indigo{background:linear-gradient(135deg,#24337A,#15204B);box-shadow:0 8px 22px rgba(21,32,75,.25)}
+
+/* Héros : lumière + mosaïque de vraies photos */
+.heros{background:var(--degrade-nuit);position:relative}
+.heros .contenu{padding-top:4rem;padding-bottom:4.5rem}
+.heros h1{font-size:clamp(2.5rem,6.5vw,4.8rem);line-height:1.02;background:linear-gradient(180deg,#fff 30%,#D9DEFF);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sur-titre{display:inline-flex;align-items:center;gap:.55rem;padding:.4rem .9rem;border-radius:2rem;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);color:#E3E7FF;font-size:.92rem;font-weight:600;margin-bottom:1.2rem}
+.point-vivant{width:.55rem;height:.55rem;border-radius:50%;background:#3DDC97;box-shadow:0 0 0 0 rgba(61,220,151,.6);animation:pouls 2.4s ease-out infinite}
+.heros .chapeau{color:#CDD3F0}
+.boutons-geants{gap:.7rem}
+.bouton-geant{border-radius:1.4rem;box-shadow:0 10px 30px rgba(0,0,0,.25);transition:transform .18s ease,box-shadow .18s ease}
+.bouton-geant:hover{transform:translateY(-3px);box-shadow:0 16px 40px rgba(0,0,0,.3)}
+.bouton-geant.acheter{background:var(--degrade-safran)}
+.bouton-geant.vendre{background:#fff}
+.bouton-geant.livrer{background:linear-gradient(135deg,#E6E3FF,#CFC9FF)}
+
+.collage{position:relative;display:grid;grid-template-columns:1.2fr 1fr;grid-template-rows:auto auto;gap:.9rem;min-height:22rem}
+.collage figure{margin:0;border-radius:1.6rem;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.35);border:3px solid rgba(255,255,255,.12)}
+.collage img{width:100%;height:100%;object-fit:cover}
+.collage .c1{grid-row:1;grid-column:1;aspect-ratio:4/3;transform:rotate(-2deg)}
+.collage .c2{grid-row:1/3;grid-column:2;aspect-ratio:3/4.4;transform:rotate(2.5deg) translateY(1.5rem)}
+.collage .c3{grid-row:2;grid-column:1;aspect-ratio:16/10;transform:rotate(1deg)}
+.collage .c4{position:absolute;width:32%;aspect-ratio:1;right:-.5rem;top:-1.2rem;transform:rotate(8deg);border-radius:50%}
+.bulle{position:absolute;padding:.55rem .95rem;border-radius:2rem;font-weight:800;font-size:.9rem;box-shadow:0 12px 30px rgba(0,0,0,.3);white-space:nowrap;animation:flotte 6s ease-in-out infinite}
+.bulle-verif{left:-.6rem;top:42%;background:#fff;color:#2E6B4F}
+.bulle-prix{right:28%;bottom:-.8rem;background:var(--degrade-safran);color:#0E1638;animation-delay:-2s}
+.bulle-livre{left:20%;top:-1rem;background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.25);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);animation-delay:-4s}
+@keyframes flotte{50%{transform:translateY(-6px)}}
+@media (max-width:52rem){.collage{min-height:0;margin-top:.5rem}.collage .c4{width:28%}.bulle{font-size:.8rem}}
+@media (prefers-reduced-motion:reduce){.bulle,.point-vivant{animation:none}}
+
+/* Sections plus aérées, titres plus forts */
+.section{padding:4.5rem 0}
+.section-claire{background:#fff;border-radius:2.2rem 2.2rem 0 0}
+.ligne-titre h2,.titre-section-picto{font-weight:800}
+
+/* Catégories en cercles colorés (façon « stories ») */
+.tuiles{gap:1.1rem .6rem}
+.tuile{background:none;border:0;padding:.2rem;gap:.55rem;font-size:.92rem}
+.tuile svg,.tuile .picto{width:4.6rem;height:4.6rem;padding:.9rem;border-radius:50%;background:#fff;box-shadow:0 0 0 3px #fff,0 0 0 6px transparent;transition:transform .2s ease}
+.tuile:nth-child(5n+1) svg{box-shadow:0 0 0 3px #fff,0 0 0 6px #FFB020}
+.tuile:nth-child(5n+2) svg{box-shadow:0 0 0 3px #fff,0 0 0 6px #3DDC97}
+.tuile:nth-child(5n+3) svg{box-shadow:0 0 0 3px #fff,0 0 0 6px #5B4BFF}
+.tuile:nth-child(5n+4) svg{box-shadow:0 0 0 3px #fff,0 0 0 6px #FF6B4A}
+.tuile:nth-child(5n+5) svg{box-shadow:0 0 0 3px #fff,0 0 0 6px #19B5FE}
+.tuile:hover{box-shadow:none;border:0}
+.tuile:hover svg{transform:scale(1.07) rotate(-3deg)}
+@media (max-width:52rem){.tuiles{grid-template-columns:repeat(5,1fr)}.tuile svg{width:3.6rem;height:3.6rem;padding:.7rem}.tuile span{font-size:.78rem}}
+@media (max-width:30rem){.tuiles{grid-template-columns:repeat(5,1fr);gap:.9rem .3rem}.tuile svg{width:3.3rem;height:3.3rem}}
+
+/* Cartes produits modernes */
+.carte-produit{border:0;border-radius:var(--rayon);box-shadow:var(--ombre-douce);transition:transform .2s ease,box-shadow .2s ease}
+.carte-produit:hover{transform:translateY(-4px);box-shadow:var(--ombre-forte)}
+.carte-produit-image{overflow:hidden}
+.carte-produit-image img{transition:transform .5s ease}
+.carte-produit:hover .carte-produit-image img{transform:scale(1.06)}
+.carte-produit .prix{color:#15204B;background:#FFF3D1;display:inline-block;justify-self:start;padding:.1rem .55rem;border-radius:.6rem}
+.ruban-exemple{background:rgba(14,22,56,.75);color:#fff;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.25)}
+.note-exemples{background:linear-gradient(135deg,#FFF6DC,#FFEFC2);border-radius:1rem}
+.recherche-publique input,.recherche-publique select,.filtres input,.filtres select{border-radius:2rem;border:1.5px solid #E2E5EF;padding:.85rem 1.2rem;box-shadow:var(--ombre-douce)}
+
+/* Publicités, garanties, appel */
+.pub{border-radius:1.6rem;box-shadow:var(--ombre-forte)}
+.garanties li{background:#fff;border-radius:var(--rayon);padding:1.4rem 1rem;box-shadow:var(--ombre-douce)}
+.appel{background:var(--degrade-nuit);border-radius:2rem;box-shadow:var(--ombre-forte)}
+.tete-page{background:var(--degrade-nuit);padding:3.2rem 0 3.4rem}
+.tete-page h1{background:linear-gradient(180deg,#fff 30%,#D9DEFF);-webkit-background-clip:text;background-clip:text;color:transparent}
+.branche,.agent,.article,.outil,.vide-public,.etapes-picto li{border:0;border-radius:var(--rayon);box-shadow:var(--ombre-douce)}
+.guide{border-radius:1.8rem;box-shadow:var(--ombre-forte)}
+.onglets-guide button{border-radius:1.2rem;border-width:1.5px}
+
+/* Pied de page */
+.pied{background:#0B1230;border-radius:2rem 2rem 0 0;margin-top:2rem}
+.logo,.nav a{white-space:nowrap}
+@media (min-width:60rem){.nav{gap:.1rem}.nav a{padding:.5rem .7rem;font-size:.94rem}}
+@media (min-width:60rem) and (max-width:78rem){.nav a{padding:.45rem .5rem;font-size:.88rem}.logo{font-size:1rem}}
+.tuile{min-width:0}
+.tuile span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:30rem){.tuile svg,.tuile .picto{width:3rem;height:3rem;padding:.6rem}.tuile span{font-size:.72rem}.tuiles{gap:.9rem .25rem}}

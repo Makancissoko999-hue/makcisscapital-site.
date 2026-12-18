@@ -643,7 +643,7 @@ function ecouterNotifs() {
 function boutonCloche() {
   return h('a', {class: 'aide-rond cloche', href: '#notifications', 'aria-label': 'Notifications'}, icone('cloche'), h('span', {class: 'cloche-nb', hidden: !nbNotifs}, nbNotifs));
 }
-const ICONE_NOTIF = {message: 'messages', commande: 'commandes', livraison: 'livrer', produit: 'vendre', publicite: 'pub', identite: 'verification', validation: 'prive', signalement: 'alerte', alerte: 'alerte', argent: 'argent', invitation: 'profil'};
+const ICONE_NOTIF = {message: 'messages', commande: 'commandes', livraison: 'livrer', produit: 'vendre', publicite: 'pub', identite: 'verification', validation: 'prive', signalement: 'alerte', alerte: 'alerte', argent: 'argent', invitation: 'profil', opportunite: 'catalogue'};
 async function vueNotifications() {
   const zone = h('div', {class: 'pile'});
   coque('notifications', [h('div', {class: 'titre-vue'}, h('h1', {}, 'Notifications')), blocPush(), zone]);
@@ -842,14 +842,22 @@ async function vueVendre() {
     h('label', {}, 'Pays de livraison', h('input', {name: 'pays', placeholder: 'Espagne, France, Mali'}), h('span', {class: 'aide'}, 'Séparés par des virgules.')),
     h('label', {}, 'Photos (6 maximum)', photos),
     h('button', {class: 'bouton bouton-plein', type: 'submit'}, 'Envoyer pour vérification'));
-  const pubs = h('div', {class: 'pile'}), acheteurs = h('div', {class: 'pile'});
+  const pubs = h('div', {class: 'pile'}), acheteurs = h('div', {class: 'pile'}), opportunites = h('div', {class: 'pile'});
   coque('vendre', [h('div', {class: 'titre-vue'}, h('h1', {}, 'Mes produits'), h('a', {class: 'bouton bouton-petit bouton-indigo', href: '#argent'}, icone('argent'), 'Mon argent')),
     h('div', {class: 'raccourcis-vendeur'}, h('a', {class: 'carte raccourci', href: '#argent'}, h('span', {class: 'grand-picto petit'}, icone('argent')), h('span', {}, h('strong', {}, 'Mon argent'), h('span', {class: 'meta'}, 'Factures, formule, comment mes clients me paient'))),
       h('a', {class: 'carte raccourci', href: '#tv'}, h('span', {class: 'grand-picto petit'}, icone('tv')), h('span', {}, h('strong', {}, 'Pub vidéo'), h('span', {class: 'meta'}, 'Créer une vidéo de mon produit pour MAXIS TV')))),
     h('h2', {class: 'titre-section-prive'}, icone('chercher'), 'Des acheteurs cherchent'), acheteurs,
+    h('h2', {class: 'titre-section-prive'}, icone('catalogue'), 'Opportunités : grands acheteurs dans le monde'), opportunites,
     h('div', {class: 'fiche', style: 'margin-top:1.5rem'}, zone, form),
     h('h2', {class: 'titre-section-prive'}, icone('pub'), 'Mes publicités'), pubs]);
   vosPublicites(pubs); blocAcheteurs(acheteurs);
+  sb.rpc('opportunites_pour_moi').then(({data, error}) => opportunites.replaceChildren(error ? alerte(error.message) : data && data.length
+    ? h('div', {class: 'pile'}, h('p', {class: 'aide'}, 'Des administrations et des projets achètent ce que vous vendez. Ouvrez l’annonce officielle pour voir les conditions et y répondre. MAKCISS vous aide : écrivez-nous dans Messages.'),
+        ...data.slice(0, 15).map(r => h('article', {class: 'carte opportunite'},
+          h('div', {class: 'ligne'}, h('span', {class: 'etat etat-construction'}, r.secteur), h('span', {class: 'meta'}, r.date_limite ? 'Avant le ' + new Date(r.date_limite).toLocaleDateString('fr-FR') : '')),
+          h('strong', {}, r.titre), h('p', {class: 'meta'}, [r.acheteur, r.pays].filter(Boolean).join(' · ')),
+          h('a', {class: 'bouton bouton-petit bouton-indigo', href: r.lien, target: '_blank', rel: 'noopener'}, 'Voir l’annonce officielle'))))
+    : h('p', {class: 'meta'}, 'Quand un grand acheteur (administration, projet international) cherchera ce que vous vendez, il apparaîtra ici et vous serez prévenu. Publiez vos produits dans la bonne catégorie.')));
   async function charger() {
     const {data, error} = await sb.from('produits').select('*').eq('vendeur_id', moi.id).order('cree_le', {ascending: false});
     if (error) return zone.replaceChildren(alerte(error.message));
@@ -1778,10 +1786,25 @@ async function vuePrive() {
   actus.replaceChildren(...(ns && ns.length ? ns.map(n => h('article', {class: 'carte'}, h('a', {href: n.lien, target: '_blank', rel: 'noopener'}, h('strong', {}, n.titre)),
     h('p', {class: 'meta'}, n.source + (n.publie ? ' · ' + date(n.publie) : '')))) : [vide('Pas encore d’actualités', 'Les agents déposeront ici les actualités économiques à chaque passage.')]));
 
-  // Radar
-  const {data: rs} = await sb.from('prive_radar').select('*').order('releve_le', {ascending: false}).limit(50);
-  radar.replaceChildren(...(rs && rs.length ? rs.map(r => h('article', {class: 'carte'}, h('a', {href: r.lien, target: '_blank', rel: 'noopener'}, h('strong', {}, r.titre)),
-    h('p', {class: 'meta'}, [r.zone, r.pays, r.acheteur, r.date_limite ? 'avant le ' + r.date_limite : null].filter(Boolean).join(' · ')))) : [vide('Radar privé en attente', 'Les agents écriront ici dès qu’une clé agent sera installée (partie Agents, plus bas).')]));
+  // Radar : des acheteurs qui veulent acheter des marchandises, classés par secteur du marché
+  const aujourd = new Date().toISOString().slice(0, 10);
+  const [{data: rs}, {data: vps}] = await Promise.all([
+    sb.from('prive_radar').select('*').not('secteur', 'is', null).or('date_limite.gte.' + aujourd + ',date_limite.is.null').order('date_limite', {ascending: true, nullsFirst: false}).limit(80),
+    sb.rpc('vendeurs_par_secteur')]);
+  const nbV = Object.fromEntries((vps || []).map(v => [v.secteur, v.vendeurs]));
+  const filtreR = h('select', {'aria-label': 'Secteur'}, h('option', {value: ''}, 'Tous les secteurs'), CATEGORIES.map(c => h('option', {}, c)));
+  const listeR = h('div', {class: 'pile'});
+  const dessinerR = () => {
+    const l = (rs || []).filter(r => !filtreR.value || r.secteur === filtreR.value);
+    listeR.replaceChildren(...(l.length ? l.map(r => h('article', {class: 'carte opportunite'},
+      h('div', {class: 'ligne'}, h('span', {class: 'etat etat-construction'}, r.secteur), h('span', {class: 'meta'}, r.date_limite ? 'Date limite : ' + new Date(r.date_limite).toLocaleDateString('fr-FR') : 'Sans date limite')),
+      h('a', {href: r.lien, target: '_blank', rel: 'noopener'}, h('strong', {}, r.titre)),
+      h('p', {class: 'meta'}, 'Acheteur : ' + [r.acheteur, r.pays, r.zone === 'Europe' ? 'achat public européen' : 'projet Banque mondiale'].filter(Boolean).join(' · ')),
+      h('p', {class: nbV[r.secteur] ? 'opp-vendeurs ok' : 'opp-vendeurs'}, nbV[r.secteur] ? nbV[r.secteur] + ' vendeur(s) MAKCISS peuvent répondre : ils sont prévenus par l’Apporteur d’affaires.' : 'Aucun vendeur MAKCISS dans ce secteur pour l’instant : une piste pour recruter.'))) : [h('p', {class: 'meta'}, 'Aucune opportunité ouverte dans ce secteur.')]));
+  };
+  filtreR.addEventListener('change', dessinerR);
+  radar.replaceChildren(h('p', {class: 'aide'}, (rs || []).length + ' acheteurs cherchent des marchandises de nos secteurs. Les radars passent toutes les 3 heures.'), filtreR, listeR);
+  dessinerR();
 }
 
 // ---------- Profil ----------

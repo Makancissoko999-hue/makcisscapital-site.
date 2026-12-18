@@ -268,6 +268,7 @@ PAGES["index.html"] = ("MAKCISS CAPITAL — le marché mondial sans stock",
 f"""<section class="heros heros-marche">
   <div class="contenu">
     <div>
+      <p class="sur-titre"><span class="point-vivant"></span> Le marché est ouvert, partout dans le monde</p>
       <h1>Le marché du monde, dans votre téléphone.</h1>
       <p class="chapeau">Achetez, vendez, livrez. Vendeurs vérifiés, discussion directe et livraison suivie.</p>
       <div class="boutons boutons-geants">
@@ -276,10 +277,17 @@ f"""<section class="heros heros-marche">
         <a class="bouton-geant livrer" href="livrer.html">{picto(PICTO_ETAPES[3][0], 44)}<span>Je livre</span></a>
       </div>
     </div>
-    <div>{ETALS}</div>
+    <div class="collage" aria-hidden="true">
+      <figure class="c1"><img src="https://images.unsplash.com/photo-1644377949116-c4a6b529241c?w=700&amp;q=72&amp;fm=jpg&amp;fit=crop&amp;auto=format" alt="" width="700" height="510"></figure>
+      <figure class="c2"><img src="https://images.unsplash.com/photo-1634671494478-18ae96453241?w=500&amp;q=72&amp;fm=jpg&amp;fit=crop&amp;auto=format" alt="" width="500" height="750"></figure>
+      <figure class="c3"><img src="https://images.unsplash.com/photo-1756752945253-d82a638c2d51?w=600&amp;q=72&amp;fm=jpg&amp;fit=crop&amp;auto=format" alt="" width="600" height="400"></figure>
+      <figure class="c4"><img src="https://images.unsplash.com/photo-1757281096712-d0c9fb17d608?w=500&amp;q=72&amp;fm=jpg&amp;fit=crop&amp;auto=format" alt="" width="500" height="500"></figure>
+      <span class="bulle bulle-verif">✓ Vendeur vérifié</span>
+      <span class="bulle bulle-prix">18 500 XOF</span>
+      <span class="bulle bulle-livre">Livré · photo du livreur</span>
+    </div>
   </div>
 </section>
-<div class="motif" aria-hidden="true"></div>
 
 <section class="section">
   <div class="contenu">
@@ -308,7 +316,7 @@ f"""<section class="heros heros-marche">
 <section class="section" id="comment">
   <div class="contenu">
     <div class="ligne-titre"><h2>Regardez comment faire</h2><a class="lien-fort" href="comment-faire.html">Plein écran</a></div>
-    <p class="intro-guide">Touchez une image. Écoutez avec 🔊. Passez à l’étape suivante avec ›.</p>
+    <p class="intro-guide">Les images défilent toutes seules. Touchez ‹ ou › pour aller à votre rythme.</p>
     {bloc_guide()}
   </div>
 </section>
