@@ -208,7 +208,7 @@ def page(fichier, titre, description, corps):
     </div>
   </div>
 </footer>
-{'<script src="assets/config.js"></script><script src="assets/vendor/supabase-2.120.1.js"></script><script src="assets/exemples.js"></script>' if fichier in ("catalogue.html", "index.html", "partenaires.html") else ""}
+{'<script src="assets/config.js"></script><script src="assets/vendor/supabase-2.120.1.js"></script><script src="assets/exemples.js"></script>' if fichier in ("catalogue.html", "index.html", "partenaires.html", "produit.html", "boutique.html") else ""}
 <script src="assets/guide.js" defer></script>
 <script src="assets/site.js" defer></script>
 </body>
@@ -348,6 +348,24 @@ f"""{tete("Catalogue", "Les produits des vendeurs vérifiés. Chaque produit est
   </div>
 </section>
 {appel("Vous avez des produits à vendre ?", "Créez un compte vendeur : après vérification, vos produits apparaissent ici.")}""")
+
+PAGES["produit.html"] = ("Produit — MAKCISS CAPITAL",
+"Un produit d’un vendeur vérifié sur MAKCISS CAPITAL : photos, prix, livraison, paiement direct au vendeur.",
+"""<section class="section section-fiche">
+  <div class="contenu">
+    <p><a class="lien-fort" href="catalogue.html">‹ Retour au marché</a></p>
+    <div id="fiche-produit" class="fiche-publique" aria-live="polite"><p class="radar-etat">Chargement du produit…</p></div>
+  </div>
+</section>""")
+
+PAGES["boutique.html"] = ("Boutique — MAKCISS CAPITAL",
+"La boutique d’un vendeur vérifié sur MAKCISS CAPITAL : tous ses produits, ses avis et la livraison.",
+"""<section class="section section-fiche">
+  <div class="contenu">
+    <div id="boutique" aria-live="polite"><p class="radar-etat">Chargement de la boutique…</p></div>
+    <div class="grille-publique" id="boutique-grille"></div>
+  </div>
+</section>""")
 
 PAGES["404.html"] = ("Page introuvable — MAKCISS CAPITAL",
 "Cette page n’existe pas ou a été déplacée.",

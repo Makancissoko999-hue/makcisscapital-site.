@@ -345,6 +345,18 @@ async function vueProduit(id) {
     h('p', {class: 'aide'}, 'Vous payez le vendeur directement (à la livraison ou selon ses instructions, visibles dès qu’il accepte). MAKCISS CAPITAL ne détient jamais votre argent.'),
     h('button', {class: 'bouton bouton-plein', type: 'submit'}, 'Envoyer la commande'));
   const proprietaire = p.vendeur_id === moi.id, zoneSignal = h('div'), moyensAcceptes = h('div');
+  if (!proprietaire) sb.rpc('produit_vue', {p_id: p.id});
+  const lienPublic = location.origin + '/produit.html?id=' + p.id;
+  const coeur = h('button', {class: 'bouton bouton-petit bouton-favori', type: 'button', 'aria-pressed': 'false'}, '♡ Favori');
+  sb.from('favoris').select('produit_id').eq('produit_id', p.id).eq('profil_id', moi.id).then(({data}) => { if (data && data.length) { coeur.setAttribute('aria-pressed', 'true'); coeur.textContent = '♥ Dans mes favoris'; } });
+  coeur.addEventListener('click', async () => {
+    const deja = coeur.getAttribute('aria-pressed') === 'true';
+    const {error} = deja ? await sb.from('favoris').delete().eq('produit_id', p.id).eq('profil_id', moi.id) : await sb.from('favoris').insert({profil_id: moi.id, produit_id: p.id});
+    if (!error) { coeur.setAttribute('aria-pressed', deja ? 'false' : 'true'); coeur.textContent = deja ? '♡ Favori' : '♥ Dans mes favoris'; }
+  });
+  const partager = h('div', {class: 'actions'}, proprietaire ? null : coeur,
+    h('a', {class: 'bouton bouton-petit bouton-whatsapp', href: 'https://wa.me/?text=' + encodeURIComponent(p.titre + ' — ' + argent(p.prix, p.devise) + ' sur MAKCISS CAPITAL ' + lienPublic), target: '_blank', rel: 'noopener'}, 'Partager sur WhatsApp'),
+    h('button', {class: 'bouton bouton-petit', type: 'button', onclick: async e => { try { if (navigator.share) await navigator.share({title: p.titre, url: lienPublic}); else { await navigator.clipboard.writeText(lienPublic); e.target.textContent = 'Lien copié'; } } catch (x) {} }}, 'Copier le lien'));
   sb.rpc('moyens_vendeur', {p_vendeur: p.vendeur_id}).then(({data}) => data && data.length && moyensAcceptes.replaceChildren(h('p', {class: 'meta', style: 'margin-top:.6rem'}, 'Paiement accepté : ' + data.join(', '))));
   coque('catalogue', [
     h('p', {}, h('a', {href: '#catalogue'}, 'Retour au catalogue')),
@@ -355,7 +367,7 @@ async function vueProduit(id) {
           h('p', {class: 'meta'}, p.categorie + (p.stock_disponible != null ? ' · ' + p.stock_disponible + ' disponibles' : '')),
           p.pays_livraison.length ? h('p', {class: 'meta'}, 'Livraison possible : ' + p.pays_livraison.join(', ')) : null,
           h('p', {style: 'margin-top:1rem;white-space:pre-line'}, p.description),
-          moyensAcceptes,
+          moyensAcceptes, partager,
           p.vendeur_affiche ? h('p', {class: 'meta', style: 'margin-top:1rem'}, 'Vendeur vérifié : ' + p.vendeur_affiche + (p.vendeur_pays ? ', ' + p.vendeur_pays : '')) : null,
           h('p', {style: 'margin-top:.3rem'}, etoiles(p.vendeur_note, p.vendeur_nb_avis)),
           proprietaire ? null : h('div', {style: 'margin-top:.8rem'}, boutonSignaler({cible_produit: p.id}, zoneSignal), zoneSignal))),
@@ -842,8 +854,20 @@ async function vueVendre() {
     h('label', {}, 'Pays de livraison', h('input', {name: 'pays', placeholder: 'Espagne, France, Mali'}), h('span', {class: 'aide'}, 'Séparés par des virgules.')),
     h('label', {}, 'Photos (6 maximum)', photos),
     h('button', {class: 'bouton bouton-plein', type: 'submit'}, 'Envoyer pour vérification'));
-  const pubs = h('div', {class: 'pile'}), acheteurs = h('div', {class: 'pile'}), opportunites = h('div', {class: 'pile'});
+  const pubs = h('div', {class: 'pile'}), acheteurs = h('div', {class: 'pile'}), opportunites = h('div', {class: 'pile'}), tableauBord = h('div');
+  sb.rpc('stats_vendeur').then(({data}) => {
+    const st = data && data[0]; if (!st) return;
+    const lienBoutique = location.origin + '/boutique.html?v=' + moi.id;
+    const case_ = (chiffre, libelle) => h('div', {class: 'stat'}, h('strong', {}, chiffre), h('span', {}, libelle));
+    tableauBord.replaceChildren(h('div', {class: 'carte tableau-bord'},
+      h('div', {class: 'stats'}, case_(st.vues_7j, 'vues (7 jours)'), case_(st.vues_30j, 'vues (30 jours)'), case_(st.en_cours, 'commandes en cours'), case_(st.livrees, 'ventes livrées'), case_(st.favoris, 'favoris'), case_(st.produits_publies, 'produits en ligne')),
+      h('p', {class: 'meta'}, 'Ventes livrées : ' + (st.ventes || 'aucune pour l’instant') + (st.nb_avis ? ' · ★ ' + Number(st.note).toFixed(1) + ' (' + st.nb_avis + ' avis)' : '')),
+      h('div', {class: 'actions'},
+        h('a', {class: 'bouton bouton-petit bouton-indigo', href: lienBoutique, target: '_blank', rel: 'noopener'}, 'Voir ma boutique publique'),
+        h('a', {class: 'bouton bouton-petit bouton-whatsapp', href: 'https://wa.me/?text=' + encodeURIComponent('Découvrez ma boutique sur MAKCISS CAPITAL : ' + lienBoutique), target: '_blank', rel: 'noopener'}, 'Partager ma boutique'))));
+  });
   coque('vendre', [h('div', {class: 'titre-vue'}, h('h1', {}, 'Mes produits'), h('a', {class: 'bouton bouton-petit bouton-indigo', href: '#argent'}, icone('argent'), 'Mon argent')),
+    tableauBord,
     h('div', {class: 'raccourcis-vendeur'}, h('a', {class: 'carte raccourci', href: '#argent'}, h('span', {class: 'grand-picto petit'}, icone('argent')), h('span', {}, h('strong', {}, 'Mon argent'), h('span', {class: 'meta'}, 'Factures, formule, comment mes clients me paient'))),
       h('a', {class: 'carte raccourci', href: '#tv'}, h('span', {class: 'grand-picto petit'}, icone('tv')), h('span', {}, h('strong', {}, 'Pub vidéo'), h('span', {class: 'meta'}, 'Créer une vidéo de mon produit pour MAXIS TV')))),
     h('h2', {class: 'titre-section-prive'}, icone('chercher'), 'Des acheteurs cherchent'), acheteurs,
@@ -1821,8 +1845,15 @@ function vueProfil() {
   const secu = h('div'), invit = h('div');
   blocDoubleProtection().then(b => secu.replaceChildren(b));
   blocInviter(invit);
+  const favs = h('div');
+  sb.from('favoris').select('produit:produits(id, titre, prix, devise, unite, statut)').eq('profil_id', moi.id).order('cree_le', {ascending: false}).limit(50).then(({data}) => {
+    const l = (data || []).map(f => f.produit).filter(x => x && x.statut === 'publie');
+    if (!l.length) return;
+    favs.replaceChildren(h('div', {class: 'carte'}, h('h2', {style: 'font-size:1.2rem'}, '♥ Mes favoris'),
+      h('div', {class: 'pile'}, l.map(x => h('a', {class: 'ligne lien-favori', href: '#produit/' + x.id}, h('span', {}, x.titre), h('strong', {}, argent(x.prix, x.devise)))))));
+  });
   coque('profil', [h('div', {class: 'titre-vue'}, h('h1', {}, 'Mon profil'), h('button', {class: 'bouton bouton-petit bouton-danger', onclick: () => sb.auth.signOut()}, 'Se déconnecter')),
-    invit, secu, blocPush(),
+    favs, invit, secu, blocPush(),
     h('p', {class: 'meta', style: 'margin-bottom:1rem'}, 'Rôle : ' + ROLES[moi.role] + ' · Statut : ' + (moi.statut === 'actif' ? 'actif' : moi.statut === 'a_verifier' ? 'en vérification' : 'suspendu')),
     form, h('p', {class: 'meta', style: 'margin-top:1rem'}, 'Pour supprimer votre compte et vos données, écrivez à makancissoko999@gmail.com.')]);
 }

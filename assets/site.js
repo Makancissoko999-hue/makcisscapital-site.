@@ -72,7 +72,7 @@ try { var codeInv = new URLSearchParams(location.search).get('invite'); if (code
           grille.appendChild(v); return;
         }
         data.forEach(function (p) {
-          var carte = el('a', 'carte-produit'); carte.href = 'app.html#produit/' + p.id;
+          var carte = el('a', 'carte-produit'); carte.href = 'produit.html?id=' + p.id;
           var img = el('div', 'carte-produit-image');
           if (p.photos && p.photos[0]) img.style.backgroundImage = 'url("' + photo(p.photos[0]) + '")'; else img.textContent = 'Pas de photo';
           carte.appendChild(img);
@@ -127,7 +127,7 @@ try { var codeInv = new URLSearchParams(location.search).get('invite'); if (code
         var piste = document.getElementById('pubs-piste');
         MAISON.slice(0, Math.max(1, 6 - data.length)).forEach(function (m) { data.push({maison: true, titre: m.titre, texte: m.texte, photo: m.photo, lien: m.lien}); });
         data.forEach(function (a) {
-          var c = el('a', 'pub'); c.href = a.maison ? a.lien : a.produit_id ? 'app.html#produit/' + a.produit_id : 'catalogue.html';
+          var c = el('a', 'pub'); c.href = a.maison ? a.lien : a.produit_id ? 'produit.html?id=' + a.produit_id : 'catalogue.html';
           var img = el('img'); img.src = a.maison ? a.photo : sbp.storage.from('publicites').getPublicUrl(a.image).data.publicUrl; img.alt = ''; img.loading = 'lazy';
           c.appendChild(img);
           var t = el('div', 'pub-texte');
@@ -171,4 +171,81 @@ try { var codeInv = new URLSearchParams(location.search).get('invite'); if (code
     });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', demarrerGuides); else demarrerGuides();
+
+  // ---------- Page produit publique (partageable) ----------
+  function sbPublic() { return window.supabase.createClient(window.MAKCISS_CONFIG.supabaseUrl, window.MAKCISS_CONFIG.supabaseAnonKey, {auth: {persistSession: false}}); }
+  function boutonsPartage(lien, texte) {
+    var z = el('div', 'partage');
+    var w = el('a', 'bouton bouton-whatsapp', 'Partager sur WhatsApp'); w.href = 'https://wa.me/?text=' + encodeURIComponent(texte + ' ' + lien); w.target = '_blank'; w.rel = 'noopener'; z.appendChild(w);
+    var f = el('a', 'bouton bouton-ligne-sombre', 'Facebook'); f.href = 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(lien); f.target = '_blank'; f.rel = 'noopener'; z.appendChild(f);
+    var c = el('button', 'bouton bouton-ligne-sombre', navigator.share ? 'Partager…' : 'Copier le lien'); c.type = 'button';
+    c.addEventListener('click', function () { if (navigator.share) navigator.share({title: texte, url: lien}).catch(function () {}); else if (navigator.clipboard) navigator.clipboard.writeText(lien).then(function () { c.textContent = 'Lien copié'; }); });
+    z.appendChild(c); return z;
+  }
+  var fiche = document.getElementById('fiche-produit');
+  if (fiche && window.supabase && window.MAKCISS_CONFIG) {
+    var sbf = sbPublic(), idp = new URLSearchParams(location.search).get('id');
+    var pasTrouve = function () { fiche.innerHTML = ''; var v = el('div', 'vide-public'); v.appendChild(el('strong', null, 'Ce produit n’est plus en vente.')); var a = el('a', 'bouton bouton-plein', 'Voir le marché'); a.href = 'catalogue.html'; v.appendChild(a); fiche.appendChild(v); };
+    if (!idp || !/^[0-9a-f-]{36}$/.test(idp)) pasTrouve();
+    else sbf.from('produits').select('id,titre,description,prix,devise,unite,photos,categorie,pays_livraison,vendeur_id,vendeur_affiche,vendeur_pays,vendeur_note,vendeur_nb_avis,stock_disponible').eq('id', idp).eq('statut', 'publie').maybeSingle().then(function (res) {
+      var p = res.data; if (!p) return pasTrouve();
+      document.title = p.titre + ' — MAKCISS CAPITAL';
+      sbf.rpc('produit_vue', {p_id: p.id});
+      fiche.innerHTML = '';
+      var gal = el('div', 'fiche-photos');
+      (p.photos && p.photos.length ? p.photos : [null]).forEach(function (c) {
+        if (!c) { gal.appendChild(el('div', 'fiche-sans-photo', 'Pas de photo')); return; }
+        var i = el('img'); i.src = sbf.storage.from('produits').getPublicUrl(c).data.publicUrl; i.alt = p.titre; i.loading = 'lazy'; gal.appendChild(i);
+      });
+      var info = el('div', 'fiche-info');
+      info.appendChild(el('span', 'etiquette-secteur', p.categorie));
+      info.appendChild(el('h1', null, p.titre));
+      info.appendChild(el('p', 'fiche-prix', Number(p.prix).toLocaleString('fr-FR') + ' ' + p.devise + ' / ' + p.unite));
+      var vend = el('a', 'fiche-vendeur'); vend.href = 'boutique.html?v=' + p.vendeur_id;
+      vend.appendChild(el('strong', null, '✓ ' + (p.vendeur_affiche || 'Vendeur vérifié')));
+      vend.appendChild(el('span', null, [p.vendeur_pays, p.vendeur_nb_avis ? '★ ' + Number(p.vendeur_note).toFixed(1) + ' (' + p.vendeur_nb_avis + ' avis)' : 'Nouveau vendeur', 'Voir sa boutique ›'].filter(Boolean).join(' · ')));
+      info.appendChild(vend);
+      if (p.pays_livraison && p.pays_livraison.length) info.appendChild(el('p', 'meta', 'Livraison : ' + p.pays_livraison.join(', ')));
+      if (p.stock_disponible != null) info.appendChild(el('p', 'meta', p.stock_disponible > 0 ? p.stock_disponible + ' disponibles' : 'Rupture de stock'));
+      var moyens = el('p', 'meta'); info.appendChild(moyens);
+      sbf.rpc('moyens_vendeur', {p_vendeur: p.vendeur_id}).then(function (r) { if (r.data && r.data.length) moyens.textContent = 'Paiement accepté : ' + r.data.join(', ') + ' (directement au vendeur)'; });
+      if (p.description) info.appendChild(el('p', 'fiche-description', p.description));
+      var actions = el('div', 'boutons');
+      var cmd = el('a', 'bouton bouton-plein', 'Commander'); cmd.href = 'app.html#produit/' + p.id; actions.appendChild(cmd);
+      var ecr = el('a', 'bouton bouton-indigo', 'Écrire au vendeur'); ecr.href = 'app.html#produit/' + p.id; actions.appendChild(ecr);
+      info.appendChild(actions);
+      info.appendChild(el('p', 'aide-publique', 'Vous payez le vendeur directement. MAKCISS CAPITAL ne garde jamais votre argent. Livraison confirmée par une photo du livreur.'));
+      info.appendChild(boutonsPartage(location.origin + '/produit.html?id=' + p.id, p.titre + ' — ' + Number(p.prix).toLocaleString('fr-FR') + ' ' + p.devise + ' sur MAKCISS CAPITAL'));
+      var bloc = el('div', 'fiche-grille'); bloc.appendChild(gal); bloc.appendChild(info); fiche.appendChild(bloc);
+    });
+  }
+
+  // ---------- Boutique publique d'un vendeur ----------
+  var boutique = document.getElementById('boutique');
+  if (boutique && window.supabase && window.MAKCISS_CONFIG) {
+    var sbb = sbPublic(), idv = new URLSearchParams(location.search).get('v'), gb = document.getElementById('boutique-grille');
+    if (!idv || !/^[0-9a-f-]{36}$/.test(idv)) boutique.innerHTML = '<p class="radar-etat">Boutique introuvable.</p>';
+    else sbb.from('produits').select('id,titre,prix,devise,unite,photos,categorie,pays_livraison,vendeur_affiche,vendeur_pays,vendeur_note,vendeur_nb_avis').eq('vendeur_id', idv).eq('statut', 'publie').order('cree_le', {ascending: false}).limit(120).then(function (res) {
+      var l = res.data || []; boutique.innerHTML = '';
+      if (!l.length) { boutique.appendChild(el('p', 'radar-etat', 'Cette boutique n’a pas de produit en vente pour l’instant.')); return; }
+      var v = l[0]; document.title = (v.vendeur_affiche || 'Boutique') + ' — MAKCISS CAPITAL';
+      var tete = el('div', 'boutique-tete');
+      var av = el('div', 'boutique-avatar', (v.vendeur_affiche || 'M').trim().charAt(0).toUpperCase()); tete.appendChild(av);
+      var t = el('div'); t.appendChild(el('h1', null, v.vendeur_affiche || 'Boutique'));
+      t.appendChild(el('p', 'meta', ['✓ Vendeur vérifié', v.vendeur_pays, v.vendeur_nb_avis ? '★ ' + Number(v.vendeur_note).toFixed(1) + ' (' + v.vendeur_nb_avis + ' avis)' : null, l.length + ' produit' + (l.length > 1 ? 's' : '')].filter(Boolean).join(' · ')));
+      t.appendChild(boutonsPartage(location.origin + '/boutique.html?v=' + idv, 'Découvrez la boutique ' + (v.vendeur_affiche || '') + ' sur MAKCISS CAPITAL'));
+      tete.appendChild(t); boutique.appendChild(tete);
+      l.forEach(function (p) {
+        var carte = el('a', 'carte-produit'); carte.href = 'produit.html?id=' + p.id;
+        var img = el('div', 'carte-produit-image');
+        if (p.photos && p.photos[0]) img.style.backgroundImage = 'url("' + sbb.storage.from('produits').getPublicUrl(p.photos[0]).data.publicUrl + '")'; else img.textContent = 'Pas de photo';
+        carte.appendChild(img);
+        var corps = el('div', 'carte-produit-corps');
+        corps.appendChild(el('h3', null, p.titre));
+        corps.appendChild(el('p', 'prix', Number(p.prix).toLocaleString('fr-FR') + ' ' + p.devise + ' / ' + p.unite));
+        if (p.pays_livraison && p.pays_livraison.length) corps.appendChild(el('p', 'meta', 'Livre : ' + p.pays_livraison.join(', ')));
+        carte.appendChild(corps); gb.appendChild(carte);
+      });
+    });
+  }
 })();
