@@ -71,7 +71,23 @@ let moi = null;      // profil connecté
 let nonLus = 0;
 let canalPerso = null;
 
-sb.auth.onAuthStateChange((evt) => { if (evt === 'SIGNED_OUT' || evt === 'SIGNED_IN') demarrer(); });
+sb.auth.onAuthStateChange((evt) => {
+  if (evt === 'PASSWORD_RECOVERY') return afficherNouveauMotDePasse();
+  if (evt === 'SIGNED_OUT' || evt === 'SIGNED_IN') demarrer();
+});
+function afficherNouveauMotDePasse() {
+  const msg = h('div');
+  const form = h('form', {class: 'form', onsubmit: async ev => {
+    ev.preventDefault();
+    const {error} = await sb.auth.updateUser({password: new FormData(form).get('motdepasse')});
+    if (error) return msg.replaceChildren(alerte(erreurLisible(error)));
+    msg.replaceChildren(alerte('Mot de passe changé. Vous êtes connecté.', 'ok'));
+    setTimeout(() => { location.hash = 'catalogue'; demarrer(); }, 1200);
+  }}, msg,
+    h('label', {}, 'Nouveau mot de passe', h('input', {name: 'motdepasse', type: 'password', required: true, minlength: 8, autocomplete: 'new-password'}), h('span', {class: 'aide'}, 'Au moins 8 caractères.')),
+    h('button', {class: 'bouton bouton-indigo', type: 'submit'}, 'Enregistrer le mot de passe'));
+  racine.replaceChildren(h('main', {class: 'app-corps contenu', id: 'principal'}, h('div', {class: 'titre-vue'}, h('h1', {}, 'Nouveau mot de passe')), form));
+}
 window.addEventListener('hashchange', () => afficher());
 demarrer();
 
@@ -149,7 +165,13 @@ function afficherConnexion(mode = 'connexion', message, rolePrevu) {
         if (error) throw error;
         if (!data.session) afficherConnexion('connexion', alerte('Compte créé. Ouvrez le lien reçu par email pour confirmer, puis connectez-vous.', 'ok'));
       }
-    } catch (e) { msg.replaceChildren(alerte(erreurLisible(e))); }
+    } catch (e) {
+      msg.replaceChildren(alerte(erreurLisible(e)));
+      if (/Email not confirmed/i.test(e.message || '')) msg.append(h('button', {type: 'button', class: 'bascule', onclick: async () => {
+        const {error} = await sb.auth.resend({type: 'signup', email: f.get('email'), options: {emailRedirectTo: location.origin + location.pathname}});
+        msg.replaceChildren(error ? alerte(erreurLisible(error)) : alerte('Nouvel email de confirmation envoyé. Regardez aussi dans les spams.', 'ok'));
+      }}, 'Renvoyer l’email de confirmation'));
+    }
     bouton.disabled = false;
   }},
     msg, ...champs,
@@ -158,6 +180,12 @@ function afficherConnexion(mode = 'connexion', message, rolePrevu) {
       mode === 'inscription' ? h('span', {class: 'aide'}, 'Au moins 8 caractères.') : null),
     h('button', {class: 'bouton bouton-indigo', type: 'submit'}, mode === 'connexion' ? 'Se connecter' : 'Créer mon compte'),
     mode === 'inscription' ? h('p', {class: 'aide'}, 'Les comptes vendeur et livreur sont vérifiés par MAKCISS CAPITAL avant activation. Vos données sont traitées selon notre ', h('a', {href: 'confidentialite.html'}, 'politique de confidentialité'), '.') : null,
+    mode === 'connexion' ? h('p', {}, h('button', {type: 'button', class: 'bascule', onclick: async () => {
+      const email = form.querySelector('input[name=email]').value.trim();
+      if (!email) return msg.replaceChildren(alerte('Saisissez d’abord votre email, puis touchez « Mot de passe oublié ».', 'info'));
+      const {error} = await sb.auth.resetPasswordForEmail(email, {redirectTo: location.origin + location.pathname});
+      msg.replaceChildren(error ? alerte(erreurLisible(error)) : alerte('Si un compte existe avec cet email, un lien pour choisir un nouveau mot de passe vient d’être envoyé.', 'ok'));
+    }}, 'Mot de passe oublié ?')) : null,
     h('p', {}, mode === 'connexion' ? 'Pas encore de compte ? ' : 'Déjà inscrit ? ',
       h('button', {type: 'button', class: 'bascule', onclick: () => afficherConnexion(mode === 'connexion' ? 'inscription' : 'connexion')}, mode === 'connexion' ? 'Créer un compte' : 'Se connecter')));
   racine.replaceChildren(h('div', {class: 'app'},
