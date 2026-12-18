@@ -44,7 +44,10 @@ const ICONES = {
   sejour: 'M3 6h18v12H3zM8 13a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM13 9l2 2 3-3M13 15h5',
   selfie: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0M17 3h4v4',
   sablier: 'M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9',
-  academie: 'M2 9l10-5 10 5-10 5zM6 11v5c3 2 9 2 12 0v-5'
+  academie: 'M2 9l10-5 10 5-10 5zM6 11v5c3 2 9 2 12 0v-5',
+  video: 'M3 7h12v10H3zM15 10l6-3v10l-6-3',
+  pub: 'M3 10v4h3l6 4V6L6 10zM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12',
+  alerte: 'M12 3l10 18H2zM12 10v5M12 18h.01'
 };
 function icone(nom) {
   const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -245,7 +248,7 @@ async function vueProduit(id) {
     h('label', {}, 'Note pour le vendeur', h('input', {name: 'note'})),
     h('p', {class: 'aide'}, 'Le paiement se règle à la livraison ou directement avec le vendeur. MAKCISS CAPITAL ne détient jamais votre argent.'),
     h('button', {class: 'bouton bouton-plein', type: 'submit'}, 'Envoyer la commande'));
-  const proprietaire = p.vendeur_id === moi.id;
+  const proprietaire = p.vendeur_id === moi.id, zoneSignal = h('div');
   coque('catalogue', [
     h('p', {}, h('a', {href: '#catalogue'}, 'Retour au catalogue')),
     h('div', {class: 'fiche'},
@@ -255,7 +258,9 @@ async function vueProduit(id) {
           h('p', {class: 'meta'}, p.categorie + (p.stock_disponible != null ? ' · ' + p.stock_disponible + ' disponibles' : '')),
           p.pays_livraison.length ? h('p', {class: 'meta'}, 'Livraison possible : ' + p.pays_livraison.join(', ')) : null,
           h('p', {style: 'margin-top:1rem;white-space:pre-line'}, p.description),
-          p.vendeur_affiche ? h('p', {class: 'meta', style: 'margin-top:1rem'}, 'Vendeur : ' + p.vendeur_affiche + (p.vendeur_pays ? ', ' + p.vendeur_pays : '')) : null)),
+          p.vendeur_affiche ? h('p', {class: 'meta', style: 'margin-top:1rem'}, 'Vendeur vérifié : ' + p.vendeur_affiche + (p.vendeur_pays ? ', ' + p.vendeur_pays : '')) : null,
+          h('p', {style: 'margin-top:.3rem'}, etoiles(p.vendeur_note, p.vendeur_nb_avis)),
+          proprietaire ? null : h('div', {style: 'margin-top:.8rem'}, boutonSignaler({cible_produit: p.id}, zoneSignal), zoneSignal))),
       h('div', {class: 'pile'}, zone, proprietaire ? alerte('C’est votre produit.', 'info') : [form,
         h('button', {class: 'bouton bouton-indigo', onclick: async () => {
           const {data, error} = await sb.rpc('ouvrir_conversation', {p_produit: p.id});
@@ -308,6 +313,12 @@ function carteCommande(c, livreurs) {
     if (error) return msg.replaceChildren(alerte(error.message));
     location.hash = 'conversation/' + data;
   }}, 'Discuter'));
+  if (moi.id === c.client_id && c.statut === 'livree') {
+    const zoneAvis = h('div');
+    sb.from('avis').select('note').eq('commande_id', c.id).then(({data}) => zoneAvis.replaceChildren(data && data.length
+      ? h('p', {class: 'meta'}, 'Votre note : ' + '★'.repeat(data[0].note)) : formAvis(c, () => zoneAvis.replaceChildren(alerte('Merci pour votre avis.', 'ok')))));
+    actions.push(zoneAvis);
+  }
   if (c.preuve_livraison) actions.push(h('button', {class: 'bouton bouton-petit', style: 'background:#E3F1EA;color:var(--baobab)', onclick: async () => {
     const {data} = await sb.storage.from('preuves').createSignedUrl(c.preuve_livraison, 600);
     if (data) window.open(data.signedUrl, '_blank', 'noopener');
@@ -402,6 +413,7 @@ async function vueConversation(id) {
 
   coque('messages', [h('div', {class: 'chat'},
     h('div', {class: 'chat-haut'}, h('div', {}, h('h2', {}, nomAutres), h('p', {class: 'meta'}, conv.commande ? 'Commande ' + conv.commande.numero : conv.produit ? conv.produit.titre : '')),
+      autres.length === 1 ? h('button', {class: 'icone-bouton appel', type: 'button', 'aria-label': 'Appel vidéo avec ' + nomAutres, onclick: () => appeler(autres[0], id, true)}, icone('video')) : null,
       autres.length === 1 ? h('button', {class: 'icone-bouton appel', type: 'button', 'aria-label': 'Appeler ' + nomAutres, onclick: () => appeler(autres[0], id)}, icone('telephone')) : null),
     fil, info,
     h('form', {class: 'saisie', onsubmit: ev => { ev.preventDefault(); const t = texte.value.trim(); if (t) { envoyer({type: 'texte', contenu: t}); texte.value = ''; } }},
@@ -432,7 +444,7 @@ function ecouterAppels() {
   if (canalPerso) sb.removeChannel(canalPerso);
   canalPerso = sb.channel('u-' + moi.id).on('broadcast', {event: 'sonnerie'}, ({payload}) => {
     if (appel) return; // déjà en appel
-    afficherEcranAppel(payload.nom + ' vous appelle', 'Appel audio MAKCISS', [
+    afficherEcranAppel(payload.nom + ' vous appelle', payload.video ? 'Appel vidéo MAKCISS' : 'Appel audio MAKCISS', [
       h('button', {class: 'bouton decrocher', onclick: () => rejoindre(payload, true)}, 'Décrocher'),
       h('button', {class: 'bouton raccrocher', onclick: () => { envoyerA(payload.de, 'refus', {}); fermerEcran(); }}, 'Refuser')]);
   }).on('broadcast', {event: 'refus'}, () => { terminer('Appel refusé.'); }).subscribe();
@@ -443,35 +455,73 @@ async function envoyerA(id, evenement, payload) {
   await c.send({type: 'broadcast', event: evenement, payload});
   sb.removeChannel(c);
 }
+// L'écran d'appel reste le même pendant tout l'appel : seules les lignes de texte et les boutons changent,
+// pour ne jamais couper les vidéos en cours.
 function afficherEcranAppel(titre, texte, boutons) {
-  fermerEcran();
-  document.body.append(h('div', {class: 'ecran-appel', id: 'ecran-appel', role: 'dialog', 'aria-modal': 'true', 'aria-label': titre},
-    h('h2', {}, titre), h('p', {id: 'appel-etat'}, texte), h('div', {class: 'boutons'}, boutons)));
+  let e = document.getElementById('ecran-appel');
+  if (!e) {
+    e = h('div', {class: 'ecran-appel', id: 'ecran-appel', role: 'dialog', 'aria-modal': 'true'},
+      h('div', {class: 'zone-video', id: 'zone-video'}), h('h2', {}), h('p', {id: 'appel-etat'}), h('div', {class: 'boutons'}));
+    document.body.append(e);
+  }
+  e.setAttribute('aria-label', titre);
+  e.querySelector('h2').textContent = titre;
+  e.querySelector('#appel-etat').textContent = texte;
+  e.querySelector('.boutons').replaceChildren(...boutons);
+}
+function boutonsEnAppel() {
+  const b = [];
+  const micro = h('button', {class: 'bouton bouton-commande', 'aria-pressed': 'false', onclick: () => {
+    const t = appel && appel.flux.getAudioTracks()[0]; if (!t) return;
+    t.enabled = !t.enabled; micro.setAttribute('aria-pressed', String(!t.enabled)); micro.replaceChildren(icone('micro'), t.enabled ? 'Couper le micro' : 'Micro coupé');
+  }}, icone('micro'), 'Couper le micro');
+  b.push(micro);
+  if (appel && appel.video) {
+    const cam = h('button', {class: 'bouton bouton-commande', 'aria-pressed': 'false', onclick: () => {
+      const t = appel && appel.flux.getVideoTracks()[0]; if (!t) return;
+      t.enabled = !t.enabled; cam.setAttribute('aria-pressed', String(!t.enabled)); cam.replaceChildren(icone('video'), t.enabled ? 'Couper la caméra' : 'Caméra coupée');
+    }}, icone('video'), 'Couper la caméra');
+    b.push(cam);
+  }
+  b.push(h('button', {class: 'bouton raccrocher', onclick: () => terminer()}, 'Raccrocher'));
+  return b;
 }
 function fermerEcran() { document.getElementById('ecran-appel')?.remove(); }
-async function appeler(autre, conversation) {
+async function appeler(autre, conversation, video = false) {
   if (appel) return;
   const salle = 'appel-' + conversation + '-' + Date.now();
-  afficherEcranAppel('Appel de ' + (autre.entreprise || autre.nom), 'Sonnerie…', [h('button', {class: 'bouton raccrocher', onclick: () => terminer()}, 'Raccrocher')]);
-  await rejoindre({salle, de: moi.id, nom: moi.nom, conversation}, false);
-  envoyerA(autre.id, 'sonnerie', {salle, de: moi.id, nom: moi.nom, conversation});
+  afficherEcranAppel((video ? 'Appel vidéo : ' : 'Appel : ') + (autre.entreprise || autre.nom), 'Sonnerie…', [h('button', {class: 'bouton raccrocher', onclick: () => terminer()}, 'Raccrocher')]);
+  await rejoindre({salle, de: moi.id, nom: moi.nom, conversation, video}, false);
+  if (!appel) return;
+  envoyerA(autre.id, 'sonnerie', {salle, de: moi.id, nom: moi.nom, conversation, video});
   appel.delai = setTimeout(() => appel && !appel.connecte && terminer('Pas de réponse.'), 45000);
 }
 async function rejoindre(info, appele) {
   let flux;
-  try { flux = await navigator.mediaDevices.getUserMedia({audio: true}); }
-  catch (e) { afficherEcranAppel('Micro indisponible', 'Autorisez le micro dans votre navigateur pour appeler.', [h('button', {class: 'bouton bouton-plein', onclick: fermerEcran}, 'Fermer')]); return; }
+  const video = !!info.video;
+  try { flux = await navigator.mediaDevices.getUserMedia({audio: true, video: video ? {facingMode: 'user', width: {ideal: 1280}, height: {ideal: 720}} : false}); }
+  catch (e) {
+    afficherEcranAppel(video ? 'Caméra ou micro indisponible' : 'Micro indisponible', video ? 'Autorisez la caméra et le micro dans votre navigateur pour un appel vidéo.' : 'Autorisez le micro dans votre navigateur pour appeler.', [h('button', {class: 'bouton bouton-plein', onclick: fermerEcran}, 'Fermer')]);
+    if (appele) envoyerA(info.de, 'refus', {});
+    return;
+  }
   const pc = new RTCPeerConnection(ICE);
-  const son = h('audio', {autoplay: true}); document.body.append(son);
+  const son = video ? h('video', {autoplay: true, playsinline: true, class: 'video-distante'}) : h('audio', {autoplay: true});
+  if (video) {
+    if (!document.getElementById('zone-video')) afficherEcranAppel('Connexion…', '', []);
+    const apercu = h('video', {autoplay: true, playsinline: true, muted: true, class: 'video-locale'}); apercu.muted = true; apercu.srcObject = flux;
+    document.getElementById('zone-video').replaceChildren(son, apercu);
+    document.getElementById('ecran-appel').classList.add('en-video');
+  } else document.body.append(son);
   flux.getTracks().forEach(t => pc.addTrack(t, flux));
   pc.ontrack = e => { son.srcObject = e.streams[0]; };
   const canal = sb.channel(info.salle, {config: {broadcast: {self: false}}});
-  appel = {pc, flux, son, canal, debut: null, connecte: false, conversation: info.conversation, appelant: !appele};
+  appel = {pc, flux, son, canal, video, debut: null, connecte: false, conversation: info.conversation, appelant: !appele};
   pc.onicecandidate = e => e.candidate && canal.send({type: 'broadcast', event: 'ice', payload: e.candidate.toJSON()});
   pc.onconnectionstatechange = () => {
     if (pc.connectionState === 'connected' && appel) {
       appel.connecte = true; appel.debut = Date.now();
-      afficherEcranAppel('En communication', 'Appel audio chiffré de bout en bout.', [h('button', {class: 'bouton raccrocher', onclick: () => terminer()}, 'Raccrocher')]);
+      afficherEcranAppel('En communication', appel.video ? 'Vidéo chiffrée de bout en bout.' : 'Appel audio chiffré de bout en bout.', boutonsEnAppel());
     }
     if (['failed', 'disconnected'].includes(pc.connectionState)) terminer(pc.connectionState === 'failed' ? 'La connexion a échoué (réseau trop restrictif).' : 'Appel terminé.');
   };
@@ -485,18 +535,19 @@ async function rejoindre(info, appele) {
     })
     .on('broadcast', {event: 'fin'}, () => terminer('Appel terminé.'));
   await new Promise(r => canal.subscribe(s => s === 'SUBSCRIBED' && r()));
-  if (appele) { afficherEcranAppel('Connexion…', 'Mise en relation audio.', [h('button', {class: 'bouton raccrocher', onclick: () => terminer()}, 'Raccrocher')]); canal.send({type: 'broadcast', event: 'pret', payload: {}}); }
+  if (appele) { afficherEcranAppel('Connexion…', video ? 'Mise en relation vidéo.' : 'Mise en relation audio.', [h('button', {class: 'bouton raccrocher', onclick: () => terminer()}, 'Raccrocher')]); canal.send({type: 'broadcast', event: 'pret', payload: {}}); }
 }
 async function terminer(message) {
   if (!appel) { fermerEcran(); return; }
   const a = appel; appel = null;
   clearTimeout(a.delai);
   try { a.canal.send({type: 'broadcast', event: 'fin', payload: {}}); } catch (e) {}
-  a.pc.close(); a.flux.getTracks().forEach(t => t.stop()); a.son.remove(); sb.removeChannel(a.canal);
+  a.pc.close(); a.flux.getTracks().forEach(t => t.stop()); a.son.srcObject = null; a.son.remove(); sb.removeChannel(a.canal);
+  fermerEcran();
   if (a.appelant) {
-    const duree = a.debut ? Math.round((Date.now() - a.debut) / 1000) : 0;
+    const duree = a.debut ? Math.round((Date.now() - a.debut) / 1000) : 0, genre = a.video ? 'Appel vidéo' : 'Appel audio';
     await sb.from('messages').insert({conversation_id: a.conversation, auteur_id: moi.id, type: 'appel',
-      contenu: duree ? 'Appel audio, ' + (duree >= 60 ? Math.floor(duree / 60) + ' min ' : '') + (duree % 60) + ' s' : 'Appel audio sans réponse'});
+      contenu: duree ? genre + ', ' + (duree >= 60 ? Math.floor(duree / 60) + ' min ' : '') + (duree % 60) + ' s' : genre + ' sans réponse'});
   }
   if (message) { afficherEcranAppel(message, '', [h('button', {class: 'bouton bouton-plein', onclick: fermerEcran}, 'Fermer')]); setTimeout(fermerEcran, 2500); }
   else fermerEcran();
@@ -513,8 +564,9 @@ async function vueVendre() {
     bouton.disabled = true; msg.replaceChildren(alerte('Envoi en cours…', 'info'));
     const chemins = [];
     for (const fichier of [...photos.files].slice(0, 6)) {
-      const chemin = moi.id + '/' + Date.now() + '-' + fichier.name.replace(/[^\w.-]/g, '_');
-      const {error} = await sb.storage.from('produits').upload(chemin, fichier);
+      const chemin = moi.id + '/' + Date.now() + '-' + chemins.length + '.jpg';
+      let corps; try { corps = await compresser(fichier); } catch (e) { bouton.disabled = false; return msg.replaceChildren(alerte('Photo illisible : ' + fichier.name)); }
+      const {error} = await sb.storage.from('produits').upload(chemin, corps, {contentType: 'image/jpeg'});
       if (error) { bouton.disabled = false; return msg.replaceChildren(alerte(error.message)); }
       chemins.push(chemin);
     }
@@ -537,7 +589,10 @@ async function vueVendre() {
     h('label', {}, 'Pays de livraison', h('input', {name: 'pays', placeholder: 'Espagne, France, Mali'}), h('span', {class: 'aide'}, 'Séparés par des virgules.')),
     h('label', {}, 'Photos (6 maximum)', photos),
     h('button', {class: 'bouton bouton-plein', type: 'submit'}, 'Envoyer pour vérification'));
-  coque('vendre', [h('div', {class: 'titre-vue'}, h('h1', {}, 'Mes produits')), h('div', {class: 'fiche'}, zone, form)]);
+  const pubs = h('div', {class: 'pile'});
+  coque('vendre', [h('div', {class: 'titre-vue'}, h('h1', {}, 'Mes produits')), h('div', {class: 'fiche'}, zone, form),
+    h('h2', {class: 'titre-section-prive'}, icone('pub'), 'Mes publicités'), pubs]);
+  vosPublicites(pubs);
   async function charger() {
     const {data, error} = await sb.from('produits').select('*').eq('vendeur_id', moi.id).order('cree_le', {ascending: false});
     if (error) return zone.replaceChildren(alerte(error.message));
@@ -550,6 +605,85 @@ async function vueVendre() {
         p.statut === 'publie' ? h('a', {class: 'bouton bouton-petit bouton-indigo', href: '#produit/' + p.id}, 'Voir') : null))));
   }
   charger();
+}
+
+// ---------- Publicités du vendeur ----------
+const pubPublique = chemin => sb.storage.from('publicites').getPublicUrl(chemin).data.publicUrl;
+async function vosPublicites(bloc) {
+  const msg = h('div'), liste = h('div', {class: 'pile'});
+  const {data: mesProduits} = await sb.from('produits').select('id, titre').eq('vendeur_id', moi.id).eq('statut', 'publie');
+  const image = champPhoto('image', 'Image de la publicité', 'Une belle photo, au format paysage de préférence.', 'photo', 'environment', true);
+  const form = h('form', {class: 'form', onsubmit: async ev => {
+    ev.preventDefault(); const f = new FormData(form), bouton = form.querySelector('button[type=submit]');
+    bouton.disabled = true; msg.replaceChildren(alerte('Envoi en cours…', 'info'));
+    try {
+      const chemin = moi.id + '/' + Date.now() + '.jpg';
+      const {error: e1} = await sb.storage.from('publicites').upload(chemin, await compresser(f.get('image')), {contentType: 'image/jpeg'});
+      if (e1) throw e1;
+      const {error} = await sb.from('annonces').insert({vendeur_id: moi.id, titre: f.get('titre'), texte: f.get('texte') || '', image: chemin, produit_id: f.get('produit') || null});
+      if (error) throw error;
+      form.reset(); msg.replaceChildren(alerte('Publicité envoyée. Elle s’affichera 30 jours sur l’accueil après vérification.', 'ok')); charger();
+    } catch (e) { msg.replaceChildren(alerte(erreurLisible(e))); }
+    bouton.disabled = false;
+  }}, msg,
+    h('label', {}, 'Titre (court et fort)', h('input', {name: 'titre', required: true, minlength: 3, maxlength: 80, placeholder: 'Ex. Riz parfumé : livraison en 48 h'})),
+    h('label', {}, 'Texte', h('textarea', {name: 'texte', rows: 2, maxlength: 200})),
+    h('label', {}, 'Produit mis en avant', h('select', {name: 'produit'}, h('option', {value: ''}, 'Aucun'), (mesProduits || []).map(p => h('option', {value: p.id}, p.titre)))),
+    image,
+    h('button', {class: 'bouton bouton-plein', type: 'submit'}, 'Envoyer la publicité'));
+  async function charger() {
+    const {data, error} = await sb.from('annonces').select('*').eq('vendeur_id', moi.id).order('cree_le', {ascending: false});
+    if (error) return liste.replaceChildren(alerte(error.message));
+    liste.replaceChildren(...(data.length ? data.map(a => h('article', {class: 'carte carte-pub'},
+      h('img', {src: pubPublique(a.image), alt: ''}),
+      h('div', {}, h('div', {class: 'ligne'}, h('h3', {}, a.titre), h('span', {class: 'etat ' + (a.statut === 'publie' ? 'etat-service' : 'etat-construction')},
+        a.statut === 'publie' ? (new Date(a.fin_le) > new Date() ? 'En ligne jusqu’au ' + new Date(a.fin_le).toLocaleDateString('fr-FR') : 'Terminée') : ETATS_PROD[a.statut])),
+        a.texte ? h('p', {class: 'meta'}, a.texte) : null,
+        h('button', {class: 'bouton bouton-petit bouton-danger', onclick: async () => { if (!confirm('Supprimer cette publicité ?')) return; await sb.from('annonces').delete().eq('id', a.id); charger(); }}, 'Supprimer')))) :
+      [vide('Aucune publicité', 'Faites connaître vos produits sur la page d’accueil du marché.')]));
+  }
+  bloc.replaceChildren(h('details', {class: 'carte lecon'}, h('summary', {}, h('strong', {}, '+ Créer une publicité')), form), liste);
+  charger();
+}
+
+// ---------- Avis et signalements ----------
+function etoiles(note, nb) {
+  if (!nb) return h('span', {class: 'meta'}, 'Pas encore d’avis');
+  return h('span', {class: 'etoiles', 'aria-label': note + ' sur 5, ' + nb + ' avis'}, '★'.repeat(Math.round(note)) + '☆'.repeat(5 - Math.round(note)), h('span', {class: 'meta'}, ' ' + Number(note).toLocaleString('fr-FR') + ' · ' + nb + ' avis'));
+}
+function formAvis(c, apres) {
+  const msg = h('div');
+  let note = 0;
+  const boutons = [1, 2, 3, 4, 5].map(n => h('button', {type: 'button', class: 'etoile', 'aria-label': n + ' étoile' + (n > 1 ? 's' : ''), onclick: () => {
+    note = n; boutons.forEach((b, i) => b.classList.toggle('active', i < n));
+  }}, '★'));
+  const form = h('form', {class: 'form form-avis', onsubmit: async ev => {
+    ev.preventDefault();
+    if (!note) return msg.replaceChildren(alerte('Touchez une étoile pour donner votre note.', 'info'));
+    const {error} = await sb.from('avis').insert({commande_id: c.id, client_id: moi.id, vendeur_id: c.vendeur_id, note, commentaire: new FormData(form).get('commentaire') || ''});
+    if (error) return msg.replaceChildren(alerte(/duplicate/.test(error.message) ? 'Vous avez déjà noté cette commande.' : error.message));
+    apres();
+  }}, h('strong', {}, 'Notez le vendeur'), h('div', {class: 'etoiles-choix'}, boutons),
+    h('input', {name: 'commentaire', maxlength: 500, placeholder: 'Un mot sur le produit et le vendeur (facultatif)'}), msg,
+    h('button', {class: 'bouton bouton-petit bouton-indigo', type: 'submit'}, 'Envoyer mon avis'));
+  return form;
+}
+const MOTIFS = {arnaque: 'Arnaque ou tentative d’escroquerie', faux_produit: 'Faux produit ou photo trompeuse', comportement: 'Comportement insultant ou menaçant', autre: 'Autre problème'};
+function boutonSignaler(cible, zone) {
+  return h('button', {class: 'bouton bouton-petit bouton-signaler', type: 'button', onclick: () => {
+    const msg = h('div');
+    const form = h('form', {class: 'form carte', onsubmit: async ev => {
+      ev.preventDefault(); const f = new FormData(form);
+      const {error} = await sb.from('signalements').insert({auteur_id: moi.id, ...cible, motif: f.get('motif'), details: f.get('details') || ''});
+      if (error) return msg.replaceChildren(alerte(error.message));
+      zone.replaceChildren(alerte('Merci. Votre signalement est arrivé chez MAKCISS CAPITAL et sera examiné.', 'ok'));
+    }}, h('strong', {}, 'Signaler un problème'), msg,
+      h('fieldset', {class: 'motifs'}, Object.entries(MOTIFS).map(([k, l], i) => h('label', {}, h('input', {type: 'radio', name: 'motif', value: k, required: true, checked: i === 0}), l))),
+      h('label', {}, 'Ce qui s’est passé', h('textarea', {name: 'details', rows: 3, maxlength: 1000})),
+      h('div', {class: 'actions'}, h('button', {class: 'bouton bouton-petit bouton-danger', type: 'submit'}, 'Envoyer le signalement'),
+        h('button', {class: 'bouton bouton-petit', type: 'button', onclick: () => zone.replaceChildren()}, 'Annuler')));
+    zone.replaceChildren(form);
+  }}, '⚠ Signaler');
 }
 
 // ---------- Espace privé du fondateur ----------
@@ -654,12 +788,14 @@ async function vueVerification() {
 // ---------- Espace privé du fondateur ----------
 async function vuePrive() {
   if (moi.role !== 'fondateur') return vueCatalogue();
-  const identites = h('div', {class: 'pile'}), produits = h('div', {class: 'pile'}), academie = h('div', {class: 'pile'}), radar = h('div', {class: 'pile'});
+  const identites = h('div', {class: 'pile'}), publicites = h('div', {class: 'pile'}), signaux = h('div', {class: 'pile'}), produits = h('div', {class: 'pile'}), academie = h('div', {class: 'pile'}), radar = h('div', {class: 'pile'});
   const section = (titre, ic, bloc) => [h('h2', {class: 'titre-section-prive'}, icone(ic), titre), bloc];
   coque('prive', [h('div', {class: 'titre-vue'}, h('h1', {}, 'Espace privé')),
     alerte('Visible par vous seul : la base refuse ces données à tout autre compte.', 'info'),
     ...section('Identités à contrôler', 'verification', identites),
+    ...section('Signalements', 'alerte', signaux),
     ...section('Produits à valider', 'vendre', produits),
+    ...section('Publicités à valider', 'pub', publicites),
     ...section('Académie', 'academie', academie),
     ...section('Radar privé', 'catalogue', radar)]);
 
@@ -708,6 +844,32 @@ async function vuePrive() {
     h('div', {class: 'actions'},
       h('button', {class: 'bouton bouton-petit bouton-indigo', onclick: async () => { await sb.from('produits').update({statut: 'publie'}).eq('id', p.id); vuePrive(); }}, 'Publier'),
       h('button', {class: 'bouton bouton-petit bouton-danger', onclick: async () => { await sb.from('produits').update({statut: 'retire'}).eq('id', p.id); vuePrive(); }}, 'Refuser')))) : [vide('Rien à valider', 'Les produits envoyés par les vendeurs apparaîtront ici.')]));
+
+  // Signalements
+  const {data: ss, error: es} = await sb.from('signalements').select('*, auteur:profils!signalements_auteur_id_fkey(nom), cible:profils!signalements_cible_profil_fkey(id, nom, entreprise, statut), produit:produits(titre)').eq('statut', 'ouvert').order('cree_le');
+  signaux.replaceChildren(...(es ? [alerte(es.message)] : ss.length ? ss.map(x => h('article', {class: 'carte'},
+    h('div', {class: 'ligne'}, h('h3', {}, MOTIFS[x.motif]), h('span', {class: 'meta'}, date(x.cree_le))),
+    h('p', {class: 'meta'}, 'Par ' + (x.auteur ? x.auteur.nom : '?') + ' · contre ' + (x.cible ? (x.cible.entreprise || x.cible.nom) : '?') + (x.produit ? ' · produit « ' + x.produit.titre + ' »' : '')),
+    x.details ? h('p', {style: 'white-space:pre-line'}, x.details) : null,
+    h('div', {class: 'actions'},
+      x.cible && x.cible.statut !== 'suspendu' ? h('button', {class: 'bouton bouton-petit bouton-danger', onclick: async () => {
+        if (!confirm('Suspendre ' + (x.cible.entreprise || x.cible.nom) + ' ? Il ne pourra plus rien faire sur le marché.')) return;
+        await sb.from('profils').update({statut: 'suspendu'}).eq('id', x.cible.id);
+        if (x.cible_produit) await sb.from('produits').update({statut: 'retire'}).eq('id', x.cible_produit);
+        await sb.from('signalements').update({statut: 'traite'}).eq('id', x.id); vuePrive();
+      }}, 'Suspendre le compte') : null,
+      h('button', {class: 'bouton bouton-petit bouton-indigo', onclick: async () => { await sb.from('signalements').update({statut: 'traite'}).eq('id', x.id); vuePrive(); }}, 'Classer')))) :
+    [vide('Aucun signalement', 'Les membres peuvent signaler une arnaque depuis une fiche produit.')]));
+
+  // Publicités
+  const {data: as} = await sb.from('annonces').select('*').eq('statut', 'en_verification').order('cree_le');
+  publicites.replaceChildren(...(as && as.length ? as.map(a => h('article', {class: 'carte carte-pub'},
+    h('img', {src: pubPublique(a.image), alt: ''}),
+    h('div', {}, h('h3', {}, a.titre), h('p', {class: 'meta'}, a.vendeur_affiche + (a.texte ? ' · ' + a.texte : '')),
+      h('div', {class: 'actions'},
+        h('button', {class: 'bouton bouton-petit bouton-indigo', onclick: async () => { await sb.from('annonces').update({statut: 'publie'}).eq('id', a.id); vuePrive(); }}, 'Publier 30 jours'),
+        h('button', {class: 'bouton bouton-petit bouton-danger', onclick: async () => { await sb.from('annonces').update({statut: 'retire'}).eq('id', a.id); vuePrive(); }}, 'Refuser'))))) :
+    [vide('Aucune publicité à valider', 'Les publicités créées par les vendeurs apparaîtront ici.')]));
 
   // Académie
   const msgA = h('div');

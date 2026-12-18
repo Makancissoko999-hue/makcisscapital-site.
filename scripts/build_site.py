@@ -273,6 +273,13 @@ f"""<section class="heros heros-marche">
   </div>
 </section>
 
+<section class="section section-pubs" id="pubs" hidden>
+  <div class="contenu">
+    <div class="ligne-titre"><h2>À la une</h2><a class="lien-fort" href="app.html#inscription-vendeur">Faire ma publicité</a></div>
+    <div class="pubs-piste" id="pubs-piste"></div>
+  </div>
+</section>
+
 <section class="section section-claire">
   <div class="contenu">
     <div class="ligne-titre"><h2>Nouveautés du marché</h2><a class="lien-fort" href="catalogue.html">Tout voir</a></div>

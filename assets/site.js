@@ -53,7 +53,7 @@
     var minuterie;
     function photo(chemin) { return sb.storage.from('produits').getPublicUrl(chemin).data.publicUrl; }
     function charger() {
-      var req = sb.from('produits').select('id,titre,prix,devise,unite,photos,categorie,pays_livraison,vendeur_affiche,vendeur_pays').eq('statut', 'publie').order('cree_le', {ascending: false}).limit(max);
+      var req = sb.from('produits').select('id,titre,prix,devise,unite,photos,categorie,pays_livraison,vendeur_affiche,vendeur_pays,vendeur_note,vendeur_nb_avis').eq('statut', 'publie').order('cree_le', {ascending: false}).limit(max);
       if (cat.value) req = req.eq('categorie', cat.value);
       if (texte.value.trim()) req = req.ilike('titre', '%' + texte.value.trim() + '%');
       req.then(function (res) {
@@ -77,6 +77,7 @@
           corps.appendChild(el('h3', null, p.titre));
           corps.appendChild(el('p', 'prix', Number(p.prix).toLocaleString('fr-FR') + ' ' + p.devise + ' / ' + p.unite));
           corps.appendChild(el('p', 'meta', [p.vendeur_affiche, p.vendeur_pays].filter(Boolean).join(', ')));
+          if (p.vendeur_nb_avis) { var n = Math.round(p.vendeur_note); corps.appendChild(el('p', 'etoiles-publiques', '★'.repeat(n) + '☆'.repeat(5 - n) + ' ' + p.vendeur_nb_avis + ' avis')); }
           if (p.pays_livraison && p.pays_livraison.length) corps.appendChild(el('p', 'meta', 'Livre : ' + p.pays_livraison.join(', ')));
           carte.appendChild(corps);
           grille.appendChild(carte);
@@ -86,5 +87,28 @@
     texte.addEventListener('input', function () { clearTimeout(minuterie); minuterie = setTimeout(charger, 300); });
     cat.addEventListener('change', charger);
     charger();
+  }
+
+  // Publicités « À la une » : créées par les vendeurs, validées par MAKCISS CAPITAL, 30 jours.
+  var zonePubs = document.getElementById('pubs');
+  if (zonePubs && window.supabase && window.MAKCISS_CONFIG && window.MAKCISS_CONFIG.supabaseUrl) {
+    var sbp = window.supabase.createClient(window.MAKCISS_CONFIG.supabaseUrl, window.MAKCISS_CONFIG.supabaseAnonKey, {auth: {persistSession: false}});
+    sbp.from('annonces').select('id,titre,texte,image,produit_id,vendeur_affiche').eq('statut', 'publie').gt('fin_le', new Date().toISOString()).order('cree_le', {ascending: false}).limit(10)
+      .then(function (res) {
+        var data = (res && res.data) || [];
+        if (!data.length) return;
+        var piste = document.getElementById('pubs-piste');
+        data.forEach(function (a) {
+          var c = el('a', 'pub'); c.href = a.produit_id ? 'app.html#produit/' + a.produit_id : 'catalogue.html';
+          var img = el('img'); img.src = sbp.storage.from('publicites').getPublicUrl(a.image).data.publicUrl; img.alt = ''; img.loading = 'lazy';
+          c.appendChild(img);
+          var t = el('div', 'pub-texte');
+          t.appendChild(el('span', 'pub-marque', 'Publicité · ' + a.vendeur_affiche));
+          t.appendChild(el('strong', null, a.titre));
+          if (a.texte) t.appendChild(el('span', null, a.texte));
+          c.appendChild(t); piste.appendChild(c);
+        });
+        zonePubs.hidden = false;
+      });
   }
 })();
