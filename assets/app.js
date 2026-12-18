@@ -47,6 +47,7 @@ const ICONES = {
   academie: 'M2 9l10-5 10 5-10 5zM6 11v5c3 2 9 2 12 0v-5',
   video: 'M3 7h12v10H3zM15 10l6-3v10l-6-3',
   livrer: 'M2 7h12v9H2zM14 10h4l3 3v3h-7zM6 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM17 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4z',
+  bouclier: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM12 9v4M12 16h.01',
   cloche: 'M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0',
   aide: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17h.01',
   son: 'M4 9v6h4l5 4V5L8 9zM16 8a5 5 0 0 1 0 8M19 5a9 9 0 0 1 0 14',
@@ -140,6 +141,10 @@ async function demarrer() {
     if (ancre.startsWith('inscription')) return afficherConnexion('inscription', null, ancre.split('-')[1]);
     return afficherConnexion();
   }
+  try {
+    const {data: niveau} = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
+    if (niveau && niveau.currentLevel === 'aal1' && niveau.nextLevel === 'aal2') return afficherCodeConnexion();
+  } catch (e) {}
   const {data, error} = await sb.from('profils').select('*').eq('id', session.user.id).single();
   if (error) { racine.replaceChildren(h('main', {class: 'contenu'}, alerte('Profil introuvable : ' + error.message))); return; }
   moi = data;
@@ -500,6 +505,76 @@ function ecouterMessages() {
     nonLus++; const b = document.querySelector('.app-nav a[href="#messages"]');
     if (b) { b.querySelector('.pastille')?.remove(); b.append(h('span', {class: 'pastille'}, nonLus)); }
   }).subscribe();
+}
+
+// ---------- Double protection (code à 6 chiffres) ----------
+function ecranSimple(titre, contenu) {
+  racine.replaceChildren(h('div', {class: 'app'},
+    h('header', {class: 'app-haut'}, h('div', {class: 'contenu'}, h('a', {class: 'logo', href: 'index.html'}, h('img', {src: 'assets/logo.svg', alt: '', width: 32, height: 32}), h('span', {}, 'MAKCISS CAPITAL')))),
+    h('main', {class: 'app-corps', id: 'principal'}, h('div', {class: 'contenu'}, h('div', {class: 'titre-vue'}, h('h1', {}, titre)), contenu))));
+}
+function champCode() { return h('input', {name: 'code', inputmode: 'numeric', autocomplete: 'one-time-code', pattern: '[0-9]{6}', maxlength: 6, required: true, class: 'champ-code', 'aria-label': 'Code à 6 chiffres'}); }
+async function afficherCodeConnexion() {
+  const msg = h('div'), code = champCode();
+  const form = h('form', {class: 'form carte', onsubmit: async ev => {
+    ev.preventDefault(); msg.replaceChildren();
+    try {
+      const {data: f} = await sb.auth.mfa.listFactors();
+      const facteur = f && f.totp && f.totp[0];
+      if (!facteur) throw new Error('Aucune double protection trouvée.');
+      const {error} = await sb.auth.mfa.challengeAndVerify({factorId: facteur.id, code: code.value.trim()});
+      if (error) throw error;
+      demarrer();
+    } catch (e) { msg.replaceChildren(alerte(/invalid|Invalid/.test(e.message) ? 'Code incorrect. Regardez l’application et réessayez.' : erreurLisible(e))); code.value = ''; code.focus(); }
+  }}, h('div', {class: 'grand-picto', style: 'margin:0 auto'}, icone('bouclier')),
+    h('p', {style: 'text-align:center'}, 'Ouvrez votre application d’authentification et écrivez le code à 6 chiffres de MAKCISS CAPITAL.'),
+    msg, code, h('button', {class: 'bouton bouton-indigo', type: 'submit'}, 'Valider'),
+    h('button', {type: 'button', class: 'bascule', onclick: () => sb.auth.signOut()}, 'Se déconnecter'));
+  ecranSimple('Code de sécurité', form);
+  code.focus();
+}
+async function blocDoubleProtection() {
+  const zone = h('div', {class: 'carte bloc-securite'});
+  const {data: f, error} = await sb.auth.mfa.listFactors();
+  if (error) return zone;
+  const actifs = (f.totp || []).filter(x => x.status === 'verified');
+  if (actifs.length) {
+    zone.append(h('div', {class: 'ligne'}, h('div', {}, h('strong', {}, '🛡 Double protection active'),
+      h('p', {class: 'meta'}, 'Un code à 6 chiffres est demandé à chaque connexion.' + (moi.role === 'fondateur' ? ' Sans ce code, l’espace privé reste fermé.' : ''))),
+      h('button', {class: 'bouton bouton-petit bouton-danger', onclick: async () => {
+        if (!confirm('Retirer la double protection ? Votre compte sera moins protégé.')) return;
+        const {error} = await sb.auth.mfa.unenroll({factorId: actifs[0].id});
+        if (error) return alert(erreurLisible(error));
+        vueProfil();
+      }}, 'Retirer')));
+    return zone;
+  }
+  const msg = h('div');
+  zone.append(h('strong', {}, '🛡 Protéger mon compte avec un code'),
+    h('p', {class: 'meta'}, moi.role === 'fondateur'
+      ? 'Fortement conseillé pour vous : même si quelqu’un vole votre mot de passe, il ne pourra pas ouvrir l’espace privé sans le code de votre téléphone.'
+      : 'Même si quelqu’un vole votre mot de passe, il ne pourra pas entrer sans le code de votre téléphone.'),
+    msg,
+    h('button', {class: 'bouton bouton-petit bouton-indigo', onclick: async () => {
+      for (const x of (f.totp || []).filter(x => x.status !== 'verified')) await sb.auth.mfa.unenroll({factorId: x.id});
+      const {data, error} = await sb.auth.mfa.enroll({factorType: 'totp', friendlyName: 'MAKCISS ' + Date.now()});
+      if (error) return msg.replaceChildren(alerte(erreurLisible(error)));
+      const code = champCode();
+      const form = h('form', {class: 'form', onsubmit: async ev => {
+        ev.preventDefault();
+        const {error} = await sb.auth.mfa.challengeAndVerify({factorId: data.id, code: code.value.trim()});
+        if (error) return msg.replaceChildren(alerte('Code incorrect. Réessayez avec le code affiché maintenant.'));
+        vueProfil();
+      }},
+        h('p', {}, '1. Installez une application d’authentification (Google Authenticator ou Microsoft Authenticator).'),
+        h('p', {}, '2. Dans l’application, touchez « + », puis scannez ce code. Sur ce même téléphone : choisissez « Saisir une clé » et copiez la clé.'),
+        h('img', {src: data.totp.qr_code, alt: 'Code QR à scanner', class: 'qr-mfa'}),
+        h('p', {class: 'meta'}, 'Clé : ', h('code', {class: 'cle-mfa'}, data.totp.secret)),
+        h('p', {}, '3. Écrivez ici le code à 6 chiffres qu’elle affiche :'), code,
+        h('button', {class: 'bouton bouton-plein', type: 'submit'}, 'Activer la double protection'));
+      msg.replaceChildren(form);
+    }}, 'Activer'));
+  return zone;
 }
 
 // ---------- Notifications ----------
@@ -932,7 +1007,7 @@ async function vueVerification() {
 // ---------- Espace privé du fondateur ----------
 async function vuePrive() {
   if (moi.role !== 'fondateur') return vueCatalogue();
-  const identites = h('div', {class: 'pile'}), publicites = h('div', {class: 'pile'}), signaux = h('div', {class: 'pile'}), produits = h('div', {class: 'pile'}), academie = h('div', {class: 'pile'}), radar = h('div', {class: 'pile'}), agentsBloc = h('div', {class: 'pile'}), actus = h('div', {class: 'pile'}), alertes = h('div', {class: 'pile'}), brouillons = h('div', {class: 'pile'});
+  const identites = h('div', {class: 'pile'}), publicites = h('div', {class: 'pile'}), signaux = h('div', {class: 'pile'}), produits = h('div', {class: 'pile'}), academie = h('div', {class: 'pile'}), radar = h('div', {class: 'pile'}), agentsBloc = h('div', {class: 'pile'}), actus = h('div', {class: 'pile'}), alertes = h('div', {class: 'pile'}), brouillons = h('div', {class: 'pile'}), journal = h('div', {class: 'pile'});
   const section = (titre, ic, bloc) => [h('h2', {class: 'titre-section-prive'}, icone(ic), titre), bloc];
   coque('prive', [h('div', {class: 'titre-vue'}, h('h1', {}, 'Espace privé')),
     alerte('Visible par vous seul : la base refuse ces données à tout autre compte.', 'info'), blocPush(),
@@ -945,7 +1020,8 @@ async function vuePrive() {
     ...section('Académie', 'academie', academie),
     ...section('Radar privé', 'catalogue', radar),
     ...section('Actualités', 'journal', actus),
-    ...section('Agents', 'agents', agentsBloc)]);
+    ...section('Agents', 'agents', agentsBloc),
+    ...section('Journal des actions sensibles', 'journal', journal)]);
 
   // Identités
   const [{data: vs, error: ev}, {data: sans}] = await Promise.all([
@@ -1045,6 +1121,19 @@ async function vuePrive() {
   }
   academie.replaceChildren(h('details', {class: 'carte lecon'}, h('summary', {}, h('strong', {}, '+ Ajouter une leçon')), formA), listeA);
   chargerAcademie();
+
+  // Journal (personne ne peut le modifier depuis l'application)
+  sb.from('prive_journal').select('*').order('quand', {ascending: false}).limit(40).then(({data: js, error}) => {
+    journal.replaceChildren(...(error ? [alerte(error.message)] : js.length ? [h('p', {class: 'meta'}, 'Chaque décision importante est notée ici. Personne ne peut la modifier ni l’effacer depuis l’application, pas même vous.'),
+      h('div', {class: 'carte journal'}, js.map(j => h('div', {class: 'ligne-journal'}, h('span', {class: 'meta'}, date(j.quand)),
+        h('span', {}, h('strong', {}, j.action), ' · ', j.cible, j.avant || j.apres ? h('span', {class: 'meta'}, ' (' + (j.avant || '—') + ' → ' + (j.apres || '—') + ')') : null, h('span', {class: 'meta'}, ' par ' + (j.acteur_nom || '?'))))))] :
+      [vide('Journal vide', 'Les décisions importantes (comptes, produits, identités, clés) seront notées ici.')]));
+  });
+  sb.auth.mfa.listFactors().then(({data}) => {
+    if (data && !(data.totp || []).some(x => x.status === 'verified')) alertes.before(h('div', {class: 'carte bloc-securite'}, h('strong', {}, '🛡 Protégez votre espace privé'),
+      h('p', {class: 'meta'}, 'Activez la double protection (code à 6 chiffres) dans votre Profil : sans elle, un mot de passe volé suffirait pour entrer ici.'),
+      h('a', {class: 'bouton bouton-petit bouton-indigo', href: '#profil'}, 'Activer maintenant')));
+  });
 
   // Alertes des agents
   const GRAVITE = {urgent: ['Urgent', 'etat-reserve'], attention: ['Attention', 'etat-construction'], info: ['À savoir', 'etat-service']};
@@ -1150,8 +1239,10 @@ function vueProfil() {
   }}, msg,
     ...[['nom', 'Nom complet'], ['telephone', 'Téléphone'], ['pays', 'Pays'], ['ville', 'Ville'], ['entreprise', 'Entreprise']].map(([k, l]) => h('label', {}, l, h('input', {name: k, value: moi[k] || ''}))),
     h('button', {class: 'bouton bouton-indigo', type: 'submit'}, 'Enregistrer'));
+  const secu = h('div');
+  blocDoubleProtection().then(b => secu.replaceChildren(b));
   coque('profil', [h('div', {class: 'titre-vue'}, h('h1', {}, 'Mon profil'), h('button', {class: 'bouton bouton-petit bouton-danger', onclick: () => sb.auth.signOut()}, 'Se déconnecter')),
-    blocPush(),
+    secu, blocPush(),
     h('p', {class: 'meta', style: 'margin-bottom:1rem'}, 'Rôle : ' + ROLES[moi.role] + ' · Statut : ' + (moi.statut === 'actif' ? 'actif' : moi.statut === 'a_verifier' ? 'en vérification' : 'suspendu')),
     form, h('p', {class: 'meta', style: 'margin-top:1rem'}, 'Pour supprimer votre compte et vos données, écrivez à makancissoko999@gmail.com.')]);
 }
