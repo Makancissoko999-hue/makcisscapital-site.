@@ -236,3 +236,53 @@ button.bouton{cursor:pointer;font:inherit;font-weight:700}
 .bandeau-debutant { width: 100%; display: grid; grid-template-columns: auto 1fr auto; gap: .7rem; align-items: center; text-align: left; padding: .8rem 1rem; margin-bottom: 1rem; border: 0; border-radius: 1rem; background: #15204B; color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
 .bandeau-debutant strong { font-size: 1.6rem; color: #E0A100; }
 .outil-atelier { display: grid; gap: .2rem; text-decoration: none; color: inherit; border-left: 5px solid #E0A100; }
+/* ---------- Argent ---------- */
+.regle-argent { display: grid; grid-template-columns: auto 1fr; gap: .8rem; align-items: center; border-left: 5px solid var(--baobab, #1F7A4D); margin-bottom: 1rem; }
+.tuiles-moyens { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: .5rem; }
+.tuile-moyen { display: flex; gap: .5rem; align-items: center; padding: .65rem .7rem; border: 2px solid #E2E5EF; border-radius: .8rem; font-weight: 600; cursor: pointer; }
+.tuile-moyen:has(input:checked) { border-color: #15204B; background: #EEF0F7; }
+.formules { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: .8rem; }
+.formule ul { margin: .6rem 0 .9rem 1.1rem; display: grid; gap: .25rem; }
+.formule-active { outline: 3px solid #E0A100; }
+.facture { display: grid; grid-template-columns: auto 1fr auto; gap: .7rem; align-items: center; }
+.facture input[type=checkbox] { width: 1.3rem; height: 1.3rem; }
+.facture-droite { display: grid; justify-items: end; gap: .3rem; text-align: right; }
+.bilan-vendeur strong { font-size: 1.25rem; }
+.tableau { width: 100%; border-collapse: collapse; margin-top: .5rem; font-size: .95rem; }
+.tableau th, .tableau td { padding: .45rem .4rem; border-bottom: 1px solid #E2E5EF; text-align: right; }
+.tableau th:first-child, .tableau td:first-child { text-align: left; }
+.tarif { display: grid; grid-template-columns: 1fr repeat(3, minmax(70px, 110px)) auto; gap: .5rem; align-items: end; }
+.tarif label { display: grid; gap: .2rem; font-size: .8rem; }
+@media (max-width: 640px) { .tarif { grid-template-columns: 1fr 1fr 1fr; } .tarif strong { grid-column: 1 / -1; } }
+.raccourcis-vendeur { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: .7rem; margin-bottom: 1rem; }
+.raccourci { display: grid; grid-template-columns: auto 1fr; gap: .7rem; align-items: center; text-decoration: none; color: inherit; }
+.raccourci > span:last-child { display: grid; }
+.paiement-client { flex-basis: 100%; padding: .7rem .8rem; border-radius: .8rem; background: #FFF7E0; border: 1px solid #F0D58A; }
+
+/* ---------- MAXIS TV ---------- */
+.tv-flux { display: grid; gap: 1rem; justify-items: center; scroll-snap-type: y mandatory; }
+.tv-carte { position: relative; width: min(100%, 440px); aspect-ratio: 9 / 16; max-height: calc(100dvh - 170px); border-radius: 1.2rem; overflow: hidden; background: #0d1430; scroll-snap-align: center; box-shadow: 0 10px 30px rgba(21,32,75,.25); }
+.tv-carte video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.tv-infos { position: absolute; left: 0; right: 4.2rem; bottom: 0; padding: 1rem; color: #fff; display: grid; gap: .35rem; background: linear-gradient(transparent, rgba(0,0,0,.75)); }
+.tv-infos h3 { font-size: 1.15rem; color: #fff; }
+.tv-infos p { font-size: .92rem; }
+.tv-infos .bouton { justify-self: start; }
+.tv-actions { position: absolute; right: .6rem; bottom: 1rem; display: grid; gap: .7rem; justify-items: center; }
+.tv-bouton { width: 3rem; height: 3rem; border-radius: 50%; border: 0; background: rgba(255,255,255,.18); color: #fff; font-size: 1.3rem; display: grid; place-items: center; cursor: pointer; backdrop-filter: blur(4px); position: relative; }
+.tv-bouton span:not(.tv-son) { position: absolute; bottom: -1.1rem; font-size: .75rem; }
+.tv-bouton.aime { color: #ff3b5c; background: rgba(255,255,255,.9); }
+.tv-vues { color: #fff; font-size: .78rem; margin-top: .6rem; }
+.tv-etat { position: absolute; top: .7rem; left: .7rem; right: .7rem; padding: .4rem .7rem; border-radius: .6rem; background: #E0A100; color: #15204B; font-weight: 700; font-size: .85rem; }
+.tv-supprimer { position: absolute; top: .7rem; right: .7rem; border: 0; border-radius: .6rem; padding: .3rem .6rem; background: rgba(0,0,0,.5); color: #fff; font-size: .8rem; cursor: pointer; }
+.tv-etat + .tv-infos ~ .tv-supprimer { top: 3rem; }
+.studio-apercu { width: 100%; max-width: 320px; aspect-ratio: 9 / 16; border-radius: 1rem; background: #0d1430; justify-self: center; }
+.studio { border-left: 5px solid #E0A100; }
+/* Barre du bas : 6 onglets tiennent sur un petit téléphone ; les blocs ne débordent jamais */
+@media (max-width: 59.99rem) {
+  .app-nav a { flex: 1 1 0; min-width: 0; padding: .35rem .1rem; font-size: .66rem; text-align: center; line-height: 1.15; }
+  .app-nav a svg { width: 1.4rem; height: 1.4rem; }
+}
+.pile > *, .fiche > * { min-width: 0; }
+.defile { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.carte p { overflow-wrap: anywhere; }
+@media (max-width: 640px) { .facture { grid-template-columns: auto 1fr; } .facture-droite { grid-column: 2; justify-items: start; text-align: left; grid-auto-flow: column; align-items: center; justify-content: start; gap: .7rem; } }

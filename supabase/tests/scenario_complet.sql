@@ -1,4 +1,4 @@
--- Scénario complet du marché (36 contrôles). Tout se passe dans une transaction annulée à la fin :
+-- Scénario complet du marché (38 contrôles). Tout se passe dans une transaction annulée à la fin :
 -- aucune donnée ne reste. Le résultat s’affiche comme message d’erreur « RESULTAT x réussis / y échoués ».
 -- À relancer dans Supabase > SQL Editor après chaque changement important.
 do $$
@@ -37,6 +37,9 @@ begin
 
   -- Le fondateur valide
   perform set_config('request.jwt.claims', json_build_object('sub', F, 'role', 'authenticated')::text, true);
+  begin perform public.decider_verification((select id from public.verifications where profil_id = L), true); insert into _r (ok, l) values (false, '04b');
+  exception when others then insert into _r (ok, l) values (true, '04b Fondateur SANS son 2e code (double protection) : refusé'); end;
+  perform set_config('request.jwt.claims', json_build_object('sub', F, 'role', 'authenticated', 'aal', 'aal2')::text, true);
   for x in select id from public.verifications where profil_id in (A, B, L) loop perform public.decider_verification(x.id, true); end loop;
   execute 'reset role';
   select count(*) into n from public.profils where id in (A, B, L) and statut = 'actif';
@@ -55,7 +58,7 @@ begin
   insert into _r (ok, l) values (n = 1, '08 Agent Contrôleur : repère le téléphone caché dans l’annonce');
   perform set_config('request.jwt.claims', json_build_object('sub', B, 'role', 'authenticated')::text, true); execute 'set local role authenticated';
   update public.produits set description = 'Riz long grain parfumé, sac de 25 kg, très bonne qualité' where id = p;
-  perform set_config('request.jwt.claims', json_build_object('sub', F, 'role', 'authenticated')::text, true);
+  perform set_config('request.jwt.claims', json_build_object('sub', F, 'role', 'authenticated', 'aal', 'aal2')::text, true);
   update public.produits set statut = 'publie' where id = p;
   execute 'reset role';
   select count(*) into n from public.notifications where profil_id = B and titre = 'Votre produit est publié';
@@ -96,7 +99,7 @@ begin
   perform set_config('request.jwt.claims', json_build_object('sub', B, 'role', 'authenticated')::text, true); execute 'set local role authenticated';
   begin update public.commandes set livreur_id = L where id = cmd; insert into _r (ok, l) values (false, '18');
   exception when others then insert into _r (ok, l) values (true, '18 Le vendeur ne peut pas choisir le livreur lui-même'); end;
-  perform set_config('request.jwt.claims', json_build_object('sub', F, 'role', 'authenticated')::text, true);
+  perform set_config('request.jwt.claims', json_build_object('sub', F, 'role', 'authenticated', 'aal', 'aal2')::text, true);
   update public.commandes set livreur_id = L where id = cmd;
   perform set_config('request.jwt.claims', json_build_object('sub', L, 'role', 'authenticated')::text, true);
   update public.commandes set statut = 'en_livraison' where id = cmd;
@@ -110,6 +113,8 @@ begin
   insert into _r (ok, l) values (n = 1, '21 Le client est prévenu : commande livrée');
   select count(*) into n from public.prive_journal where cible like 'MK-%' and action = 'Commande : livreur attribué' and quand > now() - interval '1 minute';
   insert into _r (ok, l) values (n >= 1, '22 Journal : attribution du livreur notée');
+  select count(*) into n from public.factures where commande_id = cmd and montant = 4.5;
+  insert into _r (ok, l) values (n = 1, '22b Commission 5 % de 90 EUR = 4,50 EUR facturée au vendeur');
 
   -- Avis et signalement
   perform set_config('request.jwt.claims', json_build_object('sub', A, 'role', 'authenticated')::text, true); execute 'set local role authenticated';
