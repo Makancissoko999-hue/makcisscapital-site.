@@ -117,7 +117,7 @@
         // Publicités de MAKCISS CAPITAL elle-même : de vrais services, avec de vraies photos.
         var U = function (id) { return 'https://images.unsplash.com/' + id + '?w=900&q=70&fm=jpg&fit=crop&auto=format'; };
         var MAISON = [
-          {titre: 'Vendez sans boutique : on vous trouve les acheteurs', texte: 'Publiez vos produits gratuitement. Vendeurs vérifiés, paiement direct.', photo: U('photo-1768212565426-58b089b6386d'), lien: 'app.html#inscription-vendeur'},
+          {titre: 'Vendez sans boutique : on vous trouve les acheteurs', texte: 'Publiez vos produits gratuitement. Vendeurs vérifiés, paiement direct.', photo: U('photo-1756752945253-d82a638c2d51'), lien: 'app.html#inscription-vendeur'},
           {titre: 'Dites ce que vous cherchez, on le trouve pour vous', texte: 'Le Courtier MAKCISS prévient les vendeurs qui l’ont.', photo: U('photo-1644377949116-c4a6b529241c'), lien: 'app.html#inscription'},
           {titre: 'Devenez livreur MAKCISS', texte: 'À moto, à vélo ou en camion : livrez près de chez vous.', photo: U('photo-1532298229144-0ec0c57515c7'), lien: 'livrer.html'},
           {titre: 'Usines, plateformes, marques : collaborons', texte: 'Catalogue ouvert, vendeurs vérifiés, la porte est ouverte.', photo: U('photo-1509391366360-2e959784a276'), lien: 'partenaires.html'}
