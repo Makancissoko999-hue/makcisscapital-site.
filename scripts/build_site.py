@@ -205,7 +205,7 @@ def page(fichier, titre, description, corps):
     </div>
   </div>
 </footer>
-{'<script src="assets/config.js"></script><script src="assets/vendor/supabase-2.120.1.js"></script>' if fichier in ("catalogue.html", "index.html") else ""}
+{'<script src="assets/config.js"></script><script src="assets/vendor/supabase-2.120.1.js"></script><script src="assets/exemples.js"></script>' if fichier in ("catalogue.html", "index.html") else ""}
 <script src="assets/guide.js" defer></script>
 <script src="assets/site.js" defer></script>
 </body>

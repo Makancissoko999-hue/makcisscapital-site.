@@ -261,18 +261,28 @@ async function vueCatalogue() {
         b.innerHTML = '<svg viewBox="0 0 52 52" aria-hidden="true">' + svg + '</svg>'; b.append(h('span', {}, court));
         return b;
       }));
-  coque('catalogue', [h('div', {class: 'titre-vue'}, h('h1', {}, 'Le marché')), h('div', {class: 'recherche'}, q), tuiles, liste]);
+  const noteEx = h('p', {class: 'note-exemples', hidden: true}, 'Le marché démarre. Les produits marqués EXEMPLE vous montrent comment ça marche : touchez-en un pour voir comment acheter.');
+  coque('catalogue', [h('div', {class: 'titre-vue'}, h('h1', {}, 'Le marché')), h('div', {class: 'recherche'}, q), tuiles, noteEx, liste]);
   async function charger() {
     let req = sb.from('produits').select('id,titre,prix,devise,unite,photos,categorie,pays_livraison').eq('statut', 'publie').order('cree_le', {ascending: false}).limit(60);
     if (cat.value) req = req.eq('categorie', cat.value);
     if (q.value.trim()) req = req.ilike('titre', '%' + q.value.trim() + '%');
     const {data, error} = await req;
     if (error) return liste.replaceChildren(alerte(error.message));
-    if (!data.length) return liste.replaceChildren(vide('Aucun produit pour le moment', 'Les produits apparaissent ici dès qu’un vendeur vérifié les publie.'));
+    const exemples = !q.value.trim() && window.MakExemples ? window.MakExemples.choisir(data.length, cat.value, 8) : [];
+    if (!data.length && !exemples.length) return liste.replaceChildren(vide('Aucun produit pour le moment', 'Les produits apparaissent ici dès qu’un vendeur vérifié les publie.'));
+    noteEx.hidden = !exemples.length;
     liste.replaceChildren(...data.map(p => h('a', {class: 'produit', href: '#produit/' + p.id},
       h('div', {class: 'produit-image', style: p.photos[0] ? `background-image:url("${photoPublique(p.photos[0])}")` : null}, p.photos[0] ? null : 'Pas de photo'),
       h('div', {class: 'produit-corps'}, h('h3', {}, p.titre), h('span', {class: 'prix'}, argent(p.prix, p.devise), h('span', {class: 'meta'}, ' / ' + p.unite)),
-        h('span', {class: 'meta'}, p.categorie + (p.pays_livraison.length ? ' · livre : ' + p.pays_livraison.join(', ') : ''))))));
+        h('span', {class: 'meta'}, p.categorie + (p.pays_livraison.length ? ' · livre : ' + p.pays_livraison.join(', ') : ''))))),
+      ...exemples.map(e => {
+        const image = h('div', {class: 'produit-image image-exemple'}, h('span', {class: 'ruban-exemple'}, 'EXEMPLE'));
+        image.insertAdjacentHTML('afterbegin', window.MakExemples.dessin(e));
+        return h('button', {class: 'produit produit-exemple', type: 'button', 'aria-label': 'Exemple : ' + e.titre + '. Voir comment acheter.', onclick: () => ouvrirGuide('acheter', 6)},
+          image, h('div', {class: 'produit-corps'}, h('h3', {}, e.titre), h('span', {class: 'prix'}, argent(e.prix, e.devise), h('span', {class: 'meta'}, ' / ' + e.unite)),
+            h('span', {class: 'meta'}, 'Livre : ' + e.pays.join(', '))));
+      }));
   }
   let minuterie; q.addEventListener('input', () => { clearTimeout(minuterie); minuterie = setTimeout(charger, 300); });
   charger();

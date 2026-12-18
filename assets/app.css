@@ -185,3 +185,4 @@ button.bouton{cursor:pointer;font:inherit;font-weight:700}
 .poste-agent .interdits { color: #7A1F1F; font-size: .92rem; }
 .texte-pub { white-space: pre-wrap; font: inherit; background: #F5F6FA; padding: .8rem; border-radius: .6rem; margin: .6rem 0; }
 .alerte-agent.alerte-urgent .etat { background: #FBEAEA; color: #9B2C2C; }
+.produit-exemple { font: inherit; text-align: left; cursor: pointer; padding: 0; }

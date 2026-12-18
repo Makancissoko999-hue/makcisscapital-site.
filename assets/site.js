@@ -61,7 +61,8 @@
         if (res.error) { etat.textContent = 'Le catalogue n’a pas pu être chargé. Réessayez dans quelques minutes.'; return; }
         var data = res.data || [];
         etat.textContent = data.length ? data.length + ' produit' + (data.length > 1 ? 's' : '') + ' publié' + (data.length > 1 ? 's' : '') + '.' : '';
-        if (!data.length) {
+        var exemples = (!texte.value.trim() && window.MakExemples) ? window.MakExemples.choisir(data.length, cat.value, Math.min(max, 8)) : [];
+        if (!data.length && !exemples.length) {
           var v = el('div', 'vide-public');
           v.appendChild(el('strong', null, texte.value || cat.value ? 'Aucun produit ne correspond.' : 'Les premiers produits arrivent bientôt.'));
           v.appendChild(el('p', null, 'Les vendeurs vérifiés publient ici leurs produits. Vous avez des produits à vendre ? Créez un compte vendeur.'));
@@ -82,6 +83,23 @@
           carte.appendChild(corps);
           grille.appendChild(carte);
         });
+        if (exemples.length) {
+          var note = el('p', 'note-exemples', 'Le marché démarre. Les produits marqués EXEMPLE vous montrent comment ça marche : ils disparaissent quand les vrais vendeurs publient.');
+          grille.parentNode.insertBefore(note, grille);
+          if (grille._note) grille._note.remove(); grille._note = note;
+          exemples.forEach(function (e) {
+            var c = el('a', 'carte-produit carte-exemple'); c.href = 'comment-faire.html';
+            c.setAttribute('aria-label', 'Exemple : ' + e.titre + '. Voir comment acheter.');
+            var img = el('div', 'carte-produit-image'); img.innerHTML = window.MakExemples.dessin(e);
+            img.appendChild(el('span', 'ruban-exemple', 'EXEMPLE'));
+            c.appendChild(img);
+            var corps = el('div', 'carte-produit-corps');
+            corps.appendChild(el('h3', null, e.titre));
+            corps.appendChild(el('p', 'prix', Number(e.prix).toLocaleString('fr-FR') + ' ' + e.devise + ' / ' + e.unite));
+            corps.appendChild(el('p', 'meta', 'Livre : ' + e.pays.join(', ')));
+            c.appendChild(corps); grille.appendChild(c);
+          });
+        } else if (grille._note) { grille._note.remove(); grille._note = null; }
       });
     }
     texte.addEventListener('input', function () { clearTimeout(minuterie); minuterie = setTimeout(charger, 300); });

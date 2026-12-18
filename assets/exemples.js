@@ -1,0 +1,39 @@
+// Produits d'EXEMPLE : ils montrent à quoi ressemble le marché avant l'arrivée des vrais vendeurs.
+// Toujours marqués « EXEMPLE », jamais commandables. Ils disparaissent un par un quand les vrais produits arrivent :
+// il en reste (8 − nombre de vrais produits affichés).
+(function () {
+  var compteur = 0;
+  function fond(c1, c2, contenu) {
+    var id = 'gx' + (compteur++);
+    return '<svg viewBox="0 0 400 400" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+      '<defs><radialGradient id="' + id + '" cx="50%" cy="40%" r="70%"><stop offset="0" stop-color="' + c1 + '"/><stop offset="1" stop-color="' + c2 + '"/></radialGradient></defs>' +
+      '<rect width="400" height="400" fill="url(#' + id + ')"/><ellipse cx="200" cy="330" rx="130" ry="18" fill="#000" opacity=".12"/>' + contenu + '</svg>';
+  }
+  var N = '#0E1638', S = '#E0A100';
+  var DESSINS = {
+    riz: fond('#FFF4D6', '#F2D48A', '<path d="M120 90h160l26 240H94z" fill="#F4EBD3" stroke="#B9A06A" stroke-width="5"/><path d="M120 90c20-16 140-16 160 0" fill="none" stroke="#B9A06A" stroke-width="5"/><rect x="140" y="170" width="120" height="80" rx="10" fill="#2E6B4F"/><text x="200" y="205" text-anchor="middle" font-family="system-ui" font-size="26" font-weight="800" fill="#fff">RIZ</text><text x="200" y="235" text-anchor="middle" font-family="system-ui" font-size="18" font-weight="700" fill="#F3C64B">25 kg</text><path d="M110 300l20 30M290 300l-20 30" stroke="#B9A06A" stroke-width="4"/>'),
+    telephone: fond('#E8ECFA', '#B8C2E8', '<rect x="135" y="60" width="130" height="270" rx="24" fill="' + N + '"/><rect x="146" y="80" width="108" height="226" rx="12" fill="url(#ecran)"/><defs><linearGradient id="ecran" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + S + '"/><stop offset="1" stop-color="#C0392B"/></linearGradient></defs><circle cx="200" cy="70" r="4" fill="#555"/><rect x="160" y="250" width="80" height="10" rx="5" fill="#fff" opacity=".7"/><circle cx="170" cy="120" r="10" fill="#fff" opacity=".5"/>'),
+    pagne: fond('#FFE9D6', '#F0B98A', '<g transform="rotate(-8 200 200)"><rect x="90" y="110" width="220" height="190" rx="12" fill="#1F4E9A"/><g fill="' + S + '"><circle cx="135" cy="150" r="22"/><circle cx="200" cy="150" r="22"/><circle cx="265" cy="150" r="22"/><circle cx="135" cy="215" r="22"/><circle cx="200" cy="215" r="22"/><circle cx="265" cy="215" r="22"/><circle cx="135" cy="275" r="18"/><circle cx="200" cy="275" r="18"/><circle cx="265" cy="275" r="18"/></g><g fill="#C0392B"><circle cx="135" cy="150" r="9"/><circle cx="200" cy="150" r="9"/><circle cx="265" cy="150" r="9"/><circle cx="135" cy="215" r="9"/><circle cx="200" cy="215" r="9"/><circle cx="265" cy="215" r="9"/></g><path d="M90 300c40 20 180 20 220 0" fill="#163C78"/></g>'),
+    baskets: fond('#EAF3EE', '#B7D7C4', '<path d="M70 250c0-30 20-60 50-70l40-30c10-8 25-6 32 4l20 30c30 6 90 18 110 40 12 13 10 36-6 40l-210 6c-20 0-36-6-36-20z" fill="#fff" stroke="' + N + '" stroke-width="6"/><path d="M70 262h270" stroke="' + N + '" stroke-width="6"/><path d="M76 270h258c4 18-6 28-26 28H96c-16 0-24-10-20-28z" fill="' + S + '" stroke="' + N + '" stroke-width="6"/><path d="M150 170l16 22M168 158l16 22M186 148l16 22" stroke="' + N + '" stroke-width="5" stroke-linecap="round"/><path d="M230 210c20 4 50 8 70 20" stroke="#2E6B4F" stroke-width="8" stroke-linecap="round" fill="none"/>'),
+    ciment: fond('#EEEEEE', '#C8C8C8', '<path d="M95 120h210l18 200H77z" fill="#D9D3C7" stroke="#8C8478" stroke-width="5"/><path d="M95 120c30-14 180-14 210 0" fill="none" stroke="#8C8478" stroke-width="5"/><rect x="120" y="170" width="160" height="90" rx="8" fill="' + N + '"/><text x="200" y="210" text-anchor="middle" font-family="system-ui" font-size="26" font-weight="800" fill="#fff">CIMENT</text><text x="200" y="242" text-anchor="middle" font-family="system-ui" font-size="18" font-weight="700" fill="' + S + '">50 kg</text>'),
+    huile: fond('#FFF6DA', '#F5D36E', '<path d="M170 70h60v30l20 20v200c0 12-10 20-22 20h-56c-12 0-22-8-22-20V120l20-20z" fill="#F7C531" fill-opacity=".85" stroke="#B5891A" stroke-width="5"/><rect x="172" y="52" width="56" height="24" rx="6" fill="#C0392B"/><rect x="160" y="190" width="80" height="80" rx="10" fill="#fff"/><text x="200" y="225" text-anchor="middle" font-family="system-ui" font-size="16" font-weight="800" fill="' + N + '">HUILE</text><text x="200" y="252" text-anchor="middle" font-family="system-ui" font-size="18" font-weight="800" fill="#2E6B4F">5 L</text>'),
+    mangues: fond('#FFF0D9', '#F6C27A', '<path d="M80 240h240l-16 80H96z" fill="#B8864B" stroke="#7A5530" stroke-width="5"/><path d="M90 268h220" stroke="#7A5530" stroke-width="4"/><g stroke="#5B3A1E" stroke-width="3"><ellipse cx="140" cy="220" rx="44" ry="36" fill="#F2A93B"/><ellipse cx="200" cy="205" rx="46" ry="38" fill="#E86F2C"/><ellipse cx="262" cy="222" rx="44" ry="35" fill="#9BBF3A"/></g><path d="M200 168c4-14 16-22 30-20-4 12-14 20-30 20z" fill="#2E6B4F"/><path d="M140 186c3-12 14-18 26-16-4 10-12 16-26 16z" fill="#2E6B4F"/>'),
+    karite: fond('#F7EEE2', '#E3CBA8', '<rect x="115" y="150" width="170" height="150" rx="22" fill="#FFF8EC" stroke="#A9865B" stroke-width="5"/><rect x="105" y="118" width="190" height="46" rx="14" fill="#2E6B4F"/><path d="M150 230c20-30 80-30 100 0-20 30-80 30-100 0z" fill="#F0DDB8"/><text x="200" y="285" text-anchor="middle" font-family="system-ui" font-size="17" font-weight="800" fill="#7A5530">KARITÉ 500 g</text><path d="M200 196c-6 14-6 24 0 34 6-10 6-20 0-34z" fill="#2E6B4F"/>')
+  };
+  var EXEMPLES = [
+    {id: 'ex-riz', titre: 'Riz parfumé, sac de 25 kg', prix: 18500, devise: 'XOF', unite: 'sac', categorie: 'Agroalimentaire', pays: ['Mali', 'Sénégal'], vendeur: 'Boutique exemple', dessin: 'riz'},
+    {id: 'ex-tel', titre: 'Smartphone Android 128 Go', prix: 89000, devise: 'XOF', unite: 'pièce', categorie: 'Électronique', pays: ['Mali', 'Côte d’Ivoire'], vendeur: 'Boutique exemple', dessin: 'telephone'},
+    {id: 'ex-pagne', titre: 'Pagne wax, 6 yards', prix: 12000, devise: 'XOF', unite: 'pièce', categorie: 'Textile et mode', pays: ['Mali', 'Burkina Faso'], vendeur: 'Boutique exemple', dessin: 'pagne'},
+    {id: 'ex-baskets', titre: 'Baskets homme, du 40 au 45', prix: 35, devise: 'EUR', unite: 'paire', categorie: 'Textile et mode', pays: ['Espagne', 'France'], vendeur: 'Boutique exemple', dessin: 'baskets'},
+    {id: 'ex-ciment', titre: 'Ciment, sac de 50 kg', prix: 5500, devise: 'XOF', unite: 'sac', categorie: 'Matériaux de construction', pays: ['Mali'], vendeur: 'Boutique exemple', dessin: 'ciment'},
+    {id: 'ex-huile', titre: 'Huile d’arachide, bidon de 5 L', prix: 7500, devise: 'XOF', unite: 'bidon', categorie: 'Agroalimentaire', pays: ['Mali', 'Guinée'], vendeur: 'Boutique exemple', dessin: 'huile'},
+    {id: 'ex-mangues', titre: 'Mangues Kent, carton de 10 kg', prix: 14, devise: 'EUR', unite: 'carton', categorie: 'Agriculture et matières premières', pays: ['Mali', 'Espagne'], vendeur: 'Boutique exemple', dessin: 'mangues'},
+    {id: 'ex-karite', titre: 'Beurre de karité pur, 500 g', prix: 6, devise: 'EUR', unite: 'pot', categorie: 'Cosmétiques et beauté', pays: ['Mali', 'France', 'Espagne'], vendeur: 'Boutique exemple', dessin: 'karite'}
+  ];
+  // Combien d'exemples montrer, selon le nombre de vrais produits déjà affichés.
+  function choisir(nbReels, categorie, max) {
+    var reste = Math.max(0, (max || 8) - nbReels);
+    return EXEMPLES.filter(function (e) { return !categorie || e.categorie === categorie; }).slice(0, reste);
+  }
+  window.MakExemples = {liste: EXEMPLES, dessin: function (e) { return DESSINS[e.dessin]; }, choisir: choisir};
+})();
