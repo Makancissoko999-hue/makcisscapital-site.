@@ -36,7 +36,15 @@ const ICONES = {
   micro: 'M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM5 11a7 7 0 0 0 14 0M12 18v3',
   envoyer: 'M4 12l16-8-6 16-3-7z',
   telephone: 'M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z',
-  stop: 'M7 7h10v10H7z'
+  stop: 'M7 7h10v10H7z',
+  verification: 'M12 3l7 3v5c0 5-3 8.5-7 10-4-1.5-7-5-7-10V6zM9 12l2 2 4-4',
+  passeport: 'M6 3h12v18H6zM12 13a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM9 17h6',
+  carte: 'M3 6h18v12H3zM8 13a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM5 16a3 3 0 0 1 6 0M13 10h5M13 14h4',
+  permis: 'M3 6h18v12H3zM6 10h6M6 14h4M15 9h3v6h-3z',
+  sejour: 'M3 6h18v12H3zM8 13a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM13 9l2 2 3-3M13 15h5',
+  selfie: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0M17 3h4v4',
+  sablier: 'M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9',
+  academie: 'M2 9l10-5 10 5-10 5zM6 11v5c3 2 9 2 12 0v-5'
 };
 function icone(nom) {
   const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -109,6 +117,7 @@ async function demarrer() {
 
 // ---------- Coque ----------
 function onglets() {
+  if (moi.role !== 'fondateur' && moi.statut !== 'actif') return [['verification', 'Identité'], ['profil', 'Profil']];
   const t = [['catalogue', 'Catalogue'], ['commandes', moi.role === 'livreur' ? 'Livraisons' : 'Commandes'], ['messages', 'Messages']];
   if (moi.role === 'vendeur') t.push(['vendre', 'Mes produits']);
   if (moi.role === 'fondateur') t.push(['prive', 'Privé']);
@@ -133,6 +142,7 @@ function afficher() {
   let ancre = location.hash.slice(1);
   if (ancre.startsWith('inscription')) { ancre = 'catalogue'; history.replaceState(null, '', '#catalogue'); }
   const [vue, id] = (ancre || 'catalogue').split('/');
+  if (moi.role !== 'fondateur' && moi.statut !== 'actif' && vue !== 'profil') return vueVerification();
   const vues = {catalogue: vueCatalogue, produit: vueProduit, commandes: vueCommandes, messages: vueMessages, conversation: vueConversation, vendre: vueVendre, prive: vuePrive, profil: vueProfil};
   (vues[vue] || vueCatalogue)(id);
 }
@@ -179,7 +189,7 @@ function afficherConnexion(mode = 'connexion', message, rolePrevu) {
     h('label', {}, 'Mot de passe', h('input', {name: 'motdepasse', type: 'password', required: true, minlength: 8, autocomplete: mode === 'connexion' ? 'current-password' : 'new-password'}),
       mode === 'inscription' ? h('span', {class: 'aide'}, 'Au moins 8 caractères.') : null),
     h('button', {class: 'bouton bouton-indigo', type: 'submit'}, mode === 'connexion' ? 'Se connecter' : 'Créer mon compte'),
-    mode === 'inscription' ? h('p', {class: 'aide'}, 'Les comptes vendeur et livreur sont vérifiés par MAKCISS CAPITAL avant activation. Vos données sont traitées selon notre ', h('a', {href: 'confidentialite.html'}, 'politique de confidentialité'), '.') : null,
+    mode === 'inscription' ? h('p', {class: 'aide'}, 'Avant toute action, chaque compte vérifie son identité : pièce officielle et selfie, contrôlés par MAKCISS CAPITAL. Vos données sont traitées selon notre ', h('a', {href: 'confidentialite.html'}, 'politique de confidentialité'), '.') : null,
     mode === 'connexion' ? h('p', {}, h('button', {type: 'button', class: 'bascule', onclick: async () => {
       const email = form.querySelector('input[name=email]').value.trim();
       if (!email) return msg.replaceChildren(alerte('Saisissez d’abord votre email, puis touchez « Mot de passe oublié ».', 'info'));
@@ -543,21 +553,153 @@ async function vueVendre() {
 }
 
 // ---------- Espace privé du fondateur ----------
+// ---------- Vérification d'identité (obligatoire avant toute action) ----------
+const DOCUMENTS = [['passeport', 'Passeport', 'passeport'], ['carte_identite', 'Carte d’identité', 'carte'], ['permis', 'Permis de conduire', 'permis'], ['titre_sejour', 'Titre de séjour', 'sejour']];
+const NOM_DOC = Object.fromEntries(DOCUMENTS.map(([k, l]) => [k, l]));
+let PAYS = null;
+function listePays() {
+  if (PAYS) return PAYS;
+  const noms = new Intl.DisplayNames(['fr'], {type: 'region'}), exclus = new Set(['EU', 'EZ', 'UN', 'QO', 'XA', 'XB', 'ZZ', 'AA', 'QM', 'QN', 'QP', 'QQ', 'QR', 'QS', 'QT', 'QU', 'QV', 'QW', 'QX', 'QY', 'QZ', 'XC', 'XD', 'XE', 'XF', 'XG', 'XH', 'XI', 'XJ', 'XL', 'XM', 'XN', 'XO', 'XP', 'XQ', 'XR', 'XS', 'XT', 'XU', 'XV', 'XW', 'XX', 'XY', 'XZ']);
+  const L = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', res = [];
+  for (const a of L) for (const b of L) { const c = a + b; if (exclus.has(c)) continue; try { const n = noms.of(c); if (n && n !== c) res.push(n); } catch (e) {} }
+  return PAYS = [...new Set(res)].sort((x, y) => x.localeCompare(y, 'fr'));
+}
+// Réduit la photo (max 1600 px, JPEG) pour qu'elle passe vite, même sur un petit réseau.
+async function compresser(fichier) {
+  const img = await createImageBitmap(fichier);
+  const r = Math.min(1, 1600 / Math.max(img.width, img.height));
+  const c = document.createElement('canvas'); c.width = Math.round(img.width * r); c.height = Math.round(img.height * r);
+  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+  return new Promise((ok, ko) => c.toBlob(b => b ? ok(b) : ko(new Error('Photo illisible')), 'image/jpeg', 0.85));
+}
+function champPhoto(nom, titre, aide, iconeNom, camera, requis) {
+  const apercu = h('div', {class: 'photo-apercu'}, icone(iconeNom));
+  const entree = h('input', {type: 'file', name: nom, accept: 'image/*', capture: camera, required: requis, class: 'sr-only', onchange: () => {
+    const f = entree.files[0]; if (!f) return;
+    apercu.replaceChildren(h('img', {src: URL.createObjectURL(f), alt: ''})); bloc.classList.add('rempli');
+  }});
+  const bloc = h('label', {class: 'case-photo'}, entree, apercu, h('strong', {}, titre), h('span', {class: 'aide'}, aide), h('span', {class: 'bouton bouton-petit bouton-indigo'}, icone('photo'), 'Prendre la photo'));
+  return bloc;
+}
+async function vueVerification() {
+  if (moi.statut === 'suspendu') return coque('verification', [h('div', {class: 'titre-vue'}, h('h1', {}, 'Compte suspendu')),
+    alerte('Ce compte est suspendu. Écrivez à makancissoko999@gmail.com pour en connaître la raison.')]);
+  coque('verification', h('p', {class: 'meta'}, 'Chargement…'));
+  const {data: vs} = await sb.from('verifications').select('*').eq('profil_id', moi.id).order('cree_le', {ascending: false}).limit(1);
+  const derniere = vs && vs[0];
+  if (derniere && derniere.statut === 'en_attente') {
+    const minuterie = setInterval(async () => {
+      if (!document.querySelector('.etat-identite')) return clearInterval(minuterie);
+      const {data} = await sb.from('profils').select('statut').eq('id', moi.id).single();
+      if (data && data.statut !== moi.statut) { clearInterval(minuterie); moi.statut = data.statut; afficher(); }
+    }, 30000);
+    return coque('verification', [h('div', {class: 'titre-vue'}, h('h1', {}, 'Vérification en cours')),
+      h('div', {class: 'etat-identite carte'}, h('div', {class: 'grand-picto'}, icone('sablier')),
+        h('h2', {}, 'Nous contrôlons votre pièce'),
+        h('p', {}, NOM_DOC[derniere.type_document] + ' · ' + derniere.pays + ' · envoyé le ' + date(derniere.cree_le)),
+        h('p', {class: 'meta'}, 'Dès que c’est validé, votre compte s’ouvre ici automatiquement.'),
+        h('button', {class: 'bouton bouton-indigo', onclick: () => demarrer()}, 'Actualiser'))]);
+  }
+  const msg = h('div');
+  if (derniere && derniere.statut === 'refusee') msg.append(alerte('Votre dernière pièce a été refusée : ' + derniere.motif + '. Recommencez avec des photos nettes.'));
+  const choixDoc = h('div', {class: 'choix-documents'}, DOCUMENTS.map(([k, l, ic], i) =>
+    h('label', {class: 'case-document'}, h('input', {type: 'radio', name: 'type_document', value: k, required: true, checked: i === 0, class: 'sr-only'}), icone(ic), h('span', {}, l))));
+  const form = h('form', {class: 'form carte form-identite', onsubmit: async ev => {
+    ev.preventDefault();
+    const f = new FormData(form), bouton = form.querySelector('button[type=submit]');
+    bouton.disabled = true; bouton.textContent = 'Envoi en cours…'; msg.replaceChildren();
+    try {
+      const pays = String(f.get('pays')).trim();
+      if (!listePays().includes(pays)) throw new Error('Choisissez votre pays dans la liste.');
+      const t = Date.now(), chemins = {};
+      for (const cle of ['recto', 'verso', 'selfie']) {
+        const fichier = f.get(cle);
+        if (!fichier || !fichier.size) continue;
+        const chemin = moi.id + '/' + t + '-' + cle + '.jpg';
+        const {error} = await sb.storage.from('identites').upload(chemin, await compresser(fichier), {contentType: 'image/jpeg'});
+        if (error) throw error;
+        chemins[cle] = chemin;
+      }
+      if (!chemins.recto || !chemins.selfie) throw new Error('La photo de la pièce et le selfie sont obligatoires.');
+      if (f.get('type_document') !== 'passeport' && !chemins.verso) throw new Error('Ajoutez aussi la photo du dos de la pièce.');
+      const {error} = await sb.from('verifications').insert({profil_id: moi.id, pays, type_document: f.get('type_document'),
+        nom_document: String(f.get('nom_document')).trim(), recto: chemins.recto, verso: chemins.verso || null, selfie: chemins.selfie});
+      if (error) throw error;
+      vueVerification();
+    } catch (e) {
+      msg.replaceChildren(alerte(erreurLisible(e)));
+      bouton.disabled = false; bouton.textContent = 'Envoyer pour vérification';
+    }
+  }},
+    h('div', {class: 'etape-id'}, h('span', {class: 'num'}, '1'), h('h2', {}, 'Votre pays')),
+    h('label', {}, 'Pays qui a délivré la pièce', h('input', {name: 'pays', list: 'liste-pays', required: true, autocomplete: 'off', value: listePays().includes(moi.pays) ? moi.pays : ''})),
+    h('datalist', {id: 'liste-pays'}, listePays().map(n => h('option', {value: n}))),
+    h('div', {class: 'etape-id'}, h('span', {class: 'num'}, '2'), h('h2', {}, 'Votre pièce')),
+    choixDoc,
+    h('label', {}, 'Nom complet écrit sur la pièce', h('input', {name: 'nom_document', required: true, minlength: 2, value: moi.nom || ''})),
+    h('div', {class: 'etape-id'}, h('span', {class: 'num'}, '3'), h('h2', {}, 'Les photos')),
+    h('div', {class: 'photos-identite'},
+      champPhoto('recto', 'Devant de la pièce', 'Toute la pièce, bien nette, sans reflet.', 'carte', 'environment', true),
+      champPhoto('verso', 'Dos de la pièce', 'Pas besoin pour un passeport.', 'carte', 'environment', false),
+      champPhoto('selfie', 'Selfie avec la pièce', 'Votre visage et la pièce à côté.', 'selfie', 'user', true)),
+    h('p', {class: 'aide'}, 'Vos photos vont dans un coffre privé : seuls vous et le contrôleur MAKCISS CAPITAL pouvez les voir. Elles ne sont jamais montrées aux autres membres.'),
+    msg,
+    h('button', {class: 'bouton bouton-plein', type: 'submit'}, 'Envoyer pour vérification'));
+  coque('verification', [h('div', {class: 'titre-vue'}, h('h1', {}, 'Vérifiez votre identité')),
+    h('div', {class: 'bandeau-identite'}, h('div', {class: 'grand-picto'}, icone('verification')),
+      h('p', {}, 'Pour protéger tout le monde, chaque membre montre une pièce officielle avant d’acheter, de vendre, de livrer ou d’écrire.')),
+    form]);
+}
+
+// ---------- Espace privé du fondateur ----------
 async function vuePrive() {
   if (moi.role !== 'fondateur') return vueCatalogue();
-  const comptes = h('div', {class: 'pile'}), produits = h('div', {class: 'pile'}), radar = h('div', {class: 'pile'});
+  const identites = h('div', {class: 'pile'}), produits = h('div', {class: 'pile'}), academie = h('div', {class: 'pile'}), radar = h('div', {class: 'pile'});
+  const section = (titre, ic, bloc) => [h('h2', {class: 'titre-section-prive'}, icone(ic), titre), bloc];
   coque('prive', [h('div', {class: 'titre-vue'}, h('h1', {}, 'Espace privé')),
     alerte('Visible par vous seul : la base refuse ces données à tout autre compte.', 'info'),
-    h('h2', {style: 'margin:1.5rem 0 .8rem'}, 'Comptes à vérifier'), comptes,
-    h('h2', {style: 'margin:2rem 0 .8rem'}, 'Produits à valider'), produits,
-    h('h2', {style: 'margin:2rem 0 .8rem'}, 'Radar privé'), radar]);
-  const {data: cs} = await sb.from('profils').select('*').eq('statut', 'a_verifier').order('cree_le');
-  comptes.replaceChildren(...(cs && cs.length ? cs.map(c => h('article', {class: 'carte'},
-    h('div', {class: 'ligne'}, h('h3', {}, (c.entreprise ? c.entreprise + ' · ' : '') + c.nom), h('span', {class: 'etat etat-construction'}, ROLES[c.role])),
-    h('p', {class: 'meta'}, [c.telephone, c.ville, c.pays].filter(Boolean).join(' · ')),
-    h('div', {class: 'actions'},
-      h('button', {class: 'bouton bouton-petit bouton-indigo', onclick: async () => { await sb.from('profils').update({statut: 'actif'}).eq('id', c.id); vuePrive(); }}, 'Activer'),
-      h('button', {class: 'bouton bouton-petit bouton-danger', onclick: async () => { await sb.from('profils').update({statut: 'suspendu'}).eq('id', c.id); vuePrive(); }}, 'Refuser')))) : [vide('Rien à vérifier', 'Les nouveaux vendeurs et livreurs apparaîtront ici.')]));
+    ...section('Identités à contrôler', 'verification', identites),
+    ...section('Produits à valider', 'vendre', produits),
+    ...section('Académie', 'academie', academie),
+    ...section('Radar privé', 'catalogue', radar)]);
+
+  // Identités
+  const [{data: vs, error: ev}, {data: sans}] = await Promise.all([
+    sb.from('verifications').select('*, profil:profils!verifications_profil_id_fkey(nom, role, telephone, pays, ville, entreprise)').eq('statut', 'en_attente').order('cree_le'),
+    sb.from('profils').select('id', {count: 'exact', head: false}).eq('statut', 'a_verifier')]);
+  if (ev) identites.replaceChildren(alerte(ev.message));
+  else {
+    const chemins = (vs || []).flatMap(v => [v.recto, v.verso, v.selfie].filter(Boolean));
+    const urls = {};
+    if (chemins.length) {
+      const {data: signes} = await sb.storage.from('identites').createSignedUrls(chemins, 900);
+      (signes || []).forEach(s => { if (s.signedUrl) urls[s.path] = s.signedUrl; });
+    }
+    const attente = (sans || []).length - (vs || []).length;
+    identites.replaceChildren(...(vs && vs.length ? vs.map(v => {
+      const zone = h('div');
+      async function decider(valider) {
+        let motif = null;
+        if (!valider) { motif = prompt('Motif du refus (le membre le verra) :', 'Photo floue ou pièce illisible'); if (!motif) return; }
+        const {error} = await sb.rpc('decider_verification', {p_id: v.id, p_valider: valider, p_motif: motif});
+        if (error) return zone.replaceChildren(alerte(error.message));
+        vuePrive();
+      }
+      return h('article', {class: 'carte'},
+        h('div', {class: 'ligne'}, h('h3', {}, v.profil.nom || 'Sans nom'), h('span', {class: 'etat etat-construction'}, ROLES[v.profil.role])),
+        h('p', {class: 'meta'}, NOM_DOC[v.type_document] + ' · ' + v.pays + ' · nom sur la pièce : ' + v.nom_document),
+        h('p', {class: 'meta'}, [v.profil.telephone, v.profil.ville, v.profil.pays, v.profil.entreprise].filter(Boolean).join(' · ') + ' · envoyé le ' + date(v.cree_le)),
+        h('div', {class: 'photos-controle'}, [['recto', 'Devant'], ['verso', 'Dos'], ['selfie', 'Selfie']].filter(([k]) => v[k]).map(([k, l]) =>
+          h('a', {href: urls[v[k]] || '#', target: '_blank', rel: 'noopener'}, h('img', {src: urls[v[k]] || '', alt: l}), h('span', {}, l)))),
+        h('p', {class: 'aide'}, 'Contrôlez : même visage sur la pièce et le selfie, nom identique, pièce non expirée, aucune retouche visible.'),
+        zone,
+        h('div', {class: 'actions'},
+          h('button', {class: 'bouton bouton-petit bouton-indigo', onclick: () => decider(true)}, 'Valider l’identité'),
+          h('button', {class: 'bouton bouton-petit bouton-danger', onclick: () => decider(false)}, 'Refuser')));
+    }) : [vide('Aucune pièce à contrôler', attente > 0 ? attente + ' compte(s) inscrit(s) n’ont pas encore envoyé leur pièce.' : 'Les pièces envoyées par les nouveaux membres apparaîtront ici.')]));
+  }
+
+  // Produits
   const {data: ps} = await sb.from('produits').select('*').eq('statut', 'en_verification').order('cree_le');
   produits.replaceChildren(...(ps && ps.length ? ps.map(p => h('article', {class: 'carte'},
     h('div', {class: 'ligne'}, h('h3', {}, p.titre), h('span', {class: 'meta'}, p.vendeur_affiche || '')),
@@ -566,6 +708,35 @@ async function vuePrive() {
     h('div', {class: 'actions'},
       h('button', {class: 'bouton bouton-petit bouton-indigo', onclick: async () => { await sb.from('produits').update({statut: 'publie'}).eq('id', p.id); vuePrive(); }}, 'Publier'),
       h('button', {class: 'bouton bouton-petit bouton-danger', onclick: async () => { await sb.from('produits').update({statut: 'retire'}).eq('id', p.id); vuePrive(); }}, 'Refuser')))) : [vide('Rien à valider', 'Les produits envoyés par les vendeurs apparaîtront ici.')]));
+
+  // Académie
+  const msgA = h('div');
+  const formA = h('form', {class: 'form', style: 'margin-top:.8rem', onsubmit: async e => {
+    e.preventDefault(); const f = new FormData(formA);
+    const {error} = await sb.from('prive_academie').insert({theme: f.get('theme') || 'Général', titre: f.get('titre'), contenu: f.get('contenu'), source: f.get('source') || null});
+    if (error) return msgA.replaceChildren(alerte(error.message));
+    formA.reset(); chargerAcademie();
+  }}, msgA,
+    h('label', {}, 'Thème', h('input', {name: 'theme', placeholder: 'Ex. Négociation, Douane, Marketing'})),
+    h('label', {}, 'Titre', h('input', {name: 'titre', required: true, minlength: 2})),
+    h('label', {}, 'Leçon', h('textarea', {name: 'contenu', rows: 4, required: true})),
+    h('label', {}, 'Source (lien, livre, personne)', h('input', {name: 'source'})),
+    h('button', {class: 'bouton bouton-indigo', type: 'submit'}, 'Enregistrer la leçon'));
+  const listeA = h('div', {class: 'pile'});
+  async function chargerAcademie() {
+    const {data: ls, error} = await sb.from('prive_academie').select('*').order('cree_le', {ascending: false}).limit(100);
+    if (error) return listeA.replaceChildren(alerte(error.message));
+    listeA.replaceChildren(...(ls.length ? ls.map(l => h('details', {class: 'carte lecon'},
+      h('summary', {}, h('strong', {}, l.titre), h('span', {class: 'meta'}, ' · ' + l.theme + (l.auteur === 'agent' ? ' · écrit par un agent' : ''))),
+      h('p', {style: 'white-space:pre-line;margin-top:.6rem'}, l.contenu),
+      l.source ? h('p', {class: 'meta'}, 'Source : ' + l.source) : null,
+      h('button', {class: 'bouton bouton-petit bouton-danger', onclick: async () => { if (!confirm('Supprimer cette leçon ?')) return; await sb.from('prive_academie').delete().eq('id', l.id); chargerAcademie(); }}, 'Supprimer'))) :
+      [vide('Académie vide', 'Notez ici ce que vous apprenez. Les agents y ajouteront leurs fiches quand leur clé serveur sera installée.')]));
+  }
+  academie.replaceChildren(h('details', {class: 'carte lecon'}, h('summary', {}, h('strong', {}, '+ Ajouter une leçon')), formA), listeA);
+  chargerAcademie();
+
+  // Radar
   const {data: rs} = await sb.from('prive_radar').select('*').order('releve_le', {ascending: false}).limit(50);
   radar.replaceChildren(...(rs && rs.length ? rs.map(r => h('article', {class: 'carte'}, h('a', {href: r.lien, target: '_blank', rel: 'noopener'}, h('strong', {}, r.titre)),
     h('p', {class: 'meta'}, [r.zone, r.pays, r.acheteur, r.date_limite ? 'avant le ' + r.date_limite : null].filter(Boolean).join(' · ')))) : [vide('Radar privé en attente', 'Les agents écriront ici dès que leur clé serveur sera installée.')]));

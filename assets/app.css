@@ -88,3 +88,35 @@ button.bouton{cursor:pointer;font:inherit;font-weight:700}
 .ecran-appel .boutons{justify-content:center}
 .raccrocher{background:#D6423A;color:#fff}
 .decrocher{background:var(--baobab);color:#fff}
+
+/* ---------- Vérification d'identité ---------- */
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.bandeau-identite { display: flex; gap: 1rem; align-items: center; background: #15204B; color: #fff; border-radius: 1rem; padding: 1rem 1.2rem; margin-bottom: 1rem; }
+.bandeau-identite p { margin: 0; line-height: 1.5; }
+.grand-picto { flex: none; width: 3.5rem; height: 3.5rem; border-radius: 50%; background: #E0A100; color: #15204B; display: grid; place-items: center; }
+.grand-picto svg { width: 2rem; height: 2rem; }
+.form-identite h2 { font-size: 1.15rem; margin: 0; }
+.etape-id { display: flex; align-items: center; gap: .6rem; margin-top: .6rem; }
+.etape-id .num { width: 1.9rem; height: 1.9rem; border-radius: 50%; background: #15204B; color: #fff; font-weight: 700; display: grid; place-items: center; }
+.choix-documents { display: grid; grid-template-columns: repeat(2, 1fr); gap: .6rem; }
+.case-document { position: relative; display: flex; flex-direction: column; align-items: center; gap: .4rem; padding: .9rem .5rem; border: 2px solid #D9DDEA; border-radius: .9rem; background: #fff; cursor: pointer; text-align: center; font-weight: 600; }
+.case-document svg { width: 2.2rem; height: 2.2rem; color: #15204B; }
+.case-document:has(input:checked) { border-color: #E0A100; background: #FFF7E0; }
+.case-document:has(input:focus-visible), .case-photo:has(input:focus-visible) { outline: 3px solid #15204B; outline-offset: 2px; }
+.photos-identite { display: grid; gap: .8rem; grid-template-columns: 1fr; }
+@media (min-width: 640px) { .photos-identite { grid-template-columns: repeat(3, 1fr); } }
+.case-photo { position: relative; display: flex; flex-direction: column; align-items: center; gap: .35rem; padding: 1rem; border: 2px dashed #B9C0D6; border-radius: 1rem; background: #F5F6FA; text-align: center; cursor: pointer; }
+.case-photo.rempli { border-style: solid; border-color: #2E6B4F; background: #EEF6F1; }
+.photo-apercu { width: 100%; aspect-ratio: 4 / 3; border-radius: .7rem; background: #fff; display: grid; place-items: center; overflow: hidden; }
+.photo-apercu svg { width: 3rem; height: 3rem; color: #9AA3BF; }
+.photo-apercu img { width: 100%; height: 100%; object-fit: cover; }
+.case-photo .bouton svg { width: 1.1rem; height: 1.1rem; margin-right: .3rem; vertical-align: -.2rem; }
+.etat-identite { text-align: center; display: flex; flex-direction: column; align-items: center; gap: .6rem; padding: 2rem 1.2rem; }
+.etat-identite .grand-picto { width: 5rem; height: 5rem; }
+.etat-identite .grand-picto svg { width: 2.8rem; height: 2.8rem; }
+.photos-controle { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; margin: .7rem 0; }
+.photos-controle a { display: flex; flex-direction: column; gap: .25rem; font-size: .85rem; font-weight: 600; color: #15204B; text-decoration: none; }
+.photos-controle img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: .6rem; background: #EEE; }
+.titre-section-prive { display: flex; align-items: center; gap: .5rem; margin: 2rem 0 .8rem; }
+.titre-section-prive svg { width: 1.6rem; height: 1.6rem; color: #E0A100; }
+.lecon summary { cursor: pointer; }
