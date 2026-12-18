@@ -46,6 +46,8 @@ const ICONES = {
   sablier: 'M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9',
   academie: 'M2 9l10-5 10 5-10 5zM6 11v5c3 2 9 2 12 0v-5',
   video: 'M3 7h12v10H3zM15 10l6-3v10l-6-3',
+  agents: 'M8 8h8v8H8zM12 3v5M12 16v5M3 12h5M16 12h5M5 5l3 3M16 16l3 3M19 5l-3 3M8 16l-3 3',
+  journal: 'M5 4h14v16H5zM8 8h8M8 12h8M8 16h5',
   pub: 'M3 10v4h3l6 4V6L6 10zM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12',
   alerte: 'M12 3l10 18H2zM12 10v5M12 18h.01'
 };
@@ -788,7 +790,7 @@ async function vueVerification() {
 // ---------- Espace privé du fondateur ----------
 async function vuePrive() {
   if (moi.role !== 'fondateur') return vueCatalogue();
-  const identites = h('div', {class: 'pile'}), publicites = h('div', {class: 'pile'}), signaux = h('div', {class: 'pile'}), produits = h('div', {class: 'pile'}), academie = h('div', {class: 'pile'}), radar = h('div', {class: 'pile'});
+  const identites = h('div', {class: 'pile'}), publicites = h('div', {class: 'pile'}), signaux = h('div', {class: 'pile'}), produits = h('div', {class: 'pile'}), academie = h('div', {class: 'pile'}), radar = h('div', {class: 'pile'}), agentsBloc = h('div', {class: 'pile'}), actus = h('div', {class: 'pile'});
   const section = (titre, ic, bloc) => [h('h2', {class: 'titre-section-prive'}, icone(ic), titre), bloc];
   coque('prive', [h('div', {class: 'titre-vue'}, h('h1', {}, 'Espace privé')),
     alerte('Visible par vous seul : la base refuse ces données à tout autre compte.', 'info'),
@@ -797,7 +799,9 @@ async function vuePrive() {
     ...section('Produits à valider', 'vendre', produits),
     ...section('Publicités à valider', 'pub', publicites),
     ...section('Académie', 'academie', academie),
-    ...section('Radar privé', 'catalogue', radar)]);
+    ...section('Radar privé', 'catalogue', radar),
+    ...section('Actualités', 'journal', actus),
+    ...section('Agents', 'agents', agentsBloc)]);
 
   // Identités
   const [{data: vs, error: ev}, {data: sans}] = await Promise.all([
@@ -893,15 +897,58 @@ async function vuePrive() {
       h('p', {style: 'white-space:pre-line;margin-top:.6rem'}, l.contenu),
       l.source ? h('p', {class: 'meta'}, 'Source : ' + l.source) : null,
       h('button', {class: 'bouton bouton-petit bouton-danger', onclick: async () => { if (!confirm('Supprimer cette leçon ?')) return; await sb.from('prive_academie').delete().eq('id', l.id); chargerAcademie(); }}, 'Supprimer'))) :
-      [vide('Académie vide', 'Notez ici ce que vous apprenez. Les agents y ajouteront leurs fiches quand leur clé serveur sera installée.')]));
+      [vide('Académie vide', 'Notez ici ce que vous apprenez : négociation, douane, fournisseurs, erreurs à éviter.')]));
   }
   academie.replaceChildren(h('details', {class: 'carte lecon'}, h('summary', {}, h('strong', {}, '+ Ajouter une leçon')), formA), listeA);
   chargerAcademie();
 
+  // Agents : état et clés
+  async function chargerAgents() {
+    const [{data: ags}, {data: cles}] = await Promise.all([
+      sb.from('prive_agents').select('*').order('nom'),
+      sb.from('prive_cles_agents').select('*').order('cree_le', {ascending: false})]);
+    const zoneCle = h('div');
+    const creer = h('button', {class: 'bouton bouton-indigo', onclick: async () => {
+      const nom = prompt('Nom de cette clé (où vont tourner les agents) :', 'Ordinateur du bureau'); if (!nom) return;
+      const octets = crypto.getRandomValues(new Uint8Array(32));
+      const cle = 'mk_agent_' + [...octets].map(b => b.toString(16).padStart(2, '0')).join('');
+      const emp = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(cle)))].map(b => b.toString(16).padStart(2, '0')).join('');
+      const {error} = await sb.from('prive_cles_agents').insert({nom: nom.trim(), empreinte: emp});
+      if (error) return zoneCle.replaceChildren(alerte(error.message));
+      const champ = h('input', {value: cle, readonly: true, onfocus: e => e.target.select()});
+      zoneCle.replaceChildren(h('div', {class: 'carte cle-agent'},
+        h('strong', {}, 'Votre clé agent (affichée une seule fois)'),
+        h('p', {class: 'meta'}, 'Copiez-la dans le fichier agents/cle.txt de l’ordinateur, ou dans le secret GitHub MAKCISS_CLE_AGENT. Ne l’envoyez à personne.'),
+        champ,
+        h('button', {class: 'bouton bouton-petit bouton-indigo', onclick: async (e) => {
+          try { await navigator.clipboard.writeText(cle); e.target.textContent = 'Copiée'; } catch (x) { champ.select(); }
+        }}, 'Copier la clé'),
+        h('button', {class: 'bouton bouton-petit', onclick: () => chargerAgents()}, 'J’ai copié la clé')));
+    }}, '+ Créer une clé agent');
+    agentsBloc.replaceChildren(
+      ...(ags && ags.length ? ags.map(a => h('article', {class: 'carte'},
+        h('div', {class: 'ligne'}, h('h3', {}, a.nom), h('span', {class: 'etat ' + (a.statut === 'ok' ? 'etat-service' : 'etat-construction')}, a.statut === 'ok' ? 'Fonctionne' : a.statut)),
+        h('p', {class: 'meta'}, (a.resultat || '') + (a.dernier_passage ? ' · dernier passage ' + date(a.dernier_passage) : '')))) :
+        [vide('Aucun agent n’a encore déposé', 'Créez une clé agent, puis lancez les agents sur votre ordinateur (fichier agents/LISEZ-MOI.md du site).')]),
+      creer, zoneCle,
+      ...(cles || []).map(k => h('div', {class: 'ligne carte'},
+        h('div', {}, h('strong', {}, k.nom + (k.revoquee ? ' (révoquée)' : '')), h('p', {class: 'meta'}, 'Créée le ' + date(k.cree_le) + (k.derniere_utilisation ? ' · utilisée le ' + date(k.derniere_utilisation) : ' · jamais utilisée'))),
+        k.revoquee ? null : h('button', {class: 'bouton bouton-petit bouton-danger', onclick: async () => {
+          if (!confirm('Révoquer « ' + k.nom + ' » ? Les agents qui l’utilisent ne pourront plus rien déposer.')) return;
+          await sb.from('prive_cles_agents').update({revoquee: true}).eq('id', k.id); chargerAgents();
+        }}, 'Révoquer'))));
+  }
+  chargerAgents();
+
+  // Actualités
+  const {data: ns} = await sb.from('prive_actualites').select('*').order('publie', {ascending: false, nullsFirst: false}).limit(30);
+  actus.replaceChildren(...(ns && ns.length ? ns.map(n => h('article', {class: 'carte'}, h('a', {href: n.lien, target: '_blank', rel: 'noopener'}, h('strong', {}, n.titre)),
+    h('p', {class: 'meta'}, n.source + (n.publie ? ' · ' + date(n.publie) : '')))) : [vide('Pas encore d’actualités', 'Les agents déposeront ici les actualités économiques à chaque passage.')]));
+
   // Radar
   const {data: rs} = await sb.from('prive_radar').select('*').order('releve_le', {ascending: false}).limit(50);
   radar.replaceChildren(...(rs && rs.length ? rs.map(r => h('article', {class: 'carte'}, h('a', {href: r.lien, target: '_blank', rel: 'noopener'}, h('strong', {}, r.titre)),
-    h('p', {class: 'meta'}, [r.zone, r.pays, r.acheteur, r.date_limite ? 'avant le ' + r.date_limite : null].filter(Boolean).join(' · ')))) : [vide('Radar privé en attente', 'Les agents écriront ici dès que leur clé serveur sera installée.')]));
+    h('p', {class: 'meta'}, [r.zone, r.pays, r.acheteur, r.date_limite ? 'avant le ' + r.date_limite : null].filter(Boolean).join(' · ')))) : [vide('Radar privé en attente', 'Les agents écriront ici dès qu’une clé agent sera installée (partie Agents, plus bas).')]));
 }
 
 // ---------- Profil ----------
