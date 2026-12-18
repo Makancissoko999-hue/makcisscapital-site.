@@ -4,7 +4,8 @@ Usage : python3 scripts/build_site.py   (écrit les fichiers .html à la racine)
 from pathlib import Path
 
 RACINE = Path(__file__).resolve().parent.parent
-FORM = "https://mak22.app.n8n.cloud/form/makciss-demande"
+FORM = "app.html#inscription"
+SITE = "https://makcisscapital.com"
 EMAIL = "makancissoko999@gmail.com"
 
 # ---------- Visuels (SVG originaux) ----------
@@ -59,9 +60,13 @@ def icone_grand(nom):
 </svg>"""
 
 
+CATEGORIES = ["Agroalimentaire", "Agriculture et matières premières", "Textile et mode", "Électronique", "Matériaux de construction", "Machines et équipements", "Cosmétiques et beauté", "Automobile et pièces", "Maison et mobilier", "Autre"]
+
+
 # ---------- Gabarit ----------
 NAV = [
     ("index.html", "Accueil"),
+    ("catalogue.html", "Catalogue"),
     ("marche.html", "Le marché"),
     ("vendre.html", "Vendre"),
     ("acheter.html", "Acheter"),
@@ -79,7 +84,17 @@ def page(fichier, titre, description, corps):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{titre}</title>
 <meta name="description" content="{description}">
-<meta name="robots" content="noindex, nofollow">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="{SITE}/{"" if fichier == "index.html" else fichier}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="MAKCISS CAPITAL">
+<meta property="og:title" content="{titre}">
+<meta property="og:description" content="{description}">
+<meta property="og:url" content="{SITE}/{"" if fichier == "index.html" else fichier}">
+<meta property="og:image" content="{SITE}/assets/partage.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="apple-touch-icon" href="assets/icone-180.png">
+<link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0E1638">
 <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -142,6 +157,7 @@ def page(fichier, titre, description, corps):
     </div>
   </div>
 </footer>
+{'<script src="assets/config.js"></script><script src="assets/vendor/supabase-2.120.1.js"></script>' if fichier == "catalogue.html" else ""}
 <script src="assets/site.js" defer></script>
 </body>
 </html>
@@ -158,7 +174,7 @@ def tete(titre, texte, boutons=""):
 <div class="motif" aria-hidden="true"></div>"""
 
 BOUTONS_DEMANDE = f"""<div class="boutons">
-      <a class="bouton bouton-plein" href="{FORM}">Déposer une demande</a>
+      <a class="bouton bouton-plein" href="{FORM}">Créer mon compte gratuit</a>
     </div>"""
 
 def appel(titre, texte):
@@ -166,7 +182,7 @@ def appel(titre, texte):
   <div class="contenu">
     <div class="appel">
       <div><h2>{titre}</h2><p>{texte}</p></div>
-      <div class="boutons"><a class="bouton bouton-plein" href="{FORM}">Déposer une demande</a></div>
+      <div class="boutons"><a class="bouton bouton-plein" href="{FORM}">Créer mon compte gratuit</a></div>
     </div>
   </div>
 </section>"""
@@ -204,7 +220,7 @@ f"""<section class="heros">
       <p class="chapeau">MAKCISS CAPITAL est un marché mondial sans stock. Nous trouvons les acheteurs, nous vérifions les vendeurs, puis nous les mettons en relation.</p>
       <div class="boutons">
         <a class="bouton bouton-plein" href="app.html">Créer mon compte</a>
-        <a class="bouton bouton-ligne" href="{FORM}">Déposer une demande</a>
+        <a class="bouton bouton-ligne" href="catalogue.html">Voir le catalogue</a>
       </div>
       <p class="petit">Clients, vendeurs et livreurs : chacun son espace. Inscription gratuite.</p>
     </div>
@@ -217,12 +233,12 @@ f"""<section class="heros">
   <div class="contenu">
     <div class="tete-section">
       <h2>Comment ça marche</h2>
-      <p>Trois étapes, et une personne qui vérifie à chacune d’elles.</p>
+      <p>Trois étapes, et une vérification humaine à chacune d’elles.</p>
     </div>
     <ol class="etapes">
-      <li><h3>Vous déposez votre demande</h3><p>Ce que vous vendez ou cherchez, la quantité, le prix, les pays de livraison. En français, anglais ou espagnol.</p></li>
-      <li><h3>Nous vérifions et cherchons</h3><p>Nous contrôlons la demande, puis nous cherchons l’acheteur ou le vendeur qui correspond.</p></li>
-      <li><h3>Nous vous mettons en relation</h3><p>Seulement après accord des deux côtés. Le paiement et la livraison se font directement entre vous.</p></li>
+      <li><h3>Vous créez votre compte</h3><p>Client, vendeur ou livreur. Les vendeurs et les livreurs sont vérifiés par une personne avant de commencer.</p></li>
+      <li><h3>Les vendeurs publient, vous commandez</h3><p>Chaque produit est validé avant d’apparaître au catalogue. Vous écrivez au vendeur, envoyez photos et messages vocaux, ou l’appelez.</p></li>
+      <li><h3>La livraison est suivie</h3><p>Un livreur vérifié vous apporte la commande et confirme la remise par une photo. Le paiement se fait directement avec le vendeur.</p></li>
     </ol>
   </div>
 </section>
@@ -285,7 +301,26 @@ f"""<section class="heros">
   </div>
 </section>
 
-{appel("Prêt à trouver votre acheteur ou votre fournisseur ?", "Déposez votre demande en deux minutes. Nous revenons vers vous après vérification.")}""")
+{appel("Prêt à acheter ou à vendre ?", "Créez votre compte en deux minutes : client, vendeur ou livreur.")}""")
+
+PAGES["catalogue.html"] = ("Catalogue — MAKCISS CAPITAL",
+"Les produits publiés par les vendeurs vérifiés de MAKCISS CAPITAL. Commandez et discutez avec le vendeur depuis l’application.",
+f"""{tete("Catalogue", "Les produits des vendeurs vérifiés. Chaque produit est contrôlé avant d’être publié. Pour commander ou écrire au vendeur, connectez-vous.")}
+<section class="section">
+  <div class="contenu">
+    <div class="recherche-publique">
+      <input id="cat-texte" type="search" placeholder="Rechercher un produit" aria-label="Rechercher un produit">
+      <select id="cat-categorie" aria-label="Catégorie"><option value="">Toutes les catégories</option>{"".join(f"<option>{c}</option>" for c in CATEGORIES)}</select>
+    </div>
+    <p class="radar-etat" id="cat-etat" aria-live="polite">Chargement du catalogue…</p>
+    <div class="grille-publique" id="cat-grille"></div>
+  </div>
+</section>
+{appel("Vous avez des produits à vendre ?", "Créez un compte vendeur : après vérification, vos produits apparaissent ici.")}""")
+
+PAGES["404.html"] = ("Page introuvable — MAKCISS CAPITAL",
+"Cette page n’existe pas ou a été déplacée.",
+f"""{tete("Page introuvable", "Cette page n’existe pas ou a été déplacée.", '<div class="boutons"><a class="bouton bouton-plein" href="/">Retour à l’accueil</a></div>')}""")
 
 PAGES["acheter.html"] = ("Acheter — MAKCISS CAPITAL",
 "Trouvez le fournisseur qu’il vous faut, partout dans le monde. Déposez votre besoin, nous cherchons et vérifions pour vous.",
@@ -315,14 +350,14 @@ f"""{tete("Dites-nous ce que vous cherchez", "Un produit, une quantité, un budg
     </div>
     <div class="questions">
       <h2 style="margin-bottom:1rem">Questions fréquentes</h2>
-      <details><summary>Est-ce payant pour l’acheteur ?</summary><p>Déposer une demande est gratuit. Notre commission est payée par le vendeur, selon un accord signé avec lui.</p></details>
+      <details><summary>Est-ce payant pour l’acheteur ?</summary><p>L’inscription et la commande sont gratuites pour l’acheteur. Notre commission est payée par le vendeur, selon un accord signé avec lui.</p></details>
       <details><summary>À qui est-ce que je paie ?</summary><p>Directement au vendeur, ou par un prestataire de paiement réglementé. MAKCISS CAPITAL ne détient jamais votre argent.</p></details>
       <details><summary>Combien de temps faut-il ?</summary><p>Cela dépend du produit et du pays. Nous vous informons après la relecture de votre demande.</p></details>
       <details><summary>Mes coordonnées sont-elles transmises ?</summary><p>Seulement au vendeur retenu, et seulement avec votre accord, au moment de la mise en relation.</p></details>
     </div>
   </div>
 </section>
-{appel("Votre besoin, en deux minutes", "Formulaire en français, anglais et espagnol.")}""")
+{appel("Trouvez votre fournisseur", "Créez votre compte client en deux minutes, puis parcourez le catalogue ou écrivez aux vendeurs.")}""")
 
 PAGES["vendre.html"] = ("Vendre — MAKCISS CAPITAL",
 "Devenez vendeur partenaire : vous gardez votre stock, nous vous amenons des acheteurs du monde entier, contre une commission sur les ventes réelles.",
@@ -364,7 +399,7 @@ f"""{tete("Vendez plus loin, sans changer votre façon de travailler", "Vous gar
     </div>
   </div>
 </section>
-{appel("Présentez vos produits", "Choisissez « Vendeur » dans le formulaire.")}""")
+{appel("Présentez vos produits", "Créez un compte « Vendeur ». Après vérification, vous publiez vos produits avec photos.")}""")
 
 PAGES["outils.html"] = ("Convertisseur de devises — MAKCISS CAPITAL",
 "Convertissez euros, francs CFA, dollars, yuans et plus de 30 devises avec les taux de référence de la Banque centrale européenne.",
@@ -408,7 +443,7 @@ f"""{tete("Le marché et ses branches", "Un seul tronc, plusieurs branches. Chac
     <p>Chaque branche est conduite par un agent qui n’a qu’une mission et des droits limités. Les agents ne communiquent pas entre eux : chacun dépose son travail dans un registre central unique, et le fondateur valide ce qui sort.</p>
   </div>
 </section>
-{appel("Une question sur une branche ?", "Écrivez-nous ou déposez directement votre demande.")}""")
+{appel("Rejoignez le marché", "Un seul compte pour acheter, vendre ou livrer.")}""")
 
 PAGES["academie.html"] = ("Académie — MAKCISS CAPITAL",
 "L’Académie MAKCISS CAPITAL apprend des résultats réels du marché et propose des améliorations, sans jamais inventer un chiffre.",
@@ -455,14 +490,14 @@ f"""{tete("Un tronc commun, plusieurs branches", "MAKCISS CAPITAL est né d’un
     <p><strong>1051 OS Enterprise</strong>, couche de coordination du groupe. <strong>MAXIS</strong>, mise en relation commerciale sans stock. Un <strong>projet agricole</strong> au Mali. <strong>MATA</strong>, système d’agents IA. <strong>MAK ONE</strong>, ambassadeur digital. <strong>MAK</strong>, marque de mode.</p>
   </div>
 </section>
-{appel("Travaillons ensemble", "Vendeur, acheteur ou partenaire : commencez par une demande.")}""")
+{appel("Travaillons ensemble", "Vendeur, acheteur ou livreur : commencez par créer votre compte.")}""")
 
 PAGES["contact.html"] = ("Contact — MAKCISS CAPITAL",
 "Contacter MAKCISS CAPITAL : déposer une demande, écrire par email.",
 f"""{tete("Contact", "Le plus rapide pour une affaire : déposer une demande. Pour tout le reste, écrivez-nous.")}
 <section class="section">
   <div class="contenu cartes-contact">
-    <article class="branche">{icone("vendeurs")}<h3>Une affaire</h3><p>Acheter ou vendre : le formulaire nous donne tout ce qu’il faut pour vous répondre.</p><a class="lien" href="{FORM}">Déposer une demande</a></article>
+    <article class="branche">{icone("vendeurs")}<h3>Une affaire</h3><p>Acheter, vendre ou livrer : créez votre compte, puis écrivez directement depuis l’application.</p><a class="lien" href="{FORM}">Créer mon compte</a></article>
     <article class="branche">{icone("actualites")}<h3>Par email</h3><p>Questions, partenariats, presse.</p><a class="lien" href="mailto:{EMAIL}">{EMAIL}</a></article>
     <article class="branche">{icone("academie")}<h3>Vos données</h3><p>Accès, correction ou suppression de vos données : écrivez-nous par email.</p><a class="lien" href="confidentialite.html">Politique de confidentialité</a></article>
   </div>
@@ -477,7 +512,7 @@ f"""{tete("Mentions légales", "Informations sur l’éditeur et l’hébergemen
     <p>MAKCISS CAPITAL, nom commercial. Contact : <a href="mailto:{EMAIL}">{EMAIL}</a>.</p>
     <p>L’identité complète du titulaire, son adresse et son numéro d’identification fiscale seront publiés ici dès l’immatriculation de l’activité.</p>
     <h2>Hébergement</h2>
-    <p>Site hébergé par GitHub Pages (GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis). Application et données des membres hébergées par Supabase, région Union européenne. Formulaire de demande opéré avec n8n.</p>
+    <p>Site hébergé par GitHub Pages (GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis). Application et données des membres hébergées par Supabase, région Union européenne. </p>
     <h2>Propriété</h2>
     <p>Les textes, illustrations et le logo de ce site sont la propriété de MAKCISS CAPITAL, sauf mention contraire.</p>
   </div>
@@ -507,7 +542,15 @@ f"""{tete("Confidentialité", "Ce que nous collectons, pourquoi, combien de temp
 
 def main():
     for fichier, (titre, description, corps) in PAGES.items():
-        (RACINE / fichier).write_text(page(fichier, titre, description, corps), encoding="utf-8")
+        html = page(fichier, titre, description, corps)
+        if fichier == "404.html":
+            html = html.replace('<meta name="robots" content="index, follow">', '<meta name="robots" content="noindex">')
+            html = html.replace('<head>', '<head>\n<base href="/">', 1)
+        (RACINE / fichier).write_text(html, encoding="utf-8")
+    pages_publiques = [f for f in PAGES if f != "404.html"]
+    (RACINE / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(
+        f'  <url><loc>{SITE}/{"" if f == "index.html" else f}</loc></url>\n' for f in pages_publiques) + '</urlset>\n', encoding="utf-8")
+    (RACINE / "robots.txt").write_text(f"User-agent: *\nDisallow: /app.html\nDisallow: /data/\nSitemap: {SITE}/sitemap.xml\n", encoding="utf-8")
     (RACINE / "assets" / "logo.svg").write_text(
         LOGO.replace('<svg viewBox', '<svg xmlns="http://www.w3.org/2000/svg" viewBox').replace(' aria-hidden="true"', ''),
         encoding="utf-8")

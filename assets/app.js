@@ -4,7 +4,7 @@ const { createClient } = window.supabase;
 
 const CFG = window.MAKCISS_CONFIG || {};
 const racine = document.getElementById('app');
-const FORM = 'https://mak22.app.n8n.cloud/form/makciss-demande';
+const FORM = 'contact.html';
 const CATEGORIES = ['Agroalimentaire', 'Agriculture et matières premières', 'Textile et mode', 'Électronique', 'Matériaux de construction', 'Machines et équipements', 'Cosmétiques et beauté', 'Automobile et pièces', 'Maison et mobilier', 'Autre'];
 const DEVISES = ['EUR', 'XOF', 'USD', 'GBP', 'CNY', 'XAF'];
 const ROLES = {client: 'Client', vendeur: 'Vendeur', livreur: 'Livreur', fondateur: 'Fondateur'};
@@ -63,7 +63,7 @@ function erreurLisible(e) {
 if (!CFG.supabaseUrl || !CFG.supabaseAnonKey) {
   racine.replaceChildren(h('main', {class: 'contenu', style: 'padding:3rem 1.5rem'},
     vide('Application en cours de raccordement', 'L’espace membres ouvrira dès que la base de données sera branchée. En attendant, vous pouvez déposer une demande.',
-      h('a', {class: 'bouton bouton-plein', href: FORM}, 'Déposer une demande'))));
+      h('a', {class: 'bouton bouton-plein', href: FORM}, 'Nous contacter'))));
   throw new Error('Configuration Supabase absente');
 }
 const sb = createClient(CFG.supabaseUrl, CFG.supabaseAnonKey);
@@ -77,7 +77,12 @@ demarrer();
 
 async function demarrer() {
   const {data: {session}} = await sb.auth.getSession();
-  if (!session) { moi = null; return afficherConnexion(); }
+  if (!session) {
+    moi = null;
+    const ancre = location.hash.slice(1);
+    if (ancre.startsWith('inscription')) return afficherConnexion('inscription', null, ancre.split('-')[1]);
+    return afficherConnexion();
+  }
   const {data, error} = await sb.from('profils').select('*').eq('id', session.user.id).single();
   if (error) { racine.replaceChildren(h('main', {class: 'contenu'}, alerte('Profil introuvable : ' + error.message))); return; }
   moi = data;
@@ -109,18 +114,20 @@ function coque(vue, contenu) {
 
 function afficher() {
   if (!moi) return afficherConnexion();
-  const [vue, id] = (location.hash.slice(1) || 'catalogue').split('/');
+  let ancre = location.hash.slice(1);
+  if (ancre.startsWith('inscription')) { ancre = 'catalogue'; history.replaceState(null, '', '#catalogue'); }
+  const [vue, id] = (ancre || 'catalogue').split('/');
   const vues = {catalogue: vueCatalogue, produit: vueProduit, commandes: vueCommandes, messages: vueMessages, conversation: vueConversation, vendre: vueVendre, prive: vuePrive, profil: vueProfil};
   (vues[vue] || vueCatalogue)(id);
 }
 
 // ---------- Connexion / inscription ----------
-function afficherConnexion(mode = 'connexion', message) {
+function afficherConnexion(mode = 'connexion', message, rolePrevu) {
   const msg = h('div');
   if (message) msg.append(message);
   const champs = mode === 'inscription' ? [
     h('fieldset', {style: 'border:0;padding:0;margin:0'}, h('legend', {style: 'font-weight:700;margin-bottom:.4rem'}, 'Je suis'),
-      h('div', {class: 'choix-roles'}, ['client', 'vendeur', 'livreur'].map((r, i) => h('label', {}, h('input', {type: 'radio', name: 'role', value: r, checked: i === 0}), ROLES[r])))),
+      h('div', {class: 'choix-roles'}, ['client', 'vendeur', 'livreur'].map(r => h('label', {}, h('input', {type: 'radio', name: 'role', value: r, checked: r === (rolePrevu || 'client')}), ROLES[r])))),
     h('label', {}, 'Nom complet', h('input', {name: 'nom', required: true, autocomplete: 'name'})),
     h('label', {}, 'Téléphone avec indicatif', h('input', {name: 'telephone', type: 'tel', placeholder: '+34 600 000 000', autocomplete: 'tel'})),
     h('label', {}, 'Pays', h('input', {name: 'pays', required: true, autocomplete: 'country-name'})),

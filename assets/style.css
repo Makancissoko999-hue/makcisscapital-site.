@@ -235,3 +235,19 @@ p{margin:0}
 .agent dt{color:var(--gris)}
 .agent dd{margin:0;font-weight:700}
 @media (max-width:44rem){.agents{grid-template-columns:1fr}}
+
+/* Catalogue public */
+.recherche-publique{display:flex;gap:.7rem;flex-wrap:wrap;margin-bottom:1rem}
+.recherche-publique input,.recherche-publique select{font:inherit;padding:.75rem .9rem;border:2px solid var(--filet);border-radius:.55rem;background:var(--blanc);color:var(--indigo);flex:1;min-width:12rem}
+.recherche-publique input:focus,.recherche-publique select:focus{border-color:var(--indigo-2);outline:none}
+.grille-publique{display:grid;grid-template-columns:repeat(auto-fill,minmax(15rem,1fr));gap:1.25rem}
+.carte-produit{background:var(--blanc);border:1px solid var(--filet);border-radius:.9rem;overflow:hidden;text-decoration:none;color:inherit;display:flex;flex-direction:column}
+.carte-produit:hover{border-color:var(--indigo-2)}
+.carte-produit-image{aspect-ratio:4/3;background:#E8EBF4 center/cover no-repeat;display:grid;place-items:center;color:var(--gris);font-size:.85rem}
+.carte-produit-corps{padding:1rem;display:grid;gap:.3rem}
+.carte-produit-corps h3{font-size:1.08rem}
+.carte-produit .prix{font-family:var(--titre);font-weight:800;font-size:1.2rem}
+.carte-produit .meta{color:var(--gris);font-size:.88rem}
+.vide-public{grid-column:1/-1;background:var(--blanc);border:1px solid var(--filet);border-radius:1rem;padding:2.5rem 1.5rem;text-align:center;display:grid;gap:.8rem;justify-items:center}
+.vide-public strong{font-family:var(--titre);font-size:1.3rem}
+.vide-public p{color:var(--gris);max-width:32rem}
