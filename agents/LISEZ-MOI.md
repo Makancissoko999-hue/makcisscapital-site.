@@ -1,4 +1,8 @@
-# Agents MAKCISS CAPITAL sur ton ordinateur
+# Agents MAKCISS CAPITAL sur ton ordinateur (facultatif)
+
+**Depuis le 18 décembre 2026, Radar Europe, Radar Monde et Veille tournent directement sur le serveur**
+(fonction `radars` de Supabase, toutes les 3 heures). **Tu n'as rien à installer pour qu'ils marchent.**
+Cette page ne sert que si tu veux, un jour, faire aussi tourner une copie sur ton ordinateur.
 
 Les agents cherchent toutes les 3 heures (appels d'offres en Europe, avis d'achat dans le monde,
 actualités économiques) et déposent ce qu'ils trouvent dans l'onglet **Privé** de l'application.

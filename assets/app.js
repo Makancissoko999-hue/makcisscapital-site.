@@ -56,7 +56,9 @@ const ICONES = {
   agents: 'M8 8h8v8H8zM12 3v5M12 16v5M3 12h5M16 12h5M5 5l3 3M16 16l3 3M19 5l-3 3M8 16l-3 3',
   journal: 'M5 4h14v16H5zM8 8h8M8 12h8M8 16h5',
   pub: 'M3 10v4h3l6 4V6L6 10zM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12',
-  alerte: 'M12 3l10 18H2zM12 10v5M12 18h.01'
+  alerte: 'M12 3l10 18H2zM12 10v5M12 18h.01',
+  tv: 'M3 6h18v12H3zM8 21h8M10 9.5l5 2.5-5 2.5z',
+  argent: 'M3 7h18v10H3zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM6 10v4M18 10v4'
 };
 function icone(nom) {
   const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -168,6 +170,7 @@ function onglets() {
   if (moi.role !== 'fondateur' && moi.statut !== 'actif') return [['verification', 'Identité'], ['profil', 'Profil']];
   const t = [['catalogue', 'Catalogue']];
   if (moi.role === 'client') t.push(['demandes', 'Je cherche']);
+  t.push(['tv', 'MAXIS TV']);
   t.push(['commandes', moi.role === 'livreur' ? 'Livraisons' : 'Commandes'], ['messages', 'Messages']);
   if (moi.role === 'vendeur') t.push(['vendre', 'Mes produits']);
   if (moi.role === 'fondateur') t.push(['prive', 'Privé']);
@@ -199,7 +202,7 @@ function afficher() {
   const [vue, id] = (ancre || 'catalogue').split('/');
   if (vue === 'exemple') return vueExemple(id);
   if (moi.role !== 'fondateur' && moi.statut !== 'actif' && !['profil', 'notifications'].includes(vue)) return vueVerification();
-  const vues = {demandes: vueDemandes, notifications: vueNotifications, catalogue: vueCatalogue, produit: vueProduit, commandes: vueCommandes, messages: vueMessages, conversation: vueConversation, vendre: vueVendre, prive: vuePrive, profil: vueProfil};
+  const vues = {demandes: vueDemandes, notifications: vueNotifications, catalogue: vueCatalogue, produit: vueProduit, commandes: vueCommandes, messages: vueMessages, conversation: vueConversation, vendre: vueVendre, prive: vuePrive, profil: vueProfil, argent: vueArgent, tv: vueTV};
   (vues[vue] || vueCatalogue)(id);
 }
 
@@ -336,9 +339,10 @@ async function vueProduit(id) {
     h('label', {}, 'Adresse de livraison', h('textarea', {name: 'adresse', rows: 2, required: true})),
     h('label', {}, 'Téléphone pour le livreur', h('input', {name: 'telephone', type: 'tel', value: moi.telephone || ''})),
     h('label', {}, 'Note pour le vendeur', h('input', {name: 'note'})),
-    h('p', {class: 'aide'}, 'Le paiement se règle à la livraison ou directement avec le vendeur. MAKCISS CAPITAL ne détient jamais votre argent.'),
+    h('p', {class: 'aide'}, 'Vous payez le vendeur directement (à la livraison ou selon ses instructions, visibles dès qu’il accepte). MAKCISS CAPITAL ne détient jamais votre argent.'),
     h('button', {class: 'bouton bouton-plein', type: 'submit'}, 'Envoyer la commande'));
-  const proprietaire = p.vendeur_id === moi.id, zoneSignal = h('div');
+  const proprietaire = p.vendeur_id === moi.id, zoneSignal = h('div'), moyensAcceptes = h('div');
+  sb.rpc('moyens_vendeur', {p_vendeur: p.vendeur_id}).then(({data}) => data && data.length && moyensAcceptes.replaceChildren(h('p', {class: 'meta', style: 'margin-top:.6rem'}, 'Paiement accepté : ' + data.join(', '))));
   coque('catalogue', [
     h('p', {}, h('a', {href: '#catalogue'}, 'Retour au catalogue')),
     h('div', {class: 'fiche'},
@@ -348,6 +352,7 @@ async function vueProduit(id) {
           h('p', {class: 'meta'}, p.categorie + (p.stock_disponible != null ? ' · ' + p.stock_disponible + ' disponibles' : '')),
           p.pays_livraison.length ? h('p', {class: 'meta'}, 'Livraison possible : ' + p.pays_livraison.join(', ')) : null,
           h('p', {style: 'margin-top:1rem;white-space:pre-line'}, p.description),
+          moyensAcceptes,
           p.vendeur_affiche ? h('p', {class: 'meta', style: 'margin-top:1rem'}, 'Vendeur vérifié : ' + p.vendeur_affiche + (p.vendeur_pays ? ', ' + p.vendeur_pays : '')) : null,
           h('p', {style: 'margin-top:.3rem'}, etoiles(p.vendeur_note, p.vendeur_nb_avis)),
           proprietaire ? null : h('div', {style: 'margin-top:.8rem'}, boutonSignaler({cible_produit: p.id}, zoneSignal), zoneSignal))),
@@ -403,6 +408,13 @@ function carteCommande(c, livreurs) {
     if (error) return msg.replaceChildren(alerte(error.message));
     location.hash = 'conversation/' + data;
   }}, 'Discuter'));
+  if (moi.id === c.client_id && ['acceptee', 'en_livraison'].includes(c.statut)) {
+    const zonePaie = h('div', {class: 'paiement-client'});
+    sb.from('paiement_vendeur').select('moyens, instructions').eq('vendeur_id', c.vendeur_id).maybeSingle().then(({data}) => zonePaie.replaceChildren(data && (data.moyens.length || data.instructions)
+      ? h('div', {}, h('strong', {}, 'Comment payer le vendeur'), data.moyens.length ? h('p', {class: 'meta'}, data.moyens.join(' · ')) : null, data.instructions ? h('p', {style: 'white-space:pre-line'}, data.instructions) : null, h('p', {class: 'aide'}, 'Vous payez le vendeur directement. Ne payez jamais quelqu’un d’autre au nom de MAKCISS.'))
+      : h('p', {class: 'meta'}, 'Le vendeur n’a pas indiqué de moyen de paiement : demandez-lui dans « Discuter ».')));
+    actions.unshift(zonePaie);
+  }
   if (moi.id === c.client_id && c.statut === 'livree') {
     const zoneAvis = h('div');
     sb.from('avis').select('note').eq('commande_id', c.id).then(({data}) => zoneAvis.replaceChildren(data && data.length
@@ -628,7 +640,7 @@ function ecouterNotifs() {
 function boutonCloche() {
   return h('a', {class: 'aide-rond cloche', href: '#notifications', 'aria-label': 'Notifications'}, icone('cloche'), h('span', {class: 'cloche-nb', hidden: !nbNotifs}, nbNotifs));
 }
-const ICONE_NOTIF = {message: 'messages', commande: 'commandes', livraison: 'livrer', produit: 'vendre', publicite: 'pub', identite: 'verification', validation: 'prive', signalement: 'alerte', alerte: 'alerte'};
+const ICONE_NOTIF = {message: 'messages', commande: 'commandes', livraison: 'livrer', produit: 'vendre', publicite: 'pub', identite: 'verification', validation: 'prive', signalement: 'alerte', alerte: 'alerte', argent: 'argent'};
 async function vueNotifications() {
   const zone = h('div', {class: 'pile'});
   coque('notifications', [h('div', {class: 'titre-vue'}, h('h1', {}, 'Notifications')), blocPush(), zone]);
@@ -828,7 +840,9 @@ async function vueVendre() {
     h('label', {}, 'Photos (6 maximum)', photos),
     h('button', {class: 'bouton bouton-plein', type: 'submit'}, 'Envoyer pour vérification'));
   const pubs = h('div', {class: 'pile'}), acheteurs = h('div', {class: 'pile'});
-  coque('vendre', [h('div', {class: 'titre-vue'}, h('h1', {}, 'Mes produits')),
+  coque('vendre', [h('div', {class: 'titre-vue'}, h('h1', {}, 'Mes produits'), h('a', {class: 'bouton bouton-petit bouton-indigo', href: '#argent'}, icone('argent'), 'Mon argent')),
+    h('div', {class: 'raccourcis-vendeur'}, h('a', {class: 'carte raccourci', href: '#argent'}, h('span', {class: 'grand-picto petit'}, icone('argent')), h('span', {}, h('strong', {}, 'Mon argent'), h('span', {class: 'meta'}, 'Factures, formule, comment mes clients me paient'))),
+      h('a', {class: 'carte raccourci', href: '#tv'}, h('span', {class: 'grand-picto petit'}, icone('tv')), h('span', {}, h('strong', {}, 'Pub vidéo'), h('span', {class: 'meta'}, 'Créer une vidéo de mon produit pour MAXIS TV')))),
     h('h2', {class: 'titre-section-prive'}, icone('chercher'), 'Des acheteurs cherchent'), acheteurs,
     h('div', {class: 'fiche', style: 'margin-top:1.5rem'}, zone, form),
     h('h2', {class: 'titre-section-prive'}, icone('pub'), 'Mes publicités'), pubs]);
@@ -1058,6 +1072,321 @@ function boutonSignaler(cible, zone) {
   }}, '⚠ Signaler');
 }
 
+// ---------- Argent : MAKCISS ne garde jamais l'argent de personne ----------
+// Le client paie le vendeur directement. MAKCISS facture seulement sa part au vendeur :
+// une commission sur chaque vente livrée, et un abonnement s'il en choisit un. Le fondateur confirme chaque paiement reçu.
+const MOYENS = ['Espèces à la livraison', 'Orange Money', 'Wave', 'Moov Money', 'MTN Mobile Money', 'Virement bancaire', 'Carte bancaire', 'Bizum', 'PayPal'];
+const ETATS_FACT = {a_payer: 'À payer', declaree: 'Paiement en vérification', payee: 'Payée', annulee: 'Annulée'};
+const totaux = lignes => Object.entries(lignes.reduce((t, f) => (t[f.devise] = (t[f.devise] || 0) + Number(f.montant), t), {})).map(([d, m]) => argent(m, d)).join(' + ');
+
+async function vueArgent() {
+  if (moi.role === 'fondateur') { location.hash = 'prive'; return; }
+  if (moi.role !== 'vendeur') return vueCatalogue();
+  const msg = h('div'), moyensBloc = h('div'), formulesBloc = h('div', {class: 'formules'}), facturesBloc = h('div', {class: 'pile'}), payerBloc = h('div', {class: 'pile'});
+  coque('vendre', [h('div', {class: 'titre-vue'}, h('h1', {}, 'Mon argent'), h('a', {class: 'bouton bouton-petit', href: '#vendre'}, 'Mes produits')),
+    h('div', {class: 'carte regle-argent'}, h('span', {class: 'grand-picto petit'}, icone('bouclier')),
+      h('p', {}, h('strong', {}, 'Vos clients vous paient directement. '), 'MAKCISS CAPITAL ne garde jamais leur argent. Vous ne réglez à MAKCISS que sa part : une petite commission sur les ventes livrées, et l’abonnement si vous en choisissez un.')),
+    msg,
+    h('h2', {class: 'titre-section-prive'}, icone('argent'), 'Ce que je dois à MAKCISS'), facturesBloc,
+    h('h2', {class: 'titre-section-prive'}, icone('bouclier'), 'Comment payer MAKCISS'), payerBloc,
+    h('h2', {class: 'titre-section-prive'}, icone('commandes'), 'Comment mes clients me paient'), moyensBloc,
+    h('h2', {class: 'titre-section-prive'}, icone('vendre'), 'Ma formule'), formulesBloc]);
+
+  const [{data: pv}, {data: formules}, {data: abo}, {data: factures, error: ef}, {data: mm}] = await Promise.all([
+    sb.from('paiement_vendeur').select('*').eq('vendeur_id', moi.id).maybeSingle(),
+    sb.from('formules').select('*').eq('actif', true).order('ordre'),
+    sb.from('abonnements').select('formule').eq('vendeur_id', moi.id).maybeSingle(),
+    sb.from('factures').select('*').order('cree_le', {ascending: false}).limit(200),
+    sb.from('moyens_makciss').select('*').eq('actif', true).order('cree_le')]);
+
+  // Moyens de paiement du vendeur
+  const choisis = new Set(pv ? pv.moyens : []);
+  const consignes = h('textarea', {rows: 3, maxlength: 500, placeholder: 'Exemple : Orange Money au +223 … au nom de Boutique Fatou. Ou : paiement en espèces au livreur.'}, pv ? pv.instructions : '');
+  moyensBloc.replaceChildren(h('div', {class: 'carte form'},
+    h('div', {class: 'tuiles-moyens'}, MOYENS.map(m => h('label', {class: 'tuile-moyen'}, h('input', {type: 'checkbox', checked: choisis.has(m), onchange: e => e.target.checked ? choisis.add(m) : choisis.delete(m)}), h('span', {}, m)))),
+    h('label', {}, 'Instructions de paiement', consignes,
+      h('span', {class: 'aide'}, 'Montrées seulement aux clients dont vous avez accepté la commande. Les visiteurs voient uniquement les moyens cochés.')),
+    h('button', {class: 'bouton bouton-indigo', onclick: async e => {
+      e.target.disabled = true;
+      const {error} = await sb.from('paiement_vendeur').upsert({vendeur_id: moi.id, moyens: [...choisis], instructions: consignes.value.trim(), modifie_le: new Date().toISOString()});
+      e.target.disabled = false;
+      msg.replaceChildren(error ? alerte(erreurLisible(error)) : alerte('Moyens de paiement enregistrés.', 'ok'));
+    }}, 'Enregistrer')));
+
+  // Formules
+  const actuelle = abo ? abo.formule : 'gratuit';
+  formulesBloc.replaceChildren(...(formules || []).map(f => h('article', {class: 'carte formule' + (f.code === actuelle ? ' formule-active' : '')},
+    h('h3', {}, f.nom), h('p', {class: 'prix'}, Number(f.prix_eur) ? argent(f.prix_eur, 'EUR') + ' ou ' + argent(f.prix_xof, 'XOF') + ' / mois' : 'Gratuit'),
+    h('p', {class: 'meta'}, 'Commission : ' + String(f.commission_pct).replace('.', ',') + ' % sur les ventes livrées'),
+    h('ul', {}, f.avantages.map(a => h('li', {}, a))),
+    f.code === actuelle ? h('span', {class: 'etat etat-service'}, 'Votre formule') :
+      h('button', {class: 'bouton bouton-petit bouton-plein', onclick: async () => {
+        if (!confirm('Passer à la formule ' + f.nom + (Number(f.prix_eur) ? ' ? Une facture du mois sera créée.' : ' ?'))) return;
+        const {error} = await sb.rpc('choisir_formule', {p_code: f.code});
+        if (error) return msg.replaceChildren(alerte(erreurLisible(error)));
+        vueArgent();
+      }}, 'Choisir'))));
+
+  // Factures
+  if (ef) facturesBloc.replaceChildren(alerte(ef.message));
+  else {
+    const aPayer = factures.filter(f => f.statut === 'a_payer');
+    const coches = new Set(aPayer.map(f => f.id)), ref = h('input', {placeholder: 'Référence du paiement (n° de transaction, reçu…)', maxlength: 120});
+    facturesBloc.replaceChildren(
+      h('div', {class: 'carte bilan-vendeur'}, h('p', {}, 'À payer : ', h('strong', {}, aPayer.length ? totaux(aPayer) : 'rien')),
+        factures.some(f => f.statut === 'declaree') ? h('p', {class: 'meta'}, 'En vérification par MAKCISS : ' + totaux(factures.filter(f => f.statut === 'declaree'))) : null),
+      ...(factures.length ? factures.slice(0, 50).map(f => h('article', {class: 'carte facture'},
+        f.statut === 'a_payer' ? h('input', {type: 'checkbox', checked: true, 'aria-label': 'Inclure ' + f.numero, onchange: e => e.target.checked ? coches.add(f.id) : coches.delete(f.id)}) : h('span'),
+        h('div', {}, h('strong', {}, f.libelle), h('p', {class: 'meta'}, f.numero + ' · ' + date(f.cree_le) + (f.taux ? ' · ' + String(f.taux).replace('.', ',') + ' % de ' + argent(f.base, f.devise) : '') + (f.reference_paiement ? ' · réf. ' + f.reference_paiement : ''))),
+        h('div', {class: 'facture-droite'}, h('strong', {}, argent(f.montant, f.devise)), h('span', {class: 'etat ' + (f.statut === 'payee' ? 'etat-service' : f.statut === 'annulee' ? 'etat-reserve' : 'etat-construction')}, ETATS_FACT[f.statut]))))
+        : [vide('Aucune facture', 'Quand une de vos ventes est livrée, la commission MAKCISS apparaît ici.')]),
+      aPayer.length ? h('div', {class: 'carte form'}, h('p', {}, 'Après avoir payé avec un des moyens ci-dessous, indiquez la référence de votre paiement :'), ref,
+        h('button', {class: 'bouton bouton-plein', onclick: async e => {
+          if (!coches.size) return msg.replaceChildren(alerte('Cochez au moins une facture.'));
+          e.target.disabled = true;
+          const {error} = await sb.rpc('declarer_paiement', {p_ids: [...coches], p_reference: ref.value});
+          e.target.disabled = false;
+          if (error) return msg.replaceChildren(alerte(erreurLisible(error)));
+          vueArgent();
+        }}, 'J’ai payé : envoyer pour vérification')) : null);
+  }
+  payerBloc.replaceChildren(...(mm && mm.length ? mm.map(m => h('div', {class: 'carte'}, h('strong', {}, m.nom), h('p', {style: 'white-space:pre-line;margin-top:.3rem'}, m.instructions)))
+    : [alerte('Les moyens pour régler MAKCISS seront affichés ici. En attendant, rien n’est exigé : vos factures restent simplement en attente.', 'info')]));
+}
+
+// Fondateur : bilan, paiements à vérifier, moyens d'encaissement, tarifs
+async function blocArgentFondateur(bloc) {
+  const msg = h('div');
+  const [{data: bilan}, {data: declarees}, {data: retards}, {data: mm}, {data: formules}] = await Promise.all([
+    sb.rpc('bilan_argent'),
+    sb.from('factures').select('*, vendeur:profils!factures_vendeur_id_fkey(nom, entreprise, telephone)').eq('statut', 'declaree').order('declaree_le'),
+    sb.from('factures').select('id, montant, devise, vendeur_id').eq('statut', 'a_payer').lt('cree_le', new Date(Date.now() - 30 * 864e5).toISOString()),
+    sb.from('moyens_makciss').select('*').order('cree_le'),
+    sb.from('formules').select('*').order('ordre')]);
+  const recharger = () => blocArgentFondateur(bloc);
+  const nomV = v => v ? (v.entreprise || v.nom) : 'Vendeur';
+  const nouveauNom = h('input', {placeholder: 'Nom (ex. Orange Money)', maxlength: 60}), nouvellesConsignes = h('textarea', {rows: 2, maxlength: 400, placeholder: 'Ce que le vendeur doit faire : numéro, nom du bénéficiaire, référence à indiquer…'});
+  bloc.replaceChildren(msg,
+    h('div', {class: 'carte'}, h('h3', {}, 'Bilan'), bilan && bilan.length ? h('div', {class: 'defile'}, h('table', {class: 'tableau'},
+      h('thead', {}, h('tr', {}, ['Devise', 'Dû', 'À vérifier', 'Encaissé ce mois', 'Encaissé total'].map(t => h('th', {}, t)))),
+      h('tbody', {}, bilan.map(b => h('tr', {}, h('td', {}, b.devise), ...[b.du, b.declare, b.encaisse_mois, b.encaisse_total].map(x => h('td', {}, x ? Number(x).toLocaleString('fr-FR') : '—')))))))
+      : h('p', {class: 'meta'}, 'Aucune facture pour l’instant : elles naissent à chaque vente livrée et à chaque abonnement.'),
+      retards && retards.length ? h('p', {class: 'meta', style: 'margin-top:.5rem'}, new Set(retards.map(r => r.vendeur_id)).size + ' vendeur(s) en retard de plus de 30 jours : ' + totaux(retards)) : null),
+    h('h3', {style: 'margin-top:1rem'}, 'Paiements déclarés à vérifier'),
+    ...(declarees && declarees.length ? declarees.map(f => h('article', {class: 'carte'},
+      h('div', {class: 'ligne'}, h('strong', {}, nomV(f.vendeur) + ' : ' + argent(f.montant, f.devise)), h('span', {class: 'meta'}, f.numero)),
+      h('p', {class: 'meta'}, f.libelle + ' · référence : ' + (f.reference_paiement || '—') + (f.declaree_le ? ' · déclaré ' + date(f.declaree_le) : '')),
+      h('p', {class: 'aide'}, 'Vérifiez sur votre compte que l’argent est bien arrivé avant de confirmer.'),
+      h('div', {class: 'actions'},
+        h('button', {class: 'bouton bouton-petit bouton-indigo', onclick: async () => { const {error} = await sb.rpc('confirmer_paiement', {p_ids: [f.id], p_recu: true}); error ? msg.replaceChildren(alerte(erreurLisible(error))) : recharger(); }}, 'Argent reçu'),
+        h('button', {class: 'bouton bouton-petit bouton-danger', onclick: async () => { const {error} = await sb.rpc('confirmer_paiement', {p_ids: [f.id], p_recu: false}); error ? msg.replaceChildren(alerte(erreurLisible(error))) : recharger(); }}, 'Rien reçu'))))
+      : [h('p', {class: 'meta'}, 'Aucun paiement à vérifier.')]),
+    h('h3', {style: 'margin-top:1rem'}, 'Comment les vendeurs vous paient'),
+    h('p', {class: 'aide'}, 'Vous seul écrivez ici vos numéros ou comptes de réception. Les vendeurs vérifiés les voient dans « Mon argent ».'),
+    ...(mm || []).map(m => h('div', {class: 'carte'}, h('div', {class: 'ligne'}, h('strong', {}, m.nom + (m.actif ? '' : ' (masqué)')),
+      h('div', {class: 'actions'},
+        h('button', {class: 'bouton bouton-petit', onclick: async () => { await sb.from('moyens_makciss').update({actif: !m.actif}).eq('id', m.id); recharger(); }}, m.actif ? 'Masquer' : 'Afficher'),
+        h('button', {class: 'bouton bouton-petit bouton-danger', onclick: async () => { if (confirm('Supprimer « ' + m.nom + ' » ?')) { await sb.from('moyens_makciss').delete().eq('id', m.id); recharger(); } }}, 'Supprimer'))),
+      h('p', {class: 'meta', style: 'white-space:pre-line'}, m.instructions))),
+    h('div', {class: 'carte form'}, nouveauNom, nouvellesConsignes,
+      h('button', {class: 'bouton bouton-petit bouton-indigo', onclick: async () => {
+        const {error} = await sb.from('moyens_makciss').insert({nom: nouveauNom.value.trim(), instructions: nouvellesConsignes.value.trim()});
+        error ? msg.replaceChildren(alerte(erreurLisible(error))) : recharger();
+      }}, 'Ajouter ce moyen')),
+    h('h3', {style: 'margin-top:1rem'}, 'Tarifs'),
+    ...(formules || []).map(f => {
+      const pct = h('input', {type: 'number', min: 0, max: 50, step: '0.1', value: f.commission_pct, 'aria-label': 'Commission ' + f.nom});
+      const eur = h('input', {type: 'number', min: 0, step: '0.5', value: f.prix_eur, 'aria-label': 'Prix en euros ' + f.nom});
+      const xof = h('input', {type: 'number', min: 0, step: '100', value: f.prix_xof, 'aria-label': 'Prix en francs CFA ' + f.nom});
+      return h('div', {class: 'carte tarif'}, h('strong', {}, f.nom),
+        h('label', {}, 'Commission %', pct), h('label', {}, '€ / mois', eur), h('label', {}, 'XOF / mois', xof),
+        h('button', {class: 'bouton bouton-petit bouton-indigo', onclick: async () => {
+          const {error} = await sb.from('formules').update({commission_pct: +pct.value, prix_eur: +eur.value, prix_xof: +xof.value}).eq('code', f.code);
+          msg.replaceChildren(error ? alerte(erreurLisible(error)) : alerte('Tarif ' + f.nom + ' enregistré. Il s’applique aux prochaines factures.', 'ok'));
+        }}, 'Enregistrer'));
+    }));
+}
+
+// ---------- MAXIS TV : les vidéos du marché ----------
+const videoPublique = chemin => sb.storage.from('videos').getPublicUrl(chemin).data.publicUrl;
+let sonTV = false;
+
+async function vueTV() {
+  const flux = h('div', {class: 'tv-flux'}), msg = h('div');
+  const publier = h('div');
+  coque('tv', [h('div', {class: 'titre-vue'}, h('h1', {}, 'MAXIS TV'),
+      h('button', {class: 'bouton bouton-petit bouton-plein', onclick: () => publier.firstChild ? publier.replaceChildren() : publier.replaceChildren(formVideo(msg))}, '+ Publier une vidéo')),
+    msg, publier, flux]);
+  const [{data: pub, error}, {data: miennes}, {data: aimes}] = await Promise.all([
+    sb.from('videos').select('*').eq('statut', 'publie').order('cree_le', {ascending: false}).limit(60),
+    sb.from('videos').select('*').eq('auteur_id', moi.id).neq('statut', 'publie').order('cree_le', {ascending: false}),
+    sb.from('videos_jaime').select('video_id').eq('profil_id', moi.id)]);
+  if (error) return flux.replaceChildren(alerte(error.message));
+  const jaime = new Set((aimes || []).map(a => a.video_id));
+  const toutes = [...(miennes || []), ...pub];
+  if (!toutes.length) return flux.replaceChildren(vide('Les premières vidéos arrivent', 'Filmez votre produit, votre boutique ou une livraison et publiez-la : après vérification, tout le marché la verra ici.',
+    h('button', {class: 'bouton bouton-plein', onclick: () => publier.replaceChildren(formVideo(msg))}, 'Publier la première vidéo')));
+  const vues = new Set();
+  const obs = new IntersectionObserver(entrees => entrees.forEach(e => {
+    const v = e.target;
+    if (e.isIntersecting && e.intersectionRatio > .6) { v.muted = !sonTV; v.play().catch(() => {}); if (!vues.has(v.dataset.id) && v.dataset.publie) { vues.add(v.dataset.id); sb.rpc('video_vue', {p_id: v.dataset.id}); } }
+    else v.pause();
+  }), {threshold: [0, .6, 1]});
+  flux.replaceChildren(...toutes.map(v => carteVideo(v, jaime, obs)));
+}
+
+function carteVideo(v, jaime, obs) {
+  const video = h('video', {src: videoPublique(v.chemin), playsinline: true, loop: true, muted: true, preload: 'metadata', 'data-id': v.id, 'data-publie': v.statut === 'publie' ? '1' : null, onclick: e => e.target.paused ? e.target.play() : e.target.pause()});
+  obs.observe(video);
+  const nb = h('span', {}, v.nb_jaime);
+  const coeur = h('button', {class: 'tv-bouton' + (jaime.has(v.id) ? ' aime' : ''), 'aria-label': 'J’aime', disabled: v.statut !== 'publie', onclick: async () => {
+    const deja = jaime.has(v.id);
+    const {error} = deja ? await sb.from('videos_jaime').delete().eq('video_id', v.id).eq('profil_id', moi.id) : await sb.from('videos_jaime').insert({video_id: v.id, profil_id: moi.id});
+    if (error) return;
+    deja ? jaime.delete(v.id) : jaime.add(v.id); coeur.classList.toggle('aime', !deja); nb.textContent = Math.max(0, +nb.textContent + (deja ? -1 : 1));
+  }}, '♥', nb);
+  const son = h('button', {class: 'tv-bouton', 'aria-label': 'Son', onclick: () => { sonTV = !sonTV; document.querySelectorAll('.tv-flux video').forEach(x => x.muted = !sonTV); document.querySelectorAll('.tv-son').forEach(x => x.textContent = sonTV ? '🔊' : '🔇'); }}, h('span', {class: 'tv-son'}, sonTV ? '🔊' : '🔇'));
+  const partager = h('button', {class: 'tv-bouton', 'aria-label': 'Partager', onclick: async () => {
+    const lien = location.origin + location.pathname + '#tv';
+    try { if (navigator.share) await navigator.share({title: v.titre, text: v.titre + ' — sur MAXIS TV', url: lien}); else { await navigator.clipboard.writeText(lien); partager.textContent = '✓'; } } catch (e) {}
+  }}, '↗');
+  return h('article', {class: 'tv-carte'}, video,
+    v.statut !== 'publie' ? h('span', {class: 'tv-etat'}, v.statut === 'retire' ? 'Non publiée' : 'En vérification : visible par vous seul') : null,
+    h('div', {class: 'tv-infos'}, h('strong', {}, v.auteur_affiche || 'Membre MAKCISS'), h('h3', {}, v.titre), v.legende ? h('p', {}, v.legende) : null,
+      v.produit_id ? h('a', {class: 'bouton bouton-petit bouton-plein', href: '#produit/' + v.produit_id}, 'Voir le produit') : null),
+    h('div', {class: 'tv-actions'}, coeur, son, partager, h('span', {class: 'tv-vues'}, '👁 ' + v.nb_vues)),
+    v.auteur_id === moi.id || moi.role === 'fondateur' ? h('button', {class: 'tv-supprimer', onclick: async () => {
+      if (!confirm('Supprimer cette vidéo ?')) return;
+      await sb.from('videos').delete().eq('id', v.id); if (v.auteur_id === moi.id) await sb.storage.from('videos').remove([v.chemin]); vueTV();
+    }}, 'Supprimer') : null);
+}
+
+function formVideo(msg) {
+  const fichier = h('input', {type: 'file', accept: 'video/mp4,video/webm,video/quicktime,video/*', capture: 'environment'});
+  const produitSel = h('select', {}, h('option', {value: ''}, 'Aucun produit lié'));
+  if (moi.role === 'vendeur') sb.from('produits').select('id, titre').eq('vendeur_id', moi.id).eq('statut', 'publie').then(({data}) => (data || []).forEach(p => produitSel.append(h('option', {value: p.id}, p.titre))));
+  const titre = h('input', {required: true, minlength: 3, maxlength: 90, placeholder: 'Ex. : Arrivage de pagnes wax'}), legende = h('textarea', {rows: 2, maxlength: 300});
+  const etat = h('div');
+  const form = h('form', {class: 'form carte', onsubmit: async ev => {
+    ev.preventDefault();
+    const f = fichier.files[0];
+    if (!f) return etat.replaceChildren(alerte('Choisissez ou filmez une vidéo.'));
+    if (f.size > 60 * 1024 * 1024) return etat.replaceChildren(alerte('Vidéo trop lourde (60 Mo maximum). Filmez moins longtemps (30 à 60 secondes suffisent).'));
+    await envoyerVideo(f, titre.value, legende.value, produitSel.value || null, etat, form);
+  }}, h('h2', {style: 'font-size:1.2rem'}, 'Publier une vidéo'), etat,
+    h('label', {}, 'Vidéo (60 Mo maximum)', fichier), h('label', {}, 'Titre', titre), h('label', {}, 'Texte', legende),
+    moi.role === 'vendeur' ? h('label', {}, 'Produit présenté', produitSel) : null,
+    h('p', {class: 'aide'}, 'Chaque vidéo est vérifiée avant d’être visible par tous. Interdit : numéros de téléphone, liens pour vendre hors du marché, contenu choquant ou copié.'),
+    h('button', {class: 'bouton bouton-plein', type: 'submit'}, 'Envoyer pour vérification'));
+  const studio = moi.role === 'vendeur' ? studioPub(titre, legende, produitSel, etat, form) : null;
+  return h('div', {class: 'pile'}, form, studio);
+}
+
+async function envoyerVideo(blob, titre, legende, produitId, etat, form) {
+  const bouton = form.querySelector('button[type=submit]'); bouton.disabled = true;
+  etat.replaceChildren(alerte('Envoi de la vidéo… gardez l’application ouverte.', 'info'));
+  const type = blob.type || 'video/mp4', ext = type.includes('webm') ? 'webm' : type.includes('quicktime') ? 'mov' : 'mp4';
+  const chemin = moi.id + '/' + Date.now() + '.' + ext;
+  const {error: e1} = await sb.storage.from('videos').upload(chemin, blob, {contentType: type.split(';')[0]});
+  if (e1) { bouton.disabled = false; return etat.replaceChildren(alerte(erreurLisible(e1))); }
+  const {error: e2} = await sb.from('videos').insert({auteur_id: moi.id, titre: titre.trim(), legende: legende.trim(), chemin, produit_id: produitId});
+  bouton.disabled = false;
+  if (e2) { await sb.storage.from('videos').remove([chemin]); return etat.replaceChildren(alerte(erreurLisible(e2))); }
+  etat.replaceChildren(alerte('Vidéo envoyée. Elle sera visible sur MAXIS TV après vérification.', 'ok'));
+  setTimeout(vueTV, 1500);
+}
+
+// Studio : fabrique une vraie vidéo publicitaire à partir des photos d'un produit (dans le téléphone, sans service payant)
+function studioPub(titre, legende, produitSel, etat, form) {
+  const zone = h('div'), musique = h('input', {type: 'checkbox', checked: true});
+  return h('div', {class: 'carte form studio'},
+    h('h2', {style: 'font-size:1.2rem'}, 'Studio : créer une pub vidéo avec mes photos'),
+    h('p', {class: 'aide'}, 'Choisissez un de vos produits publiés ci-dessus : le Studio fabrique une vidéo verticale de 12 secondes avec vos photos, le titre, le prix et une musique créée pour vous (libre de droits).'),
+    h('label', {class: 'interrupteur'}, musique, h('span', {}, 'Ajouter la musique')),
+    h('button', {class: 'bouton bouton-indigo', type: 'button', onclick: async e => {
+      if (!produitSel.value) return zone.replaceChildren(alerte('Choisissez d’abord le produit présenté.'));
+      e.target.disabled = true; zone.replaceChildren(alerte('Fabrication de la vidéo (12 secondes)…', 'info'));
+      try {
+        const {data: p} = await sb.from('produits').select('*').eq('id', produitSel.value).single();
+        const blob = await fabriquerPub(p, musique.checked);
+        const apercu = h('video', {src: URL.createObjectURL(blob), controls: true, playsinline: true, class: 'studio-apercu'});
+        zone.replaceChildren(apercu, h('button', {class: 'bouton bouton-plein', type: 'button', onclick: () => {
+          if (!titre.value.trim()) titre.value = p.titre.slice(0, 90);
+          if (!legende.value.trim()) legende.value = argent(p.prix, p.devise) + ' / ' + p.unite + (p.pays_livraison.length ? ' · Livraison : ' + p.pays_livraison.join(', ') : '');
+          envoyerVideo(blob, titre.value, legende.value, p.id, etat, form);
+        }}, 'Publier cette vidéo'));
+      } catch (err) { zone.replaceChildren(alerte('Le Studio n’a pas pu créer la vidéo sur cet appareil : ' + err.message)); }
+      e.target.disabled = false;
+    }}, 'Créer la vidéo'), zone);
+}
+
+function chargerImage(src) {
+  return new Promise((ok, ko) => { const i = new Image(); i.crossOrigin = 'anonymous'; i.onload = () => ok(i); i.onerror = () => ko(new Error('photo illisible')); i.src = src; });
+}
+async function fabriquerPub(p, avecMusique) {
+  if (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) throw new Error('enregistrement vidéo non pris en charge');
+  const images = [];
+  for (const c of p.photos.slice(0, 5)) { try { images.push(await chargerImage(photoPublique(c))); } catch (e) {} }
+  if (!images.length) throw new Error('ce produit n’a pas de photo');
+  const W = 720, H = 1280, DUREE = 12000, cv = h('canvas', {width: W, height: H}), g = cv.getContext('2d');
+  const flux = cv.captureStream(30);
+  let audio = null;
+  if (avecMusique && window.AudioContext) {
+    audio = new AudioContext(); const sortie = audio.createMediaStreamDestination(), maitre = audio.createGain(); maitre.gain.value = .18; maitre.connect(sortie);
+    const notes = [261.6, 329.6, 392, 523.3, 392, 329.6, 293.7, 349.2, 440, 587.3, 440, 349.2], t0 = audio.currentTime + .05;
+    for (let i = 0; i < 48; i++) {
+      const o = audio.createOscillator(), env = audio.createGain(), t = t0 + i * .25;
+      o.type = i % 4 === 0 ? 'triangle' : 'sine'; o.frequency.value = notes[i % notes.length] / (i % 8 < 4 ? 1 : 2);
+      env.gain.setValueAtTime(0, t); env.gain.linearRampToValueAtTime(.9, t + .02); env.gain.exponentialRampToValueAtTime(.001, t + .24);
+      o.connect(env).connect(maitre); o.start(t); o.stop(t + .25);
+      if (i % 2 === 0) { const b = audio.createOscillator(), eb = audio.createGain(); b.frequency.value = 65.4 * (i % 16 < 8 ? 1 : 1.5); eb.gain.setValueAtTime(.8, t); eb.gain.exponentialRampToValueAtTime(.001, t + .2); b.connect(eb).connect(maitre); b.start(t); b.stop(t + .22); }
+    }
+    sortie.stream.getAudioTracks().forEach(t => flux.addTrack(t));
+  }
+  const type = ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm'].find(t => MediaRecorder.isTypeSupported(t)) || '';
+  const rec = new MediaRecorder(flux, type ? {mimeType: type, videoBitsPerSecond: 2500000} : {});
+  const morceaux = []; rec.ondataavailable = e => e.data.size && morceaux.push(e.data);
+  const fini = new Promise(ok => rec.onstop = ok);
+  const prix = argent(p.prix, p.devise) + ' / ' + p.unite, parImage = DUREE / images.length;
+  const debut = performance.now(); rec.start(250);
+  await new Promise(ok => {
+    (function dessiner() {
+      const t = performance.now() - debut; if (t >= DUREE) return ok();
+      const k = Math.min(images.length - 1, Math.floor(t / parImage)), x = (t % parImage) / parImage, img = images[k];
+      const zoom = 1.05 + .12 * x, ech = Math.max(W / img.width, H / img.height) * zoom;
+      g.fillStyle = '#15204B'; g.fillRect(0, 0, W, H);
+      g.globalAlpha = x < .12 ? x / .12 : 1;
+      g.drawImage(img, (W - img.width * ech) / 2 - 30 * x, (H - img.height * ech) / 2, img.width * ech, img.height * ech);
+      g.globalAlpha = 1;
+      const dg = g.createLinearGradient(0, H * .55, 0, H); dg.addColorStop(0, 'rgba(21,32,75,0)'); dg.addColorStop(1, 'rgba(21,32,75,.92)'); g.fillStyle = dg; g.fillRect(0, H * .55, W, H * .45);
+      g.fillStyle = '#fff'; g.font = '700 52px system-ui, sans-serif'; g.textBaseline = 'alphabetic';
+      const mots = p.titre.split(' '), lignes = []; let l = '';
+      for (const m of mots) { if (g.measureText(l + ' ' + m).width > W - 96 && l) { lignes.push(l); l = m; } else l = l ? l + ' ' + m : m; }
+      lignes.push(l);
+      lignes.slice(0, 3).forEach((li, i) => g.fillText(li, 48, H - 330 + i * 62));
+      g.font = '800 44px system-ui, sans-serif';
+      g.fillStyle = '#E0A100'; g.fillRect(48, H - 170, g.measureText(prix).width + 48, 76);
+      g.fillStyle = '#15204B'; g.fillText(prix, 72, H - 117);
+      g.fillStyle = 'rgba(255,255,255,.85)'; g.font = '600 30px system-ui, sans-serif'; g.fillText('MAKCISS CAPITAL · vendeur vérifié', 48, H - 50);
+      requestAnimationFrame(dessiner);
+    })();
+  });
+  rec.stop(); await fini; if (audio) audio.close();
+  return new Blob(morceaux, {type: (type || 'video/webm').split(';')[0]});
+}
+
+async function blocVideosFondateur(bloc) {
+  const {data, error} = await sb.from('videos').select('*').eq('statut', 'en_verification').order('cree_le');
+  if (error) return bloc.replaceChildren(alerte(error.message));
+  if (!data.length) return bloc.replaceChildren(h('p', {class: 'meta'}, 'Aucune vidéo à valider.'));
+  bloc.replaceChildren(...data.map(v => h('article', {class: 'carte'},
+    h('video', {src: videoPublique(v.chemin), controls: true, playsinline: true, preload: 'metadata', class: 'studio-apercu'}),
+    h('h3', {}, v.titre), h('p', {class: 'meta'}, (v.auteur_affiche || 'Membre') + ' · ' + date(v.cree_le)), v.legende ? h('p', {}, v.legende) : null,
+    h('div', {class: 'actions'},
+      h('button', {class: 'bouton bouton-petit bouton-indigo', onclick: async () => { await sb.from('videos').update({statut: 'publie'}).eq('id', v.id); blocVideosFondateur(bloc); }}, 'Publier'),
+      h('button', {class: 'bouton bouton-petit bouton-danger', onclick: async () => { await sb.from('videos').update({statut: 'retire'}).eq('id', v.id); blocVideosFondateur(bloc); }}, 'Refuser')))));
+}
+
 // ---------- Atelier du fondateur : tous les outils pour construire et réparer le système ----------
 function atelier() {
   const outils = [
@@ -1173,11 +1502,13 @@ async function vueVerification() {
 // ---------- Espace privé du fondateur ----------
 async function vuePrive() {
   if (moi.role !== 'fondateur') return vueCatalogue();
-  const identites = h('div', {class: 'pile'}), publicites = h('div', {class: 'pile'}), signaux = h('div', {class: 'pile'}), produits = h('div', {class: 'pile'}), academie = h('div', {class: 'pile'}), radar = h('div', {class: 'pile'}), agentsBloc = h('div', {class: 'pile'}), actus = h('div', {class: 'pile'}), alertes = h('div', {class: 'pile'}), brouillons = h('div', {class: 'pile'}), journal = h('div', {class: 'pile'}), rechercheBloc = h('div', {class: 'pile'}), partenaires = h('div', {class: 'pile'});
+  const identites = h('div', {class: 'pile'}), publicites = h('div', {class: 'pile'}), signaux = h('div', {class: 'pile'}), produits = h('div', {class: 'pile'}), academie = h('div', {class: 'pile'}), radar = h('div', {class: 'pile'}), agentsBloc = h('div', {class: 'pile'}), actus = h('div', {class: 'pile'}), alertes = h('div', {class: 'pile'}), brouillons = h('div', {class: 'pile'}), journal = h('div', {class: 'pile'}), rechercheBloc = h('div', {class: 'pile'}), partenaires = h('div', {class: 'pile'}), argentBloc = h('div', {class: 'pile'}), videosBloc = h('div', {class: 'pile'});
   const section = (titre, ic, bloc) => [h('h2', {class: 'titre-section-prive'}, icone(ic), titre), bloc];
   coque('prive', [h('div', {class: 'titre-vue'}, h('h1', {}, 'Espace privé')),
     alerte('Visible par vous seul : la base refuse ces données à tout autre compte.', 'info'), blocPush(),
     ...section('Alertes des agents', 'alerte', alertes),
+    ...section('Argent', 'argent', argentBloc),
+    ...section('Vidéos MAXIS TV à valider', 'tv', videosBloc),
     ...section('Identités à contrôler', 'verification', identites),
     ...section('Signalements', 'alerte', signaux),
     ...section('Produits à valider', 'vendre', produits),
@@ -1192,6 +1523,7 @@ async function vuePrive() {
     ...section('Journal des actions sensibles', 'journal', journal),
     ...section('Atelier de construction', 'agents', atelier())]);
 
+  blocArgentFondateur(argentBloc); blocVideosFondateur(videosBloc);
   // Identités
   const [{data: vs, error: ev}, {data: sans}] = await Promise.all([
     sb.from('verifications').select('*, profil:profils!verifications_profil_id_fkey(nom, role, telephone, pays, ville, entreprise)').eq('statut', 'en_attente').order('cree_le'),
