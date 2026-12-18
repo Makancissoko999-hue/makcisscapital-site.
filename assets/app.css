@@ -186,3 +186,29 @@ button.bouton{cursor:pointer;font:inherit;font-weight:700}
 .texte-pub { white-space: pre-wrap; font: inherit; background: #F5F6FA; padding: .8rem; border-radius: .6rem; margin: .6rem 0; }
 .alerte-agent.alerte-urgent .etat { background: #FBEAEA; color: #9B2C2C; }
 .produit-exemple { font: inherit; text-align: left; cursor: pointer; padding: 0; }
+
+/* ---------- Notifications ---------- */
+.cloche { position: relative; text-decoration: none; }
+.cloche-nb { position: absolute; top: -.3rem; right: -.3rem; min-width: 1.25rem; height: 1.25rem; padding: 0 .3rem; border-radius: 1rem; background: #C0392B; color: #fff; font-size: .72rem; font-weight: 800; display: grid; place-items: center; border: 2px solid #15204B; }
+.cloche-nb[hidden] { display: none; }
+.notif { display: grid; grid-template-columns: 2.6rem 1fr; gap: .7rem; align-items: start; text-decoration: none; color: inherit; }
+.notif > span:last-child { display: grid; gap: .15rem; }
+.notif.non-lue { border-left: 5px solid #E0A100; background: #FFFCF3; }
+.notif-icone { width: 2.6rem; height: 2.6rem; border-radius: 50%; background: #EEF0F7; display: grid; place-items: center; color: #15204B; }
+.notif-icone svg { width: 1.3rem; height: 1.3rem; }
+.notif-corps { color: #3A4466; }
+.bloc-push { background: #FFF7E0; margin-bottom: 1rem; }
+.bloc-push .bouton svg { width: 1.1rem; height: 1.1rem; margin-right: .3rem; vertical-align: -.2rem; }
+.toast { position: fixed; left: .8rem; right: .8rem; top: calc(.8rem + env(safe-area-inset-top)); z-index: 70; display: flex; gap: .7rem; align-items: center; padding: .8rem 1rem; border-radius: 1rem; background: #0E1638; color: #fff; text-decoration: none; box-shadow: 0 10px 30px rgba(0,0,0,.3); max-width: 30rem; margin-inline: auto; }
+.toast svg { width: 1.5rem; height: 1.5rem; color: #E0A100; flex: none; }
+.toast span { display: grid; gap: .1rem; }
+.toast span span { color: #C9CFE6; font-size: .92rem; }
+@media (max-width: 420px) { .app-droite { gap: .35rem; } .app-droite .aide-rond { width: 2.3rem; height: 2.3rem; } .app-haut .logo span { font-size: .95rem; } }
+.bulle.assistant { background: #FFF7E0; border: 1px solid #F1D48A; align-self: flex-start; }
+.etiquette-assistant { display: block; font-size: .78rem; font-weight: 800; color: #8A6400; margin-bottom: .25rem; }
+.bulle.assistant .bouton { margin-top: .5rem; }
+.reglages-produit { display: flex; flex-wrap: wrap; gap: .8rem; align-items: center; margin: .6rem 0; padding: .6rem; background: #F5F6FA; border-radius: .7rem; }
+.interrupteur { display: flex; align-items: center; gap: .5rem; font-weight: 600; cursor: pointer; }
+.interrupteur input { width: 1.3rem; height: 1.3rem; accent-color: #2E6B4F; }
+.stock-rapide { display: flex; align-items: center; gap: .4rem; font-weight: 600; }
+.stock-rapide input { width: 5rem; }

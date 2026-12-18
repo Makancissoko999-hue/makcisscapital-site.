@@ -3,5 +3,6 @@
 // Ne jamais mettre ici la clé « service_role ».
 window.MAKCISS_CONFIG = {
   supabaseUrl: "https://enwpmycfpbuavyvihiov.supabase.co",
-  supabaseAnonKey: "sb_publishable_SpeotWapYAw7NnPf1fwngw_2QrM_8Ei"
+  supabaseAnonKey: "sb_publishable_SpeotWapYAw7NnPf1fwngw_2QrM_8Ei",
+  vapidPublic: "BHF-2CaSjQWSnJTUDyq69g8x04y0YVMe3K_CBvEKs8A_sTouc50meoCeRkYHYC6tpKzd0joycpmm6Ug6xNjIwkQ"
 };

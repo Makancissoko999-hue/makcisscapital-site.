@@ -47,6 +47,7 @@ const ICONES = {
   academie: 'M2 9l10-5 10 5-10 5zM6 11v5c3 2 9 2 12 0v-5',
   video: 'M3 7h12v10H3zM15 10l6-3v10l-6-3',
   livrer: 'M2 7h12v9H2zM14 10h4l3 3v3h-7zM6 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM17 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4z',
+  cloche: 'M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0',
   aide: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17h.01',
   son: 'M4 9v6h4l5 4V5L8 9zM16 8a5 5 0 0 1 0 8M19 5a9 9 0 0 1 0 14',
   agents: 'M8 8h8v8H8zM12 3v5M12 16v5M3 12h5M16 12h5M5 5l3 3M16 16l3 3M19 5l-3 3M8 16l-3 3',
@@ -144,6 +145,7 @@ async function demarrer() {
   moi = data;
   ecouterAppels();
   ecouterMessages();
+  ecouterNotifs();
   afficher();
   try {
     const cle = 'mk-guide-vu-' + moi.id;
@@ -167,7 +169,7 @@ function coque(vue, contenu) {
   racine.replaceChildren(h('div', {class: 'app'},
     h('header', {class: 'app-haut'}, h('div', {class: 'contenu'},
       h('a', {class: 'logo', href: 'index.html'}, h('img', {src: 'assets/logo.svg', alt: '', width: 32, height: 32}), h('span', {}, 'MAKCISS CAPITAL')),
-      h('div', {class: 'app-droite'}, boutonsAide(PARCOURS_ROLE[moi.role]),
+      h('div', {class: 'app-droite'}, boutonCloche(), boutonsAide(PARCOURS_ROLE[moi.role]),
         h('div', {class: 'app-qui'}, h('strong', {}, moi.nom || 'Mon compte'), ROLES[moi.role] + (moi.statut === 'a_verifier' ? ' · en vérification' : ''))))),
     window.innerWidth >= 960 ? nav : null,
     h('main', {class: 'app-corps', id: 'principal'}, h('div', {class: 'contenu'}, contenu)),
@@ -179,8 +181,8 @@ function afficher() {
   let ancre = location.hash.slice(1);
   if (ancre.startsWith('inscription')) { ancre = 'catalogue'; history.replaceState(null, '', '#catalogue'); }
   const [vue, id] = (ancre || 'catalogue').split('/');
-  if (moi.role !== 'fondateur' && moi.statut !== 'actif' && vue !== 'profil') return vueVerification();
-  const vues = {catalogue: vueCatalogue, produit: vueProduit, commandes: vueCommandes, messages: vueMessages, conversation: vueConversation, vendre: vueVendre, prive: vuePrive, profil: vueProfil};
+  if (moi.role !== 'fondateur' && moi.statut !== 'actif' && !['profil', 'notifications'].includes(vue)) return vueVerification();
+  const vues = {notifications: vueNotifications, catalogue: vueCatalogue, produit: vueProduit, commandes: vueCommandes, messages: vueMessages, conversation: vueConversation, vendre: vueVendre, prive: vuePrive, profil: vueProfil};
   (vues[vue] || vueCatalogue)(id);
 }
 
@@ -296,8 +298,10 @@ async function vueProduit(id) {
   const form = h('form', {class: 'form carte', onsubmit: async ev => {
     ev.preventDefault(); const f = new FormData(form);
     const {data, error} = await sb.from('commandes').insert({produit_id: p.id, quantite: +f.get('quantite'), adresse_livraison: f.get('adresse'), telephone_livraison: f.get('telephone'), note: f.get('note'),
-      client_id: moi.id, vendeur_id: p.vendeur_id, prix_unitaire: p.prix, devise: p.devise}).select('numero').single();
-    zone.replaceChildren(error ? alerte(error.message) : alerte('Commande ' + data.numero + ' envoyée au vendeur. Suivez-la dans « Commandes ».', 'ok'));
+      client_id: moi.id, vendeur_id: p.vendeur_id, prix_unitaire: p.prix, devise: p.devise}).select('numero, statut').single();
+    zone.replaceChildren(error ? alerte(error.message) : alerte(data.statut === 'acceptee'
+      ? 'Commande ' + data.numero + ' acceptée tout de suite par le vendeur. Un livreur va être désigné : suivez-la dans « Commandes ».'
+      : 'Commande ' + data.numero + ' envoyée au vendeur. Suivez-la dans « Commandes ».', 'ok'));
     if (!error) form.reset();
   }},
     h('h2', {style: 'font-size:1.3rem'}, 'Commander'),
@@ -409,7 +413,7 @@ async function vueMessages() {
 let canalConversation = null;
 async function vueConversation(id) {
   if (canalConversation) { sb.removeChannel(canalConversation); canalConversation = null; }
-  const {data: conv, error} = await sb.from('conversations').select('id, produit:produits(titre), commande:commandes(numero), participants(profil:profils(id, nom, entreprise))').eq('id', id).single();
+  const {data: conv, error} = await sb.from('conversations').select('id, produit:produits(id, titre), commande:commandes(numero), participants(profil:profils(id, nom, entreprise))').eq('id', id).single();
   if (error) return coque('messages', alerte('Conversation introuvable.'));
   const autres = conv.participants.map(p => p.profil).filter(p => p && p.id !== moi.id);
   const nomAutres = autres.map(p => p.entreprise || p.nom).join(', ') || 'Conversation';
@@ -423,7 +427,8 @@ async function vueConversation(id) {
 
   async function ajouter(m) {
     if (deja.has(m.id)) return; deja.add(m.id);
-    const b = h('div', {class: 'bulle' + (m.auteur_id === moi.id ? ' moi' : '') + (m.type === 'appel' ? ' systeme' : '')});
+    const b = h('div', {class: 'bulle' + (m.auteur_id === moi.id ? ' moi' : '') + (m.type === 'appel' ? ' systeme' : '') + (m.type === 'assistant' ? ' assistant' : '')});
+    if (m.type === 'assistant') b.append(h('span', {class: 'etiquette-assistant'}, '🤖 Assistant automatique MAKCISS'));
     if (m.fichier) {
       const {data} = await sb.storage.from('messages').createSignedUrl(m.fichier, 3600);
       const url = data && data.signedUrl;
@@ -432,6 +437,7 @@ async function vueConversation(id) {
       else b.append(h('a', {href: url, target: '_blank', rel: 'noopener'}, icone('fichier'), ' ' + (m.nom_fichier || 'Document')));
     }
     if (m.contenu) b.append(h('div', {}, m.contenu));
+    if (m.type === 'assistant' && conv.produit && /Commander/.test(m.contenu)) b.append(h('a', {class: 'bouton bouton-petit bouton-plein', href: '#produit/' + conv.produit.id}, 'Voir le produit et commander'));
     b.append(h('time', {datetime: m.envoye_le}, heure(m.envoye_le)));
     fil.append(b); fil.scrollTop = fil.scrollHeight;
   }
@@ -494,6 +500,75 @@ function ecouterMessages() {
     nonLus++; const b = document.querySelector('.app-nav a[href="#messages"]');
     if (b) { b.querySelector('.pastille')?.remove(); b.append(h('span', {class: 'pastille'}, nonLus)); }
   }).subscribe();
+}
+
+// ---------- Notifications ----------
+let nbNotifs = 0;
+async function compterNotifs() {
+  const {count} = await sb.from('notifications').select('id', {count: 'exact', head: true}).eq('lu', false);
+  nbNotifs = count || 0; majCloche();
+}
+function majCloche() {
+  document.querySelectorAll('.cloche-nb').forEach(e => { e.textContent = nbNotifs > 99 ? '99+' : nbNotifs; e.hidden = !nbNotifs; });
+}
+function ecouterNotifs() {
+  sb.channel('mes-notifs').on('postgres_changes', {event: 'INSERT', schema: 'public', table: 'notifications', filter: 'profil_id=eq.' + moi.id}, p => {
+    nbNotifs++; majCloche();
+    if (location.hash === '#notifications') return vueNotifications();
+    const n = p.new;
+    const t = h('a', {class: 'toast', href: n.lien || '#notifications', role: 'status', onclick: () => t.remove()}, icone('cloche'), h('span', {}, h('strong', {}, n.titre), n.corps ? h('span', {}, n.corps) : null));
+    document.querySelector('.toast')?.remove(); document.body.append(t); setTimeout(() => t.remove(), 6000);
+  }).subscribe();
+  compterNotifs();
+}
+function boutonCloche() {
+  return h('a', {class: 'aide-rond cloche', href: '#notifications', 'aria-label': 'Notifications'}, icone('cloche'), h('span', {class: 'cloche-nb', hidden: !nbNotifs}, nbNotifs));
+}
+const ICONE_NOTIF = {message: 'messages', commande: 'commandes', livraison: 'livrer', produit: 'vendre', publicite: 'pub', identite: 'verification', validation: 'prive', signalement: 'alerte', alerte: 'alerte'};
+async function vueNotifications() {
+  const zone = h('div', {class: 'pile'});
+  coque('notifications', [h('div', {class: 'titre-vue'}, h('h1', {}, 'Notifications')), blocPush(), zone]);
+  const {data, error} = await sb.from('notifications').select('*').order('cree_le', {ascending: false}).limit(60);
+  if (error) return zone.replaceChildren(alerte(error.message));
+  zone.replaceChildren(...(data.length ? data.map(n => h('a', {class: 'carte notif' + (n.lu ? '' : ' non-lue'), href: n.lien || '#notifications'},
+    h('span', {class: 'notif-icone'}, icone(ICONE_NOTIF[n.type] || 'cloche')),
+    h('span', {}, h('strong', {}, n.titre), n.corps ? h('span', {class: 'notif-corps'}, n.corps) : null, h('span', {class: 'meta'}, date(n.cree_le))))) :
+    [vide('Aucune notification', 'Messages, commandes, livraisons : tout ce qui vous concerne arrivera ici.')]));
+  if (data && data.some(n => !n.lu)) { await sb.from('notifications').update({lu: true}).eq('lu', false); nbNotifs = 0; majCloche(); }
+}
+// Notifications sur le téléphone (même application fermée)
+const pushPossible = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window && CFG.vapidPublic;
+const estIOS = () => /iPhone|iPad|iPod/.test(navigator.userAgent);
+const estInstallee = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+function cleEnOctets(b64) { const p = '='.repeat((4 - b64.length % 4) % 4); const r = atob((b64 + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from([...r].map(c => c.charCodeAt(0))); }
+async function activerPush(msg) {
+  try {
+    const reg = await navigator.serviceWorker.register('/sw.js', {scope: '/'});
+    const perm = await Notification.requestPermission();
+    if (perm !== 'granted') return msg.replaceChildren(alerte('Notifications refusées. Pour les autoriser : réglages du navigateur, Notifications, makcisscapital.com.', 'info'));
+    let abo = await reg.pushManager.getSubscription();
+    if (!abo) abo = await reg.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: cleEnOctets(CFG.vapidPublic)});
+    const j = abo.toJSON();
+    await sb.from('push_abonnements').delete().eq('endpoint', j.endpoint);
+    const {error} = await sb.from('push_abonnements').insert({profil_id: moi.id, endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth, appareil: navigator.userAgent.slice(0, 120)});
+    if (error && !/duplicate/.test(error.message)) throw error;
+    msg.replaceChildren(alerte('Notifications activées sur cet appareil.', 'ok'));
+  } catch (e) { msg.replaceChildren(alerte('Activation impossible : ' + erreurLisible(e))); }
+}
+function blocPush() {
+  if (!pushPossible()) {
+    if (estIOS() && !estInstallee()) return h('div', {class: 'carte bloc-push'}, h('strong', {}, 'Recevoir les notifications sur iPhone'),
+      h('p', {}, 'Touchez le bouton Partager de Safari (carré avec une flèche), puis « Sur l’écran d’accueil ». Ouvrez MAKCISS depuis l’icône, puis revenez ici.'));
+    return null;
+  }
+  if (Notification.permission === 'granted') {
+    navigator.serviceWorker.getRegistration('/').then(r => r && r.pushManager.getSubscription()).then(a => { if (!a) activerPush(h('div')); });
+    return null;
+  }
+  const msg = h('div');
+  return h('div', {class: 'carte bloc-push'}, h('div', {class: 'ligne'}, h('div', {}, h('strong', {}, 'Être prévenu sur ce téléphone'),
+    h('p', {class: 'meta'}, 'Messages, commandes, livraisons : même quand l’application est fermée.')),
+    h('button', {class: 'bouton bouton-petit bouton-plein', onclick: () => activerPush(msg)}, icone('cloche'), 'Activer')), msg);
 }
 
 // ---------- Appels audio (WebRTC, signalisation par Supabase Realtime) ----------
@@ -659,6 +734,16 @@ async function vueVendre() {
     zone.replaceChildren(...data.map(p => h('article', {class: 'carte'},
       h('div', {class: 'ligne'}, h('h3', {}, p.titre), h('span', {class: 'etat ' + (p.statut === 'publie' ? 'etat-service' : 'etat-construction')}, ETATS_PROD[p.statut])),
       h('p', {class: 'meta'}, argent(p.prix, p.devise) + ' / ' + p.unite + ' · ' + p.categorie),
+      p.statut !== 'retire' ? h('div', {class: 'reglages-produit'},
+        h('label', {class: 'interrupteur'}, h('input', {type: 'checkbox', checked: p.acceptation_auto, onchange: async e => {
+          const {error} = await sb.from('produits').update({acceptation_auto: e.target.checked}).eq('id', p.id);
+          if (error) { e.target.checked = !e.target.checked; return msg.replaceChildren(alerte(error.message)); }
+        }}), h('span', {}, 'Accepter les commandes automatiquement')),
+        h('label', {class: 'stock-rapide'}, 'Stock', h('input', {type: 'number', min: 0, value: p.stock_disponible ?? '', placeholder: '—', onchange: async e => {
+          const v = e.target.value === '' ? null : Math.max(0, parseInt(e.target.value, 10));
+          const {error} = await sb.from('produits').update({stock_disponible: v}).eq('id', p.id);
+          if (error) msg.replaceChildren(alerte(error.message));
+        }}))) : null,
       h('div', {class: 'actions'},
         p.statut !== 'retire' ? h('button', {class: 'bouton bouton-petit bouton-danger', onclick: async () => { await sb.from('produits').update({statut: 'retire'}).eq('id', p.id); charger(); }}, 'Retirer') : null,
         p.statut === 'publie' ? h('a', {class: 'bouton bouton-petit bouton-indigo', href: '#produit/' + p.id}, 'Voir') : null))));
@@ -790,7 +875,7 @@ async function vueVerification() {
       h('div', {class: 'etat-identite carte'}, h('div', {class: 'grand-picto'}, icone('sablier')),
         h('h2', {}, 'Nous contrôlons votre pièce'),
         h('p', {}, NOM_DOC[derniere.type_document] + ' · ' + derniere.pays + ' · envoyé le ' + date(derniere.cree_le)),
-        h('p', {class: 'meta'}, 'Dès que c’est validé, votre compte s’ouvre ici automatiquement.'),
+        h('p', {class: 'meta'}, 'Dès que c’est validé, votre compte s’ouvre ici automatiquement.'), blocPush(),
         h('button', {class: 'bouton bouton-indigo', onclick: () => demarrer()}, 'Actualiser'))]);
   }
   const msg = h('div');
@@ -850,7 +935,7 @@ async function vuePrive() {
   const identites = h('div', {class: 'pile'}), publicites = h('div', {class: 'pile'}), signaux = h('div', {class: 'pile'}), produits = h('div', {class: 'pile'}), academie = h('div', {class: 'pile'}), radar = h('div', {class: 'pile'}), agentsBloc = h('div', {class: 'pile'}), actus = h('div', {class: 'pile'}), alertes = h('div', {class: 'pile'}), brouillons = h('div', {class: 'pile'});
   const section = (titre, ic, bloc) => [h('h2', {class: 'titre-section-prive'}, icone(ic), titre), bloc];
   coque('prive', [h('div', {class: 'titre-vue'}, h('h1', {}, 'Espace privé')),
-    alerte('Visible par vous seul : la base refuse ces données à tout autre compte.', 'info'),
+    alerte('Visible par vous seul : la base refuse ces données à tout autre compte.', 'info'), blocPush(),
     ...section('Alertes des agents', 'alerte', alertes),
     ...section('Identités à contrôler', 'verification', identites),
     ...section('Signalements', 'alerte', signaux),
@@ -1066,6 +1151,7 @@ function vueProfil() {
     ...[['nom', 'Nom complet'], ['telephone', 'Téléphone'], ['pays', 'Pays'], ['ville', 'Ville'], ['entreprise', 'Entreprise']].map(([k, l]) => h('label', {}, l, h('input', {name: k, value: moi[k] || ''}))),
     h('button', {class: 'bouton bouton-indigo', type: 'submit'}, 'Enregistrer'));
   coque('profil', [h('div', {class: 'titre-vue'}, h('h1', {}, 'Mon profil'), h('button', {class: 'bouton bouton-petit bouton-danger', onclick: () => sb.auth.signOut()}, 'Se déconnecter')),
+    blocPush(),
     h('p', {class: 'meta', style: 'margin-bottom:1rem'}, 'Rôle : ' + ROLES[moi.role] + ' · Statut : ' + (moi.statut === 'actif' ? 'actif' : moi.statut === 'a_verifier' ? 'en vérification' : 'suspendu')),
     form, h('p', {class: 'meta', style: 'margin-top:1rem'}, 'Pour supprimer votre compte et vos données, écrivez à makancissoko999@gmail.com.')]);
 }
