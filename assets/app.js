@@ -368,8 +368,8 @@ async function vueProduit(id) {
   if (error) return coque('catalogue', alerte('Produit introuvable.'));
   const zone = h('div');
   const form = h('form', {class: 'form carte', onsubmit: async ev => {
-    ev.preventDefault(); const f = new FormData(form);
-    const {data, error} = await sb.from('commandes').insert({produit_id: p.id, quantite: +f.get('quantite'), adresse_livraison: f.get('adresse'), telephone_livraison: f.get('telephone'), note: f.get('note'),
+    ev.preventDefault(); const f = new FormData(form); const adr = lireAdresse(f);
+    const {data, error} = await sb.from('commandes').insert({produit_id: p.id, quantite: +f.get('quantite'), adresse_livraison: adr.texte, telephone_livraison: adr.telephone, note: f.get('note'),
       client_id: moi.id, vendeur_id: p.vendeur_id, prix_unitaire: p.prix, devise: p.devise}).select('numero, statut').single();
     zone.replaceChildren(error ? alerte(error.message) : alerte(data.statut === 'acceptee'
       ? 'Commande ' + data.numero + ' acceptée tout de suite par le vendeur. Un livreur va être désigné : suivez-la dans « Commandes ».'
@@ -378,8 +378,7 @@ async function vueProduit(id) {
   }},
     h('h2', {style: 'font-size:1.3rem'}, 'Commander'),
     h('label', {}, 'Quantité (' + p.unite + ')', h('input', {name: 'quantite', type: 'number', min: 1, value: 1, required: true})),
-    h('label', {}, 'Adresse de livraison', h('textarea', {name: 'adresse', rows: 2, required: true})),
-    h('label', {}, 'Téléphone pour le livreur', h('input', {name: 'telephone', type: 'tel', value: moi.telephone || ''})),
+    blocAdresse(),
     h('label', {}, 'Note pour le vendeur', h('input', {name: 'note'})),
     h('p', {class: 'aide'}, 'Vous payez le vendeur directement (à la livraison ou selon ses instructions, visibles dès qu’il accepte). MAKCISS CAPITAL ne détient jamais votre argent.'),
     h('button', {class: 'bouton bouton-plein', type: 'submit'}, 'Envoyer la commande'));
@@ -514,7 +513,7 @@ function carteCommande(c, livreurs) {
     suiviCommande(c),
     h('p', {style: 'margin-top:.6rem'}, c.quantite + ' ' + (c.produit ? c.produit.unite : '') + ' × ' + argent(c.prix_unitaire, c.devise) + ' = ', h('strong', {}, argent(c.quantite * c.prix_unitaire, c.devise))),
     h('p', {class: 'meta'}, [moi.role !== 'client' && c.client ? 'Client : ' + c.client.nom : null, moi.role !== 'vendeur' && c.vendeur ? 'Vendeur : ' + (c.vendeur.entreprise || c.vendeur.nom) : null, c.livreur ? 'Livreur : ' + c.livreur.nom : null].filter(Boolean).join(' · ')),
-    moi.id !== c.client_id ? h('p', {class: 'meta'}, 'Livraison : ' + c.adresse_livraison + (c.telephone_livraison ? ' · ' + c.telephone_livraison : '')) : null,
+    moi.id !== c.client_id ? h('p', {class: 'meta adresse-livraison'}, 'Livraison : ' + c.adresse_livraison + (c.telephone_livraison ? '\nTéléphone : ' + c.telephone_livraison : '')) : null,
     c.note ? h('p', {class: 'meta'}, 'Note : ' + c.note) : null,
     msg, h('div', {class: 'actions'}, actions));
 }
@@ -1012,14 +1011,14 @@ function vueExemple(id, donne) {
   image.insertAdjacentHTML('afterbegin', window.MakExemples.dessin(e));
   const zone = h('div', {class: 'pile'});
   const qte = h('input', {name: 'quantite', type: 'number', min: 1, value: 2, required: true});
-  const adresse = h('textarea', {name: 'adresse', rows: 2, required: true, placeholder: 'Votre adresse de livraison'}, '');
+  const adresse = moi ? blocAdresse() : h('textarea', {name: 'adresse', rows: 2, required: true, placeholder: 'Votre adresse de livraison'}, '');
   const total = h('strong', {});
   const majTotal = () => { total.textContent = argent((+qte.value || 0) * e.prix, e.devise); };
   qte.addEventListener('input', majTotal); majTotal();
   const form = h('form', {class: 'form carte', onsubmit: ev => { ev.preventDefault(); form.hidden = true; jouerCommande(); }},
     h('h2', {style: 'font-size:1.3rem'}, 'Commander'),
     h('label', {}, 'Quantité (' + e.unite + ')', qte),
-    h('label', {}, 'Adresse de livraison', adresse),
+    moi ? adresse : h('label', {}, 'Adresse de livraison', adresse),
     h('p', {}, 'Total : ', total),
     h('p', {class: 'aide'}, 'Démonstration : rien n’est vraiment commandé et aucun argent ne bouge. Touchez le bouton pour voir ce qui se passe.'),
     h('button', {class: 'bouton bouton-plein', type: 'submit'}, 'Envoyer la commande'));
@@ -1986,6 +1985,44 @@ function atelier() {
 const DOCUMENTS = [['passeport', 'Passeport', 'passeport'], ['carte_identite', 'Carte d’identité', 'carte'], ['permis', 'Permis de conduire', 'permis'], ['titre_sejour', 'Titre de séjour', 'sejour']];
 const NOM_DOC = Object.fromEntries(DOCUMENTS.map(([k, l]) => [k, l]));
 let PAYS = null;
+
+// ---------- Adresse de livraison complète (on ne livre pas sans savoir où) ----------
+// Gardée sur le téléphone pour la prochaine commande. Envoyée au vendeur et au livreur seulement.
+function blocAdresse() {
+  let memo = {}; try { memo = JSON.parse(localStorage.getItem('mk-adresse') || '{}'); } catch (e) {}
+  const champ = (nom, label, opts = {}) => h('label', {class: opts.large ? 'adr-large' : ''}, label + (opts.required ? ' *' : ''),
+    h('input', Object.assign({name: 'adr_' + nom, value: memo[nom] || opts.defaut || '', autocomplete: opts.ac || 'on'}, opts.required ? {required: true} : {}, opts.type ? {type: opts.type} : {}, opts.placeholder ? {placeholder: opts.placeholder} : {})));
+  const pays = h('select', {name: 'adr_pays', required: true, autocomplete: 'country-name'}, h('option', {value: ''}, 'Choisir le pays'), ...listePays().map(n => h('option', {value: n}, n)));
+  pays.value = memo.pays || moi?.pays || '';
+  return h('fieldset', {class: 'bloc-adresse'},
+    h('legend', {}, '📍 Adresse de livraison'),
+    h('label', {class: 'adr-large'}, 'Pays *', pays),
+    champ('region', 'Région / État / Province', {ac: 'address-level1'}),
+    champ('ville', 'Ville', {required: true, ac: 'address-level2'}),
+    champ('quartier', 'Quartier', {required: true, ac: 'address-level3'}),
+    champ('rue', 'Rue et numéro', {large: true, ac: 'address-line1', placeholder: 'Ex. : Rue 245, porte 12'}),
+    champ('immeuble', 'Immeuble / bâtiment', {ac: 'address-line2'}),
+    champ('etage', 'Étage, appartement, porte'),
+    champ('cp', 'Code postal', {ac: 'postal-code'}),
+    champ('repere', 'Point de repère', {large: true, placeholder: 'Ex. : en face de la pharmacie, portail bleu'}),
+    champ('telephone', 'Téléphone pour le livreur', {required: true, type: 'tel', ac: 'tel', defaut: moi?.telephone || '', placeholder: '+34 600 000 000'}),
+    champ('email', 'Courrier électronique', {type: 'email', ac: 'email', defaut: moi?.email || ''}),
+    h('p', {class: 'aide'}, 'Votre adresse n’est montrée qu’au vendeur et au livreur de cette commande.'));
+}
+// Lit le bloc, le garde pour la prochaine fois et renvoie le texte complet de l'adresse
+function lireAdresse(f) {
+  const v = k => String(f.get('adr_' + k) || '').trim();
+  const a = {pays: v('pays'), region: v('region'), ville: v('ville'), quartier: v('quartier'), rue: v('rue'), immeuble: v('immeuble'), etage: v('etage'), cp: v('cp'), repere: v('repere'), telephone: v('telephone'), email: v('email')};
+  try { localStorage.setItem('mk-adresse', JSON.stringify(a)); } catch (e) {}
+  const lignes = [
+    [a.rue, a.immeuble && 'Immeuble ' + a.immeuble, a.etage].filter(Boolean).join(', '),
+    [a.quartier && 'Quartier ' + a.quartier, [a.cp, a.ville].filter(Boolean).join(' ')].filter(Boolean).join(', '),
+    [a.region, a.pays].filter(Boolean).join(', '),
+    a.repere && 'Repère : ' + a.repere,
+    a.email && 'Courriel : ' + a.email].filter(Boolean);
+  return {texte: lignes.join('\n'), telephone: a.telephone, adresse: a};
+}
+
 function listePays() {
   if (PAYS) return PAYS;
   const noms = new Intl.DisplayNames(['fr'], {type: 'region'}), exclus = new Set(['EU', 'EZ', 'UN', 'QO', 'XA', 'XB', 'ZZ', 'AA', 'QM', 'QN', 'QP', 'QQ', 'QR', 'QS', 'QT', 'QU', 'QV', 'QW', 'QX', 'QY', 'QZ', 'XC', 'XD', 'XE', 'XF', 'XG', 'XH', 'XI', 'XJ', 'XL', 'XM', 'XN', 'XO', 'XP', 'XQ', 'XR', 'XS', 'XT', 'XU', 'XV', 'XW', 'XX', 'XY', 'XZ']);
