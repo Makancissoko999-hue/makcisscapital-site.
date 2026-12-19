@@ -1532,6 +1532,10 @@ function blocAffairesFondateur() {
     return h('article', {class: 'carte affaire'},
       h('div', {class: 'ligne'}, h('strong', {}, a.titre), h('span', {class: 'etat etat-' + (a.etape.startsWith('brouillon') ? 'attente' : ['conclue', 'gagnee'].includes(a.etape) ? 'ok' : '')}, ETAPES[a.etape] || a.etape)),
       h('p', {class: 'meta'}, qui), a.lien ? h('a', {class: 'meta', href: a.lien, target: '_blank', rel: 'noopener'}, 'Voir l’avis officiel') : null,
+      a.analyse_ia ? h('div', {class: 'analyse-ia analyse-' + a.analyse_ia.decision},
+        h('strong', {}, {envoyer: '✅ Analyse IA : sûre et bénéfique', a_verifier: '⚠️ Analyse IA : à vérifier par vous', bloquee: '⛔ Analyse IA : bloquée'}[a.analyse_ia.decision] + ' · bénéfice ' + a.analyse_ia.benefice + ' · risque ' + a.analyse_ia.risque),
+        h('ul', {}, (a.analyse_ia.pour || []).map(t => h('li', {class: 'pour'}, '+ ' + t)), (a.analyse_ia.contre || []).map(t => h('li', {class: 'contre'}, '− ' + t)))) : null,
+      a.email_envoye ? h('p', {class: 'meta'}, '📨 Envoyée automatiquement à ' + a.email_envoye + ' le ' + new Date(a.envoye_auto_le).toLocaleString(LOC, {dateStyle: 'short', timeStyle: 'short'})) : null,
       a.fournisseur_nom ? h('p', {class: 'meta'}, a.fournisseur_email ? '✉️ ' + a.fournisseur_email : 'Pas d’email public : cherchez l’entreprise sur LinkedIn ou son site.',
         a.fournisseur_site ? h('span', {}, ' · ', h('a', {href: /^https?:/.test(a.fournisseur_site) ? a.fournisseur_site : 'https://' + a.fournisseur_site, target: '_blank', rel: 'noopener'}, 'site de l’entreprise')) : null) : null,
       a.commission_proposee ? h('div', {class: 'brouillon-affaire'}, h('strong', {}, 'Le vendeur propose ' + a.commission_proposee + ' % (vous : ' + a.commission_pct + ' %)'),
@@ -1549,8 +1553,25 @@ function blocAffairesFondateur() {
       const {error} = await sb.rpc('regler_commission_auto', {p_min: regle.value === '' ? null : Number(regle.value)});
       regleMsg.textContent = error ? error.message : regle.value === '' ? 'Règle retirée : vous décidez à chaque fois.' : 'Règle enregistrée.';
     }}, 'Enregistrer'), regleMsg);
+  const envoi = h('div', {class: 'carte pile'}, h('p', {class: 'meta'}, 'Chargement de l’envoi automatique…'));
+  const dessinerEnvoi = async () => {
+    const {data: e, error} = await sb.rpc('lire_envoi_auto');
+    if (error) return envoi.replaceChildren(alerte(error.message));
+    const quota = h('input', {type: 'number', min: 1, max: 50, value: e.quota, style: 'max-width:5rem'});
+    envoi.replaceChildren(h('strong', {}, '📨 Envoi automatique des invitations aux fournisseurs'),
+      h('p', {class: 'meta'}, 'Seules les invitations jugées « sûres et bénéfiques » par l’analyse partent. Une entreprise n’est contactée qu’une fois par mois, chaque email contient un lien pour ne plus être contacté, et cette demande est respectée pour toujours.'),
+      e.service_email ? null : alerte('Le service d’email n’est pas encore branché : rien ne peut partir automatiquement. En attendant, utilisez le bouton « Envoyer par email » sur chaque invitation.', 'info'),
+      h('div', {class: 'carte ligne'}, h('span', {}, 'Au plus'), quota, h('span', {}, 'emails par jour · ' + e.envoyes_24h + ' envoyé(s) ces dernières 24 h')),
+      h('button', {class: 'bouton ' + (e.actif ? 'bouton-danger' : 'bouton-plein'), onclick: async () => {
+        if (!e.actif && !confirm('Activer l’envoi automatique ? Les invitations sûres partiront par email sans vous demander, dans la limite de ' + quota.value + ' par jour.')) return;
+        const {error} = await sb.rpc('regler_envoi_auto', {p_actif: !e.actif, p_quota: Number(quota.value)});
+        if (error) return envoi.append(alerte(error.message)); dessinerEnvoi();
+      }}, e.actif ? 'Arrêter l’envoi automatique' : 'Activer l’envoi automatique'),
+      h('p', {class: 'meta'}, e.actif ? '🟢 Activé' : '⚪ Désactivé : rien ne part sans vous'));
+  };
+  dessinerEnvoi();
   dessinerBarre(); charger();
-  return h('div', {class: 'pile'}, h('p', {class: 'aide'}, 'Le Négociateur écrit, vous décidez : aucun message ne part sans votre validation.'), blocRegle, barre, etat, liste);
+  return h('div', {class: 'pile'}, h('p', {class: 'aide'}, 'Le Négociateur écrit et analyse chaque affaire trois fois ; vous décidez ce qui part.'), envoi, blocRegle, barre, etat, liste);
 }
 
 // Centre de contrôle du fondateur : tout le marché au même endroit, avec recherche.

@@ -333,4 +333,16 @@ try { var codeInv = new URLSearchParams(location.search).get('invite'); if (code
     });
   }
   } catch (e) { if (window.console) console.error(e); }
+
+  // ---------- Désinscription : l'adresse n'est plus jamais contactée ----------
+  var desin = document.getElementById('desinscription');
+  if (desin && window.supabase && window.MAKCISS_CONFIG) {
+    var jt = new URLSearchParams(location.search).get('j');
+    if (!jt || !/^[0-9a-f-]{36}$/.test(jt)) desin.innerHTML = '<p>Lien incomplet. Écrivez-nous à makancissoko999@gmail.com et nous retirerons votre adresse.</p>';
+    else sbPublic().rpc('se_desinscrire', {p_jeton: jt}).then(function (r) {
+      desin.innerHTML = '';
+      desin.appendChild(el('p', null, r.data === 'ok' ? 'C’est fait : votre adresse ne recevra plus aucun message de MAKCISS CAPITAL. / Done: your address will not receive any more messages from MAKCISS CAPITAL.'
+        : 'Lien inconnu. Écrivez-nous à makancissoko999@gmail.com et nous retirerons votre adresse.'));
+    });
+  }
 })();

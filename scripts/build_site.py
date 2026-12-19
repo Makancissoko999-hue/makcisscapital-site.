@@ -209,7 +209,7 @@ def page(fichier, titre, description, corps):
     </div>
   </div>
 </footer>
-{'<script src="assets/config.js"></script><script src="assets/vendor/supabase-2.120.1.js"></script><script src="assets/exemples.js"></script>' if fichier in ("catalogue.html", "index.html", "partenaires.html", "produit.html", "boutique.html", "tv.html", "vendre.html") else ""}
+{'<script src="assets/config.js"></script><script src="assets/vendor/supabase-2.120.1.js"></script><script src="assets/exemples.js"></script>' if fichier in ("catalogue.html", "index.html", "partenaires.html", "produit.html", "boutique.html", "tv.html", "vendre.html", "desinscription.html") else ""}
 <script src="assets/langues.js"></script>
 {'<script src="assets/tvfil.js"></script>' if fichier == "tv.html" else ""}
 <script src="assets/installer.js" defer></script>
@@ -366,6 +366,15 @@ f"""{tete("Catalogue", "Les produits des vendeurs vérifiés. Chaque produit est
   </div>
 </section>
 {appel("Vous avez des produits à vendre ?", "Créez un compte vendeur : après vérification, vos produits apparaissent ici.")}""")
+
+PAGES["desinscription.html"] = ("Désinscription — MAKCISS CAPITAL",
+"Ne plus recevoir de messages de MAKCISS CAPITAL.",
+"""<section class="section section-claire">
+  <div class="contenu etroit">
+    <h1>Ne plus recevoir de messages</h1>
+    <div id="desinscription" class="carte"><p>Un instant…</p></div>
+  </div>
+</section>""")
 
 PAGES["tv.html"] = ("MAXIS TV — les vidéos du marché MAKCISS CAPITAL",
 "MAXIS TV : les vidéos des vendeurs vérifiés de MAKCISS CAPITAL. Regardez, partagez, achetez.",

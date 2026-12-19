@@ -429,3 +429,8 @@ button.bouton{cursor:pointer;font:inherit;font-weight:700}
 .studio-image{margin:0;display:grid;gap:.4rem}
 .studio-image img{width:100%;border-radius:1rem;box-shadow:0 8px 24px rgba(27,33,80,.18)}
 .raccourci-studio{border:1.5px solid rgba(143,124,255,.5)}
+
+.analyse-ia{border-radius:.9rem;padding:.6rem .8rem;display:grid;gap:.3rem;font-size:.9rem}
+.analyse-ia ul{margin:0;padding-left:1rem;display:grid;gap:.15rem}
+.analyse-envoyer{background:#E6F6EC}.analyse-a_verifier{background:#FFF4D6}.analyse-bloquee{background:#FDECEA}
+.analyse-ia .pour{color:#14532D}.analyse-ia .contre{color:#8E2A22}
