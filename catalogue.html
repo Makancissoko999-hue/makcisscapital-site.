@@ -6,13 +6,13 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://makcisscapital-site.makancissoko999.workers.dev https://enwpmycfpbuavyvihiov.supabase.co https://images.unsplash.com; media-src 'self' blob: https://enwpmycfpbuavyvihiov.supabase.co; connect-src 'self' https://makcisscapital-site.makancissoko999.workers.dev https://enwpmycfpbuavyvihiov.supabase.co wss://enwpmycfpbuavyvihiov.supabase.co; worker-src 'self'; manifest-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Catalogue — MAKCISS CAPITAL</title>
-<meta name="description" content="Les produits publiés par les vendeurs vérifiés de MAKCISS CAPITAL. Commandez et discutez avec le vendeur depuis l’application.">
+<meta name="description" content="Cherchez parmi les produits des vendeurs vérifiés de MAKCISS CAPITAL et des milliers d’exemples du monde entier. Recherche à la voix, catégories en images.">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://makcisscapital.com/catalogue.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="MAKCISS CAPITAL">
 <meta property="og:title" content="Catalogue — MAKCISS CAPITAL">
-<meta property="og:description" content="Les produits publiés par les vendeurs vérifiés de MAKCISS CAPITAL. Commandez et discutez avec le vendeur depuis l’application.">
+<meta property="og:description" content="Cherchez parmi les produits des vendeurs vérifiés de MAKCISS CAPITAL et des milliers d’exemples du monde entier. Recherche à la voix, catégories en images.">
 <meta property="og:url" content="https://makcisscapital.com/catalogue.html">
 <meta property="og:image" content="https://makcisscapital.com/assets/partage.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -23,7 +23,7 @@
 <link rel="preload" href="assets/polices/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/polices/atkinson-hyperlegible-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/min/polices.ab39ed0837.css">
-<link rel="stylesheet" href="assets/min/style.4024233707.css">
+<link rel="stylesheet" href="assets/min/style.4651db7e04.css">
 </head>
 <body>
 <a class="lien-evitement" href="#principal">Aller au contenu</a>
@@ -46,31 +46,36 @@
   </div>
 </header>
 <main id="principal">
-<section class="tete-page">
+<section class="cat-tete">
   <div class="contenu">
-    <h1>Catalogue</h1>
-    <p>Les produits des vendeurs vérifiés. Chaque produit est contrôlé avant d’être publié. Pour commander ou écrire au vendeur, connectez-vous.</p>
-    
+    <h1>Que cherchez-vous ?</h1>
+    <p>Écrivez, ou touchez le micro et dites-le. Touchez une image pour choisir.</p>
   </div>
 </section>
-<div class="motif" aria-hidden="true"></div>
-<section class="section">
+<section class="section cat-app">
   <div class="contenu">
-    <div class="recherche-publique">
-      <input id="cat-texte" type="search" placeholder="Rechercher un produit" aria-label="Rechercher un produit">
-      <select id="cat-categorie" aria-label="Catégorie"><option value="">Toutes les catégories</option><option>Agroalimentaire</option><option>Agriculture et matières premières</option><option>Textile et mode</option><option>Électronique</option><option>Matériaux de construction</option><option>Machines et équipements</option><option>Cosmétiques et beauté</option><option>Automobile et pièces</option><option>Maison et mobilier</option><option>Autre</option></select>
+    <div class="cat-barre" role="search">
+      <svg class="cat-loupe" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+      <input id="cat-texte" type="search" placeholder="Riz, téléphone, ciment, parfum…" aria-label="Rechercher un produit" autocomplete="off" enterkeyhint="search">
+      <button id="cat-effacer" class="cat-effacer" type="button" aria-label="Effacer" hidden>✕</button>
+      <button id="cat-micro" class="cat-micro" type="button" aria-label="Chercher en parlant" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4M8.5 21h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
     </div>
-    <div class="filtres-publics">
-      <select id="cat-tri" aria-label="Trier"><option value="recent">Plus récents</option><option value="prix_asc">Prix : du moins cher</option><option value="prix_desc">Prix : du plus cher</option></select>
-      <input id="cat-pays" placeholder="Livré dans quel pays ?" aria-label="Pays de livraison">
-      <label class="filtre-promo"><input id="cat-promo" type="checkbox"> <span>En promotion</span></label>
-    </div>
+    <div class="cat-puces" aria-label="Catégories"><button class="cat-puce" type="button" data-cat="" aria-pressed="true"><span class="cat-puce-icone" aria-hidden="true"><svg viewBox="0 0 52 52"><g fill="#E0A100"><rect x="10" y="10" width="13" height="13" rx="3"/><rect x="29" y="10" width="13" height="13" rx="3"/><rect x="10" y="29" width="13" height="13" rx="3"/></g><rect x="29" y="29" width="13" height="13" rx="3" fill="#15204B"/></svg></span><span>Tout</span></button><button class="cat-puce" type="button" data-cat="Agroalimentaire" aria-pressed="false"><span class="cat-puce-icone" aria-hidden="true"><svg viewBox="0 0 52 52" width="30" height="30" aria-hidden="true"><path d="M10 30h32a16 16 0 0 1-32 0z" fill="#E0A100"/><path d="M17 22c3-4 1-7 4-10M26 22c3-4 1-7 4-10M35 22c3-4 1-7 4-10" stroke="#15204B" stroke-width="3" fill="none" stroke-linecap="round"/></svg></span><span>Nourriture</span></button><button class="cat-puce" type="button" data-cat="Agriculture et matières premières" aria-pressed="false"><span class="cat-puce-icone" aria-hidden="true"><svg viewBox="0 0 52 52" width="30" height="30" aria-hidden="true"><path d="M26 44V16" stroke="#15204B" stroke-width="3.5" stroke-linecap="round"/><g fill="#E0A100"><ellipse cx="20" cy="20" rx="4" ry="7" transform="rotate(-30 20 20)"/><ellipse cx="32" cy="20" rx="4" ry="7" transform="rotate(30 32 20)"/><ellipse cx="20" cy="31" rx="4" ry="7" transform="rotate(-30 20 31)"/><ellipse cx="32" cy="31" rx="4" ry="7" transform="rotate(30 32 31)"/><ellipse cx="26" cy="11" rx="3.5" ry="6"/></g></svg></span><span>Agriculture</span></button><button class="cat-puce" type="button" data-cat="Textile et mode" aria-pressed="false"><span class="cat-puce-icone" aria-hidden="true"><svg viewBox="0 0 52 52" width="30" height="30" aria-hidden="true"><path d="M18 10l-9 7 5 7 4-3v21h16V21l4 3 5-7-9-7c-1 4-4 6-8 6s-7-2-8-6z" fill="#E0A100" stroke="#15204B" stroke-width="2.5" stroke-linejoin="round"/></svg></span><span>Vêtements</span></button><button class="cat-puce" type="button" data-cat="Électronique" aria-pressed="false"><span class="cat-puce-icone" aria-hidden="true"><svg viewBox="0 0 52 52" width="30" height="30" aria-hidden="true"><rect x="16" y="7" width="20" height="38" rx="4" fill="#15204B"/><rect x="19" y="12" width="14" height="25" rx="1.5" fill="#E0A100"/><circle cx="26" cy="41" r="1.8" fill="#E0A100"/></svg></span><span>Téléphones</span></button><button class="cat-puce" type="button" data-cat="Matériaux de construction" aria-pressed="false"><span class="cat-puce-icone" aria-hidden="true"><svg viewBox="0 0 52 52" width="30" height="30" aria-hidden="true"><g fill="#E0A100" stroke="#15204B" stroke-width="2.5"><rect x="8" y="30" width="17" height="10"/><rect x="27" y="30" width="17" height="10"/><rect x="17" y="18" width="17" height="10"/></g></svg></span><span>Construction</span></button><button class="cat-puce" type="button" data-cat="Machines et équipements" aria-pressed="false"><span class="cat-puce-icone" aria-hidden="true"><svg viewBox="0 0 52 52" width="30" height="30" aria-hidden="true"><circle cx="26" cy="26" r="9" fill="#E0A100" stroke="#15204B" stroke-width="3"/><path d="M26 8v6M26 38v6M8 26h6M38 26h6M13 13l4 4M35 35l4 4M13 39l4-4M35 17l4-4" stroke="#15204B" stroke-width="4" stroke-linecap="round"/><circle cx="26" cy="26" r="3" fill="#15204B"/></svg></span><span>Machines</span></button><button class="cat-puce" type="button" data-cat="Cosmétiques et beauté" aria-pressed="false"><span class="cat-puce-icone" aria-hidden="true"><svg viewBox="0 0 52 52" width="30" height="30" aria-hidden="true"><rect x="16" y="20" width="20" height="25" rx="5" fill="#E0A100" stroke="#15204B" stroke-width="2.5"/><rect x="21" y="9" width="10" height="11" rx="2" fill="#15204B"/></svg></span><span>Beauté</span></button><button class="cat-puce" type="button" data-cat="Automobile et pièces" aria-pressed="false"><span class="cat-puce-icone" aria-hidden="true"><svg viewBox="0 0 52 52" width="30" height="30" aria-hidden="true"><path d="M8 32l4-10c1-3 3-4 6-4h16c3 0 5 1 6 4l4 10v7H8z" fill="#E0A100" stroke="#15204B" stroke-width="2.5" stroke-linejoin="round"/><circle cx="16" cy="39" r="4.5" fill="#15204B"/><circle cx="36" cy="39" r="4.5" fill="#15204B"/></svg></span><span>Voitures</span></button><button class="cat-puce" type="button" data-cat="Maison et mobilier" aria-pressed="false"><span class="cat-puce-icone" aria-hidden="true"><svg viewBox="0 0 52 52" width="30" height="30" aria-hidden="true"><path d="M8 25L26 10l18 15" stroke="#15204B" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M13 23v19h26V23" fill="#E0A100" stroke="#15204B" stroke-width="2.5"/><rect x="22" y="31" width="8" height="11" fill="#15204B"/></svg></span><span>Maison</span></button><button class="cat-puce" type="button" data-cat="Autre" aria-pressed="false"><span class="cat-puce-icone" aria-hidden="true"><svg viewBox="0 0 52 52" width="30" height="30" aria-hidden="true"><rect x="10" y="18" width="32" height="24" rx="3" fill="#E0A100" stroke="#15204B" stroke-width="2.5"/><path d="M10 24h32M22 18v8h8v-8" stroke="#15204B" stroke-width="2.5" fill="none"/></svg></span><span>Autres</span></button></div>
+    <select id="cat-categorie" aria-label="Catégorie" hidden><option value="">Toutes les catégories</option><option>Agroalimentaire</option><option>Agriculture et matières premières</option><option>Textile et mode</option><option>Électronique</option><option>Matériaux de construction</option><option>Machines et équipements</option><option>Cosmétiques et beauté</option><option>Automobile et pièces</option><option>Maison et mobilier</option><option>Autre</option></select>
+    <details class="cat-filtres">
+      <summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg> Trier et filtrer</summary>
+      <div class="filtres-publics">
+        <select id="cat-tri" aria-label="Trier"><option value="recent">Plus récents</option><option value="prix_asc">Prix : du moins cher</option><option value="prix_desc">Prix : du plus cher</option></select>
+        <input id="cat-pays" placeholder="Livré dans quel pays ?" aria-label="Pays de livraison">
+        <label class="filtre-promo"><input id="cat-promo" type="checkbox"> <span>En promotion</span></label>
+      </div>
+    </details>
     <p class="radar-etat" id="cat-etat" aria-live="polite">Chargement du catalogue…</p>
     <div class="grille-publique" id="cat-grille"><div class="carte-squelette" aria-hidden="true"><div></div><span></span><span></span></div><div class="carte-squelette" aria-hidden="true"><div></div><span></span><span></span></div><div class="carte-squelette" aria-hidden="true"><div></div><span></span><span></span></div><div class="carte-squelette" aria-hidden="true"><div></div><span></span><span></span></div></div>
   </div>
 </section>
 <div id="galerie"></div>
-<section class="section section-galerie" data-galerie data-n="24">
+<section class="section section-galerie" data-galerie data-n="24" data-lie="catalogue">
   <div class="contenu">
     <p class="galerie-pastille"><span aria-hidden="true">✦</span> Exemples dessinés par l’IA MAKCISS</p>
     <h2>Tout se vend sur MAKCISS, partout dans le monde</h2>
@@ -131,10 +136,10 @@
   </div>
 </footer>
 <script src="assets/min/config.1193e63ce0.js" defer></script><script src="assets/vendor/supabase-2.120.1.js" defer></script><script src="assets/min/exemples.389dd39ddd.js" defer></script>
-<script src="assets/min/langues.4b38a19f91.js" defer></script>
+<script src="assets/min/langues.dedada368b.js" defer></script>
 
 <script src="assets/min/installer.1a844a83e2.js" defer></script>
 <script src="assets/min/guide.bb78639db5.js" defer></script>
-<script src="assets/min/site.2d966572a0.js" defer></script>
+<script src="assets/min/site.db7fe26edf.js" defer></script>
 </body>
 </html>

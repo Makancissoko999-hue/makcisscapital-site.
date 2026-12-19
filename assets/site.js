@@ -363,7 +363,10 @@ try { var codeInv = new URLSearchParams(location.search).get('invite'); if (code
   }
   document.querySelectorAll('[data-galerie]').forEach(function (sec) {
     var grille = sec.querySelector('.galerie-grille'), plus = sec.querySelector('.galerie-plus'), compte = sec.querySelector('.galerie-compte');
-    var fc = sec.querySelector('.galerie-cat'), fp = sec.querySelector('.galerie-pays');
+    var lie = sec.getAttribute('data-lie') === 'catalogue';
+    var fc = lie ? document.getElementById('cat-categorie') : sec.querySelector('.galerie-cat'), fp = sec.querySelector('.galerie-pays');
+    var fq = lie ? document.getElementById('cat-texte') : null;
+    if (lie && sec.querySelector('.galerie-cat')) sec.querySelector('.galerie-cat').parentNode.removeChild(sec.querySelector('.galerie-cat'));
     var n = parseInt(sec.getAttribute('data-n') || '24', 10), page = 0;
     function carte(x) {
       var c = el('button', 'galerie-carte'); c.type = 'button';
@@ -381,7 +384,8 @@ try { var codeInv = new URLSearchParams(location.search).get('invite'); if (code
       return c;
     }
     function charger(ajout) {
-      var q = '?n=' + n + '&page=' + page + (fc && fc.value ? '&categorie=' + encodeURIComponent(fc.value) : '') + (fp && fp.value ? '&pays=' + encodeURIComponent(fp.value) : '');
+      var q = '?n=' + n + '&page=' + page + (fc && fc.value ? '&categorie=' + encodeURIComponent(fc.value) : '') + (fp && fp.value ? '&pays=' + encodeURIComponent(fp.value) : '') + (fq && fq.value.trim() ? '&q=' + encodeURIComponent(fq.value.trim()) : '');
+      if (ajout && sec._enCours) return; sec._enCours = true;
       fetch(MOTEUR + '/api/exemples' + q).then(function (r) { if (!r.ok) throw new Error(); return r.json(); }).then(function (d) {
         if (!ajout) grille.innerHTML = '';
         if (!d.prets) { sec.hidden = true; return; }
@@ -390,12 +394,51 @@ try { var codeInv = new URLSearchParams(location.search).get('invite'); if (code
         (d.items || []).forEach(function (x) { grille.appendChild(carte(x)); });
         if (!d.items.length && !ajout) grille.appendChild(el('p', 'galerie-vide', 'Pas encore d’exemple pour ce choix : l’IA en dessine de nouveaux chaque jour.'));
         if (plus) plus.hidden = (page + 1) * n >= d.total;
-      }).catch(function () { if (!ajout) sec.hidden = true; });
+        sec._enCours = false;
+      }).catch(function () { sec._enCours = false; if (!ajout) sec.hidden = true; });
     }
     if (plus) plus.addEventListener('click', function () { page++; charger(true); });
+    // Défilement sans fin : la suite arrive toute seule quand on approche du bas
+    if (plus && lie && 'IntersectionObserver' in window) new IntersectionObserver(function (es) { if (es[0].isIntersecting && !plus.hidden && !sec._enCours) plus.click(); }, {rootMargin: '600px'}).observe(plus);
     [fc, fp].forEach(function (s) { if (s) s.addEventListener('change', function () { page = 0; charger(false); }); });
+    var mq; if (fq) fq.addEventListener('input', function () { clearTimeout(mq); mq = setTimeout(function () { page = 0; charger(false); }, 350); });
     charger(false);
   });
+  } catch (e) { if (window.console) console.error(e); }
+
+
+  // ---------- Catalogue intelligent : catégories en images, recherche à la voix ----------
+  try {
+  var puces = document.querySelectorAll('.cat-puce'), selCat = document.getElementById('cat-categorie'), champ = document.getElementById('cat-texte');
+  if (puces.length && selCat) {
+    function marquer() { puces.forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-cat') === selCat.value)); }); }
+    puces.forEach(function (b) {
+      b.addEventListener('click', function () {
+        selCat.value = b.getAttribute('data-cat'); marquer();
+        selCat.dispatchEvent(new Event('change'));
+        b.scrollIntoView({behavior: 'smooth', inline: 'center', block: 'nearest'});
+      });
+    });
+    setTimeout(marquer, 0);
+  }
+  var effacer = document.getElementById('cat-effacer');
+  if (champ && effacer) {
+    var maj = function () { effacer.hidden = !champ.value; };
+    champ.addEventListener('input', maj); maj();
+    effacer.addEventListener('click', function () { champ.value = ''; maj(); champ.dispatchEvent(new Event('input')); champ.focus(); });
+  }
+  var micro = document.getElementById('cat-micro'), Reco = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (micro && champ && Reco) {
+    micro.hidden = false;
+    micro.addEventListener('click', function () {
+      var r = new Reco(), l = (document.documentElement.lang || 'fr').slice(0, 2);
+      r.lang = l === 'es' ? 'es-ES' : l === 'en' ? 'en-US' : 'fr-FR'; r.interimResults = true; r.maxAlternatives = 1;
+      micro.classList.add('ecoute'); micro.setAttribute('aria-label', 'J’écoute…');
+      r.onresult = function (e) { champ.value = Array.prototype.map.call(e.results, function (x) { return x[0].transcript; }).join(' ').replace(/[.?!]$/, ''); champ.dispatchEvent(new Event('input')); };
+      r.onend = r.onerror = function () { micro.classList.remove('ecoute'); micro.setAttribute('aria-label', 'Chercher en parlant'); };
+      try { r.start(); } catch (e) { micro.classList.remove('ecoute'); }
+    });
+  }
   } catch (e) { if (window.console) console.error(e); }
 
   // ---------- Désinscription : l'adresse n'est plus jamais contactée ----------

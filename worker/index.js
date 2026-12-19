@@ -150,7 +150,11 @@ async function apiExemples(req, env) {
   const u = new URL(req.url);
   const ok = new Set(await prets(env));
   const cat = u.searchParams.get("categorie"), pays = u.searchParams.get("pays");
-  let items = (await listeExemples(env)).filter((x) => ok.has(x.id) && (!cat || x.categorie === cat) && (!pays || x.pays === pays));
+  // Recherche par mots, sans tenir compte des accents ni des majuscules (« telephone » trouve « Téléphone »)
+  const norm = (t) => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  const mots = norm(u.searchParams.get("q")).split(/[^a-z0-9]+/).filter((m) => m.length > 1).map((m) => m.replace(/s$/, ""));
+  let items = (await listeExemples(env)).filter((x) => ok.has(x.id) && (!cat || x.categorie === cat) && (!pays || x.pays === pays)
+    && (!mots.length || mots.every((m) => norm(x.titre + " " + x.categorie + " " + x.pays + " " + x.ville).includes(m))));
   const total = items.length;
   const n = Math.min(parseInt(u.searchParams.get("n") || "24", 10) || 24, 60);
   const page = Math.max(parseInt(u.searchParams.get("page") || "0", 10) || 0, 0);

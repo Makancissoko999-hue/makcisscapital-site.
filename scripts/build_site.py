@@ -363,26 +363,45 @@ f"""<section class="heros heros-marche">
 
 {appel("Rejoignez le marché", "Inscription gratuite pour acheter, vendre ou livrer.")}""")
 
+def puces_categories():
+    tout = '<button class="cat-puce" type="button" data-cat="" aria-pressed="true"><span class="cat-puce-icone" aria-hidden="true"><svg viewBox="0 0 52 52"><g fill="#E0A100"><rect x="10" y="10" width="13" height="13" rx="3"/><rect x="29" y="10" width="13" height="13" rx="3"/><rect x="10" y="29" width="13" height="13" rx="3"/></g><rect x="29" y="29" width="13" height="13" rx="3" fill="#15204B"/></svg></span><span>Tout</span></button>'
+    return tout + "".join(
+        f'<button class="cat-puce" type="button" data-cat="{nom}" aria-pressed="false"><span class="cat-puce-icone" aria-hidden="true">{picto(svg, 30)}</span><span>{court}</span></button>'
+        for nom, court, svg in CATEGORIES_PICTOS)
+
+
 PAGES["catalogue.html"] = ("Catalogue — MAKCISS CAPITAL",
-"Les produits publiés par les vendeurs vérifiés de MAKCISS CAPITAL. Commandez et discutez avec le vendeur depuis l’application.",
-f"""{tete("Catalogue", "Les produits des vendeurs vérifiés. Chaque produit est contrôlé avant d’être publié. Pour commander ou écrire au vendeur, connectez-vous.")}
-<section class="section">
+"Cherchez parmi les produits des vendeurs vérifiés de MAKCISS CAPITAL et des milliers d’exemples du monde entier. Recherche à la voix, catégories en images.",
+f"""<section class="cat-tete">
   <div class="contenu">
-    <div class="recherche-publique">
-      <input id="cat-texte" type="search" placeholder="Rechercher un produit" aria-label="Rechercher un produit">
-      <select id="cat-categorie" aria-label="Catégorie"><option value="">Toutes les catégories</option>{"".join(f"<option>{c}</option>" for c in CATEGORIES)}</select>
+    <h1>Que cherchez-vous ?</h1>
+    <p>Écrivez, ou touchez le micro et dites-le. Touchez une image pour choisir.</p>
+  </div>
+</section>
+<section class="section cat-app">
+  <div class="contenu">
+    <div class="cat-barre" role="search">
+      <svg class="cat-loupe" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+      <input id="cat-texte" type="search" placeholder="Riz, téléphone, ciment, parfum…" aria-label="Rechercher un produit" autocomplete="off" enterkeyhint="search">
+      <button id="cat-effacer" class="cat-effacer" type="button" aria-label="Effacer" hidden>✕</button>
+      <button id="cat-micro" class="cat-micro" type="button" aria-label="Chercher en parlant" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4M8.5 21h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
     </div>
-    <div class="filtres-publics">
-      <select id="cat-tri" aria-label="Trier"><option value="recent">Plus récents</option><option value="prix_asc">Prix : du moins cher</option><option value="prix_desc">Prix : du plus cher</option></select>
-      <input id="cat-pays" placeholder="Livré dans quel pays ?" aria-label="Pays de livraison">
-      <label class="filtre-promo"><input id="cat-promo" type="checkbox"> <span>En promotion</span></label>
-    </div>
+    <div class="cat-puces" aria-label="Catégories">{puces_categories()}</div>
+    <select id="cat-categorie" aria-label="Catégorie" hidden><option value="">Toutes les catégories</option>{"".join(f"<option>{c}</option>" for c in CATEGORIES)}</select>
+    <details class="cat-filtres">
+      <summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg> Trier et filtrer</summary>
+      <div class="filtres-publics">
+        <select id="cat-tri" aria-label="Trier"><option value="recent">Plus récents</option><option value="prix_asc">Prix : du moins cher</option><option value="prix_desc">Prix : du plus cher</option></select>
+        <input id="cat-pays" placeholder="Livré dans quel pays ?" aria-label="Pays de livraison">
+        <label class="filtre-promo"><input id="cat-promo" type="checkbox"> <span>En promotion</span></label>
+      </div>
+    </details>
     <p class="radar-etat" id="cat-etat" aria-live="polite">Chargement du catalogue…</p>
     <div class="grille-publique" id="cat-grille"><div class="carte-squelette" aria-hidden="true"><div></div><span></span><span></span></div><div class="carte-squelette" aria-hidden="true"><div></div><span></span><span></span></div><div class="carte-squelette" aria-hidden="true"><div></div><span></span><span></span></div><div class="carte-squelette" aria-hidden="true"><div></div><span></span><span></span></div></div>
   </div>
 </section>
 <div id="galerie"></div>
-<section class="section section-galerie" data-galerie data-n="24">
+<section class="section section-galerie" data-galerie data-n="24" data-lie="catalogue">
   <div class="contenu">
     <p class="galerie-pastille"><span aria-hidden="true">✦</span> Exemples dessinés par l’IA MAKCISS</p>
     <h2>Tout se vend sur MAKCISS, partout dans le monde</h2>
