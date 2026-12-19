@@ -211,6 +211,7 @@ def page(fichier, titre, description, corps):
 </footer>
 {'<script src="assets/config.js"></script><script src="assets/vendor/supabase-2.120.1.js"></script><script src="assets/exemples.js"></script>' if fichier in ("catalogue.html", "index.html", "partenaires.html", "produit.html", "boutique.html", "tv.html") else ""}
 <script src="assets/langues.js"></script>
+{'<script src="assets/tvfil.js"></script>' if fichier == "tv.html" else ""}
 <script src="assets/installer.js" defer></script>
 <script src="assets/guide.js" defer></script>
 <script src="assets/site.js" defer></script>

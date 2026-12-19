@@ -80,6 +80,54 @@ async function radarEurope(): Promise<Agent> {
   return { nom: "Radar Europe", statut: "ok", resultat: `${n} achats publics de marchandises utiles à nos vendeurs (sur ${d.notices?.length ?? 0} lus)`, dernier_passage: maintenant(), dernier_succes: maintenant() };
 }
 
+// Radar Fournisseurs : contrats publics de marchandises déjà ATTRIBUÉS. Les gagnants vendent vraiment : ce sont nos fournisseurs et vendeurs à inviter.
+function toutes(v: unknown): string[] {
+  if (v == null) return [];
+  if (typeof v === "string" || typeof v === "number") return [String(v)];
+  if (Array.isArray(v)) return v.flatMap(toutes);
+  if (typeof v === "object") {
+    const o = v as Record<string, unknown>;
+    for (const l of ["fra", "eng", "spa"]) if (o[l]) return toutes(o[l]);
+    const vals = Object.values(o); return vals.length ? toutes(vals[0]) : [];
+  }
+  return [];
+}
+async function radarFournisseurs(): Promise<Agent> {
+  const depuis = new Date(Date.now() - 14 * 864e5).toISOString().slice(0, 10).replaceAll("-", "");
+  const r = await fetch("https://api.ted.europa.eu/v3/notices/search", {
+    method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json", "User-Agent": UA },
+    body: JSON.stringify({
+      query: `contract-nature IN (supplies) AND form-type=result AND publication-date>=${depuis} SORT BY publication-number DESC`,
+      fields: ["publication-number", "publication-date", "notice-title", "buyer-name", "buyer-country", "classification-cpv", "organisation-name-tenderer", "organisation-country-tenderer"],
+      limit: 250, page: 1, scope: "ALL", paginationMode: "PAGE_NUMBER",
+    }),
+    signal: AbortSignal.timeout(60000),
+  });
+  if (!r.ok) throw new Error("TED " + r.status + " " + (await r.text()).slice(0, 120));
+  const d = await r.json();
+  const lignes: Record<string, unknown>[] = [], vus = new Set<string>();
+  for (const n of (d.notices ?? []) as Record<string, unknown>[]) {
+    const num = premier(n["publication-number"]);
+    const titre = premier(n["notice-title"]);
+    const secteur = secteurCPV(premier(n["classification-cpv"])) ?? secteurMots(titre);
+    if (!num || !secteur) continue;
+    const noms = toutes(n["organisation-name-tenderer"]).map((x) => x.trim()).filter(Boolean);
+    const pays = toutes(n["organisation-country-tenderer"]);
+    noms.slice(0, 10).forEach((nom, i) => {
+      const id = ("ted-" + num + "-" + nom.toLowerCase()).slice(0, 200);
+      if (vus.has(id)) return; vus.add(id);
+      lignes.push({
+        id, nom: nom.slice(0, 160), pays: pays.length === noms.length ? pays[i] : (pays.length === 1 ? pays[0] : null), secteur,
+        contrat: titre.slice(0, 220), acheteur: premier(n["buyer-name"]).slice(0, 140), pays_acheteur: premier(n["buyer-country"]),
+        publie: jour(premier(n["publication-date"])), lien: `https://ted.europa.eu/fr/notice/-/detail/${num}`, releve_le: maintenant(),
+      });
+    });
+  }
+  if (!lignes.length) throw new Error(`aucun gagnant lu (sur ${d.notices?.length ?? 0} avis)`);
+  const k = await deposer("prive_fournisseurs", lignes, "id");
+  return { nom: "Radar Fournisseurs", statut: "ok", resultat: `${k} entreprises gagnantes de contrats de marchandises dans nos secteurs (sur ${d.notices?.length ?? 0} avis lus)`, dernier_passage: maintenant(), dernier_succes: maintenant() };
+}
+
 // Radar Monde : avis d'achat des projets financés par la Banque mondiale
 const OUVERTS = ["Invitation for Bids", "Request for Expression of Interest", "Invitation for Prequalification", "General Procurement Notice"];
 const CATS: Record<string, string> = { GO: "Fournitures", CW: "Travaux", CS: "Conseil", NC: "Autres services" };
@@ -157,7 +205,7 @@ Deno.serve(async (req) => {
   const { data } = await sb.from("prive_config").select("valeur").eq("cle", "push_secret").single();
   if (!data?.valeur || req.headers.get("x-makciss-secret") !== data.valeur) return new Response("Refusé", { status: 401 });
 
-  const taches: [string, () => Promise<Agent>][] = [["Radar Europe", radarEurope], ["Radar Monde", radarMonde], ["Veille", veille]];
+  const taches: [string, () => Promise<Agent>][] = [["Radar Europe", radarEurope], ["Radar Monde", radarMonde], ["Radar Fournisseurs", radarFournisseurs], ["Veille", veille]];
   const etats: Agent[] = [];
   for (const [nom, f] of taches) {
     try { etats.push(await f()); }

@@ -264,10 +264,11 @@ try { var codeInv = new URLSearchParams(location.search).get('invite'); if (code
   if (tvp && window.supabase && window.MAKCISS_CONFIG) {
     var sbt = sbPublic(), vSeule = new URLSearchParams(location.search).get('v'), sonOn = false, vues = {};
     var req = sbt.from('videos').select('id,titre,legende,chemin,produit_id,auteur_affiche,nb_jaime,nb_vues,cree_le').eq('statut', 'publie').order('cree_le', {ascending: false}).limit(40);
-    req.then(function (res) {
+    Promise.all([req, window.MakTV ? window.MakTV.autres(sbt, false).catch(function () { return []; }) : Promise.resolve([])]).then(function (rr) {
+      var res = rr[0], autresCartes = rr[1], cartesV = [];
       var l = res.data || []; tvp.innerHTML = '';
       if (vSeule) { var i = l.findIndex(function (x) { return x.id === vSeule; }); if (i > 0) l.unshift(l.splice(i, 1)[0]); }
-      if (!l.length) {
+      if (!l.length && !autresCartes.length) {
         var v = el('div', 'vide-public'); v.appendChild(el('strong', null, 'Les premières vidéos arrivent.'));
         v.appendChild(el('p', null, 'Vendeurs : filmez votre produit, votre boutique ou une livraison. Après vérification, tout le monde la verra ici.'));
         var a = el('a', 'bouton bouton-plein', 'Publier ma vidéo'); a.href = 'app.html#tv'; v.appendChild(a); tvp.appendChild(v); return;
@@ -294,8 +295,9 @@ try { var codeInv = new URLSearchParams(location.search).get('invite'); if (code
         var lien = location.origin + '/tv.html?v=' + x.id;
         var wa = el('a', 'tv-bouton', '↗'); wa.href = 'https://wa.me/?text=' + encodeURIComponent(x.titre + ' — MAXIS TV ' + lien); wa.target = '_blank'; wa.rel = 'noopener'; wa.setAttribute('aria-label', 'Partager sur WhatsApp'); act.appendChild(wa);
         act.appendChild(el('span', 'tv-vues', '♥ ' + x.nb_jaime + ' · 👁 ' + x.nb_vues));
-        carte.appendChild(act); tvp.appendChild(carte);
+        carte.appendChild(act); cartesV.push(carte);
       });
+      (window.MakTV ? window.MakTV.melanger(cartesV, autresCartes) : cartesV).forEach(function (c) { tvp.appendChild(c); });
     });
   }
 })();

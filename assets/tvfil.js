@@ -1,0 +1,94 @@
+// MAXIS TV : le fil qui n'est jamais vide. Mélange les vidéos des vendeurs avec
+// les actualités du Journaliste, les publicités (vendeurs + MAKCISS), les devises du jour.
+// Utilisé par l'application (app.html#tv) et par la page publique (tv.html) : une seule MAXIS TV.
+(function () {
+  function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+  var U = function (id) { return 'https://images.unsplash.com/' + id + '?w=900&q=70&fm=jpg&fit=crop&auto=format'; };
+  var MAISON = [
+    {titre: 'Vendez sans boutique : on vous trouve les acheteurs', texte: 'Publiez vos produits gratuitement. Vendeurs vérifiés, paiement direct.', photo: U('photo-1756752945253-d82a638c2d51'), lien: 'app.html#inscription-vendeur', bouton: 'Devenir vendeur'},
+    {titre: 'Dites ce que vous cherchez, on le trouve pour vous', texte: 'Le Courtier MAKCISS prévient les vendeurs qui l’ont.', photo: U('photo-1644377949116-c4a6b529241c'), lien: 'app.html#inscription', bouton: 'Créer mon compte'},
+    {titre: 'Devenez livreur MAKCISS', texte: 'À moto, à vélo ou en camion : livrez près de chez vous.', photo: U('photo-1532298229144-0ec0c57515c7'), lien: 'livrer.html', bouton: 'Devenir livreur'},
+    {titre: 'Usines, plateformes, marques : collaborons', texte: 'Catalogue ouvert, vendeurs vérifiés, la porte est ouverte.', photo: U('photo-1509391366360-2e959784a276'), lien: 'partenaires.html', bouton: 'Proposer une collaboration'}
+  ];
+  var ETIQUETTE = {commerce: 'Commerce mondial', opportunites: 'Le marché cette semaine', produit: 'Nouveau produit', pub: 'Publicité', maison: 'MAKCISS CAPITAL', devises: 'Devises du jour'};
+
+  function carte(o, app) {
+    var c = el('article', 'tv-carte tv-carte-image tv-' + o.genre);
+    var fond = el('div', 'tv-fond');
+    if (o.photo) fond.style.backgroundImage = 'url("' + o.photo + '")'; else fond.appendChild(el('span', 'tv-embleme', o.embleme || '🌍'));
+    c.appendChild(fond);
+    var info = el('div', 'tv-infos');
+    info.appendChild(el('span', 'tv-etiquette', ETIQUETTE[o.genre] || 'MAXIS TV'));
+    info.appendChild(el('h3', null, o.titre));
+    if (o.texte) info.appendChild(el('p', null, o.texte));
+    if (o.lignes) { var t = el('div', 'tv-taux'); o.lignes.forEach(function (l) { var r = el('div'); r.appendChild(el('span', null, l[0])); r.appendChild(el('strong', null, l[1])); t.appendChild(r); }); info.appendChild(t); }
+    if (o.source) info.appendChild(el('small', 'tv-source', o.source));
+    if (o.lien) { var a = el('a', 'bouton bouton-plein', o.bouton || 'Voir'); a.href = o.lien; if (/^https?:/.test(o.lien)) { a.target = '_blank'; a.rel = 'noopener'; } info.appendChild(a); }
+    c.appendChild(info);
+    var act = el('div', 'tv-actions');
+    var lienPartage = /^https?:/.test(o.lien || '') ? o.lien : location.origin + '/tv.html';
+    var wa = el('a', 'tv-bouton', '↗'); wa.href = 'https://wa.me/?text=' + encodeURIComponent(o.titre + ' — MAXIS TV ' + lienPartage); wa.target = '_blank'; wa.rel = 'noopener'; wa.setAttribute('aria-label', 'Partager sur WhatsApp');
+    act.appendChild(wa); c.appendChild(act);
+    return c;
+  }
+
+  function devises() {
+    return fetch('data/devises.json', {cache: 'no-store'}).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+      if (!d || !d.taux) return null;
+      var t = d.taux, L = ({fr: 'fr-FR', es: 'es-ES', en: 'en-GB'})[(window.MakLangue && window.MakLangue.langue) || 'fr'];
+      var paires = [['EUR', 'XOF'], ['USD', 'XOF'], ['EUR', 'USD'], ['CNY', 'XOF'], ['EUR', 'GBP']].filter(function (p) { return t[p[0]] && t[p[1]]; });
+      if (!paires.length) return null;
+      return {genre: 'devises', titre: 'Les taux de change du jour', embleme: '💱', lignes: paires.map(function (p) {
+        var v = t[p[1]] / t[p[0]]; return ['1 ' + p[0] + ' =', v.toLocaleString(L, {maximumFractionDigits: v < 10 ? 4 : 2}) + ' ' + p[1]]; }),
+        source: 'Banque centrale européenne', lien: 'outils.html', bouton: 'Convertir un montant'};
+    }).catch(function () { return null; });
+  }
+
+  // Renvoie les cartes (hors vidéos), déjà mélangées
+  // Chaque source est indépendante : si l'une échoue, les autres s'affichent quand même.
+  function sur(f) { try { return Promise.resolve(f()).catch(function () { return {data: []}; }); } catch (e) { return Promise.resolve({data: []}); } }
+  function autres(sb, app) {
+    var maintenant = new Date().toISOString();
+    return Promise.all([
+      sur(function () { return sb.from('tv_actus').select('*').order('cree_le', {ascending: false}).limit(30); }),
+      sur(function () { return sb.from('annonces').select('id,titre,texte,image,produit_id,vendeur_affiche').eq('statut', 'publie').gt('fin_le', maintenant).order('cree_le', {ascending: false}).limit(15); }),
+      devises()
+    ]).then(function (r) {
+      var actus = (r[0].data || []).map(function (a) {
+        var photo = a.photo && a.photo.indexOf('produits:') === 0 ? sb.storage.from('produits').getPublicUrl(a.photo.slice(9)).data.publicUrl : a.photo;
+        var lien = a.lien;
+        if (a.type === 'produit' && app && lien) lien = '#produit/' + lien.split('id=')[1];
+        if (a.type === 'opportunites') lien = app ? '#vendre' : 'app.html#inscription-vendeur';
+        return {genre: a.type, titre: a.titre, texte: a.texte, photo: photo, lien: lien, source: a.source,
+          bouton: a.type === 'commerce' ? 'Lire la source' : a.type === 'produit' ? 'Voir le produit' : (app ? 'Voir les opportunités' : 'Devenir vendeur'), embleme: a.type === 'commerce' ? '🌍' : null};
+      });
+      var pubs = (r[1].data || []).map(function (p) {
+        return {genre: 'pub', titre: p.titre, texte: p.texte, photo: sb.storage.from('publicites').getPublicUrl(p.image).data.publicUrl, source: p.vendeur_affiche,
+          lien: p.produit_id ? (app ? '#produit/' + p.produit_id : 'produit.html?id=' + p.produit_id) : (app ? '#catalogue' : 'catalogue.html'), bouton: 'Voir le produit'};
+      });
+      MAISON.forEach(function (m) { if (!(app && /inscription/.test(m.lien))) pubs.push({genre: 'maison', titre: m.titre, texte: m.texte, photo: m.photo, lien: m.lien, bouton: m.bouton}); });
+      // Mélange : actualité, publicité, actualité… et les devises en 3e position
+      var fil = [], i = 0, j = 0;
+      while (i < actus.length || j < pubs.length) {
+        if (i < actus.length) fil.push(actus[i++]);
+        if (i < actus.length) fil.push(actus[i++]);
+        if (j < pubs.length) fil.push(pubs[j++]);
+      }
+      if (r[2]) fil.splice(Math.min(2, fil.length), 0, r[2]);
+      return fil.map(function (o) { return carte(o, app); });
+    });
+  }
+
+  // Intercale les vidéos (prioritaires) entre les autres cartes
+  function melanger(videos, cartes) {
+    var fil = [], i = 0, j = 0;
+    while (i < videos.length || j < cartes.length) {
+      if (i < videos.length) fil.push(videos[i++]);
+      if (j < cartes.length) fil.push(cartes[j++]);
+      if (j < cartes.length && i >= videos.length) fil.push(cartes[j++]);
+    }
+    return fil;
+  }
+
+  window.MakTV = {autres: autres, melanger: melanger};
+})();

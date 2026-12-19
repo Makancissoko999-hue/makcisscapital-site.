@@ -1281,14 +1281,15 @@ async function vueTV() {
   coque('tv', [h('div', {class: 'titre-vue'}, h('h1', {}, 'MAXIS TV'),
       h('button', {class: 'bouton bouton-petit bouton-plein', onclick: () => publier.firstChild ? publier.replaceChildren() : publier.replaceChildren(formVideo(msg))}, '+ Publier une vidéo')),
     msg, publier, flux]);
-  const [{data: pub, error}, {data: miennes}, {data: aimes}] = await Promise.all([
+  const [{data: pub, error}, {data: miennes}, {data: aimes}, autresCartes] = await Promise.all([
     sb.from('videos').select('*').eq('statut', 'publie').order('cree_le', {ascending: false}).limit(60),
     sb.from('videos').select('*').eq('auteur_id', moi.id).neq('statut', 'publie').order('cree_le', {ascending: false}),
-    sb.from('videos_jaime').select('video_id').eq('profil_id', moi.id)]);
+    sb.from('videos_jaime').select('video_id').eq('profil_id', moi.id),
+    window.MakTV ? window.MakTV.autres(sb, true).catch(() => []) : []]);
   if (error) return flux.replaceChildren(alerte(error.message));
   const jaime = new Set((aimes || []).map(a => a.video_id));
   const toutes = [...(miennes || []), ...pub];
-  if (!toutes.length) return flux.replaceChildren(vide('Les premières vidéos arrivent', 'Filmez votre produit, votre boutique ou une livraison et publiez-la : après vérification, tout le marché la verra ici.',
+  if (!toutes.length && !autresCartes.length) return flux.replaceChildren(vide('Les premières vidéos arrivent', 'Filmez votre produit, votre boutique ou une livraison et publiez-la : après vérification, tout le marché la verra ici.',
     h('button', {class: 'bouton bouton-plein', onclick: () => publier.replaceChildren(formVideo(msg))}, 'Publier la première vidéo')));
   const vues = new Set();
   const obs = new IntersectionObserver(entrees => entrees.forEach(e => {
@@ -1296,7 +1297,30 @@ async function vueTV() {
     if (e.isIntersecting && e.intersectionRatio > .6) { v.muted = !sonTV; v.play().catch(() => {}); if (!vues.has(v.dataset.id) && v.dataset.publie) { vues.add(v.dataset.id); sb.rpc('video_vue', {p_id: v.dataset.id}); } }
     else v.pause();
   }), {threshold: [0, .6, 1]});
-  flux.replaceChildren(...toutes.map(v => carteVideo(v, jaime, obs)));
+  const cartesV = toutes.map(v => carteVideo(v, jaime, obs));
+  flux.replaceChildren(...(window.MakTV ? window.MakTV.melanger(cartesV, autresCartes) : cartesV));
+}
+
+// Dossier du Chercheur : qui peut fournir cet acheteur (entreprises qui ont déjà gagné ce genre de contrat + vendeurs MAKCISS)
+function boutonDossier(r) {
+  const zone = h('div');
+  const b = h('button', {class: 'bouton bouton-petit bouton-ligne', onclick: async () => {
+    if (zone.firstChild) return zone.replaceChildren();
+    b.disabled = true;
+    const {data: d, error} = await sb.rpc('dossier_opportunite', {p_radar: r.id});
+    b.disabled = false;
+    if (error || !d) return zone.replaceChildren(alerte(error ? error.message : 'Dossier introuvable.'));
+    const f = d.fournisseurs || [], v = d.vendeurs || [];
+    zone.replaceChildren(h('div', {class: 'dossier'},
+      h('h4', {}, 'Fournisseurs qui vendent déjà ce produit (' + f.length + ')'),
+      f.length ? h('ul', {class: 'dossier-liste'}, f.map(x => h('li', {},
+        h('strong', {}, x.nom), ' ', h('span', {class: 'meta'}, [x.pays, x.contrats + ' contrat(s) gagné(s)', x.meme_pays ? 'déjà vendu dans ce pays' : null].filter(Boolean).join(' · ')),
+        x.lien ? h('a', {href: x.lien, target: '_blank', rel: 'noopener', class: 'meta'}, ' voir le contrat') : null))) : h('p', {class: 'meta'}, 'Pas encore de fournisseur connu dans ce secteur : le Radar Fournisseurs continue de chercher.'),
+      h('h4', {}, 'Vendeurs MAKCISS du secteur (' + v.length + ')'),
+      v.length ? h('ul', {class: 'dossier-liste'}, v.map(x => h('li', {}, h('strong', {}, x.nom), ' ', h('span', {class: 'meta'}, [x.pays, x.produits + ' produit(s)'].filter(Boolean).join(' · '))))) : h('p', {class: 'meta'}, 'Aucun pour l’instant : invitez ces fournisseurs à vendre sur MAKCISS.'),
+      h('p', {class: 'aide'}, 'C’est vous qui décidez de contacter qui que ce soit. Les agents ne contactent personne.')));
+  }}, '📁 Dossier du Chercheur');
+  return h('div', {}, b, zone);
 }
 
 function carteVideo(v, jaime, obs) {
@@ -1867,7 +1891,8 @@ async function vuePrive() {
       h('div', {class: 'ligne'}, h('span', {class: 'etat etat-construction'}, r.secteur), h('span', {class: 'meta'}, r.date_limite ? 'Date limite : ' + new Date(r.date_limite).toLocaleDateString(LOC) : 'Sans date limite')),
       h('a', {href: r.lien, target: '_blank', rel: 'noopener'}, h('strong', {}, r.titre)),
       h('p', {class: 'meta'}, 'Acheteur : ' + [r.acheteur, r.pays, r.zone === 'Europe' ? 'achat public européen' : 'projet Banque mondiale'].filter(Boolean).join(' · ')),
-      h('p', {class: nbV[r.secteur] ? 'opp-vendeurs ok' : 'opp-vendeurs'}, nbV[r.secteur] ? nbV[r.secteur] + ' vendeur(s) MAKCISS peuvent répondre : ils sont prévenus par l’Apporteur d’affaires.' : 'Aucun vendeur MAKCISS dans ce secteur pour l’instant : une piste pour recruter.'))) : [h('p', {class: 'meta'}, 'Aucune opportunité ouverte dans ce secteur.')]));
+      h('p', {class: nbV[r.secteur] ? 'opp-vendeurs ok' : 'opp-vendeurs'}, nbV[r.secteur] ? nbV[r.secteur] + ' vendeur(s) MAKCISS peuvent répondre : ils sont prévenus par l’Apporteur d’affaires.' : 'Aucun vendeur MAKCISS dans ce secteur pour l’instant : une piste pour recruter.'),
+      boutonDossier(r))) : [h('p', {class: 'meta'}, 'Aucune opportunité ouverte dans ce secteur.')]));
   };
   filtreR.addEventListener('change', dessinerR);
   radar.replaceChildren(h('p', {class: 'aide'}, (rs || []).length + ' acheteurs cherchent des marchandises de nos secteurs. Les radars passent toutes les 3 heures.'), filtreR, listeR);
