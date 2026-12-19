@@ -23,20 +23,20 @@
   // Vraies photos (Unsplash : libres d'utilisation, y compris commerciale). Vérifiées une par une.
   var P = function (id) { return 'https://images.unsplash.com/' + id + '?w=800&q=70&fm=jpg&fit=crop&auto=format'; };
   var EXEMPLES = [
-    {id: 'ex-riz', titre: 'Riz parfumé, sac de 25 kg', prix: 18500, devise: 'XOF', unite: 'sac', categorie: 'Agroalimentaire', pays: ['Mali', 'Sénégal'], vendeur: 'Boutique exemple', photo: P('photo-1644377949116-c4a6b529241c')},
-    {id: 'ex-tel', titre: 'Tablette tactile 11 pouces, neuve', prix: 165000, devise: 'XOF', unite: 'pièce', categorie: 'Électronique', pays: ['Mali', 'Côte d’Ivoire'], vendeur: 'Boutique exemple', photo: P('photo-1730094737470-585776d7f790')},
-    {id: 'ex-pagne', titre: 'Tissus brodés, coupon de 6 yards', prix: 12000, devise: 'XOF', unite: 'pièce', categorie: 'Textile et mode', pays: ['Mali', 'Burkina Faso'], vendeur: 'Boutique exemple', photo: P('photo-1756752945253-d82a638c2d51')},
-    {id: 'ex-baskets', titre: 'Baskets blanches, du 40 au 45', prix: 45, devise: 'EUR', unite: 'paire', categorie: 'Textile et mode', pays: ['Espagne', 'France'], vendeur: 'Boutique exemple', photo: P('photo-1634671494478-18ae96453241')},
-    {id: 'ex-ciment', titre: 'Parpaings de 15, le lot de 100', prix: 45000, devise: 'XOF', unite: 'lot', categorie: 'Matériaux de construction', pays: ['Mali'], vendeur: 'Boutique exemple', photo: P('photo-1732636838539-0c4153a450ad')},
-    {id: 'ex-mangues', titre: 'Mangues Kent, carton de 10 kg', prix: 14, devise: 'EUR', unite: 'carton', categorie: 'Agriculture et matières premières', pays: ['Mali', 'Espagne'], vendeur: 'Boutique exemple', photo: P('photo-1757281096712-d0c9fb17d608')},
-    {id: 'ex-couture', titre: 'Machine à coudre mécanique, révisée', prix: 65000, devise: 'XOF', unite: 'pièce', categorie: 'Machines et équipements', pays: ['Mali', 'Sénégal'], vendeur: 'Boutique exemple', photo: P('photo-1466027397211-20d0f2449a3f')},
-    {id: 'ex-solaire', titre: 'Panneaux solaires 450 W, le panneau', prix: 95000, devise: 'XOF', unite: 'panneau', categorie: 'Machines et équipements', pays: ['Mali', 'Burkina Faso', 'Niger'], vendeur: 'Boutique exemple', photo: P('photo-1509391366360-2e959784a276')},
-    {id: 'ex-creme', titre: 'Crème visage hydratante, pot de 50 ml', prix: 8, devise: 'EUR', unite: 'pot', categorie: 'Cosmétiques et beauté', pays: ['Espagne', 'France', 'Mali'], vendeur: 'Boutique exemple', photo: P('photo-1772191530787-b9546da02fbc')},
-    {id: 'ex-4x4', titre: '4x4 diesel tout-terrain, occasion', prix: 9500000, devise: 'XOF', unite: 'véhicule', categorie: 'Automobile et pièces', pays: ['Mali'], vendeur: 'Boutique exemple', photo: P('photo-1593807121519-bb337564bc2b')},
-    {id: 'ex-pneus', titre: 'Pneus camion d’occasion, lot de 4', prix: 120000, devise: 'XOF', unite: 'lot', categorie: 'Automobile et pièces', pays: ['Mali', 'Guinée'], vendeur: 'Boutique exemple', photo: P('photo-1756364694508-cb2f52a80e27')},
-    {id: 'ex-salon', titre: 'Salon complet : canapés et fauteuils', prix: 1200, devise: 'EUR', unite: 'ensemble', categorie: 'Maison et mobilier', pays: ['Espagne', 'France'], vendeur: 'Boutique exemple', photo: P('photo-1771888703723-01d85da1dae1')},
-    {id: 'ex-velo', titre: 'Vélo de route carbone', prix: 650, devise: 'EUR', unite: 'vélo', categorie: 'Autre', pays: ['Espagne', 'France'], vendeur: 'Boutique exemple', photo: P('photo-1532298229144-0ec0c57515c7')},
-    {id: 'ex-oignons', titre: 'Oignons rouges, sac de 25 kg', prix: 9000, devise: 'XOF', unite: 'sac', categorie: 'Agroalimentaire', pays: ['Mali', 'Guinée'], vendeur: 'Boutique exemple', photo: P('photo-1642582037312-9b9639be89e6')}
+    {id: 'ex-riz', ia: 'ex-0001', titre: 'Riz parfumé, sac de 25 kg', prix: 18500, devise: 'XOF', unite: 'sac', categorie: 'Agroalimentaire', pays: ['Mali', 'Sénégal'], vendeur: 'Boutique exemple', photo: P('photo-1644377949116-c4a6b529241c')},
+    {id: 'ex-tel', ia: 'ex-0002', titre: 'Tablette tactile 11 pouces, neuve', prix: 165000, devise: 'XOF', unite: 'pièce', categorie: 'Électronique', pays: ['Mali', 'Côte d’Ivoire'], vendeur: 'Boutique exemple', photo: P('photo-1730094737470-585776d7f790')},
+    {id: 'ex-pagne', ia: 'ex-0003', titre: 'Tissus brodés, coupon de 6 yards', prix: 12000, devise: 'XOF', unite: 'pièce', categorie: 'Textile et mode', pays: ['Mali', 'Burkina Faso'], vendeur: 'Boutique exemple', photo: P('photo-1756752945253-d82a638c2d51')},
+    {id: 'ex-baskets', ia: 'ex-0004', titre: 'Baskets blanches, du 40 au 45', prix: 45, devise: 'EUR', unite: 'paire', categorie: 'Textile et mode', pays: ['Espagne', 'France'], vendeur: 'Boutique exemple', photo: P('photo-1634671494478-18ae96453241')},
+    {id: 'ex-ciment', ia: 'ex-0005', titre: 'Parpaings de 15, le lot de 100', prix: 45000, devise: 'XOF', unite: 'lot', categorie: 'Matériaux de construction', pays: ['Mali'], vendeur: 'Boutique exemple', photo: P('photo-1732636838539-0c4153a450ad')},
+    {id: 'ex-mangues', ia: 'ex-0006', titre: 'Mangues Kent, carton de 10 kg', prix: 14, devise: 'EUR', unite: 'carton', categorie: 'Agriculture et matières premières', pays: ['Mali', 'Espagne'], vendeur: 'Boutique exemple', photo: P('photo-1757281096712-d0c9fb17d608')},
+    {id: 'ex-clim', ia: 'ex-0007', titre: 'Climatiseur split 12 000 BTU, neuf', prix: 250000, devise: 'XOF', unite: 'pièce', categorie: 'Électronique', pays: ['Mali', 'Sénégal'], vendeur: 'Boutique exemple', photo: P('photo-1466027397211-20d0f2449a3f')},
+    {id: 'ex-solaire', ia: 'ex-0008', titre: 'Panneaux solaires 450 W, le panneau', prix: 95000, devise: 'XOF', unite: 'panneau', categorie: 'Machines et équipements', pays: ['Mali', 'Burkina Faso', 'Niger'], vendeur: 'Boutique exemple', photo: P('photo-1509391366360-2e959784a276')},
+    {id: 'ex-creme', ia: 'ex-0009', titre: 'Crème visage hydratante, pot de 50 ml', prix: 8, devise: 'EUR', unite: 'pot', categorie: 'Cosmétiques et beauté', pays: ['Espagne', 'France', 'Mali'], vendeur: 'Boutique exemple', photo: P('photo-1772191530787-b9546da02fbc')},
+    {id: 'ex-4x4', ia: 'ex-0010', titre: '4x4 diesel tout-terrain, occasion', prix: 9500000, devise: 'XOF', unite: 'véhicule', categorie: 'Automobile et pièces', pays: ['Mali'], vendeur: 'Boutique exemple', photo: P('photo-1593807121519-bb337564bc2b')},
+    {id: 'ex-pneus', ia: 'ex-0011', titre: 'Pneus camion d’occasion, lot de 4', prix: 120000, devise: 'XOF', unite: 'lot', categorie: 'Automobile et pièces', pays: ['Mali', 'Guinée'], vendeur: 'Boutique exemple', photo: P('photo-1756364694508-cb2f52a80e27')},
+    {id: 'ex-salon', ia: 'ex-0012', titre: 'Salon complet : canapés et fauteuils', prix: 1200, devise: 'EUR', unite: 'ensemble', categorie: 'Maison et mobilier', pays: ['Espagne', 'France'], vendeur: 'Boutique exemple', photo: P('photo-1771888703723-01d85da1dae1')},
+    {id: 'ex-velo', ia: 'ex-0013', titre: 'Vélo de route carbone', prix: 650, devise: 'EUR', unite: 'vélo', categorie: 'Autre', pays: ['Espagne', 'France'], vendeur: 'Boutique exemple', photo: P('photo-1532298229144-0ec0c57515c7')},
+    {id: 'ex-oignons', ia: 'ex-0014', titre: 'Oignons rouges, sac de 25 kg', prix: 9000, devise: 'XOF', unite: 'sac', categorie: 'Agroalimentaire', pays: ['Mali', 'Guinée'], vendeur: 'Boutique exemple', photo: P('photo-1642582037312-9b9639be89e6')}
   ];
   // Combien d'exemples montrer, selon le nombre de vrais produits déjà affichés.
   // Quelle partie des exemples montrer, selon le nombre de vrais produits déjà affichés.
@@ -51,5 +51,16 @@
     for (var tour = 0; melange.length < EXEMPLES.length; tour++) ordre.forEach(function (c) { if (parCat[c][tour]) melange.push(parCat[c][tour]); });
     return melange.slice(0, reste);
   }
-  window.MakExemples = {liste: EXEMPLES, dessin: function (e) { return e.photo ? '<img src="' + e.photo + '" alt="' + e.titre.replace(/"/g, '') + '" loading="lazy" decoding="async">' : DESSINS[e.dessin]; }, choisir: choisir};
+  // Images dessinées par l'IA MAKCISS (qualité publicitaire) ; l'ancienne photo sert de secours tant que la nouvelle n'est pas prête
+  var IA = 'https://makcisscapital-site.makancissoko999.workers.dev/img/ex/';
+  if (!window.__mkSecours) {
+    window.__mkSecours = true;
+    document.addEventListener('error', function (ev) {
+      var t = ev.target; if (t && t.tagName === 'IMG' && t.dataset && t.dataset.secours && t.src !== t.dataset.secours) { var s = t.dataset.secours; t.removeAttribute('data-secours'); t.src = s; }
+    }, true);
+  }
+  window.MakExemples = {liste: EXEMPLES, dessin: function (e) {
+    if (e.ia) return '<img src="' + IA + e.ia + '.jpg" data-secours="' + (e.photo || '') + '" alt="' + e.titre.replace(/"/g, '') + '" loading="lazy" decoding="async">';
+    return e.photo ? '<img src="' + e.photo + '" alt="' + e.titre.replace(/"/g, '') + '" loading="lazy" decoding="async">' : DESSINS[e.dessin];
+  }, choisir: choisir};
 })();

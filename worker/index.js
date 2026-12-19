@@ -120,27 +120,28 @@ async function ia(req, env) {
 
 // ---------- Galerie mondiale d'EXEMPLES : l'IA dessine toute seule, au plus 120 images par jour (partie gratuite) ----------
 // Les exemples sont marqués EXEMPLE sur le site et ne sont jamais commandables : ils montrent ce qu'on peut vendre.
-const MAX_IMAGES_JOUR = 120;
+const MAX_IMAGES_JOUR = 100; // 6 étapes (meilleure qualité) : ~77 neurones par image, dans les 10 000 gratuits
+const V = "v2:"; // version 2 des images (consignes qualité publicitaire)
 async function listeExemples(env) {
   const r = await env.ASSETS.fetch(new Request("https://makcisscapital.com/data/exemples-monde.json"));
   return (await r.json()).items || [];
 }
-async function prets(env) { return JSON.parse((await env.EXEMPLES.get("prets")) || "[]"); }
+async function prets(env) { return JSON.parse((await env.EXEMPLES.get(V + "prets")) || "[]"); }
 
 async function dessinerUnExemple(env) {
-  const jour = "jour:" + new Date().toISOString().slice(0, 10);
+  const jour = V + "jour:" + new Date().toISOString().slice(0, 10);
   const faits = parseInt((await env.EXEMPLES.get(jour)) || "0", 10);
   if (faits >= MAX_IMAGES_JOUR) return "quota du jour atteint";
   const deja = new Set(await prets(env));
   const item = (await listeExemples(env)).find((x) => !deja.has(x.id));
   if (!item) return "galerie complète";
-  const r = await env.AI.run(MODELE_IMAGE, { prompt: item.prompt, steps: 4 });
+  const r = await env.AI.run(MODELE_IMAGE, { prompt: item.prompt, steps: 6 });
   const b64 = String(r?.image || "");
   if (!b64) return "image vide";
   const octets = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
-  await env.EXEMPLES.put("img:" + item.id, octets, { metadata: { type: "image/jpeg" } });
+  await env.EXEMPLES.put(V + "img:" + item.id, octets, { metadata: { type: "image/jpeg" } });
   deja.add(item.id);
-  await env.EXEMPLES.put("prets", JSON.stringify([...deja]));
+  await env.EXEMPLES.put(V + "prets", JSON.stringify([...deja]));
   await env.EXEMPLES.put(jour, String(faits + 1), { expirationTtl: 3 * 86400 });
   return "dessiné " + item.id;
 }
@@ -162,7 +163,7 @@ async function imageExemple(req, env, id) {
   const cache = caches.default;
   const deja = await cache.match(req);
   if (deja) return deja;
-  const v = await env.EXEMPLES.get("img:" + id, { type: "arrayBuffer" });
+  const v = await env.EXEMPLES.get(V + "img:" + id, { type: "arrayBuffer" });
   if (!v) return new Response("Image introuvable", { status: 404 });
   const r = new Response(v, { headers: { "Content-Type": "image/jpeg", "Cache-Control": "public, max-age=2592000, immutable", "Access-Control-Allow-Origin": "*" } });
   await cache.put(req, r.clone());
@@ -196,6 +197,10 @@ export default {
   },
   // Toutes les 10 minutes : l'IA dessine un exemple de plus (s'arrête seule au plafond du jour)
   async scheduled(event, env, ctx) {
-    ctx.waitUntil(dessinerUnExemple(env).catch((e) => console.log("galerie :", String(e?.message || e))));
+    // Les 14 exemples de la plateforme passent en premier : 2 images par passage tant qu'il en reste
+    ctx.waitUntil((async () => {
+      const r1 = await dessinerUnExemple(env);
+      if (/dessiné ex-/.test(r1)) await dessinerUnExemple(env);
+    })().catch((e) => console.log("galerie :", String(e?.message || e))));
   },
 };
