@@ -313,6 +313,7 @@ async function apiMusique(req, env) {
     if (!r.ok) erreur = "HTTP " + r.status + " " + brut.slice(0, 160);
     const d = JSON.parse(brut);
     vus = (d.query?.pages || []).length;
+    if (!vus) erreur = "Réponse : " + brut.slice(0, 300);
     for (const p of (d.query?.pages || [])) {
       const ii = p.imageinfo?.[0]; if (!ii) continue;
       const m = ii.extmetadata || {}, lic = sansHtml(m.LicenseShortName?.value);
