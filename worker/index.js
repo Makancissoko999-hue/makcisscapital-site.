@@ -122,10 +122,12 @@ async function ia(req, env) {
 // Les exemples sont marqués EXEMPLE sur le site et ne sont jamais commandables : ils montrent ce qu'on peut vendre.
 const MAX_IMAGES_JOUR = 150; // ~58 neurones par image (4 étapes ; 6 pour les exemples de la plateforme) : reste dans les 10 000 gratuits
 const V = "v2:"; // version 2 des images (consignes qualité publicitaire)
-async function listeExemples(env) {
+async function listeTout(env) {
   const r = await env.ASSETS.fetch(new Request("https://makcisscapital.com/data/exemples-monde.json"));
   return (await r.json()).items || [];
 }
+// Les produits seulement (les « scènes » servent aux publicités de MAXIS TV)
+async function listeExemples(env) { return (await listeTout(env)).filter((x) => !x.scene); }
 async function prets(env) { return JSON.parse((await env.EXEMPLES.get(V + "prets")) || "[]"); }
 
 // Dessine un lot d'exemples. La liste « déjà dessinés » est gardée en mémoire pendant tout le lot :
@@ -134,7 +136,7 @@ async function dessinerLot(env, combien) {
   const jour = V + "jour:" + new Date().toISOString().slice(0, 10);
   let faits = parseInt((await env.EXEMPLES.get(jour)) || "0", 10);
   const deja = new Set(await prets(env));
-  const restants = (await listeExemples(env)).filter((x) => !deja.has(x.id));
+  const restants = (await listeTout(env)).filter((x) => !deja.has(x.id));
   let n = 0;
   for (const item of restants) {
     if (n >= combien || faits >= MAX_IMAGES_JOUR) break;

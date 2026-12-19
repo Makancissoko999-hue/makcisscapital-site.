@@ -3,14 +3,16 @@
 // Utilisé par l'application (app.html#tv) et par la page publique (tv.html) : une seule MAXIS TV.
 (function () {
   function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
-  var U = function (id) { return 'https://images.unsplash.com/' + id + '?w=900&q=70&fm=jpg&fit=crop&auto=format'; };
+  // Images dessinées par l'IA MAKCISS (qualité publicitaire)
+  var MOTEUR = 'https://makcisscapital-site.makancissoko999.workers.dev';
+  var U = function (id) { return MOTEUR + '/img/ex/' + id + '.jpg'; };
   var MAISON = [
-    {titre: 'Vendez sans boutique : on vous trouve les acheteurs', texte: 'Publiez vos produits gratuitement. Vendeurs vérifiés, paiement direct.', photo: U('photo-1756752945253-d82a638c2d51'), lien: 'app.html#inscription-vendeur', bouton: 'Devenir vendeur'},
-    {titre: 'Dites ce que vous cherchez, on le trouve pour vous', texte: 'Le Courtier MAKCISS prévient les vendeurs qui l’ont.', photo: U('photo-1644377949116-c4a6b529241c'), lien: 'app.html#inscription', bouton: 'Créer mon compte'},
-    {titre: 'Devenez livreur MAKCISS', texte: 'À moto, à vélo ou en camion : livrez près de chez vous.', photo: U('photo-1532298229144-0ec0c57515c7'), lien: 'livrer.html', bouton: 'Devenir livreur'},
-    {titre: 'Usines, plateformes, marques : collaborons', texte: 'Catalogue ouvert, vendeurs vérifiés, la porte est ouverte.', photo: U('photo-1509391366360-2e959784a276'), lien: 'partenaires.html', bouton: 'Proposer une collaboration'}
+    {titre: 'Vendez sans boutique : on vous trouve les acheteurs', texte: 'Publiez vos produits gratuitement. Vendeurs vérifiés, paiement direct.', photo: U('ex-0003'), lien: 'app.html#inscription-vendeur', bouton: 'Devenir vendeur'},
+    {titre: 'Dites ce que vous cherchez, on le trouve pour vous', texte: 'Le Courtier MAKCISS prévient les vendeurs qui l’ont.', photo: U('ex-0002'), lien: 'app.html#inscription', bouton: 'Créer mon compte'},
+    {titre: 'Devenez livreur MAKCISS', texte: 'À moto, à vélo ou en camion : livrez près de chez vous.', photo: U('ex-0015'), lien: 'livrer.html', bouton: 'Devenir livreur'},
+    {titre: 'Usines, plateformes, marques : collaborons', texte: 'Catalogue ouvert, vendeurs vérifiés, la porte est ouverte.', photo: U('ex-0016'), lien: 'partenaires.html', bouton: 'Proposer une collaboration'}
   ];
-  var ETIQUETTE = {commerce: 'Commerce mondial', opportunites: 'Le marché cette semaine', produit: 'Nouveau produit', pub: 'Publicité', maison: 'MAKCISS CAPITAL', devises: 'Devises du jour'};
+  var ETIQUETTE = {commerce: 'Commerce mondial', opportunites: 'Le marché cette semaine', produit: 'Nouveau produit', pub: 'Publicité', maison: 'MAKCISS CAPITAL', devises: 'Devises du jour', vitrine: 'Le marché mondial · EXEMPLE'};
 
   function carte(o, app) {
     var c = el('article', 'tv-carte tv-carte-image tv-' + o.genre);
@@ -52,7 +54,8 @@
     return Promise.all([
       sur(function () { return sb.from('tv_actus').select('*').order('cree_le', {ascending: false}).limit(30); }),
       sur(function () { return sb.from('annonces').select('id,titre,texte,image,produit_id,vendeur_affiche').eq('statut', 'publie').gt('fin_le', maintenant).order('cree_le', {ascending: false}).limit(15); }),
-      devises()
+      devises(),
+      fetch(MOTEUR + '/api/vitrine').then(function (x) { return x.ok ? x.json() : null; }).catch(function () { return null; })
     ]).then(function (r) {
       var actus = (r[0].data || []).map(function (a) {
         var photo = a.photo && a.photo.indexOf('produits:') === 0 ? sb.storage.from('produits').getPublicUrl(a.photo.slice(9)).data.publicUrl : a.photo;
@@ -65,6 +68,13 @@
       var pubs = (r[1].data || []).map(function (p) {
         return {genre: 'pub', titre: p.titre, texte: p.texte, photo: sb.storage.from('publicites').getPublicUrl(p.image).data.publicUrl, source: p.vendeur_affiche,
           lien: p.produit_id ? (app ? '#produit/' + p.produit_id : 'produit.html?id=' + p.produit_id) : (app ? '#catalogue' : 'catalogue.html'), bouton: 'Voir le produit'};
+      });
+      // Exemples du marché mondial dessinés par l'IA (marqués EXEMPLE, jamais à vendre)
+      var vit = r[3] && r[3].nouveautes ? r[3].nouveautes.slice(0, 14) : [];
+      vit.forEach(function (x) {
+        pubs.push({genre: 'vitrine', titre: x.titre, photo: MOTEUR + x.image,
+          texte: '📍 ' + x.ville + ', ' + x.pays + ' · ' + Number(x.prix).toLocaleString() + ' ' + x.devise + (x.prix_visiteur ? ' (≈ ' + Number(x.prix_visiteur).toLocaleString() + ' ' + x.devise_visiteur + ')' : '') + (x.livrable ? ' · 🚚 Livrable chez vous' : ''),
+          lien: app ? '#catalogue' : 'catalogue.html', bouton: 'Voir le catalogue'});
       });
       MAISON.forEach(function (m) { if (!(app && /inscription/.test(m.lien))) pubs.push({genre: 'maison', titre: m.titre, texte: m.texte, photo: m.photo, lien: m.lien, bouton: m.bouton}); });
       // Mélange : actualité, publicité, actualité… et les devises en 3e position
