@@ -128,22 +128,26 @@ async function listeExemples(env) {
 }
 async function prets(env) { return JSON.parse((await env.EXEMPLES.get(V + "prets")) || "[]"); }
 
-async function dessinerUnExemple(env) {
+// Dessine un lot d'exemples. La liste « déjà dessinés » est gardée en mémoire pendant tout le lot :
+// le stockage KV peut renvoyer une copie vieille de 60 s, ce qui faisait redessiner le même produit.
+async function dessinerLot(env, combien) {
   const jour = V + "jour:" + new Date().toISOString().slice(0, 10);
-  const faits = parseInt((await env.EXEMPLES.get(jour)) || "0", 10);
-  if (faits >= MAX_IMAGES_JOUR) return "quota du jour atteint";
+  let faits = parseInt((await env.EXEMPLES.get(jour)) || "0", 10);
   const deja = new Set(await prets(env));
-  const item = (await listeExemples(env)).find((x) => !deja.has(x.id));
-  if (!item) return "galerie complète";
-  const r = await env.AI.run(MODELE_IMAGE, { prompt: item.prompt, steps: item.id.startsWith("ex-") ? 6 : 4 });
-  const b64 = String(r?.image || "");
-  if (!b64) return "image vide";
-  const octets = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
-  await env.EXEMPLES.put(V + "img:" + item.id, octets, { metadata: { type: "image/jpeg" } });
-  deja.add(item.id);
-  await env.EXEMPLES.put(V + "prets", JSON.stringify([...deja]));
-  await env.EXEMPLES.put(jour, String(faits + 1), { expirationTtl: 3 * 86400 });
-  return "dessiné " + item.id;
+  const restants = (await listeExemples(env)).filter((x) => !deja.has(x.id));
+  let n = 0;
+  for (const item of restants) {
+    if (n >= combien || faits >= MAX_IMAGES_JOUR) break;
+    const r = await env.AI.run(MODELE_IMAGE, { prompt: item.prompt, steps: item.id.startsWith("ex-") ? 6 : 4 });
+    const b64 = String(r?.image || "");
+    if (!b64) continue;
+    const octets = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+    await env.EXEMPLES.put(V + "img:" + item.id, octets, { metadata: { type: "image/jpeg" } });
+    deja.add(item.id); faits++; n++;
+    await env.EXEMPLES.put(V + "prets", JSON.stringify([...deja]));
+    await env.EXEMPLES.put(jour, String(faits), { expirationTtl: 3 * 86400 });
+  }
+  return n + " dessiné(s), " + deja.size + " au total, " + faits + " aujourd’hui";
 }
 
 async function apiExemples(req, env) {
@@ -262,13 +266,9 @@ export default {
   },
   // Toutes les 10 minutes : l'IA dessine un exemple de plus (s'arrête seule au plafond du jour)
   async scheduled(event, env, ctx) {
-    // Jusqu'à 6 images par passage (toutes les 10 minutes), les exemples de la plateforme en premier,
-    // et arrêt automatique au plafond du jour (partie gratuite) ou à la première erreur.
+    // 8 produits différents par passage (toutes les 10 minutes), plafond du jour dans la partie gratuite
     ctx.waitUntil((async () => {
-      for (let i = 0; i < 6; i++) {
-        const r = await dessinerUnExemple(env);
-        if (!/^dessiné /.test(r)) break;
-      }
+      console.log("galerie :", await dessinerLot(env, 8));
     })().catch((e) => console.log("galerie :", String(e?.message || e))));
   },
 };
