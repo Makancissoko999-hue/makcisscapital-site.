@@ -27,6 +27,7 @@ function h(tag, attrs, ...enfants) {
 const ICONES = {
   catalogue: 'M4 7h16l-1.5 10h-13zM8 7V5a4 4 0 0 1 8 0v2',
   commandes: 'M5 4h14v16H5zM9 9h6M9 13h6M9 17h3',
+  portefeuille: 'M3 7h16v12H3zM3 7l12-3v3M15 13h4M17 13v.01',
   messages: 'M4 5h16v11H9l-5 4z',
   vendre: 'M4 10h16l-2-5H6zM6 10v9h12v-9M10 19v-5h4v5',
   prive: 'M6 11V8a6 6 0 0 1 12 0v3M5 11h14v9H5zM12 15v2',
@@ -177,7 +178,7 @@ function onglets() {
   const t = [['catalogue', 'Catalogue']];
   if (moi.role === 'client') t.push(['demandes', 'Je cherche']);
   t.push(['tv', 'MAXIS TV']);
-  t.push(['commandes', moi.role === 'livreur' ? 'Livraisons' : 'Commandes'], ['messages', 'Messages']);
+  t.push(['commandes', moi.role === 'livreur' ? 'Livraisons' : 'Commandes'], ['messages', 'Messages'], ['portefeuille', 'Portefeuille']);
   if (moi.role === 'vendeur') t.push(['vendre', 'Mes produits']);
   if (moi.role === 'fondateur') t.push(['prive', 'Privé']);
   t.push(['profil', 'Profil']);
@@ -208,7 +209,7 @@ function afficher() {
   const [vue, id] = (ancre || 'catalogue').split('/');
   if (vue === 'exemple') return vueExemple(id);
   if (moi.role !== 'fondateur' && moi.statut !== 'actif' && !['profil', 'notifications'].includes(vue)) return vueVerification();
-  const vues = {demandes: vueDemandes, notifications: vueNotifications, catalogue: vueCatalogue, produit: vueProduit, commandes: vueCommandes, messages: vueMessages, conversation: vueConversation, vendre: vueVendre, prive: vuePrive, profil: vueProfil, argent: vueArgent, tv: vueTV, affaires: vueAffaires, studio: vueStudio};
+  const vues = {demandes: vueDemandes, notifications: vueNotifications, catalogue: vueCatalogue, produit: vueProduit, commandes: vueCommandes, messages: vueMessages, conversation: vueConversation, vendre: vueVendre, prive: vuePrive, profil: vueProfil, argent: vueArgent, portefeuille: vuePortefeuille, tv: vueTV, affaires: vueAffaires, studio: vueStudio};
   (vues[vue] || vueCatalogue)(id);
 }
 
@@ -438,6 +439,95 @@ async function vueProduit(id) {
       h('button', {class: 'bouton bouton-plein', type: 'button', onclick: commander}, 'Commander · ' + argent(p.prix, p.devise)))]);
 }
 
+
+// ---------- Mon portefeuille ----------
+// Tout ce que le membre a acheté, vendu, livré, payé ou doit, avec un reçu pour chaque opération.
+// MAKCISS ne garde jamais d'argent : ce portefeuille est le relevé fidèle des échanges, tiré des données
+// protégées par le registre inaltérable (aucune commande, facture ni paiement ne peut être effacé).
+async function vuePortefeuille() {
+  const zone = h('div', {class: 'pile'});
+  coque('portefeuille', [h('div', {class: 'titre-vue'}, h('h1', {}, moi.role === 'fondateur' ? 'Portefeuille de la plateforme' : 'Mon portefeuille')),
+    h('div', {class: 'carte regle-argent'}, h('span', {class: 'grand-picto petit'}, icone('bouclier')),
+      h('p', {}, h('strong', {}, 'Rien ne peut être effacé. '), 'Chaque commande, facture et paiement est inscrit dans le registre MAKCISS avec une empreinte numérique. Personne — ni vous, ni le vendeur, ni MAKCISS — ne peut le supprimer ou le modifier en cachette. MAKCISS ne garde jamais votre argent : vous payez le vendeur directement.')),
+    zone]);
+  zone.replaceChildren(h('p', {class: 'meta'}, 'Chargement…'));
+  const [{data: cmds, error: e1}, {data: facts}] = await Promise.all([
+    sb.from('commandes').select('id, numero, client_id, vendeur_id, livreur_id, quantite, prix_unitaire, devise, statut, cree_le, modifie_le, produit:produits(titre, unite), client:profils!commandes_client_id_fkey(nom), vendeur:profils!commandes_vendeur_id_fkey(nom, entreprise)').order('cree_le', {ascending: false}).limit(1000),
+    sb.from('factures').select('*').order('cree_le', {ascending: false}).limit(1000)]);
+  if (e1) return zone.replaceChildren(alerte(erreurLisible(e1)));
+  const montant = c => Number(c.quantite) * Number(c.prix_unitaire);
+  const fini = c => c.statut === 'livree', encours = c => ['nouvelle', 'acceptee', 'en_livraison'].includes(c.statut);
+  const somme = (liste, f) => { const t = {}; liste.forEach(x => { t[x.devise] = (t[x.devise] || 0) + f(x); }); return t; };
+  const lire = t => Object.keys(t).length ? Object.entries(t).map(([d, m]) => argent(m, d)).join(' + ') : '0';
+  const achats = (cmds || []).filter(c => c.client_id === moi.id), ventes = (cmds || []).filter(c => c.vendeur_id === moi.id), courses = (cmds || []).filter(c => c.livreur_id === moi.id);
+  const fx = ['vendeur', 'fondateur'].includes(moi.role) ? (facts || []) : [], dues = fx.filter(f => f.statut !== 'payee' && f.statut !== 'annulee'), payees = fx.filter(f => f.statut === 'payee');
+  const tuile = (titre, valeur, detail) => h('article', {class: 'carte tuile-portefeuille'}, h('p', {class: 'meta'}, titre), h('p', {class: 'prix'}, valeur), detail ? h('p', {class: 'aide'}, detail) : null);
+  const tuiles = [];
+  if (moi.role === 'fondateur') {
+    const tout = cmds || [];
+    tuiles.push(tuile('Ventes livrées sur la plateforme', lire(somme(tout.filter(fini), montant)), tout.filter(fini).length + ' commande(s)'),
+      tuile('Commandes en cours', lire(somme(tout.filter(encours), montant)), tout.filter(encours).length + ' commande(s)'),
+      tuile('Commissions encaissées par MAKCISS', lire(somme(payees, f => Number(f.montant))), payees.length + ' facture(s) payée(s)'),
+      tuile('Commissions à recevoir', lire(somme(dues, f => Number(f.montant))), dues.length + ' facture(s)'));
+  } else {
+    if (achats.length || moi.role === 'client') tuiles.push(tuile('Mes achats reçus', lire(somme(achats.filter(fini), montant)), achats.filter(fini).length + ' commande(s) livrée(s)'),
+      tuile('Mes achats en cours', lire(somme(achats.filter(encours), montant)), achats.filter(encours).length + ' commande(s)'));
+    if (moi.role === 'vendeur') tuiles.push(tuile('Mes ventes livrées (payées directement à vous)', lire(somme(ventes.filter(fini), montant)), ventes.filter(fini).length + ' vente(s)'),
+      tuile('Mes ventes en cours', lire(somme(ventes.filter(encours), montant)), ventes.filter(encours).length + ' vente(s)'),
+      tuile('Je dois à MAKCISS', lire(somme(dues, f => Number(f.montant))), dues.length ? h('a', {href: '#argent'}, 'Voir comment payer') : 'Rien à payer'),
+      tuile('Déjà payé à MAKCISS', lire(somme(payees, f => Number(f.montant))), payees.length + ' facture(s)'));
+    if (moi.role === 'livreur') tuiles.push(tuile('Livraisons effectuées', String(courses.filter(fini).length), courses.filter(encours).length + ' en cours'));
+  }
+  // Historique : chaque opération avec son reçu
+  const ops = [
+    ...(cmds || []).filter(c => moi.role === 'fondateur' || c.client_id === moi.id || c.vendeur_id === moi.id || c.livreur_id === moi.id).map(c => ({quand: c.cree_le, type: 'commande', x: c,
+      titre: (c.client_id === moi.id ? 'Achat · ' : c.vendeur_id === moi.id ? 'Vente · ' : c.livreur_id === moi.id ? 'Livraison · ' : 'Commande · ') + (c.produit ? c.produit.titre : 'Produit'),
+      montant: argent(montant(c), c.devise), etat: ETATS_CMD[c.statut] || c.statut, numero: c.numero})),
+    ...fx.map(f => ({quand: f.cree_le, type: 'facture', x: f, titre: 'Facture MAKCISS · ' + (f.libelle || f.type), montant: argent(f.montant, f.devise), etat: f.statut === 'payee' ? 'Payée' : f.statut === 'annulee' ? 'Annulée' : f.statut === 'declaree' ? 'Paiement déclaré, en vérification' : 'À payer', numero: f.numero}))]
+    .sort((a, b) => new Date(b.quand) - new Date(a.quand));
+  const filtre = h('select', {'aria-label': 'Filtrer'}, [['', 'Toutes les opérations'], ['commande', 'Achats, ventes et livraisons'], ['facture', 'Factures MAKCISS']].map(([v, t]) => h('option', {value: v}, t)));
+  const liste = h('div', {class: 'pile'});
+  const dessiner = () => {
+    const l = ops.filter(o => !filtre.value || o.type === filtre.value);
+    liste.replaceChildren(...(l.length ? l.map(o => h('article', {class: 'carte ligne-portefeuille'},
+      h('div', {class: 'ligne'}, h('div', {}, h('h3', {}, o.titre), h('p', {class: 'meta'}, (o.numero || '') + ' · ' + date(o.quand) + ' · ' + o.etat)),
+        h('strong', {}, o.montant)),
+      h('div', {class: 'actions'}, h('button', {class: 'bouton bouton-petit bouton-indigo', type: 'button', onclick: () => recu(o)}, '🧾 Reçu')))) :
+      [vide('Aucune opération pour l’instant', 'Vos achats, ventes, livraisons et factures apparaîtront ici, avec un reçu pour chacun.', h('a', {class: 'bouton bouton-indigo', href: '#catalogue'}, 'Voir le catalogue'))]));
+  };
+  filtre.addEventListener('change', dessiner);
+  const verif = h('div');
+  zone.replaceChildren(...[h('div', {class: 'grille-portefeuille'}, tuiles),
+    moi.role === 'fondateur' ? h('div', {class: 'carte'}, h('p', {}, h('strong', {}, 'Contrôle du registre')), h('p', {class: 'meta'}, 'Recalcule toute la chaîne d’empreintes : la moindre modification cachée serait détectée.'),
+      h('button', {class: 'bouton bouton-petit bouton-plein', type: 'button', onclick: async () => {
+        verif.replaceChildren(h('p', {class: 'meta'}, 'Vérification…'));
+        const [{data, error}, {count}] = await Promise.all([sb.rpc('verifier_registre'), sb.from('registre').select('numero', {count: 'exact', head: true})]);
+        verif.replaceChildren(error ? alerte(erreurLisible(error)) : data && data.length ? alerte('Alerte : ligne ' + data[0].numero + ' — ' + data[0].probleme + '.') : alerte('Registre intact : ' + (count || 0) + ' inscription(s) vérifiée(s), aucune altération.', 'ok'));
+      }}, 'Vérifier l’intégrité'), verif) : null,
+    h('div', {class: 'titre-vue'}, h('h2', {}, 'Historique'), filtre), liste].filter(Boolean));
+  dessiner();
+}
+// Reçu imprimable (et enregistrable en PDF depuis le téléphone), avec l'empreinte du registre.
+async function recu(o) {
+  const {data: reg} = await sb.from('registre').select('numero, quand, empreinte').eq('table_nom', o.type === 'commande' ? 'commandes' : 'factures').eq('ligne_id', o.x.id).order('numero', {ascending: false}).limit(1);
+  const r = reg && reg[0];
+  const x = o.x, lignes = o.type === 'commande'
+    ? [['Produit', x.produit ? x.produit.titre : ''], ['Quantité', x.quantite + ' ' + (x.produit ? x.produit.unite || '' : '')], ['Prix unitaire', argent(x.prix_unitaire, x.devise)], ['Total', argent(Number(x.quantite) * Number(x.prix_unitaire), x.devise)],
+       ['Acheteur', x.client ? x.client.nom : ''], ['Vendeur', x.vendeur ? (x.vendeur.entreprise || x.vendeur.nom) : ''], ['État', o.etat], ['Paiement', 'Directement au vendeur — MAKCISS ne détient jamais les fonds']]
+    : [['Objet', x.libelle || x.type], ['Base', x.base != null ? argent(x.base, x.devise) : ''], ['Taux', x.taux != null ? String(x.taux).replace('.', ',') + ' %' : ''], ['Montant', argent(x.montant, x.devise)], ['État', o.etat], ['Référence de paiement', x.reference_paiement || ''], ['Payée le', x.payee_le ? date(x.payee_le) : '']];
+  const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+  const w = window.open('', '_blank');
+  if (!w) return alert('Autorisez l’ouverture de fenêtres pour voir le reçu.');
+  w.document.write('<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Reçu ' + esc(o.numero) + '</title>' +
+    '<style>body{font-family:system-ui,sans-serif;max-width:640px;margin:24px auto;padding:0 16px;color:#0E1433}h1{font-size:1.3rem;margin:0}.marque{color:#B07A00;font-weight:800;letter-spacing:.04em}table{width:100%;border-collapse:collapse;margin:18px 0}td{padding:8px 4px;border-bottom:1px solid #E3E6F0;vertical-align:top}td:first-child{color:#5A6080;width:42%}.emp{font-family:monospace;font-size:.72rem;word-break:break-all;background:#F4F5FA;padding:10px;border-radius:8px}.n{color:#5A6080;font-size:.8rem}button{font:inherit;padding:10px 16px;border:0;border-radius:999px;background:#0E1433;color:#fff;margin-top:14px}@media print{button{display:none}}</style></head><body>' +
+    '<p class="marque">MAKCISS CAPITAL</p><h1>Reçu ' + (o.type === 'commande' ? 'de commande' : 'de facture') + ' ' + esc(o.numero) + '</h1><p class="n">Émis le ' + esc(date(o.quand)) + '</p>' +
+    '<table>' + lignes.filter(l => l[1] !== '').map(l => '<tr><td>' + esc(l[0]) + '</td><td>' + esc(l[1]) + '</td></tr>').join('') + '</table>' +
+    (r ? '<p><strong>Inscrit au registre inaltérable</strong> — inscription n° ' + r.numero + ' du ' + esc(date(r.quand)) + '</p><p class="emp">Empreinte : ' + esc(r.empreinte) + '</p><p class="n">Cette empreinte prouve que l’opération n’a pas été modifiée. Toute retouche casserait la chaîne du registre.</p>'
+       : '<p class="n">Opération antérieure au registre : elle y sera inscrite à sa prochaine mise à jour. Elle ne peut déjà plus être supprimée.</p>') +
+    '<button onclick="print()">Imprimer ou enregistrer en PDF</button></body></html>');
+  w.document.close();
+}
+
 // ---------- Commandes ----------
 async function vueCommandes() {
   const zone = h('div', {class: 'pile'});
@@ -549,7 +639,18 @@ async function vueConversation(id) {
 
   async function ajouter(m) {
     if (deja.has(m.id)) return; deja.add(m.id);
+    if ((m.masque_pour || []).includes(moi.id)) return;
     const b = h('div', {class: 'bulle' + (m.auteur_id === moi.id ? ' moi' : '') + (m.type === 'appel' ? ' systeme' : '') + (m.type === 'assistant' ? ' assistant' : '')});
+    // « Supprimer chez moi » : le message disparaît seulement chez moi ; il reste chez l'autre et au registre inaltérable.
+    b.addEventListener('contextmenu', e => { e.preventDefault(); masquer(); });
+    let appui; b.addEventListener('touchstart', () => { appui = setTimeout(masquer, 650); }, {passive: true});
+    ['touchend', 'touchmove'].forEach(t => b.addEventListener(t, () => clearTimeout(appui), {passive: true}));
+    async function masquer() {
+      if (!confirm('Supprimer ce message chez vous ?\nIl restera chez l’autre personne et dans le registre MAKCISS (rien n’est jamais effacé).')) return;
+      const {error} = await sb.rpc('masquer_message', {p_message: m.id});
+      if (error) return alert(erreurLisible(error));
+      b.remove();
+    }
     if (m.type === 'assistant') b.append(h('span', {class: 'etiquette-assistant'}, '🤖 Assistant automatique MAKCISS'));
     if (m.fichier) {
       const {data} = await sb.storage.from('messages').createSignedUrl(m.fichier, 3600);
