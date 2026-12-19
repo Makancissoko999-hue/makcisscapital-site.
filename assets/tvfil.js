@@ -8,14 +8,14 @@
   var U = function (id) { return MOTEUR + '/img/ex/' + id + '.jpg'; };
   // Nos propres publicités : chaque mission annoncée, avec « comment on fait »
   var MAISON = [
-    {titre: 'Vendez sans boutique : on vous trouve les acheteurs', texte: 'Publiez vos produits gratuitement. Vendeurs vérifiés, paiement direct au vendeur.', photo: U('ex-0003'), lien: 'app.html#inscription-vendeur', bouton: 'Devenir vendeur'},
+    {titre: 'Vendez sans boutique : on vous trouve les acheteurs', texte: 'Publiez vos produits gratuitement. Vendeurs vérifiés, paiement direct au vendeur.', photo: U('ex-0018'), lien: 'app.html#inscription-vendeur', bouton: 'Devenir vendeur'},
     {titre: 'On recrute : livreurs MAKCISS', texte: 'À moto, à vélo ou en camion : livrez près de chez vous. Chaque livraison est confirmée par photo.', photo: U('ex-0015'), lien: 'livrer.html', bouton: 'Devenir livreur'},
-    {titre: 'Fournisseurs : des administrations achètent vos produits', texte: 'Nos radars lisent chaque jour les journaux officiels. MAKCISS vous présente aux acheteurs et négocie pour vous.', photo: U('ex-0016'), lien: 'app.html#inscription-vendeur', bouton: 'Devenir fournisseur'},
-    {titre: 'Comment acheter en 4 gestes', texte: '1. Cherchez (ou dites-le au micro). 2. Écrivez au vendeur. 3. Payez directement le vendeur. 4. Recevez, avec la photo du livreur.', photo: U('ex-0002'), lien: 'comment-faire.html', bouton: 'Voir comment faire'},
-    {titre: 'Comment vendre en 3 gestes', texte: '1. Créez votre compte et faites vérifier votre identité. 2. Photographiez votre produit. 3. Les acheteurs vous écrivent.', photo: U('ex-0004'), lien: 'comment-faire.html', bouton: 'Voir comment faire'},
-    {titre: 'Dites ce que vous cherchez, on le trouve pour vous', texte: 'Le Courtier MAKCISS prévient les vendeurs qui l’ont, partout dans le monde.', photo: U('ex-0001'), lien: 'app.html#inscription', bouton: 'Créer mon compte'},
-    {titre: 'Votre publicité ici, sur MAXIS TV', texte: 'Vendeurs : faites voir vos produits à tout le marché. Publicité validée par MAKCISS, 30 jours.', photo: U('ex-0009'), lien: 'app.html#inscription-vendeur', bouton: 'Faire ma publicité'},
-    {titre: 'Usines, plateformes, marques : collaborons', texte: 'Catalogue ouvert, vendeurs vérifiés, la porte est ouverte.', photo: U('ex-0008'), lien: 'partenaires.html', bouton: 'Proposer une collaboration'}
+    {titre: 'Fournisseurs : des administrations achètent vos produits', texte: 'Nos radars lisent chaque jour les journaux officiels. MAKCISS vous présente aux acheteurs et négocie pour vous.', photo: U('ex-0020'), lien: 'app.html#inscription-vendeur', bouton: 'Devenir fournisseur'},
+    {titre: 'Comment acheter en 4 gestes', texte: '1. Cherchez (ou dites-le au micro). 2. Écrivez au vendeur. 3. Payez directement le vendeur. 4. Recevez, avec la photo du livreur.', photo: U('ex-0019'), lien: 'comment-faire.html', bouton: 'Voir comment faire'},
+    {titre: 'Comment vendre en 3 gestes', texte: '1. Créez votre compte et faites vérifier votre identité. 2. Photographiez votre produit. 3. Les acheteurs vous écrivent.', photo: U('ex-0018'), lien: 'comment-faire.html', bouton: 'Voir comment faire'},
+    {titre: 'Dites ce que vous cherchez, on le trouve pour vous', texte: 'Le Courtier MAKCISS prévient les vendeurs qui l’ont, partout dans le monde.', photo: U('ex-0019'), lien: 'app.html#inscription', bouton: 'Créer mon compte'},
+    {titre: 'Votre publicité ici, sur MAXIS TV', texte: 'Vendeurs : faites voir vos produits à tout le marché. Publicité validée par MAKCISS, 30 jours.', photo: U('ex-0022'), lien: 'app.html#inscription-vendeur', bouton: 'Faire ma publicité'},
+    {titre: 'Usines, plateformes, marques : collaborons', texte: 'Catalogue ouvert, vendeurs vérifiés, la porte est ouverte.', photo: U('ex-0016'), lien: 'partenaires.html', bouton: 'Proposer une collaboration'}
   ];
 
   var ETIQUETTE = {commerce: 'Commerce mondial', opportunites: 'Le marché cette semaine', produit: 'Nouveau produit', pub: 'Publicité', maison: 'MAKCISS CAPITAL', devises: 'Devises du jour', achat: 'Achat public du jour', mission: 'MAKCISS recrute', vitrine: 'Le marché mondial · EXEMPLE'};
@@ -70,6 +70,9 @@
         var lien = a.lien;
         if (a.type === 'produit' && app && lien) lien = '#produit/' + lien.split('id=')[1];
         if (a.type === 'opportunites' || a.type === 'achat') lien = app ? '#vendre' : 'app.html#inscription-vendeur';
+        // Les actualités ont leurs propres images : jamais une photo de produit (sinon on croirait voir un produit en double)
+        if (a.type === 'achat' || a.type === 'opportunites') photo = U('ex-0021');
+        else if (a.type === 'commerce') photo = U('ex-0017');
         return {genre: a.type, titre: a.titre, texte: a.texte, photo: photo, lien: lien, source: a.source,
           bouton: a.type === 'commerce' ? 'Lire la source' : a.type === 'produit' ? 'Voir le produit' : a.type === 'achat' ? (app ? 'Je peux fournir' : 'Je peux fournir') : (app ? 'Voir les opportunités' : 'Devenir vendeur'), embleme: a.type === 'commerce' ? '🌍' : null};
       });
