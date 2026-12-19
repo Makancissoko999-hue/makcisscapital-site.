@@ -308,7 +308,7 @@ const SOURCES_MUSIQUE = {
 // Les pays sans source propre prennent la musique de leur région.
 const REGION_MUSIQUE = { "Afrique de l'Ouest": "ML", "Afrique du Nord": "MA", "Europe": "FR", "Amériques": "BR" };
 const LICENCES_OK = /^(public domain|cc0|cc by(-sa)? [0-9.]+|cc by(-sa)?)$/i;
-const PAS_MUSIQUE = /voix|récit|recit|fable|pronunciation|prononciation|LL-Q|Inleiding|interview|speech|spoken|discours|lecture|palmas|clapping|nombres|conte|poème|poem|news|radio/i;
+const PAS_MUSIQUE = /voix|récit|recit|fable|pronunciation|prononciation|LL-Q|Inleiding|interview|speech|spoken|discours|lecture|palmas|clapping|nombres|conte|poème|poem|news|radio|funèbre|funebre|funeral|mort|deuil|requiem|lament/i;
 const sansHtml = (t) => String(t || "").replace(/<span style="display: none;">.*?<\/span>/g, "").replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/\s+/g, " ").replace(/No machine-readable author provided\.?/i, "").replace(/assumed \(based on copyright claims\)\.?/i, "").replace(/\bat [a-z]{2}\.wikipedia\b/i, "").trim();
 const UA_WIKI = { "User-Agent": "MAKCISS-TV/1.0 (https://makcisscapital.com; makancissoko999@gmail.com)", "Api-User-Agent": "MAKCISS-TV/1.0", "Accept": "application/json" };
 function morceauxDe(d) {
@@ -359,8 +359,10 @@ async function apiMusique(req, env) {
   let val = await musiqueEnStock(env, code);
   if (!val) val = await remplirMusique(env, code, false);
   if (!val) val = (await musiqueEnStock(env, "MONDE")) || (await musiqueEnStock(env, "ES"));
-  const ok = !!(val && val.morceaux.length);
-  return new Response(JSON.stringify({ pays: code, morceaux: ok ? val.morceaux : [] }), { headers: { ...cors(req), "Content-Type": "application/json; charset=utf-8", "Cache-Control": ok ? "public, max-age=3600" : "no-store" } });
+  const propres = (val ? val.morceaux : []).filter((m) => !PAS_MUSIQUE.test(m.titre + " " + decodeURIComponent(m.url)))
+    .map((m) => ({ ...m, artiste: /^(unknown author|artiste inconnu|anonymous)/i.test(m.artiste) ? "Musique traditionnelle" : m.artiste }));
+  const ok = propres.length > 0;
+  return new Response(JSON.stringify({ pays: code, morceaux: propres }), { headers: { ...cors(req), "Content-Type": "application/json; charset=utf-8", "Cache-Control": ok ? "public, max-age=3600" : "no-store" } });
 }
 
 // Vérification de santé : l'IA écrit 1 phrase très courte ; résultat gardé 1 heure (aucun gaspillage du quota gratuit).
