@@ -104,6 +104,7 @@ def etapes_illustrees():
 NAV = [
     ("index.html", "Accueil"),
     ("catalogue.html", "Catalogue"),
+    ("tv.html", "MAXIS TV"),
     ("comment-faire.html", "Comment faire"),
     ("acheter.html", "Acheter"),
     ("vendre.html", "Vendre"),
@@ -208,7 +209,7 @@ def page(fichier, titre, description, corps):
     </div>
   </div>
 </footer>
-{'<script src="assets/config.js"></script><script src="assets/vendor/supabase-2.120.1.js"></script><script src="assets/exemples.js"></script>' if fichier in ("catalogue.html", "index.html", "partenaires.html", "produit.html", "boutique.html") else ""}
+{'<script src="assets/config.js"></script><script src="assets/vendor/supabase-2.120.1.js"></script><script src="assets/exemples.js"></script>' if fichier in ("catalogue.html", "index.html", "partenaires.html", "produit.html", "boutique.html", "tv.html") else ""}
 <script src="assets/langues.js"></script>
 <script src="assets/installer.js" defer></script>
 <script src="assets/guide.js" defer></script>
@@ -355,6 +356,15 @@ f"""{tete("Catalogue", "Les produits des vendeurs vérifiés. Chaque produit est
   </div>
 </section>
 {appel("Vous avez des produits à vendre ?", "Créez un compte vendeur : après vérification, vos produits apparaissent ici.")}""")
+
+PAGES["tv.html"] = ("MAXIS TV — les vidéos du marché MAKCISS CAPITAL",
+"MAXIS TV : les vidéos des vendeurs vérifiés de MAKCISS CAPITAL. Regardez, partagez, achetez.",
+"""<section class="section section-tv">
+  <div class="contenu">
+    <div class="tv-tete"><h1>MAXIS TV</h1><a class="bouton bouton-plein" href="app.html#tv">Publier ma vidéo</a></div>
+    <div id="tv-public" class="tv-flux-public" aria-live="polite"><p class="radar-etat">Chargement des vidéos…</p></div>
+  </div>
+</section>""")
 
 PAGES["produit.html"] = ("Produit — MAKCISS CAPITAL",
 "Un produit d’un vendeur vérifié sur MAKCISS CAPITAL : photos, prix, livraison, paiement direct au vendeur.",

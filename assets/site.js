@@ -258,4 +258,44 @@ try { var codeInv = new URLSearchParams(location.search).get('invite'); if (code
       });
     });
   }
+
+  // ---------- MAXIS TV publique : regarder et partager sans compte ----------
+  var tvp = document.getElementById('tv-public');
+  if (tvp && window.supabase && window.MAKCISS_CONFIG) {
+    var sbt = sbPublic(), vSeule = new URLSearchParams(location.search).get('v'), sonOn = false, vues = {};
+    var req = sbt.from('videos').select('id,titre,legende,chemin,produit_id,auteur_affiche,nb_jaime,nb_vues,cree_le').eq('statut', 'publie').order('cree_le', {ascending: false}).limit(40);
+    req.then(function (res) {
+      var l = res.data || []; tvp.innerHTML = '';
+      if (vSeule) { var i = l.findIndex(function (x) { return x.id === vSeule; }); if (i > 0) l.unshift(l.splice(i, 1)[0]); }
+      if (!l.length) {
+        var v = el('div', 'vide-public'); v.appendChild(el('strong', null, 'Les premières vidéos arrivent.'));
+        v.appendChild(el('p', null, 'Vendeurs : filmez votre produit, votre boutique ou une livraison. Après vérification, tout le monde la verra ici.'));
+        var a = el('a', 'bouton bouton-plein', 'Publier ma vidéo'); a.href = 'app.html#tv'; v.appendChild(a); tvp.appendChild(v); return;
+      }
+      var obs = new IntersectionObserver(function (es) { es.forEach(function (e) {
+        var vid = e.target;
+        if (e.isIntersecting && e.intersectionRatio > .6) { vid.muted = !sonOn; vid.play().catch(function () {}); if (!vues[vid.dataset.id]) { vues[vid.dataset.id] = 1; sbt.rpc('video_vue', {p_id: vid.dataset.id}); } }
+        else vid.pause();
+      }); }, {threshold: [0, .6, 1]});
+      l.forEach(function (x) {
+        var carte = el('article', 'tv-carte');
+        var vid = document.createElement('video'); vid.src = sbt.storage.from('videos').getPublicUrl(x.chemin).data.publicUrl;
+        vid.playsInline = true; vid.loop = true; vid.muted = true; vid.preload = 'metadata'; vid.dataset.id = x.id; vid.setAttribute('playsinline', '');
+        vid.addEventListener('click', function () { vid.paused ? vid.play() : vid.pause(); });
+        carte.appendChild(vid); obs.observe(vid);
+        var info = el('div', 'tv-infos'); info.appendChild(el('strong', null, x.auteur_affiche || 'Vendeur MAKCISS')); info.appendChild(el('h3', null, x.titre));
+        if (x.legende) info.appendChild(el('p', null, x.legende));
+        if (x.produit_id) { var vp = el('a', 'bouton bouton-plein', 'Voir le produit'); vp.href = 'produit.html?id=' + x.produit_id; info.appendChild(vp); }
+        carte.appendChild(info);
+        var act = el('div', 'tv-actions');
+        var son = el('button', 'tv-bouton', '🔇'); son.type = 'button'; son.setAttribute('aria-label', 'Son');
+        son.addEventListener('click', function () { sonOn = !sonOn; tvp.querySelectorAll('video').forEach(function (v) { v.muted = !sonOn; }); tvp.querySelectorAll('.tv-son-public').forEach(function (b) { b.textContent = sonOn ? '🔊' : '🔇'; }); });
+        son.classList.add('tv-son-public'); act.appendChild(son);
+        var lien = location.origin + '/tv.html?v=' + x.id;
+        var wa = el('a', 'tv-bouton', '↗'); wa.href = 'https://wa.me/?text=' + encodeURIComponent(x.titre + ' — MAXIS TV ' + lien); wa.target = '_blank'; wa.rel = 'noopener'; wa.setAttribute('aria-label', 'Partager sur WhatsApp'); act.appendChild(wa);
+        act.appendChild(el('span', 'tv-vues', '♥ ' + x.nb_jaime + ' · 👁 ' + x.nb_vues));
+        carte.appendChild(act); tvp.appendChild(carte);
+      });
+    });
+  }
 })();

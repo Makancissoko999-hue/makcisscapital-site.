@@ -147,6 +147,8 @@
     ['Commandée', 'Pedido', 'Ordered'], ['Acceptée', 'Aceptado', 'Accepted'], ['Livreur trouvé', 'Repartidor asignado', 'Courier found'], ['En route', 'En camino', 'On the way'], ['Livrée', 'Entregado', 'Delivered'],
     ['Comment payer le vendeur', 'Cómo pagar al vendedor', 'How to pay the seller'], ['Ajouter un produit', 'Añadir un producto', 'Add a product'], ['Envoyer pour vérification', 'Enviar para verificación', 'Send for review'],
     ['Mettre en promotion', 'Poner en oferta', 'Put on sale'], ['Voir', 'Ver', 'View'], ['Retirer', 'Retirar', 'Remove'], ['Publié', 'Publicado', 'Live'], ['En vérification', 'En revisión', 'Under review'],
+    ['Publier ma vidéo', 'Publicar mi vídeo', 'Post my video'], ['Chargement des vidéos…', 'Cargando los vídeos…', 'Loading videos…'], ['Les premières vidéos arrivent.', 'Llegan los primeros vídeos.', 'The first videos are coming.'],
+    ['Vendeurs : filmez votre produit, votre boutique ou une livraison. Après vérification, tout le monde la verra ici.', 'Vendedores: graba tu producto, tu tienda o una entrega. Tras la verificación, todos lo verán aquí.', 'Sellers: film your product, your shop or a delivery. Once reviewed, everyone will see it here.'], ['Vendeur MAKCISS', 'Vendedor MAKCISS', 'MAKCISS seller'],
     ['Email', 'Correo', 'Email'], ['Mot de passe', 'Contraseña', 'Password'], ['Connexion', 'Inicio de sesión', 'Sign in'], ['Inscription', 'Registro', 'Sign up'],
     // ---------- Application : écrans des membres ----------
     ['Client', 'Cliente', 'Customer'], ['Vendeur', 'Vendedor', 'Seller'], ['Livreur', 'Repartidor', 'Courier'],
