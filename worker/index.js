@@ -306,16 +306,19 @@ async function apiDiagSon(req, env) {
 // Source : Audius, plateforme où les artistes publient leurs titres pour qu'ils soient écoutés dans les applications
 // (API ouverte, gratuite). Le nom de l'artiste et le lien vers sa page sont affichés sous chaque carte.
 // Chaque région : des recherches (styles) + des « tendances de l'année » par genre Audius.
+// Instrumentaux uniquement : beats de motivation, trap, drill (et leurs versions afro / latino selon la région).
 const GENRES_MUSIQUE = {
-  AFO: { q: ["amapiano", "afrobeats", "afro drill", "naija", "afro love"], t: ["Hip-Hop/Rap", "R&B/Soul", "Dancehall"] },
-  AFN: { q: ["moroccan rap", "rai", "maghreb", "amapiano", "afrobeats"], t: ["Hip-Hop/Rap", "R&B/Soul"] },
-  FR: { q: ["rap français", "drill fr", "afro", "amapiano", "rnb"], t: ["Hip-Hop/Rap", "R&B/Soul"] },
-  ES: { q: ["reggaeton", "trap latino", "rap español", "amapiano", "bachata"], t: ["Latin", "Hip-Hop/Rap", "R&B/Soul"] },
-  EU: { q: ["uk drill", "uk rap", "amapiano", "afrobeats", "rnb"], t: ["Hip-Hop/Rap", "R&B/Soul", "Pop"] },
-  AM: { q: ["drill", "rnb", "baile funk", "reggaeton", "amapiano"], t: ["Hip-Hop/Rap", "R&B/Soul", "Latin"] },
-  AS: { q: ["desi hip hop", "k-pop", "rnb", "amapiano", "drill"], t: ["Hip-Hop/Rap", "Pop", "R&B/Soul"] },
-  MONDE: { q: ["amapiano", "drill", "afrobeats", "rnb", "reggaeton"], t: ["Hip-Hop/Rap", "R&B/Soul", "Latin", "Dancehall"] },
+  AFO: { q: ["afro drill instrumental", "motivational trap beat", "drill beat", "afrobeat instrumental", "hard trap beat"], t: ["Hip-Hop/Rap"] },
+  AFN: { q: ["oriental drill beat", "motivational trap beat", "drill beat", "hard trap beat", "epic trap instrumental"], t: ["Hip-Hop/Rap"] },
+  FR: { q: ["drill beat", "motivational trap beat", "hard trap beat", "epic trap instrumental", "afro drill instrumental"], t: ["Hip-Hop/Rap"] },
+  ES: { q: ["trap beat", "motivational trap beat", "drill beat", "reggaeton instrumental", "epic trap instrumental"], t: ["Hip-Hop/Rap"] },
+  EU: { q: ["uk drill beat", "motivational trap beat", "hard trap beat", "epic trap instrumental", "drill instrumental"], t: ["Hip-Hop/Rap"] },
+  AM: { q: ["trap beat", "motivational trap beat", "ny drill beat", "hard trap beat", "epic trap instrumental"], t: ["Hip-Hop/Rap"] },
+  AS: { q: ["trap beat", "motivational trap beat", "drill beat", "epic trap instrumental", "hard trap beat"], t: ["Hip-Hop/Rap"] },
+  MONDE: { q: ["motivational trap beat", "drill beat", "hard trap beat", "epic trap instrumental", "afro drill instrumental"], t: ["Hip-Hop/Rap"] },
 };
+// Les titres doivent ressembler à un instrumental (beat, instru, prod…) : pas de chanson avec paroles.
+const EST_INSTRU = /beat|instru|prod\.?|motivat|epic|type|trap|drill|bpm/i;
 function regionMusique(code) {
   if (GENRES_MUSIQUE[code]) return code;
   if (/^(FR|BE|CH|LU|MC)$/.test(code)) return "FR";
@@ -326,7 +329,7 @@ function regionMusique(code) {
   return z === "Afrique de l'Ouest" ? "AFO" : z === "Afrique du Nord" ? "AFN" : z === "Europe" ? "EU" : z === "Amériques" ? "AM" : "MONDE";
 }
 // Pas de reprises ni de remix de chansons d'autres artistes, pas de contenu explicite, pas d'IA.
-const PAS_ORIGINAL = /remix|flip|edit|cover|bootleg|mashup|sample|snippet|snipet|freestyle|explicit|nsfw|preview|teaser|\(sped|slowed|reverb|8d audio|type beat|type_|freebeat|version\b|rihanna|drake|\(free\)|\[free|free for profit|instrumental|demo|mix\b|dj set|podcast|spoken|poetry|sensual|sexy|sex|drunk|weed|kush|fuck|bitch|nigg|hoe\b|xxx|nude|twerk|🍑|💦|🍆/i;
+const PAS_ORIGINAL = /remix|flip|edit|cover|bootleg|mashup|sample|snippet|snipet|explicit|nsfw|preview|teaser|\(sped|slowed|reverb|8d audio|version\b|demo|mix\b|dj set|podcast|spoken|poetry|sensual|sexy|sex|drunk|weed|kush|fuck|bitch|nigg|hoe\b|xxx|nude|twerk|🍑|💦|🍆/i;
 const DEPUIS = Date.parse("2024-01-01");
 const recent = (t) => Date.parse(t.release_date || t.created_at || 0) >= DEPUIS;
 const API_AUDIUS = "https://api.audius.co/v1";
@@ -334,6 +337,7 @@ function propreAudius(liste, style) {
   return (liste || []).filter((t) => t && t.is_streamable !== false && !t.is_stream_gated && !t.is_ai_generated && !t.is_delete && recent(t)
       && !t.parental_warning_type && t.duration >= 90 && t.duration <= 360 && (t.play_count || 0) >= 150
       && !/Podcasts|Spoken Word|Comedy|Audiobooks|Kids/.test(t.genre || "")
+      && EST_INSTRU.test((t.title || "") + " " + (t.tags || ""))
       && !PAS_ORIGINAL.test((t.title || "") + " " + (t.tags || "") + " " + (t.orig_filename || "") + " " + (t.description || "").slice(0, 300)))
     .sort((a, b) => (b.play_count || 0) - (a.play_count || 0))
     .map((t) => ({
@@ -346,7 +350,7 @@ const lireJson = (u) => fetch(u, { headers: { Accept: "application/json" } }).th
 const chercherAudius = (q) => lireJson(API_AUDIUS + "/tracks/search?app_name=MAKCISS&limit=100&sort_method=popular&query=" + encodeURIComponent(q)).then((l) => propreAudius(l, q));
 const tendancesAudius = (g) => lireJson(API_AUDIUS + "/tracks/trending?app_name=MAKCISS&time=year&genre=" + encodeURIComponent(g)).then((l) => propreAudius(l, g));
 async function musiqueEnStock(env, region) {
-  const deja = await env.EXEMPLES.get("musique4:" + region, "json");
+  const deja = await env.EXEMPLES.get("musique5:" + region, "json");
   return deja && deja.morceaux && deja.morceaux.length ? deja : null;
 }
 async function remplirMusique(env, region) {
@@ -357,7 +361,7 @@ async function remplirMusique(env, region) {
   for (let i = 0; i < 50; i++) for (const l of listes) { const m = l[i]; if (m && !vus.has(m.url)) { vus.add(m.url); morceaux.push(m); } }
   if (!morceaux.length) return null;
   const val = { region, morceaux, quand: Date.now() };
-  await env.EXEMPLES.put("musique4:" + region, JSON.stringify(val));
+  await env.EXEMPLES.put("musique5:" + region, JSON.stringify(val));
   return val;
 }
 // Toutes les 10 minutes, le moteur rafraîchit une région (toutes les 12 heures) : les nouveautés des artistes arrivent seules.

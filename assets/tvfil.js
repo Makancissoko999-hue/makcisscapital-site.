@@ -175,7 +175,7 @@
       var m = choisir(c); if (!m) return;
       var a = lecteurPret();
       if (a.src !== m.url) a.src = m.url;
-      a.volume = 0.85;
+      a.volume = 1;
       var p = a.play(); if (p && p.catch) p.catch(function (er) { if (er && er.name === 'AbortError') return; debloque = false; signaler('lecture', er, m.url); majBouton(); });
       crediter(c, m);
     });
