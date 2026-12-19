@@ -319,9 +319,9 @@ try { var codeInv = new URLSearchParams(location.search).get('invite'); if (code
     var ICONES = {'Automobile et pièces': '🚗', 'Électronique': '📱', 'Machines et équipements': '⚙️', 'Maison et mobilier': '🛋️', 'Agroalimentaire': '🍚',
       'Matériaux de construction': '🧱', 'Textile et mode': '👗', 'Agriculture et matières premières': '🌾', 'Cosmétiques et beauté': '✨'};
     sbPublic().rpc('marche_en_direct').then(function (r) {
-      var d = r.data; if (!d || !d.total) return;
+      var d = r.data; if (!d || !d.total) { direct.hidden = true; return; }
       direct.querySelector('.direct-titre').textContent = Number(d.total).toLocaleString(LOC) + ' achats ouverts dans ' + d.pays + ' pays';
-      var g = direct.querySelector('.direct-grille');
+      var g = direct.querySelector('.direct-grille'); g.innerHTML = '';
       (d.secteurs || []).forEach(function (s) {
         var c = el('a', 'direct-carte'); c.href = 'app.html#inscription-vendeur';
         c.appendChild(el('span', 'direct-icone', ICONES[s.secteur] || '🛍️'));
@@ -330,9 +330,9 @@ try { var codeInv = new URLSearchParams(location.search).get('invite'); if (code
         c.appendChild(el('span', 'direct-place', s.vendeurs ? s.vendeurs + ' vendeur(s) MAKCISS' : 'Place libre : soyez le premier vendeur'));
         g.appendChild(c);
       });
-      direct.hidden = false;
-    });
-  }
+      direct.hidden = false; direct.removeAttribute('aria-busy');
+    }, function () { direct.hidden = true; });
+  } else if (direct) direct.hidden = true;
   } catch (e) { if (window.console) console.error(e); }
 
   // ---------- Désinscription : l'adresse n'est plus jamais contactée ----------

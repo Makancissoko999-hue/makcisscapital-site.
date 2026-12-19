@@ -308,12 +308,12 @@ f"""<section class="heros heros-marche">
   </div>
 </section>
 
-<section class="section section-direct" id="marche-direct" hidden>
+<section class="section section-direct" id="marche-direct" aria-busy="true">
   <div class="contenu">
     <p class="direct-pastille"><span class="point-direct"></span> En direct</p>
-    <h2 class="direct-titre"></h2>
+    <h2 class="direct-titre"><span class="ligne-squelette"></span></h2>
     <p class="direct-sous">Des administrations et des projets achètent ces marchandises en ce moment. Vous les vendez ? Inscrivez-vous : MAKCISS vous présente aux acheteurs.</p>
-    <div class="direct-grille"></div>
+    <div class="direct-grille"><div class="direct-carte direct-squelette" aria-hidden="true"><span></span><span></span><span></span></div><div class="direct-carte direct-squelette" aria-hidden="true"><span></span><span></span><span></span></div><div class="direct-carte direct-squelette" aria-hidden="true"><span></span><span></span><span></span></div><div class="direct-carte direct-squelette" aria-hidden="true"><span></span><span></span><span></span></div><div class="direct-carte direct-squelette" aria-hidden="true"><span></span><span></span><span></span></div><div class="direct-carte direct-squelette" aria-hidden="true"><span></span><span></span><span></span></div></div>
     <a class="bouton bouton-plein" href="app.html#inscription-vendeur">Devenir vendeur</a>
   </div>
 </section>
@@ -327,7 +327,7 @@ f"""<section class="heros heros-marche">
 <section class="section section-claire">
   <div class="contenu">
     <div class="ligne-titre"><h2>Nouveautés du marché</h2><a class="lien-fort" href="catalogue.html">Tout voir</a></div>
-    <div class="grille-publique" id="cat-grille" data-max="8"></div>
+    <div class="grille-publique" id="cat-grille" data-max="8"><div class="carte-squelette" aria-hidden="true"><div></div><span></span><span></span></div><div class="carte-squelette" aria-hidden="true"><div></div><span></span><span></span></div><div class="carte-squelette" aria-hidden="true"><div></div><span></span><span></span></div><div class="carte-squelette" aria-hidden="true"><div></div><span></span><span></span></div></div>
     <p class="radar-etat" id="cat-etat" aria-live="polite"></p>
   </div>
 </section>
@@ -368,7 +368,7 @@ f"""{tete("Catalogue", "Les produits des vendeurs vérifiés. Chaque produit est
       <label class="filtre-promo"><input id="cat-promo" type="checkbox"> <span>En promotion</span></label>
     </div>
     <p class="radar-etat" id="cat-etat" aria-live="polite">Chargement du catalogue…</p>
-    <div class="grille-publique" id="cat-grille"></div>
+    <div class="grille-publique" id="cat-grille"><div class="carte-squelette" aria-hidden="true"><div></div><span></span><span></span></div><div class="carte-squelette" aria-hidden="true"><div></div><span></span><span></span></div><div class="carte-squelette" aria-hidden="true"><div></div><span></span><span></span></div><div class="carte-squelette" aria-hidden="true"><div></div><span></span><span></span></div></div>
   </div>
 </section>
 {appel("Vous avez des produits à vendre ?", "Créez un compte vendeur : après vérification, vos produits apparaissent ici.")}""")
@@ -453,12 +453,12 @@ f"""{tete("Dites-nous ce que vous cherchez", "Un produit, une quantité, un budg
 PAGES["vendre.html"] = ("Vendre — MAKCISS CAPITAL",
 "Devenez vendeur partenaire : vous gardez votre stock, nous vous amenons des acheteurs du monde entier, contre une commission sur les ventes réelles.",
 f"""{tete("Vendez plus loin, sans changer votre façon de travailler", "Vous gardez votre stock, vos prix et votre livraison. Nous présentons vos produits aux acheteurs qui les cherchent.", BOUTONS_DEMANDE)}
-<section class="section section-direct" id="marche-direct" hidden>
+<section class="section section-direct" id="marche-direct" aria-busy="true">
   <div class="contenu">
     <p class="direct-pastille"><span class="point-direct"></span> En direct</p>
-    <h2 class="direct-titre"></h2>
+    <h2 class="direct-titre"><span class="ligne-squelette"></span></h2>
     <p class="direct-sous">Des administrations et des projets achètent ces marchandises en ce moment. Vous les vendez ? Inscrivez-vous : MAKCISS vous présente aux acheteurs.</p>
-    <div class="direct-grille"></div>
+    <div class="direct-grille"><div class="direct-carte direct-squelette" aria-hidden="true"><span></span><span></span><span></span></div><div class="direct-carte direct-squelette" aria-hidden="true"><span></span><span></span><span></span></div><div class="direct-carte direct-squelette" aria-hidden="true"><span></span><span></span><span></span></div><div class="direct-carte direct-squelette" aria-hidden="true"><span></span><span></span><span></span></div><div class="direct-carte direct-squelette" aria-hidden="true"><span></span><span></span><span></span></div><div class="direct-carte direct-squelette" aria-hidden="true"><span></span><span></span><span></span></div></div>
     <a class="bouton bouton-plein" href="app.html#inscription-vendeur">Devenir vendeur</a>
   </div>
 </section>
