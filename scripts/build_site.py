@@ -335,7 +335,7 @@ f"""<section class="heros heros-marche">
   <div class="contenu">
     <p class="galerie-pastille"><span aria-hidden="true">✦</span> Exemples dessinés par l’IA MAKCISS</p>
     <h2>Tout se vend sur MAKCISS, partout dans le monde</h2>
-    <p class="galerie-sous">Ces images sont des <strong>exemples</strong> : elles montrent ce que l’on peut vendre et acheter sur MAKCISS. Elles ne sont pas à vendre. <span class="galerie-compte"></span></p>
+    <p class="galerie-sous">Ces images sont des exemples : elles montrent ce que l’on peut vendre et acheter sur MAKCISS. Elles ne sont pas à vendre. <span class="galerie-compte"></span></p>
     
     <div class="galerie-grille"><div class="carte-squelette" aria-hidden="true"><div></div><span></span><span></span></div><div class="carte-squelette" aria-hidden="true"><div></div><span></span><span></span></div><div class="carte-squelette" aria-hidden="true"><div></div><span></span><span></span></div><div class="carte-squelette" aria-hidden="true"><div></div><span></span><span></span></div><div class="carte-squelette" aria-hidden="true"><div></div><span></span><span></span></div><div class="carte-squelette" aria-hidden="true"><div></div><span></span><span></span></div><div class="carte-squelette" aria-hidden="true"><div></div><span></span><span></span></div><div class="carte-squelette" aria-hidden="true"><div></div><span></span><span></span></div></div>
     <div class="galerie-bas"><button class="bouton bouton-plein galerie-plus" type="button" hidden>Voir plus d’exemples</button><a class="lien-fort" href="catalogue.html#galerie">Toute la galerie</a></div>
@@ -386,7 +386,7 @@ f"""{tete("Catalogue", "Les produits des vendeurs vérifiés. Chaque produit est
   <div class="contenu">
     <p class="galerie-pastille"><span aria-hidden="true">✦</span> Exemples dessinés par l’IA MAKCISS</p>
     <h2>Tout se vend sur MAKCISS, partout dans le monde</h2>
-    <p class="galerie-sous">Ces images sont des <strong>exemples</strong> : elles montrent ce que l’on peut vendre et acheter sur MAKCISS. Elles ne sont pas à vendre. <span class="galerie-compte"></span></p>
+    <p class="galerie-sous">Ces images sont des exemples : elles montrent ce que l’on peut vendre et acheter sur MAKCISS. Elles ne sont pas à vendre. <span class="galerie-compte"></span></p>
     <div class="galerie-filtres">
       <select class="galerie-cat" aria-label="Catégorie"><option value="">Toutes les catégories</option>{"".join(f"<option>{c}</option>" for c in CATEGORIES)}</select>
       <select class="galerie-pays" aria-label="Pays"><option value="">Tous les pays</option><option>Mali</option><option>Sénégal</option><option>Côte d'Ivoire</option><option>Maroc</option><option>Nigeria</option><option>France</option><option>Espagne</option><option>Chine</option><option>Inde</option><option>Brésil</option></select>

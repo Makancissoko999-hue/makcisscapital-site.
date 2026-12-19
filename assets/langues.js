@@ -156,6 +156,12 @@
     ['Radar MAKCISS (journaux officiels)', 'Radar MAKCISS (diarios oficiales)', 'MAKCISS Radar (official journals)'], ['Marché MAKCISS', 'Mercado MAKCISS', 'MAKCISS market'], ['📁 Dossier du Chercheur', '📁 Expediente del Investigador', '📁 Researcher’s file'],
     ['En direct', 'En directo', 'Live'], ['Des administrations et des projets achètent ces marchandises en ce moment. Vous les vendez ? Inscrivez-vous : MAKCISS vous présente aux acheteurs.', 'Administraciones y proyectos compran estos productos ahora mismo. ¿Los vendes? Regístrate: MAKCISS te presenta a los compradores.', 'Governments and projects are buying these goods right now. Do you sell them? Sign up: MAKCISS introduces you to the buyers.'],
     ['Place libre : soyez le premier vendeur', 'Plaza libre: sé el primer vendedor', 'Open spot: be the first seller'],
+    ['Exemples dessinés par l’IA MAKCISS', 'Ejemplos dibujados por la IA de MAKCISS', 'Examples drawn by the MAKCISS AI'], ['Tout se vend sur MAKCISS, partout dans le monde', 'En MAKCISS se vende de todo, en todo el mundo', 'Everything sells on MAKCISS, all over the world'],
+    ['Ces images sont des exemples : elles montrent ce que l’on peut vendre et acheter sur MAKCISS. Elles ne sont pas à vendre.', 'Estas imágenes son ejemplos: muestran lo que se puede vender y comprar en MAKCISS. No están a la venta.', 'These images are examples: they show what you can sell and buy on MAKCISS. They are not for sale.'],
+    ['Voir plus d’exemples', 'Ver más ejemplos', 'See more examples'], ['Toute la galerie', 'Toda la galería', 'Full gallery'], ['Tous les pays', 'Todos los países', 'All countries'],
+    ['Vendre un produit comme celui-ci', 'Vender un producto como este', 'Sell a product like this'], ['Je cherche ce produit', 'Busco este producto', 'I’m looking for this product'],
+    ['Image d’exemple dessinée par l’IA MAKCISS : ce produit n’est pas à vendre. Il montre ce que vous pouvez vendre ou acheter ici.', 'Imagen de ejemplo dibujada por la IA de MAKCISS: este producto no está a la venta. Muestra lo que puedes vender o comprar aquí.', 'Example image drawn by the MAKCISS AI: this product is not for sale. It shows what you can sell or buy here.'],
+    ['Pas encore d’exemple pour ce choix : l’IA en dessine de nouveaux chaque jour.', 'Aún no hay ejemplos para esta selección: la IA dibuja nuevos cada día.', 'No example for this choice yet: the AI draws new ones every day.'],
     ['Mes affaires', 'Mis negocios', 'My deals'], ['🤝 Mes affaires MAKCISS', '🤝 Mis negocios MAKCISS', '🤝 My MAKCISS deals'], ['Les acheteurs et vendeurs que MAKCISS vous présente', 'Los compradores y vendedores que MAKCISS te presenta', 'The buyers and sellers MAKCISS introduces to you'],
     ['MAKCISS CAPITAL vous présente des acheteurs ou des vendeurs qui vous correspondent. Chaque message est vérifié par MAKCISS avant de vous arriver.', 'MAKCISS CAPITAL te presenta compradores o vendedores que encajan contigo. Cada mensaje lo revisa MAKCISS antes de llegarte.', 'MAKCISS CAPITAL introduces buyers or sellers who match you. Every message is checked by MAKCISS before it reaches you.'],
     ['Aucune affaire pour l’instant', 'Ningún negocio por ahora', 'No deals yet'], ['MAKCISS attend votre réponse', 'MAKCISS espera tu respuesta', 'MAKCISS is waiting for your reply'], ['Mise en relation en préparation', 'Contacto en preparación', 'Introduction being prepared'],
@@ -323,6 +329,8 @@
     ['Ce compte est suspendu. Écrivez à makancissoko999@gmail.com pour en connaître la raison.', 'Esta cuenta está suspendida. Escribe a makancissoko999@gmail.com para saber el motivo.', 'This account is suspended. Write to makancissoko999@gmail.com to find out why.']
   ];
   var MOTIFS = [
+    [/^Prix indicatif : (.+)$/, 'Precio orientativo: $1', 'Indicative price: $1'],
+    [/^([\d\s\u202f.,]+) exemples déjà dessinés sur ([\d\s\u202f.,]+), de nouveaux chaque jour\.$/, '$1 ejemplos ya dibujados de $2, nuevos cada día.', '$1 examples drawn so far out of $2, new ones every day.'],
     [/^Livre : (.+)$/, 'Entrega en: $1', 'Delivers to: $1'],
     [/^Livraison : (.+)$/, 'Entrega: $1', 'Delivery: $1'],
     [/^Livraison possible : (.+)$/, 'Entrega posible: $1', 'Can deliver to: $1'],
