@@ -115,50 +115,89 @@
   }
 
 
-  // ---------- Le son de MAXIS TV : de vraies musiques d'artistes (licences libres, Wikimedia Commons) ----------
-  // Chaque produit a son propre morceau, choisi selon son pays. Pas de voix de synthèse. Les actualités restent silencieuses.
+  // ---------- Le son de MAXIS TV : rap, drill, amapiano, afro, chansons d'amour d'artistes d'aujourd'hui ----------
+  // Chaque carte a son propre titre. Comme sur TikTok web, le navigateur exige UN premier toucher de l'écran :
+  // dès ce premier toucher (n'importe où), la musique démarre puis change toute seule à chaque carte.
   var MUSICALES = {vitrine: 1, produit: 1, pub: 1, maison: 1};
-  var sonActif = false, lecteur = null, morceaux = {}, courante = null;
-  try { sonActif = localStorage.getItem('mk-tv-son') === '1'; } catch (e) {}
+  var SILENCE = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
+  var voulu = true, debloque = false, lecteur = null, morceaux = {}, prets = {}, courante = null, visible = null, majBouton = function () {};
+  try { voulu = localStorage.getItem('mk-tv-son') !== '0'; } catch (e) {}
   function hash(t) { var h = 0; for (var i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0; return Math.abs(h); }
   function listeMorceaux(code) {
-    if (!morceaux[code]) morceaux[code] = fetch(MOTEUR + '/api/musique?pays=' + code).then(function (r) { return r.json(); }).then(function (d) { return d.morceaux || []; }).catch(function () { return []; });
+    if (!morceaux[code]) morceaux[code] = fetch(MOTEUR + '/api/musique?pays=' + code).then(function (r) { return r.json(); })
+      .then(function (d) { prets[code] = d.morceaux || []; return prets[code]; }).catch(function () { return []; });
     return morceaux[code];
   }
-  function arreter() { if (lecteur) { lecteur.pause(); } }
+  function lecteurPret() {
+    if (!lecteur) { lecteur = new Audio(); lecteur.loop = true; lecteur.preload = 'auto'; lecteur.setAttribute('playsinline', ''); }
+    return lecteur;
+  }
+  // Appelé DANS le geste de l'utilisateur : le navigateur autorise alors le son pour tout le reste de la visite.
+  function debloquer() {
+    if (debloque) return;
+    var a = lecteurPret();
+    var m = choisir(visible);
+    a.src = m ? m.url : SILENCE;
+    var p = a.play();
+    debloque = true;
+    if (p && p.catch) p.catch(function () { debloque = false; majBouton(); });
+    courante = null;
+    if (m) { courante = visible; crediter(visible, m); } else jouerCarte(visible);
+    majBouton();
+  }
+  function choisir(c) {
+    if (!c || !MUSICALES[c.dataset.genre]) return null;
+    var l = prets[c.dataset.pays || 'MONDE']; if (!l || !l.length) l = prets.MONDE;
+    return l && l.length ? l[hash(c.dataset.cle || c.dataset.lire || '') % l.length] : null;
+  }
+  function crediter(c, m) {
+    var credit = c.querySelector('.tv-credit');
+    if (!credit) { credit = el('a', 'tv-credit'); credit.target = '_blank'; credit.rel = 'noopener'; (c.querySelector('.tv-infos') || c).appendChild(credit); }
+    credit.textContent = '🎵 ' + m.titre + ' — ' + m.artiste; credit.href = m.page;
+  }
+  function arreter() { if (lecteur) lecteur.pause(); }
   function jouerCarte(c) {
     if (!c || c === courante) return;
     courante = c;
-    if (!sonActif || !MUSICALES[c.dataset.genre]) { arreter(); return; }
+    if (!voulu || !debloque || !MUSICALES[c.dataset.genre]) { arreter(); return; }
     var code = c.dataset.pays || 'MONDE';
-    listeMorceaux(code).then(function (l) {
-      if (!l.length && code !== 'MONDE') return listeMorceaux('MONDE');
-      return l;
-    }).then(function (l) {
-      if (courante !== c || !l || !l.length) return;
-      var m = l[hash(c.dataset.cle || c.dataset.lire || '') % l.length];
-      if (!lecteur) { lecteur = new Audio(); lecteur.loop = true; lecteur.preload = 'auto'; }
-      if (lecteur.src !== m.url) lecteur.src = m.url;
-      lecteur.volume = 0.8; lecteur.play().catch(function () {});
-      var credit = c.querySelector('.tv-credit');
-      if (!credit) { credit = el('a', 'tv-credit'); credit.target = '_blank'; credit.rel = 'noopener'; (c.querySelector('.tv-infos') || c).appendChild(credit); }
-      credit.textContent = '🎵 ' + m.titre + ' — ' + m.artiste + ' · écouter sur ' + m.licence; credit.href = m.page;
+    listeMorceaux(code).then(function (l) { return l.length ? l : listeMorceaux('MONDE'); }).then(function () {
+      if (courante !== c) return;
+      var m = choisir(c); if (!m) return;
+      var a = lecteurPret();
+      if (a.src !== m.url) a.src = m.url;
+      a.volume = 0.85;
+      var p = a.play(); if (p && p.catch) p.catch(function () { debloque = false; majBouton(); });
+      crediter(c, m);
     });
   }
   function antenne(conteneur) {
     if (!conteneur || conteneur._antenne) return; conteneur._antenne = true;
-    var bouton = el('button', 'tv-antenne' + (sonActif ? ' actif' : ''), sonActif ? '🎵 Musique activée' : '🔇 Activer la musique');
-    bouton.type = 'button';
-    var visible = null;
-    bouton.addEventListener('click', function () {
-      sonActif = !sonActif; try { localStorage.setItem('mk-tv-son', sonActif ? '1' : '0'); } catch (e) {}
-      bouton.textContent = sonActif ? '🎵 Musique activée' : '🔇 Activer la musique'; bouton.classList.toggle('actif', sonActif);
-      courante = null; if (sonActif) jouerCarte(visible); else arreter();
+    listeMorceaux('MONDE');
+    var bouton = el('button', 'tv-antenne'); bouton.type = 'button';
+    majBouton = function () {
+      var joue = voulu && debloque;
+      bouton.textContent = !voulu ? '🔇 Activer la musique' : joue ? '🎵 Musique (toucher pour couper)' : '▶️ Touchez pour le son';
+      bouton.classList.toggle('actif', joue);
+    };
+    majBouton();
+    bouton.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (voulu && debloque) { voulu = false; arreter(); }
+      else { voulu = true; debloquer(); if (debloque) { courante = null; jouerCarte(visible); } }
+      try { localStorage.setItem('mk-tv-son', voulu ? '1' : '0'); } catch (er) {}
+      majBouton();
     });
     document.body.appendChild(bouton);
+    // Premier toucher n'importe où sur la page (même pour faire défiler) : la musique démarre.
+    function premierGeste() { if (voulu && !debloque) debloquer(); }
+    ['pointerdown', 'touchend', 'keydown', 'click'].forEach(function (t) { document.addEventListener(t, premierGeste, {capture: true, passive: true}); });
     var obs = new IntersectionObserver(function (es) {
-      es.forEach(function (e) { if (e.isIntersecting && e.intersectionRatio > .6) { visible = e.target; jouerCarte(e.target); } });
-    }, {threshold: [0, .6, 1]});
+      es.forEach(function (e) {
+        if (e.isIntersecting) listeMorceaux(e.target.dataset.pays || 'MONDE');
+        if (e.isIntersecting && e.intersectionRatio > .6) { visible = e.target; jouerCarte(e.target); }
+      });
+    }, {threshold: [0, .6, 1], rootMargin: '0px 0px 400px 0px'});
     function suivre() { conteneur.querySelectorAll('.tv-carte-image').forEach(function (c) { if (!c._suivie) { c._suivie = true; obs.observe(c); } }); }
     suivre(); new MutationObserver(suivre).observe(conteneur, {childList: true, subtree: true});
     var veille = setInterval(function () {
@@ -166,7 +205,7 @@
       bouton.hidden = !la;
       if (!la) { courante = null; arreter(); if (!document.body.contains(conteneur)) { clearInterval(veille); bouton.remove(); } }
     }, 800);
-    document.addEventListener('visibilitychange', function () { if (document.hidden) { courante = null; arreter(); } });
+    document.addEventListener('visibilitychange', function () { if (document.hidden) { courante = null; arreter(); } else if (visible) { courante = null; jouerCarte(visible); } });
   }
   window.MakTV = {autres: autres, melanger: melanger, antenne: antenne};
 })();
