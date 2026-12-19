@@ -117,6 +117,58 @@ async function ia(req, env) {
   }
 }
 
+
+// ---------- Galerie mondiale d'EXEMPLES : l'IA dessine toute seule, au plus 120 images par jour (partie gratuite) ----------
+// Les exemples sont marqués EXEMPLE sur le site et ne sont jamais commandables : ils montrent ce qu'on peut vendre.
+const MAX_IMAGES_JOUR = 120;
+async function listeExemples(env) {
+  const r = await env.ASSETS.fetch(new Request("https://makcisscapital.com/data/exemples-monde.json"));
+  return (await r.json()).items || [];
+}
+async function prets(env) { return JSON.parse((await env.EXEMPLES.get("prets")) || "[]"); }
+
+async function dessinerUnExemple(env) {
+  const jour = "jour:" + new Date().toISOString().slice(0, 10);
+  const faits = parseInt((await env.EXEMPLES.get(jour)) || "0", 10);
+  if (faits >= MAX_IMAGES_JOUR) return "quota du jour atteint";
+  const deja = new Set(await prets(env));
+  const item = (await listeExemples(env)).find((x) => !deja.has(x.id));
+  if (!item) return "galerie complète";
+  const r = await env.AI.run(MODELE_IMAGE, { prompt: item.prompt, steps: 4 });
+  const b64 = String(r?.image || "");
+  if (!b64) return "image vide";
+  const octets = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+  await env.EXEMPLES.put("img:" + item.id, octets, { metadata: { type: "image/jpeg" } });
+  deja.add(item.id);
+  await env.EXEMPLES.put("prets", JSON.stringify([...deja]));
+  await env.EXEMPLES.put(jour, String(faits + 1), { expirationTtl: 3 * 86400 });
+  return "dessiné " + item.id;
+}
+
+async function apiExemples(req, env) {
+  const u = new URL(req.url);
+  const ok = new Set(await prets(env));
+  const cat = u.searchParams.get("categorie"), pays = u.searchParams.get("pays");
+  let items = (await listeExemples(env)).filter((x) => ok.has(x.id) && (!cat || x.categorie === cat) && (!pays || x.pays === pays));
+  const total = items.length;
+  const n = Math.min(parseInt(u.searchParams.get("n") || "24", 10) || 24, 60);
+  const page = Math.max(parseInt(u.searchParams.get("page") || "0", 10) || 0, 0);
+  items = items.slice(page * n, page * n + n).map(({ prompt, ...x }) => ({ ...x, image: "/img/ex/" + x.id + ".jpg" }));
+  return new Response(JSON.stringify({ total, prets: ok.size, objectif: 1200, items }), {
+    headers: { ...cors(req), "Content-Type": "application/json; charset=utf-8", "Cache-Control": "public, max-age=300" } });
+}
+
+async function imageExemple(req, env, id) {
+  const cache = caches.default;
+  const deja = await cache.match(req);
+  if (deja) return deja;
+  const v = await env.EXEMPLES.get("img:" + id, { type: "arrayBuffer" });
+  if (!v) return new Response("Image introuvable", { status: 404 });
+  const r = new Response(v, { headers: { "Content-Type": "image/jpeg", "Cache-Control": "public, max-age=2592000, immutable", "Access-Control-Allow-Origin": "*" } });
+  await cache.put(req, r.clone());
+  return r;
+}
+
 // Vérification de santé : l'IA écrit 1 phrase très courte ; résultat gardé 1 heure (aucun gaspillage du quota gratuit).
 async function sante(req, env) {
   const cache = caches.default, cle = new Request("https://makciss.sante/ia");
@@ -137,6 +189,13 @@ export default {
     const u = new URL(req.url);
     if (u.pathname === "/api/ia") return ia(req, env);
     if (u.pathname === "/api/sante") return sante(req, env);
+    if (u.pathname === "/api/exemples") return apiExemples(req, env);
+    const m = u.pathname.match(/^\/img\/ex\/([a-z]{2}-\d{4})\.jpg$/);
+    if (m) return imageExemple(req, env, m[1]);
     return env.ASSETS.fetch(req);
+  },
+  // Toutes les 10 minutes : l'IA dessine un exemple de plus (s'arrête seule au plafond du jour)
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(dessinerUnExemple(env).catch((e) => console.log("galerie :", String(e?.message || e))));
   },
 };

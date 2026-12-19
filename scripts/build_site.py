@@ -139,7 +139,7 @@ def page(fichier, titre, description, corps):
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://enwpmycfpbuavyvihiov.supabase.co https://images.unsplash.com; media-src 'self' blob: https://enwpmycfpbuavyvihiov.supabase.co; connect-src 'self' https://makcisscapital-site.makancissoko999.workers.dev https://enwpmycfpbuavyvihiov.supabase.co wss://enwpmycfpbuavyvihiov.supabase.co; worker-src 'self'; manifest-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://makcisscapital-site.makancissoko999.workers.dev https://enwpmycfpbuavyvihiov.supabase.co https://images.unsplash.com; media-src 'self' blob: https://enwpmycfpbuavyvihiov.supabase.co; connect-src 'self' https://makcisscapital-site.makancissoko999.workers.dev https://enwpmycfpbuavyvihiov.supabase.co wss://enwpmycfpbuavyvihiov.supabase.co; worker-src 'self'; manifest-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>{titre}</title>
 <meta name="description" content="{description}">
@@ -331,6 +331,16 @@ f"""<section class="heros heros-marche">
     <p class="radar-etat" id="cat-etat" aria-live="polite"></p>
   </div>
 </section>
+<section class="section section-galerie" data-galerie data-n="8">
+  <div class="contenu">
+    <p class="galerie-pastille"><span aria-hidden="true">✦</span> Exemples dessinés par l’IA MAKCISS</p>
+    <h2>Tout se vend sur MAKCISS, partout dans le monde</h2>
+    <p class="galerie-sous">Ces images sont des <strong>exemples</strong> : elles montrent ce que l’on peut vendre et acheter sur MAKCISS. Elles ne sont pas à vendre. <span class="galerie-compte"></span></p>
+    
+    <div class="galerie-grille"><div class="carte-squelette" aria-hidden="true"><div></div><span></span><span></span></div><div class="carte-squelette" aria-hidden="true"><div></div><span></span><span></span></div><div class="carte-squelette" aria-hidden="true"><div></div><span></span><span></span></div><div class="carte-squelette" aria-hidden="true"><div></div><span></span><span></span></div><div class="carte-squelette" aria-hidden="true"><div></div><span></span><span></span></div><div class="carte-squelette" aria-hidden="true"><div></div><span></span><span></span></div><div class="carte-squelette" aria-hidden="true"><div></div><span></span><span></span></div><div class="carte-squelette" aria-hidden="true"><div></div><span></span><span></span></div></div>
+    <div class="galerie-bas"><button class="bouton bouton-plein galerie-plus" type="button" hidden>Voir plus d’exemples</button><a class="lien-fort" href="catalogue.html#galerie">Toute la galerie</a></div>
+  </div>
+</section>
 
 <section class="section" id="comment">
   <div class="contenu">
@@ -369,6 +379,20 @@ f"""{tete("Catalogue", "Les produits des vendeurs vérifiés. Chaque produit est
     </div>
     <p class="radar-etat" id="cat-etat" aria-live="polite">Chargement du catalogue…</p>
     <div class="grille-publique" id="cat-grille"><div class="carte-squelette" aria-hidden="true"><div></div><span></span><span></span></div><div class="carte-squelette" aria-hidden="true"><div></div><span></span><span></span></div><div class="carte-squelette" aria-hidden="true"><div></div><span></span><span></span></div><div class="carte-squelette" aria-hidden="true"><div></div><span></span><span></span></div></div>
+  </div>
+</section>
+<div id="galerie"></div>
+<section class="section section-galerie" data-galerie data-n="24">
+  <div class="contenu">
+    <p class="galerie-pastille"><span aria-hidden="true">✦</span> Exemples dessinés par l’IA MAKCISS</p>
+    <h2>Tout se vend sur MAKCISS, partout dans le monde</h2>
+    <p class="galerie-sous">Ces images sont des <strong>exemples</strong> : elles montrent ce que l’on peut vendre et acheter sur MAKCISS. Elles ne sont pas à vendre. <span class="galerie-compte"></span></p>
+    <div class="galerie-filtres">
+      <select class="galerie-cat" aria-label="Catégorie"><option value="">Toutes les catégories</option>{"".join(f"<option>{c}</option>" for c in CATEGORIES)}</select>
+      <select class="galerie-pays" aria-label="Pays"><option value="">Tous les pays</option><option>Mali</option><option>Sénégal</option><option>Côte d'Ivoire</option><option>Maroc</option><option>Nigeria</option><option>France</option><option>Espagne</option><option>Chine</option><option>Inde</option><option>Brésil</option></select>
+    </div>
+    <div class="galerie-grille"><div class="carte-squelette" aria-hidden="true"><div></div><span></span><span></span></div><div class="carte-squelette" aria-hidden="true"><div></div><span></span><span></span></div><div class="carte-squelette" aria-hidden="true"><div></div><span></span><span></span></div><div class="carte-squelette" aria-hidden="true"><div></div><span></span><span></span></div><div class="carte-squelette" aria-hidden="true"><div></div><span></span><span></span></div><div class="carte-squelette" aria-hidden="true"><div></div><span></span><span></span></div><div class="carte-squelette" aria-hidden="true"><div></div><span></span><span></span></div><div class="carte-squelette" aria-hidden="true"><div></div><span></span><span></span></div></div>
+    <div class="galerie-bas"><button class="bouton bouton-plein galerie-plus" type="button" hidden>Voir plus d’exemples</button><a class="lien-fort" href="catalogue.html#galerie">Toute la galerie</a></div>
   </div>
 </section>
 {appel("Vous avez des produits à vendre ?", "Créez un compte vendeur : après vérification, vos produits apparaissent ici.")}""")

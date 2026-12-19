@@ -10,8 +10,12 @@
   "assets": {
     "directory": "./",
     "binding": "ASSETS",
-    "run_worker_first": ["/api/*"]
+    "run_worker_first": ["/api/*", "/img/*"]
   },
   "ai": { "binding": "AI" },
+  // Galerie d'exemples dessinés par l'IA (espace de stockage créé automatiquement par Cloudflare)
+  "kv_namespaces": [{ "binding": "EXEMPLES" }],
+  // L'IA dessine un exemple toutes les 10 minutes (plafond 120 par jour, dans la partie gratuite)
+  "triggers": { "crons": ["*/10 * * * *"] },
   "observability": { "enabled": true }
 }

@@ -335,6 +335,69 @@ try { var codeInv = new URLSearchParams(location.search).get('invite'); if (code
   } else if (direct) direct.hidden = true;
   } catch (e) { if (window.console) console.error(e); }
 
+
+  // ---------- Galerie mondiale d'EXEMPLES (images dessinées par l'IA MAKCISS, jamais à vendre) ----------
+  try {
+  var MOTEUR = 'https://makcisscapital-site.makancissoko999.workers.dev';
+  var boite = null;
+  function ouvrir(x) {
+    if (!boite) {
+      boite = document.createElement('dialog'); boite.className = 'galerie-boite';
+      boite.addEventListener('click', function (e) { if (e.target === boite) boite.close(); });
+      document.body.appendChild(boite);
+    }
+    boite.innerHTML = '';
+    var fermer = el('button', 'galerie-fermer', '✕'); fermer.type = 'button'; fermer.setAttribute('aria-label', 'Fermer'); fermer.addEventListener('click', function () { boite.close(); });
+    var img = document.createElement('img'); img.src = MOTEUR + x.image; img.alt = x.titre;
+    var info = el('div', 'galerie-boite-info');
+    info.appendChild(el('span', 'badge-exemple', 'EXEMPLE'));
+    info.appendChild(el('h3', null, x.titre));
+    info.appendChild(el('p', 'galerie-lieu', '📍 ' + x.ville + ', ' + x.pays + ' · ' + x.categorie));
+    info.appendChild(el('p', 'galerie-prix', 'Prix indicatif : ' + Number(x.prix).toLocaleString(LOC) + ' ' + x.devise + ' / ' + x.unite));
+    info.appendChild(el('p', 'galerie-note', 'Image d’exemple dessinée par l’IA MAKCISS : ce produit n’est pas à vendre. Il montre ce que vous pouvez vendre ou acheter ici.'));
+    var a = el('a', 'bouton bouton-plein', 'Vendre un produit comme celui-ci'); a.href = 'app.html#inscription-vendeur';
+    var b = el('a', 'bouton', 'Je cherche ce produit'); b.href = 'app.html#inscription';
+    var act = el('div', 'galerie-boite-actions'); act.appendChild(a); act.appendChild(b); info.appendChild(act);
+    boite.appendChild(fermer); boite.appendChild(img); boite.appendChild(info);
+    if (boite.showModal) boite.showModal(); else boite.setAttribute('open', '');
+  }
+  document.querySelectorAll('[data-galerie]').forEach(function (sec) {
+    var grille = sec.querySelector('.galerie-grille'), plus = sec.querySelector('.galerie-plus'), compte = sec.querySelector('.galerie-compte');
+    var fc = sec.querySelector('.galerie-cat'), fp = sec.querySelector('.galerie-pays');
+    var n = parseInt(sec.getAttribute('data-n') || '24', 10), page = 0;
+    function carte(x) {
+      var c = el('button', 'galerie-carte'); c.type = 'button';
+      c.setAttribute('aria-label', 'Exemple : ' + x.titre + ', ' + x.ville + ', ' + x.pays);
+      var f = el('span', 'galerie-photo');
+      var img = document.createElement('img'); img.loading = 'lazy'; img.decoding = 'async'; img.alt = ''; img.src = MOTEUR + x.image;
+      f.appendChild(img); f.appendChild(el('span', 'badge-exemple', 'EXEMPLE'));
+      c.appendChild(f);
+      var t = el('span', 'galerie-texte');
+      t.appendChild(el('strong', null, x.titre));
+      t.appendChild(el('span', 'galerie-lieu', '📍 ' + x.ville + ', ' + x.pays));
+      t.appendChild(el('span', 'galerie-prix', Number(x.prix).toLocaleString(LOC) + ' ' + x.devise));
+      c.appendChild(t);
+      c.addEventListener('click', function () { ouvrir(x); });
+      return c;
+    }
+    function charger(ajout) {
+      var q = '?n=' + n + '&page=' + page + (fc && fc.value ? '&categorie=' + encodeURIComponent(fc.value) : '') + (fp && fp.value ? '&pays=' + encodeURIComponent(fp.value) : '');
+      fetch(MOTEUR + '/api/exemples' + q).then(function (r) { if (!r.ok) throw new Error(); return r.json(); }).then(function (d) {
+        if (!ajout) grille.innerHTML = '';
+        if (!d.prets) { sec.hidden = true; return; }
+        sec.hidden = false;
+        if (compte) compte.textContent = d.prets.toLocaleString(LOC) + ' exemples déjà dessinés sur ' + Number(d.objectif).toLocaleString(LOC) + ', de nouveaux chaque jour.';
+        (d.items || []).forEach(function (x) { grille.appendChild(carte(x)); });
+        if (!d.items.length && !ajout) grille.appendChild(el('p', 'galerie-vide', 'Pas encore d’exemple pour ce choix : l’IA en dessine de nouveaux chaque jour.'));
+        if (plus) plus.hidden = (page + 1) * n >= d.total;
+      }).catch(function () { if (!ajout) sec.hidden = true; });
+    }
+    if (plus) plus.addEventListener('click', function () { page++; charger(true); });
+    [fc, fp].forEach(function (s) { if (s) s.addEventListener('change', function () { page = 0; charger(false); }); });
+    charger(false);
+  });
+  } catch (e) { if (window.console) console.error(e); }
+
   // ---------- Désinscription : l'adresse n'est plus jamais contactée ----------
   var desin = document.getElementById('desinscription');
   if (desin && window.supabase && window.MAKCISS_CONFIG) {
