@@ -8,7 +8,9 @@
 const SB = "https://enwpmycfpbuavyvihiov.supabase.co";
 const CLE_PUBLIQUE = "sb_publishable_SpeotWapYAw7NnPf1fwngw_2QrM_8Ei"; // clé publique (déjà visible dans le site)
 const ORIGINES = ["https://makcisscapital.com", "https://www.makcisscapital.com"];
-const MODELE_TEXTE = "@cf/meta/llama-3.1-8b-instruct";
+// Modèles de texte, du premier choix au secours : si Cloudflare en retire un, le suivant prend le relais tout seul.
+const MODELES_TEXTE = ["@cf/google/gemma-4-26b-a4b-it", "@cf/mistralai/mistral-small-3.1-24b-instruct", "@cf/meta/llama-3.3-70b-instruct-fp8-fast"];
+const MODELE_TEXTE = MODELES_TEXTE[0];
 const MODELE_IMAGE = "@cf/black-forest-labs/flux-1-schnell";
 const LANGUES = { fr: "français", es: "espagnol", en: "anglais" };
 
@@ -35,11 +37,21 @@ async function rpc(jeton, nom, args) {
 }
 
 async function ecrire(env, systeme, demande, max = 900) {
-  const r = await env.AI.run(MODELE_TEXTE, {
-    messages: [{ role: "system", content: systeme }, { role: "user", content: demande }],
-    max_tokens: Math.min(max, 1024),
-  });
-  return String(r?.response ?? "").trim();
+  let derniere;
+  for (const modele of MODELES_TEXTE) {
+    try {
+      const r = await env.AI.run(modele, {
+        messages: [{ role: "system", content: systeme }, { role: "user", content: demande }],
+        max_tokens: Math.min(max, 1024),
+      });
+      // Les modèles récents répondent soit en « response », soit au format « choices »
+      const t = typeof r?.response === "string" ? r.response
+        : (r?.choices?.[0]?.message?.content ?? (typeof r === "string" ? r : ""));
+      if (String(t).trim()) return String(t).trim();
+      derniere = new Error("Réponse vide");
+    } catch (e) { derniere = e; }
+  }
+  throw derniere || new Error("IA indisponible");
 }
 
 function lireJSON(t) {
@@ -113,7 +125,7 @@ async function sante(req, env) {
   let d;
   try {
     const t = await ecrire(env, "Réponds en français, en 6 mots au plus.", "Dis bonjour aux vendeurs de MAKCISS CAPITAL.", 30);
-    d = { ia: t ? "ok" : "vide", reponse: t, moteur: MODELE_TEXTE, le: new Date().toISOString() };
+    d = { ia: t ? "ok" : "vide", reponse: t, moteurs: MODELES_TEXTE, le: new Date().toISOString() };
   } catch (e) { d = { ia: "erreur", detail: String(e?.message || e).slice(0, 200) }; }
   const r = new Response(JSON.stringify(d), { headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "public, max-age=3600" } });
   if (d.ia === "ok") await cache.put(cle, r.clone());
