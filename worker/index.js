@@ -158,19 +158,58 @@ async function apiExemples(req, env) {
   const total = items.length;
   const n = Math.min(parseInt(u.searchParams.get("n") || "24", 10) || 24, 60);
   const page = Math.max(parseInt(u.searchParams.get("page") || "0", 10) || 0, 0);
-  items = items.slice(page * n, page * n + n).map(({ prompt, ...x }) => ({ ...x, image: "/img/ex/" + x.id + ".jpg" }));
-  return new Response(JSON.stringify({ total, prets: ok.size, objectif: 1214, items }), {
-    headers: { ...cors(req), "Content-Type": "application/json; charset=utf-8", "Cache-Control": "public, max-age=300" } });
+  const v = await visiteur(req, env);
+  items = items.map(({ prompt, ...x }) => pourVisiteur({ ...x, image: "/img/ex/" + x.id + ".jpg" }, v));
+  items.sort((a, b) => (b.code === v.code) - (a.code === v.code) || b.livrable - a.livrable); // chez vous et livrable d'abord
+  items = items.slice(page * n, page * n + n);
+  return new Response(JSON.stringify({ total, prets: ok.size, objectif: 1214, visiteur: { code: v.code, nom: v.nom, devise: v.devise }, items }), {
+    headers: { ...cors(req), "Content-Type": "application/json; charset=utf-8", "Cache-Control": "private, max-age=300" } });
 }
 
+
+
+// ---------- Le visiteur : son pays (vu par Cloudflare), sa zone de livraison et sa monnaie ----------
+const NOMS = { ML: "Mali", SN: "Sénégal", CI: "Côte d'Ivoire", BF: "Burkina Faso", NE: "Niger", GN: "Guinée", GH: "Ghana", TG: "Togo", BJ: "Bénin", NG: "Nigeria", MR: "Mauritanie", GM: "Gambie",
+  MA: "Maroc", DZ: "Algérie", TN: "Tunisie", EG: "Égypte", CM: "Cameroun", GA: "Gabon", CD: "RD Congo", CG: "Congo", FR: "France", ES: "Espagne", BE: "Belgique", DE: "Allemagne", IT: "Italie",
+  PT: "Portugal", NL: "Pays-Bas", CH: "Suisse", GB: "Royaume-Uni", IE: "Irlande", US: "États-Unis", CA: "Canada", BR: "Brésil", MX: "Mexique", CN: "Chine", IN: "Inde", TR: "Turquie", AE: "Émirats arabes unis", SA: "Arabie saoudite" };
+const ZONE_DE = (c) => /^(ML|SN|CI|BF|NE|GN|GH|TG|BJ|NG|MR|GM|GW|SL|LR|CV)$/.test(c) ? "Afrique de l'Ouest"
+  : /^(MA|DZ|TN|LY|EG)$/.test(c) ? "Afrique du Nord"
+  : /^(FR|ES|BE|DE|IT|PT|NL|LU|AT|IE|GR|FI|SE|DK|PL|CZ|SK|HU|RO|BG|HR|SI|EE|LV|LT|CY|MT|GB|CH|NO|IS)$/.test(c) ? "Europe"
+  : /^(US|CA|MX|BR|AR|CL|CO|PE|EC|VE|UY|PY|BO|CR|PA|DO|CU|GT|HN|SV|NI|HT|JM)$/.test(c) ? "Amériques" : "Ailleurs";
+const MONNAIE = (c) => /^(FR|ES|BE|DE|IT|PT|NL|LU|AT|IE|GR|FI|SK|SI|EE|LV|LT|CY|MT|HR)$/.test(c) ? "EUR"
+  : /^(ML|SN|CI|BF|NE|TG|BJ|GW)$/.test(c) ? "XOF" : /^(CM|GA|CG|TD|CF|GQ)$/.test(c) ? "XAF"
+  : ({ GB: "GBP", US: "USD", CA: "CAD", CH: "CHF", CN: "CNY", IN: "INR", BR: "BRL", MA: "MAD", NG: "NGN", JP: "JPY", TR: "TRY", ZA: "ZAR", MX: "MXN", AU: "AUD", PL: "PLN", SE: "SEK", NO: "NOK", DK: "DKK" })[c] || "USD";
+const TAUX_SECOURS = { MAD: 10.9, NGN: 1700, GNF: 9300, GHS: 16.5 }; // monnaies absentes de la Banque centrale européenne (approximatif)
+async function visiteur(req, env) {
+  const code = String(req.cf?.country || "FR").toUpperCase();
+  let taux = {};
+  try { taux = (await (await env.ASSETS.fetch(new Request("https://makcisscapital.com/data/devises.json"))).json()).taux || {}; } catch (e) {}
+  return { code, nom: NOMS[code] || code, zone: ZONE_DE(code), devise: MONNAIE(code), taux: { ...TAUX_SECOURS, ...taux } };
+}
+function livrable(x, v) {
+  if (x.code === v.code) return true;
+  const l = x.livraison || [];
+  return l.includes("Monde") || l.includes(v.zone);
+}
+function pourVisiteur(x, v) {
+  const y = { ...x, livrable: livrable(x, v) };
+  const a = v.taux[x.devise], b = v.taux[v.devise];
+  if (x.devise !== v.devise && a && b) {
+    const p = x.prix / a * b;
+    y.prix_visiteur = p >= 100 ? Math.round(p / 10) * 10 : Math.round(p * 10) / 10; y.devise_visiteur = v.devise;
+  }
+  return y;
+}
 
 // Vitrine façon application média : à la une, catégories, pays (images prêtes seulement)
 async function apiVitrine(req, env) {
   const liste = await prets(env);
   const rang = new Map(liste.map((id, i) => [id, i]));
+  const v = await visiteur(req, env);
   const tous = (await listeExemples(env)).filter((x) => rang.has(x.id))
     .sort((a, b) => rang.get(b.id) - rang.get(a.id)) // les plus récents d'abord
-    .map(({ prompt, ...x }) => ({ ...x, image: "/img/ex/" + x.id + ".jpg" }));
+    .map(({ prompt, ...x }) => pourVisiteur({ ...x, image: "/img/ex/" + x.id + ".jpg" }, v));
+  const chezVous = tous.filter((x) => x.code === v.code).concat(tous.filter((x) => x.code !== v.code && x.livrable)).slice(0, 16);
   const grouper = (cle, max) => {
     const g = {};
     for (const x of tous) { (g[x[cle]] = g[x[cle]] || []); if (g[x[cle]].length < max) g[x[cle]].push(x); }
@@ -179,8 +218,9 @@ async function apiVitrine(req, env) {
   // À la une : un par catégorie, pour la variété
   const vus = new Set(), une = [];
   for (const x of tous) { if (!vus.has(x.categorie)) { vus.add(x.categorie); une.push(x); } if (une.length >= 6) break; }
-  return new Response(JSON.stringify({ prets: liste.length, objectif: 1214, une, nouveautes: tous.slice(0, 16), categories: grouper("categorie", 16), pays: grouper("pays", 16) }), {
-    headers: { ...cors(req), "Content-Type": "application/json; charset=utf-8", "Cache-Control": "public, max-age=300" } });
+  return new Response(JSON.stringify({ prets: liste.length, objectif: 1214, visiteur: { code: v.code, nom: v.nom, zone: v.zone, devise: v.devise },
+    chez_vous: chezVous, une, nouveautes: tous.slice(0, 16), categories: grouper("categorie", 16), pays: grouper("pays", 16) }), {
+    headers: { ...cors(req), "Content-Type": "application/json; charset=utf-8", "Cache-Control": "private, max-age=300", "Vary": "Origin" } });
 }
 
 async function imageExemple(req, env, id) {

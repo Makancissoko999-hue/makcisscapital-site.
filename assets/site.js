@@ -336,6 +336,16 @@ try { var codeInv = new URLSearchParams(location.search).get('invite'); if (code
   } catch (e) { if (window.console) console.error(e); }
 
 
+
+  // Livraison et prix « chez vous » (calculés par le moteur selon le pays du visiteur)
+  window.MakLivraison = function (x) {
+    var l = x.livraison || [];
+    if (l.indexOf('Monde') >= 0) return 'Livraison dans le monde entier';
+    if (l.indexOf('Local') >= 0) return 'Livraison en ' + x.pays + ' seulement';
+    return 'Livraison : ' + [x.pays].concat(l).join(', ');
+  };
+  window.MakPrixChezVous = function (x) { return x.prix_visiteur ? '≈ ' + Number(x.prix_visiteur).toLocaleString(LOC) + ' ' + x.devise_visiteur : ''; };
+
   // ---------- Galerie mondiale d'EXEMPLES (images dessinées par l'IA MAKCISS, jamais à vendre) ----------
   try {
   var MOTEUR = 'https://makcisscapital-site.makancissoko999.workers.dev';
@@ -354,6 +364,8 @@ try { var codeInv = new URLSearchParams(location.search).get('invite'); if (code
     info.appendChild(el('h3', null, x.titre));
     info.appendChild(el('p', 'galerie-lieu', '📍 ' + x.ville + ', ' + x.pays + ' · ' + x.categorie));
     info.appendChild(el('p', 'galerie-prix', 'Prix indicatif : ' + Number(x.prix).toLocaleString(LOC) + ' ' + x.devise + ' / ' + x.unite));
+    if (x.prix_visiteur) info.appendChild(el('p', 'galerie-chez-vous', 'Soit ' + window.MakPrixChezVous(x) + ' dans votre monnaie'));
+    info.appendChild(el('p', x.livrable ? 'galerie-livrable oui' : 'galerie-livrable', (x.livrable ? '🚚 Livrable chez vous · ' : '🌍 ') + window.MakLivraison(x)));
     info.appendChild(el('p', 'galerie-note', 'Image d’exemple dessinée par l’IA MAKCISS : ce produit n’est pas à vendre. Il montre ce que vous pouvez vendre ou acheter ici.'));
     var a = el('a', 'bouton bouton-plein', 'Vendre un produit comme celui-ci'); a.href = 'app.html#inscription-vendeur';
     var b = el('a', 'bouton', 'Je cherche ce produit'); b.href = 'app.html#inscription';
@@ -380,6 +392,8 @@ try { var codeInv = new URLSearchParams(location.search).get('invite'); if (code
       t.appendChild(el('strong', null, x.titre));
       t.appendChild(el('span', 'galerie-lieu', '📍 ' + x.ville + ', ' + x.pays));
       t.appendChild(el('span', 'galerie-prix', Number(x.prix).toLocaleString(LOC) + ' ' + x.devise));
+      if (x.prix_visiteur) t.appendChild(el('span', 'galerie-chez-vous', window.MakPrixChezVous(x)));
+      if (x.livrable) f.appendChild(el('span', 'badge-livrable', '🚚 Livrable chez vous'));
       c.appendChild(t);
       c.addEventListener('click', function () { ouvrir(x); });
       return c;
@@ -470,6 +484,8 @@ try { var codeInv = new URLSearchParams(location.search).get('invite'); if (code
       t.appendChild(el('strong', null, x.titre));
       t.appendChild(el('span', 'v-lieu', (DRAP[x.pays] || '📍') + ' ' + x.ville + ', ' + x.pays));
       t.appendChild(el('span', 'v-prix', Number(x.prix).toLocaleString(LOC) + ' ' + x.devise));
+      if (x.prix_visiteur) t.appendChild(el('span', 'v-chez-vous', window.MakPrixChezVous(x)));
+      if (x.livrable) c.appendChild(el('span', 'badge-livrable', '🚚 Livrable chez vous'));
       c.appendChild(t);
       c.addEventListener('click', function () { if (window.MakOuvrir) window.MakOuvrir(x); });
       return c;
@@ -512,6 +528,7 @@ try { var codeInv = new URLSearchParams(location.search).get('invite'); if (code
       });
       // Rangées : nouveautés, puis chaque catégorie, puis chaque pays
       var zone = vit.querySelector('.rangees'); zone.innerHTML = '';
+      if (d.visiteur && d.chez_vous) { var cv = rangee('Livrable chez vous · ' + (DRAP[d.visiteur.nom] || '📍') + ' ' + d.visiteur.nom, d.chez_vous); if (cv) { cv.classList.add('rangee-chez-vous'); zone.appendChild(cv); } }
       var n1 = rangee('Nouveautés du monde', d.nouveautes); if (n1) zone.appendChild(n1);
       d.categories.forEach(function (g) { var r = rangee(COURT[g.nom] || g.nom, g.items, function () { choisirCat(g.nom); }); if (r) zone.appendChild(r); });
       d.pays.forEach(function (g) { var r = rangee((DRAP[g.nom] || '') + ' ' + g.nom, g.items); if (r) zone.appendChild(r); });

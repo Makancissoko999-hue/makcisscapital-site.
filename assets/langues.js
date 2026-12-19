@@ -158,6 +158,7 @@
     ['Place libre : soyez le premier vendeur', 'Plaza libre: sé el primer vendedor', 'Open spot: be the first seller'],
     ['Écrivez, ou touchez le micro et dites-le. Touchez une image pour choisir.', 'Escribe, o toca el micrófono y dilo. Toca una imagen para elegir.', 'Type it, or tap the mic and say it. Tap a picture to choose.'], ['Trier et filtrer', 'Ordenar y filtrar', 'Sort and filter'], ['Tout', 'Todo', 'All'],
     ['Nouveautés du monde', 'Novedades del mundo', 'New from around the world'], ['Voir tout', 'Ver todo', 'See all'],
+    ['🚚 Livrable chez vous', '🚚 Entrega a tu país', '🚚 Delivers to you'], ['Livraison dans le monde entier', 'Entrega en todo el mundo', 'Worldwide delivery'],
     ['Exemples dessinés par l’IA MAKCISS', 'Ejemplos dibujados por la IA de MAKCISS', 'Examples drawn by the MAKCISS AI'], ['Tout se vend sur MAKCISS, partout dans le monde', 'En MAKCISS se vende de todo, en todo el mundo', 'Everything sells on MAKCISS, all over the world'],
     ['Ces images sont des exemples : elles montrent ce que l’on peut vendre et acheter sur MAKCISS. Elles ne sont pas à vendre.', 'Estas imágenes son ejemplos: muestran lo que se puede vender y comprar en MAKCISS. No están a la venta.', 'These images are examples: they show what you can sell and buy on MAKCISS. They are not for sale.'],
     ['Voir plus d’exemples', 'Ver más ejemplos', 'See more examples'], ['Toute la galerie', 'Toda la galería', 'Full gallery'], ['Tous les pays', 'Todos los países', 'All countries'],
@@ -331,6 +332,9 @@
     ['Ce compte est suspendu. Écrivez à makancissoko999@gmail.com pour en connaître la raison.', 'Esta cuenta está suspendida. Escribe a makancissoko999@gmail.com para saber el motivo.', 'This account is suspended. Write to makancissoko999@gmail.com to find out why.']
   ];
   var MOTIFS = [
+    [/^Livrable chez vous · (.+)$/, 'Entrega a tu país · $1', 'Delivers to you · $1'],
+    [/^Livraison en (.+) seulement$/, 'Entrega solo en $1', 'Delivery in $1 only'],
+    [/^Soit (.+) dans votre monnaie$/, 'Unos $1 en tu moneda', 'About $1 in your currency'],
     [/^Prix indicatif : (.+)$/, 'Precio orientativo: $1', 'Indicative price: $1'],
     [/^([\d\s\u202f.,]+) exemples déjà dessinés sur ([\d\s\u202f.,]+), de nouveaux chaque jour\.$/, '$1 ejemplos ya dibujados de $2, nuevos cada día.', '$1 examples drawn so far out of $2, new ones every day.'],
     [/^Livre : (.+)$/, 'Entrega en: $1', 'Delivers to: $1'],
