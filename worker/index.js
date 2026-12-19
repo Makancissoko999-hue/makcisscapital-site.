@@ -294,15 +294,16 @@ async function apiVeille(req, env) {
 // ---------- Musique de MAXIS TV : rap, drill, amapiano, afro, chansons d'amour d'artistes d'aujourd'hui ----------
 // Source : Audius, plateforme où les artistes publient leurs titres pour qu'ils soient écoutés dans les applications
 // (API ouverte, gratuite). Le nom de l'artiste et le lien vers sa page sont affichés sous chaque carte.
+// Chaque région : des recherches (styles) + des « tendances de l'année » par genre Audius.
 const GENRES_MUSIQUE = {
-  AFO: ["amapiano", "afrobeats", "afro love", "naija rap", "afro drill"],
-  AFN: ["moroccan rap", "rai", "maghreb drill", "amapiano", "afro love"],
-  FR: ["rap français", "drill fr", "afro love", "amapiano", "rnb love"],
-  ES: ["reggaeton", "trap latino", "rap español", "amapiano", "rnb love"],
-  EU: ["uk drill", "uk rap", "rnb love", "amapiano", "afrobeats"],
-  AM: ["hip hop", "drill", "rnb love", "baile funk", "reggaeton"],
-  AS: ["desi hip hop", "k-pop", "rap", "rnb love", "amapiano"],
-  MONDE: ["amapiano", "drill", "rap", "rnb love", "afrobeats"],
+  AFO: { q: ["amapiano", "afrobeats", "afro drill", "naija", "afro love"], t: ["Hip-Hop/Rap", "R&B/Soul", "Dancehall"] },
+  AFN: { q: ["moroccan rap", "rai", "maghreb", "amapiano", "afrobeats"], t: ["Hip-Hop/Rap", "R&B/Soul"] },
+  FR: { q: ["rap français", "drill fr", "afro", "amapiano", "rnb"], t: ["Hip-Hop/Rap", "R&B/Soul"] },
+  ES: { q: ["reggaeton", "trap latino", "rap español", "amapiano", "bachata"], t: ["Latin", "Hip-Hop/Rap", "R&B/Soul"] },
+  EU: { q: ["uk drill", "uk rap", "amapiano", "afrobeats", "rnb"], t: ["Hip-Hop/Rap", "R&B/Soul", "Pop"] },
+  AM: { q: ["drill", "rnb", "baile funk", "reggaeton", "amapiano"], t: ["Hip-Hop/Rap", "R&B/Soul", "Latin"] },
+  AS: { q: ["desi hip hop", "k-pop", "rnb", "amapiano", "drill"], t: ["Hip-Hop/Rap", "Pop", "R&B/Soul"] },
+  MONDE: { q: ["amapiano", "drill", "afrobeats", "rnb", "reggaeton"], t: ["Hip-Hop/Rap", "R&B/Soul", "Latin", "Dancehall"] },
 };
 function regionMusique(code) {
   if (GENRES_MUSIQUE[code]) return code;
@@ -314,34 +315,38 @@ function regionMusique(code) {
   return z === "Afrique de l'Ouest" ? "AFO" : z === "Afrique du Nord" ? "AFN" : z === "Europe" ? "EU" : z === "Amériques" ? "AM" : "MONDE";
 }
 // Pas de reprises ni de remix de chansons d'autres artistes, pas de contenu explicite, pas d'IA.
-const PAS_ORIGINAL = /remix|flip|edit|cover|bootleg|mashup|sample|snippet|snipet|freestyle|explicit|nsfw|preview|teaser|\(sped|slowed|reverb|8d audio/i;
+const PAS_ORIGINAL = /remix|flip|edit|cover|bootleg|mashup|sample|snippet|snipet|freestyle|explicit|nsfw|preview|teaser|\(sped|slowed|reverb|8d audio|type beat|\(free\)|\[free|free for profit|instrumental|demo|mix\b|dj set|podcast|spoken|poetry|sensual|sexy|sex|drunk|weed|kush|fuck|bitch|nigg|hoe\b|xxx|nude|twerk|🍑|💦|🍆/i;
+const DEPUIS = Date.parse("2024-01-01");
+const recent = (t) => Date.parse(t.release_date || t.created_at || 0) >= DEPUIS;
 const API_AUDIUS = "https://api.audius.co/v1";
-async function chercherAudius(q) {
-  try {
-    const r = await fetch(API_AUDIUS + "/tracks/search?app_name=MAKCISS&limit=50&query=" + encodeURIComponent(q), { headers: { Accept: "application/json" } });
-    const d = await r.json();
-    return (d.data || []).filter((t) => t.is_streamable !== false && !t.is_stream_gated && !t.is_ai_generated && !t.is_delete
-      && !t.parental_warning_type && t.duration >= 60 && t.duration <= 420 && (t.play_count || 0) >= 80
-      && !PAS_ORIGINAL.test((t.title || "") + " " + (t.tags || "") + " " + (t.orig_filename || "")))
-      .map((t) => ({
-        titre: String(t.title || "").trim().slice(0, 80), artiste: String(t.user?.name || t.user?.handle || "").trim().slice(0, 50),
-        style: q, url: API_AUDIUS + "/tracks/" + t.id + "/stream?app_name=MAKCISS", page: "https://audius.co" + (t.permalink || ""),
-        licence: "Audius", duree: t.duration, ecoutes: t.play_count || 0,
-      }));
-  } catch (e) { return []; }
+function propreAudius(liste, style) {
+  return (liste || []).filter((t) => t && t.is_streamable !== false && !t.is_stream_gated && !t.is_ai_generated && !t.is_delete && recent(t)
+      && !t.parental_warning_type && t.duration >= 90 && t.duration <= 360 && (t.play_count || 0) >= 150
+      && !/Podcasts|Spoken Word|Comedy|Audiobooks|Kids/.test(t.genre || "")
+      && !PAS_ORIGINAL.test((t.title || "") + " " + (t.tags || "") + " " + (t.orig_filename || "") + " " + (t.description || "").slice(0, 300)))
+    .sort((a, b) => (b.play_count || 0) - (a.play_count || 0))
+    .map((t) => ({
+      titre: String(t.title || "").trim().slice(0, 80), artiste: String(t.user?.name || t.user?.handle || "").trim().slice(0, 50),
+      style, annee: String(t.release_date || t.created_at || "").slice(0, 4), url: API_AUDIUS + "/tracks/" + t.id + "/stream?app_name=MAKCISS",
+      page: "https://audius.co" + (t.permalink || ""), licence: "Audius", duree: t.duration, ecoutes: t.play_count || 0,
+    }));
 }
+const lireJson = (u) => fetch(u, { headers: { Accept: "application/json" } }).then((r) => r.json()).then((d) => d.data || []).catch(() => []);
+const chercherAudius = (q) => lireJson(API_AUDIUS + "/tracks/search?app_name=MAKCISS&limit=100&sort_method=popular&query=" + encodeURIComponent(q)).then((l) => propreAudius(l, q));
+const tendancesAudius = (g) => lireJson(API_AUDIUS + "/tracks/trending?app_name=MAKCISS&time=year&genre=" + encodeURIComponent(g)).then((l) => propreAudius(l, g));
 async function musiqueEnStock(env, region) {
-  const deja = await env.EXEMPLES.get("musique3:" + region, "json");
+  const deja = await env.EXEMPLES.get("musique4:" + region, "json");
   return deja && deja.morceaux && deja.morceaux.length ? deja : null;
 }
 async function remplirMusique(env, region) {
-  const listes = await Promise.all(GENRES_MUSIQUE[region].map(chercherAudius));
+  const g = GENRES_MUSIQUE[region];
+  const listes = await Promise.all([...g.t.map(tendancesAudius), ...g.q.map(chercherAudius)]);
   const vus = new Set(), morceaux = [];
   // On alterne les styles (amapiano, rap, drill, amour…) pour que chaque carte ait une ambiance différente.
   for (let i = 0; i < 50; i++) for (const l of listes) { const m = l[i]; if (m && !vus.has(m.url)) { vus.add(m.url); morceaux.push(m); } }
   if (!morceaux.length) return null;
   const val = { region, morceaux, quand: Date.now() };
-  await env.EXEMPLES.put("musique3:" + region, JSON.stringify(val));
+  await env.EXEMPLES.put("musique4:" + region, JSON.stringify(val));
   return val;
 }
 // Toutes les 10 minutes, le moteur rafraîchit une région (toutes les 12 heures) : les nouveautés des artistes arrivent seules.
