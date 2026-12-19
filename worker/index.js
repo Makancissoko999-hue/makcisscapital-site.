@@ -315,7 +315,7 @@ function regionMusique(code) {
   return z === "Afrique de l'Ouest" ? "AFO" : z === "Afrique du Nord" ? "AFN" : z === "Europe" ? "EU" : z === "Amériques" ? "AM" : "MONDE";
 }
 // Pas de reprises ni de remix de chansons d'autres artistes, pas de contenu explicite, pas d'IA.
-const PAS_ORIGINAL = /remix|flip|edit|cover|bootleg|mashup|sample|snippet|snipet|freestyle|explicit|nsfw|preview|teaser|\(sped|slowed|reverb|8d audio|type beat|\(free\)|\[free|free for profit|instrumental|demo|mix\b|dj set|podcast|spoken|poetry|sensual|sexy|sex|drunk|weed|kush|fuck|bitch|nigg|hoe\b|xxx|nude|twerk|🍑|💦|🍆/i;
+const PAS_ORIGINAL = /remix|flip|edit|cover|bootleg|mashup|sample|snippet|snipet|freestyle|explicit|nsfw|preview|teaser|\(sped|slowed|reverb|8d audio|type beat|type_|freebeat|version\b|rihanna|drake|\(free\)|\[free|free for profit|instrumental|demo|mix\b|dj set|podcast|spoken|poetry|sensual|sexy|sex|drunk|weed|kush|fuck|bitch|nigg|hoe\b|xxx|nude|twerk|🍑|💦|🍆/i;
 const DEPUIS = Date.parse("2024-01-01");
 const recent = (t) => Date.parse(t.release_date || t.created_at || 0) >= DEPUIS;
 const API_AUDIUS = "https://api.audius.co/v1";
