@@ -354,3 +354,14 @@ button.bouton{cursor:pointer;font:inherit;font-weight:700}
 .app-droite .choix-langue { font: inherit; font-weight: 700; font-size: .8rem; padding: .35rem .4rem; border-radius: 2rem; border: 1px solid rgba(255,255,255,.25); background: rgba(255,255,255,.1); color: #fff; }
 .app-droite .choix-langue option { color: #15204B; }
 .app-haut .logo img, .app-haut .logo svg { flex: none; }
+
+/* Bandeau « Installer MAKCISS » */
+.bandeau-installer{position:fixed;left:.7rem;right:.7rem;bottom:calc(.8rem + env(safe-area-inset-bottom));z-index:60;display:grid;grid-template-columns:auto 1fr auto auto;gap:.7rem;align-items:center;padding:.75rem .8rem;border-radius:1.3rem;background:rgba(14,22,56,.94);color:#fff;box-shadow:0 18px 44px rgba(0,0,0,.35);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);max-width:34rem;margin:0 auto;animation:monte .35s ease}
+.bandeau-installer img{width:2.8rem;height:2.8rem;border-radius:.8rem}
+.bandeau-installer strong{display:block;font-size:1rem}
+.bandeau-installer span{display:block;font-size:.85rem;color:#CDD3F0;line-height:1.35}
+.installer-ok{font:inherit;font-weight:800;border:0;border-radius:2rem;padding:.6rem 1rem;background:linear-gradient(135deg,#FFC93C,#E0A100);color:#0E1638;cursor:pointer}
+.installer-fermer{font:inherit;border:0;background:none;color:#CDD3F0;font-size:1.1rem;cursor:pointer;padding:.3rem}
+@keyframes monte{from{transform:translateY(120%);opacity:0}}
+@media (prefers-reduced-motion:reduce){.bandeau-installer{animation:none}}
+@media (max-width:59.99rem){.app .bandeau-installer{bottom:calc(6.2rem + env(safe-area-inset-bottom))}}

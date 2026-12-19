@@ -490,3 +490,13 @@ h1{font-weight:800}
 @media (min-width:60rem){.choix-langue{order:3;margin-right:0;margin-left:.6rem}}
 .logo svg,.logo img{flex:none}
 @media (max-width:60rem){.entete .contenu{gap:.5rem}.menu-bouton{padding:.45rem .8rem}.choix-langue{margin-right:0}}
+
+/* Bandeau « Installer MAKCISS » */
+.bandeau-installer{position:fixed;left:.7rem;right:.7rem;bottom:calc(.8rem + env(safe-area-inset-bottom));z-index:60;display:grid;grid-template-columns:auto 1fr auto auto;gap:.7rem;align-items:center;padding:.75rem .8rem;border-radius:1.3rem;background:rgba(14,22,56,.94);color:#fff;box-shadow:0 18px 44px rgba(0,0,0,.35);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);max-width:34rem;margin:0 auto;animation:monte .35s ease}
+.bandeau-installer img{width:2.8rem;height:2.8rem;border-radius:.8rem}
+.bandeau-installer strong{display:block;font-size:1rem}
+.bandeau-installer span{display:block;font-size:.85rem;color:#CDD3F0;line-height:1.35}
+.installer-ok{font:inherit;font-weight:800;border:0;border-radius:2rem;padding:.6rem 1rem;background:linear-gradient(135deg,#FFC93C,#E0A100);color:#0E1638;cursor:pointer}
+.installer-fermer{font:inherit;border:0;background:none;color:#CDD3F0;font-size:1.1rem;cursor:pointer;padding:.3rem}
+@keyframes monte{from{transform:translateY(120%);opacity:0}}
+@media (prefers-reduced-motion:reduce){.bandeau-installer{animation:none}}

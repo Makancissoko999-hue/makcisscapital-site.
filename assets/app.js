@@ -68,9 +68,10 @@ function icone(nom) {
   return s;
 }
 const remise = p => p.prix_barre && Number(p.prix_barre) > Number(p.prix) ? Math.round((1 - p.prix / p.prix_barre) * 100) : 0;
-const argent = (m, d) => Number(m).toLocaleString('fr-FR', {maximumFractionDigits: 2}) + ' ' + d;
-const date = iso => new Date(iso).toLocaleString('fr-FR', {dateStyle: 'medium', timeStyle: 'short'});
-const heure = iso => new Date(iso).toLocaleTimeString('fr-FR', {hour: '2-digit', minute: '2-digit'});
+const LOC = ({fr: 'fr-FR', es: 'es-ES', en: 'en-GB'})[(window.MakLangue && window.MakLangue.langue) || 'fr'];
+const argent = (m, d) => Number(m).toLocaleString(LOC, {maximumFractionDigits: 2}) + ' ' + d;
+const date = iso => new Date(iso).toLocaleString(LOC, {dateStyle: 'medium', timeStyle: 'short'});
+const heure = iso => new Date(iso).toLocaleTimeString(LOC, {hour: '2-digit', minute: '2-digit'});
 function alerte(texte, type = 'erreur') { return h('div', {class: 'alerte alerte-' + type, role: type === 'erreur' ? 'alert' : 'status'}, texte); }
 function vide(titre, texte, action) { return h('div', {class: 'vide carte'}, h('strong', {}, titre), h('p', {}, texte), action || null); }
 function erreurLisible(e) {
@@ -372,7 +373,7 @@ async function vueProduit(id) {
     h('div', {class: 'fiche'},
       h('div', {class: 'pile'},
         p.photos.length ? h('div', {class: 'galerie'}, p.photos.map(c => h('img', {src: photoPublique(c), alt: p.titre, loading: 'lazy'}))) : h('div', {class: 'produit-image', style: 'border-radius:.9rem'}, 'Pas de photo'),
-        h('div', {class: 'carte'}, h('h1', {style: 'font-size:1.8rem'}, p.titre), h('p', {class: 'prix', style: 'margin:.5rem 0'}, argent(p.prix, p.devise) + ' / ' + p.unite, remise(p) ? h('s', {class: 'prix-barre'}, ' ' + argent(p.prix_barre, p.devise)) : null, remise(p) ? h('span', {class: 'badge-promo en-ligne'}, '-' + remise(p) + ' % jusqu’au ' + new Date(p.promo_fin).toLocaleDateString('fr-FR')) : null),
+        h('div', {class: 'carte'}, h('h1', {style: 'font-size:1.8rem'}, p.titre), h('p', {class: 'prix', style: 'margin:.5rem 0'}, argent(p.prix, p.devise) + ' / ' + p.unite, remise(p) ? h('s', {class: 'prix-barre'}, ' ' + argent(p.prix_barre, p.devise)) : null, remise(p) ? h('span', {class: 'badge-promo en-ligne'}, '-' + remise(p) + ' % jusqu’au ' + new Date(p.promo_fin).toLocaleDateString(LOC)) : null),
           h('p', {class: 'meta'}, p.categorie + (p.stock_disponible != null ? ' · ' + p.stock_disponible + ' disponibles' : '')),
           p.pays_livraison.length ? h('p', {class: 'meta'}, 'Livraison possible : ' + p.pays_livraison.join(', ')) : null,
           h('p', {style: 'margin-top:1rem;white-space:pre-line'}, p.description),
@@ -896,7 +897,7 @@ async function vueVendre() {
   sb.rpc('opportunites_pour_moi').then(({data, error}) => opportunites.replaceChildren(error ? alerte(error.message) : data && data.length
     ? h('div', {class: 'pile'}, h('p', {class: 'aide'}, 'Des administrations et des projets achètent ce que vous vendez. Ouvrez l’annonce officielle pour voir les conditions et y répondre. MAKCISS vous aide : écrivez-nous dans Messages.'),
         ...data.slice(0, 15).map(r => h('article', {class: 'carte opportunite'},
-          h('div', {class: 'ligne'}, h('span', {class: 'etat etat-construction'}, r.secteur), h('span', {class: 'meta'}, r.date_limite ? 'Avant le ' + new Date(r.date_limite).toLocaleDateString('fr-FR') : '')),
+          h('div', {class: 'ligne'}, h('span', {class: 'etat etat-construction'}, r.secteur), h('span', {class: 'meta'}, r.date_limite ? 'Avant le ' + new Date(r.date_limite).toLocaleDateString(LOC) : '')),
           h('strong', {}, r.titre), h('p', {class: 'meta'}, [r.acheteur, r.pays].filter(Boolean).join(' · ')),
           h('a', {class: 'bouton bouton-petit bouton-indigo', href: r.lien, target: '_blank', rel: 'noopener'}, 'Voir l’annonce officielle'))))
     : h('p', {class: 'meta'}, 'Quand un grand acheteur (administration, projet international) cherchera ce que vous vendez, il apparaîtra ici et vous serez prévenu. Publiez vos produits dans la bonne catégorie.')));
@@ -1086,7 +1087,7 @@ async function vosPublicites(bloc) {
     liste.replaceChildren(...(data.length ? data.map(a => h('article', {class: 'carte carte-pub'},
       h('img', {src: pubPublique(a.image), alt: ''}),
       h('div', {}, h('div', {class: 'ligne'}, h('h3', {}, a.titre), h('span', {class: 'etat ' + (a.statut === 'publie' ? 'etat-service' : 'etat-construction')},
-        a.statut === 'publie' ? (new Date(a.fin_le) > new Date() ? 'En ligne jusqu’au ' + new Date(a.fin_le).toLocaleDateString('fr-FR') : 'Terminée') : ETATS_PROD[a.statut])),
+        a.statut === 'publie' ? (new Date(a.fin_le) > new Date() ? 'En ligne jusqu’au ' + new Date(a.fin_le).toLocaleDateString(LOC) : 'Terminée') : ETATS_PROD[a.statut])),
         a.texte ? h('p', {class: 'meta'}, a.texte) : null,
         h('button', {class: 'bouton bouton-petit bouton-danger', onclick: async () => { if (!confirm('Supprimer cette publicité ?')) return; await sb.from('annonces').delete().eq('id', a.id); charger(); }}, 'Supprimer')))) :
       [vide('Aucune publicité', 'Faites connaître vos produits sur la page d’accueil du marché.')]));
@@ -1098,7 +1099,7 @@ async function vosPublicites(bloc) {
 // ---------- Avis et signalements ----------
 function etoiles(note, nb) {
   if (!nb) return h('span', {class: 'meta'}, 'Pas encore d’avis');
-  return h('span', {class: 'etoiles', 'aria-label': note + ' sur 5, ' + nb + ' avis'}, '★'.repeat(Math.round(note)) + '☆'.repeat(5 - Math.round(note)), h('span', {class: 'meta'}, ' ' + Number(note).toLocaleString('fr-FR') + ' · ' + nb + ' avis'));
+  return h('span', {class: 'etoiles', 'aria-label': note + ' sur 5, ' + nb + ' avis'}, '★'.repeat(Math.round(note)) + '☆'.repeat(5 - Math.round(note)), h('span', {class: 'meta'}, ' ' + Number(note).toLocaleString(LOC) + ' · ' + nb + ' avis'));
 }
 function formAvis(c, apres) {
   const msg = h('div');
@@ -1232,7 +1233,7 @@ async function blocArgentFondateur(bloc) {
   bloc.replaceChildren(msg,
     h('div', {class: 'carte'}, h('h3', {}, 'Bilan'), bilan && bilan.length ? h('div', {class: 'defile'}, h('table', {class: 'tableau'},
       h('thead', {}, h('tr', {}, ['Devise', 'Dû', 'À vérifier', 'Encaissé ce mois', 'Encaissé total'].map(t => h('th', {}, t)))),
-      h('tbody', {}, bilan.map(b => h('tr', {}, h('td', {}, b.devise), ...[b.du, b.declare, b.encaisse_mois, b.encaisse_total].map(x => h('td', {}, x ? Number(x).toLocaleString('fr-FR') : '—')))))))
+      h('tbody', {}, bilan.map(b => h('tr', {}, h('td', {}, b.devise), ...[b.du, b.declare, b.encaisse_mois, b.encaisse_total].map(x => h('td', {}, x ? Number(x).toLocaleString(LOC) : '—')))))))
       : h('p', {class: 'meta'}, 'Aucune facture pour l’instant : elles naissent à chaque vente livrée et à chaque abonnement.'),
       retards && retards.length ? h('p', {class: 'meta', style: 'margin-top:.5rem'}, new Set(retards.map(r => r.vendeur_id)).size + ' vendeur(s) en retard de plus de 30 jours : ' + totaux(retards)) : null),
     h('h3', {style: 'margin-top:1rem'}, 'Paiements déclarés à vérifier'),
@@ -1849,7 +1850,7 @@ async function vuePrive() {
   const dessinerR = () => {
     const l = (rs || []).filter(r => !filtreR.value || r.secteur === filtreR.value);
     listeR.replaceChildren(...(l.length ? l.map(r => h('article', {class: 'carte opportunite'},
-      h('div', {class: 'ligne'}, h('span', {class: 'etat etat-construction'}, r.secteur), h('span', {class: 'meta'}, r.date_limite ? 'Date limite : ' + new Date(r.date_limite).toLocaleDateString('fr-FR') : 'Sans date limite')),
+      h('div', {class: 'ligne'}, h('span', {class: 'etat etat-construction'}, r.secteur), h('span', {class: 'meta'}, r.date_limite ? 'Date limite : ' + new Date(r.date_limite).toLocaleDateString(LOC) : 'Sans date limite')),
       h('a', {href: r.lien, target: '_blank', rel: 'noopener'}, h('strong', {}, r.titre)),
       h('p', {class: 'meta'}, 'Acheteur : ' + [r.acheteur, r.pays, r.zone === 'Europe' ? 'achat public européen' : 'projet Banque mondiale'].filter(Boolean).join(' · ')),
       h('p', {class: nbV[r.secteur] ? 'opp-vendeurs ok' : 'opp-vendeurs'}, nbV[r.secteur] ? nbV[r.secteur] + ' vendeur(s) MAKCISS peuvent répondre : ils sont prévenus par l’Apporteur d’affaires.' : 'Aucun vendeur MAKCISS dans ce secteur pour l’instant : une piste pour recruter.'))) : [h('p', {class: 'meta'}, 'Aucune opportunité ouverte dans ce secteur.')]));

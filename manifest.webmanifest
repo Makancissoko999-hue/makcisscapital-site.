@@ -8,20 +8,65 @@
   "lang": "fr",
   "icons": [
     {
-      "src": "assets/icone-180.png",
-      "sizes": "180x180",
+      "src": "assets/icone-192.png",
+      "sizes": "192x192",
       "type": "image/png"
     },
     {
       "src": "assets/icone-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     },
     {
-      "src": "assets/logo.svg",
-      "sizes": "any",
-      "type": "image/svg+xml"
+      "src": "assets/icone-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "assets/icone-180.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ],
+  "id": "/app.html",
+  "description": "Le marché du monde dans votre téléphone : acheter, vendre, livrer. Vendeurs vérifiés, paiement direct.",
+  "scope": "/",
+  "categories": [
+    "shopping",
+    "business"
+  ],
+  "shortcuts": [
+    {
+      "name": "Le marché",
+      "url": "/app.html#catalogue",
+      "icons": [
+        {
+          "src": "assets/icone-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Mes commandes",
+      "url": "/app.html#commandes",
+      "icons": [
+        {
+          "src": "assets/icone-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "MAXIS TV",
+      "url": "/app.html#tv",
+      "icons": [
+        {
+          "src": "assets/icone-192.png",
+          "sizes": "192x192"
+        }
+      ]
     }
   ]
 }
