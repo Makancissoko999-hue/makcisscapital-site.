@@ -1514,6 +1514,10 @@ function blocAffairesFondateur() {
             if (error) return msg.replaceChildren(alerte(error.message)); charger();
           }})) : null,
         h('div', {class: 'boutons'},
+          fournisseur && a.fournisseur_email ? h('a', {class: 'bouton bouton-petit bouton-indigo', href: (() => {
+            const lignes = texte.value.split('\n'), objet = (lignes[0] || '').replace(/^Objet\s*:\s*/, '');
+            return 'mailto:' + encodeURIComponent(a.fournisseur_email) + '?subject=' + encodeURIComponent(objet) + '&body=' + encodeURIComponent(lignes.slice(1).join('\n').trim());
+          })(), onclick: e => { e.currentTarget.href = 'mailto:' + encodeURIComponent(a.fournisseur_email) + '?subject=' + encodeURIComponent((texte.value.split('\n')[0] || '').replace(/^Objet\s*:\s*/, '')) + '&body=' + encodeURIComponent(texte.value.split('\n').slice(1).join('\n').trim()); }}, '✉️ Envoyer par email') : null,
           fournisseur ? h('button', {class: 'bouton bouton-petit bouton-ligne', onclick: async () => { try { await navigator.clipboard.writeText(texte.value); msg.replaceChildren(alerte('Texte copié.', 'ok')); } catch (e) {} }}, 'Copier le texte') : null,
           h('button', {class: 'bouton bouton-petit bouton-plein', onclick: async () => {
             if (!fournisseur && !confirm('Envoyer ce message maintenant ?')) return;
@@ -1528,6 +1532,8 @@ function blocAffairesFondateur() {
     return h('article', {class: 'carte affaire'},
       h('div', {class: 'ligne'}, h('strong', {}, a.titre), h('span', {class: 'etat etat-' + (a.etape.startsWith('brouillon') ? 'attente' : ['conclue', 'gagnee'].includes(a.etape) ? 'ok' : '')}, ETAPES[a.etape] || a.etape)),
       h('p', {class: 'meta'}, qui), a.lien ? h('a', {class: 'meta', href: a.lien, target: '_blank', rel: 'noopener'}, 'Voir l’avis officiel') : null,
+      a.fournisseur_nom ? h('p', {class: 'meta'}, a.fournisseur_email ? '✉️ ' + a.fournisseur_email : 'Pas d’email public : cherchez l’entreprise sur LinkedIn ou son site.',
+        a.fournisseur_site ? h('span', {}, ' · ', h('a', {href: /^https?:/.test(a.fournisseur_site) ? a.fournisseur_site : 'https://' + a.fournisseur_site, target: '_blank', rel: 'noopener'}, 'site de l’entreprise')) : null) : null,
       a.commission_proposee ? h('div', {class: 'brouillon-affaire'}, h('strong', {}, 'Le vendeur propose ' + a.commission_proposee + ' % (vous : ' + a.commission_pct + ' %)'),
         h('div', {class: 'boutons'},
           h('button', {class: 'bouton bouton-petit bouton-plein', onclick: async () => { const {error} = await sb.rpc('decider_commission', {p_affaire: a.id, p_accepte: true}); if (error) return msg.replaceChildren(alerte(error.message)); charger(); }}, 'J’accepte ' + a.commission_proposee + ' %'),

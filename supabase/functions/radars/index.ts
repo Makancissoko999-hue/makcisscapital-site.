@@ -104,7 +104,7 @@ function toutes(v: unknown): string[] {
 async function radarFournisseurs(): Promise<Agent> {
   const depuis = new Date(Date.now() - 21 * 864e5).toISOString().slice(0, 10).replaceAll("-", "");
   const d = { notices: await tedPages(`contract-nature IN (supplies) AND form-type=result AND publication-date>=${depuis} SORT BY publication-number DESC`,
-    ["publication-number", "publication-date", "notice-title", "buyer-name", "buyer-country", "classification-cpv", "organisation-name-tenderer", "organisation-country-tenderer"], 4) };
+    ["publication-number", "publication-date", "notice-title", "buyer-name", "buyer-country", "classification-cpv", "organisation-name-tenderer", "organisation-country-tenderer", "organisation-email-tenderer", "organisation-internet-address-tenderer"], 4) };
   const lignes: Record<string, unknown>[] = [], vus = new Set<string>();
   for (const n of (d.notices ?? []) as Record<string, unknown>[]) {
     const num = premier(n["publication-number"]);
@@ -113,11 +113,16 @@ async function radarFournisseurs(): Promise<Agent> {
     if (!num || !secteur) continue;
     const noms = toutes(n["organisation-name-tenderer"]).map((x) => x.trim()).filter(Boolean);
     const pays = toutes(n["organisation-country-tenderer"]);
+    const emails = toutes(n["organisation-email-tenderer"]).map((x) => x.trim().toLowerCase());
+    const sites = toutes(n["organisation-internet-address-tenderer"]).map((x) => x.trim());
+    const assortir = (l: string[], i: number) => (l.length === noms.length ? l[i] : l.length === 1 && noms.length === 1 ? l[0] : null);
+    const emailOk = (e: string | null) => (e && e.length <= 160 && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e) ? e : null);
     noms.slice(0, 10).forEach((nom, i) => {
       const id = ("ted-" + num + "-" + nom.toLowerCase()).slice(0, 200);
       if (vus.has(id)) return; vus.add(id);
       lignes.push({
         id, nom: nom.slice(0, 160), pays: pays.length === noms.length ? pays[i] : (pays.length === 1 ? pays[0] : null), secteur,
+        email: emailOk(assortir(emails, i)), site_web: (assortir(sites, i) ?? "").slice(0, 300) || null,
         contrat: titre.slice(0, 220), acheteur: premier(n["buyer-name"]).slice(0, 140), pays_acheteur: premier(n["buyer-country"]),
         publie: jour(premier(n["publication-date"])), lien: `https://ted.europa.eu/fr/notice/-/detail/${num}`, releve_le: maintenant(),
       });
