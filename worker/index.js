@@ -289,6 +289,17 @@ async function apiVeille(req, env) {
 }
 
 
+// Journal des erreurs de son envoyées par les téléphones (sans donnée personnelle : étape, erreur, navigateur).
+async function apiDiagSon(req, env) {
+  const cle = "diag-son";
+  const liste = (await env.EXEMPLES.get(cle, "json")) || [];
+  if (req.method === "POST") {
+    try { const d = await req.json(); liste.unshift({ quand: new Date().toISOString(), pays: req.cf?.country || "", etape: String(d.etape || "").slice(0, 20), erreur: String(d.erreur || "").slice(0, 160), src: String(d.src || "").slice(0, 120), ua: String(d.ua || "").slice(0, 160), page: String(d.page || "").slice(0, 40) }); } catch (e) {}
+    await env.EXEMPLES.put(cle, JSON.stringify(liste.slice(0, 50)));
+    return new Response("ok", { headers: cors(req) });
+  }
+  return new Response(JSON.stringify(liste), { headers: { ...cors(req), "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" } });
+}
 // ---------- Musique de MAXIS TV : de vrais enregistrements d'artistes, sous licence libre (Wikimedia Commons) ----------
 // Chaque pays a son style ; chaque produit reçoit un morceau différent ; le nom de l'artiste et la licence sont affichés.
 // ---------- Musique de MAXIS TV : rap, drill, amapiano, afro, chansons d'amour d'artistes d'aujourd'hui ----------
@@ -389,6 +400,7 @@ export default {
     if (u.pathname === "/api/vitrine") return apiVitrine(req, env);
     if (u.pathname === "/api/veille") return apiVeille(req, env);
     if (u.pathname === "/api/musique") return apiMusique(req, env);
+    if (u.pathname === "/api/diag-son") return apiDiagSon(req, env);
     const m = u.pathname.match(/^\/img\/ex\/([a-z]{2}-\d{4})\.jpg$/);
     if (m) return imageExemple(req, env, m[1]);
     return env.ASSETS.fetch(req);

@@ -129,7 +129,10 @@
     return morceaux[code];
   }
   function lecteurPret() {
-    if (!lecteur) { lecteur = new Audio(); lecteur.loop = true; lecteur.preload = 'auto'; lecteur.setAttribute('playsinline', ''); }
+    if (!lecteur) {
+      lecteur = new Audio(); lecteur.loop = true; lecteur.preload = 'auto'; lecteur.setAttribute('playsinline', '');
+      lecteur.addEventListener('error', function () { if (lecteur.src.indexOf('data:') !== 0) signaler('fichier', lecteur.error ? {name: 'MediaError', message: String(lecteur.error.code)} : null, lecteur.src); });
+    }
     return lecteur;
   }
   // Appelé DANS le geste de l'utilisateur : le navigateur autorise alors le son pour tout le reste de la visite.
@@ -140,7 +143,7 @@
     a.src = m ? m.url : SILENCE;
     var p = a.play();
     debloque = true;
-    if (p && p.catch) p.catch(function () { debloque = false; majBouton(); });
+    if (p && p.catch) p.catch(function (er) { if (er && er.name === 'AbortError') return; debloque = false; signaler('deblocage', er, a.src); majBouton(); });
     courante = null;
     if (m) { courante = visible; crediter(visible, m); } else jouerCarte(visible);
     majBouton();
@@ -155,6 +158,12 @@
     if (!credit) { credit = el('a', 'tv-credit'); credit.target = '_blank'; credit.rel = 'noopener'; (c.querySelector('.tv-infos') || c).appendChild(credit); }
     credit.textContent = '🎵 ' + m.titre + ' — ' + m.artiste; credit.href = m.page;
   }
+  // Ce qui empêche le son sur un téléphone est envoyé au moteur MAKCISS : on voit la vraie cause, on la corrige.
+  var signales = 0;
+  function signaler(etape, er, src) {
+    if (signales++ > 4) return;
+    try { fetch(MOTEUR + '/api/diag-son', {method: 'POST', headers: {'Content-Type': 'text/plain'}, body: JSON.stringify({etape: etape, erreur: er ? (er.name + ': ' + er.message) : '', src: String(src || '').slice(0, 120), ua: navigator.userAgent, page: location.pathname})}); } catch (e) {}
+  }
   function arreter() { if (lecteur) lecteur.pause(); }
   function jouerCarte(c) {
     if (!c || c === courante) return;
@@ -167,7 +176,7 @@
       var a = lecteurPret();
       if (a.src !== m.url) a.src = m.url;
       a.volume = 0.85;
-      var p = a.play(); if (p && p.catch) p.catch(function () { debloque = false; majBouton(); });
+      var p = a.play(); if (p && p.catch) p.catch(function (er) { if (er && er.name === 'AbortError') return; debloque = false; signaler('lecture', er, m.url); majBouton(); });
       crediter(c, m);
     });
   }
@@ -191,7 +200,8 @@
     document.body.appendChild(bouton);
     // Premier toucher n'importe où sur la page (même pour faire défiler) : la musique démarre.
     function premierGeste() { if (voulu && !debloque) debloquer(); }
-    ['pointerdown', 'touchend', 'keydown', 'click'].forEach(function (t) { document.addEventListener(t, premierGeste, {capture: true, passive: true}); });
+    // Sur téléphone, seuls « touchend » (fin du toucher) et « click » autorisent le son — pas « pointerdown ».
+    ['touchend', 'click', 'keydown'].forEach(function (t) { document.addEventListener(t, premierGeste, {capture: true, passive: true}); });
     var obs = new IntersectionObserver(function (es) {
       es.forEach(function (e) {
         if (e.isIntersecting) listeMorceaux(e.target.dataset.pays || 'MONDE');
