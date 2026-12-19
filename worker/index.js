@@ -308,15 +308,18 @@ const SOURCES_MUSIQUE = {
 // Les pays sans source propre prennent la musique de leur région.
 const REGION_MUSIQUE = { "Afrique de l'Ouest": "ML", "Afrique du Nord": "MA", "Europe": "FR", "Amériques": "BR" };
 const LICENCES_OK = /^(public domain|cc0|cc by(-sa)? [0-9.]+|cc by(-sa)?)$/i;
-const PAS_MUSIQUE = /voix|récit|recit|fable|pronunciation|prononciation|LL-Q|Inleiding|interview|speech|spoken|discours|lecture|palmas|clapping|nombres|conte|poème|poem|news|radio|funèbre|funebre|funeral|mort|deuil|requiem|lament/i;
+const PAS_MUSIQUE = /voix|récit|recit|fable|pronunciation|prononciation|LL-Q|Inleiding|interview|speech|spoken|discours|lecture|palmas|clapping|nombres|conte|poème|poem|news|radio|funèbre|funebre|funeral|mort|deuil|requiem|lament|article|wikipedia|spoken|^File:[A-Za-z]{2,3}-/i;
 const sansHtml = (t) => String(t || "").replace(/<span style="display: none;">.*?<\/span>/g, "").replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/\s+/g, " ").replace(/No machine-readable author provided\.?/i, "").replace(/assumed \(based on copyright claims\)\.?/i, "").replace(/\bat [a-z]{2}\.wikipedia\b/i, "").trim();
+// Les catégories de pays mélangent musique et paroles : on n'y garde que ce qui est clairement de la musique.
+const EST_MUSIQUE = /music|musique|músic|chant|song|danse|dance|kora|balafon|tambour|drum|percussion|guitar|guitare|orchestr|band|chanson|mélodie|melod|instrument|flûte|flute|jazz|samba|gnawa|highlife|griot|xalam|sabar|djemb|ngoni|violon|violin|piano|sonnaille|choeur|chœur|choir|rythme|rhythm|fanfare|oud|luth|lute/i;
 const UA_WIKI = { "User-Agent": "MAKCISS-TV/1.0 (https://makcisscapital.com; makancissoko999@gmail.com)", "Api-User-Agent": "MAKCISS-TV/1.0", "Accept": "application/json" };
-function morceauxDe(d) {
+function morceauxDe(d, exigerMusique) {
   const sortie = [];
   for (const p of (d?.query?.pages || [])) {
     const ii = p.imageinfo?.[0]; if (!ii || p.ns !== 6) continue;
     const m = ii.extmetadata || {}, lic = sansHtml(m.LicenseShortName?.value), duree = ii.duration || 0;
     if (!LICENCES_OK.test(lic) || duree < 45 || duree > 900 || PAS_MUSIQUE.test(p.title)) continue;
+    if (exigerMusique && !EST_MUSIQUE.test(p.title + " " + (m.ObjectName?.value || ""))) continue;
     let url = ii.url.split("?")[0];
     if (!/audio\/mpeg/.test(ii.mime)) url = url.replace("/wikipedia/commons/", "/wikipedia/commons/transcoded/") + "/" + url.split("/").pop() + ".mp3";
     const titre = sansHtml(m.ObjectName?.value) || p.title.replace(/^File:/, "").replace(/\.[a-z0-9]+$/i, "");
@@ -327,22 +330,23 @@ function morceauxDe(d) {
 async function chercherMusique(code, avecRecherche) {
   const src = SOURCES_MUSIQUE[code] || SOURCES_MUSIQUE.MONDE;
   const base = "https://commons.wikimedia.org/w/api.php?action=query&format=json&formatversion=2&prop=imageinfo&iiprop=url|mime|size|extmetadata&iiextmetadatafilter=LicenseShortName|Artist|ObjectName";
-  const urls = src.cat.map((c) => base + "&generator=categorymembers&gcmtype=file&gcmlimit=100&gcmtitle=" + encodeURIComponent("Category:" + c));
-  if (avecRecherche) urls.push(base + "&generator=search&gsrnamespace=6&gsrlimit=50&gsrsearch=" + encodeURIComponent("filetype:audio " + src.q));
+  // Une catégorie « Audio files of <pays> » mélange paroles et musique : on exige des mots de musique dans le titre.
+  const urls = src.cat.map((c) => [base + "&generator=categorymembers&gcmtype=file&gcmlimit=200&gcmtitle=" + encodeURIComponent("Category:" + c), /^Audio_files_of_(the_)?[A-Z]/.test(c) && !/music/.test(c)]);
+  if (avecRecherche) urls.push([base + "&generator=search&gsrnamespace=6&gsrlimit=50&gsrsearch=" + encodeURIComponent("filetype:audio " + src.q), false]);
   const vus = new Set(), tout = [];
-  const reponses = await Promise.all(urls.map((u) => fetch(u, { headers: UA_WIKI }).then((r) => r.json()).catch(() => null)));
-  for (const d of reponses) for (const m of morceauxDe(d)) if (!vus.has(m.url)) { vus.add(m.url); tout.push(m); }
+  const reponses = await Promise.all(urls.map(([u, ex]) => fetch(u, { headers: UA_WIKI }).then((r) => r.json()).then((d) => [d, ex]).catch(() => [null, ex])));
+  for (const [d, ex] of reponses) for (const m of morceauxDe(d, ex)) if (!vus.has(m.url)) { vus.add(m.url); tout.push(m); }
   return tout;
 }
 async function musiqueEnStock(env, code) {
-  const deja = await env.EXEMPLES.get("musique:" + code, "json");
+  const deja = await env.EXEMPLES.get("musique2:" + code, "json");
   return deja && deja.morceaux && deja.morceaux.length ? deja : null;
 }
 async function remplirMusique(env, code, avecRecherche) {
   const morceaux = await chercherMusique(code, avecRecherche);
   if (!morceaux.length) return null;
   const val = { pays: code, morceaux, quand: Date.now() };
-  await env.EXEMPLES.put("musique:" + code, JSON.stringify(val));
+  await env.EXEMPLES.put("musique2:" + code, JSON.stringify(val));
   return val;
 }
 // Toutes les 10 minutes, le moteur complète ou rafraîchit (tous les 7 jours) un pays à la fois.
@@ -358,8 +362,14 @@ async function apiMusique(req, env) {
   if (!SOURCES_MUSIQUE[code]) code = REGION_MUSIQUE[ZONE_DE(code)] || "MONDE";
   let val = await musiqueEnStock(env, code);
   if (!val) val = await remplirMusique(env, code, false);
-  if (!val) val = (await musiqueEnStock(env, "MONDE")) || (await musiqueEnStock(env, "ES"));
-  const propres = (val ? val.morceaux : []).filter((m) => !PAS_MUSIQUE.test(m.titre + " " + decodeURIComponent(m.url)))
+  // Repli : la musique de la région, puis le monde.
+  for (const autre of [REGION_MUSIQUE[ZONE_DE(code)], "MONDE", "ES"]) {
+    if (val && val.morceaux.length >= 3) break;
+    if (!autre || autre === code) continue;
+    const v = (await musiqueEnStock(env, autre)) || (await remplirMusique(env, autre, false));
+    if (v) val = { ...v, morceaux: [...(val ? val.morceaux : []), ...v.morceaux] };
+  }
+  const propres = (val ? val.morceaux : []).filter((m) => !PAS_MUSIQUE.test("File:" + decodeURIComponent(m.url.split("/").pop())) && !PAS_MUSIQUE.test(m.titre))
     .map((m) => ({ ...m, artiste: /^(unknown author|artiste inconnu|anonymous)/i.test(m.artiste) ? "Musique traditionnelle" : m.artiste }));
   const ok = propres.length > 0;
   return new Response(JSON.stringify({ pays: code, morceaux: propres }), { headers: { ...cors(req), "Content-Type": "application/json; charset=utf-8", "Cache-Control": ok ? "public, max-age=3600" : "no-store" } });
