@@ -441,86 +441,160 @@ async function vueProduit(id) {
 
 
 // ---------- Mon portefeuille ----------
-// Tout ce que le membre a acheté, vendu, livré, payé ou doit, avec un reçu pour chaque opération.
-// MAKCISS ne garde jamais d'argent : ce portefeuille est le relevé fidèle des échanges, tiré des données
-// protégées par le registre inaltérable (aucune commande, facture ni paiement ne peut être effacé).
+// Il fait le travail : le client PAIE (il voit les moyens du vendeur, paie, déclare avec la référence et une photo),
+// le vendeur CONFIRME la réception ou la CONTESTE, les soldes se calculent sur les paiements confirmés,
+// chaque opération a son reçu. Tout passe par le registre inaltérable. MAKCISS ne touche jamais l'argent.
 async function vuePortefeuille() {
-  const zone = h('div', {class: 'pile'});
-  coque('portefeuille', [h('div', {class: 'titre-vue'}, h('h1', {}, moi.role === 'fondateur' ? 'Portefeuille de la plateforme' : 'Mon portefeuille')),
-    h('div', {class: 'carte regle-argent'}, h('span', {class: 'grand-picto petit'}, icone('bouclier')),
-      h('p', {}, h('strong', {}, 'Rien ne peut être effacé. '), 'Chaque commande, facture et paiement est inscrit dans le registre MAKCISS avec une empreinte numérique. Personne — ni vous, ni le vendeur, ni MAKCISS — ne peut le supprimer ou le modifier en cachette. MAKCISS ne garde jamais votre argent : vous payez le vendeur directement.')),
-    zone]);
+  const zone = h('div', {class: 'pile'}), msg = h('div');
+  coque('portefeuille', [h('div', {class: 'titre-vue'}, h('h1', {}, moi.role === 'fondateur' ? 'Portefeuille de la plateforme' : 'Mon portefeuille')), msg, zone]);
   zone.replaceChildren(h('p', {class: 'meta'}, 'Chargement…'));
-  const [{data: cmds, error: e1}, {data: facts}] = await Promise.all([
+  const [{data: cmds, error: e1}, {data: facts}, {data: pays, error: e2}] = await Promise.all([
     sb.from('commandes').select('id, numero, client_id, vendeur_id, livreur_id, quantite, prix_unitaire, devise, statut, cree_le, modifie_le, produit:produits(titre, unite), client:profils!commandes_client_id_fkey(nom), vendeur:profils!commandes_vendeur_id_fkey(nom, entreprise)').order('cree_le', {ascending: false}).limit(1000),
-    sb.from('factures').select('*').order('cree_le', {ascending: false}).limit(1000)]);
-  if (e1) return zone.replaceChildren(alerte(erreurLisible(e1)));
+    sb.from('factures').select('*').order('cree_le', {ascending: false}).limit(1000),
+    sb.from('paiements').select('*').order('declare_le', {ascending: false}).limit(1000)]);
+  if (e1 || e2) return zone.replaceChildren(alerte(erreurLisible(e1 || e2)));
+  const P = pays || [], C = cmds || [];
   const montant = c => Number(c.quantite) * Number(c.prix_unitaire);
-  const fini = c => c.statut === 'livree', encours = c => ['nouvelle', 'acceptee', 'en_livraison'].includes(c.statut);
   const somme = (liste, f) => { const t = {}; liste.forEach(x => { t[x.devise] = (t[x.devise] || 0) + f(x); }); return t; };
   const lire = t => Object.keys(t).length ? Object.entries(t).map(([d, m]) => argent(m, d)).join(' + ') : '0';
-  const achats = (cmds || []).filter(c => c.client_id === moi.id), ventes = (cmds || []).filter(c => c.vendeur_id === moi.id), courses = (cmds || []).filter(c => c.livreur_id === moi.id);
-  const fx = ['vendeur', 'fondateur'].includes(moi.role) ? (facts || []) : [], dues = fx.filter(f => f.statut !== 'payee' && f.statut !== 'annulee'), payees = fx.filter(f => f.statut === 'payee');
-  const tuile = (titre, valeur, detail) => h('article', {class: 'carte tuile-portefeuille'}, h('p', {class: 'meta'}, titre), h('p', {class: 'prix'}, valeur), detail ? h('p', {class: 'aide'}, detail) : null);
+  const mt = x => Number(x.montant);
+  const paieDe = id => P.find(p => p.commande_id === id && p.statut !== 'conteste');
+  const recus = P.filter(p => p.beneficiaire_id === moi.id), verses = P.filter(p => p.payeur_id === moi.id);
+  const fx = ['vendeur', 'fondateur'].includes(moi.role) ? (facts || []) : [];
+  const dues = fx.filter(f => !['payee', 'annulee'].includes(f.statut));
+  const tuile = (titre, valeur, detail, classe) => h('article', {class: 'carte tuile-portefeuille ' + (classe || '')}, h('p', {class: 'meta'}, titre), h('p', {class: 'prix'}, valeur), detail ? h('p', {class: 'aide'}, detail) : null);
+
+  // 1. Soldes réels (calculés sur les paiements, pas sur des estimations)
   const tuiles = [];
   if (moi.role === 'fondateur') {
-    const tout = cmds || [];
-    tuiles.push(tuile('Ventes livrées sur la plateforme', lire(somme(tout.filter(fini), montant)), tout.filter(fini).length + ' commande(s)'),
-      tuile('Commandes en cours', lire(somme(tout.filter(encours), montant)), tout.filter(encours).length + ' commande(s)'),
-      tuile('Commissions encaissées par MAKCISS', lire(somme(payees, f => Number(f.montant))), payees.length + ' facture(s) payée(s)'),
-      tuile('Commissions à recevoir', lire(somme(dues, f => Number(f.montant))), dues.length + ' facture(s)'));
+    tuiles.push(tuile('Paiements confirmés entre membres', lire(somme(P.filter(p => p.statut === 'confirme'), mt)), P.filter(p => p.statut === 'confirme').length + ' paiement(s)', 'ok'),
+      tuile('En attente de confirmation', lire(somme(P.filter(p => p.statut === 'declare'), mt)), P.filter(p => p.statut === 'declare').length + ' paiement(s)'),
+      tuile('Litiges', String(P.filter(p => p.statut === 'conteste').length), 'paiement(s) contesté(s)', P.some(p => p.statut === 'conteste') ? 'alerte' : ''),
+      tuile('Commissions à recevoir', lire(somme(dues, mt)), dues.length + ' facture(s)'));
   } else {
-    if (achats.length || moi.role === 'client') tuiles.push(tuile('Mes achats reçus', lire(somme(achats.filter(fini), montant)), achats.filter(fini).length + ' commande(s) livrée(s)'),
-      tuile('Mes achats en cours', lire(somme(achats.filter(encours), montant)), achats.filter(encours).length + ' commande(s)'));
-    if (moi.role === 'vendeur') tuiles.push(tuile('Mes ventes livrées (payées directement à vous)', lire(somme(ventes.filter(fini), montant)), ventes.filter(fini).length + ' vente(s)'),
-      tuile('Mes ventes en cours', lire(somme(ventes.filter(encours), montant)), ventes.filter(encours).length + ' vente(s)'),
-      tuile('Je dois à MAKCISS', lire(somme(dues, f => Number(f.montant))), dues.length ? h('a', {href: '#argent'}, 'Voir comment payer') : 'Rien à payer'),
-      tuile('Déjà payé à MAKCISS', lire(somme(payees, f => Number(f.montant))), payees.length + ' facture(s)'));
-    if (moi.role === 'livreur') tuiles.push(tuile('Livraisons effectuées', String(courses.filter(fini).length), courses.filter(encours).length + ' en cours'));
+    if (moi.role === 'vendeur') tuiles.push(tuile('Argent reçu (confirmé par vous)', lire(somme(recus.filter(p => p.statut === 'confirme'), mt)), recus.filter(p => p.statut === 'confirme').length + ' paiement(s)', 'ok'),
+      tuile('À confirmer', lire(somme(recus.filter(p => p.statut === 'declare'), mt)), recus.filter(p => p.statut === 'declare').length + ' paiement(s) déclaré(s) par vos clients'),
+      tuile('Je dois à MAKCISS', lire(somme(dues, mt)), dues.length ? h('a', {href: '#argent'}, 'Voir comment payer') : 'Rien à payer'));
+    tuiles.push(tuile('J’ai payé (confirmé)', lire(somme(verses.filter(p => p.statut === 'confirme'), mt)), verses.filter(p => p.statut === 'confirme').length + ' paiement(s)', 'ok'),
+      tuile('Payé, en attente du vendeur', lire(somme(verses.filter(p => p.statut === 'declare'), mt)), verses.filter(p => p.statut === 'declare').length + ' paiement(s)'));
   }
-  // Historique : chaque opération avec son reçu
+
+  // 2. À payer (client) : commandes acceptées sans paiement déclaré
+  const aPayer = C.filter(c => c.client_id === moi.id && ['acceptee', 'en_livraison', 'livree'].includes(c.statut) && !paieDe(c.id));
+  const blocPayer = aPayer.map(c => {
+    const corps = h('div');
+    const ouvrir = async () => {
+      corps.replaceChildren(h('p', {class: 'meta'}, 'Chargement des moyens du vendeur…'));
+      const {data: pv} = await sb.from('paiement_vendeur').select('moyens, instructions').eq('vendeur_id', c.vendeur_id).maybeSingle();
+      const moyens = pv && pv.moyens && pv.moyens.length ? pv.moyens : MOYENS;
+      const choix = h('select', {required: true}, h('option', {value: ''}, 'Comment avez-vous payé ?'), moyens.map(m => h('option', {value: m}, m)));
+      const ref = h('input', {type: 'text', maxlength: 120, placeholder: 'Référence de la transaction (ex. code Orange Money, Bizum…)'});
+      const photo = h('input', {type: 'file', accept: 'image/*'});
+      const err = h('div');
+      corps.replaceChildren(h('div', {class: 'form'},
+        h('p', {}, h('strong', {}, 'Montant à payer au vendeur : ' + argent(montant(c), c.devise))),
+        pv && pv.instructions ? h('div', {class: 'carte consignes-paiement'}, h('p', {class: 'meta'}, 'Comment payer ' + (c.vendeur ? (c.vendeur.entreprise || c.vendeur.nom) : 'le vendeur') + ' :'),
+          h('p', {style: 'white-space:pre-line'}, pv.instructions),
+          h('button', {class: 'bouton bouton-petit', type: 'button', onclick: e => { navigator.clipboard && navigator.clipboard.writeText(pv.instructions); e.target.textContent = 'Copié ✓'; }}, '📋 Copier')) :
+          h('p', {class: 'meta'}, 'Le vendeur n’a pas encore écrit ses coordonnées de paiement : demandez-les dans « Discuter » depuis vos commandes.'),
+        h('p', {class: 'aide'}, '1. Payez le vendeur directement (MAKCISS ne reçoit jamais votre argent). 2. Revenez ici et déclarez votre paiement. Le vendeur confirme, et c’est inscrit pour toujours.'),
+        h('label', {}, 'Moyen utilisé', choix), h('label', {}, 'Référence', ref), h('label', {}, 'Photo du reçu de paiement (conseillé)', photo), err,
+        h('button', {class: 'bouton bouton-plein', type: 'button', onclick: async e => {
+          if (!choix.value) return err.replaceChildren(alerte('Choisissez le moyen de paiement.'));
+          e.target.disabled = true; err.replaceChildren(h('p', {class: 'meta'}, 'Enregistrement…'));
+          let chemin = null;
+          if (photo.files[0]) {
+            chemin = c.id + '/paiement-' + Date.now() + '-' + photo.files[0].name.replace(/[^\w.-]/g, '_');
+            const {error} = await sb.storage.from('preuves').upload(chemin, photo.files[0]);
+            if (error) { e.target.disabled = false; return err.replaceChildren(alerte('Photo non envoyée : ' + erreurLisible(error))); }
+          }
+          const {error} = await sb.rpc('declarer_paiement', {p_commande: c.id, p_moyen: choix.value, p_reference: ref.value.trim() || null, p_preuve: chemin});
+          if (error) { e.target.disabled = false; return err.replaceChildren(alerte(erreurLisible(error))); }
+          msg.replaceChildren(alerte('Paiement déclaré. Le vendeur est prévenu et doit confirmer la réception.', 'ok'));
+          vuePortefeuille();
+        }}, '✅ J’ai payé — déclarer mon paiement')));
+    };
+    return h('article', {class: 'carte ligne-portefeuille'},
+      h('div', {class: 'ligne'}, h('div', {}, h('h3', {}, (c.produit ? c.produit.titre : 'Commande')), h('p', {class: 'meta'}, c.numero + ' · ' + (c.vendeur ? (c.vendeur.entreprise || c.vendeur.nom) : ''))), h('strong', {}, argent(montant(c), c.devise))),
+      corps, h('div', {class: 'actions'}, h('button', {class: 'bouton bouton-petit bouton-plein', type: 'button', onclick: ouvrir}, '💳 Payer')));
+  });
+
+  // 3. À confirmer (vendeur) : paiements déclarés par les clients
+  const aConfirmer = recus.filter(p => p.statut === 'declare').map(p => {
+    const c = C.find(x => x.id === p.commande_id) || {}, err = h('div');
+    const repondre = async (recu, bouton) => {
+      let motif = null;
+      if (!recu) { motif = prompt('Qu’est-ce qui ne va pas ? (ex. rien reçu, montant incomplet)'); if (motif === null) return; }
+      bouton.disabled = true;
+      const {error} = await sb.rpc('repondre_paiement', {p_paiement: p.id, p_recu: recu, p_motif: motif});
+      if (error) { bouton.disabled = false; return err.replaceChildren(alerte(erreurLisible(error))); }
+      msg.replaceChildren(alerte(recu ? 'Réception confirmée. Le client a son reçu.' : 'Paiement contesté. Le client et MAKCISS sont prévenus.', recu ? 'ok' : 'info'));
+      vuePortefeuille();
+    };
+    const voirPreuve = p.preuve ? h('button', {class: 'bouton bouton-petit', type: 'button', onclick: async () => { const {data} = await sb.storage.from('preuves').createSignedUrl(p.preuve, 600); if (data) window.open(data.signedUrl, '_blank', 'noopener'); }}, '🖼️ Voir la preuve') : null;
+    return h('article', {class: 'carte ligne-portefeuille a-confirmer'},
+      h('div', {class: 'ligne'}, h('div', {}, h('h3', {}, (c.client ? c.client.nom : 'Client') + ' dit vous avoir payé'),
+        h('p', {class: 'meta'}, (c.numero || '') + ' · ' + p.moyen + (p.reference ? ' · réf. ' + p.reference : '') + ' · ' + date(p.declare_le))), h('strong', {}, argent(p.montant, p.devise))),
+      h('p', {class: 'aide'}, 'Vérifiez sur votre téléphone ou votre compte que l’argent est bien arrivé avant de confirmer.'), err,
+      h('div', {class: 'actions'}, voirPreuve,
+        h('button', {class: 'bouton bouton-petit bouton-plein', type: 'button', onclick: e => repondre(true, e.target)}, '✅ J’ai bien reçu'),
+        h('button', {class: 'bouton bouton-petit bouton-danger', type: 'button', onclick: e => repondre(false, e.target)}, '❌ Rien reçu')));
+  });
+
+  // 4. Historique : achats, ventes, livraisons, paiements, factures — chacun avec son reçu
+  const etatP = {declare: 'Déclaré, en attente du vendeur', confirme: 'Confirmé', conteste: 'Contesté'};
   const ops = [
-    ...(cmds || []).filter(c => moi.role === 'fondateur' || c.client_id === moi.id || c.vendeur_id === moi.id || c.livreur_id === moi.id).map(c => ({quand: c.cree_le, type: 'commande', x: c,
+    ...C.filter(c => moi.role === 'fondateur' || [c.client_id, c.vendeur_id, c.livreur_id].includes(moi.id)).map(c => ({quand: c.cree_le, type: 'commande', table: 'commandes', x: c,
       titre: (c.client_id === moi.id ? 'Achat · ' : c.vendeur_id === moi.id ? 'Vente · ' : c.livreur_id === moi.id ? 'Livraison · ' : 'Commande · ') + (c.produit ? c.produit.titre : 'Produit'),
       montant: argent(montant(c), c.devise), etat: ETATS_CMD[c.statut] || c.statut, numero: c.numero})),
-    ...fx.map(f => ({quand: f.cree_le, type: 'facture', x: f, titre: 'Facture MAKCISS · ' + (f.libelle || f.type), montant: argent(f.montant, f.devise), etat: f.statut === 'payee' ? 'Payée' : f.statut === 'annulee' ? 'Annulée' : f.statut === 'declaree' ? 'Paiement déclaré, en vérification' : 'À payer', numero: f.numero}))]
+    ...P.map(p => ({quand: p.declare_le, type: 'paiement', table: 'paiements', x: p, c: C.find(x => x.id === p.commande_id),
+      titre: (p.payeur_id === moi.id ? 'Paiement envoyé' : p.beneficiaire_id === moi.id ? 'Paiement reçu' : 'Paiement entre membres') + ' · ' + p.moyen,
+      montant: argent(p.montant, p.devise), etat: etatP[p.statut] + (p.motif ? ' — ' + p.motif : ''), numero: p.numero})),
+    ...fx.map(f => ({quand: f.cree_le, type: 'facture', table: 'factures', x: f, titre: 'Facture MAKCISS · ' + (f.libelle || f.type), montant: argent(f.montant, f.devise),
+      etat: f.statut === 'payee' ? 'Payée' : f.statut === 'annulee' ? 'Annulée' : f.statut === 'declaree' ? 'Paiement déclaré, en vérification' : 'À payer', numero: f.numero}))]
     .sort((a, b) => new Date(b.quand) - new Date(a.quand));
-  const filtre = h('select', {'aria-label': 'Filtrer'}, [['', 'Toutes les opérations'], ['commande', 'Achats, ventes et livraisons'], ['facture', 'Factures MAKCISS']].map(([v, t]) => h('option', {value: v}, t)));
+  const filtre = h('select', {'aria-label': 'Filtrer'}, [['', 'Toutes les opérations'], ['paiement', 'Paiements'], ['commande', 'Achats, ventes et livraisons'], ['facture', 'Factures MAKCISS']].map(([v, t]) => h('option', {value: v}, t)));
   const liste = h('div', {class: 'pile'});
   const dessiner = () => {
     const l = ops.filter(o => !filtre.value || o.type === filtre.value);
     liste.replaceChildren(...(l.length ? l.map(o => h('article', {class: 'carte ligne-portefeuille'},
-      h('div', {class: 'ligne'}, h('div', {}, h('h3', {}, o.titre), h('p', {class: 'meta'}, (o.numero || '') + ' · ' + date(o.quand) + ' · ' + o.etat)),
-        h('strong', {}, o.montant)),
+      h('div', {class: 'ligne'}, h('div', {}, h('h3', {}, o.titre), h('p', {class: 'meta'}, (o.numero || '') + ' · ' + date(o.quand) + ' · ' + o.etat)), h('strong', {}, o.montant)),
       h('div', {class: 'actions'}, h('button', {class: 'bouton bouton-petit bouton-indigo', type: 'button', onclick: () => recu(o)}, '🧾 Reçu')))) :
-      [vide('Aucune opération pour l’instant', 'Vos achats, ventes, livraisons et factures apparaîtront ici, avec un reçu pour chacun.', h('a', {class: 'bouton bouton-indigo', href: '#catalogue'}, 'Voir le catalogue'))]));
+      [vide('Aucune opération pour l’instant', 'Vos achats, ventes, paiements et factures apparaîtront ici, avec un reçu pour chacun.', h('a', {class: 'bouton bouton-indigo', href: '#catalogue'}, 'Voir le catalogue'))]));
   };
   filtre.addEventListener('change', dessiner);
+
   const verif = h('div');
-  zone.replaceChildren(...[h('div', {class: 'grille-portefeuille'}, tuiles),
+  zone.replaceChildren(...[
+    h('div', {class: 'grille-portefeuille'}, tuiles),
+    blocPayer.length ? h('h2', {class: 'titre-section-prive'}, '💳 À payer (' + blocPayer.length + ')') : null, ...blocPayer,
+    aConfirmer.length ? h('h2', {class: 'titre-section-prive'}, '🔔 Paiements à confirmer (' + aConfirmer.length + ')') : null, ...aConfirmer,
     moi.role === 'fondateur' ? h('div', {class: 'carte'}, h('p', {}, h('strong', {}, 'Contrôle du registre')), h('p', {class: 'meta'}, 'Recalcule toute la chaîne d’empreintes : la moindre modification cachée serait détectée.'),
       h('button', {class: 'bouton bouton-petit bouton-plein', type: 'button', onclick: async () => {
         verif.replaceChildren(h('p', {class: 'meta'}, 'Vérification…'));
         const [{data, error}, {count}] = await Promise.all([sb.rpc('verifier_registre'), sb.from('registre').select('numero', {count: 'exact', head: true})]);
         verif.replaceChildren(error ? alerte(erreurLisible(error)) : data && data.length ? alerte('Alerte : ligne ' + data[0].numero + ' — ' + data[0].probleme + '.') : alerte('Registre intact : ' + (count || 0) + ' inscription(s) vérifiée(s), aucune altération.', 'ok'));
       }}, 'Vérifier l’intégrité'), verif) : null,
+    h('p', {class: 'aide'}, '🔒 Rien ne peut être effacé : chaque commande, paiement et facture est inscrit au registre MAKCISS avec une empreinte numérique. MAKCISS ne garde jamais votre argent.'),
     h('div', {class: 'titre-vue'}, h('h2', {}, 'Historique'), filtre), liste].filter(Boolean));
   dessiner();
 }
 // Reçu imprimable (et enregistrable en PDF depuis le téléphone), avec l'empreinte du registre.
 async function recu(o) {
-  const {data: reg} = await sb.from('registre').select('numero, quand, empreinte').eq('table_nom', o.type === 'commande' ? 'commandes' : 'factures').eq('ligne_id', o.x.id).order('numero', {ascending: false}).limit(1);
+  const {data: reg} = await sb.from('registre').select('numero, quand, empreinte').eq('table_nom', o.table || (o.type === 'commande' ? 'commandes' : 'factures')).eq('ligne_id', o.x.id).order('numero', {ascending: false}).limit(1);
   const r = reg && reg[0];
   const x = o.x, lignes = o.type === 'commande'
     ? [['Produit', x.produit ? x.produit.titre : ''], ['Quantité', x.quantite + ' ' + (x.produit ? x.produit.unite || '' : '')], ['Prix unitaire', argent(x.prix_unitaire, x.devise)], ['Total', argent(Number(x.quantite) * Number(x.prix_unitaire), x.devise)],
        ['Acheteur', x.client ? x.client.nom : ''], ['Vendeur', x.vendeur ? (x.vendeur.entreprise || x.vendeur.nom) : ''], ['État', o.etat], ['Paiement', 'Directement au vendeur — MAKCISS ne détient jamais les fonds']]
+    : o.type === 'paiement' ? [['Montant', argent(x.montant, x.devise)], ['Moyen', x.moyen], ['Référence', x.reference || ''], ['Pour la commande', o.c ? o.c.numero + (o.c.produit ? ' — ' + o.c.produit.titre : '') : ''],
+       ['Payé par', o.c && o.c.client ? o.c.client.nom : ''], ['Reçu par', o.c && o.c.vendeur ? (o.c.vendeur.entreprise || o.c.vendeur.nom) : ''], ['Déclaré le', date(x.declare_le)], ['État', o.etat], ['Réponse du vendeur le', x.repondu_le ? date(x.repondu_le) : '']]
     : [['Objet', x.libelle || x.type], ['Base', x.base != null ? argent(x.base, x.devise) : ''], ['Taux', x.taux != null ? String(x.taux).replace('.', ',') + ' %' : ''], ['Montant', argent(x.montant, x.devise)], ['État', o.etat], ['Référence de paiement', x.reference_paiement || ''], ['Payée le', x.payee_le ? date(x.payee_le) : '']];
   const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
   const w = window.open('', '_blank');
   if (!w) return alert('Autorisez l’ouverture de fenêtres pour voir le reçu.');
   w.document.write('<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Reçu ' + esc(o.numero) + '</title>' +
     '<style>body{font-family:system-ui,sans-serif;max-width:640px;margin:24px auto;padding:0 16px;color:#0E1433}h1{font-size:1.3rem;margin:0}.marque{color:#B07A00;font-weight:800;letter-spacing:.04em}table{width:100%;border-collapse:collapse;margin:18px 0}td{padding:8px 4px;border-bottom:1px solid #E3E6F0;vertical-align:top}td:first-child{color:#5A6080;width:42%}.emp{font-family:monospace;font-size:.72rem;word-break:break-all;background:#F4F5FA;padding:10px;border-radius:8px}.n{color:#5A6080;font-size:.8rem}button{font:inherit;padding:10px 16px;border:0;border-radius:999px;background:#0E1433;color:#fff;margin-top:14px}@media print{button{display:none}}</style></head><body>' +
-    '<p class="marque">MAKCISS CAPITAL</p><h1>Reçu ' + (o.type === 'commande' ? 'de commande' : 'de facture') + ' ' + esc(o.numero) + '</h1><p class="n">Émis le ' + esc(date(o.quand)) + '</p>' +
+    '<p class="marque">MAKCISS CAPITAL</p><h1>Reçu ' + ({commande: 'de commande', paiement: 'de paiement', facture: 'de facture'}[o.type]) + ' ' + esc(o.numero) + '</h1><p class="n">Émis le ' + esc(date(o.quand)) + '</p>' +
     '<table>' + lignes.filter(l => l[1] !== '').map(l => '<tr><td>' + esc(l[0]) + '</td><td>' + esc(l[1]) + '</td></tr>').join('') + '</table>' +
     (r ? '<p><strong>Inscrit au registre inaltérable</strong> — inscription n° ' + r.numero + ' du ' + esc(date(r.quand)) + '</p><p class="emp">Empreinte : ' + esc(r.empreinte) + '</p><p class="n">Cette empreinte prouve que l’opération n’a pas été modifiée. Toute retouche casserait la chaîne du registre.</p>'
        : '<p class="n">Opération antérieure au registre : elle y sera inscrite à sa prochaine mise à jour. Elle ne peut déjà plus être supprimée.</p>') +
@@ -580,6 +654,7 @@ function carteCommande(c, livreurs) {
     if (error) return msg.replaceChildren(alerte(error.message));
     location.hash = 'conversation/' + data;
   }}, 'Discuter'));
+  if (moi.id === c.client_id && ['acceptee', 'en_livraison', 'livree'].includes(c.statut)) actions.push(h('a', {class: 'bouton bouton-petit bouton-plein', href: '#portefeuille'}, '💳 Payer / mes reçus'));
   if (moi.id === c.client_id && ['acceptee', 'en_livraison'].includes(c.statut)) {
     const zonePaie = h('div', {class: 'paiement-client'});
     sb.from('paiement_vendeur').select('moyens, instructions').eq('vendeur_id', c.vendeur_id).maybeSingle().then(({data}) => zonePaie.replaceChildren(data && (data.moyens.length || data.instructions)

@@ -702,3 +702,4 @@ body:not(.cat-mode-vitrine) #vitrine{display:none}
 .tv-antenne:focus-visible{outline:3px solid #FFB81C;outline-offset:3px}
 .tv-credit{display:block;margin-top:.4rem;font-size:.72rem;color:#D6DAF0;text-decoration:none;opacity:.9}
 .grille-portefeuille{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:.8rem;margin-bottom:1rem}.tuile-portefeuille .prix{font-size:1.25rem;font-weight:800;margin:.2rem 0}.ligne-portefeuille .ligne{align-items:flex-start;gap:.6rem}
+.tuile-portefeuille.ok .prix{color:#1E7A4E}.tuile-portefeuille.alerte .prix{color:#C0392B}.a-confirmer{border-left:4px solid #FFB81C}.consignes-paiement{background:#F6F7FB}
