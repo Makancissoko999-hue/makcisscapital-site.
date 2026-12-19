@@ -120,7 +120,7 @@ async function ia(req, env) {
 
 // ---------- Galerie mondiale d'EXEMPLES : l'IA dessine toute seule, au plus 120 images par jour (partie gratuite) ----------
 // Les exemples sont marqués EXEMPLE sur le site et ne sont jamais commandables : ils montrent ce qu'on peut vendre.
-const MAX_IMAGES_JOUR = 100; // 6 étapes (meilleure qualité) : ~77 neurones par image, dans les 10 000 gratuits
+const MAX_IMAGES_JOUR = 150; // ~58 neurones par image (4 étapes ; 6 pour les exemples de la plateforme) : reste dans les 10 000 gratuits
 const V = "v2:"; // version 2 des images (consignes qualité publicitaire)
 async function listeExemples(env) {
   const r = await env.ASSETS.fetch(new Request("https://makcisscapital.com/data/exemples-monde.json"));
@@ -135,7 +135,7 @@ async function dessinerUnExemple(env) {
   const deja = new Set(await prets(env));
   const item = (await listeExemples(env)).find((x) => !deja.has(x.id));
   if (!item) return "galerie complète";
-  const r = await env.AI.run(MODELE_IMAGE, { prompt: item.prompt, steps: 6 });
+  const r = await env.AI.run(MODELE_IMAGE, { prompt: item.prompt, steps: item.id.startsWith("ex-") ? 6 : 4 });
   const b64 = String(r?.image || "");
   if (!b64) return "image vide";
   const octets = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
@@ -197,10 +197,13 @@ export default {
   },
   // Toutes les 10 minutes : l'IA dessine un exemple de plus (s'arrête seule au plafond du jour)
   async scheduled(event, env, ctx) {
-    // Les 14 exemples de la plateforme passent en premier : 2 images par passage tant qu'il en reste
+    // Jusqu'à 6 images par passage (toutes les 10 minutes), les exemples de la plateforme en premier,
+    // et arrêt automatique au plafond du jour (partie gratuite) ou à la première erreur.
     ctx.waitUntil((async () => {
-      const r1 = await dessinerUnExemple(env);
-      if (/dessiné ex-/.test(r1)) await dessinerUnExemple(env);
+      for (let i = 0; i < 6; i++) {
+        const r = await dessinerUnExemple(env);
+        if (!/^dessiné /.test(r)) break;
+      }
     })().catch((e) => console.log("galerie :", String(e?.message || e))));
   },
 };
