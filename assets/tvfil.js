@@ -142,7 +142,7 @@
       lecteur.volume = 0.8; lecteur.play().catch(function () {});
       var credit = c.querySelector('.tv-credit');
       if (!credit) { credit = el('a', 'tv-credit'); credit.target = '_blank'; credit.rel = 'noopener'; (c.querySelector('.tv-infos') || c).appendChild(credit); }
-      credit.textContent = '🎵 ' + m.titre + ' — ' + m.artiste + ' (' + m.licence + ')'; credit.href = m.page;
+      credit.textContent = '🎵 ' + m.titre + ' — ' + m.artiste + ' · écouter sur ' + m.licence; credit.href = m.page;
     });
   }
   function antenne(conteneur) {

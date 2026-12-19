@@ -291,91 +291,73 @@ async function apiVeille(req, env) {
 
 // ---------- Musique de MAXIS TV : de vrais enregistrements d'artistes, sous licence libre (Wikimedia Commons) ----------
 // Chaque pays a son style ; chaque produit reçoit un morceau différent ; le nom de l'artiste et la licence sont affichés.
-// Sources par pays : d'abord des catégories Wikimedia (pas de moteur de recherche, donc pas de « trop occupé »), puis une recherche en secours.
-const SOURCES_MUSIQUE = {
-  ML: { cat: ["Audio_files_of_Mali", "Audio_files_of_Guinea", "Audio_files_of_Burkina_Faso"], q: "kora" },
-  SN: { cat: ["Audio_files_of_Senegal", "Audio_files_of_the_Gambia"], q: "sabar senegal music" },
-  CI: { cat: ["Audio_files_of_Ivory_Coast", "Audio_files_of_Ghana"], q: "balafon" },
-  NG: { cat: ["Audio_files_of_Nigeria", "Audio_files_of_Ghana"], q: "highlife" },
-  MA: { cat: ["Audio_files_of_Morocco", "Audio_files_of_Algeria", "Audio_files_of_Tunisia"], q: "gnawa" },
-  FR: { cat: ["Audio_files_of_accordion_music"], q: "musette accordion" },
-  ES: { cat: ["Audio_files_of_guitar_music"], q: "flamenco guitar" },
-  CN: { cat: ["Audio_files_of_Chinese_music", "Audio_files_of_guzheng_music"], q: "guzheng" },
-  IN: { cat: ["Audio_files_of_Hindustani_music", "Audio_files_of_Carnatic_music", "Audio_files_of_Bengali_music"], q: "sitar" },
-  BR: { cat: ["Audio_files_of_samba_music", "Audio_files_of_choro_music"], q: "bossa nova" },
-  MONDE: { cat: ["Audio_files_of_jazz_music", "Audio_files_of_guitar_music"], q: "jazz" },
+// ---------- Musique de MAXIS TV : rap, drill, amapiano, afro, chansons d'amour d'artistes d'aujourd'hui ----------
+// Source : Audius, plateforme où les artistes publient leurs titres pour qu'ils soient écoutés dans les applications
+// (API ouverte, gratuite). Le nom de l'artiste et le lien vers sa page sont affichés sous chaque carte.
+const GENRES_MUSIQUE = {
+  AFO: ["amapiano", "afrobeats", "afro love", "naija rap", "afro drill"],
+  AFN: ["moroccan rap", "rai", "maghreb drill", "amapiano", "afro love"],
+  FR: ["rap français", "drill fr", "afro love", "amapiano", "rnb love"],
+  ES: ["reggaeton", "trap latino", "rap español", "amapiano", "rnb love"],
+  EU: ["uk drill", "uk rap", "rnb love", "amapiano", "afrobeats"],
+  AM: ["hip hop", "drill", "rnb love", "baile funk", "reggaeton"],
+  AS: ["desi hip hop", "k-pop", "rap", "rnb love", "amapiano"],
+  MONDE: ["amapiano", "drill", "rap", "rnb love", "afrobeats"],
 };
-// Les pays sans source propre prennent la musique de leur région.
-const REGION_MUSIQUE = { "Afrique de l'Ouest": "ML", "Afrique du Nord": "MA", "Europe": "FR", "Amériques": "BR" };
-const LICENCES_OK = /^(public domain|cc0|cc by(-sa)? [0-9.]+|cc by(-sa)?)$/i;
-const PAS_MUSIQUE = /voix|récit|recit|fable|pronunciation|prononciation|LL-Q|Inleiding|interview|speech|spoken|discours|lecture|palmas|clapping|nombres|conte|poème|poem|news|radio|funèbre|funebre|funeral|mort|deuil|requiem|lament|article|wikipedia|spoken|tDCS|cortex|m[ée]tronome|progression|accompagnement|tempo|draft|exercise|exercice|test|geluidsfragment|^File:[A-Za-z]{2,3}-/i;
-const sansHtml = (t) => String(t || "").replace(/<span style="display: none;">.*?<\/span>/g, "").replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/\s+/g, " ").replace(/No machine-readable author provided\.?/i, "").replace(/assumed \(based on copyright claims\)\.?/i, "").replace(/\bat [a-z]{2}\.wikipedia\b/i, "").trim();
-// Les catégories de pays mélangent musique et paroles : on n'y garde que ce qui est clairement de la musique.
-const EST_MUSIQUE = /music|musique|músic|chant|song|danse|dance|kora|balafon|tambour|drum|percussion|guitar|guitare|orchestr|band|chanson|mélodie|melod|instrument|flûte|flute|jazz|samba|gnawa|highlife|griot|xalam|sabar|djemb|ngoni|violon|violin|piano|sonnaille|choeur|chœur|choir|rythme|rhythm|fanfare|oud|luth|lute/i;
-const UA_WIKI = { "User-Agent": "MAKCISS-TV/1.0 (https://makcisscapital.com; makancissoko999@gmail.com)", "Api-User-Agent": "MAKCISS-TV/1.0", "Accept": "application/json" };
-function morceauxDe(d, exigerMusique) {
-  const sortie = [];
-  for (const p of (d?.query?.pages || [])) {
-    const ii = p.imageinfo?.[0]; if (!ii || p.ns !== 6) continue;
-    const m = ii.extmetadata || {}, lic = sansHtml(m.LicenseShortName?.value), duree = ii.duration || 0;
-    if (!LICENCES_OK.test(lic) || duree < 45 || duree > 900 || PAS_MUSIQUE.test(p.title)) continue;
-    if (exigerMusique && !EST_MUSIQUE.test(p.title + " " + (m.ObjectName?.value || ""))) continue;
-    let url = ii.url.split("?")[0];
-    if (!/audio\/mpeg/.test(ii.mime)) url = url.replace("/wikipedia/commons/", "/wikipedia/commons/transcoded/") + "/" + url.split("/").pop() + ".mp3";
-    const titre = sansHtml(m.ObjectName?.value) || p.title.replace(/^File:/, "").replace(/\.[a-z0-9]+$/i, "");
-    sortie.push({ titre: titre.slice(0, 80), artiste: sansHtml(m.Artist?.value).slice(0, 60) || "Artiste inconnu", licence: lic, url, page: ii.descriptionurl, duree: Math.round(duree) });
-  }
-  return sortie;
+function regionMusique(code) {
+  if (GENRES_MUSIQUE[code]) return code;
+  if (/^(FR|BE|CH|LU|MC)$/.test(code)) return "FR";
+  if (/^(ES|MX|AR|CO|CL|PE|VE|EC|DO|PR|CU|BO|PY|UY)$/.test(code)) return "ES";
+  if (/^(IN|PK|BD|CN|JP|KR|ID|PH|VN|TH|MY)$/.test(code)) return "AS";
+  if (/^(CM|GA|CG|CD|TD|CF|KE|TZ|UG|RW|ZA|AO|ZM|ZW|MZ|ET)$/.test(code)) return "AFO";
+  const z = ZONE_DE(code);
+  return z === "Afrique de l'Ouest" ? "AFO" : z === "Afrique du Nord" ? "AFN" : z === "Europe" ? "EU" : z === "Amériques" ? "AM" : "MONDE";
 }
-async function chercherMusique(code, avecRecherche) {
-  const src = SOURCES_MUSIQUE[code] || SOURCES_MUSIQUE.MONDE;
-  const base = "https://commons.wikimedia.org/w/api.php?action=query&format=json&formatversion=2&prop=imageinfo&iiprop=url|mime|size|extmetadata&iiextmetadatafilter=LicenseShortName|Artist|ObjectName";
-  // Une catégorie « Audio files of <pays> » mélange paroles et musique : on exige des mots de musique dans le titre.
-  const urls = src.cat.map((c) => [base + "&generator=categorymembers&gcmtype=file&gcmlimit=200&gcmtitle=" + encodeURIComponent("Category:" + c), /^Audio_files_of_(the_)?[A-Z]/.test(c) && !/music/.test(c)]);
-  if (avecRecherche) urls.push([base + "&generator=search&gsrnamespace=6&gsrlimit=50&gsrsearch=" + encodeURIComponent("filetype:audio " + src.q), false]);
-  const vus = new Set(), tout = [];
-  const reponses = await Promise.all(urls.map(([u, ex]) => fetch(u, { headers: UA_WIKI }).then((r) => r.json()).then((d) => [d, ex]).catch(() => [null, ex])));
-  for (const [d, ex] of reponses) for (const m of morceauxDe(d, ex)) if (!vus.has(m.url)) { vus.add(m.url); tout.push(m); }
-  return tout;
+// Pas de reprises ni de remix de chansons d'autres artistes, pas de contenu explicite, pas d'IA.
+const PAS_ORIGINAL = /remix|flip|edit|cover|bootleg|mashup|sample|snippet|snipet|freestyle|explicit|nsfw|preview|teaser|\(sped|slowed|reverb|8d audio/i;
+const API_AUDIUS = "https://api.audius.co/v1";
+async function chercherAudius(q) {
+  try {
+    const r = await fetch(API_AUDIUS + "/tracks/search?app_name=MAKCISS&limit=50&query=" + encodeURIComponent(q), { headers: { Accept: "application/json" } });
+    const d = await r.json();
+    return (d.data || []).filter((t) => t.is_streamable !== false && !t.is_stream_gated && !t.is_ai_generated && !t.is_delete
+      && !t.parental_warning_type && t.duration >= 60 && t.duration <= 420 && (t.play_count || 0) >= 80
+      && !PAS_ORIGINAL.test((t.title || "") + " " + (t.tags || "") + " " + (t.orig_filename || "")))
+      .map((t) => ({
+        titre: String(t.title || "").trim().slice(0, 80), artiste: String(t.user?.name || t.user?.handle || "").trim().slice(0, 50),
+        style: q, url: API_AUDIUS + "/tracks/" + t.id + "/stream?app_name=MAKCISS", page: "https://audius.co" + (t.permalink || ""),
+        licence: "Audius", duree: t.duration, ecoutes: t.play_count || 0,
+      }));
+  } catch (e) { return []; }
 }
-async function musiqueEnStock(env, code) {
-  const deja = await env.EXEMPLES.get("musique2:" + code, "json");
+async function musiqueEnStock(env, region) {
+  const deja = await env.EXEMPLES.get("musique3:" + region, "json");
   return deja && deja.morceaux && deja.morceaux.length ? deja : null;
 }
-async function remplirMusique(env, code, avecRecherche) {
-  const morceaux = await chercherMusique(code, avecRecherche);
+async function remplirMusique(env, region) {
+  const listes = await Promise.all(GENRES_MUSIQUE[region].map(chercherAudius));
+  const vus = new Set(), morceaux = [];
+  // On alterne les styles (amapiano, rap, drill, amour…) pour que chaque carte ait une ambiance différente.
+  for (let i = 0; i < 50; i++) for (const l of listes) { const m = l[i]; if (m && !vus.has(m.url)) { vus.add(m.url); morceaux.push(m); } }
   if (!morceaux.length) return null;
-  const val = { pays: code, morceaux, quand: Date.now() };
-  await env.EXEMPLES.put("musique2:" + code, JSON.stringify(val));
+  const val = { region, morceaux, quand: Date.now() };
+  await env.EXEMPLES.put("musique3:" + region, JSON.stringify(val));
   return val;
 }
-// Toutes les 10 minutes, le moteur complète ou rafraîchit (tous les 7 jours) un pays à la fois.
+// Toutes les 10 minutes, le moteur rafraîchit une région (toutes les 12 heures) : les nouveautés des artistes arrivent seules.
 async function entretenirMusique(env) {
-  for (const code of Object.keys(SOURCES_MUSIQUE)) {
-    const st = await musiqueEnStock(env, code);
-    if (!st || Date.now() - (st.quand || 0) > 7 * 86400e3 || st.morceaux.length < 4) { await remplirMusique(env, code, true); return; }
+  for (const region of Object.keys(GENRES_MUSIQUE)) {
+    const st = await musiqueEnStock(env, region);
+    if (!st || Date.now() - (st.quand || 0) > 12 * 3600e3 || st.morceaux.length < 10) { await remplirMusique(env, region); return; }
   }
 }
 async function apiMusique(req, env) {
   const u = new URL(req.url);
-  let code = (u.searchParams.get("pays") || "MONDE").toUpperCase();
-  if (!SOURCES_MUSIQUE[code]) code = REGION_MUSIQUE[ZONE_DE(code)] || "MONDE";
-  let val = await musiqueEnStock(env, code);
-  if (!val) val = await remplirMusique(env, code, false);
-  // Repli : la musique de la région, puis le monde.
-  for (const autre of [REGION_MUSIQUE[ZONE_DE(code)], "MONDE", "ES"]) {
-    if (val && val.morceaux.length >= 3) break;
-    if (!autre || autre === code) continue;
-    const v = (await musiqueEnStock(env, autre)) || (await remplirMusique(env, autre, false));
-    if (v) val = { ...v, morceaux: [...(val ? val.morceaux : []), ...v.morceaux] };
-  }
-  const propres = (val ? val.morceaux : []).filter((m) => !PAS_MUSIQUE.test("File:" + decodeURIComponent(m.url.split("/").pop())) && !PAS_MUSIQUE.test(m.titre))
-    .map((m) => ({ ...m, artiste: /^(unknown author|artiste inconnu|anonymous)/i.test(m.artiste) ? "Musique traditionnelle" : m.artiste }));
-  // Mélange stable du jour, 40 morceaux au plus (réponse légère pour le téléphone).
-  const jour = Math.floor(Date.now() / 86400e3);
-  propres.sort((a, b) => ((a.url.length * 31 + jour) % 97) - ((b.url.length * 31 + jour) % 97)).splice(40);
-  const ok = propres.length > 0;
-  return new Response(JSON.stringify({ pays: code, morceaux: propres }), { headers: { ...cors(req), "Content-Type": "application/json; charset=utf-8", "Cache-Control": ok ? "public, max-age=3600" : "no-store" } });
+  const region = regionMusique((u.searchParams.get("pays") || "MONDE").toUpperCase());
+  let val = (await musiqueEnStock(env, region)) || (await remplirMusique(env, region));
+  if (!val && region !== "MONDE") val = (await musiqueEnStock(env, "MONDE")) || (await remplirMusique(env, "MONDE"));
+  const morceaux = val ? val.morceaux.slice(0, 60) : [];
+  return new Response(JSON.stringify({ region, morceaux }), { headers: { ...cors(req), "Content-Type": "application/json; charset=utf-8", "Cache-Control": morceaux.length ? "public, max-age=1800" : "no-store" } });
 }
 
 // Vérification de santé : l'IA écrit 1 phrase très courte ; résultat gardé 1 heure (aucun gaspillage du quota gratuit).
