@@ -127,7 +127,7 @@ async function sante(req, env) {
     const t = await ecrire(env, "Réponds en français, en 6 mots au plus.", "Dis bonjour aux vendeurs de MAKCISS CAPITAL.", 30);
     d = { ia: t ? "ok" : "vide", reponse: t, moteurs: MODELES_TEXTE, le: new Date().toISOString() };
   } catch (e) { d = { ia: "erreur", detail: String(e?.message || e).slice(0, 200) }; }
-  const r = new Response(JSON.stringify(d), { headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "public, max-age=3600" } });
+  const r = new Response(JSON.stringify(d), { headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": d.ia === "ok" ? "public, max-age=3600" : "no-store" } });
   if (d.ia === "ok") await cache.put(cle, r.clone());
   return r;
 }
