@@ -1,0 +1,9 @@
+.git
+.github
+worker
+supabase
+scripts
+node_modules
+wrangler.jsonc
+.assetsignore
+*.md

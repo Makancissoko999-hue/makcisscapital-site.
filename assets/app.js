@@ -1338,13 +1338,26 @@ async function vueTV() {
 
 // ---------- IA générative (textes, images) : visible seulement quand elle est branchée ----------
 let IA_STATUT = null;
+// Moteur IA gratuit dans le compte Cloudflare du fondateur (sans clé) ; la fonction Supabase « ia » reste en secours.
+const MOTEUR_IA = 'https://makcisscapital-site.makancissoko999.workers.dev/api/ia';
+async function appelMoteur(corps) {
+  const {data: {session}} = await sb.auth.getSession();
+  if (!session) throw new Error('Connexion requise');
+  const r = await fetch(MOTEUR_IA, {method: 'POST', headers: {'Content-Type': 'application/json', Authorization: 'Bearer ' + session.access_token}, body: JSON.stringify(corps)});
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || j.erreur) throw Object.assign(new Error(j.erreur || ('Erreur ' + r.status)), {statut: r.status});
+  return j;
+}
 async function iaStatut() {
   if (IA_STATUT) return IA_STATUT;
+  try { const j = await appelMoteur({action: 'statut'}); IA_STATUT = Object.assign({moteur: true}, j); return IA_STATUT; } catch (e) {}
   try { const {data} = await sb.functions.invoke('ia', {body: {action: 'statut'}}); IA_STATUT = data && typeof data === 'object' ? data : {texte: false, image: false}; }
   catch (e) { IA_STATUT = {texte: false, image: false}; }
   return IA_STATUT;
 }
 async function ia(action, corps) {
+  const st = await iaStatut();
+  if (st.moteur) return (await appelMoteur(Object.assign({action}, corps))).resultat;
   const {data, error} = await sb.functions.invoke('ia', {body: Object.assign({action}, corps)});
   if (error) {
     let m = error.message; try { const j = await error.context.json(); if (j && j.erreur) m = j.erreur; } catch (e) {}
@@ -2111,7 +2124,7 @@ async function vuePrive() {
       iaStatut().then(st => z.replaceChildren(
         h('p', {}, (st.texte ? '🟢' : '⚪') + ' Textes et messages (IA gratuite) : ' + (st.texte ? 'branché' : 'pas encore branché')),
         h('p', {}, (st.image ? '🟢' : '⚪') + ' Images (IA gratuite) : ' + (st.image ? 'branché' : 'pas encore branché')),
-        st.texte && st.image ? h('p', {class: 'meta'}, 'Gratuit : Cloudflare Workers AI. Des limites par jour gardent l’usage dans la partie gratuite (par vendeur : 5 textes et 3 images).') : h('p', {class: 'meta'}, 'Pour brancher (gratuit, sans carte) : créez un compte sur dash.cloudflare.com, puis une clé « Workers AI ». Dans Supabase > Edge Functions > Secrets, ajoutez CLOUDFLARE_ACCOUNT_ID et CLOUDFLARE_API_TOKEN. Ne donnez jamais une clé dans une conversation.')));
+        st.texte && st.image ? h('p', {class: 'meta'}, 'Gratuit : moteur IA MAKCISS dans votre compte Cloudflare (sans clé). Des limites par jour gardent l’usage dans la partie gratuite (par vendeur : 5 textes et 3 images).') : h('p', {class: 'meta'}, 'Pour brancher (gratuit, sans carte) : créez un compte sur dash.cloudflare.com, puis une clé « Workers AI ». Dans Supabase > Edge Functions > Secrets, ajoutez CLOUDFLARE_ACCOUNT_ID et CLOUDFLARE_API_TOKEN. Ne donnez jamais une clé dans une conversation.')));
       return z;
     })()),
     ...section('Atelier de construction', 'agents', atelier())]);
