@@ -15,6 +15,13 @@
     {titre: 'Comment vendre en 3 gestes', texte: '1. Créez votre compte et faites vérifier votre identité. 2. Photographiez votre produit. 3. Les acheteurs vous écrivent.', photo: U('ex-0018'), lien: 'comment-faire.html', bouton: 'Voir comment faire'},
     {titre: 'Dites ce que vous cherchez, on le trouve pour vous', texte: 'Le Courtier MAKCISS prévient les vendeurs qui l’ont, partout dans le monde.', photo: U('ex-0019'), lien: 'app.html#inscription', bouton: 'Créer mon compte'},
     {titre: 'Votre publicité ici, sur MAXIS TV', texte: 'Vendeurs : faites voir vos produits à tout le marché. Publicité validée par MAKCISS, 30 jours.', photo: U('ex-0022'), lien: 'app.html#inscription-vendeur', bouton: 'Faire ma publicité'},
+    {titre: 'MAXIS TV : le marché du monde en vidéo', texte: 'Des produits du monde entier, sur votre téléphone, avec la musique. Regardez, riez, achetez.', photo: U('ex-0023'), lien: 'tv.html', bouton: 'Regarder MAXIS TV'},
+    {titre: 'Acheter en 1 minute', texte: 'Cherchez, touchez « Commander », c’est fait. Le vendeur répond tout de suite.', photo: U('ex-0025'), lien: 'catalogue.html', bouton: 'Voir le catalogue'},
+    {titre: 'Votre boutique dans votre téléphone', texte: 'Une photo, un prix, c’est en ligne. Les acheteurs du monde entier vous écrivent.', photo: U('ex-0026'), lien: 'app.html#inscription-vendeur', bouton: 'Vendre maintenant'},
+    {titre: 'Payé, confirmé, tranquille', texte: 'Chaque paiement est confirmé et inscrit pour toujours. Personne ne peut l’effacer.', photo: U('ex-0027'), lien: 'app.html#portefeuille', bouton: 'Mon portefeuille'},
+    {titre: 'Entrepreneurs, le monde vous attend', texte: 'Acheteurs, vendeurs, livreurs, fournisseurs : tout le marché au même endroit.', photo: U('ex-0028'), lien: 'app.html#inscription', bouton: 'Rejoindre MAKCISS'},
+    {titre: 'Livré avec le sourire', texte: 'Chaque livraison est confirmée par une photo. Vous suivez tout en direct.', photo: U('ex-0029'), lien: 'livrer.html', bouton: 'Devenir livreur'},
+    {titre: 'MAXIS TV, ça se regarde en famille', texte: 'Le marché, les nouveautés et les bonnes affaires, pour tout le monde.', photo: U('ex-0030'), lien: 'tv.html', bouton: 'Regarder'},
     {titre: 'Usines, plateformes, marques : collaborons', texte: 'Catalogue ouvert, vendeurs vérifiés, la porte est ouverte.', photo: U('ex-0016'), lien: 'partenaires.html', bouton: 'Proposer une collaboration'}
   ];
 
