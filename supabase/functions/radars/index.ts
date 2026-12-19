@@ -330,12 +330,28 @@ async function veille(): Promise<Agent> {
   return { nom: "Veille", statut: "ok", resultat: bilan.join(" ; "), dernier_passage: maintenant(), dernier_succes: maintenant() };
 }
 
+
+// Académie : chaque passage récupère la veille technologique résumée en français par l'IA MAKCISS (Cloudflare)
+async function academie(): Promise<Agent> {
+  const r = await fetch("https://makcisscapital-site.makancissoko999.workers.dev/api/veille", { signal: AbortSignal.timeout(110000) });
+  if (!r.ok) throw new Error("veille " + r.status);
+  const d = await r.json();
+  const lecons = (d.lecons ?? []) as { branche: string; source: string; titre: string; lien: string; texte: string }[];
+  const { data: deja } = await sb.from("prive_academie").select("titre").gte("cree_le", new Date(Date.now() - 30 * 864e5).toISOString());
+  const vus = new Set((deja ?? []).map((x: { titre: string }) => x.titre));
+  const nouvelles = lecons.filter((l) => !vus.has(l.titre)).map((l) => ({
+    theme: "Veille : " + l.branche, titre: l.titre, contenu: l.texte + "\n\nSource : " + l.lien, source: l.source, auteur: "Académie (veille IA)",
+  }));
+  if (nouvelles.length) { const { error } = await sb.from("prive_academie").insert(nouvelles); if (error) throw new Error(error.message); }
+  return { nom: "Académie", statut: "ok", resultat: `${nouvelles.length} nouvelle(s) leçon(s) apprise(s) · ${lecons.length} lue(s) (technologie, IA, innovation, marché)`, dernier_passage: maintenant(), dernier_succes: maintenant() };
+}
+
 Deno.serve(async (req) => {
   if (req.method !== "POST") return new Response("Méthode refusée", { status: 405 });
   const { data } = await sb.from("prive_config").select("valeur").eq("cle", "push_secret").single();
   if (!data?.valeur || req.headers.get("x-makciss-secret") !== data.valeur) return new Response("Refusé", { status: 401 });
 
-  const taches: [string, () => Promise<Agent>][] = [["Radar Europe", radarEurope], ["Radar Monde", radarMonde], ["Radar Fournisseurs", radarFournisseurs], ["Radar Canada", radarCanada], ["Veille", veille]];
+  const taches: [string, () => Promise<Agent>][] = [["Radar Europe", radarEurope], ["Radar Monde", radarMonde], ["Radar Fournisseurs", radarFournisseurs], ["Radar Canada", radarCanada], ["Veille", veille], ["Académie", academie]];
   // Tous les radars travaillent en même temps ; un échec n'efface rien et n'arrête pas les autres.
   const resultats = await Promise.allSettled(taches.map(([, f]) => f()));
   const etats: Agent[] = [];

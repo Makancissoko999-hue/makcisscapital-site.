@@ -241,6 +241,48 @@ async function imageExemple(req, env, id) {
   return r;
 }
 
+
+// ---------- Académie : veille technologique et innovations, résumées en français par l'IA (toutes les 6 heures) ----------
+const SOURCES_VEILLE = [
+  ["Technologie", "Cloudflare (blog)", "https://blog.cloudflare.com/rss/"],
+  ["Technologie", "Supabase (blog)", "https://supabase.com/rss.xml"],
+  ["Technologie", "GitHub (nouveautés)", "https://github.blog/changelog/feed/"],
+  ["Intelligence artificielle", "Hugging Face (blog)", "https://huggingface.co/blog/feed.xml"],
+  ["Innovation", "Hacker News (meilleurs)", "https://hnrss.org/best"],
+  ["Marché et startups", "TechCrunch", "https://techcrunch.com/feed/"],
+];
+const net = (t) => String(t || "").replace(/<!\[CDATA\[|\]\]>/g, "").replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/&#0?39;|&apos;/g, "’").replace(/&quot;/g, '"').replace(/\s+/g, " ").trim();
+const tag = (b, n) => { const m = b.match(new RegExp("<" + n + "[^>]*>([\\s\\S]*?)</" + n + ">", "i")); return m ? net(m[1]) : ""; };
+async function apiVeille(req, env) {
+  const cle = "veille:" + new Date().toISOString().slice(0, 10) + "-" + Math.floor(new Date().getUTCHours() / 6);
+  const deja = await env.EXEMPLES.get(cle);
+  if (deja) return new Response(deja, { headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "public, max-age=1800" } });
+  const lecons = [];
+  for (const [branche, source, url] of SOURCES_VEILLE) {
+    try {
+      const r = await fetch(url, { headers: { "User-Agent": "MAKCISS-Academie/1.0", Accept: "application/rss+xml, application/xml, text/xml" }, signal: AbortSignal.timeout(15000) });
+      if (!r.ok) continue;
+      const xml = await r.text();
+      const items = (xml.match(/<(item|entry)[\s>][\s\S]*?<\/\1>/gi) || []).slice(0, 2);
+      for (const it of items) {
+        const titre = tag(it, "title"); let lien = tag(it, "link"); if (!lien) lien = (it.match(/<link[^>]*href="([^"]+)"/i) || [])[1] || "";
+        const resume = (tag(it, "description") || tag(it, "summary") || tag(it, "content")).slice(0, 1500);
+        if (!titre || !lien.startsWith("http")) continue;
+        let texte = "";
+        try {
+          texte = await ecrire(env,
+            "Tu es le professeur de l'Académie MAKCISS CAPITAL, une place de marché mondiale (acheteurs, vendeurs, livreurs, fournisseurs, agents IA). Tu expliques en français simple, sans inventer : seulement ce que dit la source.",
+            `Source : ${source}\nTitre : ${titre}\nExtrait : ${resume}\n\nÉcris en français : 1) « En bref : » 2 ou 3 phrases qui expliquent la nouveauté. 2) « Pour MAKCISS : » 1 phrase sur ce que la plateforme pourrait en tirer, ou « Rien de direct pour nous. » si aucun lien. Pas de titre, pas de liste.`, 400);
+        } catch (e) { texte = "En bref : " + resume.slice(0, 300); }
+        lecons.push({ branche, source, titre: titre.slice(0, 200), lien, texte });
+      }
+    } catch (e) {}
+  }
+  const corps = JSON.stringify({ le: new Date().toISOString(), lecons });
+  if (lecons.length) await env.EXEMPLES.put(cle, corps, { expirationTtl: 2 * 86400 });
+  return new Response(corps, { headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "public, max-age=1800" } });
+}
+
 // Vérification de santé : l'IA écrit 1 phrase très courte ; résultat gardé 1 heure (aucun gaspillage du quota gratuit).
 async function sante(req, env) {
   const cache = caches.default, cle = new Request("https://makciss.sante/ia");
@@ -263,6 +305,7 @@ export default {
     if (u.pathname === "/api/sante") return sante(req, env);
     if (u.pathname === "/api/exemples") return apiExemples(req, env);
     if (u.pathname === "/api/vitrine") return apiVitrine(req, env);
+    if (u.pathname === "/api/veille") return apiVeille(req, env);
     const m = u.pathname.match(/^\/img\/ex\/([a-z]{2}-\d{4})\.jpg$/);
     if (m) return imageExemple(req, env, m[1]);
     return env.ASSETS.fetch(req);
