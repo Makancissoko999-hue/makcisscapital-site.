@@ -587,7 +587,7 @@ PAGES["outils.html"] = ("Convertisseur de devises — MAKCISS CAPITAL",
 f"""{tete("Convertisseur de devises", "Pour comparer un prix d’achat et un prix de vente entre deux pays. Taux de référence de la Banque centrale européenne, mis à jour automatiquement, et franc CFA à sa parité fixe.")}
 <section class="section">
   <div class="contenu">
-    <form class="outil" id="convertisseur" onsubmit="return false">
+    <form class="outil" id="convertisseur">
       <label style="margin-bottom:1rem">Montant<input id="conv-montant" type="text" inputmode="decimal" value="100"></label>
       <div class="outil-ligne">
         <label>De<select id="conv-de"></select></label>

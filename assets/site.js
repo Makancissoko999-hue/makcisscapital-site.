@@ -24,6 +24,7 @@ try { var codeInv = new URLSearchParams(location.search).get('invite'); if (code
   // Convertisseur de devises
   var conv = document.getElementById('convertisseur');
   if (conv) {
+    conv.addEventListener('submit', function (e) { e.preventDefault(); }); // « Entrée » ne recharge plus la page
     fetch('data/devises.json', {cache: 'no-store'}).then(function (r) { if (!r.ok) throw new Error(); return r.json(); }).then(function (d) {
       var t = d.taux || {}, de = document.getElementById('conv-de'), vers = document.getElementById('conv-vers'), montant = document.getElementById('conv-montant'), sortie = document.getElementById('conv-resultat');
       var noms = {EUR: 'Euro', USD: 'Dollar américain', XOF: 'Franc CFA (UEMOA)', XAF: 'Franc CFA (CEMAC)', GBP: 'Livre sterling', CNY: 'Yuan chinois', JPY: 'Yen', CHF: 'Franc suisse', CAD: 'Dollar canadien', ZAR: 'Rand sud-africain', TRY: 'Livre turque', INR: 'Roupie indienne', BRL: 'Réal brésilien', AUD: 'Dollar australien', SEK: 'Couronne suédoise', NOK: 'Couronne norvégienne', PLN: 'Zloty', MXN: 'Peso mexicain', KRW: 'Won'};
