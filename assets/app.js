@@ -1043,7 +1043,7 @@ async function vueDemandes() {
 async function blocAcheteurs(bloc) {
   const {data, error} = await sb.rpc('demandes_ouvertes');
   if (error) return bloc.replaceChildren(alerte(error.message));
-  bloc.replaceChildren(...(data.length ? data.slice(0, 30).map(d => {
+  bloc.replaceChildren(...((data || []).length ? data.slice(0, 30).map(d => {
     const zone = h('div');
     return h('article', {class: 'carte'},
       h('div', {class: 'ligne'}, h('h3', {}, d.titre), h('span', {class: 'meta'}, date(d.cree_le))),
@@ -1299,6 +1299,80 @@ async function vueTV() {
   }), {threshold: [0, .6, 1]});
   const cartesV = toutes.map(v => carteVideo(v, jaime, obs));
   flux.replaceChildren(...(window.MakTV ? window.MakTV.melanger(cartesV, autresCartes) : cartesV));
+}
+
+// Centre de contrôle du fondateur : tout le marché au même endroit, avec recherche.
+const STATUT_CMD = {nouvelle: 'Nouvelle', acceptee: 'Acceptée', refusee: 'Refusée', en_livraison: 'En livraison', livree: 'Livrée', annulee: 'Annulée'};
+const STATUT_CPT = {actif: 'Actif', a_verifier: 'À vérifier', suspendu: 'Suspendu'};
+function centreControle() {
+  const ONGLETS = [
+    ['membres', 'Membres', [['', 'Tous'], ['client', 'Clients'], ['vendeur', 'Vendeurs'], ['livreur', 'Livreurs'], ['a_verifier', 'À vérifier'], ['suspendu', 'Suspendus']]],
+    ['demandes', 'Demandes', [['', 'Toutes'], ['ouverte', 'Ouvertes'], ['trouvee', 'Trouvées'], ['fermee', 'Fermées']]],
+    ['commandes', 'Commandes', [['', 'Toutes'], ...Object.entries(STATUT_CMD)]],
+    ['opportunites', 'Acheteurs (Radar)', [['', 'Tous les secteurs'], ...CATEGORIES.filter(c => c !== 'Autre').map(c => [c, c])]],
+    ['fournisseurs', 'Fournisseurs', [['', 'Tous les secteurs'], ...CATEGORIES.filter(c => c !== 'Autre').map(c => [c, c])]]];
+  let onglet = 'membres', minuterie, compteurs = {};
+  const barre = h('div', {class: 'cc-onglets', role: 'tablist'}), filtre = h('select', {'aria-label': 'Filtre'});
+  const recherche = h('input', {type: 'search', placeholder: 'Rechercher un nom, un email, un pays, un produit…', 'aria-label': 'Rechercher', maxlength: 80});
+  const liste = h('div', {class: 'pile cc-liste'}), etat = h('p', {class: 'meta'});
+  const NB = {membres: 'membres', demandes: 'demandes', commandes: 'commandes', opportunites: 'opportunites', fournisseurs: 'fournisseurs'};
+  const date = d => d ? new Date(d).toLocaleDateString(LOC) : '—';
+  const wa = tel => tel ? h('a', {class: 'bouton bouton-petit bouton-ligne', href: 'https://wa.me/' + String(tel).replace(/\D/g, ''), target: '_blank', rel: 'noopener'}, 'WhatsApp') : null;
+  function dessinerOnglets() {
+    barre.replaceChildren(...ONGLETS.map(([k, t]) => h('button', {class: 'cc-onglet' + (k === onglet ? ' actif' : ''), role: 'tab', 'aria-selected': String(k === onglet), onclick: () => { onglet = k; filtre.value = ''; dessinerOnglets(); charger(); }},
+      t, compteurs[NB[k]] != null ? h('span', {class: 'cc-nb'}, compteurs[NB[k]]) : null)));
+    filtre.replaceChildren(...ONGLETS.find(o => o[0] === onglet)[2].map(([v, t]) => h('option', {value: v}, t)));
+  }
+  const carteMembre = m => h('article', {class: 'carte cc-carte'},
+    h('div', {class: 'ligne'}, h('strong', {}, m.entreprise || m.nom || '—'), h('span', {class: 'etat etat-' + (m.statut === 'actif' ? 'ok' : m.statut === 'suspendu' ? 'refus' : 'attente')}, STATUT_CPT[m.statut] || m.statut)),
+    h('p', {class: 'meta'}, [ROLES[m.role] || m.role, m.entreprise ? m.nom : null, m.ville, m.pays].filter(Boolean).join(' · ')),
+    h('p', {class: 'meta'}, [m.email, m.telephone].filter(Boolean).join(' · ')),
+    h('p', {class: 'meta'}, 'Inscrit le ' + date(m.cree_le) + ' · dernière connexion ' + date(m.derniere_connexion) + ' · ' + m.produits + ' produit(s) · ' + m.ventes + ' vente(s) · ' + m.achats + ' achat(s) · ' + m.invites + ' invité(s)'),
+    m.role === 'fondateur' ? null : h('div', {class: 'boutons'}, wa(m.telephone), m.email ? h('a', {class: 'bouton bouton-petit bouton-ligne', href: 'mailto:' + m.email}, 'Email') : null,
+      h('button', {class: 'bouton bouton-petit ' + (m.statut === 'suspendu' ? 'bouton-plein' : 'bouton-danger'), onclick: async () => {
+        const nouveau = m.statut === 'suspendu' ? 'actif' : 'suspendu';
+        if (!confirm(nouveau === 'suspendu' ? 'Suspendre ' + (m.entreprise || m.nom) + ' ? Ses produits seront retirés du marché.' : 'Réactiver ' + (m.entreprise || m.nom) + ' ?')) return;
+        const {error} = await sb.rpc('changer_statut_membre', {p_id: m.id, p_statut: nouveau});
+        if (error) return alert(error.message);
+        charger(true);
+      }}, m.statut === 'suspendu' ? 'Réactiver' : 'Suspendre')));
+  const carteDemande = d => h('article', {class: 'carte cc-carte'},
+    h('div', {class: 'ligne'}, h('strong', {}, d.titre), h('span', {class: 'etat etat-' + (d.statut === 'ouverte' ? 'attente' : 'ok')}, d.statut)),
+    h('p', {class: 'meta'}, [d.categorie, d.quantite ? 'Quantité : ' + d.quantite : null, d.budget ? 'Budget : ' + d.budget + ' ' + (d.devise || '') : null, d.pays].filter(Boolean).join(' · ')),
+    d.details ? h('p', {}, d.details) : null,
+    h('p', {class: 'meta'}, 'Client : ' + (d.client || '—') + ' · ' + date(d.cree_le) + ' · ' + d.correspondances + ' produit(s) trouvé(s) par le Courtier'),
+    h('div', {class: 'boutons'}, wa(d.telephone)));
+  const carteCommande = c => h('article', {class: 'carte cc-carte'},
+    h('div', {class: 'ligne'}, h('strong', {}, 'N° ' + c.numero + ' · ' + (c.produit || 'Produit')), h('span', {class: 'etat'}, STATUT_CMD[c.statut] || c.statut)),
+    h('p', {class: 'meta'}, c.quantite + ' × ' + Number(c.prix_unitaire).toLocaleString(LOC) + ' ' + c.devise + ' = ' + Number(c.montant).toLocaleString(LOC) + ' ' + c.devise),
+    h('p', {class: 'meta'}, 'Client : ' + (c.client || '—') + ' · Vendeur : ' + (c.vendeur || '—') + ' · Livreur : ' + (c.livreur || 'pas encore') + ' · ' + date(c.cree_le)));
+  const carteOpp = o => h('article', {class: 'carte cc-carte'},
+    h('div', {class: 'ligne'}, h('span', {class: 'etat etat-construction'}, o.secteur), h('span', {class: 'meta'}, o.date_limite ? 'Date limite : ' + date(o.date_limite) : 'Sans date limite')),
+    h('a', {href: o.lien, target: '_blank', rel: 'noopener'}, h('strong', {}, o.titre)),
+    h('p', {class: 'meta'}, 'Acheteur : ' + [o.acheteur, o.pays].filter(Boolean).join(' · ') + ' · ' + o.fournisseurs + ' fournisseur(s) connu(s) · ' + o.vendeurs + ' vendeur(s) MAKCISS'),
+    boutonDossier(o));
+  const carteFourn = f => h('article', {class: 'carte cc-carte'},
+    h('div', {class: 'ligne'}, h('strong', {}, f.nom), h('span', {class: 'meta'}, f.contrats + ' contrat(s) gagné(s)')),
+    h('p', {class: 'meta'}, [f.pays, (f.secteurs || []).join(', '), 'dernier : ' + date(f.dernier)].filter(Boolean).join(' · ')),
+    f.contrat ? h('p', {}, f.contrat) : null,
+    f.lien ? h('a', {class: 'meta', href: f.lien, target: '_blank', rel: 'noopener'}, 'Voir le contrat officiel') : null);
+  const DESSIN = {membres: carteMembre, demandes: carteDemande, commandes: carteCommande, opportunites: carteOpp, fournisseurs: carteFourn};
+  let jeton = 0;
+  async function charger(aussiCompteurs) {
+    const moiJeton = ++jeton;
+    etat.textContent = 'Chargement…';
+    if (aussiCompteurs) { const {data} = await sb.rpc('centre_controle', {p_onglet: 'compteurs'}); if (data) { compteurs = data; dessinerOnglets(); } }
+    const {data, error} = await sb.rpc('centre_controle', {p_onglet: onglet, p_q: recherche.value.trim(), p_filtre: filtre.value});
+    if (moiJeton !== jeton) return;
+    if (error) { etat.textContent = ''; return liste.replaceChildren(alerte(error.message)); }
+    const l = data || [];
+    etat.textContent = l.length ? l.length + (l.length >= 200 ? '+ résultats (affinez la recherche)' : ' résultat(s)') : '';
+    liste.replaceChildren(...(l.length ? l.map(DESSIN[onglet]) : [h('p', {class: 'meta'}, 'Rien à afficher pour l’instant.')]));
+  }
+  recherche.addEventListener('input', () => { clearTimeout(minuterie); minuterie = setTimeout(() => charger(), 300); });
+  filtre.addEventListener('change', () => charger());
+  dessinerOnglets(); charger(true);
+  return h('div', {class: 'pile centre-controle'}, barre, h('div', {class: 'cc-outils'}, recherche, filtre), etat, liste);
 }
 
 // Dossier du Chercheur : qui peut fournir cet acheteur (entreprises qui ont déjà gagné ce genre de contrat + vendeurs MAKCISS)
@@ -1631,6 +1705,7 @@ async function vuePrive() {
   });
   coque('prive', [h('div', {class: 'titre-vue'}, h('h1', {}, 'Espace privé')),
     alerte('Visible par vous seul : la base refuse ces données à tout autre compte.', 'info'), vueEnsemble, blocPush(),
+    ...section('Centre de contrôle', 'agents', centreControle()),
     ...section('Alertes des agents', 'alerte', alertes),
     ...section('Argent', 'argent', argentBloc),
     ...section('Vidéos MAXIS TV à valider', 'tv', videosBloc),

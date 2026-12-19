@@ -1,4 +1,4 @@
--- Scénario complet du marché (38 contrôles). Tout se passe dans une transaction annulée à la fin :
+-- Scénario complet du marché (44 contrôles, dont Centre de contrôle, Radar Fournisseurs et MAXIS TV). Tout se passe dans une transaction annulée à la fin :
 -- aucune donnée ne reste. Le résultat s’affiche comme message d’erreur « RESULTAT x réussis / y échoués ».
 -- À relancer dans Supabase > SQL Editor après chaque changement important.
 do $$
@@ -127,12 +127,15 @@ begin
   select count(*) into n from public.signalements; insert into _r (ok, l) values (n = 0, '24 Le vendeur ne voit pas qui l’a signalé');
   select count(*) into n from public.demandes; insert into _r (ok, l) values (n = 0, '25 Le vendeur ne voit pas la table des demandes (seulement la liste anonyme)');
   select count(*) into n from public.demandes_ouvertes(); insert into _r (ok, l) values (n >= 1, '26 Le vendeur voit les recherches ouvertes, sans identité');
+  begin perform public.centre_controle('membres'); insert into _r (ok, l) values (false, '26b');
+  exception when others then insert into _r (ok, l) values (true, '26b Vendeur : Centre de contrôle refusé'); end;
 
   -- Murs de l'espace privé
   perform set_config('request.jwt.claims', json_build_object('sub', A, 'role', 'authenticated')::text, true);
   select count(*) into n from public.prive_alertes; insert into _r (ok, l) values (n = 0, '27 Client : alertes des agents invisibles');
   select count(*) into n from public.prive_journal; insert into _r (ok, l) values (n = 0, '28 Client : journal invisible');
   select count(*) into n from public.verifications where profil_id <> A; insert into _r (ok, l) values (n = 0, '29 Client : pièces d’identité des autres invisibles');
+  select count(*) into n from public.prive_fournisseurs; insert into _r (ok, l) values (n = 0, '29b Client : fournisseurs du Radar invisibles');
   begin select count(*) into n from public.prive_config; insert into _r (ok, l) values (false, '30');
   exception when others then insert into _r (ok, l) values (true, '30 Client : clés secrètes du serveur inaccessibles'); end;
   begin update public.profils set role = 'fondateur' where id = A; insert into _r (ok, l) values (false, '31');
@@ -149,12 +152,20 @@ begin
   select count(*) into n from public.produits where id = p; insert into _r (ok, l) values (n = 1, '33 Visiteur : voit le produit publié');
   begin select count(*) into n from public.profils; insert into _r (ok, l) values (n = 0, '34 Visiteur : aucune fiche membre visible');
   exception when others then insert into _r (ok, l) values (true, '34 Visiteur : aucune fiche membre visible'); end;
+  begin select count(*) into n from public.prive_dossiers; insert into _r (ok, l) values (n = 0, '34b Visiteur : dossiers invisibles');
+  exception when others then insert into _r (ok, l) values (true, '34b Visiteur : dossiers invisibles'); end;
+  select count(*) into n from public.tv_actus; insert into _r (ok, l) values (n > 0, '34c Visiteur : voit les actualités MAXIS TV (' || n || ')');
+  begin insert into public.tv_actus (empreinte, type, titre) values ('x', 'commerce', 'faux'); insert into _r (ok, l) values (false, '34d');
+  exception when others then insert into _r (ok, l) values (true, '34d Visiteur ne peut pas publier de fausse actualité'); end;
   execute 'reset role';
 
   -- Agents
   perform public.agent_annonceur();
   select count(*) into n from public.prive_brouillons_pub where produit_id = p;
   insert into _r (ok, l) values (n = 3, '35 Agent Annonceur : 3 textes prêts (TikTok/Instagram, Facebook, WhatsApp)');
+  perform public.agent_journaliste();
+  select count(*) into n from public.tv_actus where empreinte = 'prod-' || p;
+  insert into _r (ok, l) values (n = 1, '35b Journaliste : le nouveau produit apparaît sur MAXIS TV');
   perform public.agent_orchestrateur();
   select resultat into t from public.prive_agents where nom = 'Orchestrateur';
   insert into _r (ok, l) values (true, '36 Orchestrateur : ' || t);

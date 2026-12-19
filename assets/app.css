@@ -386,3 +386,20 @@ button.bouton{cursor:pointer;font:inherit;font-weight:700}
 .dossier{margin-top:.6rem;padding:.8rem;border-radius:.9rem;background:rgba(59,75,216,.06);display:grid;gap:.4rem}
 .dossier h4{font-size:.95rem}
 .dossier-liste{margin:0;padding-left:1.1rem;display:grid;gap:.3rem;font-size:.9rem}
+
+/* Centre de contrôle du fondateur */
+.cc-onglets{display:flex;gap:.4rem;overflow-x:auto;padding-bottom:.2rem;scrollbar-width:none}
+.cc-onglet{flex:none;border:1px solid rgba(59,75,216,.25);background:#fff;color:#1B2150;border-radius:99px;padding:.5rem .9rem;font-weight:600;font-size:.88rem;display:inline-flex;gap:.4rem;align-items:center;cursor:pointer}
+.cc-onglet.actif{background:linear-gradient(135deg,#3B4BD8,#8F7CFF);color:#fff;border-color:transparent}
+.cc-nb{background:rgba(0,0,0,.08);border-radius:99px;padding:.05rem .45rem;font-size:.75rem}
+.cc-onglet.actif .cc-nb{background:rgba(255,255,255,.25)}
+.cc-outils{display:grid;grid-template-columns:1fr auto;gap:.5rem}
+.cc-outils input,.cc-outils select{min-width:0}
+@media (max-width:520px){.cc-outils{grid-template-columns:1fr}}
+.cc-carte{display:grid;gap:.3rem}
+.cc-carte .ligne{display:flex;justify-content:space-between;gap:.6rem;align-items:center;flex-wrap:wrap}
+.etat-ok{background:#E6F6EC;color:#14532D}.etat-refus{background:#FDECEA;color:#8E2A22}.etat-attente{background:#FFF4D6;color:#7A5200}
+.bouton-ligne{background:#fff;color:#1B2150;border:1.5px solid #D5D9E6;font-weight:700}
+.bouton-ligne:hover{border-color:#5B4BFF;color:#3B4BD8}
+.cc-outils input,.cc-outils select{font:inherit;border:1.5px solid #E2E5EF;border-radius:1rem;background:#fff;padding:.75rem 1rem;color:#1B2150;width:100%}
+.cc-outils input:focus,.cc-outils select:focus{border-color:#5B4BFF;box-shadow:0 0 0 4px rgba(91,75,255,.12);outline:none}

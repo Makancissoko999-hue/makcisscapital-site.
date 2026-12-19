@@ -54,19 +54,28 @@ async function deposer(table: string, lignes: Record<string, unknown>[], cle: st
 }
 
 // Radar Europe : appels d'achat publics de fournitures (Journal officiel de l'UE, TED)
+// Lit plusieurs pages TED (250 avis par page)
+async function tedPages(query: string, fields: string[], pages: number): Promise<Record<string, unknown>[]> {
+  const tous: Record<string, unknown>[] = [];
+  for (let page = 1; page <= pages; page++) {
+    const r = await fetch("https://api.ted.europa.eu/v3/notices/search", {
+      method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json", "User-Agent": UA },
+      body: JSON.stringify({ query, fields, limit: 250, page, scope: "ALL", paginationMode: "PAGE_NUMBER" }),
+      signal: AbortSignal.timeout(45000),
+    });
+    if (!r.ok) { if (page === 1) throw new Error("TED " + r.status + " " + (await r.text()).slice(0, 120)); break; }
+    const d = await r.json();
+    const l = (d.notices ?? []) as Record<string, unknown>[];
+    tous.push(...l);
+    if (l.length < 250) break;
+  }
+  return tous;
+}
 async function radarEurope(): Promise<Agent> {
-  const depuis = new Date(Date.now() - 7 * 864e5).toISOString().slice(0, 10).replaceAll("-", "");
-  const r = await fetch("https://api.ted.europa.eu/v3/notices/search", {
-    method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json", "User-Agent": UA },
-    body: JSON.stringify({
-      query: `contract-nature IN (supplies) AND form-type=competition AND publication-date>=${depuis} SORT BY publication-number DESC`,
-      fields: ["publication-number", "publication-date", "notice-title", "buyer-name", "buyer-country", "deadline-receipt-tender-date-lot", "classification-cpv"],
-      limit: 250, page: 1, scope: "ALL", paginationMode: "PAGE_NUMBER",
-    }),
-    signal: AbortSignal.timeout(60000),
-  });
-  if (!r.ok) throw new Error("TED " + r.status);
-  const d = await r.json();
+  const depuis = new Date(Date.now() - 10 * 864e5).toISOString().slice(0, 10).replaceAll("-", "");
+  const notices = await tedPages(`contract-nature IN (supplies) AND form-type=competition AND publication-date>=${depuis} SORT BY publication-number DESC`,
+    ["publication-number", "publication-date", "notice-title", "buyer-name", "buyer-country", "deadline-receipt-tender-date-lot", "classification-cpv"], 6);
+  const d = { notices };
   const lignes = (d.notices ?? []).map((n: Record<string, unknown>) => {
     const num = premier(n["publication-number"]);
     const secteur = secteurCPV(premier(n["classification-cpv"])) ?? secteurMots(premier(n["notice-title"]));
@@ -93,18 +102,9 @@ function toutes(v: unknown): string[] {
   return [];
 }
 async function radarFournisseurs(): Promise<Agent> {
-  const depuis = new Date(Date.now() - 14 * 864e5).toISOString().slice(0, 10).replaceAll("-", "");
-  const r = await fetch("https://api.ted.europa.eu/v3/notices/search", {
-    method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json", "User-Agent": UA },
-    body: JSON.stringify({
-      query: `contract-nature IN (supplies) AND form-type=result AND publication-date>=${depuis} SORT BY publication-number DESC`,
-      fields: ["publication-number", "publication-date", "notice-title", "buyer-name", "buyer-country", "classification-cpv", "organisation-name-tenderer", "organisation-country-tenderer"],
-      limit: 250, page: 1, scope: "ALL", paginationMode: "PAGE_NUMBER",
-    }),
-    signal: AbortSignal.timeout(60000),
-  });
-  if (!r.ok) throw new Error("TED " + r.status + " " + (await r.text()).slice(0, 120));
-  const d = await r.json();
+  const depuis = new Date(Date.now() - 21 * 864e5).toISOString().slice(0, 10).replaceAll("-", "");
+  const d = { notices: await tedPages(`contract-nature IN (supplies) AND form-type=result AND publication-date>=${depuis} SORT BY publication-number DESC`,
+    ["publication-number", "publication-date", "notice-title", "buyer-name", "buyer-country", "classification-cpv", "organisation-name-tenderer", "organisation-country-tenderer"], 4) };
   const lignes: Record<string, unknown>[] = [], vus = new Set<string>();
   for (const n of (d.notices ?? []) as Record<string, unknown>[]) {
     const num = premier(n["publication-number"]);
@@ -137,12 +137,16 @@ function dateBM(s: string) {
   return m ? `${m[3]}-${MOIS[m[2]] ?? "01"}-${m[1].padStart(2, "0")}` : jour(s);
 }
 async function radarMonde(): Promise<Agent> {
-  const u = "https://search.worldbank.org/api/v2/procnotices?" + new URLSearchParams({ format: "json", rows: "500", os: "0", srt: "noticedate", order: "desc", apilang: "fr" });
-  const r = await fetch(u, { headers: { Accept: "application/json", "User-Agent": UA }, signal: AbortSignal.timeout(60000) });
-  if (!r.ok) throw new Error("Banque mondiale " + r.status);
-  const d = await r.json();
-  let notices = d.procnotices ?? d.documents ?? [];
-  if (!Array.isArray(notices)) notices = Object.values(notices);
+  let notices: unknown[] = [];
+  for (const os of ["0", "500"]) {
+    const u = "https://search.worldbank.org/api/v2/procnotices?" + new URLSearchParams({ format: "json", rows: "500", os, srt: "noticedate", order: "desc", apilang: "fr" });
+    const r = await fetch(u, { headers: { Accept: "application/json", "User-Agent": UA }, signal: AbortSignal.timeout(45000) });
+    if (!r.ok) { if (os === "0") throw new Error("Banque mondiale " + r.status); break; }
+    const d = await r.json();
+    let l = d.procnotices ?? d.documents ?? [];
+    if (!Array.isArray(l)) l = Object.values(l);
+    notices = notices.concat(l);
+  }
   const lignes = [];
   for (const n of notices as Record<string, unknown>[]) {
     const id = premier(n.id), titre = premier(n.bid_description) || premier(n.project_name);
@@ -163,6 +167,127 @@ async function radarMonde(): Promise<Agent> {
   if (!lignes.length) throw new Error("aucun avis ouvert reçu");
   const n = await deposer("prive_radar", lignes, "id");
   return { nom: "Radar Monde", statut: "ok", resultat: `${n} achats de marchandises (projets Banque mondiale) dans nos secteurs`, dernier_passage: maintenant(), dernier_succes: maintenant() };
+}
+
+// (En réserve) Radar Royaume-Uni : les registres britanniques refusent les serveurs de données (403). Non lancé.
+// Radar Royaume-Uni : registres officiels britanniques au format OCDS. Find a Tender d'abord, Contracts Finder en secours.
+// Les avis d'appel donnent les acheteurs ; les avis d'attribution donnent les entreprises gagnantes (fournisseurs réels).
+const NAV = "Mozilla/5.0 (compatible; MAKCISS-CAPITAL-agent/1.0; +https://makcisscapital.com)";
+async function lirePages(premiere: string, pages: number): Promise<Record<string, any>[]> {
+  let url: string | null = premiere; const tous: Record<string, any>[] = [];
+  for (let i = 0; i < pages && url; i++) {
+    let r: Response = await fetch(url, { headers: { Accept: "application/json", "User-Agent": UA }, signal: AbortSignal.timeout(45000) });
+    if (r.status === 403) r = await fetch(url, { headers: { Accept: "application/json", "User-Agent": NAV }, signal: AbortSignal.timeout(45000) });
+    if (!r.ok) { if (i === 0) throw new Error(new URL(premiere).hostname + " " + r.status); break; }
+    const d = await r.json();
+    tous.push(...(d.releases ?? []));
+    url = d.links?.next ?? null;
+  }
+  return tous;
+}
+async function releasesUK(): Promise<{ rels: Record<string, any>[]; source: string; lien: (r: Record<string, any>) => string }> {
+  const depuis = new Date(Date.now() - 10 * 864e5).toISOString().slice(0, 19);
+  try {
+    const rels = await lirePages("https://www.find-tender.service.gov.uk/api/1.0/ocdsReleasePackages?" + new URLSearchParams({ updatedFrom: depuis, limit: "100" }), 10);
+    return { rels, source: "Find a Tender", lien: (r) => "https://www.find-tender.service.gov.uk/Notice/" + String(r.id ?? "") };
+  } catch (e1) {
+    const d10 = depuis.slice(0, 10), base = "https://www.contractsfinder.service.gov.uk/Published/Notices/OCDS/Search?";
+    const t = await lirePages(base + new URLSearchParams({ stages: "tender", publishedFrom: d10, limit: "100" }), 5).catch(() => []);
+    const a = await lirePages(base + new URLSearchParams({ stages: "award", publishedFrom: d10, limit: "100" }), 5).catch(() => []);
+    if (!t.length && !a.length) throw new Error("Find a Tender et Contracts Finder refusent : " + String(e1).slice(0, 80));
+    return { rels: [...t.map((x) => ({ ...x, tag: ["tender"] })), ...a.map((x) => ({ ...x, tag: ["award"] }))], source: "Contracts Finder",
+      lien: (r) => "https://www.contractsfinder.service.gov.uk/Notice/" + String(r.id ?? "").slice(0, 36) };
+  }
+}
+function cpvOCDS(t: Record<string, any>): string {
+  const it = t.items?.[0] ?? {};
+  return String(t.classification?.id ?? it.classification?.id ?? it.additionalClassifications?.[0]?.id ?? "");
+}
+async function radarRoyaumeUni(): Promise<Agent> {
+  const { rels, source, lien } = await releasesUK();
+  const auj = new Date().toISOString().slice(0, 10);
+  const lignes: Record<string, unknown>[] = [], fourn: Record<string, unknown>[] = [], vusA = new Set<string>(), vusF = new Set<string>();
+  for (const rel of rels) {
+    const t = rel.tender ?? {}, titre = String(t.title ?? ""), tags: string[] = rel.tag ?? [];
+    const secteur = secteurCPV(cpvOCDS(t)) ?? secteurMots(titre + " " + String(t.description ?? "").slice(0, 300));
+    if (!secteur || !rel.id || !titre) continue;
+    if (t.mainProcurementCategory && t.mainProcurementCategory !== "goods") continue; // marchandises seulement
+    const acheteur = String(rel.buyer?.name ?? rel.parties?.find((p: any) => (p.roles ?? []).includes("buyer"))?.name ?? "").slice(0, 140);
+    if (tags.some((x) => x.startsWith("tender")) && !tags.includes("award")) {
+      const fin = jour(String(t.tenderPeriod?.endDate ?? ""));
+      const id = "uk-" + String(rel.id).slice(0, 60);
+      if ((!fin || fin >= auj) && !vusA.has(id)) {
+        vusA.add(id);
+        lignes.push({ id, zone: "Europe", titre: titre.slice(0, 220), acheteur, pays: "GBR", publie: jour(String(rel.date ?? "")), date_limite: fin,
+          lien: lien(rel), releve_le: maintenant(), secteur, categorie: secteur });
+      }
+    }
+    for (const a of rel.awards ?? []) for (const sup of a.suppliers ?? []) {
+      const nom = String(sup.name ?? "").trim(); if (!nom) continue;
+      const id = ("uk-" + String(rel.id).slice(0, 60) + "-" + nom.toLowerCase()).slice(0, 200);
+      if (vusF.has(id)) continue; vusF.add(id);
+      fourn.push({ id, nom: nom.slice(0, 160), pays: "GBR", secteur, contrat: titre.slice(0, 220), acheteur, pays_acheteur: "GBR",
+        publie: jour(String(a.date ?? rel.date ?? "")), lien: lien(rel), releve_le: maintenant() });
+    }
+  }
+  const n = lignes.length ? await deposer("prive_radar", lignes, "id") : 0;
+  const k = fourn.length ? await deposer("prive_fournisseurs", fourn, "id") : 0;
+  return { nom: "Radar Royaume-Uni", statut: "ok", resultat: `${source} : ${n} achats de marchandises ouverts et ${k} fournisseurs gagnants dans nos secteurs (sur ${rels.length} avis lus)`, dernier_passage: maintenant(), dernier_succes: maintenant() };
+}
+
+// Radar Canada : registre officiel CanadaBuys (appels d'offres ouverts, fichier public mis à jour chaque jour).
+function lireCSV(txt: string): string[][] {
+  const lignes: string[][] = []; let ligne: string[] = [], champ = "", guill = false;
+  for (let i = 0; i < txt.length; i++) {
+    const c = txt[i];
+    if (guill) { if (c === '"') { if (txt[i + 1] === '"') { champ += '"'; i++; } else guill = false; } else champ += c; }
+    else if (c === '"') guill = true;
+    else if (c === ",") { ligne.push(champ); champ = ""; }
+    else if (c === "\n" || c === "\r") { if (c === "\r" && txt[i + 1] === "\n") i++; ligne.push(champ); lignes.push(ligne); ligne = []; champ = ""; }
+    else champ += c;
+  }
+  if (champ || ligne.length) { ligne.push(champ); lignes.push(ligne); }
+  return lignes;
+}
+const UNSPSC: [string, string][] = [
+  ["53131", "Cosmétiques et beauté"], ["50", "Agroalimentaire"], ["10", "Agriculture et matières premières"], ["11", "Agriculture et matières premières"],
+  ["53", "Textile et mode"], ["43", "Électronique"], ["32", "Électronique"], ["39", "Électronique"], ["45", "Électronique"],
+  ["30", "Matériaux de construction"], ["25", "Automobile et pièces"], ["20", "Machines et équipements"], ["21", "Machines et équipements"],
+  ["22", "Machines et équipements"], ["23", "Machines et équipements"], ["24", "Machines et équipements"], ["26", "Machines et équipements"],
+  ["27", "Machines et équipements"], ["40", "Machines et équipements"], ["56", "Maison et mobilier"],
+];
+const secteurUNSPSC = (code: string) => { for (const [p, s] of UNSPSC) if (code.startsWith(p)) return s; return null; };
+async function radarCanada(): Promise<Agent> {
+  // Tous les appels encore ouverts ; à défaut, ceux publiés aujourd'hui.
+  let r = await fetch("https://canadabuys.canada.ca/opendata/pub/openTenderNotice-ouvertAvisAppelOffres.csv", { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(60000) }).catch(() => null);
+  if (!r || !r.ok) r = await fetch("https://canadabuys.canada.ca/opendata/pub/newTenderNotice-nouvelAvisAppelOffres.csv", { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(60000) });
+  if (!r.ok) throw new Error("CanadaBuys " + r.status);
+  const t = lireCSV((await r.text()).replace(/^\uFEFF/, ""));
+  const tete = t[0] ?? [];
+  const col = (...debuts: string[]) => tete.findIndex((h) => debuts.some((d) => h.startsWith(d)));
+  const cTitreF = col("title-titre-fra"), cTitreE = col("title-titre-eng"), cRef = col("referenceNumber"), cPub = col("publicationDate"), cFin = col("tenderClosingDate");
+  const cUNSPSC = col("unspsc"), cCat = col("procurementCategory"), cAch = col("contractingEntityName"), cStatut = col("tenderStatus-appelOffresStatut-eng");
+  const cURL = tete.findIndex((h) => /url/i.test(h) && /fra/i.test(h)) >= 0 ? tete.findIndex((h) => /url/i.test(h) && /fra/i.test(h)) : tete.findIndex((h) => /url/i.test(h));
+  if (cRef < 0 || (cTitreF < 0 && cTitreE < 0)) throw new Error("format CanadaBuys inattendu");
+  const auj = new Date().toISOString().slice(0, 10), lignes: Record<string, unknown>[] = [], vus = new Set<string>();
+  for (const l of t.slice(1)) {
+    const ref = (l[cRef] ?? "").trim(); if (!ref || vus.has(ref)) continue;
+    const cat = cCat >= 0 ? (l[cCat] ?? "") : "";
+    if (cat && !/GD/i.test(cat)) continue; // marchandises seulement
+    if (cStatut >= 0 && /cancel|expired/i.test(l[cStatut] ?? "")) continue;
+    const titreF = (cTitreF >= 0 ? l[cTitreF] : "") || "", titreE = (cTitreE >= 0 ? l[cTitreE] : "") || "";
+    const codes = (cUNSPSC >= 0 ? l[cUNSPSC] ?? "" : "").split(/[^0-9]+/).filter(Boolean);
+    const secteur = codes.map(secteurUNSPSC).find(Boolean) ?? secteurMots(titreE + " " + titreF);
+    if (!secteur) continue;
+    const fin = jour((cFin >= 0 ? l[cFin] : "") ?? "");
+    if (fin && fin < auj) continue;
+    vus.add(ref);
+    lignes.push({ id: "ca-" + ref.slice(0, 80), zone: "Monde", titre: (titreF || titreE).slice(0, 220), acheteur: (cAch >= 0 ? l[cAch] ?? "" : "").slice(0, 140), pays: "CAN",
+      publie: jour((cPub >= 0 ? l[cPub] : "") ?? ""), date_limite: fin, releve_le: maintenant(), secteur, categorie: secteur,
+      lien: (cURL >= 0 && /^https?:/.test(l[cURL] ?? "")) ? l[cURL] : "https://canadabuys.canada.ca/fr/occasions-de-marche/appels-d-offres?search_filter=" + encodeURIComponent(ref) });
+  }
+  const n = lignes.length ? await deposer("prive_radar", lignes, "id") : 0;
+  return { nom: "Radar Canada", statut: "ok", resultat: `${n} achats de marchandises ouverts dans nos secteurs (sur ${t.length - 1} avis lus)`, dernier_passage: maintenant(), dernier_succes: maintenant() };
 }
 
 // Veille : derniers titres de sources officielles (lien d'origine, rien n'est réécrit)
@@ -205,15 +330,15 @@ Deno.serve(async (req) => {
   const { data } = await sb.from("prive_config").select("valeur").eq("cle", "push_secret").single();
   if (!data?.valeur || req.headers.get("x-makciss-secret") !== data.valeur) return new Response("Refusé", { status: 401 });
 
-  const taches: [string, () => Promise<Agent>][] = [["Radar Europe", radarEurope], ["Radar Monde", radarMonde], ["Radar Fournisseurs", radarFournisseurs], ["Veille", veille]];
+  const taches: [string, () => Promise<Agent>][] = [["Radar Europe", radarEurope], ["Radar Monde", radarMonde], ["Radar Fournisseurs", radarFournisseurs], ["Radar Canada", radarCanada], ["Veille", veille]];
+  // Tous les radars travaillent en même temps ; un échec n'efface rien et n'arrête pas les autres.
+  const resultats = await Promise.allSettled(taches.map(([, f]) => f()));
   const etats: Agent[] = [];
-  for (const [nom, f] of taches) {
-    try { etats.push(await f()); }
-    catch (e) {
-      // Un échec n'efface rien : les anciens résultats restent, l'Orchestrateur te prévient.
-      etats.push({ nom, statut: "echec", resultat: String(e).slice(0, 200), dernier_passage: maintenant() });
-      await sb.rpc("alerter_serveur", { p_titre: `${nom} en échec`, p_detail: String(e).slice(0, 200), p_empreinte: `echec-${nom}-${maintenant().slice(0, 13)}` });
-    }
+  for (let i = 0; i < taches.length; i++) {
+    const nom = taches[i][0], r = resultats[i];
+    if (r.status === "fulfilled") { etats.push(r.value); continue; }
+    etats.push({ nom, statut: "echec", resultat: String(r.reason).slice(0, 200), dernier_passage: maintenant() });
+    await sb.rpc("alerter_serveur", { p_titre: `${nom} en échec`, p_detail: String(r.reason).slice(0, 200), p_empreinte: `echec-${nom}-${maintenant().slice(0, 13)}` });
   }
   for (const a of etats) {
     const ligne: Record<string, unknown> = { nom: a.nom, statut: a.statut, resultat: a.resultat, dernier_passage: a.dernier_passage };
