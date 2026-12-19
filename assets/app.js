@@ -328,12 +328,28 @@ async function vueCatalogue() {
     const {data, error} = await req;
     if (error) return liste.replaceChildren(alerte(error.message));
     const exemples = !q.value.trim() && window.MakExemples ? window.MakExemples.choisir(data.length, cat.value, 12) : [];
-    if (!data.length && !exemples.length) return liste.replaceChildren(vide('Aucun produit pour le moment', 'Les produits apparaissent ici dès qu’un vendeur vérifié les publie.'));
-    noteEx.hidden = !exemples.length;
+    // La galerie mondiale (les mêmes produits que sur MAXIS TV), avec la recherche et la catégorie choisies
+    let galerie = [];
+    try {
+      const g = await (await fetch(MOTEUR_BASE + '/api/exemples?n=60' + (cat.value ? '&categorie=' + encodeURIComponent(cat.value) : '') + (q.value.trim() ? '&q=' + encodeURIComponent(q.value.trim()) : ''))).json();
+      const dejaLa = new Set(exemples.map(e => e.ia).filter(Boolean));
+      galerie = (g.items || []).filter(x => !dejaLa.has(x.id));
+    } catch (e) {}
+    if (!data.length && !exemples.length && !galerie.length) return liste.replaceChildren(vide('Aucun produit pour le moment', 'Les produits apparaissent ici dès qu’un vendeur vérifié les publie.'));
+    noteEx.hidden = !exemples.length && !galerie.length;
     liste.replaceChildren(...data.map(p => h('a', {class: 'produit', href: '#produit/' + p.id},
       h('div', {class: 'produit-image'}, p.photos[0] ? h('img', {src: photoPublique(p.photos[0]), alt: '', loading: 'lazy', decoding: 'async'}) : 'Pas de photo', remise(p) ? h('span', {class: 'badge-promo'}, '-' + remise(p) + ' %') : null),
       h('div', {class: 'produit-corps'}, h('h3', {}, p.titre), h('span', {class: 'prix'}, argent(p.prix, p.devise), h('span', {class: 'meta'}, ' / ' + p.unite)), remise(p) ? h('s', {class: 'prix-barre'}, argent(p.prix_barre, p.devise)) : null,
         h('span', {class: 'meta'}, p.categorie + (p.pays_livraison.length ? ' · livre : ' + p.pays_livraison.join(', ') : ''))))),
+      ...galerie.map(x => {
+        const e = depuisGalerie(x);
+        const image = h('div', {class: 'produit-image image-exemple'}, h('span', {class: 'ruban-exemple'}, 'EXEMPLE'), x.livrable ? h('span', {class: 'badge-livrable'}, '🚚 Livrable chez vous') : null);
+        image.insertAdjacentHTML('afterbegin', window.MakExemples ? window.MakExemples.dessin(e) : '');
+        return h('button', {class: 'produit produit-exemple', type: 'button', 'aria-label': 'Exemple : ' + e.titre + ', ' + x.ville + ', ' + x.pays, onclick: () => { location.hash = 'exemple/' + x.id; }},
+          image, h('div', {class: 'produit-corps'}, h('h3', {}, e.titre), h('span', {class: 'prix'}, argent(e.prix, e.devise), h('span', {class: 'meta'}, ' / ' + e.unite)),
+            x.prix_visiteur ? h('span', {class: 'meta'}, '≈ ' + argent(x.prix_visiteur, x.devise_visiteur)) : null,
+            h('span', {class: 'meta'}, '📍 ' + x.ville + ', ' + x.pays)));
+      }),
       ...exemples.map(e => {
         const image = h('div', {class: 'produit-image image-exemple'}, h('span', {class: 'ruban-exemple'}, 'EXEMPLE'));
         image.insertAdjacentHTML('afterbegin', window.MakExemples.dessin(e));
@@ -978,14 +994,25 @@ function cadreDemo(contenu) {
       h('a', {class: 'bouton bouton-petit bouton-plein', href: '#inscription'}, 'Créer un compte'))),
     h('main', {class: 'app-corps', id: 'principal'}, h('div', {class: 'contenu'}, contenu))));
 }
-function vueExemple(id) {
-  const e = (window.MakExemples ? window.MakExemples.liste : []).find(x => x.id === id);
+const MOTEUR_BASE = 'https://makcisscapital-site.makancissoko999.workers.dev';
+// Produit de la galerie mondiale (dessiné par l'IA, marqué EXEMPLE) mis au format des exemples de l'application
+const depuisGalerie = x => ({id: x.id, titre: x.titre, prix: x.prix, devise: x.devise, unite: x.unite, categorie: x.categorie, vendeur: 'Exemple du marché mondial',
+  pays: [x.ville + ', ' + x.pays].concat((x.livraison || []).map(l => l === 'Monde' ? 'monde entier' : l === 'Local' ? x.pays + ' seulement' : l)),
+  photo: MOTEUR_BASE + x.image, livrable: x.livrable, prix_visiteur: x.prix_visiteur, devise_visiteur: x.devise_visiteur});
+function vueExemple(id, donne) {
+  const e = donne || (window.MakExemples ? window.MakExemples.liste : []).find(x => x.id === id);
+  if (!e && /^[a-z]{2}-\d{4}$/.test(id || '')) {
+    fetch(MOTEUR_BASE + '/api/exemples?n=1&id=' + id).then(r => r.json()).then(d => {
+      if (d.items && d.items[0]) vueExemple(id, depuisGalerie(d.items[0])); else { location.hash = moi ? 'catalogue' : ''; moi ? afficher() : afficherConnexion(); }
+    }).catch(() => { location.hash = moi ? 'catalogue' : ''; moi ? afficher() : afficherConnexion(); });
+    return;
+  }
   if (!e) { location.hash = moi ? 'catalogue' : ''; return moi ? afficher() : afficherConnexion(); }
   const image = h('div', {class: 'image-demo'}, h('span', {class: 'ruban-exemple'}, 'EXEMPLE'));
   image.insertAdjacentHTML('afterbegin', window.MakExemples.dessin(e));
   const zone = h('div', {class: 'pile'});
   const qte = h('input', {name: 'quantite', type: 'number', min: 1, value: 2, required: true});
-  const adresse = h('textarea', {name: 'adresse', rows: 2, required: true}, 'Hamdallaye ACI 2000, Bamako');
+  const adresse = h('textarea', {name: 'adresse', rows: 2, required: true, placeholder: 'Votre adresse de livraison'}, '');
   const total = h('strong', {});
   const majTotal = () => { total.textContent = argent((+qte.value || 0) * e.prix, e.devise); };
   qte.addEventListener('input', majTotal); majTotal();

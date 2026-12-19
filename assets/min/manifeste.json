@@ -1,5 +1,5 @@
 {
- "app.js": "assets/min/app.22aa4989d3.js",
+ "app.js": "assets/min/app.9ef849f0cf.js",
  "site.js": "assets/min/site.32b00f3092.js",
  "langues.js": "assets/min/langues.5cc5d560af.js",
  "tvfil.js": "assets/min/tvfil.2f258c99f6.js",
@@ -9,7 +9,7 @@
  "categories.js": "assets/min/categories.87bd0b0c83.js",
  "config.js": "assets/min/config.1193e63ce0.js",
  "app.css": "assets/min/app.a696cd0f7f.css",
- "theme.css": "assets/min/theme.9c6128ff14.css",
+ "theme.css": "assets/min/theme.a661732e56.css",
  "style.css": "assets/min/style.41779ff61d.css",
  "polices/polices.css": "assets/min/polices.ab39ed0837.css"
 }
