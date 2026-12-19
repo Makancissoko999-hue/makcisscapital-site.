@@ -168,7 +168,8 @@ async function apiExemples(req, env) {
   items = items.map(({ prompt, ...x }) => pourVisiteur({ ...x, image: "/img/ex/" + x.id + ".jpg" }, v));
   items.sort((a, b) => (b.code === v.code) - (a.code === v.code) || b.livrable - a.livrable); // chez vous et livrable d'abord
   items = items.slice(page * n, page * n + n);
-  return new Response(JSON.stringify({ total, prets: ok.size, objectif: 1214, visiteur: { code: v.code, nom: v.nom, devise: v.devise }, items }), {
+  const objectif = (await listeExemples(env)).length;
+  return new Response(JSON.stringify({ total, prets: ok.size, objectif, visiteur: { code: v.code, nom: v.nom, devise: v.devise }, items }), {
     headers: { ...cors(req), "Content-Type": "application/json; charset=utf-8", "Cache-Control": "private, max-age=300" } });
 }
 
@@ -224,7 +225,7 @@ async function apiVitrine(req, env) {
   // À la une : un par catégorie, pour la variété
   const vus = new Set(), une = [];
   for (const x of tous) { if (!vus.has(x.categorie)) { vus.add(x.categorie); une.push(x); } if (une.length >= 6) break; }
-  return new Response(JSON.stringify({ prets: liste.length, objectif: 1214, visiteur: { code: v.code, nom: v.nom, zone: v.zone, devise: v.devise },
+  return new Response(JSON.stringify({ prets: liste.length, objectif: (await listeExemples(env)).length, visiteur: { code: v.code, nom: v.nom, zone: v.zone, devise: v.devise },
     chez_vous: chezVous, une, nouveautes: tous.slice(0, 16), categories: grouper("categorie", 16), pays: grouper("pays", 16) }), {
     headers: { ...cors(req), "Content-Type": "application/json; charset=utf-8", "Cache-Control": "private, max-age=300", "Vary": "Origin" } });
 }
