@@ -291,43 +291,76 @@ async function apiVeille(req, env) {
 
 // ---------- Musique de MAXIS TV : de vrais enregistrements d'artistes, sous licence libre (Wikimedia Commons) ----------
 // Chaque pays a son style ; chaque produit reçoit un morceau différent ; le nom de l'artiste et la licence sont affichés.
-const STYLES = {
-  ML: "kora music", SN: "sabar OR mbalax OR kora", CI: "balafon OR coupé-décalé OR ivory coast music", NG: "highlife OR afrobeat OR juju music",
-  MA: "gnawa OR moroccan music OR oud", FR: "accordion musette OR chanson", ES: "flamenco guitar", CN: "guzheng OR erhu",
-  IN: "sitar OR raga OR tabla", BR: "bossa nova OR samba OR choro", MONDE: "world music OR jazz OR acoustic guitar",
+// Sources par pays : d'abord des catégories Wikimedia (pas de moteur de recherche, donc pas de « trop occupé »), puis une recherche en secours.
+const SOURCES_MUSIQUE = {
+  ML: { cat: ["Audio_files_of_Mali", "Audio_files_of_Guinea", "Audio_files_of_Burkina_Faso"], q: "kora" },
+  SN: { cat: ["Audio_files_of_Senegal", "Audio_files_of_the_Gambia"], q: "sabar senegal music" },
+  CI: { cat: ["Audio_files_of_Ivory_Coast", "Audio_files_of_Ghana"], q: "balafon" },
+  NG: { cat: ["Audio_files_of_Nigeria", "Audio_files_of_Ghana"], q: "highlife" },
+  MA: { cat: ["Audio_files_of_Morocco", "Audio_files_of_Algeria", "Audio_files_of_Tunisia"], q: "gnawa" },
+  FR: { cat: ["Audio_files_of_accordion_music"], q: "musette accordion" },
+  ES: { cat: ["Audio_files_of_guitar_music"], q: "flamenco guitar" },
+  CN: { cat: ["Audio_files_of_Chinese_music", "Audio_files_of_guzheng_music"], q: "guzheng" },
+  IN: { cat: ["Audio_files_of_Hindustani_music", "Audio_files_of_Carnatic_music", "Audio_files_of_Bengali_music"], q: "sitar" },
+  BR: { cat: ["Audio_files_of_samba_music", "Audio_files_of_choro_music"], q: "bossa nova" },
+  MONDE: { cat: ["Audio_files_of_jazz_music", "Audio_files_of_guitar_music"], q: "jazz" },
 };
+// Les pays sans source propre prennent la musique de leur région.
+const REGION_MUSIQUE = { "Afrique de l'Ouest": "ML", "Afrique du Nord": "MA", "Europe": "FR", "Amériques": "BR" };
 const LICENCES_OK = /^(public domain|cc0|cc by(-sa)? [0-9.]+|cc by(-sa)?)$/i;
-const sansHtml = (t) => String(t || "").replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/\s+/g, " ").replace(/No machine-readable author provided\.?/i, "").replace(/assumed \(based on copyright claims\)\.?/i, "").trim();
+const PAS_MUSIQUE = /voix|récit|recit|fable|pronunciation|prononciation|LL-Q|Inleiding|interview|speech|spoken|discours|lecture|palmas|clapping|nombres|conte|poème|poem|news|radio/i;
+const sansHtml = (t) => String(t || "").replace(/<span style="display: none;">.*?<\/span>/g, "").replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/\s+/g, " ").replace(/No machine-readable author provided\.?/i, "").replace(/assumed \(based on copyright claims\)\.?/i, "").replace(/\bat [a-z]{2}\.wikipedia\b/i, "").trim();
+const UA_WIKI = { "User-Agent": "MAKCISS-TV/1.0 (https://makcisscapital.com; makancissoko999@gmail.com)", "Api-User-Agent": "MAKCISS-TV/1.0", "Accept": "application/json" };
+function morceauxDe(d) {
+  const sortie = [];
+  for (const p of (d?.query?.pages || [])) {
+    const ii = p.imageinfo?.[0]; if (!ii || p.ns !== 6) continue;
+    const m = ii.extmetadata || {}, lic = sansHtml(m.LicenseShortName?.value), duree = ii.duration || 0;
+    if (!LICENCES_OK.test(lic) || duree < 45 || duree > 900 || PAS_MUSIQUE.test(p.title)) continue;
+    let url = ii.url.split("?")[0];
+    if (!/audio\/mpeg/.test(ii.mime)) url = url.replace("/wikipedia/commons/", "/wikipedia/commons/transcoded/") + "/" + url.split("/").pop() + ".mp3";
+    const titre = sansHtml(m.ObjectName?.value) || p.title.replace(/^File:/, "").replace(/\.[a-z0-9]+$/i, "");
+    sortie.push({ titre: titre.slice(0, 80), artiste: sansHtml(m.Artist?.value).slice(0, 60) || "Artiste inconnu", licence: lic, url, page: ii.descriptionurl, duree: Math.round(duree) });
+  }
+  return sortie;
+}
+async function chercherMusique(code, avecRecherche) {
+  const src = SOURCES_MUSIQUE[code] || SOURCES_MUSIQUE.MONDE;
+  const base = "https://commons.wikimedia.org/w/api.php?action=query&format=json&formatversion=2&prop=imageinfo&iiprop=url|mime|size|extmetadata&iiextmetadatafilter=LicenseShortName|Artist|ObjectName";
+  const urls = src.cat.map((c) => base + "&generator=categorymembers&gcmtype=file&gcmlimit=100&gcmtitle=" + encodeURIComponent("Category:" + c));
+  if (avecRecherche) urls.push(base + "&generator=search&gsrnamespace=6&gsrlimit=50&gsrsearch=" + encodeURIComponent("filetype:audio " + src.q));
+  const vus = new Set(), tout = [];
+  const reponses = await Promise.all(urls.map((u) => fetch(u, { headers: UA_WIKI }).then((r) => r.json()).catch(() => null)));
+  for (const d of reponses) for (const m of morceauxDe(d)) if (!vus.has(m.url)) { vus.add(m.url); tout.push(m); }
+  return tout;
+}
+async function musiqueEnStock(env, code) {
+  const deja = await env.EXEMPLES.get("musique:" + code, "json");
+  return deja && deja.morceaux && deja.morceaux.length ? deja : null;
+}
+async function remplirMusique(env, code, avecRecherche) {
+  const morceaux = await chercherMusique(code, avecRecherche);
+  if (!morceaux.length) return null;
+  const val = { pays: code, morceaux, quand: Date.now() };
+  await env.EXEMPLES.put("musique:" + code, JSON.stringify(val));
+  return val;
+}
+// Toutes les 10 minutes, le moteur complète ou rafraîchit (tous les 7 jours) un pays à la fois.
+async function entretenirMusique(env) {
+  for (const code of Object.keys(SOURCES_MUSIQUE)) {
+    const st = await musiqueEnStock(env, code);
+    if (!st || Date.now() - (st.quand || 0) > 7 * 86400e3 || st.morceaux.length < 4) { await remplirMusique(env, code, true); return; }
+  }
+}
 async function apiMusique(req, env) {
   const u = new URL(req.url);
-  const code = (u.searchParams.get("pays") || "MONDE").toUpperCase(), style = STYLES[code] || STYLES.MONDE;
-  const cle = "musique:" + code;
-  const deja = await env.EXEMPLES.get(cle);
-  if (deja) return new Response(deja, { headers: { ...cors(req), "Content-Type": "application/json; charset=utf-8", "Cache-Control": "public, max-age=86400" } });
-  const api = "https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrlimit=50&format=json&formatversion=2"
-    + "&prop=imageinfo&iiprop=url|mime|size|extmetadata&iiextmetadatafilter=LicenseShortName|Artist|ObjectName&gsrsearch=" + encodeURIComponent("filetype:audio " + style);
-  let morceaux = [], erreur = null, vus = 0;
-  try {
-    const r = await fetch(api, { headers: { "User-Agent": "MAKCISS-TV/1.0 (https://makcisscapital.com; makancissoko999@gmail.com)", "Api-User-Agent": "MAKCISS-TV/1.0", "Accept": "application/json" } });
-    const brut = await r.text();
-    if (!r.ok) erreur = "HTTP " + r.status + " " + brut.slice(0, 160);
-    const d = JSON.parse(brut);
-    vus = (d.query?.pages || []).length;
-    if (!vus) erreur = "Réponse : " + brut.slice(0, 300);
-    for (const p of (d.query?.pages || [])) {
-      const ii = p.imageinfo?.[0]; if (!ii) continue;
-      const m = ii.extmetadata || {}, lic = sansHtml(m.LicenseShortName?.value);
-      if (!LICENCES_OK.test(lic) || (ii.duration || 0) < 45 || (ii.duration || 0) > 900) continue;
-      if (/LL-Q|Inleiding|pronunciation|prononciation/i.test(p.title)) continue;
-      let url = ii.url.split("?")[0];
-      if (!/audio\/mpeg/.test(ii.mime)) url = url.replace("/wikipedia/commons/", "/wikipedia/commons/transcoded/") + "/" + url.split("/").pop() + ".mp3";
-      const titre = sansHtml(m.ObjectName?.value) || p.title.replace(/^File:/, "").replace(/\.[a-z0-9]+$/i, "");
-      morceaux.push({ titre: titre.slice(0, 80), artiste: sansHtml(m.Artist?.value).slice(0, 60) || "Artiste inconnu", licence: lic, url, page: ii.descriptionurl, duree: Math.round(ii.duration) });
-    }
-  } catch (e) { erreur = erreur || String(e).slice(0, 160); }
-  const corps = JSON.stringify({ pays: code, style, morceaux, ...(morceaux.length ? {} : { vus, erreur }) });
-  if (morceaux.length) await env.EXEMPLES.put(cle, corps, { expirationTtl: 7 * 86400 });
-  return new Response(corps, { headers: { ...cors(req), "Content-Type": "application/json; charset=utf-8", "Cache-Control": "public, max-age=3600" } });
+  let code = (u.searchParams.get("pays") || "MONDE").toUpperCase();
+  if (!SOURCES_MUSIQUE[code]) code = REGION_MUSIQUE[ZONE_DE(code)] || "MONDE";
+  let val = await musiqueEnStock(env, code);
+  if (!val) val = await remplirMusique(env, code, false);
+  if (!val) val = (await musiqueEnStock(env, "MONDE")) || (await musiqueEnStock(env, "ES"));
+  const ok = !!(val && val.morceaux.length);
+  return new Response(JSON.stringify({ pays: code, morceaux: ok ? val.morceaux : [] }), { headers: { ...cors(req), "Content-Type": "application/json; charset=utf-8", "Cache-Control": ok ? "public, max-age=3600" : "no-store" } });
 }
 
 // Vérification de santé : l'IA écrit 1 phrase très courte ; résultat gardé 1 heure (aucun gaspillage du quota gratuit).
@@ -363,6 +396,7 @@ export default {
     // 8 produits différents par passage (toutes les 10 minutes), plafond du jour dans la partie gratuite
     ctx.waitUntil((async () => {
       console.log("galerie :", await dessinerLot(env, 8));
+      await entretenirMusique(env).catch((e) => console.log("musique :", e));
     })().catch((e) => console.log("galerie :", String(e?.message || e))));
   },
 };
