@@ -1,19 +1,31 @@
 // MAKCISS CAPITAL : notifications sur le téléphone, installation et page hors connexion.
-const CACHE = 'makciss-v1';
+const CACHE = 'makciss-v2';
 const DE_BASE = ['/offline.html', '/assets/icone-192.png', '/assets/logo.svg'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(DE_BASE)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => e.waitUntil(
   caches.keys().then(k => Promise.all(k.filter(n => n !== CACHE).map(n => caches.delete(n)))).then(() => self.clients.claim())));
 
-// Réseau d'abord (toujours la dernière version) ; la copie gardée ne sert que sans connexion.
-// Seuls les fichiers du site sont gardés : jamais les données de la base, jamais les comptes.
+// Vitesse : les fichiers à nom unique (assets/min, polices, bibliothèques) ne changent jamais → pris dans la mémoire du téléphone, sans réseau.
+// Les pages : réseau d'abord (toujours la dernière version), la copie gardée ne sert que sans connexion.
+// Les autres fichiers du site : copie immédiate puis mise à jour en arrière-plan.
+// Jamais les données de la base, jamais les comptes : seuls les fichiers du site sont gardés.
+const IMMUABLE = /^\/assets\/(min|polices|vendor)\//;
 self.addEventListener('fetch', e => {
   const r = e.request, u = new URL(r.url);
   if (r.method !== 'GET' || u.origin !== self.location.origin) return;
-  e.respondWith(fetch(r).then(rep => {
-    if (rep.ok && rep.type === 'basic') { const copie = rep.clone(); caches.open(CACHE).then(c => c.put(r, copie)); }
-    return rep;
-  }).catch(() => caches.match(r, {ignoreSearch: r.mode === 'navigate'}).then(m => m || (r.mode === 'navigate' ? caches.match('/offline.html') : Response.error()))));
+  const garder = rep => { if (rep.ok && rep.type === 'basic') { const copie = rep.clone(); caches.open(CACHE).then(c => c.put(r, copie)); } return rep; };
+  if (IMMUABLE.test(u.pathname)) {
+    e.respondWith(caches.match(r).then(m => m || fetch(r).then(garder)));
+    return;
+  }
+  if (r.mode === 'navigate' || u.pathname.endsWith('.html') || u.pathname === '/') {
+    e.respondWith(fetch(r).then(garder).catch(() => caches.match(r, {ignoreSearch: true}).then(m => m || caches.match('/offline.html'))));
+    return;
+  }
+  e.respondWith(caches.match(r).then(m => {
+    const reseau = fetch(r).then(garder).catch(() => m || Response.error());
+    return m || reseau;
+  }));
 });
 
 self.addEventListener('push', e => {

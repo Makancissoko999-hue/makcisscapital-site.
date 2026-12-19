@@ -170,6 +170,9 @@
     ['Prompt pour un outil d’images IA', 'Prompt para una herramienta de imágenes IA', 'Prompt for an AI image tool'], ['Prompt pour un outil de vidéo IA', 'Prompt para una herramienta de vídeo IA', 'Prompt for an AI video tool'],
     ['Images de pub prêtes à poster', 'Imágenes listas para publicar', 'Ad images ready to post'], ['Carré (Instagram, Facebook)', 'Cuadrado (Instagram, Facebook)', 'Square (Instagram, Facebook)'], ['Story (TikTok, WhatsApp, Instagram)', 'Story (TikTok, WhatsApp, Instagram)', 'Story (TikTok, WhatsApp, Instagram)'],
     ['Télécharger', 'Descargar', 'Download'], ['Partager', 'Compartir', 'Share'], ['Copier', 'Copiar', 'Copy'], ['✓ Copié', '✓ Copiado', '✓ Copied'], ['Fabrication des images…', 'Creando las imágenes…', 'Making the images…'], ['Aucun produit publié', 'Ningún producto publicado', 'No products listed'],
+    ['Filtres', 'Filtros', 'Filters'], ['💬 Écrire', '💬 Escribir', '💬 Message'], ['Commander ce produit', 'Pedir este producto', 'Order this product'], ['🔒 Paiement direct au vendeur', '🔒 Pago directo al vendedor', '🔒 Pay the seller directly'],
+    ['Tableau', 'Panel', 'Dashboard'], ['Affaires', 'Negocios', 'Deals'], ['À valider', 'Por validar', 'To approve'], ['Contenus', 'Contenidos', 'Content'], ['Argent', 'Dinero', 'Money'], ['Système', 'Sistema', 'System'],
+    ['Pas de photo', 'Sin foto', 'No photo'],
     ['Email', 'Correo', 'Email'], ['Mot de passe', 'Contraseña', 'Password'], ['Connexion', 'Inicio de sesión', 'Sign in'], ['Inscription', 'Registro', 'Sign up'],
     // ---------- Application : écrans des membres ----------
     ['Client', 'Cliente', 'Customer'], ['Vendeur', 'Vendedor', 'Seller'], ['Livreur', 'Repartidor', 'Courier'],
@@ -347,6 +350,7 @@
     [/^Proposer mon pourcentage \(MAKCISS propose (.+) %\)$/, 'Proponer mi porcentaje (MAKCISS propone $1 %)', 'Propose my percentage (MAKCISS proposes $1%)'],
     [/^Votre proposition de (.+) % est chez MAKCISS : réponse bientôt\.$/, 'Tu propuesta del $1 % está en MAKCISS: respuesta pronto.', 'Your $1% proposal is with MAKCISS: reply soon.'],
     [/^Commission d’apport acceptée : (.+) % du montant du contrat\.$/, 'Comisión de intermediación aceptada: $1 % del importe del contrato.', 'Agreed finder’s fee: $1% of the contract amount.'],
+    [/^Commander · (.+)$/, 'Pedir · $1', 'Order · $1'], [/^Promotion jusqu’au (.+)$/, 'Oferta hasta el $1', 'On sale until $1'], [/^📦 (\d+) disponibles$/, '📦 $1 disponibles', '📦 $1 available'],
     [/^Appel vidéo avec (.+)$/, 'Videollamada con $1', 'Video call with $1'], [/^Appeler (.+)$/, 'Llamar a $1', 'Call $1'], [/^(.+) vous appelle$/, '$1 te llama', '$1 is calling you']
   ];
   var SECTEURS = {'agroalimentaire': ['Alimentación', 'Food & drink'], 'agriculture et matières premières': ['Agricultura y materias primas', 'Farming & raw materials'], 'textile et mode': ['Textil y moda', 'Textiles & fashion'], 'électronique': ['Electrónica', 'Electronics'], 'matériaux de construction': ['Materiales de construcción', 'Building materials'], 'machines et équipements': ['Maquinaria y equipos', 'Machinery & equipment'], 'cosmétiques et beauté': ['Cosmética y belleza', 'Cosmetics & beauty'], 'automobile et pièces': ['Automóvil y recambios', 'Cars & parts'], 'maison et mobilier': ['Hogar y muebles', 'Home & furniture']};

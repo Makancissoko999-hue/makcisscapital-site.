@@ -101,6 +101,12 @@ def etapes_illustrees():
 
 
 # ---------- Gabarit ----------
+import json as _json, os as _os
+_MANIF = _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), "assets", "min", "manifeste.json")
+_M = _json.load(open(_MANIF)) if _os.path.exists(_MANIF) else {}
+def A(nom):
+    return _M.get(nom, "assets/" + nom)
+
 NAV = [
     ("index.html", "Accueil"),
     ("catalogue.html", "Catalogue"),
@@ -133,7 +139,7 @@ def page(fichier, titre, description, corps):
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://enwpmycfpbuavyvihiov.supabase.co https://images.unsplash.com; media-src 'self' blob: https://enwpmycfpbuavyvihiov.supabase.co; connect-src 'self' https://enwpmycfpbuavyvihiov.supabase.co wss://enwpmycfpbuavyvihiov.supabase.co; worker-src 'self'; manifest-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://enwpmycfpbuavyvihiov.supabase.co https://images.unsplash.com; media-src 'self' blob: https://enwpmycfpbuavyvihiov.supabase.co; connect-src 'self' https://enwpmycfpbuavyvihiov.supabase.co wss://enwpmycfpbuavyvihiov.supabase.co; worker-src 'self'; manifest-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>{titre}</title>
 <meta name="description" content="{description}">
@@ -150,10 +156,10 @@ def page(fichier, titre, description, corps):
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0E1638">
 <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css">
+<link rel="preload" href="assets/polices/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/polices/atkinson-hyperlegible-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{A("polices/polices.css")}">
+<link rel="stylesheet" href="{A("style.css")}">
 </head>
 <body>
 <a class="lien-evitement" href="#principal">Aller au contenu</a>
@@ -209,12 +215,12 @@ def page(fichier, titre, description, corps):
     </div>
   </div>
 </footer>
-{'<script src="assets/config.js"></script><script src="assets/vendor/supabase-2.120.1.js"></script><script src="assets/exemples.js"></script>' if fichier in ("catalogue.html", "index.html", "partenaires.html", "produit.html", "boutique.html", "tv.html", "vendre.html", "desinscription.html") else ""}
-<script src="assets/langues.js"></script>
-{'<script src="assets/tvfil.js"></script>' if fichier == "tv.html" else ""}
-<script src="assets/installer.js" defer></script>
-<script src="assets/guide.js" defer></script>
-<script src="assets/site.js" defer></script>
+{'<script src="' + A("config.js") + '" defer></script><script src="assets/vendor/supabase-2.120.1.js" defer></script><script src="' + A("exemples.js") + '" defer></script>' if fichier in ("catalogue.html", "index.html", "partenaires.html", "produit.html", "boutique.html", "tv.html", "vendre.html", "desinscription.html") else ""}
+<script src="{A("langues.js")}" defer></script>
+{'<script src="' + A("tvfil.js") + '" defer></script>' if fichier == "tv.html" else ""}
+<script src="{A("installer.js")}" defer></script>
+<script src="{A("guide.js")}" defer></script>
+<script src="{A("site.js")}" defer></script>
 </body>
 </html>
 """

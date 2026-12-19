@@ -48,6 +48,7 @@ const ICONES = {
   video: 'M3 7h12v10H3zM15 10l6-3v10l-6-3',
   demandes: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4',
   livrer: 'M2 7h12v9H2zM14 10h4l3 3v3h-7zM6 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM17 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4z',
+  filtres: 'M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1M15 4v4M9 10v4M17 16v4',
   chercher: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4',
   bouclier: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM12 9v4M12 16h.01',
   cloche: 'M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0',
@@ -294,8 +295,14 @@ async function vueCatalogue() {
   const paysF = h('input', {placeholder: 'Livré dans quel pays ?', 'aria-label': 'Pays de livraison', list: 'liste-pays-filtre'});
   const promoF = h('label', {class: 'filtre-promo'}, h('input', {type: 'checkbox'}), h('span', {}, 'En promotion'));
   [tri, paysF].forEach(x => x.addEventListener('change', () => charger())); promoF.firstChild.addEventListener('change', () => charger());
-  const filtres = h('div', {class: 'filtres-app'}, tri, paysF, promoF, h('datalist', {id: 'liste-pays-filtre'}, listePays().map(n => h('option', {value: n}))));
-  coque('catalogue', [h('div', {class: 'titre-vue'}, h('h1', {}, 'Le marché')), debutant, h('div', {class: 'recherche'}, q), filtres, tuiles, noteEx, liste]);
+  const filtres = h('div', {class: 'filtres-app', hidden: true}, tri, paysF, promoF, h('datalist', {id: 'liste-pays-filtre'}, listePays().map(n => h('option', {value: n}))));
+  const nbFiltres = h('b', {class: 'onglet-nb', hidden: true});
+  const boutonFiltres = h('button', {type: 'button', class: 'bouton-filtres', 'aria-expanded': 'false', onclick: () => {
+    filtres.hidden = !filtres.hidden; boutonFiltres.setAttribute('aria-expanded', String(!filtres.hidden)); }}, icone('filtres'), h('span', {}, 'Filtres'), nbFiltres);
+  const majNbFiltres = () => { const n = (tri.value !== 'recent') + Boolean(paysF.value.trim()) + promoF.firstChild.checked; nbFiltres.textContent = n; nbFiltres.hidden = !n; };
+  [tri, paysF].forEach(x => x.addEventListener('change', majNbFiltres)); promoF.firstChild.addEventListener('change', majNbFiltres);
+  liste.replaceChildren(...Array.from({length: 6}, () => h('div', {class: 'produit squelette'}, h('div', {class: 'produit-image'}), h('div', {class: 'produit-corps'}, h('span'), h('span')))));
+  coque('catalogue', [h('div', {class: 'titre-vue'}, h('h1', {}, 'Le marché')), debutant, h('div', {class: 'recherche recherche-v2'}, icone('chercher'), q, boutonFiltres), filtres, tuiles, noteEx, liste]);
   (async () => {
     if (moi.role === 'fondateur') return;
     const table = moi.role === 'vendeur' ? 'produits' : 'commandes', col = moi.role === 'vendeur' ? 'vendeur_id' : moi.role === 'livreur' ? 'livreur_id' : 'client_id';
@@ -318,7 +325,7 @@ async function vueCatalogue() {
     if (!data.length && !exemples.length) return liste.replaceChildren(vide('Aucun produit pour le moment', 'Les produits apparaissent ici dès qu’un vendeur vérifié les publie.'));
     noteEx.hidden = !exemples.length;
     liste.replaceChildren(...data.map(p => h('a', {class: 'produit', href: '#produit/' + p.id},
-      h('div', {class: 'produit-image', style: p.photos[0] ? `background-image:url("${photoPublique(p.photos[0])}")` : null}, p.photos[0] ? null : 'Pas de photo', remise(p) ? h('span', {class: 'badge-promo'}, '-' + remise(p) + ' %') : null),
+      h('div', {class: 'produit-image'}, p.photos[0] ? h('img', {src: photoPublique(p.photos[0]), alt: '', loading: 'lazy', decoding: 'async'}) : 'Pas de photo', remise(p) ? h('span', {class: 'badge-promo'}, '-' + remise(p) + ' %') : null),
       h('div', {class: 'produit-corps'}, h('h3', {}, p.titre), h('span', {class: 'prix'}, argent(p.prix, p.devise), h('span', {class: 'meta'}, ' / ' + p.unite)), remise(p) ? h('s', {class: 'prix-barre'}, argent(p.prix_barre, p.devise)) : null,
         h('span', {class: 'meta'}, p.categorie + (p.pays_livraison.length ? ' · livre : ' + p.pays_livraison.join(', ') : ''))))),
       ...exemples.map(e => {
@@ -368,25 +375,46 @@ async function vueProduit(id) {
     h('a', {class: 'bouton bouton-petit bouton-whatsapp', href: 'https://wa.me/?text=' + encodeURIComponent(p.titre + ' — ' + argent(p.prix, p.devise) + ' sur MAKCISS CAPITAL ' + lienPublic), target: '_blank', rel: 'noopener'}, 'Partager sur WhatsApp'),
     h('button', {class: 'bouton bouton-petit', type: 'button', onclick: async e => { try { if (navigator.share) await navigator.share({title: p.titre, url: lienPublic}); else { await navigator.clipboard.writeText(lienPublic); e.target.textContent = 'Lien copié'; } } catch (x) {} }}, 'Copier le lien'));
   sb.rpc('moyens_vendeur', {p_vendeur: p.vendeur_id}).then(({data}) => data && data.length && moyensAcceptes.replaceChildren(h('p', {class: 'meta', style: 'margin-top:.6rem'}, 'Paiement accepté : ' + data.join(', '))));
+  // Galerie à faire glisser, avec points et compteur
+  const photos = p.photos.length ? p.photos : [null];
+  const piste = h('div', {class: 'galerie-piste'}, photos.map(c => c ? h('img', {src: photoPublique(c), alt: p.titre, loading: 'lazy', decoding: 'async'}) : h('div', {class: 'galerie-vide'}, icone('catalogue'), 'Pas de photo')));
+  const points = h('div', {class: 'galerie-points'}, photos.length > 1 ? photos.map((_, i) => h('span', {class: i ? '' : 'actif'})) : null);
+  piste.addEventListener('scroll', () => { const i = Math.round(piste.scrollLeft / piste.clientWidth); [...points.children].forEach((x, k) => x.classList.toggle('actif', k === i)); }, {passive: true});
+  const ecrire = async () => {
+    const {data, error} = await sb.rpc('ouvrir_conversation', {p_produit: p.id});
+    if (error) return zone.replaceChildren(alerte(error.message));
+    location.hash = 'conversation/' + data;
+  };
+  const tiroir = h('details', {class: 'tiroir-commande', id: 'commander'}, h('summary', {}, 'Commander ce produit'), form);
+  const commander = () => { tiroir.open = true; tiroir.scrollIntoView({behavior: 'smooth', block: 'start'}); };
+  const r = remise(p);
   coque('catalogue', [
-    h('p', {}, h('a', {href: '#catalogue'}, 'Retour au catalogue')),
-    h('div', {class: 'fiche'},
-      h('div', {class: 'pile'},
-        p.photos.length ? h('div', {class: 'galerie'}, p.photos.map(c => h('img', {src: photoPublique(c), alt: p.titre, loading: 'lazy'}))) : h('div', {class: 'produit-image', style: 'border-radius:.9rem'}, 'Pas de photo'),
-        h('div', {class: 'carte'}, h('h1', {style: 'font-size:1.8rem'}, p.titre), h('p', {class: 'prix', style: 'margin:.5rem 0'}, argent(p.prix, p.devise) + ' / ' + p.unite, remise(p) ? h('s', {class: 'prix-barre'}, ' ' + argent(p.prix_barre, p.devise)) : null, remise(p) ? h('span', {class: 'badge-promo en-ligne'}, '-' + remise(p) + ' % jusqu’au ' + new Date(p.promo_fin).toLocaleDateString(LOC)) : null),
-          h('p', {class: 'meta'}, p.categorie + (p.stock_disponible != null ? ' · ' + p.stock_disponible + ' disponibles' : '')),
-          p.pays_livraison.length ? h('p', {class: 'meta'}, 'Livraison possible : ' + p.pays_livraison.join(', ')) : null,
-          h('p', {style: 'margin-top:1rem;white-space:pre-line'}, p.description),
-          moyensAcceptes, partager,
-          p.vendeur_affiche ? h('p', {class: 'meta', style: 'margin-top:1rem'}, 'Vendeur vérifié : ' + p.vendeur_affiche + (p.vendeur_pays ? ', ' + p.vendeur_pays : '')) : null,
-          h('p', {style: 'margin-top:.3rem'}, etoiles(p.vendeur_note, p.vendeur_nb_avis)),
-          proprietaire ? null : h('div', {style: 'margin-top:.8rem'}, boutonSignaler({cible_produit: p.id}, zoneSignal), zoneSignal))),
-      h('div', {class: 'pile'}, zone, proprietaire ? alerte('C’est votre produit.', 'info') : [form,
-        h('button', {class: 'bouton bouton-indigo', onclick: async () => {
-          const {data, error} = await sb.rpc('ouvrir_conversation', {p_produit: p.id});
-          if (error) return zone.replaceChildren(alerte(error.message));
-          location.hash = 'conversation/' + data;
-        }}, 'Écrire au vendeur')]))]);
+    h('div', {class: 'fiche-v2'},
+      h('div', {class: 'galerie-v2'}, piste, points,
+        h('a', {class: 'galerie-bouton gauche', href: '#catalogue', 'aria-label': 'Retour au catalogue'}, '←'),
+        h('div', {class: 'galerie-actions'}, proprietaire ? null : coeur, partager.lastChild),
+        r ? h('span', {class: 'galerie-promo'}, '-' + r + ' %') : null),
+      h('div', {class: 'fiche-corps'},
+        h('p', {class: 'fiche-cat'}, p.categorie),
+        h('h1', {class: 'fiche-titre'}, p.titre),
+        h('div', {class: 'fiche-prix'}, h('strong', {}, argent(p.prix, p.devise)), h('span', {}, ' / ' + p.unite), r ? h('s', {}, argent(p.prix_barre, p.devise)) : null),
+        r && p.promo_fin ? h('p', {class: 'fiche-promo-fin'}, 'Promotion jusqu’au ' + new Date(p.promo_fin).toLocaleDateString(LOC)) : null,
+        h('div', {class: 'fiche-confiance'},
+          h('span', {class: 'puce-ok'}, '✓ ' + (p.vendeur_affiche ? p.vendeur_affiche : 'Vendeur vérifié') + (p.vendeur_pays ? ' · ' + p.vendeur_pays : '')),
+          h('span', {}, etoiles(p.vendeur_note, p.vendeur_nb_avis))),
+        h('div', {class: 'fiche-puces'},
+          p.stock_disponible != null ? h('span', {}, p.stock_disponible > 0 ? '📦 ' + p.stock_disponible + ' disponibles' : 'Rupture de stock') : null,
+          p.pays_livraison.length ? h('span', {}, '🚚 ' + p.pays_livraison.join(', ')) : null,
+          h('span', {}, '🔒 Paiement direct au vendeur')),
+        p.description ? h('p', {class: 'fiche-description'}, p.description) : null,
+        moyensAcceptes,
+        h('a', {class: 'bouton bouton-petit bouton-whatsapp', href: partager.querySelector('a.bouton-whatsapp').href, target: '_blank', rel: 'noopener'}, 'Partager sur WhatsApp'),
+        zone,
+        proprietaire ? alerte('C’est votre produit.', 'info') : tiroir,
+        proprietaire ? null : h('div', {class: 'fiche-signaler'}, boutonSignaler({cible_produit: p.id}, zoneSignal), zoneSignal))),
+    proprietaire ? null : h('div', {class: 'barre-achat'},
+      h('button', {class: 'bouton bouton-ligne', type: 'button', onclick: ecrire}, '💬 Écrire'),
+      h('button', {class: 'bouton bouton-plein', type: 'button', onclick: commander}, 'Commander · ' + argent(p.prix, p.devise)))]);
 }
 
 // ---------- Commandes ----------
@@ -885,7 +913,7 @@ async function vueVendre() {
         h('a', {class: 'bouton bouton-petit bouton-indigo', href: lienBoutique, target: '_blank', rel: 'noopener'}, 'Voir ma boutique publique'),
         h('a', {class: 'bouton bouton-petit bouton-whatsapp', href: 'https://wa.me/?text=' + encodeURIComponent('Découvrez ma boutique sur MAKCISS CAPITAL : ' + lienBoutique), target: '_blank', rel: 'noopener'}, 'Partager ma boutique'))));
   });
-  coque('vendre', [h('div', {class: 'titre-vue'}, h('h1', {}, 'Mes produits'), h('a', {class: 'bouton bouton-petit bouton-indigo', href: '#argent'}, icone('argent'), 'Mon argent')),
+  coque('vendre', [h('div', {class: 'titre-vue'}, h('h1', {}, 'Mes produits')),
     tableauBord,
     h('div', {class: 'raccourcis-vendeur'}, h('a', {class: 'carte raccourci', href: '#argent'}, h('span', {class: 'grand-picto petit'}, icone('argent')), h('span', {}, h('strong', {}, 'Mon argent'), h('span', {class: 'meta'}, 'Factures, formule, comment mes clients me paient'))),
       h('a', {class: 'carte raccourci raccourci-studio', href: '#studio'}, h('span', {class: 'grand-picto petit'}, icone('pub')), h('span', {}, h('strong', {}, 'Studio IA'), h('span', {class: 'meta'}, 'Textes, hashtags, prompts et images de pub'))),
@@ -1302,6 +1330,24 @@ async function vueTV() {
   flux.replaceChildren(...(window.MakTV ? window.MakTV.melanger(cartesV, autresCartes) : cartesV));
 }
 
+// ---------- IA générative (textes, images) : visible seulement quand elle est branchée ----------
+let IA_STATUT = null;
+async function iaStatut() {
+  if (IA_STATUT) return IA_STATUT;
+  try { const {data} = await sb.functions.invoke('ia', {body: {action: 'statut'}}); IA_STATUT = data && typeof data === 'object' ? data : {texte: false, image: false}; }
+  catch (e) { IA_STATUT = {texte: false, image: false}; }
+  return IA_STATUT;
+}
+async function ia(action, corps) {
+  const {data, error} = await sb.functions.invoke('ia', {body: Object.assign({action}, corps)});
+  if (error) {
+    let m = error.message; try { const j = await error.context.json(); if (j && j.erreur) m = j.erreur; } catch (e) {}
+    throw new Error(m);
+  }
+  if (data && data.erreur) throw new Error(data.erreur);
+  return data.resultat;
+}
+
 // ---------- Studio IA de publication : textes, hashtags, prompts, images de pub ----------
 // Rédaction automatique à partir des vraies données du produit (titre, prix, pays, catégorie), en 3 langues.
 const STUDIO = {
@@ -1385,12 +1431,35 @@ async function vueStudio() {
   const copier = (texte, b) => navigator.clipboard?.writeText(texte).then(() => { b.textContent = '✓ Copié'; setTimeout(() => b.textContent = 'Copier', 1500); });
   const bloc = (titre, texte, extra) => { const b = h('button', {class: 'bouton bouton-petit bouton-ligne', onclick: () => copier(texte, b)}, 'Copier');
     return h('div', {class: 'carte studio-bloc'}, h('div', {class: 'ligne'}, h('strong', {}, titre), h('div', {class: 'boutons'}, b, extra || null)), h('pre', {class: 'studio-texte'}, texte)); };
+  const iaBoutons = h('span', {class: 'boutons'}), iaZone = h('div', {class: 'pile'});
+  iaStatut().then(st => {
+    const prod = () => produits.find(x => x.id === choixP.value) || produits[0];
+    if (st.texte) iaBoutons.append(h('button', {class: 'bouton bouton-plein', onclick: async e => {
+      e.target.disabled = true; iaZone.replaceChildren(alerte('L’IA écrit vos textes…', 'info'));
+      try {
+        const r = await ia('texte_pub', {produit_id: prod().id, langue: langue.value});
+        iaZone.replaceChildren(h('h2', {class: 'titre-section-prive'}, '✨ Écrit par l’IA'), bloc('TikTok / Instagram', r.tiktok), bloc('Facebook', r.facebook), bloc('WhatsApp', r.whatsapp), bloc('Hashtags', r.hashtags),
+          bloc('Prompt pour un outil d’images IA', r.promptImage), bloc('Prompt pour un outil de vidéo IA', r.promptVideo));
+      } catch (err) { iaZone.replaceChildren(alerte(err.message)); }
+      e.target.disabled = false;
+    }}, '✨ Écrire avec l’IA'));
+    if (st.image) iaBoutons.append(h('button', {class: 'bouton bouton-indigo', onclick: async e => {
+      e.target.disabled = true; iaZone.replaceChildren(alerte('L’IA crée votre image (environ 30 secondes)…', 'info'));
+      try {
+        const r = await ia('image_pub', {produit_id: prod().id});
+        iaZone.replaceChildren(h('figure', {class: 'studio-image'}, h('img', {src: r.url, alt: 'Image créée par l’IA'}), h('figcaption', {class: 'meta'}, 'Image créée par l’IA pour votre produit'),
+          h('a', {class: 'bouton bouton-petit bouton-plein', href: r.url, target: '_blank', rel: 'noopener', download: ''}, 'Télécharger')));
+      } catch (err) { iaZone.replaceChildren(alerte(err.message)); }
+      e.target.disabled = false;
+    }}, '🎨 Image IA'));
+  });
   async function dessiner() {
     const p = produits.find(x => x.id === choixP.value) || produits[0], L = langue.value, r = rediger(p, L, tour);
     const lienWa = 'https://wa.me/?text=' + encodeURIComponent(r.whatsapp);
     const images = h('div', {class: 'studio-images'}, h('p', {class: 'meta'}, 'Fabrication des images…'));
     zone.replaceChildren(
-      h('div', {class: 'boutons'}, h('button', {class: 'bouton bouton-indigo', onclick: () => { tour++; dessiner(); }}, '🔄 Autre proposition'), h('a', {class: 'bouton bouton-ligne', href: '#tv'}, '🎬 Créer la vidéo pub')),
+      h('div', {class: 'boutons'}, iaBoutons, h('button', {class: 'bouton bouton-indigo', onclick: () => { tour++; dessiner(); }}, '🔄 Autre proposition'), h('a', {class: 'bouton bouton-ligne', href: '#tv'}, '🎬 Créer la vidéo pub')),
+      iaZone,
       bloc('TikTok / Instagram', r.tiktok), bloc('Facebook', r.facebook), bloc('WhatsApp', r.whatsapp, h('a', {class: 'bouton bouton-petit bouton-whatsapp', href: lienWa, target: '_blank', rel: 'noopener'}, 'Envoyer')),
       bloc('Hashtags', r.hashtags),
       bloc('Prompt pour un outil d’images IA', r.promptImage), bloc('Prompt pour un outil de vidéo IA', r.promptVideo),
@@ -1482,6 +1551,7 @@ function blocAffairesFondateur() {
   const dessinerBarre = () => barre.replaceChildren(...FILTRES.map(([k, t]) => h('button', {class: 'cc-onglet' + (k === filtre ? ' actif' : ''), onclick: () => { filtre = k; dessinerBarre(); charger(); }}, t)));
   async function charger() {
     etat.textContent = 'Chargement…';
+    await iaStatut();
     const {data, error} = await sb.rpc('affaires_fondateur', {p_filtre: filtre});
     if (error) { etat.textContent = ''; return liste.replaceChildren(alerte(error.message)); }
     const l = data || [];
@@ -1514,6 +1584,12 @@ function blocAffairesFondateur() {
             if (error) return msg.replaceChildren(alerte(error.message)); charger();
           }})) : null,
         h('div', {class: 'boutons'},
+          IA_STATUT && IA_STATUT.texte ? h('button', {class: 'bouton bouton-petit bouton-ligne', onclick: async e => {
+            e.target.disabled = true;
+            try { texte.value = await ia('message', {texte: texte.value}); msg.replaceChildren(alerte('Message amélioré par l’IA : relisez-le avant d’envoyer.', 'ok')); }
+            catch (err) { msg.replaceChildren(alerte(err.message)); }
+            e.target.disabled = false;
+          }}, '✨ Améliorer avec l’IA') : null,
           fournisseur && a.fournisseur_email ? h('a', {class: 'bouton bouton-petit bouton-indigo', href: (() => {
             const lignes = texte.value.split('\n'), objet = (lignes[0] || '').replace(/^Objet\s*:\s*/, '');
             return 'mailto:' + encodeURIComponent(a.fournisseur_email) + '?subject=' + encodeURIComponent(objet) + '&body=' + encodeURIComponent(lignes.slice(1).join('\n').trim());
@@ -1556,7 +1632,7 @@ function blocAffairesFondateur() {
   const envoi = h('div', {class: 'carte pile'}, h('p', {class: 'meta'}, 'Chargement de l’envoi automatique…'));
   const dessinerEnvoi = async () => {
     const {data: e, error} = await sb.rpc('lire_envoi_auto');
-    if (error) return envoi.replaceChildren(alerte(error.message));
+    if (error || !e) return envoi.replaceChildren(alerte(error ? error.message : 'Réglage de l’envoi indisponible pour le moment.'));
     const quota = h('input', {type: 'number', min: 1, max: 50, value: e.quota, style: 'max-width:5rem'});
     envoi.replaceChildren(h('strong', {}, '📨 Envoi automatique des invitations aux fournisseurs'),
       h('p', {class: 'meta'}, 'Seules les invitations jugées « sûres et bénéfiques » par l’analyse partent. Une entreprise n’est contactée qu’une fois par mois, chaque email contient un lien pour ne plus être contacté, et cette demande est respectée pour toujours.'),
@@ -1961,10 +2037,28 @@ async function vueVerification() {
 async function vuePrive() {
   if (moi.role !== 'fondateur') return vueCatalogue();
   const identites = h('div', {class: 'pile'}), publicites = h('div', {class: 'pile'}), signaux = h('div', {class: 'pile'}), produits = h('div', {class: 'pile'}), academie = h('div', {class: 'pile'}), radar = h('div', {class: 'pile'}), agentsBloc = h('div', {class: 'pile'}), actus = h('div', {class: 'pile'}), alertes = h('div', {class: 'pile'}), brouillons = h('div', {class: 'pile'}), journal = h('div', {class: 'pile'}), rechercheBloc = h('div', {class: 'pile'}), partenaires = h('div', {class: 'pile'}), argentBloc = h('div', {class: 'pile'}), videosBloc = h('div', {class: 'pile'}), ambassadeurs = h('div', {class: 'pile'});
-  const section = (titre, ic, bloc) => [h('h2', {class: 'titre-section-prive'}, icone(ic), titre), bloc];
+  // L'espace privé est rangé en onglets : une seule partie visible à la fois, tout reste chargé en arrière-plan.
+  const ONGLET_DE = {'Centre de contrôle': 'tableau', 'Alertes des agents': 'tableau',
+    'Affaires du Négociateur': 'affaires', 'Radar privé': 'affaires', 'Recherches des acheteurs': 'affaires',
+    'Vidéos MAXIS TV à valider': 'valider', 'Identités à contrôler': 'valider', 'Signalements': 'valider', 'Produits à valider': 'valider', 'Publicités à valider': 'valider',
+    'Textes prêts à poster': 'contenus', 'Académie': 'contenus', 'Actualités': 'contenus', 'Partenariats': 'contenus', 'Ambassadeurs (qui fait venir du monde)': 'contenus',
+    'Argent': 'argent', 'Agents': 'systeme', 'Journal des actions sensibles': 'systeme', 'Sauvegarde de mon compte': 'systeme', 'IA générative': 'systeme', 'Atelier de construction': 'systeme'};
+  const section = (titre, ic, bloc) => [h('section', {class: 'sect-prive', 'data-onglet': ONGLET_DE[titre] || 'tableau'}, h('h2', {class: 'titre-section-prive'}, icone(ic), titre), bloc)];
+  const ONGLETS_PRIVE = [['tableau', 'Tableau', 'agents'], ['affaires', 'Affaires', 'chercher'], ['valider', 'À valider', 'verification'], ['contenus', 'Contenus', 'pub'], ['argent', 'Argent', 'argent'], ['systeme', 'Système', 'journal']];
+  let ongletPrive = sessionStorage.getItem('mk-onglet-prive') || 'tableau';
+  const barrePrive = h('nav', {class: 'onglets-prive', 'aria-label': 'Parties de l’espace privé'});
+  const montrerOnglet = k => {
+    ongletPrive = k; try { sessionStorage.setItem('mk-onglet-prive', k); } catch (e) {}
+    document.querySelectorAll('.sect-prive').forEach(x => { x.hidden = x.dataset.onglet !== k; });
+    [...barrePrive.children].forEach(b => b.setAttribute('aria-current', b.dataset.k === k ? 'page' : 'false'));
+  };
+  barrePrive.replaceChildren(...ONGLETS_PRIVE.map(([k, t, ic]) => h('button', {type: 'button', 'data-k': k, onclick: () => { montrerOnglet(k); window.scrollTo({top: 0, behavior: 'smooth'}); }}, icone(ic), h('span', {}, t), h('b', {class: 'onglet-nb', hidden: true}))));
   const vueEnsemble = h('div');
   sb.rpc('tableau_fondateur').then(({data: t}) => {
     if (!t) return;
+    const aValider = (t.a_verifier || 0) + (t.produits_attente || 0) + (t.videos_attente || 0) + (t.signalements || 0);
+    const pastille = barrePrive.querySelector('[data-k="valider"] .onglet-nb');
+    if (pastille && aValider) { pastille.textContent = aValider; pastille.hidden = false; }
     const c = (chiffre, libelle, lien, alerteSi) => h(lien ? 'a' : 'div', {class: 'stat' + (alerteSi ? ' stat-alerte' : ''), href: lien || null}, h('strong', {}, String(chiffre ?? 0)), h('span', {}, libelle));
     vueEnsemble.replaceChildren(h('div', {class: 'carte tableau-bord tableau-fondateur'},
       h('h2', {style: 'font-size:1.15rem'}, 'Vue d’ensemble du marché'),
@@ -1977,7 +2071,8 @@ async function vuePrive() {
       h('p', {class: 'meta'}, 'Ventes livrées (30 j) : ' + (t.volume_30j || 'aucune') + ' · Commissions à recevoir : ' + (t.commissions_dues || 'aucune') + ' · Encaissé ce mois : ' + (t.encaisse_mois || '0'))));
   });
   coque('prive', [h('div', {class: 'titre-vue'}, h('h1', {}, 'Espace privé')),
-    alerte('Visible par vous seul : la base refuse ces données à tout autre compte.', 'info'), vueEnsemble, blocPush(),
+    barrePrive,
+    h('section', {class: 'sect-prive', 'data-onglet': 'tableau'}, alerte('Visible par vous seul : la base refuse ces données à tout autre compte.', 'info'), vueEnsemble, blocPush()),
     ...section('Centre de contrôle', 'agents', centreControle()),
     ...section('Affaires du Négociateur', 'chercher', blocAffairesFondateur()),
     ...section('Sauvegarde de mon compte', 'journal', h('div', {class: 'carte pile'}, h('p', {class: 'meta'}, 'Téléchargez toutes vos données (membres, produits, commandes, affaires, factures, fournisseurs, Académie, journal) dans un fichier à garder en lieu sûr.'),
@@ -2005,7 +2100,16 @@ async function vuePrive() {
     ...section('Actualités', 'journal', actus),
     ...section('Agents', 'agents', agentsBloc),
     ...section('Journal des actions sensibles', 'journal', journal),
+    ...section('IA générative', 'agents', (() => {
+      const z = h('div', {class: 'carte pile'}, h('p', {class: 'meta'}, 'Vérification…'));
+      iaStatut().then(st => z.replaceChildren(
+        h('p', {}, (st.texte ? '🟢' : '⚪') + ' Textes et messages (Claude) : ' + (st.texte ? 'branché' : 'pas encore branché')),
+        h('p', {}, (st.image ? '🟢' : '⚪') + ' Images (gpt-image-1) : ' + (st.image ? 'branché' : 'pas encore branché')),
+        st.texte && st.image ? null : h('p', {class: 'meta'}, 'Pour brancher : créez une clé chez le fournisseur (console.anthropic.com pour les textes, platform.openai.com pour les images), puis dans Supabase > Edge Functions > Secrets ajoutez ANTHROPIC_API_KEY et/ou OPENAI_API_KEY. Ne donnez jamais une clé dans une conversation. Quotas par vendeur : 20 textes et 3 images par jour.')));
+      return z;
+    })()),
     ...section('Atelier de construction', 'agents', atelier())]);
+  montrerOnglet(ongletPrive);
 
   blocArgentFondateur(argentBloc); blocVideosFondateur(videosBloc);
   sb.rpc('meilleurs_ambassadeurs').then(({data, error}) => ambassadeurs.replaceChildren(error ? alerte(error.message) : !data || !data.length

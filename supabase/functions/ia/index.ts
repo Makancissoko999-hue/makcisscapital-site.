@@ -1,0 +1,105 @@
+// IA générative de MAKCISS CAPITAL : textes de pub, hashtags, messages d'affaires, images de pub.
+// S'active toute seule quand les clés sont posées dans Supabase > Edge Functions > Secrets (jamais dans le code ni en chat) :
+//   ANTHROPIC_API_KEY  → textes (Claude)
+//   OPENAI_API_KEY     → images (gpt-image-1)
+// Sécurité : membre connecté et vérifié seulement ; quotas par jour ; le vendeur n'agit que sur ses propres produits ;
+// les messages d'affaires sont réservés au fondateur (double protection).
+import { createClient } from "npm:@supabase/supabase-js@2";
+
+const URL_SB = Deno.env.get("SUPABASE_URL")!;
+const admin = createClient(URL_SB, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
+const CLE_TEXTE = Deno.env.get("ANTHROPIC_API_KEY") ?? "";
+const CLE_IMAGE = Deno.env.get("OPENAI_API_KEY") ?? "";
+const QUOTA: Record<string, number> = { texte_pub: 20, image_pub: 3, message: 60 };
+const LANGUES: Record<string, string> = { fr: "français", es: "espagnol", en: "anglais" };
+const CORS = { "Access-Control-Allow-Origin": "https://makcisscapital.com", "Access-Control-Allow-Headers": "authorization, content-type, apikey, x-client-info", "Access-Control-Allow-Methods": "POST, OPTIONS" };
+const rep = (d: unknown, status = 200) => new Response(JSON.stringify(d), { status, headers: { ...CORS, "Content-Type": "application/json" } });
+
+async function claude(systeme: string, demande: string, max = 900): Promise<string> {
+  const r = await fetch("https://api.anthropic.com/v1/messages", {
+    method: "POST",
+    headers: { "x-api-key": CLE_TEXTE, "anthropic-version": "2023-06-01", "content-type": "application/json" },
+    body: JSON.stringify({ model: "claude-sonnet-5-5", max_tokens: max, system: systeme, messages: [{ role: "user", content: demande }] }),
+    signal: AbortSignal.timeout(60000),
+  });
+  if (!r.ok) throw new Error("Service de textes : " + r.status);
+  const d = await r.json();
+  return (d.content ?? []).map((c: { text?: string }) => c.text ?? "").join("").trim();
+}
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response(null, { headers: CORS });
+  if (req.method !== "POST") return rep({ erreur: "Méthode refusée" }, 405);
+  const jeton = (req.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "");
+  const { data: u } = await admin.auth.getUser(jeton);
+  if (!u?.user) return rep({ erreur: "Connexion requise" }, 401);
+  const { data: moi } = await admin.from("profils").select("id, role, statut").eq("id", u.user.id).single();
+  if (!moi || (moi.statut !== "actif" && moi.role !== "fondateur")) return rep({ erreur: "Compte à vérifier d’abord" }, 403);
+
+  let corps: Record<string, unknown> = {};
+  try { corps = await req.json(); } catch { return rep({ erreur: "Demande illisible" }, 400); }
+  const action = String(corps.action ?? "");
+  if (action === "statut") return rep({ texte: Boolean(CLE_TEXTE), image: Boolean(CLE_IMAGE) });
+  if (!(action in QUOTA)) return rep({ erreur: "Action inconnue" }, 400);
+  if (action === "image_pub" ? !CLE_IMAGE : !CLE_TEXTE) return rep({ erreur: "Cette IA n’est pas encore branchée" }, 503);
+
+  // Quota par jour et par membre (le fondateur n'a pas de quota)
+  if (moi.role !== "fondateur") {
+    const { count } = await admin.from("ia_usages").select("id", { count: "exact", head: true }).eq("profil_id", moi.id).eq("action", action).gt("quand", new Date(Date.now() - 864e5).toISOString());
+    if ((count ?? 0) >= QUOTA[action]) return rep({ erreur: "Quota du jour atteint, réessayez demain" }, 429);
+  }
+
+  try {
+    if (action === "texte_pub" || action === "image_pub") {
+      const { data: p } = await admin.from("produits").select("id, vendeur_id, titre, description, prix, prix_barre, devise, unite, categorie, pays_livraison, statut").eq("id", String(corps.produit_id ?? "")).single();
+      if (!p || (p.vendeur_id !== moi.id && moi.role !== "fondateur")) return rep({ erreur: "Ce produit n’est pas à vous" }, 403);
+      const fiche = `Produit : ${p.titre}\nDescription : ${(p.description ?? "").slice(0, 600)}\nPrix : ${p.prix} ${p.devise} / ${p.unite}${p.prix_barre ? ` (au lieu de ${p.prix_barre})` : ""}\nCatégorie : ${p.categorie}\nLivraison : ${(p.pays_livraison ?? []).join(", ")}\nLien : https://makcisscapital.com/produit.html?id=${p.id}`;
+      if (action === "texte_pub") {
+        const langue = LANGUES[String(corps.langue ?? "fr")] ?? "français";
+        const t = await claude(
+          "Tu es le rédacteur publicitaire de MAKCISS CAPITAL, un marché mondial où l'on paie directement le vendeur vérifié et où la livraison est confirmée par photo. " +
+          "Tu écris des textes courts, vivants et honnêtes : jamais de promesse que la fiche ne contient pas, jamais de faux avis, jamais de prix inventé. Réponds uniquement en JSON valide.",
+          `Écris en ${langue} pour ce produit :\n${fiche}\n\nRéponds en JSON : {"tiktok": "texte TikTok/Instagram avec emojis, 4 à 6 lignes", "facebook": "texte Facebook plus complet avec le lien", "whatsapp": "message WhatsApp court avec le lien", "hashtags": "10 hashtags séparés par des espaces", "promptImage": "prompt détaillé en anglais pour générer une photo publicitaire réaliste du produit, sans texte ni logo", "promptVideo": "prompt détaillé en anglais pour une vidéo verticale de 10 secondes"}`,
+          1400);
+        const json = JSON.parse(t.slice(t.indexOf("{"), t.lastIndexOf("}") + 1));
+        await admin.from("ia_usages").insert({ profil_id: moi.id, action });
+        return rep({ resultat: json });
+      }
+      // Image : générée puis rangée dans le dossier du vendeur
+      const r = await fetch("https://api.openai.com/v1/images/generations", {
+        method: "POST", headers: { Authorization: "Bearer " + CLE_IMAGE, "Content-Type": "application/json" },
+        body: JSON.stringify({ model: "gpt-image-1", size: "1024x1024", n: 1,
+          prompt: `Professional advertising photo of: ${p.titre}. ${(p.description ?? "").slice(0, 300)}. Realistic, bright natural light, clean modern background, product centered, no text, no logo, no brand names, no people's faces.` }),
+        signal: AbortSignal.timeout(120000),
+      });
+      if (!r.ok) throw new Error("Service d’images : " + r.status);
+      const d = await r.json();
+      const b64 = d.data?.[0]?.b64_json;
+      if (!b64) throw new Error("Image vide");
+      const octets = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+      const chemin = `${moi.id}/ia-${p.id}-${Date.now()}.png`;
+      const { error } = await admin.storage.from("publicites").upload(chemin, octets, { contentType: "image/png" });
+      if (error) throw new Error(error.message);
+      await admin.from("ia_usages").insert({ profil_id: moi.id, action });
+      return rep({ resultat: { url: admin.storage.from("publicites").getPublicUrl(chemin).data.publicUrl, chemin } });
+    }
+
+    // Message d'affaire réécrit par l'IA : fondateur seulement, avec double protection
+    if (action === "message") {
+      if (moi.role !== "fondateur") return rep({ erreur: "Réservé au fondateur" }, 403);
+      const aal = JSON.parse(atob(jeton.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")))?.aal;
+      if (aal !== "aal2") return rep({ erreur: "Double protection exigée" }, 403);
+      const texte = String(corps.texte ?? "").slice(0, 2000);
+      const consigne = String(corps.consigne ?? "plus clair, plus court et plus convaincant").slice(0, 200);
+      const t = await claude(
+        "Tu es le négociateur de MAKCISS CAPITAL, intermédiaire honnête entre acheteurs et vendeurs. Tu réécris un message sans jamais inventer de fait, de prix, de délai ni de promesse, " +
+        "en gardant toutes les informations et la condition de commission. Tu réponds uniquement avec le message réécrit, dans la même langue que l'original.",
+        `Réécris ce message (${consigne}) :\n\n${texte}`, 900);
+      await admin.from("ia_usages").insert({ profil_id: moi.id, action });
+      return rep({ resultat: t });
+    }
+  } catch (e) {
+    return rep({ erreur: String(e instanceof Error ? e.message : e).slice(0, 200) }, 502);
+  }
+  return rep({ erreur: "Action inconnue" }, 400);
+});
