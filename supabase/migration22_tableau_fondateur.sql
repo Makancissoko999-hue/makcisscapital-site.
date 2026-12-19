@@ -1,0 +1,3 @@
+-- Migration 22 : vue d'ensemble du marché pour le fondateur (une seule fonction, lecture seule, réservée au fondateur).
+-- Voir la définition appliquée dans Supabase : public.tableau_fondateur() renvoie membres, identités à vérifier,
+-- produits, commandes, ventes livrées, commissions, visites, vidéos, signalements, opportunités, invités et agents.

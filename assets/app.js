@@ -1591,8 +1591,22 @@ async function vuePrive() {
   if (moi.role !== 'fondateur') return vueCatalogue();
   const identites = h('div', {class: 'pile'}), publicites = h('div', {class: 'pile'}), signaux = h('div', {class: 'pile'}), produits = h('div', {class: 'pile'}), academie = h('div', {class: 'pile'}), radar = h('div', {class: 'pile'}), agentsBloc = h('div', {class: 'pile'}), actus = h('div', {class: 'pile'}), alertes = h('div', {class: 'pile'}), brouillons = h('div', {class: 'pile'}), journal = h('div', {class: 'pile'}), rechercheBloc = h('div', {class: 'pile'}), partenaires = h('div', {class: 'pile'}), argentBloc = h('div', {class: 'pile'}), videosBloc = h('div', {class: 'pile'}), ambassadeurs = h('div', {class: 'pile'});
   const section = (titre, ic, bloc) => [h('h2', {class: 'titre-section-prive'}, icone(ic), titre), bloc];
+  const vueEnsemble = h('div');
+  sb.rpc('tableau_fondateur').then(({data: t}) => {
+    if (!t) return;
+    const c = (chiffre, libelle, lien, alerteSi) => h(lien ? 'a' : 'div', {class: 'stat' + (alerteSi ? ' stat-alerte' : ''), href: lien || null}, h('strong', {}, String(chiffre ?? 0)), h('span', {}, libelle));
+    vueEnsemble.replaceChildren(h('div', {class: 'carte tableau-bord tableau-fondateur'},
+      h('h2', {style: 'font-size:1.15rem'}, 'Vue d’ensemble du marché'),
+      h('div', {class: 'stats'},
+        c(t.membres, 'membres (+' + t.membres_7j + ' en 7 j)'), c(t.vendeurs, 'vendeurs'), c(t.clients, 'clients'), c(t.livreurs, 'livreurs'),
+        c(t.a_verifier, 'identités à vérifier', null, t.a_verifier > 0), c(t.produits_attente, 'produits à valider', null, t.produits_attente > 0),
+        c(t.produits_publies, 'produits en ligne'), c(t.commandes_7j, 'commandes (7 j)'), c(t.livrees_30j, 'livrées (30 j)'),
+        c(t.vues_7j, 'visites produits (7 j)'), c(t.videos_attente, 'vidéos à valider', null, t.videos_attente > 0), c(t.signalements, 'signalements ouverts', null, t.signalements > 0),
+        c(t.opportunites, 'opportunités radar'), c(t.invites, 'membres invités'), c(t.agents_ok + '/' + t.agents_total, 'agents à l’heure', null, t.agents_ok < t.agents_total)),
+      h('p', {class: 'meta'}, 'Ventes livrées (30 j) : ' + (t.volume_30j || 'aucune') + ' · Commissions à recevoir : ' + (t.commissions_dues || 'aucune') + ' · Encaissé ce mois : ' + (t.encaisse_mois || '0'))));
+  });
   coque('prive', [h('div', {class: 'titre-vue'}, h('h1', {}, 'Espace privé')),
-    alerte('Visible par vous seul : la base refuse ces données à tout autre compte.', 'info'), blocPush(),
+    alerte('Visible par vous seul : la base refuse ces données à tout autre compte.', 'info'), vueEnsemble, blocPush(),
     ...section('Alertes des agents', 'alerte', alertes),
     ...section('Argent', 'argent', argentBloc),
     ...section('Vidéos MAXIS TV à valider', 'tv', videosBloc),

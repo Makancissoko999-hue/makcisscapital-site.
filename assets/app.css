@@ -365,3 +365,4 @@ button.bouton{cursor:pointer;font:inherit;font-weight:700}
 @keyframes monte{from{transform:translateY(120%);opacity:0}}
 @media (prefers-reduced-motion:reduce){.bandeau-installer{animation:none}}
 @media (max-width:59.99rem){.app .bandeau-installer{bottom:calc(6.2rem + env(safe-area-inset-bottom))}}
+.stat-alerte { background: #FFF3D1 !important; box-shadow: 0 0 0 2px #E0A100 inset !important; } a.stat { text-decoration: none; color: inherit; } .tableau-fondateur .stats { grid-template-columns: repeat(3, 1fr); } @media (min-width: 700px) { .tableau-fondateur .stats { grid-template-columns: repeat(5, 1fr); } }
