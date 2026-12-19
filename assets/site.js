@@ -308,7 +308,6 @@ try { var codeInv = new URLSearchParams(location.search).get('invite'); if (code
         carte.appendChild(act); cartesV.push(carte);
       });
       (window.MakTV ? window.MakTV.melanger(cartesV, autresCartes) : cartesV).forEach(function (c) { tvp.appendChild(c); });
-      if (window.MakTV && window.MakTV.antenne) window.MakTV.antenne(tvp);
     });
   }
 
