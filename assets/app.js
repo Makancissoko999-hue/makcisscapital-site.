@@ -508,7 +508,7 @@ async function vuePortefeuille() {
             const {error} = await sb.storage.from('preuves').upload(chemin, photo.files[0]);
             if (error) { e.target.disabled = false; return err.replaceChildren(alerte('Photo non envoyée : ' + erreurLisible(error))); }
           }
-          const {error} = await sb.rpc('declarer_paiement', {p_commande: c.id, p_moyen: choix.value, p_reference: ref.value.trim() || null, p_preuve: chemin});
+          const {error} = await sb.rpc('declarer_paiement_commande', {p_commande: c.id, p_moyen: choix.value, p_reference: ref.value.trim() || null, p_preuve: chemin});
           if (error) { e.target.disabled = false; return err.replaceChildren(alerte(erreurLisible(error))); }
           msg.replaceChildren(alerte('Paiement déclaré. Le vendeur est prévenu et doit confirmer la réception.', 'ok'));
           vuePortefeuille();
