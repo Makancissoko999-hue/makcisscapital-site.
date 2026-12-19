@@ -126,8 +126,13 @@ async function listeTout(env) {
   const r = await env.ASSETS.fetch(new Request("https://makcisscapital.com/data/exemples-monde.json"));
   return (await r.json()).items || [];
 }
-// Les produits seulement (les « scènes » servent aux publicités de MAXIS TV)
-async function listeExemples(env) { return (await listeTout(env)).filter((x) => !x.scene); }
+// Les produits seulement (les « scènes » servent aux publicités de MAXIS TV), et chaque produit une seule fois :
+// pas deux fois « Riz parfumé » dans deux pays, mais un produit différent à chaque image.
+async function listeUnique(env) {
+  const vus = new Set();
+  return (await listeTout(env)).filter((x) => { if (x.scene) return true; if (vus.has(x.titre)) return false; vus.add(x.titre); return true; });
+}
+async function listeExemples(env) { return (await listeUnique(env)).filter((x) => !x.scene); }
 async function prets(env) { return JSON.parse((await env.EXEMPLES.get(V + "prets")) || "[]"); }
 
 // Dessine un lot d'exemples. La liste « déjà dessinés » est gardée en mémoire pendant tout le lot :
@@ -136,7 +141,7 @@ async function dessinerLot(env, combien) {
   const jour = V + "jour:" + new Date().toISOString().slice(0, 10);
   let faits = parseInt((await env.EXEMPLES.get(jour)) || "0", 10);
   const deja = new Set(await prets(env));
-  const restants = (await listeTout(env)).filter((x) => !deja.has(x.id));
+  const restants = (await listeUnique(env)).filter((x) => !deja.has(x.id));
   let n = 0;
   for (const item of restants) {
     if (n >= combien || faits >= MAX_IMAGES_JOUR) break;
