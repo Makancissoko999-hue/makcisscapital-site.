@@ -306,10 +306,13 @@ async function apiMusique(req, env) {
   if (deja) return new Response(deja, { headers: { ...cors(req), "Content-Type": "application/json; charset=utf-8", "Cache-Control": "public, max-age=86400" } });
   const api = "https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrlimit=50&format=json&formatversion=2"
     + "&prop=imageinfo&iiprop=url|mime|size|extmetadata&iiextmetadatafilter=LicenseShortName|Artist|ObjectName&gsrsearch=" + encodeURIComponent("filetype:audio " + style);
-  let morceaux = [];
+  let morceaux = [], erreur = null, vus = 0;
   try {
-    const r = await fetch(api, { headers: { "User-Agent": "MAKCISS-TV/1.0 (https://makcisscapital.com)" } });
-    const d = await r.json();
+    const r = await fetch(api, { headers: { "User-Agent": "MAKCISS-TV/1.0 (https://makcisscapital.com; makancissoko999@gmail.com)", "Api-User-Agent": "MAKCISS-TV/1.0", "Accept": "application/json" } });
+    const brut = await r.text();
+    if (!r.ok) erreur = "HTTP " + r.status + " " + brut.slice(0, 160);
+    const d = JSON.parse(brut);
+    vus = (d.query?.pages || []).length;
     for (const p of (d.query?.pages || [])) {
       const ii = p.imageinfo?.[0]; if (!ii) continue;
       const m = ii.extmetadata || {}, lic = sansHtml(m.LicenseShortName?.value);
@@ -320,8 +323,8 @@ async function apiMusique(req, env) {
       const titre = sansHtml(m.ObjectName?.value) || p.title.replace(/^File:/, "").replace(/\.[a-z0-9]+$/i, "");
       morceaux.push({ titre: titre.slice(0, 80), artiste: sansHtml(m.Artist?.value).slice(0, 60) || "Artiste inconnu", licence: lic, url, page: ii.descriptionurl, duree: Math.round(ii.duration) });
     }
-  } catch (e) {}
-  const corps = JSON.stringify({ pays: code, style, morceaux });
+  } catch (e) { erreur = erreur || String(e).slice(0, 160); }
+  const corps = JSON.stringify({ pays: code, style, morceaux, ...(morceaux.length ? {} : { vus, erreur }) });
   if (morceaux.length) await env.EXEMPLES.put(cle, corps, { expirationTtl: 7 * 86400 });
   return new Response(corps, { headers: { ...cors(req), "Content-Type": "application/json; charset=utf-8", "Cache-Control": "public, max-age=3600" } });
 }
