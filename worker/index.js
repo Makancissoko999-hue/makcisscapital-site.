@@ -329,7 +329,7 @@ function regionMusique(code) {
   return z === "Afrique de l'Ouest" ? "AFO" : z === "Afrique du Nord" ? "AFN" : z === "Europe" ? "EU" : z === "Amériques" ? "AM" : "MONDE";
 }
 // Pas de reprises ni de remix de chansons d'autres artistes, pas de contenu explicite, pas d'IA.
-const PAS_ORIGINAL = /remix|flip|edit|cover|bootleg|mashup|sample|snippet|snipet|explicit|nsfw|preview|teaser|\(sped|slowed|reverb|8d audio|version\b|demo|mix\b|dj set|podcast|spoken|poetry|sensual|sexy|sex|drunk|weed|kush|fuck|bitch|nigg|hoe\b|xxx|nude|twerk|🍑|💦|🍆/i;
+const PAS_ORIGINAL = /remix|flip|edit|cover|bootleg|mashup|sample|snippet|snipet|explicit|nsfw|preview|teaser|\(sped|slowed|reverb|8d audio|version\b|\bft\b|\bft\.|feat|smoke|gangsta|demo|mix\b|dj set|podcast|spoken|poetry|sensual|sexy|sex|drunk|weed|kush|fuck|bitch|nigg|hoe\b|xxx|nude|twerk|🍑|💦|🍆/i;
 const DEPUIS = Date.parse("2024-01-01");
 const recent = (t) => Date.parse(t.release_date || t.created_at || 0) >= DEPUIS;
 const API_AUDIUS = "https://api.audius.co/v1";
@@ -350,7 +350,7 @@ const lireJson = (u) => fetch(u, { headers: { Accept: "application/json" } }).th
 const chercherAudius = (q) => lireJson(API_AUDIUS + "/tracks/search?app_name=MAKCISS&limit=100&sort_method=popular&query=" + encodeURIComponent(q)).then((l) => propreAudius(l, q));
 const tendancesAudius = (g) => lireJson(API_AUDIUS + "/tracks/trending?app_name=MAKCISS&time=year&genre=" + encodeURIComponent(g)).then((l) => propreAudius(l, g));
 async function musiqueEnStock(env, region) {
-  const deja = await env.EXEMPLES.get("musique5:" + region, "json");
+  const deja = await env.EXEMPLES.get("musique6:" + region, "json");
   return deja && deja.morceaux && deja.morceaux.length ? deja : null;
 }
 async function remplirMusique(env, region) {
@@ -361,7 +361,7 @@ async function remplirMusique(env, region) {
   for (let i = 0; i < 50; i++) for (const l of listes) { const m = l[i]; if (m && !vus.has(m.url)) { vus.add(m.url); morceaux.push(m); } }
   if (!morceaux.length) return null;
   const val = { region, morceaux, quand: Date.now() };
-  await env.EXEMPLES.put("musique5:" + region, JSON.stringify(val));
+  await env.EXEMPLES.put("musique6:" + region, JSON.stringify(val));
   return val;
 }
 // Toutes les 10 minutes, le moteur rafraîchit une région (toutes les 12 heures) : les nouveautés des artistes arrivent seules.
