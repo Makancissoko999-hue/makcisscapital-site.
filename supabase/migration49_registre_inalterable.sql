@@ -1,0 +1,5 @@
+-- Appliquée le 2026-12-19 : registre inaltérable (chaîne d'empreintes SHA-256).
+-- Tables tracées sans suppression possible : commandes, factures, paiement_vendeur, abonnements, messages, avis, signalements, verifications.
+-- Le registre lui-même ne peut être ni modifié, ni supprimé, ni vidé. public.verifier_registre() contrôle la chaîne.
+-- « Supprimer chez moi » : public.masquer_message(uuid) masque un message pour soi seul (colonne messages.masque_pour).
+-- (Texte complet : voir l'historique des migrations Supabase « registre_inalterable ».)
