@@ -226,3 +226,4 @@ body{background:var(--fond);color:var(--encre);-webkit-font-smoothing:antialiase
 .bloc-adresse input,.bloc-adresse select{width:100%;min-width:0}
 @media (max-width:360px){.bloc-adresse{grid-template-columns:1fr}}
 .adresse-livraison{white-space:pre-line}
+.tv-credit{display:block;margin-top:.4rem;font-size:.72rem;color:#D6DAF0;text-decoration:none;opacity:.9}

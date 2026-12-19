@@ -23,6 +23,7 @@
   function carte(o, app) {
     var c = el('article', 'tv-carte tv-carte-image tv-' + o.genre);
     c.dataset.genre = o.genre;
+    c.dataset.pays = o.pays_code || 'MONDE'; c.dataset.cle = o.cle || o.titre;
     c.dataset.lire = [o.titre, o.texte, o.lignes ? o.lignes.map(function (l) { return l.join(' '); }).join('. ') : ''].filter(Boolean).join('. ');
     var fond = el('div', 'tv-fond');
     if (o.photo) fond.style.backgroundImage = 'url("' + o.photo + '")'; else fond.appendChild(el('span', 'tv-embleme', o.embleme || '🌍'));
@@ -84,7 +85,7 @@
       var vit = r[3] ? (r[3].tv || r[3].nouveautes || []) : [];
       var produits = [];
       vit.forEach(function (x) {
-        produits.push({genre: 'vitrine', titre: x.titre, photo: MOTEUR + x.image,
+        produits.push({genre: 'vitrine', titre: x.titre, photo: MOTEUR + x.image, pays_code: x.code, cle: x.id,
           texte: '📍 ' + x.ville + ', ' + x.pays + ' · ' + Number(x.prix).toLocaleString() + ' ' + x.devise + (x.prix_visiteur ? ' (≈ ' + Number(x.prix_visiteur).toLocaleString() + ' ' + x.devise_visiteur + ')' : '') + (x.livrable ? ' · 🚚 Livrable chez vous' : ''),
           lien: (app ? '/' : '') + 'catalogue.html?ex=' + x.id, bouton: 'Voir dans le catalogue'});
       });
@@ -114,95 +115,58 @@
   }
 
 
-  // ---------- L'antenne de MAXIS TV : les actualités sont lues à voix haute, les produits passent en musique ----------
-  // Voix : celle du téléphone (gratuite). Musique : composée en direct par l'application (aucun service payant, aucun droit d'auteur).
-  var LUES = {commerce: 1, achat: 1, opportunites: 1, devises: 1};
-  var ctx = null, musique = null, sonActif = false;
+  // ---------- Le son de MAXIS TV : de vraies musiques d'artistes (licences libres, Wikimedia Commons) ----------
+  // Chaque produit a son propre morceau, choisi selon son pays. Pas de voix de synthèse. Les actualités restent silencieuses.
+  var MUSICALES = {vitrine: 1, produit: 1, pub: 1, maison: 1};
+  var sonActif = false, lecteur = null, morceaux = {}, courante = null;
   try { sonActif = localStorage.getItem('mk-tv-son') === '1'; } catch (e) {}
   function hash(t) { var h = 0; for (var i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0; return Math.abs(h); }
-  // 5 ambiances instrumentales (accords en Hz : basse + 3 notes)
-  var AMBIANCES = [
-    [[130.8, 261.6, 329.6, 392.0], [110.0, 220.0, 261.6, 329.6], [87.3, 174.6, 220.0, 261.6], [98.0, 196.0, 246.9, 293.7]],
-    [[146.8, 293.7, 349.2, 440.0], [116.5, 233.1, 293.7, 349.2], [98.0, 196.0, 233.1, 293.7], [110.0, 220.0, 277.2, 329.6]],
-    [[110.0, 220.0, 261.6, 329.6], [87.3, 174.6, 220.0, 261.6], [130.8, 261.6, 329.6, 392.0], [98.0, 196.0, 246.9, 293.7]],
-    [[123.5, 246.9, 311.1, 370.0], [103.8, 207.7, 246.9, 311.1], [82.4, 164.8, 207.7, 246.9], [92.5, 185.0, 233.1, 277.2]],
-    [[98.0, 196.0, 246.9, 293.7], [130.8, 261.6, 329.6, 392.0], [110.0, 220.0, 261.6, 329.6], [87.3, 174.6, 220.0, 261.6]]
-  ];
-  function arreterMusique() {
-    if (!musique) return;
-    var m = musique; musique = null; clearInterval(m.minuterie);
-    try { m.gain.gain.cancelScheduledValues(ctx.currentTime); m.gain.gain.setTargetAtTime(0, ctx.currentTime, 0.3); } catch (e) {}
-    setTimeout(function () { try { m.gain.disconnect(); } catch (e) {} }, 1500);
+  function listeMorceaux(code) {
+    if (!morceaux[code]) morceaux[code] = fetch(MOTEUR + '/api/musique?pays=' + code).then(function (r) { return r.json(); }).then(function (d) { return d.morceaux || []; }).catch(function () { return []; });
+    return morceaux[code];
   }
-  function note(dest, f, debut, duree, type, vol) {
-    var o = ctx.createOscillator(), g = ctx.createGain();
-    o.type = type; o.frequency.value = f; o.connect(g); g.connect(dest);
-    g.gain.setValueAtTime(0, debut); g.gain.linearRampToValueAtTime(vol, debut + Math.min(0.4, duree / 3)); g.gain.exponentialRampToValueAtTime(0.0001, debut + duree);
-    o.start(debut); o.stop(debut + duree + 0.05);
-  }
-  function jouerMusique(graine) {
-    arreterMusique();
-    if (!ctx) { var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; ctx = new AC(); }
-    if (ctx.state === 'suspended') ctx.resume();
-    var amb = AMBIANCES[graine % AMBIANCES.length], tempo = 80 + (graine % 5) * 6, temps = 60 / tempo;
-    var gain = ctx.createGain(), filtre = ctx.createBiquadFilter();
-    filtre.type = 'lowpass'; filtre.frequency.value = 2200; gain.connect(ctx.destination); filtre.connect(gain);
-    gain.gain.setValueAtTime(0, ctx.currentTime); gain.gain.linearRampToValueAtTime(0.32, ctx.currentTime + 1.2);
-    var mesure = 0, prochain = ctx.currentTime + 0.1;
-    function planifier() {
-      while (prochain < ctx.currentTime + 1.2) {
-        var a = amb[mesure % amb.length], d = temps * 4;
-        note(filtre, a[0], prochain, d, 'sine', 0.22);                          // basse
-        for (var i = 1; i < 4; i++) note(filtre, a[i], prochain, d, 'triangle', 0.05); // nappe
-        for (var k = 0; k < 8; k++) note(filtre, a[1 + (k % 3)] * 2, prochain + k * temps / 2, temps * 0.9, 'triangle', 0.035); // arpège
-        prochain += d; mesure++;
-      }
-    }
-    planifier();
-    musique = {gain: gain, minuterie: setInterval(planifier, 400)};
-  }
-  function lire(texte) {
-    if (!window.speechSynthesis) return;
-    window.speechSynthesis.cancel();
-    var l = (document.documentElement.lang || 'fr').slice(0, 2), u = new SpeechSynthesisUtterance(texte);
-    u.lang = l === 'es' ? 'es-ES' : l === 'en' ? 'en-GB' : 'fr-FR'; u.rate = 1; u.pitch = 1;
-    var v = window.speechSynthesis.getVoices().filter(function (x) { return x.lang && x.lang.slice(0, 2) === l; });
-    if (v.length) u.voice = v[0];
-    window.speechSynthesis.speak(u);
-  }
-  function tout_arreter() { arreterMusique(); if (window.speechSynthesis) window.speechSynthesis.cancel(); }
-  var courante = null;
+  function arreter() { if (lecteur) { lecteur.pause(); } }
   function jouerCarte(c) {
-    if (!sonActif || !c || c === courante) return;
-    courante = c; tout_arreter();
-    if (LUES[c.dataset.genre]) lire(c.dataset.lire || '');
-    else jouerMusique(hash(c.dataset.lire || 'MAKCISS'));
+    if (!c || c === courante) return;
+    courante = c;
+    if (!sonActif || !MUSICALES[c.dataset.genre]) { arreter(); return; }
+    var code = c.dataset.pays || 'MONDE';
+    listeMorceaux(code).then(function (l) {
+      if (!l.length && code !== 'MONDE') return listeMorceaux('MONDE');
+      return l;
+    }).then(function (l) {
+      if (courante !== c || !l || !l.length) return;
+      var m = l[hash(c.dataset.cle || c.dataset.lire || '') % l.length];
+      if (!lecteur) { lecteur = new Audio(); lecteur.loop = true; lecteur.preload = 'auto'; }
+      if (lecteur.src !== m.url) lecteur.src = m.url;
+      lecteur.volume = 0.8; lecteur.play().catch(function () {});
+      var credit = c.querySelector('.tv-credit');
+      if (!credit) { credit = el('a', 'tv-credit'); credit.target = '_blank'; credit.rel = 'noopener'; (c.querySelector('.tv-infos') || c).appendChild(credit); }
+      credit.textContent = '🎵 ' + m.titre + ' — ' + m.artiste + ' (' + m.licence + ')'; credit.href = m.page;
+    });
   }
   function antenne(conteneur) {
     if (!conteneur || conteneur._antenne) return; conteneur._antenne = true;
-    var bouton = el('button', 'tv-antenne' + (sonActif ? ' actif' : ''), sonActif ? '🔊 Son de la chaîne' : '🔇 Activer le son');
+    var bouton = el('button', 'tv-antenne' + (sonActif ? ' actif' : ''), sonActif ? '🎵 Musique activée' : '🔇 Activer la musique');
     bouton.type = 'button';
+    var visible = null;
     bouton.addEventListener('click', function () {
       sonActif = !sonActif; try { localStorage.setItem('mk-tv-son', sonActif ? '1' : '0'); } catch (e) {}
-      bouton.textContent = sonActif ? '🔊 Son de la chaîne' : '🔇 Activer le son'; bouton.classList.toggle('actif', sonActif);
-      if (sonActif) { courante = null; jouerCarte(visible); } else { courante = null; tout_arreter(); }
+      bouton.textContent = sonActif ? '🎵 Musique activée' : '🔇 Activer la musique'; bouton.classList.toggle('actif', sonActif);
+      courante = null; if (sonActif) jouerCarte(visible); else arreter();
     });
     document.body.appendChild(bouton);
-    var visible = null;
     var obs = new IntersectionObserver(function (es) {
       es.forEach(function (e) { if (e.isIntersecting && e.intersectionRatio > .6) { visible = e.target; jouerCarte(e.target); } });
     }, {threshold: [0, .6, 1]});
     function suivre() { conteneur.querySelectorAll('.tv-carte-image').forEach(function (c) { if (!c._suivie) { c._suivie = true; obs.observe(c); } }); }
     suivre(); new MutationObserver(suivre).observe(conteneur, {childList: true, subtree: true});
-    // Le bouton n'existe que tant que la chaîne est à l'écran (dans l'application, on change d'onglet)
     var veille = setInterval(function () {
       var la = document.body.contains(conteneur) && conteneur.offsetParent !== null;
       bouton.hidden = !la;
-      if (!la) { if (courante) { courante = null; tout_arreter(); } if (!document.body.contains(conteneur)) { clearInterval(veille); bouton.remove(); } }
+      if (!la) { courante = null; arreter(); if (!document.body.contains(conteneur)) { clearInterval(veille); bouton.remove(); } }
     }, 800);
-    document.addEventListener('visibilitychange', function () { if (document.hidden) { courante = null; tout_arreter(); } });
-    window.addEventListener('pagehide', tout_arreter);
+    document.addEventListener('visibilitychange', function () { if (document.hidden) { courante = null; arreter(); } });
   }
-
   window.MakTV = {autres: autres, melanger: melanger, antenne: antenne};
 })();

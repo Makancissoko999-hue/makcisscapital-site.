@@ -700,3 +700,4 @@ body:not(.cat-mode-vitrine) #vitrine{display:none}
 .tv-antenne{position:fixed;z-index:30;right:1rem;bottom:calc(1rem + env(safe-area-inset-bottom,0px));border:0;border-radius:999px;padding:.8rem 1.1rem;font:inherit;font-weight:800;background:#0E1433;color:#fff;box-shadow:0 12px 30px -10px rgba(0,0,0,.6);cursor:pointer}
 .tv-antenne.actif{background:#FFB81C;color:#0E1433}
 .tv-antenne:focus-visible{outline:3px solid #FFB81C;outline-offset:3px}
+.tv-credit{display:block;margin-top:.4rem;font-size:.72rem;color:#D6DAF0;text-decoration:none;opacity:.9}

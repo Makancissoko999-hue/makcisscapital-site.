@@ -288,6 +288,44 @@ async function apiVeille(req, env) {
   return new Response(corps, { headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "public, max-age=1800" } });
 }
 
+
+// ---------- Musique de MAXIS TV : de vrais enregistrements d'artistes, sous licence libre (Wikimedia Commons) ----------
+// Chaque pays a son style ; chaque produit reçoit un morceau différent ; le nom de l'artiste et la licence sont affichés.
+const STYLES = {
+  ML: "kora music", SN: "sabar OR mbalax OR kora", CI: "balafon OR coupé-décalé OR ivory coast music", NG: "highlife OR afrobeat OR juju music",
+  MA: "gnawa OR moroccan music OR oud", FR: "accordion musette OR chanson", ES: "flamenco guitar", CN: "guzheng OR erhu",
+  IN: "sitar OR raga OR tabla", BR: "bossa nova OR samba OR choro", MONDE: "world music OR jazz OR acoustic guitar",
+};
+const LICENCES_OK = /^(public domain|cc0|cc by(-sa)? [0-9.]+|cc by(-sa)?)$/i;
+const sansHtml = (t) => String(t || "").replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/\s+/g, " ").replace(/No machine-readable author provided\.?/i, "").replace(/assumed \(based on copyright claims\)\.?/i, "").trim();
+async function apiMusique(req, env) {
+  const u = new URL(req.url);
+  const code = (u.searchParams.get("pays") || "MONDE").toUpperCase(), style = STYLES[code] || STYLES.MONDE;
+  const cle = "musique:" + code;
+  const deja = await env.EXEMPLES.get(cle);
+  if (deja) return new Response(deja, { headers: { ...cors(req), "Content-Type": "application/json; charset=utf-8", "Cache-Control": "public, max-age=86400" } });
+  const api = "https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrlimit=50&format=json&formatversion=2"
+    + "&prop=imageinfo&iiprop=url|mime|size|extmetadata&iiextmetadatafilter=LicenseShortName|Artist|ObjectName&gsrsearch=" + encodeURIComponent("filetype:audio " + style);
+  let morceaux = [];
+  try {
+    const r = await fetch(api, { headers: { "User-Agent": "MAKCISS-TV/1.0 (https://makcisscapital.com)" } });
+    const d = await r.json();
+    for (const p of (d.query?.pages || [])) {
+      const ii = p.imageinfo?.[0]; if (!ii) continue;
+      const m = ii.extmetadata || {}, lic = sansHtml(m.LicenseShortName?.value);
+      if (!LICENCES_OK.test(lic) || (ii.duration || 0) < 45 || (ii.duration || 0) > 900) continue;
+      if (/LL-Q|Inleiding|pronunciation|prononciation/i.test(p.title)) continue;
+      let url = ii.url.split("?")[0];
+      if (!/audio\/mpeg/.test(ii.mime)) url = url.replace("/wikipedia/commons/", "/wikipedia/commons/transcoded/") + "/" + url.split("/").pop() + ".mp3";
+      const titre = sansHtml(m.ObjectName?.value) || p.title.replace(/^File:/, "").replace(/\.[a-z0-9]+$/i, "");
+      morceaux.push({ titre: titre.slice(0, 80), artiste: sansHtml(m.Artist?.value).slice(0, 60) || "Artiste inconnu", licence: lic, url, page: ii.descriptionurl, duree: Math.round(ii.duration) });
+    }
+  } catch (e) {}
+  const corps = JSON.stringify({ pays: code, style, morceaux });
+  if (morceaux.length) await env.EXEMPLES.put(cle, corps, { expirationTtl: 7 * 86400 });
+  return new Response(corps, { headers: { ...cors(req), "Content-Type": "application/json; charset=utf-8", "Cache-Control": "public, max-age=3600" } });
+}
+
 // Vérification de santé : l'IA écrit 1 phrase très courte ; résultat gardé 1 heure (aucun gaspillage du quota gratuit).
 async function sante(req, env) {
   const cache = caches.default, cle = new Request("https://makciss.sante/ia");
@@ -311,6 +349,7 @@ export default {
     if (u.pathname === "/api/exemples") return apiExemples(req, env);
     if (u.pathname === "/api/vitrine") return apiVitrine(req, env);
     if (u.pathname === "/api/veille") return apiVeille(req, env);
+    if (u.pathname === "/api/musique") return apiMusique(req, env);
     const m = u.pathname.match(/^\/img\/ex\/([a-z]{2}-\d{4})\.jpg$/);
     if (m) return imageExemple(req, env, m[1]);
     return env.ASSETS.fetch(req);
