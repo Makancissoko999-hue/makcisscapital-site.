@@ -6,3 +6,5 @@ Test (annulé ensuite) : 5 invitations sur les 5 plus gros problèmes : Auto/CAN
 - 39 : extension pg_trgm (schéma extensions).
 - 40 : fournisseur choisi par ressemblance entre le titre de l'achat et les contrats qu'il a déjà gagnés (seuil 0,35 ; bonus email +0,25, même pays +0,1). Sans ressemblance suffisante : personne n'est invité.
 Test (annulé) : leasing de voitures DEU → Fraikin ; serveurs DEU → Dell ; chaises de bureau CAN → Puur Office ; vidéosurveillance CAN → EnviroProcess (faible) ; processeur Bell 412 CAN → Globe Flight (faible).
+- 41 : analyse en 3 passes + passe « bon fournisseur » (ressemblance du contrat gagné ; < 0,35 → risque +3). Re-analyse des 25 brouillons : 6 sûrs, 19 à vérifier.
+- 42 : la file de 25 ne compte que les invitations sûres ; plafond total 60. Premier passage réel : 5 nouvelles invitations (Fraikin, Volvo, Sutech, Dell, Ahrend).
