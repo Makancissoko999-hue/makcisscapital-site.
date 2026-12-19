@@ -2109,9 +2109,9 @@ async function vuePrive() {
     ...section('IA générative', 'agents', (() => {
       const z = h('div', {class: 'carte pile'}, h('p', {class: 'meta'}, 'Vérification…'));
       iaStatut().then(st => z.replaceChildren(
-        h('p', {}, (st.texte ? '🟢' : '⚪') + ' Textes et messages (Claude) : ' + (st.texte ? 'branché' : 'pas encore branché')),
-        h('p', {}, (st.image ? '🟢' : '⚪') + ' Images (gpt-image-1) : ' + (st.image ? 'branché' : 'pas encore branché')),
-        st.texte && st.image ? null : h('p', {class: 'meta'}, 'Pour brancher : créez une clé chez le fournisseur (console.anthropic.com pour les textes, platform.openai.com pour les images), puis dans Supabase > Edge Functions > Secrets ajoutez ANTHROPIC_API_KEY et/ou OPENAI_API_KEY. Ne donnez jamais une clé dans une conversation. Quotas par vendeur : 20 textes et 3 images par jour.')));
+        h('p', {}, (st.texte ? '🟢' : '⚪') + ' Textes et messages (IA gratuite) : ' + (st.texte ? 'branché' : 'pas encore branché')),
+        h('p', {}, (st.image ? '🟢' : '⚪') + ' Images (IA gratuite) : ' + (st.image ? 'branché' : 'pas encore branché')),
+        st.texte && st.image ? h('p', {class: 'meta'}, 'Gratuit : Cloudflare Workers AI. Des limites par jour gardent l’usage dans la partie gratuite (par vendeur : 5 textes et 3 images).') : h('p', {class: 'meta'}, 'Pour brancher (gratuit, sans carte) : créez un compte sur dash.cloudflare.com, puis une clé « Workers AI ». Dans Supabase > Edge Functions > Secrets, ajoutez CLOUDFLARE_ACCOUNT_ID et CLOUDFLARE_API_TOKEN. Ne donnez jamais une clé dans une conversation.')));
       return z;
     })()),
     ...section('Atelier de construction', 'agents', atelier())]);

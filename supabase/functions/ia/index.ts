@@ -1,21 +1,43 @@
 // IA générative de MAKCISS CAPITAL : textes de pub, hashtags, messages d'affaires, images de pub.
-// S'active toute seule quand les clés sont posées dans Supabase > Edge Functions > Secrets (jamais dans le code ni en chat) :
-//   ANTHROPIC_API_KEY  → textes (Claude)
-//   OPENAI_API_KEY     → images (gpt-image-1)
+// S'active toute seule quand les clés sont posées dans Supabase > Edge Functions > Secrets (jamais dans le code ni en chat).
+// Gratuit (choisi par le fondateur) : Cloudflare Workers AI, 10 000 « neurones » offerts chaque jour, sans carte bancaire.
+//   CLOUDFLARE_ACCOUNT_ID + CLOUDFLARE_API_TOKEN → textes (Llama 3.1) et images (FLUX.1 schnell)
+// Des plafonds par jour (par membre et pour tout le site) gardent l'usage DANS la partie gratuite.
+// Facultatif (payant, non utilisé si Cloudflare est branché) : ANTHROPIC_API_KEY, OPENAI_API_KEY
 // Sécurité : membre connecté et vérifié seulement ; quotas par jour ; le vendeur n'agit que sur ses propres produits ;
 // les messages d'affaires sont réservés au fondateur (double protection).
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const URL_SB = Deno.env.get("SUPABASE_URL")!;
 const admin = createClient(URL_SB, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
+const CF_COMPTE = Deno.env.get("CLOUDFLARE_ACCOUNT_ID") ?? "";
+const CF_JETON = Deno.env.get("CLOUDFLARE_API_TOKEN") ?? "";
+const CF = Boolean(CF_COMPTE && CF_JETON);
 const CLE_TEXTE = Deno.env.get("ANTHROPIC_API_KEY") ?? "";
 const CLE_IMAGE = Deno.env.get("OPENAI_API_KEY") ?? "";
-const QUOTA: Record<string, number> = { texte_pub: 20, image_pub: 3, message: 60 };
+const TEXTE_OK = CF || Boolean(CLE_TEXTE);
+const IMAGE_OK = CF || Boolean(CLE_IMAGE);
+// Par membre et par jour ; puis plafond pour tout le site (reste dans les 10 000 neurones gratuits de Cloudflare)
+const QUOTA: Record<string, number> = { texte_pub: 5, image_pub: 3, message: 30 };
+const PLAFOND_SITE: Record<string, number> = { texte_pub: 12, image_pub: 40, message: 10 };
 const LANGUES: Record<string, string> = { fr: "français", es: "espagnol", en: "anglais" };
 const CORS = { "Access-Control-Allow-Origin": "https://makcisscapital.com", "Access-Control-Allow-Headers": "authorization, content-type, apikey, x-client-info", "Access-Control-Allow-Methods": "POST, OPTIONS" };
 const rep = (d: unknown, status = 200) => new Response(JSON.stringify(d), { status, headers: { ...CORS, "Content-Type": "application/json" } });
 
+async function cloudflare(modele: string, entree: unknown): Promise<Record<string, unknown>> {
+  const r = await fetch(`https://api.cloudflare.com/client/v4/accounts/${CF_COMPTE}/ai/run/${modele}`, {
+    method: "POST", headers: { Authorization: "Bearer " + CF_JETON, "Content-Type": "application/json" },
+    body: JSON.stringify(entree), signal: AbortSignal.timeout(90000),
+  });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok || d.success === false) throw new Error("IA gratuite (Cloudflare) : " + r.status + " " + JSON.stringify(d.errors ?? "").slice(0, 120));
+  return d.result ?? {};
+}
 async function claude(systeme: string, demande: string, max = 900): Promise<string> {
+  if (CF) {
+    const res = await cloudflare("@cf/meta/llama-3.1-8b-instruct", { messages: [{ role: "system", content: systeme }, { role: "user", content: demande }], max_tokens: Math.min(max, 1024) });
+    return String(res.response ?? "").trim();
+  }
   const r = await fetch("https://api.anthropic.com/v1/messages", {
     method: "POST",
     headers: { "x-api-key": CLE_TEXTE, "anthropic-version": "2023-06-01", "content-type": "application/json" },
@@ -39,9 +61,14 @@ Deno.serve(async (req) => {
   let corps: Record<string, unknown> = {};
   try { corps = await req.json(); } catch { return rep({ erreur: "Demande illisible" }, 400); }
   const action = String(corps.action ?? "");
-  if (action === "statut") return rep({ texte: Boolean(CLE_TEXTE), image: Boolean(CLE_IMAGE) });
+  if (action === "statut") return rep({ texte: TEXTE_OK, image: IMAGE_OK, gratuit: CF });
   if (!(action in QUOTA)) return rep({ erreur: "Action inconnue" }, 400);
-  if (action === "image_pub" ? !CLE_IMAGE : !CLE_TEXTE) return rep({ erreur: "Cette IA n’est pas encore branchée" }, 503);
+  if (action === "image_pub" ? !IMAGE_OK : !TEXTE_OK) return rep({ erreur: "Cette IA n’est pas encore branchée" }, 503);
+  // Plafond du site : jamais au-delà de la partie gratuite
+  {
+    const { count } = await admin.from("ia_usages").select("id", { count: "exact", head: true }).eq("action", action).gt("quand", new Date(Date.now() - 864e5).toISOString());
+    if ((count ?? 0) >= PLAFOND_SITE[action]) return rep({ erreur: "L’IA gratuite a atteint sa limite du jour. Réessayez demain." }, 429);
+  }
 
   // Quota par jour et par membre (le fondateur n'a pas de quota)
   if (moi.role !== "fondateur") {
@@ -66,10 +93,22 @@ Deno.serve(async (req) => {
         return rep({ resultat: json });
       }
       // Image : générée puis rangée dans le dossier du vendeur
+      const consigneImage = `Professional advertising photo of: ${p.titre}. ${(p.description ?? "").slice(0, 300)}. Realistic, bright natural light, clean modern background, product centered, no text, no logo, no brand names, no people's faces.`;
+      if (CF) {
+        const res = await cloudflare("@cf/black-forest-labs/flux-1-schnell", { prompt: consigneImage, steps: 6 });
+        const b64cf = String(res.image ?? "");
+        if (!b64cf) throw new Error("Image vide");
+        const oct = Uint8Array.from(atob(b64cf), (c) => c.charCodeAt(0));
+        const ch = `${moi.id}/ia-${p.id}-${Date.now()}.jpg`;
+        const { error: e2 } = await admin.storage.from("publicites").upload(ch, oct, { contentType: "image/jpeg" });
+        if (e2) throw new Error(e2.message);
+        await admin.from("ia_usages").insert({ profil_id: moi.id, action });
+        return rep({ resultat: { url: admin.storage.from("publicites").getPublicUrl(ch).data.publicUrl, chemin: ch } });
+      }
       const r = await fetch("https://api.openai.com/v1/images/generations", {
         method: "POST", headers: { Authorization: "Bearer " + CLE_IMAGE, "Content-Type": "application/json" },
         body: JSON.stringify({ model: "gpt-image-1", size: "1024x1024", n: 1,
-          prompt: `Professional advertising photo of: ${p.titre}. ${(p.description ?? "").slice(0, 300)}. Realistic, bright natural light, clean modern background, product centered, no text, no logo, no brand names, no people's faces.` }),
+          prompt: consigneImage }),
         signal: AbortSignal.timeout(120000),
       });
       if (!r.ok) throw new Error("Service d’images : " + r.status);
