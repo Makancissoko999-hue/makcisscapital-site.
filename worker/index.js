@@ -350,7 +350,7 @@ const lireJson = (u) => fetch(u, { headers: { Accept: "application/json" } }).th
 const chercherAudius = (q) => lireJson(API_AUDIUS + "/tracks/search?app_name=MAKCISS&limit=100&sort_method=popular&query=" + encodeURIComponent(q)).then((l) => propreAudius(l, q));
 const tendancesAudius = (g) => lireJson(API_AUDIUS + "/tracks/trending?app_name=MAKCISS&time=year&genre=" + encodeURIComponent(g)).then((l) => propreAudius(l, g));
 async function musiqueEnStock(env, region) {
-  const deja = await env.EXEMPLES.get("musique6:" + region, "json");
+  const deja = await env.EXEMPLES.get("musique7:" + region, "json");
   return deja && deja.morceaux && deja.morceaux.length ? deja : null;
 }
 async function remplirMusique(env, region) {
@@ -360,8 +360,13 @@ async function remplirMusique(env, region) {
   // On alterne les styles (amapiano, rap, drill, amour…) pour que chaque carte ait une ambiance différente.
   for (let i = 0; i < 50; i++) for (const l of listes) { const m = l[i]; if (m && !vus.has(m.url)) { vus.add(m.url); morceaux.push(m); } }
   if (!morceaux.length) return null;
-  const val = { region, morceaux, quand: Date.now() };
-  await env.EXEMPLES.put("musique6:" + region, JSON.stringify(val));
+  // On écoute le début de chaque morceau (2 octets) : seuls ceux qui se téléchargent vraiment en audio sont gardés.
+  const essais = await Promise.all(morceaux.slice(0, 36).map((m) => fetch(m.url, { headers: { Range: "bytes=0-1" }, redirect: "follow" })
+    .then((r) => (r.status === 200 || r.status === 206) && /audio|mpeg|octet/i.test(r.headers.get("content-type") || "") ? m : null).catch(() => null)));
+  const verifies = essais.filter(Boolean);
+  if (verifies.length >= 5) morceaux.splice(0, morceaux.length, ...verifies);
+  const val = { region, morceaux, quand: Date.now(), verifies: verifies.length };
+  await env.EXEMPLES.put("musique7:" + region, JSON.stringify(val));
   return val;
 }
 // Toutes les 10 minutes, le moteur rafraîchit une région (toutes les 12 heures) : les nouveautés des artistes arrivent seules.

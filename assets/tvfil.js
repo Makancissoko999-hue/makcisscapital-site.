@@ -120,7 +120,7 @@
   // dès ce premier toucher (n'importe où), la musique démarre puis change toute seule à chaque carte.
   var MUSICALES = {vitrine: 1, produit: 1, pub: 1, maison: 1};
   var SILENCE = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
-  var voulu = true, debloque = false, lecteur = null, morceaux = {}, prets = {}, courante = null, visible = null, majBouton = function () {};
+  var casses = {}, essais = 0, dernier = null, voulu = true, debloque = false, lecteur = null, morceaux = {}, prets = {}, courante = null, visible = null, majBouton = function () {};
   try { voulu = localStorage.getItem('mk-tv-son') !== '0'; } catch (e) {}
   function hash(t) { var h = 0; for (var i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0; return Math.abs(h); }
   function listeMorceaux(code) {
@@ -131,7 +131,13 @@
   function lecteurPret() {
     if (!lecteur) {
       lecteur = new Audio(); lecteur.loop = true; lecteur.preload = 'auto'; lecteur.setAttribute('playsinline', '');
-      lecteur.addEventListener('error', function () { if (lecteur.src.indexOf('data:') !== 0) signaler('fichier', lecteur.error ? {name: 'MediaError', message: String(lecteur.error.code)} : null, lecteur.src); });
+      lecteur.addEventListener('error', function () {
+        if (lecteur.src.indexOf('data:') === 0) return;
+        casses[lecteur.src] = 1; signaler('fichier', lecteur.error ? {name: 'MediaError', message: String(lecteur.error.code)} : null, lecteur.src);
+        // Ce morceau ne se lit pas sur ce téléphone : on passe tout de suite à un autre.
+        var c = courante; courante = null; if (c && essais++ < 6) jouerCarte(c);
+      });
+      lecteur.addEventListener('playing', function () { essais = 0; });
     }
     return lecteur;
   }
@@ -151,7 +157,12 @@
   function choisir(c) {
     if (!c || !MUSICALES[c.dataset.genre]) return null;
     var l = prets[c.dataset.pays || 'MONDE']; if (!l || !l.length) l = prets.MONDE;
-    return l && l.length ? l[hash(c.dataset.cle || c.dataset.lire || '') % l.length] : null;
+    if (!l || !l.length) return null;
+    var bons = l.filter(function (m) { return !casses[m.url]; }); if (!bons.length) return null;
+    // Morceau propre à la carte, mais jamais le même que la carte précédente.
+    var i = hash(c.dataset.cle || c.dataset.lire || '') % bons.length;
+    if (dernier && bons.length > 1 && bons[i].url === dernier) i = (i + 1) % bons.length;
+    return bons[i];
   }
   function crediter(c, m) {
     var credit = c.querySelector('.tv-credit');
@@ -175,8 +186,14 @@
       var m = choisir(c); if (!m) return;
       var a = lecteurPret();
       if (a.src !== m.url) a.src = m.url;
+      dernier = m.url;
       a.volume = 1;
-      var p = a.play(); if (p && p.catch) p.catch(function (er) { if (er && er.name === 'AbortError') return; debloque = false; signaler('lecture', er, m.url); majBouton(); });
+      var p = a.play(); if (p && p.catch) p.catch(function (er) {
+        if (er && er.name === 'AbortError') return;
+        signaler('lecture', er, m.url);
+        if (er && er.name === 'NotSupportedError') { casses[m.url] = 1; if (courante === c && essais++ < 6) { courante = null; jouerCarte(c); } return; }
+        debloque = false; majBouton();
+      });
       crediter(c, m);
     });
   }

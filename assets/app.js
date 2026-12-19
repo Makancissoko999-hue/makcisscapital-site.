@@ -565,16 +565,53 @@ async function vuePortefeuille() {
   filtre.addEventListener('change', dessiner);
 
   const verif = h('div');
+  // Mon compte de réception : le portefeuille est relié au VRAI compte du membre (Orange Money, Wave, Bizum, banque…)
+  const blocCompte = await (async () => {
+    if (!['vendeur', 'fondateur'].includes(moi.role)) return null;
+    const estF = moi.role === 'fondateur';
+    const comptes = estF ? ((await sb.from('moyens_makciss').select('*').eq('actif', true).order('cree_le')).data || [])
+      : (() => null)();
+    const pv = estF ? null : (await sb.from('paiement_vendeur').select('moyens, instructions').eq('vendeur_id', moi.id).maybeSingle()).data;
+    const relie = estF ? comptes.length > 0 : !!(pv && pv.instructions);
+    const type = h('select', {}, MOYENS.filter(m => !/Espèces|Carte/.test(m)).map(m => h('option', {value: m}, m)));
+    const numero = h('input', {type: 'text', maxlength: 60, placeholder: 'Numéro de téléphone ou IBAN'});
+    const titulaire = h('input', {type: 'text', maxlength: 80, placeholder: 'Au nom de (titulaire du compte)'});
+    const err = h('div');
+    const liste = estF ? comptes.map(c => h('li', {}, h('strong', {}, c.nom), ' — ', c.instructions)) : pv && pv.instructions ? [h('li', {style: 'white-space:pre-line'}, pv.instructions)] : [];
+    return h('section', {class: 'carte compte-reception' + (relie ? ' relie' : ' a-relier')},
+      h('h2', {class: 'titre-section-prive'}, relie ? '✅ Mon compte de réception est relié' : '⚠️ Reliez votre compte de réception'),
+      h('p', {class: 'meta'}, estF ? 'C’est le compte où les vendeurs paient les commissions et abonnements MAKCISS. L’argent arrive directement chez vous.' : 'C’est le compte où vos clients vous paient. L’argent arrive directement chez vous, MAKCISS n’y touche jamais.'),
+      liste.length ? h('ul', {class: 'liste-comptes'}, liste) : null,
+      h('details', {open: !relie}, h('summary', {}, relie ? 'Ajouter un autre compte' : 'Relier mon compte maintenant'),
+        h('div', {class: 'form'}, h('label', {}, 'Type de compte', type), h('label', {}, 'Numéro', numero), h('label', {}, 'Titulaire', titulaire), err,
+          h('button', {class: 'bouton bouton-plein', type: 'button', onclick: async e => {
+            if (numero.value.trim().length < 6 || titulaire.value.trim().length < 3) return err.replaceChildren(alerte('Indiquez le numéro et le nom du titulaire.'));
+            e.target.disabled = true;
+            const ligne = type.value + ' : ' + numero.value.trim() + ' (' + titulaire.value.trim() + ')';
+            const {error} = estF ? await sb.from('moyens_makciss').insert({nom: type.value, instructions: numero.value.trim() + ' — au nom de ' + titulaire.value.trim()})
+              : await sb.from('paiement_vendeur').upsert({vendeur_id: moi.id, moyens: [...new Set([...(pv ? pv.moyens : []), type.value])], instructions: [pv && pv.instructions, ligne].filter(Boolean).join('\n'), modifie_le: new Date().toISOString()});
+            if (error) { e.target.disabled = false; return err.replaceChildren(alerte(erreurLisible(error))); }
+            msg.replaceChildren(alerte('Compte relié. ' + (estF ? 'Les vendeurs voient maintenant où payer MAKCISS.' : 'Vos clients voient maintenant où vous payer.'), 'ok'));
+            vuePortefeuille();
+          }}, '🔗 Relier ce compte'))));
+  })();
+  const blocArgent = h('section', {class: 'carte'}, h('h2', {class: 'titre-section-prive'}, '💶 Mettre ou retirer de l’argent'),
+    h('p', {}, h('strong', {}, 'Votre argent est déjà sur votre propre compte'), ' (Orange Money, Wave, Bizum ou banque) : c’est là que les paiements arrivent.'),
+    h('ul', {class: 'aide'}, h('li', {}, 'Recevoir : vos clients paient directement sur le compte relié ci-dessus, puis vous confirmez ici « J’ai bien reçu ».'),
+      h('li', {}, 'Retirer : l’argent est déjà chez vous. Retirez-le comme d’habitude, dans votre application Orange Money, Wave ou bancaire.'),
+      h('li', {}, 'Payer : touchez « 💳 Payer » sur une commande, payez le vendeur, puis déclarez le paiement.')),
+    h('p', {class: 'meta'}, 'Pourquoi MAKCISS ne garde pas d’argent dans l’application : garder l’argent des gens exige une licence de monnaie électronique (Banque d’Espagne, BCEAO). Sans cette licence, ce serait illégal et risqué pour vous. Le paiement par carte automatique arrivera avec un prestataire agréé.'));
   zone.replaceChildren(...[
-    h('div', {class: 'grille-portefeuille'}, tuiles),
+    blocCompte, h('div', {class: 'grille-portefeuille'}, tuiles),
     blocPayer.length ? h('h2', {class: 'titre-section-prive'}, '💳 À payer (' + blocPayer.length + ')') : null, ...blocPayer,
     aConfirmer.length ? h('h2', {class: 'titre-section-prive'}, '🔔 Paiements à confirmer (' + aConfirmer.length + ')') : null, ...aConfirmer,
-    moi.role === 'fondateur' ? h('div', {class: 'carte'}, h('p', {}, h('strong', {}, 'Contrôle du registre')), h('p', {class: 'meta'}, 'Recalcule toute la chaîne d’empreintes : la moindre modification cachée serait détectée.'),
+    blocArgent,
+    moi.role === 'fondateur' ? h('details', {class: 'carte'}, h('summary', {}, '🔒 Vérifier que personne n’a rien modifié (avancé)'), h('p', {class: 'meta'}, 'MAKCISS relit toutes les opérations enregistrées et vérifie qu’aucune n’a été changée en cachette.'),
       h('button', {class: 'bouton bouton-petit bouton-plein', type: 'button', onclick: async () => {
         verif.replaceChildren(h('p', {class: 'meta'}, 'Vérification…'));
         const [{data, error}, {count}] = await Promise.all([sb.rpc('verifier_registre'), sb.from('registre').select('numero', {count: 'exact', head: true})]);
-        verif.replaceChildren(error ? alerte(erreurLisible(error)) : data && data.length ? alerte('Alerte : ligne ' + data[0].numero + ' — ' + data[0].probleme + '.') : alerte('Registre intact : ' + (count || 0) + ' inscription(s) vérifiée(s), aucune altération.', 'ok'));
-      }}, 'Vérifier l’intégrité'), verif) : null,
+        verif.replaceChildren(error ? alerte(erreurLisible(error)) : data && data.length ? alerte('Attention : l’opération n° ' + data[0].numero + ' a été modifiée (' + data[0].probleme + ').') : alerte('Tout est en ordre : ' + (count || 0) + ' opération(s) relue(s), aucune n’a été modifiée.', 'ok'));
+      }}, 'Lancer la vérification'), verif) : null,
     h('p', {class: 'aide'}, '🔒 Rien ne peut être effacé : chaque commande, paiement et facture est inscrit au registre MAKCISS avec une empreinte numérique. MAKCISS ne garde jamais votre argent.'),
     h('div', {class: 'titre-vue'}, h('h2', {}, 'Historique'), filtre), liste].filter(Boolean));
   dessiner();
