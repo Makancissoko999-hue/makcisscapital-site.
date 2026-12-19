@@ -553,3 +553,6 @@ h1{font-weight:800}
 .direct-nombre{color:#FFC93C;font-weight:800}
 .direct-place{color:#C7CCE8;font-size:.82rem}
 .section-direct .bouton{justify-self:start}
+
+/* ---------- Site public : en-tête harmonisé ---------- */
+.entete{background:rgba(14,20,51,.86)!important;backdrop-filter:saturate(1.5) blur(16px);-webkit-backdrop-filter:saturate(1.5) blur(16px);border-bottom:1px solid rgba(255,255,255,.06)}

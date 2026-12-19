@@ -25,8 +25,9 @@ Deno.serve(async (req) => {
   const { data: lot, error } = await sb.rpc("invitations_pretes");
   if (error) { await etat("Erreur : " + error.message.slice(0, 150), "echec"); return Response.json({ erreur: error.message }, { status: 500 }); }
   const liste = (lot ?? []) as { id: string; jeton: string; email: string; texte: string }[];
-  if (!pret) { await etat("Prêt, en attente d’un service d’email (Resend) · " + liste.length + " invitation(s) sûre(s) en attente"); return Response.json({ envoye: 0, raison: "service d'email absent" }); }
-  if (!liste.length) { await etat("Rien à envoyer (envoi automatique désactivé, quota atteint ou aucune invitation sûre)"); return Response.json({ envoye: 0 }); }
+  const { count: sures } = await sb.from("affaires").select("id", { count: "exact", head: true }).eq("etape", "brouillon_fournisseur").eq("analyse_ia->>decision", "envoyer");
+  if (!pret) { await etat("Prêt, en attente d’un service d’email (Resend) · " + (sures ?? 0) + " invitation(s) jugée(s) sûre(s) attendent l’envoi"); return Response.json({ envoye: 0, raison: "service d'email absent" }); }
+  if (!liste.length) { await etat("Rien envoyé cette heure (envoi automatique désactivé ou quota du jour atteint) · " + (sures ?? 0) + " invitation(s) sûre(s) en attente"); return Response.json({ envoye: 0 }); }
 
   let ok = 0; const erreurs: string[] = [];
   for (const inv of liste) {

@@ -268,11 +268,17 @@ function afficherConnexion(mode = 'connexion', message, rolePrevu) {
     }}, 'Mot de passe oublié ?')) : null,
     h('p', {}, mode === 'connexion' ? 'Pas encore de compte ? ' : 'Déjà inscrit ? ',
       h('button', {type: 'button', class: 'bascule', onclick: () => afficherConnexion(mode === 'connexion' ? 'inscription' : 'connexion')}, mode === 'connexion' ? 'Créer un compte' : 'Se connecter')));
+  const direct = h('span', {}, 'Le marché est ouvert, partout dans le monde');
   racine.replaceChildren(h('div', {class: 'app'},
     h('header', {class: 'app-haut'}, h('div', {class: 'contenu'}, h('a', {class: 'logo', href: 'index.html'}, h('img', {src: 'assets/logo.svg', alt: '', width: 32, height: 32}), h('span', {}, 'MAKCISS CAPITAL')),
-      boutonsAide(PARCOURS_ROLE[rolePrevu === 'vendeur' ? 'vendeur' : rolePrevu === 'livreur' ? 'livreur' : 'client']))),
-    h('main', {class: 'app-corps', id: 'principal'}, h('div', {class: 'contenu'},
-      h('div', {class: 'titre-vue'}, h('h1', {}, mode === 'connexion' ? 'Connexion' : 'Créer un compte')), form))));
+      h('div', {class: 'app-droite'}, boutonsAide(PARCOURS_ROLE[rolePrevu === 'vendeur' ? 'vendeur' : rolePrevu === 'livreur' ? 'livreur' : 'client'])))),
+    h('main', {class: 'app-corps', id: 'principal'}, h('div', {class: 'contenu accueil-connexion'},
+      h('section', {class: 'accueil-vitrine'},
+        h('p', {class: 'accueil-direct'}, h('span', {class: 'point-direct'}), direct),
+        h('h1', {}, 'Le marché du monde, dans votre téléphone.'),
+        h('ul', {class: 'accueil-garanties'}, h('li', {}, '✓ Vendeurs vérifiés'), h('li', {}, '🔒 Vous payez le vendeur directement'), h('li', {}, '🚚 Livraison confirmée par photo'))),
+      h('section', {class: 'accueil-formulaire carte'}, h('h2', {}, mode === 'connexion' ? 'Connexion' : 'Créer un compte'), form)))));
+  sb.rpc('marche_en_direct').then(({data}) => { if (data && data.total) direct.textContent = Number(data.total).toLocaleString(LOC) + ' achats ouverts dans ' + data.pays + ' pays en ce moment'; }).catch(() => {});
 }
 
 // ---------- Catalogue ----------

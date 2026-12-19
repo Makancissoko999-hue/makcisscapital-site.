@@ -195,3 +195,22 @@ body{background:var(--fond);color:var(--encre);-webkit-font-smoothing:antialiase
 .app-corps{padding-top:0!important}
 .app-corps .contenu{padding-top:.6rem}
 .titre-vue{margin-top:.2rem}
+
+/* ---------- Accueil : connexion et inscription ---------- */
+.accueil-connexion{display:grid;gap:1rem;padding-bottom:3rem!important}
+@media (min-width:900px){.accueil-connexion{grid-template-columns:1.1fr 1fr;align-items:start;gap:2rem;padding-top:2rem!important}}
+.accueil-vitrine{position:relative;overflow:hidden;color:#fff;border-radius:var(--r-feuille);padding:1.4rem 1.3rem 1.5rem;background:radial-gradient(120% 90% at 100% 0%,#3341D1 0,transparent 55%),radial-gradient(90% 80% at 0% 100%,#7B61FF 0,transparent 55%),var(--nuit);box-shadow:var(--ombre-forte)}
+.accueil-vitrine::after{content:"";position:absolute;right:-40px;top:-40px;width:160px;height:160px;border-radius:50%;background:radial-gradient(circle,rgba(255,184,28,.55),transparent 70%)}
+.accueil-vitrine h1{color:#fff;font-size:clamp(1.7rem,7vw,2.6rem);font-weight:800;letter-spacing:-.035em;line-height:1.05;margin:.6rem 0 .9rem;max-width:16ch;position:relative}
+.accueil-direct{display:inline-flex;align-items:center;gap:.45rem;margin:0;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:.3rem .75rem;font-size:.82rem;font-weight:700;color:#E7E9FF;position:relative}
+.accueil-direct .point-direct{width:.55rem;height:.55rem;border-radius:50%;background:#2EE59D;box-shadow:0 0 0 0 rgba(46,229,157,.7);animation:pouls 1.8s infinite}
+@keyframes pouls{70%{box-shadow:0 0 0 .55rem rgba(46,229,157,0)}100%{box-shadow:0 0 0 0 rgba(46,229,157,0)}}
+.accueil-garanties{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:.4rem;position:relative}
+.accueil-garanties li{background:rgba(255,255,255,.1);border-radius:999px;padding:.35rem .75rem;font-size:.85rem;font-weight:700}
+.accueil-formulaire{padding:1.2rem 1.1rem 1.4rem}
+.accueil-formulaire h2{font-size:1.5rem;font-weight:800;letter-spacing:-.03em;color:var(--nuit);margin:0 0 .8rem}
+.accueil-formulaire .form{box-shadow:none;padding:0;background:none}
+.accueil-formulaire .bouton[type="submit"]{width:100%;min-height:52px;background:var(--safran);color:var(--nuit);box-shadow:0 6px 18px rgba(255,184,28,.35)}
+.choix-roles label{border-radius:18px!important;border:1.5px solid var(--trait)!important;background:var(--carte)!important}
+.choix-roles label:has(input:checked){border-color:var(--nuit)!important;box-shadow:0 0 0 3px rgba(14,20,51,.08)}
+
