@@ -2,12 +2,12 @@
 // Ne fait RIEN tant que le fondateur n'a pas activé l'envoi automatique (Privé > Affaires) ET qu'un service d'email est branché.
 // Service d'email : Resend (resend.com). Secrets à mettre dans Supabase > Edge Functions > Secrets (jamais dans le code ni en chat) :
 //   RESEND_API_KEY      la clé du compte Resend
-//   MAKCISS_EXPEDITEUR  l'adresse d'envoi vérifiée, par exemple « MAKCISS CAPITAL <contact@makcisscapital.com> »
+//   MAKCISS_EXPEDITEUR  (facultatif) l'adresse d'envoi ; par défaut « MAKCISS CAPITAL <contact@makcisscapital.com> »
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
 const CLE = Deno.env.get("RESEND_API_KEY") ?? "";
-const DE = Deno.env.get("MAKCISS_EXPEDITEUR") ?? "";
+const DE = Deno.env.get("MAKCISS_EXPEDITEUR") || "MAKCISS CAPITAL <contact@makcisscapital.com>"; // domaine vérifié chez Resend le 19/12/2026
 const maintenant = () => new Date().toISOString();
 const echapper = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
