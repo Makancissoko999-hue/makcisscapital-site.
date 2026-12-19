@@ -173,6 +173,9 @@
     ['Filtres', 'Filtros', 'Filters'], ['💬 Écrire', '💬 Escribir', '💬 Message'], ['Commander ce produit', 'Pedir este producto', 'Order this product'], ['🔒 Paiement direct au vendeur', '🔒 Pago directo al vendedor', '🔒 Pay the seller directly'],
     ['Tableau', 'Panel', 'Dashboard'], ['Affaires', 'Negocios', 'Deals'], ['À valider', 'Por validar', 'To approve'], ['Contenus', 'Contenidos', 'Content'], ['Argent', 'Dinero', 'Money'], ['Système', 'Sistema', 'System'],
     ['Pas de photo', 'Sin foto', 'No photo'],
+    ['✓ Vendeurs vérifiés', '✓ Vendedores verificados', '✓ Verified sellers'], ['🔒 Vous payez le vendeur directement', '🔒 Pagas directamente al vendedor', '🔒 You pay the seller directly'],
+    ['🚚 Livraison confirmée par photo', '🚚 Entrega confirmada con foto', '🚚 Delivery confirmed by photo'], ['Le marché est ouvert, partout dans le monde', 'El mercado está abierto, en todo el mundo', 'The market is open, all over the world'],
+    ['Le marché du monde, dans votre téléphone.', 'El mercado del mundo, en tu teléfono.', 'The world’s market, in your phone.'],
     ['Email', 'Correo', 'Email'], ['Mot de passe', 'Contraseña', 'Password'], ['Connexion', 'Inicio de sesión', 'Sign in'], ['Inscription', 'Registro', 'Sign up'],
     // ---------- Application : écrans des membres ----------
     ['Client', 'Cliente', 'Customer'], ['Vendeur', 'Vendedor', 'Seller'], ['Livreur', 'Repartidor', 'Courier'],
@@ -351,6 +354,7 @@
     [/^Votre proposition de (.+) % est chez MAKCISS : réponse bientôt\.$/, 'Tu propuesta del $1 % está en MAKCISS: respuesta pronto.', 'Your $1% proposal is with MAKCISS: reply soon.'],
     [/^Commission d’apport acceptée : (.+) % du montant du contrat\.$/, 'Comisión de intermediación aceptada: $1 % del importe del contrato.', 'Agreed finder’s fee: $1% of the contract amount.'],
     [/^Commander · (.+)$/, 'Pedir · $1', 'Order · $1'], [/^Promotion jusqu’au (.+)$/, 'Oferta hasta el $1', 'On sale until $1'], [/^📦 (\d+) disponibles$/, '📦 $1 disponibles', '📦 $1 available'],
+    [/^([\d\s\u202f\u00a0.,]+) achats ouverts dans (\d+) pays en ce moment$/, '$1 compras abiertas en $2 países ahora mismo', '$1 open purchases in $2 countries right now'],
     [/^Appel vidéo avec (.+)$/, 'Videollamada con $1', 'Video call with $1'], [/^Appeler (.+)$/, 'Llamar a $1', 'Call $1'], [/^(.+) vous appelle$/, '$1 te llama', '$1 is calling you']
   ];
   var SECTEURS = {'agroalimentaire': ['Alimentación', 'Food & drink'], 'agriculture et matières premières': ['Agricultura y materias primas', 'Farming & raw materials'], 'textile et mode': ['Textil y moda', 'Textiles & fashion'], 'électronique': ['Electrónica', 'Electronics'], 'matériaux de construction': ['Materiales de construcción', 'Building materials'], 'machines et équipements': ['Maquinaria y equipos', 'Machinery & equipment'], 'cosmétiques et beauté': ['Cosmética y belleza', 'Cosmetics & beauty'], 'automobile et pièces': ['Automóvil y recambios', 'Cars & parts'], 'maison et mobilier': ['Hogar y muebles', 'Home & furniture']};
