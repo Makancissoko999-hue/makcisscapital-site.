@@ -368,12 +368,18 @@ try { var codeInv = new URLSearchParams(location.search).get('invite'); if (code
     info.appendChild(el('p', x.livrable ? 'galerie-livrable oui' : 'galerie-livrable', (x.livrable ? '🚚 Livrable chez vous · ' : '🌍 ') + window.MakLivraison(x)));
     info.appendChild(el('p', 'galerie-note', 'Image d’exemple dessinée par l’IA MAKCISS : ce produit n’est pas à vendre. Il montre ce que vous pouvez vendre ou acheter ici.'));
     var a = el('a', 'bouton bouton-plein', 'Vendre un produit comme celui-ci'); a.href = 'app.html#inscription-vendeur';
+    var tv = el('a', 'bouton', '📺 Voir sur MAXIS TV'); tv.href = 'tv.html';
     var b = el('a', 'bouton', 'Je cherche ce produit'); b.href = 'app.html#inscription';
-    var act = el('div', 'galerie-boite-actions'); act.appendChild(a); act.appendChild(b); info.appendChild(act);
+    var act = el('div', 'galerie-boite-actions'); act.appendChild(a); act.appendChild(b); act.appendChild(tv); info.appendChild(act);
     boite.appendChild(fermer); boite.appendChild(img); boite.appendChild(info);
     if (boite.showModal) boite.showModal(); else boite.setAttribute('open', '');
   }
   window.MakOuvrir = ouvrir;
+  // Venu de MAXIS TV : on ouvre directement la fiche du produit
+  var exDemande = new URLSearchParams(location.search).get('ex');
+  if (exDemande && /^[a-z]{2}-\d{4}$/.test(exDemande)) {
+    fetch(MOTEUR + '/api/exemples?n=1&id=' + exDemande).then(function (r) { return r.json(); }).then(function (d) { if (d.items && d.items[0]) ouvrir(d.items[0]); }).catch(function () {});
+  }
   document.querySelectorAll('[data-galerie]').forEach(function (sec) {
     var grille = sec.querySelector('.galerie-grille'), plus = sec.querySelector('.galerie-plus'), compte = sec.querySelector('.galerie-compte');
     var lie = sec.getAttribute('data-lie') === 'catalogue';

@@ -155,11 +155,11 @@ async function dessinerLot(env, combien) {
 async function apiExemples(req, env) {
   const u = new URL(req.url);
   const ok = new Set(await prets(env));
-  const cat = u.searchParams.get("categorie"), pays = u.searchParams.get("pays");
+  const cat = u.searchParams.get("categorie"), pays = u.searchParams.get("pays"), seul = u.searchParams.get("id");
   // Recherche par mots, sans tenir compte des accents ni des majuscules (« telephone » trouve « Téléphone »)
   const norm = (t) => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
   const mots = norm(u.searchParams.get("q")).split(/[^a-z0-9]+/).filter((m) => m.length > 1).map((m) => m.replace(/s$/, ""));
-  let items = (await listeExemples(env)).filter((x) => ok.has(x.id) && (!cat || x.categorie === cat) && (!pays || x.pays === pays)
+  let items = (await listeExemples(env)).filter((x) => ok.has(x.id) && (!seul || x.id === seul) && (!cat || x.categorie === cat) && (!pays || x.pays === pays)
     && (!mots.length || mots.every((m) => norm(x.titre + " " + x.categorie + " " + x.pays + " " + x.ville).includes(m))));
   const total = items.length;
   const n = Math.min(parseInt(u.searchParams.get("n") || "24", 10) || 24, 60);
@@ -226,7 +226,7 @@ async function apiVitrine(req, env) {
   const vus = new Set(), une = [];
   for (const x of tous) { if (!vus.has(x.categorie)) { vus.add(x.categorie); une.push(x); } if (une.length >= 6) break; }
   return new Response(JSON.stringify({ prets: liste.length, objectif: (await listeExemples(env)).length, visiteur: { code: v.code, nom: v.nom, zone: v.zone, devise: v.devise },
-    chez_vous: chezVous, une, nouveautes: tous.slice(0, 16), categories: grouper("categorie", 16), pays: grouper("pays", 16) }), {
+    chez_vous: chezVous, une, nouveautes: tous.slice(0, 16), tv: tous.slice(0, 80), categories: grouper("categorie", 16), pays: grouper("pays", 16) }), {
     headers: { ...cors(req), "Content-Type": "application/json; charset=utf-8", "Cache-Control": "private, max-age=300", "Vary": "Origin" } });
 }
 

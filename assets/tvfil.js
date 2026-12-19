@@ -76,19 +76,21 @@
           lien: p.produit_id ? (app ? '#produit/' + p.produit_id : 'produit.html?id=' + p.produit_id) : (app ? '#catalogue' : 'catalogue.html'), bouton: 'Voir le produit'};
       });
       // Exemples du marché mondial dessinés par l'IA (marqués EXEMPLE, jamais à vendre)
-      var vit = r[3] && r[3].nouveautes ? r[3].nouveautes.slice(0, 14) : [];
+      var vit = r[3] ? (r[3].tv || r[3].nouveautes || []) : [];
+      var produits = [];
       vit.forEach(function (x) {
-        pubs.push({genre: 'vitrine', titre: x.titre, photo: MOTEUR + x.image,
+        produits.push({genre: 'vitrine', titre: x.titre, photo: MOTEUR + x.image,
           texte: '📍 ' + x.ville + ', ' + x.pays + ' · ' + Number(x.prix).toLocaleString() + ' ' + x.devise + (x.prix_visiteur ? ' (≈ ' + Number(x.prix_visiteur).toLocaleString() + ' ' + x.devise_visiteur + ')' : '') + (x.livrable ? ' · 🚚 Livrable chez vous' : ''),
-          lien: app ? '#catalogue' : 'catalogue.html', bouton: 'Voir le catalogue'});
+          lien: (app ? '/' : '') + 'catalogue.html?ex=' + x.id, bouton: 'Voir dans le catalogue'});
       });
       MAISON.forEach(function (m) { if (!(app && /inscription/.test(m.lien))) pubs.push({genre: 'maison', titre: m.titre, texte: m.texte, photo: m.photo, lien: m.lien, bouton: m.bouton}); });
-      // Mélange : actualité, publicité, actualité… et les devises en 3e position
-      var fil = [], i = 0, j = 0;
-      while (i < actus.length || j < pubs.length) {
+      // Mélange façon chaîne d'info : actualité, produit du marché, publicité (les nôtres et celles des membres), produit…
+      var fil = [], i = 0, j = 0, k = 0;
+      while (i < actus.length || j < pubs.length || k < produits.length) {
         if (i < actus.length) fil.push(actus[i++]);
-        if (i < actus.length) fil.push(actus[i++]);
+        if (k < produits.length) fil.push(produits[k++]);
         if (j < pubs.length) fil.push(pubs[j++]);
+        if (k < produits.length) fil.push(produits[k++]);
       }
       if (r[2]) fil.splice(Math.min(2, fil.length), 0, r[2]);
       return fil.map(function (o) { return carte(o, app); });
