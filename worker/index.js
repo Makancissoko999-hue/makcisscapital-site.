@@ -308,7 +308,7 @@ const SOURCES_MUSIQUE = {
 // Les pays sans source propre prennent la musique de leur région.
 const REGION_MUSIQUE = { "Afrique de l'Ouest": "ML", "Afrique du Nord": "MA", "Europe": "FR", "Amériques": "BR" };
 const LICENCES_OK = /^(public domain|cc0|cc by(-sa)? [0-9.]+|cc by(-sa)?)$/i;
-const PAS_MUSIQUE = /voix|récit|recit|fable|pronunciation|prononciation|LL-Q|Inleiding|interview|speech|spoken|discours|lecture|palmas|clapping|nombres|conte|poème|poem|news|radio|funèbre|funebre|funeral|mort|deuil|requiem|lament|article|wikipedia|spoken|^File:[A-Za-z]{2,3}-/i;
+const PAS_MUSIQUE = /voix|récit|recit|fable|pronunciation|prononciation|LL-Q|Inleiding|interview|speech|spoken|discours|lecture|palmas|clapping|nombres|conte|poème|poem|news|radio|funèbre|funebre|funeral|mort|deuil|requiem|lament|article|wikipedia|spoken|tDCS|cortex|m[ée]tronome|progression|accompagnement|tempo|draft|exercise|exercice|test|geluidsfragment|^File:[A-Za-z]{2,3}-/i;
 const sansHtml = (t) => String(t || "").replace(/<span style="display: none;">.*?<\/span>/g, "").replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/\s+/g, " ").replace(/No machine-readable author provided\.?/i, "").replace(/assumed \(based on copyright claims\)\.?/i, "").replace(/\bat [a-z]{2}\.wikipedia\b/i, "").trim();
 // Les catégories de pays mélangent musique et paroles : on n'y garde que ce qui est clairement de la musique.
 const EST_MUSIQUE = /music|musique|músic|chant|song|danse|dance|kora|balafon|tambour|drum|percussion|guitar|guitare|orchestr|band|chanson|mélodie|melod|instrument|flûte|flute|jazz|samba|gnawa|highlife|griot|xalam|sabar|djemb|ngoni|violon|violin|piano|sonnaille|choeur|chœur|choir|rythme|rhythm|fanfare|oud|luth|lute/i;
@@ -371,6 +371,9 @@ async function apiMusique(req, env) {
   }
   const propres = (val ? val.morceaux : []).filter((m) => !PAS_MUSIQUE.test("File:" + decodeURIComponent(m.url.split("/").pop())) && !PAS_MUSIQUE.test(m.titre))
     .map((m) => ({ ...m, artiste: /^(unknown author|artiste inconnu|anonymous)/i.test(m.artiste) ? "Musique traditionnelle" : m.artiste }));
+  // Mélange stable du jour, 40 morceaux au plus (réponse légère pour le téléphone).
+  const jour = Math.floor(Date.now() / 86400e3);
+  propres.sort((a, b) => ((a.url.length * 31 + jour) % 97) - ((b.url.length * 31 + jour) % 97)).splice(40);
   const ok = propres.length > 0;
   return new Response(JSON.stringify({ pays: code, morceaux: propres }), { headers: { ...cors(req), "Content-Type": "application/json; charset=utf-8", "Cache-Control": ok ? "public, max-age=3600" : "no-store" } });
 }
