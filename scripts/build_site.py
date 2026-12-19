@@ -209,7 +209,7 @@ def page(fichier, titre, description, corps):
     </div>
   </div>
 </footer>
-{'<script src="assets/config.js"></script><script src="assets/vendor/supabase-2.120.1.js"></script><script src="assets/exemples.js"></script>' if fichier in ("catalogue.html", "index.html", "partenaires.html", "produit.html", "boutique.html", "tv.html") else ""}
+{'<script src="assets/config.js"></script><script src="assets/vendor/supabase-2.120.1.js"></script><script src="assets/exemples.js"></script>' if fichier in ("catalogue.html", "index.html", "partenaires.html", "produit.html", "boutique.html", "tv.html", "vendre.html") else ""}
 <script src="assets/langues.js"></script>
 {'<script src="assets/tvfil.js"></script>' if fichier == "tv.html" else ""}
 <script src="assets/installer.js" defer></script>
@@ -302,6 +302,15 @@ f"""<section class="heros heros-marche">
   </div>
 </section>
 
+<section class="section section-direct" id="marche-direct" hidden>
+  <div class="contenu">
+    <p class="direct-pastille"><span class="point-direct"></span> En direct</p>
+    <h2 class="direct-titre"></h2>
+    <p class="direct-sous">Des administrations et des projets achètent ces marchandises en ce moment. Vous les vendez ? Inscrivez-vous : MAKCISS vous présente aux acheteurs.</p>
+    <div class="direct-grille"></div>
+    <a class="bouton bouton-plein" href="app.html#inscription-vendeur">Devenir vendeur</a>
+  </div>
+</section>
 <section class="section section-pubs" id="pubs" hidden>
   <div class="contenu">
     <div class="ligne-titre"><h2>À la une</h2><a class="lien-fort" href="app.html#inscription-vendeur">Faire ma publicité</a></div>
@@ -429,6 +438,15 @@ f"""{tete("Dites-nous ce que vous cherchez", "Un produit, une quantité, un budg
 PAGES["vendre.html"] = ("Vendre — MAKCISS CAPITAL",
 "Devenez vendeur partenaire : vous gardez votre stock, nous vous amenons des acheteurs du monde entier, contre une commission sur les ventes réelles.",
 f"""{tete("Vendez plus loin, sans changer votre façon de travailler", "Vous gardez votre stock, vos prix et votre livraison. Nous présentons vos produits aux acheteurs qui les cherchent.", BOUTONS_DEMANDE)}
+<section class="section section-direct" id="marche-direct" hidden>
+  <div class="contenu">
+    <p class="direct-pastille"><span class="point-direct"></span> En direct</p>
+    <h2 class="direct-titre"></h2>
+    <p class="direct-sous">Des administrations et des projets achètent ces marchandises en ce moment. Vous les vendez ? Inscrivez-vous : MAKCISS vous présente aux acheteurs.</p>
+    <div class="direct-grille"></div>
+    <a class="bouton bouton-plein" href="app.html#inscription-vendeur">Devenir vendeur</a>
+  </div>
+</section>
 <section class="section section-claire">
   <div class="contenu duo">
     <div>{ETALS}</div>

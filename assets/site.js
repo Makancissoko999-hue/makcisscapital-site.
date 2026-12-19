@@ -45,6 +45,7 @@ try { var codeInv = new URLSearchParams(location.search).get('invite'); if (code
   }
 
   // Catalogue public : produits publiés uniquement, en lecture seule
+  try {
   var grille = document.getElementById('cat-grille');
   if (grille && window.supabase && window.MAKCISS_CONFIG && window.MAKCISS_CONFIG.supabaseUrl) {
     var sb = window.supabase.createClient(window.MAKCISS_CONFIG.supabaseUrl, window.MAKCISS_CONFIG.supabaseAnonKey, {auth: {persistSession: false}});
@@ -118,7 +119,9 @@ try { var codeInv = new URLSearchParams(location.search).get('invite'); if (code
     charger();
   }
 
+  } catch (e) { if (window.console) console.error(e); }
   // Publicités « À la une » : créées par les vendeurs, validées par MAKCISS CAPITAL, 30 jours.
+  try {
   var zonePubs = document.getElementById('pubs');
   if (zonePubs && window.supabase && window.MAKCISS_CONFIG && window.MAKCISS_CONFIG.supabaseUrl) {
     var sbp = window.supabase.createClient(window.MAKCISS_CONFIG.supabaseUrl, window.MAKCISS_CONFIG.supabaseAnonKey, {auth: {persistSession: false}});
@@ -149,6 +152,7 @@ try { var codeInv = new URLSearchParams(location.search).get('invite'); if (code
       });
   }
 
+  } catch (e) { if (window.console) console.error(e); }
   // Guide illustré (exemples pas à pas, avec la voix)
   function demarrerGuides() {
     if (!window.MakGuide) return;
@@ -163,6 +167,7 @@ try { var codeInv = new URLSearchParams(location.search).get('invite'); if (code
     });
   }
   // Formulaire de partenariat
+  try {
   var fp = document.getElementById('form-partenaire');
   if (fp && window.supabase && window.MAKCISS_CONFIG) {
     var sbf = window.supabase.createClient(window.MAKCISS_CONFIG.supabaseUrl, window.MAKCISS_CONFIG.supabaseAnonKey, {auth: {persistSession: false}});
@@ -181,6 +186,7 @@ try { var codeInv = new URLSearchParams(location.search).get('invite'); if (code
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', demarrerGuides); else demarrerGuides();
 
+  } catch (e) { if (window.console) console.error(e); }
   // ---------- Page produit publique (partageable) ----------
   function sbPublic() { return window.supabase.createClient(window.MAKCISS_CONFIG.supabaseUrl, window.MAKCISS_CONFIG.supabaseAnonKey, {auth: {persistSession: false}}); }
   function boutonsPartage(lien, texte) {
@@ -231,6 +237,7 @@ try { var codeInv = new URLSearchParams(location.search).get('invite'); if (code
   }
 
   // ---------- Boutique publique d'un vendeur ----------
+  try {
   var boutique = document.getElementById('boutique');
   if (boutique && window.supabase && window.MAKCISS_CONFIG) {
     var sbb = sbPublic(), idv = new URLSearchParams(location.search).get('v'), gb = document.getElementById('boutique-grille');
@@ -259,7 +266,9 @@ try { var codeInv = new URLSearchParams(location.search).get('invite'); if (code
     });
   }
 
+  } catch (e) { if (window.console) console.error(e); }
   // ---------- MAXIS TV publique : regarder et partager sans compte ----------
+  try {
   var tvp = document.getElementById('tv-public');
   if (tvp && window.supabase && window.MAKCISS_CONFIG) {
     var sbt = sbPublic(), vSeule = new URLSearchParams(location.search).get('v'), sonOn = false, vues = {};
@@ -300,4 +309,28 @@ try { var codeInv = new URLSearchParams(location.search).get('invite'); if (code
       (window.MakTV ? window.MakTV.melanger(cartesV, autresCartes) : cartesV).forEach(function (c) { tvp.appendChild(c); });
     });
   }
+
+  } catch (e) { if (window.console) console.error(e); }
+  // ---------- Le marché en direct : achats ouverts par secteur (chiffres publics, jamais de nom d'acheteur) ----------
+  try {
+  var direct = document.getElementById('marche-direct');
+  if (direct && window.supabase && window.MAKCISS_CONFIG) {
+    var ICONES = {'Automobile et pièces': '🚗', 'Électronique': '📱', 'Machines et équipements': '⚙️', 'Maison et mobilier': '🛋️', 'Agroalimentaire': '🍚',
+      'Matériaux de construction': '🧱', 'Textile et mode': '👗', 'Agriculture et matières premières': '🌾', 'Cosmétiques et beauté': '✨'};
+    sbPublic().rpc('marche_en_direct').then(function (r) {
+      var d = r.data; if (!d || !d.total) return;
+      direct.querySelector('.direct-titre').textContent = Number(d.total).toLocaleString(LOC) + ' achats ouverts dans ' + d.pays + ' pays';
+      var g = direct.querySelector('.direct-grille');
+      (d.secteurs || []).forEach(function (s) {
+        var c = el('a', 'direct-carte'); c.href = 'app.html#inscription-vendeur';
+        c.appendChild(el('span', 'direct-icone', ICONES[s.secteur] || '🛍️'));
+        c.appendChild(el('strong', null, s.secteur));
+        c.appendChild(el('span', 'direct-nombre', s.achats + ' achats · ' + s.pays + ' pays'));
+        c.appendChild(el('span', 'direct-place', s.vendeurs ? s.vendeurs + ' vendeur(s) MAKCISS' : 'Place libre : soyez le premier vendeur'));
+        g.appendChild(c);
+      });
+      direct.hidden = false;
+    });
+  }
+  } catch (e) { if (window.console) console.error(e); }
 })();
