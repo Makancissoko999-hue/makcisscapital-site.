@@ -257,27 +257,27 @@ async function apiVeille(req, env) {
   const cle = "veille:" + new Date().toISOString().slice(0, 10) + "-" + Math.floor(new Date().getUTCHours() / 6);
   const deja = await env.EXEMPLES.get(cle);
   if (deja) return new Response(deja, { headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "public, max-age=1800" } });
-  const lecons = [];
-  for (const [branche, source, url] of SOURCES_VEILLE) {
+  // 1) Lire toutes les sources en même temps ; 2) résumer toutes les nouveautés en même temps (quelques secondes)
+  const lus = await Promise.all(SOURCES_VEILLE.map(async ([branche, source, url]) => {
     try {
-      const r = await fetch(url, { headers: { "User-Agent": "MAKCISS-Academie/1.0", Accept: "application/rss+xml, application/xml, text/xml" }, signal: AbortSignal.timeout(15000) });
-      if (!r.ok) continue;
+      const r = await fetch(url, { headers: { "User-Agent": "MAKCISS-Academie/1.0", Accept: "application/rss+xml, application/xml, text/xml" }, signal: AbortSignal.timeout(10000) });
+      if (!r.ok) return [];
       const xml = await r.text();
-      const items = (xml.match(/<(item|entry)[\s>][\s\S]*?<\/\1>/gi) || []).slice(0, 2);
-      for (const it of items) {
-        const titre = tag(it, "title"); let lien = tag(it, "link"); if (!lien) lien = (it.match(/<link[^>]*href="([^"]+)"/i) || [])[1] || "";
-        const resume = (tag(it, "description") || tag(it, "summary") || tag(it, "content")).slice(0, 1500);
-        if (!titre || !lien.startsWith("http")) continue;
-        let texte = "";
-        try {
-          texte = await ecrire(env,
-            "Tu es le professeur de l'Académie MAKCISS CAPITAL, une place de marché mondiale (acheteurs, vendeurs, livreurs, fournisseurs, agents IA). Tu expliques en français simple, sans inventer : seulement ce que dit la source.",
-            `Source : ${source}\nTitre : ${titre}\nExtrait : ${resume}\n\nÉcris en français : 1) « En bref : » 2 ou 3 phrases qui expliquent la nouveauté. 2) « Pour MAKCISS : » 1 phrase sur ce que la plateforme pourrait en tirer, ou « Rien de direct pour nous. » si aucun lien. Pas de titre, pas de liste.`, 400);
-        } catch (e) { texte = "En bref : " + resume.slice(0, 300); }
-        lecons.push({ branche, source, titre: titre.slice(0, 200), lien, texte });
-      }
-    } catch (e) {}
-  }
+      return (xml.match(/<(item|entry)[\s>][\s\S]*?<\/\1>/gi) || []).slice(0, 2).map((it) => {
+        let lien = tag(it, "link"); if (!lien) lien = (it.match(/<link[^>]*href="([^"]+)"/i) || [])[1] || "";
+        return { branche, source, titre: tag(it, "title").slice(0, 200), lien, extrait: (tag(it, "description") || tag(it, "summary") || tag(it, "content")).slice(0, 1200) };
+      }).filter((x) => x.titre && x.lien.startsWith("http"));
+    } catch (e) { return []; }
+  }));
+  const lecons = await Promise.all(lus.flat().map(async (l) => {
+    let texte = "";
+    try {
+      texte = await ecrire(env,
+        "Tu es le professeur de l'Académie MAKCISS CAPITAL, une place de marché mondiale (acheteurs, vendeurs, livreurs, fournisseurs, agents IA). Tu expliques en français simple, sans inventer : seulement ce que dit la source.",
+        `Source : ${l.source}\nTitre : ${l.titre}\nExtrait : ${l.extrait}\n\nÉcris en français : 1) « En bref : » 2 ou 3 phrases qui expliquent la nouveauté. 2) « Pour MAKCISS : » 1 phrase sur ce que la plateforme pourrait en tirer, ou « Rien de direct pour nous. » si aucun lien. Pas de titre, pas de liste.`, 350);
+    } catch (e) { texte = "En bref : " + l.extrait.slice(0, 300); }
+    return { branche: l.branche, source: l.source, titre: l.titre, lien: l.lien, texte };
+  }));
   const corps = JSON.stringify({ le: new Date().toISOString(), lecons });
   if (lecons.length) await env.EXEMPLES.put(cle, corps, { expirationTtl: 2 * 86400 });
   return new Response(corps, { headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "public, max-age=1800" } });
