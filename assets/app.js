@@ -1334,6 +1334,7 @@ async function vueTV() {
   }), {threshold: [0, .6, 1]});
   const cartesV = toutes.map(v => carteVideo(v, jaime, obs));
   flux.replaceChildren(...(window.MakTV ? window.MakTV.melanger(cartesV, autresCartes) : cartesV));
+  if (window.MakTV && window.MakTV.antenne) window.MakTV.antenne(flux);
 }
 
 // ---------- IA générative (textes, images) : visible seulement quand elle est branchée ----------
