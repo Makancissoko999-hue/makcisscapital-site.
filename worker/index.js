@@ -105,10 +105,26 @@ async function ia(req, env) {
   }
 }
 
+// Vérification de santé : l'IA écrit 1 phrase très courte ; résultat gardé 1 heure (aucun gaspillage du quota gratuit).
+async function sante(req, env) {
+  const cache = caches.default, cle = new Request("https://makciss.sante/ia");
+  const deja = await cache.match(cle);
+  if (deja) return deja;
+  let d;
+  try {
+    const t = await ecrire(env, "Réponds en français, en 6 mots au plus.", "Dis bonjour aux vendeurs de MAKCISS CAPITAL.", 30);
+    d = { ia: t ? "ok" : "vide", reponse: t, moteur: MODELE_TEXTE, le: new Date().toISOString() };
+  } catch (e) { d = { ia: "erreur", detail: String(e?.message || e).slice(0, 200) }; }
+  const r = new Response(JSON.stringify(d), { headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "public, max-age=3600" } });
+  if (d.ia === "ok") await cache.put(cle, r.clone());
+  return r;
+}
+
 export default {
   async fetch(req, env) {
     const u = new URL(req.url);
     if (u.pathname === "/api/ia") return ia(req, env);
+    if (u.pathname === "/api/sante") return sante(req, env);
     return env.ASSETS.fetch(req);
   },
 };
