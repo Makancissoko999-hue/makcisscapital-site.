@@ -159,7 +159,27 @@ async function apiExemples(req, env) {
   const n = Math.min(parseInt(u.searchParams.get("n") || "24", 10) || 24, 60);
   const page = Math.max(parseInt(u.searchParams.get("page") || "0", 10) || 0, 0);
   items = items.slice(page * n, page * n + n).map(({ prompt, ...x }) => ({ ...x, image: "/img/ex/" + x.id + ".jpg" }));
-  return new Response(JSON.stringify({ total, prets: ok.size, objectif: 1200, items }), {
+  return new Response(JSON.stringify({ total, prets: ok.size, objectif: 1214, items }), {
+    headers: { ...cors(req), "Content-Type": "application/json; charset=utf-8", "Cache-Control": "public, max-age=300" } });
+}
+
+
+// Vitrine façon application média : à la une, catégories, pays (images prêtes seulement)
+async function apiVitrine(req, env) {
+  const liste = await prets(env);
+  const rang = new Map(liste.map((id, i) => [id, i]));
+  const tous = (await listeExemples(env)).filter((x) => rang.has(x.id))
+    .sort((a, b) => rang.get(b.id) - rang.get(a.id)) // les plus récents d'abord
+    .map(({ prompt, ...x }) => ({ ...x, image: "/img/ex/" + x.id + ".jpg" }));
+  const grouper = (cle, max) => {
+    const g = {};
+    for (const x of tous) { (g[x[cle]] = g[x[cle]] || []); if (g[x[cle]].length < max) g[x[cle]].push(x); }
+    return Object.entries(g).sort((a, b) => b[1].length - a[1].length).map(([nom, items]) => ({ nom, items }));
+  };
+  // À la une : un par catégorie, pour la variété
+  const vus = new Set(), une = [];
+  for (const x of tous) { if (!vus.has(x.categorie)) { vus.add(x.categorie); une.push(x); } if (une.length >= 6) break; }
+  return new Response(JSON.stringify({ prets: liste.length, objectif: 1214, une, nouveautes: tous.slice(0, 16), categories: grouper("categorie", 16), pays: grouper("pays", 16) }), {
     headers: { ...cors(req), "Content-Type": "application/json; charset=utf-8", "Cache-Control": "public, max-age=300" } });
 }
 
@@ -195,6 +215,7 @@ export default {
     if (u.pathname === "/api/ia") return ia(req, env);
     if (u.pathname === "/api/sante") return sante(req, env);
     if (u.pathname === "/api/exemples") return apiExemples(req, env);
+    if (u.pathname === "/api/vitrine") return apiVitrine(req, env);
     const m = u.pathname.match(/^\/img\/ex\/([a-z]{2}-\d{4})\.jpg$/);
     if (m) return imageExemple(req, env, m[1]);
     return env.ASSETS.fetch(req);

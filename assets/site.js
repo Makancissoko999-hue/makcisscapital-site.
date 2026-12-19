@@ -361,6 +361,7 @@ try { var codeInv = new URLSearchParams(location.search).get('invite'); if (code
     boite.appendChild(fermer); boite.appendChild(img); boite.appendChild(info);
     if (boite.showModal) boite.showModal(); else boite.setAttribute('open', '');
   }
+  window.MakOuvrir = ouvrir;
   document.querySelectorAll('[data-galerie]').forEach(function (sec) {
     var grille = sec.querySelector('.galerie-grille'), plus = sec.querySelector('.galerie-plus'), compte = sec.querySelector('.galerie-compte');
     var lie = sec.getAttribute('data-lie') === 'catalogue';
@@ -438,6 +439,87 @@ try { var codeInv = new URLSearchParams(location.search).get('invite'); if (code
       r.onend = r.onerror = function () { micro.classList.remove('ecoute'); micro.setAttribute('aria-label', 'Chercher en parlant'); };
       try { r.start(); } catch (e) { micro.classList.remove('ecoute'); }
     });
+  }
+  } catch (e) { if (window.console) console.error(e); }
+
+
+  // ---------- Vitrine façon application média : à la une, histoires, rangées par catégorie et par pays ----------
+  try {
+  var vit = document.getElementById('vitrine');
+  if (vit) {
+    var MOT = 'https://makcisscapital-site.makancissoko999.workers.dev';
+    var cSel = document.getElementById('cat-categorie'), cTxt = document.getElementById('cat-texte');
+    var DRAP = {'Mali': '🇲🇱', 'Sénégal': '🇸🇳', 'Côte d\'Ivoire': '🇨🇮', 'Maroc': '🇲🇦', 'Nigeria': '🇳🇬', 'France': '🇫🇷', 'Espagne': '🇪🇸', 'Chine': '🇨🇳', 'Inde': '🇮🇳', 'Brésil': '🇧🇷'};
+    var COURT = {}; document.querySelectorAll('.cat-puce').forEach(function (b) { COURT[b.getAttribute('data-cat')] = b.textContent.trim(); });
+    function mode() {
+      var recherche = (cTxt && cTxt.value.trim()) || (cSel && cSel.value);
+      document.body.classList.toggle('cat-mode-vitrine', !recherche);
+    }
+    function choisirCat(c) {
+      var b = document.querySelector('.cat-puce[data-cat="' + c.replace(/"/g, '') + '"]');
+      if (b) b.click(); window.scrollTo({top: 0, behavior: 'smooth'});
+    }
+    function carte(x, grand) {
+      var c = el('button', grand ? 'une-carte' : 'v-carte'); c.type = 'button';
+      c.setAttribute('aria-label', 'Exemple : ' + x.titre + ', ' + x.ville + ', ' + x.pays);
+      var img = document.createElement('img'); img.src = MOT + x.image; img.alt = ''; img.decoding = 'async'; if (!grand) img.loading = 'lazy';
+      c.appendChild(img);
+      c.appendChild(el('span', 'badge-exemple', 'EXEMPLE'));
+      var t = el('span', 'v-texte');
+      if (grand) t.appendChild(el('span', 'v-sur', (COURT[x.categorie] || x.categorie)));
+      t.appendChild(el('strong', null, x.titre));
+      t.appendChild(el('span', 'v-lieu', (DRAP[x.pays] || '📍') + ' ' + x.ville + ', ' + x.pays));
+      t.appendChild(el('span', 'v-prix', Number(x.prix).toLocaleString(LOC) + ' ' + x.devise));
+      c.appendChild(t);
+      c.addEventListener('click', function () { if (window.MakOuvrir) window.MakOuvrir(x); });
+      return c;
+    }
+    function rangee(titre, items, action) {
+      if (!items || items.length < 2) return null;
+      var r = el('section', 'rangee'), h = el('div', 'rangee-tete');
+      h.appendChild(el('h2', null, titre));
+      if (action) { var v = el('button', 'rangee-tout', 'Voir tout'); v.type = 'button'; v.addEventListener('click', action); h.appendChild(v); }
+      r.appendChild(h);
+      var piste = el('div', 'rangee-piste'); items.forEach(function (x) { piste.appendChild(carte(x)); });
+      r.appendChild(piste); return r;
+    }
+    fetch(MOT + '/api/vitrine').then(function (r) { if (!r.ok) throw new Error(); return r.json(); }).then(function (d) {
+      if (!d.prets) { vit.hidden = true; document.body.classList.remove('cat-mode-vitrine'); return; }
+      // À la une : carrousel qui défile tout seul
+      var piste = vit.querySelector('.une-piste'), points = vit.querySelector('.une-points');
+      piste.innerHTML = '';
+      d.une.forEach(function (x, i) {
+        piste.appendChild(carte(x, true));
+        var p = el('button', 'une-point'); p.type = 'button'; p.setAttribute('aria-label', 'Image ' + (i + 1));
+        p.addEventListener('click', function () { piste.scrollTo({left: piste.clientWidth * i, behavior: 'smooth'}); });
+        points.appendChild(p);
+      });
+      var actif = 0;
+      function marque() { actif = Math.round(piste.scrollLeft / Math.max(1, piste.clientWidth)); points.querySelectorAll('.une-point').forEach(function (p, i) { p.classList.toggle('actif', i === actif); }); }
+      piste.addEventListener('scroll', function () { window.requestAnimationFrame(marque); }); marque();
+      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches && d.une.length > 1) {
+        var touche = false; piste.addEventListener('pointerdown', function () { touche = true; });
+        setInterval(function () { if (touche || document.hidden || !document.body.classList.contains('cat-mode-vitrine')) return; piste.scrollTo({left: piste.clientWidth * ((actif + 1) % d.une.length), behavior: 'smooth'}); }, 5000);
+      }
+      // Histoires : une bulle par catégorie
+      var hist = vit.querySelector('.histoires'); hist.innerHTML = '';
+      d.categories.forEach(function (g) {
+        var b = el('button', 'histoire'); b.type = 'button';
+        var anneau = el('span', 'histoire-anneau'), im = document.createElement('img'); im.src = MOT + g.items[0].image; im.alt = ''; im.loading = 'lazy';
+        anneau.appendChild(im); b.appendChild(anneau); b.appendChild(el('span', 'histoire-nom', COURT[g.nom] || g.nom));
+        b.addEventListener('click', function () { choisirCat(g.nom); });
+        hist.appendChild(b);
+      });
+      // Rangées : nouveautés, puis chaque catégorie, puis chaque pays
+      var zone = vit.querySelector('.rangees'); zone.innerHTML = '';
+      var n1 = rangee('Nouveautés du monde', d.nouveautes); if (n1) zone.appendChild(n1);
+      d.categories.forEach(function (g) { var r = rangee(COURT[g.nom] || g.nom, g.items, function () { choisirCat(g.nom); }); if (r) zone.appendChild(r); });
+      d.pays.forEach(function (g) { var r = rangee((DRAP[g.nom] || '') + ' ' + g.nom, g.items); if (r) zone.appendChild(r); });
+      vit.querySelector('.vitrine-compte').textContent = Number(d.prets).toLocaleString(LOC) + ' exemples déjà dessinés sur ' + Number(d.objectif).toLocaleString(LOC) + ', de nouveaux chaque jour.';
+    }).catch(function () { vit.hidden = true; document.body.classList.remove('cat-mode-vitrine'); });
+    if (cTxt) cTxt.addEventListener('input', mode);
+    if (cSel) cSel.addEventListener('change', mode);
+    mode();
   }
   } catch (e) { if (window.console) console.error(e); }
 

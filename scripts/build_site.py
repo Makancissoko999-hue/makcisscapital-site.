@@ -396,8 +396,16 @@ f"""<section class="cat-tete">
         <label class="filtre-promo"><input id="cat-promo" type="checkbox"> <span>En promotion</span></label>
       </div>
     </details>
+    <div id="vitrine" class="vitrine" aria-label="Vitrine">
+      <div class="une" aria-roledescription="carrousel" aria-label="À la une"><div class="une-piste"><div class="une-carte une-squelette" aria-hidden="true"></div></div><div class="une-points"></div></div>
+      <div class="histoires" aria-label="Catégories en images"></div>
+      <div class="rangees"></div>
+      <p class="vitrine-compte"></p>
+    </div>
+    <div id="cat-resultats">
     <p class="radar-etat" id="cat-etat" aria-live="polite">Chargement du catalogue…</p>
     <div class="grille-publique" id="cat-grille"><div class="carte-squelette" aria-hidden="true"><div></div><span></span><span></span></div><div class="carte-squelette" aria-hidden="true"><div></div><span></span><span></span></div><div class="carte-squelette" aria-hidden="true"><div></div><span></span><span></span></div><div class="carte-squelette" aria-hidden="true"><div></div><span></span><span></span></div></div>
+    </div>
   </div>
 </section>
 <div id="galerie"></div>
