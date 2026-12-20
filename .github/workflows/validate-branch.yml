@@ -1,0 +1,73 @@
+name: Validate MAKCISS working branch
+
+on:
+  push:
+    branches:
+      - build/safe-hardening-2026-12
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: validate-makciss-{{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Check Python syntax
+        run: python -m compileall -q scripts agents
+
+      - name: Check browser JavaScript syntax
+        run: |
+          node --check assets/app.js
+          node --check assets/site.js
+          node --check assets/tvfil.js
+
+      - name: Check Worker module syntax
+        run: node --input-type=module --check < worker/index.js
+
+      - name: Build fingerprinted website assets
+        run: python3 scripts/construire.py
+
+      - name: Verify generated HTML asset references
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          root = Path(".")
+          pages = sorted(root.glob("*.html"))
+          missing = []
+          for page in pages:
+              content = page.read_text(encoding="utf-8")
+              for ref in re.findall(r'''(?:src|href)=["']([^"']*assets/min/[^"']+)["']''', content):
+                  if not (root / ref).is_file():
+                      missing.append(f"{page}: {ref}")
+          if missing:
+              raise SystemExit("Missing generated assets:\\n" + "\\n".join(missing))
+          for page_name, required in {
+              "app.html": ("app.", "tvfil."),
+              "tv.html": ("site.", "tvfil."),
+          }.items():
+              content = (root / page_name).read_text(encoding="utf-8")
+              for prefix in required:
+                  if not re.search(r"assets/min/" + re.escape(prefix) + r"[0-9a-f]{10}\\.js", content):
+                      raise SystemExit(f"{page_name}: missing fingerprinted {prefix} bundle")
+          print(f"Verified fingerprinted asset references in {len(pages)} HTML pages.")
+          PY
