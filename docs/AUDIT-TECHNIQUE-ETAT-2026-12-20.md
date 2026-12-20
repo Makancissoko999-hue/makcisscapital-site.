@@ -885,3 +885,39 @@ La fonction `freiner()` compte les lignes existantes pour une identité et une p
 - `se_desinscrire(uuid)` est publique (anon/authenticated) par conception afin de fonctionner sans compte, mais le jeton doit rester non devinable et le GET ne doit pas muter l'état.
 
 Ces constats sont basés sur les fichiers versionnés. Ils ne remplacent pas la lecture des policies, contraintes et fonctions effectivement installées dans Supabase production.
+
+
+## 33. File d'invitations : protections existantes et limites de livraison
+
+### Protections existantes
+- L'envoi automatique est désactivé par défaut ; le fondateur peut l'activer avec `regler_envoi_auto()`, qui exige `est_fondateur()`.
+- Le quota configuré est borné entre 1 et 50 sur 24 heures.
+- L'analyse en trois passes vérifie le fournisseur, le domaine email, l'opportunité et l'opposition.
+- La fonction d'analyse bloque une entreprise déjà invitée dans les 30 derniers jours.
+- Les RPC `invitations_pretes()` et `marquer_invitation_envoyee()` sont exécutables uniquement par `service_role`.
+
+### Défauts de la file
+- `invitations_pretes()` sélectionne les affaires encore en `brouillon_fournisseur` et leurs messages `brouillon`, mais ne les réserve pas et n'écrit aucun état transitoire.
+- Deux exécutions peuvent donc renvoyer les mêmes lignes, même si les fonctions sont restreintes à `service_role`.
+- Le quota 24 h compte uniquement les affaires déjà marquées comme envoyées. Les envois en cours ne réservent aucune place de quota.
+- Après une réponse positive de Resend, l'Edge Function appelle `marquer_invitation_envoyee()` sans inspecter le résultat `error` de la RPC. Elle incrémente `ok` même si la transaction de marquage échoue.
+- Si l'envoi externe réussit mais que la réponse réseau se perd, ou si la mise à jour SQL échoue, il n'existe pas de moyen fiable de savoir si l'email a été accepté par le fournisseur. Un nouvel essai peut produire un doublon.
+
+### Correction recommandée
+- Ajouter une réservation transactionnelle dans `invitations_pretes()` avec `FOR UPDATE SKIP LOCKED`, statut/jeton de réservation et expiration, puis renvoyer seulement les dossiers réservés à l'exécution concernée.
+- Compter les réservations actives avec les envois déjà réussis dans le quota des 24 h.
+- Faire vérifier par `marquer_invitation_envoyee()` l'identifiant de réservation et l'état attendu ; exiger une mise à jour d'une seule affaire et d'un seul message.
+- Dans l'Edge Function, inspecter `error` et le nombre de lignes retourné ; ne jamais annoncer `ok++` si la base n'a pas confirmé le marquage.
+- Utiliser une clé d'idempotence stable si Resend la prend en charge dans l'API configurée. Vérifier la documentation de la version de Resend avant de s'appuyer sur ce mécanisme. Sinon, implémenter une file de réconciliation pour les réponses ambiguës, avec contrôle d'événement webhook/fournisseur plutôt qu'un renvoi immédiat.
+- Prévoir le délai de réservation, le nettoyage des réservations expirées et une reprise sans doublon. Une réservation expirée ne doit pas signifier automatiquement que l'email n'a pas été envoyé.
+
+### Tests obligatoires
+1. Deux exécutions concurrentes : un seul worker obtient la réservation.
+2. Quota : les réservations actives + emails envoyés ne dépassent jamais le quota.
+3. Désinscription ajoutée pendant qu'un dossier est réservé : le worker doit revalider avant l'appel externe ou annuler la réservation.
+4. Resend refuse le message : affaire relâchée/échec, sans état envoyé.
+5. Resend accepte, marquage SQL réussit : un seul envoi comptabilisé.
+6. Resend accepte, marquage SQL échoue : pas de renvoi automatique aveugle ; dossier en réconciliation.
+7. Jeton de réservation périmé : un autre worker peut reprendre seulement après vérification de l'état externe.
+
+Aucun email n'a été envoyé pendant l'audit et aucune file réelle n'a été modifiée.
