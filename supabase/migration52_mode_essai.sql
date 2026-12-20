@@ -200,22 +200,6 @@ WITH CHECK (bucket_id = 'essai-preuves' AND (storage.foldername(name))[1] = (SEL
 
 DROP POLICY IF EXISTS "Essai proof read own folder" ON storage.objects;
 DROP POLICY IF EXISTS "Essai proof read participants" ON storage.objects;
-CREATE POLICY "Essai proof read participants"
-ON storage.objects FOR SELECT TO authenticated
-USING (
-  bucket_id = 'essai-preuves'
-  AND EXISTS (
-    SELECT 1
-    FROM public.essai_commandes c
-    WHERE c.id::text = (storage.foldername(name))[2]
-      AND (
-        c.client_id = (SELECT auth.uid())
-        OR c.vendeur_id = (SELECT auth.uid())
-        OR c.livreur_id = (SELECT auth.uid())
-        OR public.est_fondateur()
-      )
-  )
-);
 
 DROP POLICY IF EXISTS "Essai proof delete own folder" ON storage.objects;
 CREATE POLICY "Essai proof delete own folder"
@@ -270,6 +254,25 @@ CREATE INDEX IF NOT EXISTS essai_commandes_vendeur_idx
   ON public.essai_commandes (vendeur_id, cree_le DESC);
 CREATE INDEX IF NOT EXISTS essai_commandes_livreur_statut_idx
   ON public.essai_commandes (livreur_id, statut, cree_le DESC);
+
+DROP POLICY IF EXISTS "Essai proof read own folder" ON storage.objects;
+DROP POLICY IF EXISTS "Essai proof read participants" ON storage.objects;
+CREATE POLICY "Essai proof read participants"
+ON storage.objects FOR SELECT TO authenticated
+USING (
+  bucket_id = 'essai-preuves'
+  AND EXISTS (
+    SELECT 1
+    FROM public.essai_commandes c
+    WHERE c.id::text = (storage.foldername(name))[2]
+      AND (
+        c.client_id = (SELECT auth.uid())
+        OR c.vendeur_id = (SELECT auth.uid())
+        OR c.livreur_id = (SELECT auth.uid())
+        OR public.est_fondateur()
+      )
+  )
+);
 
 CREATE TABLE IF NOT EXISTS public.essai_evenements (
   id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
