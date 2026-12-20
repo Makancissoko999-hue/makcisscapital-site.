@@ -6,5 +6,9 @@ window.MAKCISS_CONFIG = {
   supabaseAnonKey: "sb_publishable_SpeotWapYAw7NnPf1fwngw_2QrM_8Ei",
   // Passer à true uniquement après activation Phone Auth et configuration du fournisseur SMS dans Supabase.
   smsOtpEnabled: false,
+  // Le parcours d'essai utilise des tables séparées ; passer à true après recette Supabase de migration52.
+  trialModeEnabled: false,
+  // Activer uniquement après déploiement/test de migration country-aware et configuration des capacités locales.
+  countryAwareWalletEnabled: false,
   vapidPublic: "BHF-2CaSjQWSnJTUDyq69g8x04y0YVMe3K_CBvEKs8A_sTouc50meoCeRkYHYC6tpKzd0joycpmm6Ug6xNjIwkQ"
 };
