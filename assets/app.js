@@ -2038,7 +2038,11 @@ function carteVideo(v, jaime, obs, source) {
     h('div', {class: 'tv-actions'}, coeur, son, partager, h('span', {class: 'tv-vues'}, '👁 ' + v.nb_vues)),
     v.auteur_id === moi.id || moi.role === 'fondateur' ? h('button', {class: 'tv-supprimer', onclick: async () => {
       if (!confirm('Supprimer cette vidéo ?')) return;
-      await sb.from('videos').delete().eq('id', v.id); if (v.auteur_id === moi.id) await sb.storage.from('videos').remove([v.chemin]); vueTV();
+      const {error: erreurLigne} = await sb.from('videos').delete().eq('id', v.id);
+      if (erreurLigne) return alerte(erreurLisible(erreurLigne));
+      const {error: erreurFichier} = await sb.storage.from('videos').remove([v.chemin]);
+      if (erreurFichier) console.error('MAXIS TV : fichier vidéo non supprimé', erreurFichier);
+      vueTV();
     }}, 'Supprimer') : null);
 }
 
