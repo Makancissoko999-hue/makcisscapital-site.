@@ -132,6 +132,18 @@ Fonctions et écrans commerciaux existants retrouvés :
 
 Ces constats sont des points d'audit, pas une autorisation à créer immédiatement toutes les tables proposées ci-dessous.
 
+### 3.2 État actuel des pays, tarifs et moyens de paiement
+
+Une vérification agrégée de Supabase a constaté :
+- 3 plans tarifaires actifs : Gratuit (0 EUR / 0 XOF), Pro (5 EUR / 3 000 XOF), Entreprise (20 EUR / 13 000 XOF).
+- Les plans n'ont pour le moment que deux colonnes de prix : EUR et XOF ; il n'existe pas encore de grille de prix par pays.
+- 0 moyen de paiement MAKCISS actif dans `moyens_makciss`.
+- 0 profil vendeur configuré dans `paiement_vendeur`.
+- Les valeurs pays existantes ne sont pas normalisées : une valeur `Espagne` et une valeur `malai` ont été relevées. Elles ne doivent pas être converties automatiquement sans confirmation de l'utilisateur.
+
+Conséquence : l'interface ne doit pas montrer une liste de moyens de paiement comme s'ils étaient opérationnels. Tant qu'aucun prestataire et moyen de paiement n'est réellement activé pour le pays concerné, l'expérience doit afficher clairement « Aucun moyen de paiement local n'est encore disponible » et ne proposer aucun bouton de paiement inactif.
+
+
 ## 4. Architecture cible
 
 ### A. Governance & Founder Control
@@ -308,9 +320,108 @@ Ces entités sont proposées pour combler les écarts. Elles ne doivent pas êtr
 - Journal de synchronisation et audit de chaque action write.
 - Les payloads bruts contenant des données personnelles sont minimisés, expurgés ou chiffrés avec durée de conservation définie.
 
+### 6.1 Pays du compte, localisation et vérification territoriale
+
+MAKCISS ne doit pas confondre pays du compte, localisation du visiteur, pays du téléphone, pays de livraison et pays légal du bénéficiaire. Chacun a une signification différente et aucune donnée unique ne doit être utilisée comme preuve absolue.
+
+#### Signaux distincts
+
+| Signal | Source | Utilisation | Ce que ce signal ne prouve pas |
+|---|---|---|---|
+| Pays déclaré du compte | Choix du membre à l'inscription | Préférence de marché, langue et prix initial | Résidence légale ni éligibilité à recevoir des paiements |
+| Pays détecté par IP | Cloudflare `request.cf.country` / `CF-IPCountry` côté serveur | Pré-sélection du pays, détection d'incohérence et adaptation UX | Position exacte ou résidence ; VPN, itinérance, CGNAT et erreurs de base sont possibles |
+| Région du numéro vérifié | Numéro validé par une bibliothèque de numérotation internationale et OTP réussi | Vérifier que le membre contrôle un numéro associé au pays indiqué | Identité civile ou adresse de résidence |
+| Position de l'appareil | GPS via navigateur/application, uniquement après autorisation explicite | Signal complémentaire en cas d'incohérence ou de livraison locale | Résidence durable ou pays légal |
+| Pays de l'entreprise/bénéficiaire | Documents et vérifications demandés par le prestataire de paiement | Éligibilité du vendeur, collecte et versement | Ne doit jamais être déduit d'un numéro de téléphone seul |
+| Pays de livraison/facturation | Adresse de la commande et contrôles applicables | Taxes, transport, disponibilité d'un produit et règles de livraison | Pays de résidence du compte |
+
+Cloudflare précise que la géolocalisation IP est une estimation, peut être erronée et ne doit pas servir de signal unique pour une décision importante. La géolocalisation précise du navigateur nécessite l'autorisation de l'utilisateur. Sources : https://developers.cloudflare.com/network/ip-geolocation/ ; https://developer.mozilla.org/en-US/docs/Web/API/Geolocation_API.
+
+#### Parcours d'inscription recommandé
+
+1. Après confirmation de l'e-mail OTP, MAKCISS détecte côté serveur le pays IP et pré-remplit le sélecteur de pays.
+2. Le membre confirme le pays de son compte ; MAKCISS affiche le nom, le drapeau, la devise et la langue associés. Le choix reste explicite.
+3. Le numéro est saisi avec l'indicatif du pays sélectionné. Une bibliothèque telle que libphonenumber valide la région et le format, puis le SMS OTP confirme le contrôle du numéro.
+4. Si le numéro vérifié appartient à un autre pays que le pays du compte, l'inscription peut être conservée mais le profil territorial passe en `à vérifier`. Les tarifs et paiements locaux du pays choisi ne sont pas activés avant résolution.
+5. Le membre peut corriger son pays ou fournir les justificatifs complémentaires demandés pour un examen humain. Une simple modification de texte ou de devise ne suffit pas.
+6. La demande GPS est facultative et ne doit être faite que lorsqu'elle apporte une utilité claire. Sans GPS, le membre peut tout de même créer un compte ; l'application conserve seulement les signaux nécessaires.
+7. Une fois le pays vérifié, les connexions suivantes ne changent pas automatiquement le pays du compte. Un déplacement ou un VPN ne doit pas faire basculer le portefeuille dans un autre pays.
+
+Supabase confirme qu'un OTP prouve le contrôle du numéro présenté ; il ne constitue pas à lui seul une preuve d'identité civile ou de résidence. La vérification téléphone doit aussi être protégée par des limites d'envoi et CAPTCHA. Source : https://supabase.com/docs/guides/auth/phone-login.
+
+#### Règle de cohérence et cas de changement de pays
+
+- Pays du compte `ES` + numéro vérifié de région `ML` : les moyens réservés aux comptes espagnols ne sont pas proposés. Le membre doit corriger le pays du compte ou faire examiner la situation.
+- Pays du compte `ML` + numéro malien confirmé `+223` : profil malien cohérent, sous réserve des vérifications requises par le prestataire pour encaisser ou recevoir des fonds.
+- Pays IP `ES` + profil vérifié `ML` : ne pas bloquer automatiquement le compte ; cela peut être un voyage, une itinérance ou un VPN. Le compte conserve son pays vérifié ; les moyens de paiement dépendent de la transaction et de l'éligibilité du prestataire.
+- Pays choisi `ES` + numéro malien `+223` : l'application ne doit pas laisser passer le profil comme espagnol simplement parce que l'utilisateur a sélectionné Europe. Le pays de compte reste en attente jusqu'à correction ou examen.
+- Un changement de pays après vérification nécessite une nouvelle confirmation par OTP, une vérification des moyens de paiement et, pour les fonctions de versement, la validation des informations légales demandées par le PSP.
+
+Un OTP téléphone confirme la possession d'un numéro, pas la résidence. Les contrôles renforcés sur les versements doivent s'appuyer sur les informations d'identité, d'entreprise et de compte bancaire/PSP réellement requises par le prestataire, sans prétendre qu'un indicatif téléphonique suffit.
+
+### 6.2 Moteur de disponibilité des paiements par pays
+
+L'application ne doit jamais afficher tous les moyens de paiement mondiaux. Le serveur calcule la liste réellement disponible pour une opération donnée.
+
+Les conditions minimales sont :
+- pays de l'acheteur et contexte de transaction ;
+- pays légal et pays d'activation du compte marchand/bénéficiaire ;
+- pays pris en charge par le prestataire ;
+- devise autorisée pour ce pays et ce type de transaction ;
+- moyen de paiement et réseau réellement activés sur le compte du marchand ;
+- type d'opération : encaissement, remboursement, versement ou règlement de commission ;
+- statut du compte PSP, vérifications et limites ;
+- produit, montant minimum/maximum et autres restrictions du prestataire.
+
+Une méthode n'est visible que si toutes les conditions sont remplies et que le compte PSP de production est opérationnel. En cas d'information absente, expirée ou inconnue, le serveur répond « indisponible » (fail closed) ; il ne fait jamais confiance à une liste envoyée par le navigateur.
+
+Les capacités doivent être décrites dans une matrice interne de configuration côté serveur : `provider`, `merchant_country`, `customer_country`, `currency`, `payment_method`, `network`, `operation`, `account_status`, `test_or_live`, `enabled`, `valid_from`, `last_verified_at`. Elle doit être alimentée depuis les capacités réelles du prestataire, ses contrats et ses tests, pas depuis une liste statique universelle.
+
+Les paiements clients et les versements aux vendeurs sont deux parcours distincts :
+- le moyen de paiement affiché au client dépend de son éligibilité à payer et du prestataire marchand de la commande ;
+- le moyen de versement affiché au vendeur dépend de son pays d'entreprise/bénéficiaire et des moyens de règlement réellement activés par le prestataire ;
+- les méthodes qui ne permettent que la collecte ne sont jamais présentées comme des méthodes de versement ;
+- un paiement par carte international ne signifie pas que le vendeur peut recevoir les fonds dans tous les pays.
+
+#### Exemples de couverture, non promesses commerciales
+
+Les documentations officielles consultées montrent des couvertures différentes selon les prestataires :
+- CinetPay annonce des encaissements dans dix pays africains, dont le Mali, et des paiements par carte depuis l'international ; la liste agrégée des moyens n'implique pas que chaque réseau fonctionne dans chaque pays. Source : https://cinetpay.com/products/payments.
+- La documentation API Flutterwave « Francophone Mobile Money » indique le Cameroun, la Côte d'Ivoire, le Mali et le Sénégal, avec devises XAF/XOF et réseau à préciser lors de la charge. L'accès effectif dépend du compte marchand et des capacités autorisées. Source : https://developer.flutterwave.com/api/charge/francophone-mobile-money.
+- Stripe adapte ses méthodes au contexte client et à la devise, mais certaines méthodes exigent aussi une entité légale dans le pays concerné ou dans l'Union européenne. Source : https://stripe.com/payments/payment-methods.
+
+Avant mise en production, chaque pays doit faire l'objet d'un test réel ou sandbox autorisé avec vérification d'encaissement, de remboursement, de versement et de rapprochement. L'application n'invente aucune méthode pour combler un pays qui n'est pas encore couvert.
+
+### 6.3 Prix et devises locaux
+
+- Les prix sont configurés par pays, devise, plan ou produit, période de validité et règle fiscale.
+- Les plans actuels EUR/XOF restent compatibles pendant la migration ; le futur modèle doit permettre d'ajouter un pays sans modifier le code de l'interface.
+- Les prix destinés à un marché sont des prix locaux décidés et validés, pas une conversion FX improvisée à chaque écran.
+- Les montants utilisent les codes ISO 4217, le nombre de décimales adapté à la devise et `Intl.NumberFormat` pour l'affichage.
+- Les conversions ponctuelles doivent indiquer source et horodatage du taux. Aucune somme entre devises différentes n'est affichée sans conversion documentée.
+- La devise du pays du compte peut personnaliser l'abonnement ; la devise de la transaction peut être différente si le fournisseur l'autorise et si le client est clairement informé avant paiement.
+
+
 ## 7. Modèle financier inviolable
 
 ### 7.1 Portefeuille de revenus MAKCISS
+
+Le portefeuille doit être organisé en fonction du rôle et du pays vérifié. Il ne présente pas un catalogue mondial de prestataires ou de méthodes qui ne sont pas accessibles au membre.
+
+#### Organisation de l'écran
+
+- En-tête : pays du compte vérifié, indicateur de vérification et devise locale.
+- Synthèse : solde réellement reçu, paiements en attente, revenus potentiels et factures à régler, présentés comme des états distincts.
+- Activité : mouvements récents, origine, date, devise, référence et état.
+- Paiements disponibles : uniquement les moyens réellement activés pour le pays, l'opération et le compte correspondant.
+- Versements : uniquement les options auxquelles le bénéficiaire est éligible.
+- Historique : filtres par période, canal et devise ; aucune agrégation trompeuse de monnaies différentes.
+- Pays à vérifier : écran d'explication et de correction, plutôt qu'une liste de boutons de paiement inactifs.
+
+Le fondateur peut disposer d'une vue multi-pays, mais les chiffres restent regroupés par devise et par entité de règlement. Les membres voient uniquement leur pays et leurs propres transactions.
+
+Si aucun prestataire n'est activé, l'écran montre une explication simple : « Les paiements dans votre pays ne sont pas encore configurés. Vous ne serez pas débité. » Il n'affiche aucun logo de moyen de paiement comme s'il était opérationnel.
+
 
 Le futur écran « Portefeuille MAKCISS » est un registre de suivi et de rapprochement, pas un compte de conservation des fonds d'autrui.
 
@@ -468,6 +579,50 @@ Aucune intégration ne passe en production sans :
 8. preuve que les agents ne peuvent pas déplacer de l'argent ;
 9. procédure de désactivation et retour arrière ;
 10. approbation explicite du fondateur.
+
+
+## 13. Expérience utilisateur 2026–2027 et assistant IA
+
+L'objectif UX est une application mobile-first, rapide, lisible, cohérente, accessible et localisée, sans surcharge de menus ni promesses trompeuses.
+
+### 13.1 Interface et catalogue
+
+- Navigation simple, progressive et cohérente entre boutique, commandes, affaires, académies et portefeuille.
+- Les fonctionnalités sont affichées selon le rôle, le pays vérifié et les autorisations réellement actives.
+- Les prix, taxes, stocks, délais, livraison et moyens de paiement sont affichés avant l'action ; une fonctionnalité indisponible est explicitement signalée.
+- Les pages restent utilisables sur téléphone bas débit et réseau instable : chargement progressif, états hors ligne clairement annoncés, reprise d'action et formulaires sauvegardés quand c'est sûr.
+- Les catalogues utilisent des images autorisées, réelles, de bonne qualité, recadrées de façon homogène, avec formats modernes (AVIF/WebP si compatibles), variantes responsives, compression, CDN, texte alternatif et contrôle des doublons.
+- Les photos générées par IA ne doivent jamais être présentées comme une preuve du produit réel ; elles sont étiquetées comme illustrations si elles sont utilisées.
+- Le design est testé pour contraste, navigation clavier, lecteurs d'écran, tailles tactiles, lisibilité et cohérence multilingue.
+
+### 13.2 Assistant IA utile et fiable
+
+L'assistant IA doit pouvoir aider les membres à trouver un produit, comprendre une commande, préparer une offre, comparer des fournisseurs, apprendre un sujet et suivre une démarche de partenariat.
+
+Il doit :
+- répondre à partir de la documentation MAKCISS, du catalogue autorisé et de sources vérifiées ;
+- tenir compte du pays, de la devise, de la langue, du rôle et des droits d'accès du membre ;
+- expliquer les limites d'un service, les délais et moyens de paiement réellement disponibles ;
+- donner la source et la date lorsque la réponse dépend d'une information externe ou évolutive ;
+- demander confirmation avant d'envoyer un message externe, publier, prendre un engagement commercial ou modifier une donnée importante ;
+- transférer à un humain les litiges, demandes sensibles, incertitudes de paiement et questions qu'il ne peut pas résoudre ;
+- ne jamais inventer un stock, un prix, une remise, un transporteur, une commission, une disponibilité ou une garantie.
+
+### 13.3 Apprentissage et mémoire opérationnelle
+
+Les agents et l'Académie peuvent apprendre continuellement à partir de sources autorisées, des résultats commerciaux confirmés et des retours utilisateurs.
+
+Chaque élément de connaissance doit conserver : source, date, auteur/agent, version, pays concerné, confiance, date de revue et validation. Les données privées d'un membre ne peuvent pas devenir une connaissance globale sans base et autorisation appropriées. Les erreurs et corrections doivent être conservées pour éviter de répéter une information invalidée.
+
+Le système peut proposer une amélioration ou un apprentissage ; un humain valide les règles de prix, de paiement, de livraison, de sécurité et les changements de comportement de production.
+
+### 13.4 Critères de qualité de l'interface
+
+- Performance mesurée sur appareils bas/moyen de gamme et réseaux mobiles.
+- Tests visuels et fonctionnels sur les parcours inscription, pays, téléphone, paiement, commande, livraison, retour et support.
+- Accessibilité, internationalisation et formats locaux de date, nombre, devise et téléphone.
+- Journaux d'erreurs sans exposer de secrets ni de données personnelles.
+- Déploiements progressifs, tests de régression et possibilité de retour arrière.
 
 ## 12. Prochain développement recommandé
 
