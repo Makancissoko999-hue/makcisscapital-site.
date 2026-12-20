@@ -371,6 +371,13 @@ Supabase confirme qu'un OTP prouve le contrôle du numéro présenté ; il ne co
 
 #### Règle de cohérence et cas de changement de pays
 
+Le sélecteur n'accepte qu'un pays précis (ex. Espagne `ES`, Mali `ML`) ; « Europe » ou « Afrique » ne sont pas des pays de compte.
+
+Exemple obligatoire : un membre détecté en Afrique sélectionne Espagne, mais présente un téléphone malien non compatible avec la région déclarée. Le système garde le compte en état de vérification et n'active ni prix local espagnol, ni moyens de paiement/versement espagnols. Il propose de corriger vers le pays correspondant au numéro confirmé ou de faire examiner un changement de résidence avec les justificatifs appropriés. Il ne suffit pas de changer le sélecteur.
+
+Un membre dont le pays vérifié est le Mali et qui voyage temporairement en Espagne garde son pays de compte malien. Le système peut proposer les moyens de paiement que le PSP accepte pour cette transaction internationale, mais ne transforme pas automatiquement le profil, sa devise de référence ou ses moyens de versement en compte espagnol.
+
+
 - Pays du compte `ES` + numéro vérifié de région `ML` : les moyens réservés aux comptes espagnols ne sont pas proposés. Le membre doit corriger le pays du compte ou faire examiner la situation.
 - Pays du compte `ML` + numéro malien confirmé `+223` : profil malien cohérent, sous réserve des vérifications requises par le prestataire pour encaisser ou recevoir des fonds.
 - Pays IP `ES` + profil vérifié `ML` : ne pas bloquer automatiquement le compte ; cela peut être un voyage, une itinérance ou un VPN. Le compte conserve son pays vérifié ; les moyens de paiement dépendent de la transaction et de l'éligibilité du prestataire.
@@ -404,6 +411,8 @@ Les paiements clients et les versements aux vendeurs sont deux parcours distinct
 - un paiement par carte international ne signifie pas que le vendeur peut recevoir les fonds dans tous les pays.
 
 #### Exemples de couverture, non promesses commerciales
+Le service doit aussi séparer le pays du client et le pays du vendeur. Si un acheteur espagnol commande à un vendeur malien, le système ne peut pas afficher automatiquement Orange Money, Wave ou une carte bancaire : il affiche uniquement l'intersection des moyens autorisés par le compte marchand et le prestataire pour la devise, le pays et l'opération concernés.
+
 
 Les documentations officielles consultées montrent des couvertures différentes selon les prestataires :
 - CinetPay annonce des encaissements dans dix pays africains, dont le Mali, et des paiements par carte depuis l'international ; la liste agrégée des moyens n'implique pas que chaque réseau fonctionne dans chaque pays. Source : https://cinetpay.com/products/payments.
@@ -413,6 +422,8 @@ Les documentations officielles consultées montrent des couvertures différentes
 Avant mise en production, chaque pays doit faire l'objet d'un test réel ou sandbox autorisé avec vérification d'encaissement, de remboursement, de versement et de rapprochement. L'application n'invente aucune méthode pour combler un pays qui n'est pas encore couvert.
 
 ### 6.3 Prix et devises locaux
+La grille tarifaire ne doit pas montrer « EUR ou XOF » à tous les membres. La vue vendeur doit afficher le tarif applicable au pays et au plan de l'utilisateur, et le tableau fondateur doit rester segmenté par pays/devise.
+
 
 - Les prix sont configurés par pays, devise, plan ou produit, période de validité et règle fiscale.
 - Les plans actuels EUR/XOF restent compatibles pendant la migration ; le futur modèle doit permettre d'ajouter un pays sans modifier le code de l'interface.
@@ -421,6 +432,25 @@ Avant mise en production, chaque pays doit faire l'objet d'un test réel ou sand
 - Les conversions ponctuelles doivent indiquer source et horodatage du taux. Aucune somme entre devises différentes n'est affichée sans conversion documentée.
 - La devise du pays du compte peut personnaliser l'abonnement ; la devise de la transaction peut être différente si le fournisseur l'autorise et si le client est clairement informé avant paiement.
 
+
+### 6.4 Tests d'acceptation obligatoires pays et paiements
+
+| Scénario | Résultat attendu |
+|---|---|
+| Pays ES sélectionné, téléphone +34 vérifié, compte PSP ES actif, EUR autorisé | Afficher uniquement les méthodes ES réellement activées pour ce compte et cette opération |
+| Pays ML sélectionné, téléphone +223 vérifié, compte PSP autorisé, XOF autorisé | Afficher les réseaux Mali confirmés par le compte PSP ; ne pas supposer que tous les réseaux régionaux sont actifs |
+| Pays ES choisi avec téléphone +223 | Statut `à vérifier`, aucun moyen local ES ; proposer correction du pays ou revue |
+| Pays ML vérifié, IP ES pendant un voyage | Garder le compte ML ; ne pas bloquer l'accès ; évaluer séparément le moyen de paiement de la transaction |
+| Pays IP absent, GPS refusé | Inscription possible ; confirmer le pays et le numéro ; pas de GPS obligatoire |
+| VPN / IP incohérente | Alerte de cohérence ; ne pas changer le pays automatiquement |
+| Pays sans prestataire actif | Aucun moyen de paiement affiché ; message explicite d'indisponibilité |
+| Méthode disponible pour encaisser mais non pour verser | La méthode ne figure que dans le parcours d'encaissement |
+| Compte vendeur pays ML, client pays ES | Afficher l'intersection des méthodes réellement acceptées ; ne pas exposer les coordonnées mobiles du vendeur à un acheteur non autorisé |
+| Prix du plan Pro | Une seule valeur locale validée pour le pays du compte, pas « EUR ou XOF » |
+| Ancien pays `malai` | Revue manuelle ; aucune correction automatique silencieuse |
+| Pays du compte changé après validation | Nouvelle vérification OTP et contrôles du bénéficiaire avant activation des moyens locaux |
+
+La migration doit également prévoir les comptes existants qui n'ont pas encore de numéro confirmé. Ils conservent leurs données et leur accès de base, mais les moyens spécifiques au pays restent désactivés jusqu'à vérification.
 
 ## 7. Modèle financier inviolable
 
