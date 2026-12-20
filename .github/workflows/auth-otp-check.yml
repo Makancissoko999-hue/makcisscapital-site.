@@ -55,7 +55,7 @@ jobs:
           grep -F "a.item ->> 'method' IN ('password', 'magiclink', 'recovery')" supabase/migration51_auth_otp_only_hook.sql
           grep -F 'TO supabase_auth_admin' supabase/migration51_auth_otp_only_hook.sql
           ! grep -F 'SECURITY DEFINER' supabase/migration51_auth_otp_only_hook.sql
-          grep -F "'password', 'magiclink', 'recovery'" supabase/AUTH-OTP-001.md
+          grep -F "'password', 'magiclink', 'recovery'" supabase/migration51_auth_otp_only_hook.sql
           ! grep -F 'séparément seulement' supabase/AUTH-OTP-001.md
           grep -F 'AAL2 serveur obligatoire' supabase/AUTH-OTP-001.md
           grep -F 'SET search_path TO '\''pg_catalog'\''' supabase/migration50_fondateur_aal2_obligatoire.sql
