@@ -286,6 +286,22 @@ USING (
         c.client_id = (SELECT auth.uid())
         OR c.vendeur_id = (SELECT auth.uid())
         OR c.livreur_id = (SELECT auth.uid())
+        OR (
+          c.livreur_id IS NULL
+          AND c.statut = 'preparation'
+          AND EXISTS (
+            SELECT 1 FROM public.profils p
+            WHERE p.id = (SELECT auth.uid())
+              AND p.statut::text <> 'suspendu'
+              AND (
+                p.role::text = 'livreur'
+                OR EXISTS (
+                  SELECT 1 FROM public.essai_sessions s
+                  WHERE s.owner_id = p.id AND s.role_actif = 'livreur'
+                )
+              )
+          )
+        )
         OR public.est_fondateur()
       )
   )
@@ -562,6 +578,16 @@ BEGIN
         OR v_commande.livreur_id <> v_uid
         OR v_commande.statut <> 'en_livraison' THEN
         RAISE EXCEPTION 'Seul le livreur affecté peut confirmer cette livraison d’essai' USING ERRCODE = '42501';
+      END IF;
+      IF p_note IS NULL OR NOT EXISTS (
+        SELECT 1
+        FROM storage.objects o
+        WHERE o.bucket_id = 'essai-preuves'
+          AND o.name = p_note
+          AND (storage.foldername(o.name))[1] = v_uid::text
+          AND (storage.foldername(o.name))[2] = p_commande_id::text
+      ) THEN
+        RAISE EXCEPTION 'La photo de livraison d’essai manque ou ne correspond pas à cette commande' USING ERRCODE = '22023';
       END IF;
       v_nouveau_statut := 'livree';
 
