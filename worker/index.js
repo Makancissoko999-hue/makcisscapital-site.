@@ -76,6 +76,7 @@ async function ia(req, env) {
     const texte = etatSante.ia === "ok";
     return json(req, {
       texte,
+      texte_verifie: true,
       image: null,
       image_configuree: Boolean(MODELE_IMAGE),
       image_verifiee: false,
