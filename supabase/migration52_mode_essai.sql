@@ -135,19 +135,33 @@ CREATE TRIGGER proteger_contexte_pays
 BEFORE UPDATE ON public.profils
 FOR EACH ROW EXECUTE FUNCTION public.proteger_contexte_pays();
 
--- Bucket public réservé aux photos de produits d'essai. Ne jamais y déposer de pièces d'identité.
+-- Bucket privé pour les photos d'essai. Les membres connectés voient les produits publiés, le propriétaire voit aussi les siens.
 INSERT INTO storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 VALUES (
   'essai-produits',
   'essai-produits',
-  true,
+  false,
   20971520,
   ARRAY['image/jpeg', 'image/png', 'image/webp']
 )
 ON CONFLICT (id) DO UPDATE
-SET public = EXCLUDED.public,
+SET public = false,
     file_size_limit = EXCLUDED.file_size_limit,
     allowed_mime_types = EXCLUDED.allowed_mime_types;
+
+DROP POLICY IF EXISTS "Essai read product photos authorized" ON storage.objects;
+CREATE POLICY "Essai read product photos authorized"
+ON storage.objects FOR SELECT TO authenticated
+USING (
+  bucket_id = 'essai-produits'
+  AND EXISTS (
+    SELECT 1
+    FROM public.essai_produits p
+    WHERE p.id::text = (storage.foldername(name))[2]
+      AND p.vendeur_id::text = (storage.foldername(name))[1]
+      AND (p.statut = 'publie' OR p.vendeur_id = (SELECT auth.uid()))
+  )
+);
 
 DROP POLICY IF EXISTS "Essai upload product photo own folder" ON storage.objects;
 CREATE POLICY "Essai upload product photo own folder"
