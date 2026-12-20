@@ -167,7 +167,7 @@ Deno.serve(async (req) => {
     }
   }
 
-  const statut = erreurs.length && !ok ? "echec" : "ok";
+  const statut = erreurs.length ? "echec" : "ok";
   await etat(
     ok + " invitation(s) confirmée(s) en base"
       + (erreurs.length ? " · " + erreurs.length + " résultat(s) à reprendre ou à vérifier : " + erreurs[0] : ""),
