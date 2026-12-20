@@ -438,3 +438,14 @@ Un livreur attribué peut, par appel direct à l'API, fournir un chemin fictif n
 - Garder le nom du champ `preuve_livraison` et le bucket `preuves` existants ; corriger le contrôle à leur emplacement au lieu de créer un second système de preuves.
 
 Aucune modification de trigger ou de données n'a été exécutée à ce stade.
+
+
+## 22. Vérification des limites d'accès aux profils — contrôle satisfaisant dans le schéma versionné
+
+Une ancienne version de `schema.sql` contenait une branche de la policy `mes contacts` qui autorisait la lecture d'un profil dès qu'il possédait un produit publié. Cela aurait exposé les colonnes du profil (dont le téléphone) à tout membre connecté consultant le catalogue.
+
+Le même fichier supprime explicitement cette policy puis la recrée sans cette branche. Dans le schéma versionné final, l'accès aux profils d'autres membres est limité aux personnes partageant une conversation ou une commande ; le fondateur conserve son accès administratif. Le catalogue utilise les champs publics `vendeur_affiche` et `vendeur_pays` stockés sur la fiche produit, sans devoir ouvrir le profil complet.
+
+La table `paiement_vendeur` applique également une séparation utile : les moyens généraux peuvent être affichés, mais les instructions/coordonnées de paiement ne sont lisibles que par le vendeur lui-même, le fondateur ou un client ayant une commande acceptée, en livraison ou livrée avec ce vendeur.
+
+**Conclusion :** pas de fuite générale des profils vendeurs démontrée dans les policies versionnées actuelles. La base de production doit encore être comparée au schéma avant de considérer ce contrôle comme validé en production.
