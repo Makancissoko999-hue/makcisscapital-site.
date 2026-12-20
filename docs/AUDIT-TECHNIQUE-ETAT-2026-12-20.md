@@ -339,3 +339,37 @@ Dans les migrations consultées, les principales tables protégées par les trig
 
 ### État
 Ces constats proviennent de l'inspection statique du code sur la branche d'audit. Ils ne prouvent ni fuite de secret ni doublon d'email en production. Aucune valeur de secret n'a été consultée, aucune configuration de service n'a été modifiée et aucun email n'a été envoyé pendant l'audit.
+
+
+## 18. Audit des routes publiques du Worker et des coûts déclenchables
+
+### `/api/veille` — route publique qui déclenche du travail IA
+La fonction `apiVeille()` :
+- n'impose ni méthode HTTP spécifique, ni secret interne, ni authentification ;
+- vérifie une clé KV correspondant à une fenêtre de six heures ;
+- en cas d'absence de cache, lit plusieurs flux RSS en parallèle puis appelle le moteur IA pour résumer chaque élément ;
+- n'enregistre le résultat dans KV que si au moins une leçon a été obtenue.
+
+Le seul appel applicatif trouvé dans le dépôt vient de la mission Académie de la fonction Supabase `radars`. Cette mission appelle pourtant une URL Worker publique sans secret. Un visiteur externe peut donc déclencher la veille et les appels IA, et des appels simultanés avant la première écriture KV peuvent répéter une partie du travail. Une panne/absence de résultats n'est pas mise en cache, ce qui permet des tentatives répétées.
+
+**Correction recommandée :** authentifier l'appel interne depuis Supabase vers Worker avec un secret propre à la Veille, vérifier la méthode, ajouter un verrou de génération à durée courte et un cache négatif en cas d'échec. Ne pas simplement exiger une origine navigateur : l'appel vient d'un serveur. Le secret doit être distinct de `push_secret` et du secret Radar.
+
+### `/api/diag-son` — CORS n'est pas une authentification
+La route vérifie que l'en-tête `Origin` appartient aux deux domaines de production, limite le corps à 2 048 caractères, accepte uniquement `POST` et conserve au plus 50 événements dans KV. Ces limites sont utiles.
+Cependant, `Origin` peut être forgé par un client HTTP non navigateur ; cette vérification est une barrière CORS, pas une preuve d'identité. Aucun quota par adresse réseau ou jeton n'est implémenté dans cette fonction. Une personne externe pourrait donc injecter de faux diagnostics et remplacer les entrées utiles dans le journal circulaire.
+
+**Correction recommandée :** maintenir la collecte publique si elle est nécessaire aux téléphones, mais activer une limite de débit Cloudflare sur cette route et valider strictement les champs/tailles autorisés. Ne jamais exposer de route publique de lecture du KV de diagnostics. Le journal ne doit pas recevoir de jetons, de coordonnées personnelles ou d'URL contenant des paramètres sensibles.
+
+### `/api/musique` et `/api/sante`
+- `/api/musique` peut déclencher `remplirMusique()` lorsque la région n'a pas encore de morceaux en KV. Le choix de région est normalisé et le résultat mis en cache lorsqu'il existe ; un afflux simultané peut cependant répéter des recherches avant la première écriture.
+- `/api/sante` lance un court appel IA si le cache n'a pas de résultat. Le résultat positif est gardé une heure et l'échec deux minutes. Cette limitation réduit le coût, mais la route reste publique et peut déclencher plusieurs tests simultanés au premier accès.
+
+Ces deux routes ont un usage public légitime. Priorité moins élevée que `/api/veille` ; conserver leurs interfaces et appliquer des limites de débit/anti-concurrence sans dégrader l'expérience utilisateur.
+
+## 19. Fiabilité des compteurs de vues MAXIS TV
+
+La fonction `public.video_vue(uuid)` est exécutable par `anon` et `authenticated`. Elle incrémente directement `nb_vues` dès lors que la vidéo est publiée. L'interface limite les appels à une fois par élément vidéo et par chargement de page, mais cette limite est côté navigateur seulement : un client peut appeler la RPC plusieurs fois directement.
+
+Impact : les compteurs de vues peuvent être gonflés artificiellement et la fonction peut générer une charge inutile sur la base. Il ne s'agit pas d'une fuite d'identité ou d'un accès financier.
+
+**Correction recommandée :** conserver la lecture publique, mais enregistrer une vue selon une règle d'unicité (par compte connecté et période, ou jeton visiteur éphémère avec limite journalière), puis incrémenter à partir de cet événement unique. Ajouter des tests de répétition et d'accès anonyme ; ne pas faire confiance au Set JavaScript comme mécanisme de sécurité.
