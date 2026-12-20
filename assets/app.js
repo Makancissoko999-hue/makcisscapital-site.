@@ -187,13 +187,16 @@ async function demarrer() {
 
 // ---------- Coque ----------
 function onglets() {
-  if (moi.role !== 'fondateur' && moi.statut !== 'actif') return [['essai', 'Mode essai'], ['profil', 'Profil']];
+  const essaiActif = CFG.trialModeEnabled === true;
+  if (moi.role !== 'fondateur' && moi.statut !== 'actif') {
+    return [...(essaiActif ? [['essai', 'Mode essai']] : [['verification', 'Identité']]), ['profil', 'Profil']];
+  }
   // Navigation courte : les fonctions secondaires sont regroupées dans « Plus ».
   return [
     ['catalogue', 'Marché'],
     ['commandes', moi.role === 'livreur' ? 'Livraisons' : 'Commandes'],
     ['messages', 'Messages'],
-    ['essai', 'Essai'],
+    ...(essaiActif ? [['essai', 'Essai']] : []),
     ['plus', 'Plus']
   ];
 }
@@ -221,7 +224,9 @@ function afficher() {
   if (ancre.startsWith('inscription')) { ancre = 'catalogue'; history.replaceState(null, '', '#catalogue'); }
   const [vue, id] = (ancre || 'catalogue').split('/');
   if (vue === 'exemple') return vueExemple(id);
-  if (moi.role !== 'fondateur' && moi.statut !== 'actif' && !['profil', 'notifications', 'essai', 'plus'].includes(vue)) return vueVerification();
+  const essaiActif = CFG.trialModeEnabled === true;
+  if (['essai', 'plus'].includes(vue) && !essaiActif && moi.role !== 'fondateur' && moi.statut !== 'actif' && vue === 'essai') return vueVerification();
+  if (moi.role !== 'fondateur' && moi.statut !== 'actif' && !['profil', 'notifications', ...(essaiActif ? ['essai', 'plus'] : [])].includes(vue)) return vueVerification();
   const vues = {demandes: vueDemandes, notifications: vueNotifications, catalogue: vueCatalogue, produit: vueProduit, commandes: vueCommandes, messages: vueMessages, conversation: vueConversation, vendre: vueVendre, fournisseur: vueFournisseur, essai: vueEssai, plus: vuePlus, prive: vuePrive, profil: vueProfil, argent: vueArgent, portefeuille: vuePortefeuille, tv: vueTV, affaires: vueAffaires, studio: vueStudio};
   (vues[vue] || vueCatalogue)(id);
 }
@@ -306,7 +311,7 @@ function vuePlus() {
   ajouter('Mes affaires', 'Suivre les mises en relation et commissions.', '#affaires', 'partenariats');
   ajouter('MAXIS TV', 'Vidéos, contenus et découverte.', '#tv', 'tv');
   ajouter('Portefeuille', 'Historique et suivi financier.', '#portefeuille', 'wallet');
-  ajouter('Mode essai', 'Tester le parcours complet sans argent réel.', '#essai', 'flask-conical');
+  if (CFG.trialModeEnabled === true) ajouter('Mode essai', 'Tester le parcours complet sans argent réel.', '#essai', 'flask-conical');
   ajouter('Mon profil et sécurité', 'Informations, téléphone et connexion.', '#profil', 'user');
   const zone = h('div', {class: 'pile'});
   coque('plus', [h('div', {class: 'titre-vue'}, h('h1', {}, 'Plus'), h('p', {class: 'meta'}, 'Les services de votre espace sont regroupés ici.')),
@@ -331,7 +336,7 @@ function afficherConnexion(mode = 'connexion', message, rolePrevu) {
       [['client', 'catalogue', 'J’achète'], ['vendeur', 'vendre', 'Je vends'], ['fournisseur', 'partenariats', 'Je fournis'], ['livreur', 'livrer', 'Je livre']].map(([r, ic, l]) =>
         h('label', {}, h('input', {type: 'radio', name: 'role', value: r, checked: r === (rolePrevu || 'client')}), icone(ic), h('span', {}, l)))),
     h('button', {type: 'button', class: 'bouton-exemple', onclick: () =>
-      ouvrirGuide(PARCOURS_ROLE[(form.querySelector('input[name=role]:checked') || {}).value || 'client'])},
+      ouvrirGuide(PARCOURS_ROLE[((form.querySelector('input[name=role]:checked') || {}).value === 'fournisseur' ? 'vendeur' : (form.querySelector('input[name=role]:checked') || {}).value) || 'client'])},
       icone('aide'), 'Voir l’exemple en images'));
 
   const nom = h('input', {name: 'nom', required: true, autocomplete: 'name'});
@@ -574,23 +579,23 @@ async function vueCatalogue() {
     if (!data.length && !exemples.length && !galerie.length) return liste.replaceChildren(vide('Aucun produit pour le moment', 'Les produits apparaissent ici dès qu’un vendeur vérifié les publie.'));
     noteEx.hidden = !exemples.length && !galerie.length;
     liste.replaceChildren(...data.map(p => h('a', {class: 'produit', href: '#produit/' + p.id},
-      h('div', {class: 'produit-image'}, p.photos[0] ? h('img', {src: photoPublique(p.photos[0]), alt: '', loading: 'lazy', decoding: 'async'}) : 'Pas de photo', remise(p) ? h('span', {class: 'badge-promo'}, '-' + remise(p) + ' %') : null),
-      h('div', {class: 'produit-corps'}, h('h3', {}, p.titre), h('span', {class: 'prix'}, argent(p.prix, p.devise), h('span', {class: 'meta'}, ' / ' + p.unite)), remise(p) ? h('s', {class: 'prix-barre'}, argent(p.prix_barre, p.devise)) : null,
+      h('div', {class: 'produit-image'}, p.photos[0] ? h('img', {src: photoPublique(p.photos[0]), alt: p.titre, loading: 'lazy', decoding: 'async'}) : 'Pas de photo'),
+      h('div', {class: 'produit-corps'}, remise(p) ? h('span', {class: 'badge-promo en-ligne'}, '-' + remise(p) + ' %') : null, h('h3', {}, p.titre), h('span', {class: 'prix'}, argent(p.prix, p.devise), h('span', {class: 'meta'}, ' / ' + p.unite)), remise(p) ? h('s', {class: 'prix-barre'}, argent(p.prix_barre, p.devise)) : null,
         h('span', {class: 'meta'}, p.categorie + (p.pays_livraison.length ? ' · livre : ' + p.pays_livraison.join(', ') : ''))))),
       ...galerie.map(x => {
         const e = depuisGalerie(x);
-        const image = h('div', {class: 'produit-image image-exemple'}, h('span', {class: 'ruban-exemple'}, 'EXEMPLE'), x.livrable ? h('span', {class: 'badge-livrable'}, '🚚 Livrable chez vous') : null);
+        const image = h('div', {class: 'produit-image image-exemple'});
         image.insertAdjacentHTML('afterbegin', window.MakExemples ? window.MakExemples.dessin(e) : '');
         return h('button', {class: 'produit produit-exemple', type: 'button', 'aria-label': 'Exemple : ' + e.titre + ', ' + x.ville + ', ' + x.pays, onclick: () => { location.hash = 'exemple/' + x.id; }},
-          image, h('div', {class: 'produit-corps'}, h('h3', {}, e.titre), h('span', {class: 'prix'}, argent(e.prix, e.devise), h('span', {class: 'meta'}, ' / ' + e.unite)),
+          image, h('div', {class: 'produit-corps'}, h('span', {class: 'badge-exemple statique'}, 'EXEMPLE'), x.livrable ? h('span', {class: 'etat etat-service'}, 'Livrable chez vous') : null, h('h3', {}, e.titre), h('span', {class: 'prix'}, argent(e.prix, e.devise), h('span', {class: 'meta'}, ' / ' + e.unite)),
             x.prix_visiteur ? h('span', {class: 'meta'}, '≈ ' + argent(x.prix_visiteur, x.devise_visiteur)) : null,
             h('span', {class: 'meta'}, '📍 ' + x.ville + ', ' + x.pays)));
       }),
       ...exemples.map(e => {
-        const image = h('div', {class: 'produit-image image-exemple'}, h('span', {class: 'ruban-exemple'}, 'EXEMPLE'));
+        const image = h('div', {class: 'produit-image image-exemple'});
         image.insertAdjacentHTML('afterbegin', window.MakExemples.dessin(e));
         return h('button', {class: 'produit produit-exemple', type: 'button', 'aria-label': 'Exemple : ' + e.titre + '. Voir comment acheter.', onclick: () => { location.hash = 'exemple/' + e.id; }},
-          image, h('div', {class: 'produit-corps'}, h('h3', {}, e.titre), h('span', {class: 'prix'}, argent(e.prix, e.devise), h('span', {class: 'meta'}, ' / ' + e.unite)),
+          image, h('div', {class: 'produit-corps'}, h('span', {class: 'badge-exemple statique'}, 'EXEMPLE'), h('h3', {}, e.titre), h('span', {class: 'prix'}, argent(e.prix, e.devise), h('span', {class: 'meta'}, ' / ' + e.unite)),
             h('span', {class: 'meta'}, 'Livre : ' + e.pays.join(', '))));
       }));
   }
@@ -604,6 +609,7 @@ function urlPhotoEssai(chemin) {
   return sb.storage.from('essai-produits').getPublicUrl(chemin).data.publicUrl;
 }
 async function vueEssai() {
+  if (CFG.trialModeEnabled !== true) return vueVerification();
   const estFournisseur = moi.role === 'vendeur' && moi.espace_commercial === 'fournisseur';
   const estVendeur = moi.role === 'vendeur';
   const estClient = moi.role === 'client';
@@ -735,7 +741,15 @@ async function vueEssai() {
 // Espace fournisseur : visibilité distincte, mais données et commandes restent dans le périmètre d'essai.
 function vueFournisseur() {
   if (moi.role !== 'vendeur' || moi.espace_commercial !== 'fournisseur') return vuePlus();
-  location.hash = 'essai';
+  coque('fournisseur', [
+    h('div', {class: 'titre-vue'}, h('h1', {}, 'Espace fournisseur')),
+    h('div', {class: 'carte'}, h('strong', {}, 'Votre espace d’approvisionnement'),
+      h('p', {class: 'meta'}, 'Présentez vos offres, précisez vos quantités, vos délais et les marchés desservis. Les acheteurs peuvent vous trouver et vous contacter via MAKCISS.')),
+    h('div', {class: 'grille-plus'},
+      h('a', {class: 'carte outil-atelier', href: '#vendre'}, h('strong', {}, 'Publier une offre'), h('p', {class: 'meta'}, 'Ajouter un produit ou une offre d’approvisionnement.')),
+      h('a', {class: 'carte outil-atelier', href: '#affaires'}, h('strong', {}, 'Mes affaires'), h('p', {class: 'meta'}, 'Suivre les acheteurs, demandes et commissions.')),
+      CFG.trialModeEnabled === true ? h('a', {class: 'carte outil-atelier', href: '#essai'}, h('strong', {}, 'Tester le parcours fournisseur'), h('p', {class: 'meta'}, 'Essayer les commandes et les livraisons sans argent réel.')) : null)
+  ]);
 }
 
 // Regroupe la navigation secondaire.
@@ -1482,12 +1496,12 @@ async function vueVendre() {
   if (moi.role !== 'vendeur') return vueCatalogue();
   const zone = h('div', {class: 'pile'}), msg = h('div');
   if (moi.statut !== 'actif') return coque('vendre', [h('div', {class: 'titre-vue'}, h('h1', {}, 'Mes produits')), alerte('Votre compte vendeur est en vérification. Vous pourrez publier dès qu’il sera activé.', 'info')]);
-  const photos = h('input', {type: 'file', name: 'photos', accept: 'image/*', multiple: true});
+  const atelier = creerAtelierPhotos(6);
   const form = h('form', {class: 'form carte', onsubmit: async ev => {
     ev.preventDefault(); const f = new FormData(form), bouton = form.querySelector('button[type=submit]');
     bouton.disabled = true; msg.replaceChildren(alerte('Envoi en cours…', 'info'));
     const chemins = [];
-    for (const fichier of [...photos.files].slice(0, 6)) {
+    for (const fichier of atelier.fichiers().slice(0, 6)) {
       const chemin = moi.id + '/' + Date.now() + '-' + chemins.length + '.jpg';
       let corps; try { corps = await compresser(fichier); } catch (e) { bouton.disabled = false; return msg.replaceChildren(alerte('Photo illisible : ' + fichier.name)); }
       const {error} = await sb.storage.from('produits').upload(chemin, corps, {contentType: 'image/jpeg'});
@@ -1499,7 +1513,7 @@ async function vueVendre() {
       pays_livraison: String(f.get('pays')).split(',').map(s => s.trim()).filter(Boolean), photos: chemins});
     bouton.disabled = false;
     if (error) return msg.replaceChildren(alerte(error.message));
-    form.reset(); msg.replaceChildren(alerte('Produit envoyé. Il sera visible dans le catalogue après vérification.', 'ok')); charger();
+    form.reset(); atelier.reset(); msg.replaceChildren(alerte('Produit envoyé. Il sera visible dans le catalogue après vérification.', 'ok')); charger();
   }},
     h('h2', {style: 'font-size:1.3rem'}, 'Ajouter un produit'), msg,
     h('label', {}, 'Titre', h('input', {name: 'titre', required: true, minlength: 3, maxlength: 140})),
@@ -1511,7 +1525,7 @@ async function vueVendre() {
       h('label', {}, 'Unité', h('input', {name: 'unite', value: 'pièce', required: true}))),
     h('label', {}, 'Quantité disponible', h('input', {name: 'stock', type: 'number', min: 0})),
     h('label', {}, 'Pays de livraison', h('input', {name: 'pays', placeholder: 'Espagne, France, Mali'}), h('span', {class: 'aide'}, 'Séparés par des virgules.')),
-    h('label', {}, 'Photos (6 maximum)', photos),
+    atelier.node,
     h('button', {class: 'bouton bouton-plein', type: 'submit'}, 'Envoyer pour vérification'));
   const pubs = h('div', {class: 'pile'}), acheteurs = h('div', {class: 'pile'}), opportunites = h('div', {class: 'pile'}), tableauBord = h('div');
   sb.rpc('stats_vendeur').then(({data}) => {
