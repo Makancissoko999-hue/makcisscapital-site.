@@ -187,9 +187,9 @@ async function demarrer() {
 
 // ---------- Coque ----------
 function onglets() {
-  const essaiActif = CFG.trialModeEnabled === true;
+  const essaiActif = CFG.trialModeEnabled === true && moi.statut !== 'suspendu';
   if (moi.role !== 'fondateur' && moi.statut !== 'actif') {
-    return [...(essaiActif ? [['essai', 'Mode essai']] : [['verification', 'Identité']]), ['profil', 'Profil']];
+    return [...(essaiActif ? [['essai', 'Mode essai']] : []), ['verification', 'Identité'], ['profil', 'Profil']];
   }
   // Navigation courte : les fonctions secondaires sont regroupées dans « Plus ».
   return [
