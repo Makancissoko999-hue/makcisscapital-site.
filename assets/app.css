@@ -516,3 +516,19 @@ button.bouton{cursor:pointer;font:inherit;font-weight:700}
   mix-blend-mode:normal !important;
   box-shadow:none !important;
 }
+
+
+/* Dernier garde-fou : aucun arrière-plan graphique ne doit se superposer aux photos catalogue. */
+.produit-image,
+.carte-produit-image,
+.image-exemple,
+.image-demo {
+  background-image:none !important;
+  background-color:#fff !important;
+}
+.produit-image img,
+.carte-produit-image img,
+.image-exemple img,
+.image-demo img {
+  background-image:none !important;
+}
