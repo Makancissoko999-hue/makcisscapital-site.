@@ -101,3 +101,65 @@ select
     select 1 from information_schema.columns
     where table_schema = 'public' and table_name = 'commandes' and column_name in ('commission_pct', 'commission_taux')
   ) as colonne_taux_commission_snapshot_present;
+
+
+-- 9) Circuit Affaires / Négociateur : objets et colonnes d'accord.
+select x.objet, to_regclass(x.objet) is not null as present
+from (values
+  ('public.affaires'),
+  ('public.affaire_messages'),
+  ('public.conversations'),
+  ('public.participants')
+) as x(objet)
+order by x.objet;
+
+select table_name, column_name, data_type, is_nullable
+from information_schema.columns
+where table_schema = 'public'
+  and table_name in ('affaires', 'affaire_messages')
+order by table_name, ordinal_position;
+
+-- 10) Fonctions de validation et d'accord, droits d'exécution.
+select
+  p.proname as function_name,
+  pg_get_function_identity_arguments(p.oid) as arguments,
+  p.prosecdef as security_definer,
+  has_function_privilege('anon', p.oid, 'EXECUTE') as anon_can_execute,
+  has_function_privilege('authenticated', p.oid, 'EXECUTE') as authenticated_can_execute,
+  pg_get_functiondef(p.oid) as definition
+from pg_proc p
+join pg_namespace n on n.oid = p.pronamespace
+where n.nspname = 'public'
+  and p.proname in (
+    'valider_message_affaire',
+    'refuser_affaire',
+    'repondre_affaire',
+    'decision_vendeur',
+    'accord_affaire',
+    'contre_proposer_commission',
+    'decider_commission',
+    'regler_commission_auto',
+    'regler_commission_affaire',
+    'mes_affaires',
+    'affaires_fondateur'
+  )
+order by p.proname, pg_get_function_identity_arguments(p.oid);
+
+-- 11) Politiques et triggers sur les dossiers et conversations.
+select schemaname, tablename, policyname, permissive, roles, cmd, qual, with_check
+from pg_policies
+where schemaname = 'public'
+  and tablename in ('affaires', 'affaire_messages', 'conversations', 'participants')
+order by tablename, policyname;
+
+select
+  c.relname as table_name,
+  t.tgname as trigger_name,
+  pg_get_triggerdef(t.oid, true) as definition
+from pg_trigger t
+join pg_class c on c.oid = t.tgrelid
+join pg_namespace n on n.oid = c.relnamespace
+where n.nspname = 'public'
+  and c.relname in ('affaires', 'affaire_messages', 'conversations')
+  and not t.tgisinternal
+order by c.relname, t.tgname;
