@@ -934,3 +934,36 @@ Les deux workflows ont terminé avec succès sur ce commit :
 La PR n° 1 pointe bien sur ce commit, reste ouverte et en brouillon, et GitHub la signale mergeable. Elle contient 41 fichiers modifiés.
 
 **Portée du résultat :** ces tests valident le code et la génération des assets de la branche. Ils ne valident pas les policies, fonctions SQL et données de la base réelle, ni les comportements de l'application avec de vrais comptes, appareils mobiles et fournisseurs externes. Aucun merge ni déploiement n'a été exécuté.
+
+
+## 34. Autorisation des clés agents : fonction trop large et état agent usurpable
+
+### Constat
+La table `prive_cles_agents` conserve une empreinte SHA-256, un nom libre, un booléen de révocation et une date d'utilisation. La fonction `agent_deposer(p_cle, p_table, p_lignes)` :
+1. valide que l'empreinte existe et que la clé n'est pas révoquée ;
+2. met à jour sa date d'utilisation ;
+3. choisit la destination à partir de `p_table` ;
+4. autorise quatre tables : `prive_radar`, `prive_actualites`, `prive_agents`, `prive_academie`.
+
+Aucune vérification ne relie l'identifiant de clé à un agent précis ni à une liste de destinations permises. Une clé valide peut donc écrire dans les quatre destinations. En particulier, une clé créée pour Radar peut modifier le statut/résultat d'un autre agent via `prive_agents`. Le secret est fort et stocké sous forme d'empreinte ; le problème est l'autorisation après authentification.
+
+Le script `scripts/vers_supabase.py` accepte la clé, la table et les lignes comme paramètres génériques. Il ne prouve pas l'identité de l'agent appelant.
+
+### Correction recommandée
+- Ajouter à la clé un identifiant d'agent canonique et un ensemble d'autorisations serveur (pas un nom fourni par le client).
+- Définir les droits : Radar Europe/Radar Monde → seulement les entrées Radar de leur source ; Actualités → seulement actualités ; Académie → seulement documents Académie ; aucun agent local ne peut modifier `prive_agents`.
+- Écrire le statut d'un agent exclusivement depuis son exécution réelle via une fonction serveur dédiée et non depuis une clé de collecte.
+- Lier la clé à un agent et, si nécessaire, à un emplacement d'exécution ; le nom d'affichage est un libellé, pas une preuve d'identité.
+- Pour chaque clé, valider la table, la source, le nombre de lignes, les domaines d'URL, et le schéma de chaque objet JSON côté serveur.
+- Limiter l'EXECUTE de la RPC au minimum nécessaire et envisager un endpoint Worker/Edge qui authentifie et transmet les dépôts, plutôt que d'exposer une RPC générique à `anon`.
+- Migrer en phase : créer les nouvelles clés cloisonnées, faire migrer les producteurs et tests, surveiller les dépôts, puis révoquer les anciennes clés seulement après preuve que les anciens producteurs ne les utilisent plus.
+
+### Tests négatifs obligatoires
+- Clé Radar Europe → Radar autorisé uniquement ; Actualités, Académie et statut d'agent refusés.
+- Clé Actualités → Actualités autorisées uniquement.
+- Clé Académie → Académie autorisée uniquement.
+- Clé inconnue/révoquée → refus.
+- Tentative d'utiliser une clé d'un autre agent ou de modifier l'état d'un autre agent → refus.
+- Une exécution réussie et un échec réel mettent à jour le statut par le chemin de supervision officiel, non par la clé de collecte.
+
+Aucune clé existante n'a été révoquée et aucune RPC n'a été modifiée pendant cet audit.
