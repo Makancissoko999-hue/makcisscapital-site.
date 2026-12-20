@@ -1,5 +1,10 @@
 # MAXIS-SPEC-REVENUE-001 — Global Revenue Intelligence Ecosystem
 
+## Documents complémentaires
+
+- Analyse comparative des parcours publics et API des plateformes : [`docs/research/ECOMMERCE-MARKET-BENCHMARK-001.md`](../research/ECOMMERCE-MARKET-BENCHMARK-001.md).
+- Architecture cible commerce, affiliation, dropshipping, Academy et orchestrateur de revenus : [`docs/specs/MAKCISS-COMMERCE-ECOSYSTEM-002.md`](./MAKCISS-COMMERCE-ECOSYSTEM-002.md).
+
 - Statut : spécification initiale — audit du dépôt terminé, validation métier et tests de production requis.
 - Base d'architecture : dépôt MAKCISS CAPITAL, branche `main`.
 - Principe : étendre les briques existantes avant toute duplication.
