@@ -71,4 +71,4 @@ Dans Authentication > Sign In / Providers > Phone :
 
 ## Limites du déploiement
 
-Cette branche contient le code applicatif. La configuration des modèles e-mail et du fournisseur SMS est une configuration Auth du Dashboard qui ne doit pas être simulée par du SQL. Le projet est actuellement sur l'offre Free et aucun fournisseur SMS/numéro Auth n'est configuré dans les comptes inspectés. Ne pas fusionner ou annoncer le SMS comme actif en production avant la configuration du fournisseur, des modèles et les tests ci-dessus.
+Cette branche contient le code applicatif. La configuration des modèles e-mail et du fournisseur SMS est une configuration Auth du Dashboard qui ne doit pas être simulée par du SQL. Le projet est actuellement sur l'offre Free et aucun numéro téléphonique n'est encore vérifié dans Auth. L'état exact du fournisseur SMS et des modèles e-mail n'a pas pu être lu ou modifié depuis les actions Supabase disponibles dans cette session. Ne pas fusionner ou annoncer le SMS comme actif en production avant la vérification de ces réglages, la configuration du fournisseur et les tests ci-dessus.
