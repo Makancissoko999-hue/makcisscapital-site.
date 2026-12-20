@@ -117,3 +117,20 @@ Ne jamais passer `trialModeEnabled` à `true` avant :
 - recette visuelle mobile et desktop.
 
 Le mode essai peut être activé pour les utilisateurs après ces validations sans activer les paiements réels. Les ventes réelles restent soumises aux statuts et autorisations commerciaux existants.
+
+
+## 9. Périmètre livré et extension à venir
+
+Ce lot rend testables de bout en bout les parcours de commerce et de logistique : publication d'offres, galerie photo, commande, acceptation/refus, préparation, affectation livreur, preuve de livraison, historique et paiement simulé.
+
+Il ne faut pas encore présenter l'ensemble de MAKCISS comme un essai universel terminé. Les modules suivants nécessitent leur propre scénario isolé avant d'être annoncés comme testables en essai :
+- Académie : recherche, leçons, exercices, validation de contenu et produits de formation ;
+- assistance et centre d'aide : demandes, réponses, escalade et suivi de résolution ;
+- messagerie et notifications : conversations d'essai, notifications internes et états de lecture ;
+- radar d'opportunités et partenariats : prospects simulés, qualification, brouillons et validation humaine ;
+- affiliation et connecteurs e-commerce : comptes sandbox, événements de vente simulés et rapprochement fictif ;
+- MAXIS TV, studio et publication de contenu : import média de test, modération et publication simulée.
+
+Ces prochaines étapes devront également employer des tables/événements d'essai dédiés. Elles ne doivent pas écrire dans les tables réelles de commandes, ventes, paiements, dossiers privés ou messages commerciaux.
+
+La priorité de la prochaine phase est d'abord de valider la migration 52 et les parcours commerce/livraison en Supabase de développement. Ensuite, chaque module sera ajouté avec des critères d'acceptation explicites et le même principe : expérience complète, données isolées, résultat clairement étiqueté comme simulation et aucun mouvement financier réel.
