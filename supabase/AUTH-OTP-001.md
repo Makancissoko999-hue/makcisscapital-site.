@@ -27,7 +27,7 @@ La migration `supabase/migration50_fondateur_aal2_obligatoire.sql` ferme cette p
 
 Le fondateur qui perd son TOTP peut encore ouvrir son profil et réenrôler un facteur, mais tous les accès privilégiés restent fermés jusqu'à l'obtention d'un jeton AAL2. Il ne faut jamais interpréter l'absence de facteur comme une autorisation de secours.
 
-La logique a été testée dans une transaction temporaire sous le rôle `authenticated` : fondateur AAL2 autorisé, fondateur AAL1 refusé, vendeur AAL2 refusé, identité absente refusée. La transaction a été annulée. La migration persistante doit être appliquée séparément et vérifiée immédiatement après.
+La logique a d'abord été testée dans une transaction temporaire sous le rôle `authenticated`, puis la migration persistante a été appliquée au projet Supabase le 20 décembre 2026 (version `20261220183750`, nom `fondateur_aal2_obligatoire`). Le test post-migration, sous le rôle `authenticated`, confirme : fondateur AAL2 autorisé, fondateur AAL1 refusé, vendeur AAL2 refusé, identité absente refusée. Ces tests ne modifient aucune donnée métier ni aucun facteur MFA.
 
 ## Flux
 
