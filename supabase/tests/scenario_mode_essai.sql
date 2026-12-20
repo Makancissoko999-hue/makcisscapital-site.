@@ -49,6 +49,26 @@ BEGIN
     RAISE EXCEPTION 'Trial delivery proof bucket must remain private';
   END IF;
 
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_policies
+    WHERE schemaname = 'storage'
+      AND tablename = 'objects'
+      AND policyname = 'Essai read product photo'
+      AND cmd = 'SELECT'
+  ) THEN
+    RAISE EXCEPTION 'Authenticated trial members need signed access to trial product photos';
+  END IF;
+
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_policies
+    WHERE schemaname = 'storage'
+      AND tablename = 'objects'
+      AND policyname = 'Essai proof read participants'
+      AND cmd = 'SELECT'
+  ) THEN
+    RAISE EXCEPTION 'Trial delivery proofs must be readable by authorized order participants';
+  END IF;
+
   IF NOT has_table_privilege('authenticated', 'public.essai_sessions', 'SELECT')
      OR NOT has_table_privilege('authenticated', 'public.essai_sessions', 'INSERT')
      OR NOT has_table_privilege('authenticated', 'public.essai_sessions', 'UPDATE') THEN
