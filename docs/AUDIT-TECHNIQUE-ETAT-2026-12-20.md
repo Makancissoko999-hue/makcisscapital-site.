@@ -553,3 +553,24 @@ Contrôles du commit `a3e8ea71b5f431443fe83f7e0cd2b1e965439e8b` :
 - PR n° 1 : ouverte, brouillon, non fusionnée et mergeable au moment de ce contrôle.
 
 Ces résultats valident le pipeline de test et la compilation de la branche. Ils ne constituent pas une validation des permissions réelles Supabase ni un test fonctionnel de production. Aucun déploiement de production n'a été effectué.
+
+
+## 24. Commandes : champs sensibles modifiables par les participants
+
+La policy `faire avancer` autorise les participants à mettre à jour leur ligne de commande. Le trigger `avancer_commande()` protège bien les identifiants client/vendeur/produit, la quantité, le prix, la devise et interdit au vendeur/livreur de changer le livreur assigné.
+
+Cependant, sa liste des champs immuables n'inclut pas :
+- `adresse_livraison` ;
+- `telephone_livraison` ;
+- `note` ;
+- `preuve_livraison`.
+
+En conséquence, un participant qui dispose de droits UPDATE sur la commande peut modifier ces valeurs même sans changer le statut. Le trigger n'impose pas non plus que la preuve reste identique après la livraison. Le client, le vendeur ou le livreur peut donc altérer les instructions de livraison ou remplacer le chemin de preuve via l'API si les autres contrôles de la ligne le permettent.
+
+**Correction recommandée :** définir une liste blanche par rôle et par état dans le trigger existant :
+- client : adresse, téléphone et note modifiables uniquement avant acceptation, puis verrouillés ;
+- vendeur : aucune modification des coordonnées de livraison ;
+- livreur : ne peut pas modifier les coordonnées ni la note ; peut ajouter une seule preuve pendant la transition autorisée vers `livree`, après validation du véritable objet Storage ;
+- fondateur : correction exceptionnelle journalisée, sans effacer l'historique.
+
+Il faut ajouter des tests négatifs pour chaque rôle et chaque champ, ainsi qu'un test qui tente de remplacer la preuve après livraison. Cette correction complète les points 21 et 23 ; elle ne doit pas créer un second modèle de commande.
