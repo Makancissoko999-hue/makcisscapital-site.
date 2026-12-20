@@ -23,7 +23,10 @@ begin
 
   if regle is null
      or position('storage.object.sign' in regle) = 0
-     or position('storage.object.delete_many' in regle) = 0 then
+     or position('storage.object.sign_many' in regle) = 0
+     or position('publie' in regle) = 0
+     or position('auteur_id' in regle) = 0
+     or position('est_fondateur' in regle) = 0 then
     raise exception 'ECHEC : politique de lecture/signature vidéo absente ou incomplète';
   end if;
 
@@ -34,10 +37,21 @@ begin
       and policyname = 'video suppression autorisee'
       and cmd = 'DELETE'
       and position('est_fondateur' in qual) > 0
+      and position('foldername' in qual) > 0
   ) then
-    raise exception 'ECHEC : politique de suppression vidéo absente';
+    raise exception 'ECHEC : politique de suppression propriétaire/fondateur absente';
   end if;
 
-  raise notice 'OK : bucket privé, accès signé et suppression propriétaire/fondateur configurés.';
+  if not exists (
+    select 1 from pg_policies
+    where schemaname = 'storage'
+      and tablename = 'objects'
+      and policyname = 'membre depose video'
+      and cmd = 'INSERT'
+  ) then
+    raise exception 'ECHEC : la politique d’upload des membres a disparu';
+  end if;
+
+  raise notice 'OK : bucket privé, signature publiée/propriétaire/fondateur, upload et suppression configurés.';
 end
 $$;
