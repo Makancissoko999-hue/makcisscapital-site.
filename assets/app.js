@@ -1546,7 +1546,13 @@ async function blocArgentFondateur(bloc) {
 }
 
 // ---------- MAXIS TV : les vidéos du marché ----------
-const videoPublique = chemin => sb.storage.from('videos').getPublicUrl(chemin).data.publicUrl;
+async function urlsVideos(videos, expiration = 3600) {
+  const chemins = (videos || []).map(v => v.chemin).filter(Boolean);
+  if (!chemins.length) return [];
+  const {data, error} = await sb.storage.from('videos').createSignedUrls(chemins, expiration);
+  if (error) throw error;
+  return chemins.map((_, i) => data && data[i] ? data[i].signedUrl || null : null);
+}
 let sonTV = false;
 
 async function vueTV() {
@@ -1571,7 +1577,10 @@ async function vueTV() {
     if (e.isIntersecting && e.intersectionRatio > .6) { v.muted = !sonTV; v.play().catch(() => {}); if (!vues.has(v.dataset.id) && v.dataset.publie) { vues.add(v.dataset.id); sb.rpc('video_vue', {p_id: v.dataset.id}); } }
     else v.pause();
   }), {threshold: [0, .6, 1]});
-  const cartesV = toutes.map(v => carteVideo(v, jaime, obs));
+  let urls = [];
+  try { urls = await urlsVideos(toutes, 3600); }
+  catch (e) { console.error('MAXIS TV : signatures vidéo indisponibles', e); }
+  const cartesV = toutes.map((v, i) => carteVideo(v, jaime, obs, urls[i] || null));
   flux.replaceChildren(...(window.MakTV ? window.MakTV.melanger(cartesV, autresCartes) : cartesV));
   if (window.MakTV && window.MakTV.antenne) window.MakTV.antenne(flux);
 }
@@ -2005,9 +2014,11 @@ function boutonDossier(r) {
   return h('div', {}, b, zone);
 }
 
-function carteVideo(v, jaime, obs) {
-  const video = h('video', {src: videoPublique(v.chemin), playsinline: true, loop: true, muted: true, preload: 'metadata', 'data-id': v.id, 'data-publie': v.statut === 'publie' ? '1' : null, onclick: e => e.target.paused ? e.target.play() : e.target.pause()});
-  obs.observe(video);
+function carteVideo(v, jaime, obs, source) {
+  const video = source
+    ? h('video', {src: source, playsinline: true, loop: true, muted: true, preload: 'metadata', 'data-id': v.id, 'data-publie': v.statut === 'publie' ? '1' : null, onclick: e => e.target.paused ? e.target.play() : e.target.pause()})
+    : h('div', {class: 'tv-video-indisponible', role: 'status'}, 'Vidéo temporairement indisponible');
+  if (source) obs.observe(video);
   const nb = h('span', {}, v.nb_jaime);
   const coeur = h('button', {class: 'tv-bouton' + (jaime.has(v.id) ? ' aime' : ''), 'aria-label': 'J’aime', disabled: v.statut !== 'publie', onclick: async () => {
     const deja = jaime.has(v.id);
@@ -2149,8 +2160,12 @@ async function blocVideosFondateur(bloc) {
   const {data, error} = await sb.from('videos').select('*').eq('statut', 'en_verification').order('cree_le');
   if (error) return bloc.replaceChildren(alerte(error.message));
   if (!data.length) return bloc.replaceChildren(h('p', {class: 'meta'}, 'Aucune vidéo à valider.'));
-  bloc.replaceChildren(...data.map(v => h('article', {class: 'carte'},
-    h('video', {src: videoPublique(v.chemin), controls: true, playsinline: true, preload: 'metadata', class: 'studio-apercu'}),
+  let urls = [];
+  try { urls = await urlsVideos(data, 3600); }
+  catch (e) { console.error('MAXIS TV : signatures des vidéos à valider indisponibles', e); }
+  bloc.replaceChildren(...data.map((v, i) => h('article', {class: 'carte'},
+    urls[i] ? h('video', {src: urls[i], controls: true, playsinline: true, preload: 'metadata', class: 'studio-apercu'})
+      : h('p', {class: 'meta'}, 'Aperçu vidéo temporairement indisponible.'),
     h('h3', {}, v.titre), h('p', {class: 'meta'}, (v.auteur_affiche || 'Membre') + ' · ' + date(v.cree_le)), v.legende ? h('p', {}, v.legende) : null,
     h('div', {class: 'actions'},
       h('button', {class: 'bouton bouton-petit bouton-indigo', onclick: async () => { await sb.from('videos').update({statut: 'publie'}).eq('id', v.id); blocVideosFondateur(bloc); }}, 'Publier'),
