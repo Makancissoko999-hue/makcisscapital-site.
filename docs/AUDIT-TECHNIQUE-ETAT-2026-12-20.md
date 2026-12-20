@@ -691,3 +691,28 @@ Le front-end appelle d'abord le Worker puis utilise la fonction Edge `ia` comme 
 Exécuter le diagnostic de permissions des fonctions (section 3 du `diagnostic_flux_commercial.sql`, à compléter avec `ia_reserver` et `ia_rendre`) pour obtenir leurs signatures, `SECURITY DEFINER`, droits `EXECUTE` pour `anon` et `authenticated`, et corps SQL. Comparer les résultats à la Edge Function de secours avant toute modification. Ne pas remplacer ces RPC ni désactiver le secours sans savoir quelles versions sont effectivement installées.
 
 Aucune clé API, aucun quota et aucune donnée IA n'ont été modifiés.
+
+
+## 31. Suppression de compte et effacement des fichiers personnels — parcours non automatisé
+
+### Comportement constaté
+- Dans `assets/app.js`, l'écran Profil indique au membre d'écrire à l'adresse de contact pour demander la suppression de son compte et de ses données. Aucun bouton d'effacement ni fonction Edge `deleteUser`/suppression de compte n'a été retrouvée dans le dépôt.
+- La politique `confidentialite.html` promet l'effacement des données et des photos de pièce sous 30 jours après demande, sous réserve des éléments à conserver légalement.
+- La table `verifications` référence `profils` avec suppression en cascade, mais les fichiers photo sont des objets Storage séparés.
+- Pour le bucket `identites`, les migrations déclarent une policy d'upload et une policy de lecture ; aucune policy de suppression ni fonction de nettoyage d'objet n'a été retrouvée.
+- Des fichiers de produits, de messages, de vidéos, de publicités et de preuves sont eux aussi stockés dans des buckets distincts. La suppression des lignes SQL ne supprime pas automatiquement tous ces objets Storage.
+
+### Impact
+La suppression d'un profil ou d'une ligne `verifications` ne prouve pas l'effacement des photos et fichiers rattachés. Le processus par email peut être traité manuellement par le propriétaire, mais le dépôt n'apporte ni mécanisme contrôlable de purge, ni journal de demande, ni preuve de fin de traitement.
+
+Les commandes et factures peuvent aussi devoir être conservées pour des obligations légales ou des litiges ; une suppression globale en cascade serait donc dangereuse et pourrait détruire une piste d'audit financière.
+
+### Correction recommandée
+- Maintenir la demande par email si c'est le canal décidé, mais l'enregistrer dans un dossier de demandes de droits avec date de réception, périmètre, échéance, décision et preuve de traitement.
+- Définir une règle de conservation/anonymisation par catégorie : identité, profil, catalogue, messages, preuves de livraison, reçus de paiement, factures et journal.
+- Prévoir un traitement serveur privilégié qui supprime ou anonymise les données autorisées, puis supprime les objets Storage correspondants dans chaque bucket ; ne jamais donner aux membres un droit de suppression globale.
+- Conserver les pièces légales minimales nécessaires, mais retirer les coordonnées et identifiants non nécessaires lorsque la politique et les obligations applicables le permettent.
+- Tester qu'après traitement la pièce d'identité n'est plus lisible, qu'aucun objet lié ne reste dans les buckets concernés, et que les enregistrements à conserver sont anonymisés/justifiés sans casser commandes et factures.
+
+### Limite
+Le dépôt ne montre pas le processus manuel éventuellement effectué par email ni les actions faites dans le tableau de bord Supabase. Il ne prouve donc pas qu'une demande réelle a été ignorée ; il révèle l'absence de mécanisme vérifiable dans le code versionné. Aucune donnée personnelle n'a été supprimée ni modifiée pendant cet audit.
