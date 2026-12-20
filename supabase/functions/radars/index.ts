@@ -352,19 +352,60 @@ Deno.serve(async (req) => {
   if (!data?.valeur || req.headers.get("x-makciss-secret") !== data.valeur) return new Response("Refusé", { status: 401 });
 
   const taches: [string, () => Promise<Agent>][] = [["Radar Europe", radarEurope], ["Radar Monde", radarMonde], ["Radar Fournisseurs", radarFournisseurs], ["Radar Canada", radarCanada], ["Veille", veille], ["Académie", academie]];
-  // Tous les radars travaillent en même temps ; un échec n'efface rien et n'arrête pas les autres.
+  // Tous les agents travaillent en parallèle : une panne n'arrête pas les autres.
   const resultats = await Promise.allSettled(taches.map(([, f]) => f()));
   const etats: Agent[] = [];
   for (let i = 0; i < taches.length; i++) {
     const nom = taches[i][0], r = resultats[i];
-    if (r.status === "fulfilled") { etats.push(r.value); continue; }
-    etats.push({ nom, statut: "echec", resultat: String(r.reason).slice(0, 200), dernier_passage: maintenant() });
-    await sb.rpc("alerter_serveur", { p_titre: `${nom} en échec`, p_detail: String(r.reason).slice(0, 200), p_empreinte: `echec-${nom}-${maintenant().slice(0, 13)}` });
+    if (r.status === "fulfilled") {
+      etats.push(r.value);
+      continue;
+    }
+    const detail = String(r.reason).slice(0, 200);
+    etats.push({ nom, statut: "echec", resultat: detail, dernier_passage: maintenant() });
+    const { error } = await sb.rpc("alerter_serveur", {
+      p_titre: `${nom} en échec`,
+      p_detail: detail,
+      p_empreinte: `echec-${nom}-${maintenant().slice(0, 13)}`,
+    });
+    if (error) etats[etats.length - 1].resultat += " · alerte non enregistrée : " + error.message.slice(0, 120);
   }
+
+  // Préserver le dernier succès connu : un passage en échec ne doit pas l'effacer.
+  const noms = taches.map(([nom]) => nom);
+  const { data: precedents, error: lectureErreur } = await sb
+    .from("prive_agents")
+    .select("nom,dernier_succes")
+    .in("nom", noms);
+  if (lectureErreur) {
+    return Response.json({
+      erreur: "Impossible de lire l'état précédent des agents",
+      detail: lectureErreur.message.slice(0, 200),
+      agents: etats,
+    }, { status: 500 });
+  }
+  const derniersSucces = new Map((precedents ?? []).map((x: {nom: string; dernier_succes: string | null}) => [x.nom, x.dernier_succes]));
+
+  const erreursEtat: string[] = [];
   for (const a of etats) {
-    const ligne: Record<string, unknown> = { nom: a.nom, statut: a.statut, resultat: a.resultat, dernier_passage: a.dernier_passage };
-    if (a.dernier_succes) ligne.dernier_succes = a.dernier_succes;
-    await sb.from("prive_agents").upsert(ligne, { onConflict: "nom" });
+    const ligne: Record<string, unknown> = {
+      nom: a.nom,
+      statut: a.statut,
+      resultat: a.resultat,
+      dernier_passage: a.dernier_passage,
+      dernier_succes: a.dernier_succes || derniersSucces.get(a.nom) || null,
+    };
+    const { error } = await sb.from("prive_agents").upsert(ligne, { onConflict: "nom" });
+    if (error) erreursEtat.push(`${a.nom} : ${error.message.slice(0, 160)}`);
   }
-  return Response.json(etats);
+
+  if (erreursEtat.length) {
+    return Response.json({
+      statut: "echec_persistance",
+      agents: etats,
+      erreurs: erreursEtat,
+    }, { status: 500 });
+  }
+  const partiel = etats.some((a) => a.statut !== "ok");
+  return Response.json(etats, { status: partiel ? 207 : 200 });
 });
