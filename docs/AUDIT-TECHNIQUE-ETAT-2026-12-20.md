@@ -1044,3 +1044,40 @@ La revue des fonctions `decision_vendeur`, `contre_proposer_commission`, `decide
 - le vendeur ne peut déclarer le marché gagné qu'après l'étape `conclue`, et la fonction crée alors la facture d'apport.
 
 Le test `scenario_negociateur.sql` couvre le chemin nominal et le contrôle de propriété du vendeur. Il manque encore des cas pour les contre-propositions acceptées/refusées, le seuil automatique, les décisions concurrentes et la répétition de déclaration du marché gagné. Aucun contournement direct n'a été démontré dans le chemin nominal versionné ; ces tests complémentaires restent nécessaires.
+
+
+## 41. MAXIS TV — licence des morceaux Audius non vérifiée par titre
+
+### Écart entre commentaire et implémentation
+Dans `worker/index.js`, un ancien commentaire indique que MAXIS TV utilise des enregistrements sous licence libre de Wikimedia Commons. Le code actuel interroge en réalité l'API Audius (`/tracks/search` et `/tracks/trending`) pour sélectionner les morceaux.
+
+La fonction `propreAudius()` :
+- filtre les morceaux streamables, non gated, non supprimés, non signalés IA, récents et avec un minimum d'écoutes ;
+- filtre les titres/étiquettes pour tenter d'écarter reprises, remix, contenus explicites et titres ressemblant à des chansons avec paroles ;
+- ne lit pas la licence individuelle du morceau ;
+- remplace cette information par la chaîne fixe `licence: "Audius"`.
+
+La plateforme affiche le titre, le nom de l'artiste et un lien vers sa page Audius, ce qui donne une attribution minimale, mais ne prouve pas le droit de réutiliser chaque morceau dans une chaîne commerciale, une publicité ou une vidéo promotionnelle.
+
+### Conditions Audius consultées
+Les conditions officielles Audius (version datée du 5 octobre 2025) distinguent l'utilisation personnelle/non commerciale par les auditeurs, sauf autorisation explicite du créateur, et les licences alternatives que le créateur peut choisir. Les types Creative Commons listés comprennent des variantes qui autorisent l'utilisation commerciale et d'autres qui l'interdisent (CC BY-NC, CC BY-NC-SA, CC BY-NC-ND). Les conditions indiquent aussi que les restrictions sélectionnées par le créateur s'appliquent aux usages via l'API. Les termes API Audius ajoutent des règles spécifiques sur la façon d'utiliser et de mettre en cache le contenu.
+
+Références officielles :
+- Conditions Audius, auditeurs et créateurs, pages 6–7 : https://audius.co/documents/TermsOfUse.pdf
+- Mise à jour Audius expliquant les licences et l'Open Music License, 8 juillet 2025 : https://blog.audius.co/posts/audius-terms-of-service-update
+- Documentation développeur Audius sur les métadonnées des morceaux et les champs licence : https://docs.audius.co/sdk/tracks/
+- Conditions API Audius, 2 juillet 2025 : https://artist-coins.audius.co/documents/ApiTerms.pdf
+
+### Risque complémentaire : cache persistant
+Le Worker conserve en KV les résultats de recherche Audius (titres, artistes, URL de streaming, lien de page et champ licence fixe) pendant environ 12 heures et les rafraîchit avec un cron. Les conditions API consultées évoquent un cache de contenu/données limité à la session nécessaire au fonctionnement de l'application. L'application devrait faire confirmer par Audius que son cache de métadonnées cross-session est conforme à ses conditions API ; le dépôt ne permet pas de trancher l'interprétation contractuelle.
+
+### Correction recommandée
+- Conserver un seul moteur de musique MAXIS TV, mais ajouter un contrôle de licence par morceau avant de l'inscrire au catalogue.
+- Lire et conserver le vrai champ licence lorsqu'il est disponible ; sinon marquer le droit comme « non vérifié » et ne pas utiliser le morceau dans les espaces commerciaux/promotionnels tant qu'une autorisation explicite n'est pas obtenue.
+- N'accepter en priorité que les licences permettant l'usage envisagé, avec respect des conditions d'attribution et, le cas échéant, de partage à l'identique ; les licences NC doivent être exclues de toute utilisation commerciale.
+- Conserver les preuves d'autorisation (type de licence, URL de la piste, identité de l'artiste, date de vérification, restrictions) afin de pouvoir démontrer le droit d'utilisation.
+- Remplacer le libellé générique `Audius` par le vrai type de licence ou par un statut explicite « droits non vérifiés ».
+- Faire valider le cache KV de 12 h au regard des conditions API Audius avant d'étendre le service.
+- En l'absence de preuve de licence, utiliser des compositions originales ou des morceaux dont les droits commerciaux sont documentés et conservés.
+
+Le filtrage technique actuel améliore l'adéquation des morceaux, mais ne doit pas être interprété comme une validation des droits. Aucun morceau n'a été supprimé ni aucun paramètre Audius modifié pendant cet audit.
