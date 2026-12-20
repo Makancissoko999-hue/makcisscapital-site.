@@ -52,6 +52,10 @@ jobs:
           grep -F 'public.makciss_access_token_otp_only' supabase/AUTH-OTP-001.md
           grep -F "'password', 'magiclink', 'recovery'" supabase/AUTH-OTP-001.md
           ! grep -F 'séparément seulement' supabase/AUTH-OTP-001.md
+          grep -F 'AAL2 serveur obligatoire' supabase/AUTH-OTP-001.md
+          grep -F 'SET search_path TO '\''pg_catalog'\''' supabase/migration50_fondateur_aal2_obligatoire.sql
+          grep -F "COALESCE(auth.jwt() ->> 'aal', 'aal1') = 'aal2'" supabase/migration50_fondateur_aal2_obligatoire.sql
+          ! grep -F 'not exists (select 1 from auth.mfa_factors' supabase/migration50_fondateur_aal2_obligatoire.sql
       - name: Validate Cloudflare Worker without deploying
         run: npx --yes wrangler@4.176.0 deploy --dry-run --outdir /tmp/wrangler-dist
       - name: Run the production build
