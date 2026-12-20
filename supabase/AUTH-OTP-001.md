@@ -11,6 +11,7 @@ Cette migration remplace la connexion par mot de passe dans l'interface MAKCISS 
 - Les mots de passe déjà présents restent conservés dans Auth, mais l'interface de connexion passe au OTP.
 - Le trigger `public.nouveau_profil()` continue de créer les profils avec les métadonnées métier d'inscription.
 - La double authentification TOTP existante est maintenue : après le premier facteur OTP, le parcours existant vérifie le niveau AAL et exige le code TOTP du fondateur avant d'ouvrir son espace privé.
+- Pour le compte fondateur, l'interface ne propose pas de désactiver le facteur TOTP vérifié ; les autres membres conservent leur gestion MFA actuelle. Toute rotation ou récupération du facteur fondateur doit suivre une procédure contrôlée, pas une désactivation accidentelle depuis le profil.
 - Les politiques RLS et les rôles PostgreSQL ne sont pas modifiés.
 
 ## Flux
