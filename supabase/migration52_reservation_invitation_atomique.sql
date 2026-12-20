@@ -50,9 +50,14 @@ begin
     raise exception 'Quota d’envoi invalide';
   end if;
 
-  select count(*) into deja
-  from public.affaires
-  where envoye_auto_le > now() - interval '24 hours';
+  select
+    count(*) filter (where envoye_auto_le > now() - interval '24 hours')
+    + count(*) filter (
+        where invitation_reservation_id is not null
+          and invitation_reservee_le > now() - interval '10 minutes'
+      )
+  into deja
+  from public.affaires;
 
   places := greatest(quota - deja, 0);
   if places = 0 then
