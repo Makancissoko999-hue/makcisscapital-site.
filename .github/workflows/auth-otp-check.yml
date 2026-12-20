@@ -42,6 +42,11 @@ jobs:
           grep -F 'smsOtpEnabled: false' assets/config.js
           grep -F "const retrait = moi.role === 'fondateur'" assets/app.js
           grep -F 'Le TOTP du compte fondateur est obligatoire.' assets/app.js
+          ! grep -F 'signInWithPassword(' assets/app.js
+          ! grep -F 'updateUser({password' assets/app.js
+          ! grep -F 'resetPasswordForEmail(' assets/app.js
+          ! grep -F 'afficherNouveauMotDePasse' assets/app.js
+          grep -F 'PASSWORD_RECOVERY' assets/app.js
       - name: Verify the OTP Auth configuration guide
         run: |
           grep -F 'Magic Link' supabase/AUTH-OTP-001.md
