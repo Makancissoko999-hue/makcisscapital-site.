@@ -612,3 +612,25 @@ La règle de lecture donne aussi au livreur accès à tous les fichiers du dossi
 - Le diagnostic commercial en lecture seule retourne déjà les politiques Storage appliquées au bucket `preuves`. L'exécuter dans la base de production avant de conclure, car un droit ajouté manuellement dans Supabase pourrait ne pas être présent dans le dépôt.
 
 Aucune policy Storage ou pièce stockée n'a été modifiée.
+
+
+## 29. MFA du fondateur — protection conditionnelle, pas obligatoire
+
+### Comportement constaté
+- `public.est_fondateur()` exige le rôle fondateur actif et, si un facteur MFA `verified` existe dans `auth.mfa_factors`, exige `aal2`.
+- Si aucun facteur MFA vérifié n'est enregistré, la fonction retourne encore vrai pour un fondateur actif en `aal1`.
+- `demarrer()` ne demande un code MFA à la connexion que si Supabase indique `currentLevel = aal1` et `nextLevel = aal2`, ce qui suppose qu'un facteur a déjà été configuré.
+- `blocDoubleProtection()` présente l'activation comme « fortement conseillée » au fondateur et autorise explicitement le retrait avec confirmation. Elle ne bloque pas l'accès à Privé lorsque le fondateur n'a pas configuré de facteur.
+- La route IA réservée à l'envoi de messages exige, elle, explicitement un JWT `aal2`.
+
+### Impact
+La protection MFA fonctionne pour un fondateur qui l'a déjà enrôlée. Mais elle n'est pas obligatoire par défaut : un compte fondateur sans facteur vérifié peut accéder aux opérations protégées par `est_fondateur()` avec un simple niveau `aal1`. Le retrait volontaire du dernier facteur rétablit aussi ce comportement. Cela réduit le niveau de sécurité de l'ensemble des actions SQL qui se basent seulement sur `est_fondateur()`.
+
+### Correction recommandée, avec prévention du verrouillage
+1. Vérifier dans Supabase Auth que le compte fondateur de production possède bien un facteur TOTP `verified` et qu'une méthode de récupération est disponible.
+2. Préparer l'écran d'inscription MFA obligatoire : tant que le fondateur n'a pas terminé le challenge, ne pas afficher Privé ni les fonctions administratives.
+3. Modifier ensuite `est_fondateur()` pour exiger systématiquement un facteur vérifié et `aal2`, avec une procédure de récupération hors bande contrôlée par le propriétaire.
+4. Supprimer l'action de retrait du dernier facteur pour le fondateur, ou exiger une procédure de remplacement validée avant désactivation.
+5. Ajouter des scénarios : fondateur sans facteur refusé ; facteur en attente refusé ; facteur vérifié en `aal1` refusé ; facteur vérifié en `aal2` autorisé ; retrait du dernier facteur bloqué.
+
+**Important :** ne pas modifier la fonction en production avant d'avoir confirmé l'enrôlement TOTP du propriétaire. La rendre obligatoire trop tôt pourrait verrouiller le compte fondateur et bloquer toutes les opérations administratives. Aucune configuration MFA ou politique d'authentification n'a été modifiée pendant cet audit.
