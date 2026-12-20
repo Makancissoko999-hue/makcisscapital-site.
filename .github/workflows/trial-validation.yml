@@ -60,6 +60,8 @@ jobs:
               "Paiement simulé — aucun argent déplacé",
               "async function urlPhotoEssai",
               "createSignedUrl(chemin, 3600)",
+              "async function ouvrirImageLocale",
+              "Format photo non pris en charge par ce navigateur",
           ):
               assert phrase in app, f"Application invariant missing: {phrase}"
 
