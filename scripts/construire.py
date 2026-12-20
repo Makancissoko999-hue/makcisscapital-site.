@@ -21,6 +21,11 @@ def esbuild(entree, sortie):
     subprocess.run(cmd, check=True, cwd=RACINE)
 
 def main():
+    # Rafraîchir les fichiers générés par build_site.py (notamment categories.js)
+    # AVANT de les minifier et de calculer leurs empreintes.
+    # Le second passage en fin de build réécrit les pages avec le nouveau manifeste.
+    subprocess.run([sys.executable, os.path.join(RACINE, "scripts", "build_site.py")], check=True, cwd=RACINE)
+
     os.makedirs(SORTIE, exist_ok=True)
     anciens = set(os.listdir(SORTIE))
     manifeste = {}
