@@ -108,3 +108,12 @@ Les décisions financières restent soumises aux règles du fondateur : les agen
 ## 7. Prochaine vérification de production, en lecture seule
 
 Exécuter `supabase/tests/diagnostic_cron_agents.sql` dans Supabase SQL Editor et examiner les résultats des jobs `radars`, `agent-apporteur` et `agent-journaliste`. Cette sortie permettra de décider si les anciens workflows GitHub redondants doivent être désactivés. Ne pas désactiver de déclencheur sur la base de la seule présence du code.
+
+
+## 8. Vérification complémentaire — migration vidéo
+
+- Le contrôle PR a terminé avec succès sur le commit `cbb26929c3f12548824b7cbb875fc123f70191c2`.
+- Le workflow de compilation des bundles fingerprintés a également terminé avec succès.
+- Le test de configuration de la migration 50 vérifie désormais la confidentialité du bucket, les opérations de signature, la restriction aux vidéos publiées/propriétaires/fondateur, le maintien de la politique d'upload et les droits de suppression du propriétaire/fondateur.
+- Ce test vérifie la définition des politiques dans `pg_policies` ; il ne remplace pas un test fonctionnel avec de vrais comptes de chaque rôle. La migration 50 n'a toujours pas été exécutée.
+- La PR n° 1 reste ouverte en brouillon et non fusionnée.
