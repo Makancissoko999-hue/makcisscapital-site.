@@ -2882,12 +2882,54 @@ function listePays() {
   for (const a of L) for (const b of L) { const c = a + b; if (exclus.has(c)) continue; try { const n = noms.of(c); if (n && n !== c) res.push(n); } catch (e) {} }
   return PAYS = [...new Set(res)].sort((x, y) => x.localeCompare(y, 'fr'));
 }
+// Ouvre une photo locale. createImageBitmap est privilégié, avec repli HTMLImageElement
+// pour les navigateurs mobiles qui ne l'implémentent pas ou refusent certains fichiers.
+async function ouvrirImageLocale(fichier) {
+  if (typeof createImageBitmap === 'function') {
+    try {
+      const bitmap = await createImageBitmap(fichier);
+      if (bitmap.width > 0 && bitmap.height > 0) {
+        return {
+          source: bitmap,
+          width: bitmap.width,
+          height: bitmap.height,
+          close: () => { if (typeof bitmap.close === 'function') bitmap.close(); }
+        };
+      }
+      if (typeof bitmap.close === 'function') bitmap.close();
+    } catch (e) {
+      // Certains navigateurs ou formats mobiles ne passent pas par createImageBitmap.
+    }
+  }
+
+  const url = URL.createObjectURL(fichier);
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      if (!img.naturalWidth || !img.naturalHeight) {
+        reject(new Error('La photo ne contient pas une image lisible.'));
+        return;
+      }
+      resolve({source: img, width: img.naturalWidth, height: img.naturalHeight, close: () => {}});
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      reject(new Error('Format photo non pris en charge par ce navigateur. Choisissez une photo JPG, PNG ou WebP.'));
+    };
+    img.src = url;
+  });
+}
+
 // Réduit la photo (max 1600 px, JPEG) pour qu'elle passe vite, même sur un petit réseau.
 async function compresser(fichier) {
-  const img = await createImageBitmap(fichier);
+  const img = await ouvrirImageLocale(fichier);
   const r = Math.min(1, 1600 / Math.max(img.width, img.height));
   const c = document.createElement('canvas'); c.width = Math.round(img.width * r); c.height = Math.round(img.height * r);
-  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+  const ctx = c.getContext('2d');
+  if (!ctx) { img.close(); throw new Error('Impossible de préparer cette photo sur cet appareil.'); }
+  try { ctx.drawImage(img.source, 0, 0, c.width, c.height); }
+  finally { img.close(); }
   return new Promise((ok, ko) => c.toBlob(b => b ? ok(b) : ko(new Error('Photo illisible')), 'image/jpeg', 0.85));
 }
 // Atelier photo intégré MAKCISS : galerie, appareil photo, recadrage, rotation, lumière et texte.
@@ -2932,8 +2974,8 @@ function creerAtelierPhotos(limite = 6) {
   async function editer(index) {
     const source = fichiers[index];
     let bitmap;
-    try { bitmap = await createImageBitmap(source); }
-    catch (e) { return; }
+    try { bitmap = await ouvrirImageLocale(source); }
+    catch (e) { zone.replaceChildren(alerte(erreurLisible(e))); return; }
 
     let rotation = 0;
     const ratio = h('select', {},
@@ -2964,7 +3006,7 @@ function creerAtelierPhotos(limite = 6) {
         const tc = temp.getContext('2d');
         tc.translate(temp.width / 2, temp.height / 2);
         tc.rotate(tourne * Math.PI / 180);
-        tc.drawImage(bitmap, -bitmap.width / 2, -bitmap.height / 2);
+        tc.drawImage(bitmap.source, -bitmap.width / 2, -bitmap.height / 2);
 
         let ar;
         if (ratio.value === 'original') ar = temp.width / temp.height;
