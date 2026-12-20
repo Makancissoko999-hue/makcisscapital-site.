@@ -3,7 +3,7 @@
 -- contournait donc le contrôle d'accès lors d'un téléchargement par URL publique.
 -- Les clients créent désormais des URL signées uniquement pour les vidéos publiées,
 -- leurs propres fichiers ou les fichiers gérés par le fondateur.
--- La suppression par l'auteur reste possible même après suppression de la ligne vidéo.
+-- Le propriétaire ou le fondateur peut supprimer le fichier même après suppression de la ligne vidéo.
 
 begin;
 
