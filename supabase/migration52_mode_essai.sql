@@ -149,20 +149,6 @@ SET public = false,
     file_size_limit = EXCLUDED.file_size_limit,
     allowed_mime_types = EXCLUDED.allowed_mime_types;
 
-DROP POLICY IF EXISTS "Essai read product photos authorized" ON storage.objects;
-CREATE POLICY "Essai read product photos authorized"
-ON storage.objects FOR SELECT TO authenticated
-USING (
-  bucket_id = 'essai-produits'
-  AND EXISTS (
-    SELECT 1
-    FROM public.essai_produits p
-    WHERE p.id::text = (storage.foldername(name))[2]
-      AND p.vendeur_id::text = (storage.foldername(name))[1]
-      AND (p.statut = 'publie' OR p.vendeur_id = (SELECT auth.uid()))
-  )
-);
-
 DROP POLICY IF EXISTS "Essai upload product photo own folder" ON storage.objects;
 CREATE POLICY "Essai upload product photo own folder"
 ON storage.objects FOR INSERT TO authenticated
@@ -338,6 +324,20 @@ DROP POLICY IF EXISTS "Essai seller delete own product" ON public.essai_produits
 CREATE POLICY "Essai seller delete own product"
 ON public.essai_produits FOR DELETE TO authenticated
 USING (vendeur_id = (SELECT auth.uid()));
+
+DROP POLICY IF EXISTS "Essai read product photos authorized" ON storage.objects;
+CREATE POLICY "Essai read product photos authorized"
+ON storage.objects FOR SELECT TO authenticated
+USING (
+  bucket_id = 'essai-produits'
+  AND EXISTS (
+    SELECT 1
+    FROM public.essai_produits p
+    WHERE p.id::text = (storage.foldername(name))[2]
+      AND p.vendeur_id::text = (storage.foldername(name))[1]
+      AND (p.statut = 'publie' OR p.vendeur_id = (SELECT auth.uid()))
+  )
+);
 
 DROP POLICY IF EXISTS "Essai order participants read" ON public.essai_commandes;
 CREATE POLICY "Essai order participants read"
