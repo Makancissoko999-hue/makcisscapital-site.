@@ -44,7 +44,6 @@ Dans Authentication > Email Templates :
 - Modifier aussi le modèle « Confirm signup » pour afficher `{{ .Token }}` : Supabase l'utilise pour les nouvelles adresses non confirmées lorsque la confirmation e-mail est activée. Les deux modèles doivent être configurés pour garantir un code à tous les membres.
 - Retirer les variables/lien `{{ .ConfirmationURL }}` des modèles utilisés par ce parcours ; sinon un membre peut encore se connecter avec un lien au lieu d'un code.
 - Vérifier le Site URL et les Redirect URLs autorisées pour `https://makcisscapital.com` et le domaine de test effectivement utilisé.
-- Vérifier le Site URL et les Redirect URLs autorisées pour `https://makcisscapital.com` et le domaine de test effectivement utilisé.
 - Configurer un SMTP personnalisé pour la production afin de fiabiliser la livraison et les volumes d'e-mails ; le service SMTP intégré de test Supabase est limité.
 
 Exemple de corps de message :
