@@ -82,7 +82,10 @@ try { var codeInv = new URLSearchParams(location.search).get('invite'); if (code
         data.forEach(function (p) {
           var carte = el('a', 'carte-produit'); carte.href = 'produit.html?id=' + p.id;
           var img = el('div', 'carte-produit-image');
-          if (p.photos && p.photos[0]) img.style.backgroundImage = 'url("' + photo(p.photos[0]) + '")'; else img.textContent = 'Pas de photo';
+          if (p.photos && p.photos[0]) {
+            var photoProduit = document.createElement('img'); photoProduit.src = photo(p.photos[0]); photoProduit.alt = p.titre || 'Photo du produit';
+            photoProduit.loading = 'lazy'; photoProduit.decoding = 'async'; img.appendChild(photoProduit);
+          } else img.textContent = 'Pas de photo';
           if (remise(p)) img.appendChild(el('span', 'badge-promo', '-' + remise(p) + ' %'));
           carte.appendChild(img);
           var corps = el('div', 'carte-produit-corps');
@@ -256,7 +259,10 @@ try { var codeInv = new URLSearchParams(location.search).get('invite'); if (code
       l.forEach(function (p) {
         var carte = el('a', 'carte-produit'); carte.href = 'produit.html?id=' + p.id;
         var img = el('div', 'carte-produit-image');
-        if (p.photos && p.photos[0]) img.style.backgroundImage = 'url("' + sbb.storage.from('produits').getPublicUrl(p.photos[0]).data.publicUrl + '")'; else img.textContent = 'Pas de photo';
+        if (p.photos && p.photos[0]) {
+          var photoProduit = document.createElement('img'); photoProduit.src = sbb.storage.from('produits').getPublicUrl(p.photos[0]).data.publicUrl;
+          photoProduit.alt = p.titre || 'Photo du produit'; photoProduit.loading = 'lazy'; photoProduit.decoding = 'async'; img.appendChild(photoProduit);
+        } else img.textContent = 'Pas de photo';
         carte.appendChild(img);
         var corps = el('div', 'carte-produit-corps');
         corps.appendChild(el('h3', null, p.titre));
