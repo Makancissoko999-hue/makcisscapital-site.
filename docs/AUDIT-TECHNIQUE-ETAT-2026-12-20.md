@@ -537,3 +537,19 @@ Cela peut signifier que ces objets ont été créés dans une migration SQL exé
 **Prochaine vérification :** exécuter `supabase/tests/diagnostic_flux_commercial.sql` dans Supabase SQL Editor et récupérer les résultats de ses sections 1 à 11. Il est en lecture seule. Les définitions SQL retournées pour `declarer_paiement_commande` et `repondre_paiement`, les RLS de `paiements` et la policy Storage `preuves` permettront d'établir les droits réellement appliqués. Ne pas lancer une migration de remplacement avant cette comparaison.
 
 Aucune table ou fonction de paiement n'a été créée ou modifiée au cours de cet audit.
+
+
+## 26. Stabilisation des workflows CI — validation réussie
+
+Les groupes de concurrence des deux workflows avaient une interpolation GitHub Actions invalide : `{{ github.ref }}` au lieu de `${{ github.ref }}`. Cette chaîne constante pouvait regrouper des exécutions distinctes ; le workflow de validation avait `cancel-in-progress: true`, ce qui expliquait des validations annulées.
+
+Correction dans la branche :
+- `.github/workflows/validate-branch.yml` : groupe désormais `validate-makciss-${{ github.ref }}`.
+- `.github/workflows/build-assets.yml` : groupe désormais `build-assets-${{ github.ref }}`.
+
+Contrôles du commit `a3e8ea71b5f431443fe83f7e0cd2b1e965439e8b` :
+- Validation complète : réussie (compilation syntaxique Python, JavaScript navigateur, Worker, Deno Edge Functions, build fingerprinté et contrôle des références HTML).
+- Construction des assets : réussie (build site, vérification des assets et commit des bundles générés sur la branche).
+- PR n° 1 : ouverte, brouillon, non fusionnée et mergeable au moment de ce contrôle.
+
+Ces résultats valident le pipeline de test et la compilation de la branche. Ils ne constituent pas une validation des permissions réelles Supabase ni un test fonctionnel de production. Aucun déploiement de production n'a été effectué.
