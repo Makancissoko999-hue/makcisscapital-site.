@@ -15,7 +15,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: validate-makciss-{{ github.ref }}
+  group: validate-makciss-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
