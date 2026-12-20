@@ -44,9 +44,10 @@ jobs:
           grep -F 'Le TOTP du compte fondateur est obligatoire.' assets/app.js
       - name: Verify the OTP Auth configuration guide
         run: |
-          grep -F '{{ .Token }}' supabase/AUTH-OTP-001.md
           grep -F 'Magic Link' supabase/AUTH-OTP-001.md
-          grep -F 'Confirm signup' supabase/AUTH-OTP-001.md
+          grep -F 'signInWithOtp({ shouldCreateUser: true })' supabase/AUTH-OTP-001.md
+          grep -F 'Le modèle « Confirm signup » n\x27est pas utilisé' supabase/AUTH-OTP-001.md
+          grep -F '{{ .Token }}' supabase/AUTH-OTP-001.md
           grep -F 'Custom Access Token' supabase/AUTH-OTP-001.md
           grep -F 'public.makciss_access_token_otp_only' supabase/AUTH-OTP-001.md
           grep -F "'password', 'magiclink', 'recovery'" supabase/AUTH-OTP-001.md
