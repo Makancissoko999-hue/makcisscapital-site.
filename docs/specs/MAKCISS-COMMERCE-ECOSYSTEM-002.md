@@ -133,6 +133,16 @@ Fonctions et écrans commerciaux existants retrouvés :
 Ces constats sont des points d'audit, pas une autorisation à créer immédiatement toutes les tables proposées ci-dessous.
 
 ### 3.2 État actuel des pays, tarifs et moyens de paiement
+Le contrôle du client dans `assets/app.js` confirme les problèmes d'expérience suivants :
+- L'inscription historique demande le téléphone et le pays dans deux champs texte libres ; elle ne détecte pas automatiquement le pays, ne normalise pas le pays en code ISO et ne compare pas le pays du téléphone.
+- L'écran vendeur `vueArgent()` affiche les choix de paiement de la constante globale `MOYENS`, sans filtrage par pays vérifié.
+- Le texte des plans affiche simultanément « EUR ou XOF / mois » à tous les membres, sans utiliser le pays du compte.
+- Les moyens utilisés pour régler MAKCISS (`moyens_makciss`) sont chargés par le seul critère `actif = true`, sans champ pays, devise, prestataire ou type d'opération.
+- Les préférences du vendeur (`paiement_vendeur.moyens`) sont stockées comme une liste de textes sans code pays ni référence vérifiée au compte de paiement.
+- Le tableau fondateur présente les moyens MAKCISS et les tarifs de manière globale, alors que les comptes et les encaissements ont des pays et devises différents.
+
+Ces constats concordent avec les données agrégées ci-dessus : aucun moyen MAKCISS actif et aucun moyen vendeur n'est configuré. Le futur écran ne doit donc pas déduire qu'un moyen est utilisable du seul fait qu'il figure dans la constante de l'interface.
+
 
 Une vérification agrégée de Supabase a constaté :
 - 3 plans tarifaires actifs : Gratuit (0 EUR / 0 XOF), Pro (5 EUR / 3 000 XOF), Entreprise (20 EUR / 13 000 XOF).
@@ -309,8 +319,18 @@ Ces entités sont proposées pour combler les écarts. Elles ne doivent pas êtr
 | `fulfillment_events` | Préparation, tracking, livraison et preuve | `commandes` |
 | `returns_cases` | Retours, remboursements, litiges | `commandes`, `paiements` |
 | `academy_products` | Cours publiables, versions, prix, droits et validation | `prive_academie` |
+| `country_payment_capabilities` | Matrice pays/devise/prestataire/méthode/opération/statut de validation | comptes PSP serveur, `moyens_makciss` |
+| `country_pricing` | Prix local par pays, devise, service/plan, période et règle fiscale | `formules`, catalogue |
+| `country_verifications` | Pays déclaré/détecté/téléphone vérifié, état de cohérence et revue humaine | `profils`, Auth OTP |
+| `payout_accounts` | Pays légal, bénéficiaire et compte de règlement vérifié, avec jeton secret référencé | partenaires PSP, `paiement_vendeur` |
 
 ### Règles de schéma
+
+- `profils.pays` reste temporairement comme libellé historique ; ajouter un `pays_code` ISO 3166-1 alpha-2 et un état de vérification, avec migration en lecture/écriture rétrocompatible.
+- La migration des valeurs pays existantes doit produire une liste de correspondances proposées. Les valeurs non reconnues ou ambiguës passent en revue manuelle : aucune conversion silencieuse d'une valeur comme `malai`.
+- Les données du compte, du téléphone, de l'IP, de l'adresse de livraison et du bénéficiaire légal sont stockées séparément.
+- Ne pas persister la latitude/longitude GPS précise pour la seule création du compte ; la demander seulement pour un cas d'usage et après permission.
+- Les tables de capacités et les références de comptes PSP sont privées au serveur/fondateur ; le navigateur reçoit uniquement la liste filtrée et non les jetons ou les données sensibles.
 
 - Clé unique sur `(provider, external_shop_id, external_id)` quand le modèle s'y prête.
 - Idempotence sur identifiants d'événements et de transactions externes.
