@@ -510,3 +510,30 @@ En revanche, la comparaison n'inclut pas explicitement `adresse_livraison`, `tel
 - Garder le workflow de commande existant et faire correspondre les modifications aux nouveaux contrats de lecture différenciés décrits à la section 23.
 
 Aucun changement de trigger n'a été exécuté.
+
+
+## 25. Traçabilité incomplète du sous-système `paiements`
+
+### Objets utilisés par le front-end
+Le portefeuille appelle actuellement :
+- la table `public.paiements` pour les paiements entre client et vendeur ;
+- `declarer_paiement_commande(p_commande, p_moyen, p_reference, p_preuve)` pour déclarer le règlement ;
+- `repondre_paiement(p_paiement, p_recu, p_motif)` pour que le vendeur confirme ou conteste ;
+- le bucket Storage `preuves` pour recevoir le justificatif.
+
+La table `paiement_vendeur` définie dans la migration 14 est différente : elle stocke les moyens et instructions de paiement acceptés par le vendeur. Les factures `factures` représentent les sommes dues à MAKCISS. Ces trois objets ne doivent pas être confondus.
+
+### Écart documentaire
+Dans les fichiers de migration versionnés examinés, `schema.sql` et les migrations conservées définissent `paiement_vendeur` et `factures`, mais je n'ai pas retrouvé la définition SQL de la table `paiements`, ni les corps de `declarer_paiement_commande` et `repondre_paiement`. Le scénario `scenario_argent_tv.sql` les utilise et le diagnostic commercial cherche expressément ces objets dans la base.
+
+Cela peut signifier que ces objets ont été créés dans une migration SQL exécutée directement dans Supabase et non versée au dépôt, ou qu'ils proviennent d'une version de base plus récente que l'historique conservé. Le dépôt ne permet pas de trancher.
+
+### Risques et action requise
+- Impossible de valider statiquement les restrictions exactes : qui peut déclarer, confirmer, contester, remplacer une preuve ou modifier un montant.
+- Impossible de confirmer l'unicité d'un paiement par commande, le verrouillage contre les doubles déclarations, ou l'idempotence d'une confirmation.
+- Impossible de démontrer, depuis le seul dépôt, que le montant de paiement est calculé par la base depuis la commande et ne peut pas être choisi par le navigateur.
+- Le portefeuille doit traiter les erreurs de lecture des tables `commandes`, `paiements` et `factures` comme de vraies erreurs, et ne jamais les transformer en soldes nuls. Le front-end a été corrigé sur la branche pour prendre aussi en compte l'erreur de lecture des factures.
+
+**Prochaine vérification :** exécuter `supabase/tests/diagnostic_flux_commercial.sql` dans Supabase SQL Editor et récupérer les résultats de ses sections 1 à 11. Il est en lecture seule. Les définitions SQL retournées pour `declarer_paiement_commande` et `repondre_paiement`, les RLS de `paiements` et la policy Storage `preuves` permettront d'établir les droits réellement appliqués. Ne pas lancer une migration de remplacement avant cette comparaison.
+
+Aucune table ou fonction de paiement n'a été créée ou modifiée au cours de cet audit.
