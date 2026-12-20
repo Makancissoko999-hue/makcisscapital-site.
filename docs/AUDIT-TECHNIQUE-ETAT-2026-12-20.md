@@ -1146,3 +1146,47 @@ Il s'agit donc d'un défaut de conception transversal et d'une protection fragil
 - Avant déploiement, vérifier les policies et privilèges réels de chaque table affectée, puis tester les triggers sur la base de staging.
 
 **Priorité élevée :** cette fonction est une dépendance commune à plusieurs contrôles métier. La remplacer sans cartographier chaque appel pourrait bloquer les agents, les validations de produits, les vidéos, les promotions et les opérations de commande. Aucune fonction ni permission de production n'a été modifiée.
+
+
+## 44. Envoi d'emails à des fournisseurs trouvés dans des avis publics — blocage juridique avant activation
+
+### Ce que fait réellement le code
+- `prive_fournisseurs` contient des adresses email de fournisseurs, obtenues à partir de données d'achats/attributions publiques.
+- `analyser_invitation()` donne un bonus de qualité quand un email public existe et décide `envoyer` en fonction du délai, du secteur, du fournisseur, de la correspondance email/domaine et de l'absence de désinscription.
+- L'analyse ne vérifie pas l'existence d'une demande préalable ou d'une autorisation expresse du destinataire à recevoir des emails commerciaux.
+- `envoyer-invitations` transmet ensuite à Resend une proposition commerciale MAKCISS (accompagnement d'offre, commission d'apport si le marché est gagné), avec un lien de désinscription.
+- Le texte de confidentialité public décrit surtout les données des membres inscrits ; il ne décrit pas clairement la collecte de coordonnées professionnelles issues de sources publiques, leur source exacte, ni leur utilisation pour des invitations commerciales.
+
+### Exigences espagnoles vérifiées
+Le texte consolidé officiel de la Ley 34/2002 (LSSI), tel qu'affiché par le BOE et dont la dernière mise à jour publiée indiquée est le 23 janvier 2025, prévoit à l'article 21 :
+- interdiction des communications publicitaires ou promotionnelles par email qui n'ont pas été demandées ou expressément autorisées au préalable ;
+- exception limitée lorsqu'il existe une relation contractuelle préalable, les coordonnées ont été obtenues licitement, et les communications portent sur des produits/services propres similaires à ceux déjà contractés ;
+- procédure simple et gratuite d'opposition dans les communications, et une adresse électronique ou autre adresse électronique valable permettant d'exercer ce droit.
+
+Un fournisseur trouvé dans un avis public d'attribution, sans relation contractuelle MAKCISS antérieure ni consentement déjà obtenu, ne correspond pas à l'exception décrite par le code de loi. Le lien de désinscription est une protection utile, mais il ne remplace pas l'autorisation préalable exigée pour une communication commerciale qui entre dans le champ de l'article 21.
+
+Source officielle : https://www.boe.es/buscar/act.php?id=BOE-A-2002-13758 (article 20–22 ; version consolidée affichée par le BOE, dernière mise à jour publiée : 23/01/2025).
+
+### Données professionnelles et RGPD
+L'AEPD indique que l'intérêt légitime pour traiter des données professionnelles de personnes travaillant pour une personne morale peut être présumé dans certaines limites : seules les données nécessaires à leur localisation professionnelle, et uniquement pour maintenir des relations avec les personnes morales pour lesquelles elles travaillent. Cette indication concerne la base de traitement de données de contact ; elle ne supprime pas les exigences spécifiques de l'article 21 LSSI pour l'envoi d'emails commerciaux.
+
+L'article 14 RGPD et les indications AEPD sur les données obtenues indirectement exigent, en principe, que la personne soit informée au plus tard au premier contact de l'identité du responsable, des finalités et bases juridiques, des catégories de données, de la source (y compris si elle est publique), des destinataires et des droits applicables. Le message actuel dit seulement que l'entreprise apparaît dans un avis public, et le lien va au site général ; il ne fournit pas une notice spécifique indiquant l'origine détaillée des données et les informations de traitement. La politique de confidentialité actuelle ne décrit pas ce traitement de prospection.
+
+Sources officielles :
+- AEPD, données de contact professionnels : https://www.aepd.es/preguntas-frecuentes/2-tus-obligaciones-como-responsable-del-tratamiento/2-aplicacion-de-la-normativa/FAQ-0203-sobre-la-aplicacion-del-rgpd-a-los-datos-de-contacto
+- AEPD, information lorsque les données n'ont pas été obtenues directement : https://www.aepd.es/preguntas-frecuentes/2-tus-obligaciones-como-responsable-del-tratamiento/6-el-deber-de-informacion/FAQ-0218-que-informacion-debe-facilitarse-cuando-los-datos-no-se-hayan-obtenido-directamente-del-afectado
+- RGPD, article 14 (texte officiel via BOE) : https://www.boe.es/buscar/doc.php?id=DOUE-L-2016-80807
+
+### Conclusion opérationnelle
+**L'envoi automatique d'emails de prospection aux fournisseurs extraits d'avis publics ne doit pas être activé sur la seule base de l'adresse publique et d'un lien de désinscription.** Le réglage est codé désactivé par défaut ; conserver ce réglage à `non` tant qu'un juriste compétent n'a pas validé la base légale et le parcours de consentement pour les pays des destinataires.
+
+### Correction technique recommandée — ne pas créer un deuxième moteur d'envoi
+- Faire évoluer le registre existant des fournisseurs et le flux d'invitation pour exiger une preuve de droit de contact avant toute décision `envoyer` : consentement préalable documenté, demande explicite du fournisseur, ou autre exception validée et tracée.
+- La seule mention « email public » ne doit plus ajouter de score de conformité ni suffire à rendre une invitation admissible.
+- Enregistrer pour chaque adresse le type de base légale retenue, la date, la source précise, le périmètre autorisé, la preuve et la date de révision ; les adresses sans preuve restent en statut `à vérifier` et ne sont jamais transmises à Resend.
+- Ajouter une notice d'information Article 14 spécifique aux coordonnées professionnelles issues de sources publiques, avec origine, catégories, finalités, base juridique, destinataires/prestataires et droits ; la présenter au premier contact lorsque la loi l'exige.
+- Ajouter des tests négatifs : email public sans consentement = bloqué ; email explicitement autorisé avec preuve = admissible selon validation juridique ; désinscription = bloquée définitivement ; relation contractuelle antérieure = seulement si l'exception de l'article 21 s'applique réellement.
+- Conserver les protections existantes : désinscription gratuite, limite d'une invitation par entreprise / 30 jours, quota quotidien et validation humaine des invitations lorsque l'envoi automatique est désactivé.
+
+### Limites
+L'analyse ci-dessus identifie un risque sérieux à partir du fonctionnement prévu du code et des textes officiels espagnols/UE. La qualification juridique définitive dépend de la nature précise de chaque message, de la relation avec chaque entreprise, du pays du destinataire et de la situation de la personne contactée. Une validation par un juriste espagnol de la communication commerciale et de la protection des données est nécessaire avant toute activation. Aucun email n'a été envoyé pendant l'audit et aucune configuration `envoi_auto` n'a été changée.
