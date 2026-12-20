@@ -284,3 +284,58 @@ Sur la tête `adbc949f6ca8ba0a6480f37733a790f3f117842b` :
 - **Affaire Radar / marché public :** le message du Négociateur affiche le pourcentage d'apport ; le vendeur peut contre-proposer, et cette fonction est explicitement limitée à `genre = 'radar'`. Le fondateur peut décider ou définir à l'avance un seuil d'acceptation automatique.
 - **Affaire Demande / acheteur de la marketplace :** le message vendeur indique que « la commission MAKCISS habituelle s'applique quand la vente est livrée », mais n'affiche pas dans ce message le taux précis ni un mécanisme de contre-proposition équivalent. La commission catalogue est ensuite facturée par le trigger de commande, au taux de la formule vendeur lue au passage à `livree`.
 - Ces deux mécanismes ont des finalités différentes : commission d'apport sur le marché gagné d'un côté, commission de vente catalogue de l'autre. Ils ne doivent pas être fusionnés. Le point à corriger est la preuve d'acceptation des conditions exactes applicables à chaque parcours, pas la création d'une troisième commission.
+
+
+## 15. Audit des secrets serveur et des fonctions Edge
+
+### Bonnes protections confirmées
+- `prive_config` est verrouillée par RLS ; la migration 9 révoque les droits de lecture/écriture aux rôles `anon` et `authenticated`.
+- Les fonctions Edge `radars`, `envoyer-push` et `envoyer-invitations` construisent leur client Supabase avec `SUPABASE_SERVICE_ROLE_KEY` lue dans l'environnement Deno, pas avec une constante codée en dur.
+- `RESEND_API_KEY` est elle aussi lue dans l'environnement de la fonction d'envoi. Aucune valeur de secret n'a été lue ni ajoutée au dépôt pendant cet audit.
+- Le dépôt ignore `agents/cle.txt`, emplacement local de la clé agent.
+
+### Risque : un même secret partagé entre plusieurs services
+Le code des trois fonctions Edge consulte la même valeur `prive_config.push_secret` :
+- `radars` : autorise le déclenchement de la collecte et du traitement des six missions serveur ;
+- `envoyer-push` : autorise l'envoi d'une notification vers les appareils d'un membre ;
+- `envoyer-invitations` : autorise la préparation et l'envoi d'emails externes, lorsque l'option fondateur et le service email sont actifs.
+
+Conséquence : une compromission de ce secret sur un seul chemin élargirait potentiellement l'accès à plusieurs services sans rapport direct. Ce n'est pas la preuve que le secret a été divulgué ; c'est un défaut de cloisonnement.
+
+**Correction recommandée :** séparer les secrets (`radars_secret`, `push_secret`, `invitations_secret`), limiter chaque secret à son endpoint, migrer les appels pg_net et l'éventuel ordonnanceur externe, puis effectuer une rotation coordonnée. L'ordonnanceur exact de `envoyer-invitations` n'est pas déclaré dans les migrations examinées : il faut identifier sa configuration réelle avant de modifier son secret, afin de ne pas interrompre le service.
+
+### Risque : rotation du secret Push à coordonner
+`envoyer-push` met en cache dans une variable de module `push_secret` et les clés VAPID après la première lecture de `prive_config`. Modifier uniquement la valeur en base peut donc laisser des instances Edge déjà chaudes avec l'ancienne valeur. Une rotation devra inclure le redéploiement/recyclage des instances et un test d'envoi réel.
+
+### Limite d'accès à la clé de service
+Le code montre que la clé de service vient de l'environnement Deno, mais le dépôt ne permet pas de vérifier les secrets réellement configurés dans le tableau de bord Supabase, leurs dates de rotation, ni les personnes ayant accès à ces paramètres. Ces contrôles restent à faire dans le compte de production ; aucun secret ne doit être copié dans GitHub, le navigateur ou un rapport.
+
+## 16. Fiabilité des invitations commerciales automatiques
+
+### Risque de double envoi en cas d'appels simultanés ou de reprise
+- `invitations_pretes()` lit les affaires au statut `brouillon_fournisseur` jugées `envoyer`, mais ne réserve pas ces affaires et ne les fait pas passer dans un état intermédiaire avant de les renvoyer à l'Edge Function.
+- Deux appels simultanés à `envoyer-invitations` peuvent donc obtenir les mêmes brouillons avant que l'un des appels ait écrit le statut d'envoi.
+- Après un envoi Resend réussi, l'Edge Function appelle `marquer_invitation_envoyee()` mais ne vérifie pas le champ `error` du résultat RPC. Elle incrémente `ok` même si la mise à jour de la base échoue.
+- Si l'écriture d'état échoue après l'envoi externe, l'affaire peut rester en brouillon et être renvoyée lors d'un passage ultérieur.
+
+Ce scénario décrit une possibilité technique du code, pas une preuve que des emails ont déjà été envoyés en double. Le dépôt ne révèle pas la configuration réelle du déclencheur externe.
+
+**Correction recommandée :** introduire une réservation transactionnelle avec verrouillage de lignes (`FOR UPDATE SKIP LOCKED`) ou mécanisme équivalent, état `en_cours` avec expiration, clé d'idempotence stable par affaire, vérification obligatoire de la réponse RPC de marquage, puis mécanisme de reprise contrôlé. L'envoi externe et l'enregistrement DB ne formant pas une transaction distribuée, le design doit également traiter les délais d'attente et les réponses ambiguës du fournisseur d'email.
+
+### Garde-fous à préserver
+- Le réglage `envoi_auto` est initialisé à `non` par défaut et ne peut être modifié que par le fondateur avec la double protection.
+- Le quota quotidien est borné entre 1 et 50.
+- L'analyse vérifie l'absence de désinscription et une fenêtre de 30 jours pour les invitations déjà envoyées.
+- L'email contient un lien de désinscription ; la liste d'opposition est consultée à l'analyse.
+- Ne pas désactiver ces protections lors d'une refonte du mécanisme de réservation.
+
+## 17. Revue du sens de « contexte serveur »
+
+La fonction `public.contexte_serveur()` retourne actuellement `auth.uid() is null`. Or cette condition vaut également pour une requête anonyme : l'absence d'utilisateur authentifié n'identifie donc pas, à elle seule, un serveur de confiance.
+
+Dans les migrations consultées, les principales tables protégées par les triggers concernés (`profils`, `produits`, `verifications`, `commandes`) ne donnent pas actuellement de droits d'écriture au rôle `anon`. Cela limite l'exploitabilité directe dans la configuration déclarée. Le constat est néanmoins une faiblesse de conception : toute future table ouverte à l'écriture anonyme qui réutiliserait ces triggers pourrait hériter d'un contournement.
+
+**Correction recommandée :** remplacer le test « auth.uid() absent » par une preuve de rôle serveur explicite (`service_role` ou contexte de migration/base contrôlé), avec tests séparés pour `anon`, `authenticated`, `service_role` et l'exécution SQL administrative. Auditer tous les appels à `contexte_serveur()` avant de modifier cette fonction, car certains scénarios SQL et triggers historiques s'appuient sur son comportement.
+
+### État
+Ces constats proviennent de l'inspection statique du code sur la branche d'audit. Ils ne prouvent ni fuite de secret ni doublon d'email en production. Aucune valeur de secret n'a été consultée, aucune configuration de service n'a été modifiée et aucun email n'a été envoyé pendant l'audit.
