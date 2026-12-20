@@ -25,7 +25,8 @@ CREATE TABLE IF NOT EXISTS public.essai_produits (
   statut text NOT NULL DEFAULT 'publie'
     CHECK (statut IN ('brouillon', 'publie', 'archive')),
   cree_le timestamptz NOT NULL DEFAULT now(),
-  modifie_le timestamptz NOT NULL DEFAULT now()
+  modifie_le timestamptz NOT NULL DEFAULT now(),
+  CONSTRAINT essai_produits_id_owner_key UNIQUE (id, owner_id)
 );
 
 CREATE INDEX IF NOT EXISTS essai_produits_owner_date_idx
@@ -50,10 +51,6 @@ CREATE TABLE IF NOT EXISTS public.essai_commandes (
     REFERENCES public.essai_produits (id, owner_id)
     ON DELETE RESTRICT
 );
-
--- Nécessaire pour la clé étrangère composite de propriété.
-CREATE UNIQUE INDEX IF NOT EXISTS essai_produits_id_owner_uidx
-  ON public.essai_produits (id, owner_id);
 
 CREATE INDEX IF NOT EXISTS essai_commandes_owner_date_idx
   ON public.essai_commandes (owner_id, cree_le DESC);
