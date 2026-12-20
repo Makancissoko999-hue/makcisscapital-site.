@@ -581,6 +581,21 @@ Aucune intégration ne passe en production sans :
 10. approbation explicite du fondateur.
 
 
+## 12. Prochain développement recommandé
+
+Le prochain lot sera **Phase 0 — Extension du cockpit Revenus et du portefeuille par pays**, pas la création d'un deuxième tableau de bord.
+
+1. Cartographier les transitions actuelles de `affaires`, `factures`, `paiements`, `commandes` et `prive_radar`.
+2. Écrire les tests SQL sur la déduplication, les commissions, la livraison, la confirmation humaine, la cohérence pays/téléphone et les accès croisés.
+3. Concevoir une migration de pays ISO et d'état de vérification, avec traitement manuel des anciennes valeurs ambiguës ; ne pas convertir les valeurs pays de comptes existants sans validation.
+4. Ajouter le service serveur de détection pays Cloudflare et le parcours d'inscription pays + téléphone OTP, avec GPS facultatif et gestion des cas de voyage/VPN.
+5. Étendre `vueArgent` et `vueAffaires` pour afficher les opportunités, commissions potentielles/en attente/validées, encaissements vérifiés et marge nette dans la devise appropriée.
+6. Remplacer la liste universelle des paiements par le moteur de disponibilité serveur, basé sur pays vérifié, devise, prestataire, compte marchand, opération et activation réelle.
+7. Afficher la prochaine action de l'orchestrateur, sa preuve, son coût estimé et le niveau de validation humaine requis.
+8. Préparer les connecteurs externes par adaptateurs séparés après que les tests du socle existant soient verts.
+
+Ce choix réutilise l'interface et les règles financières existantes. Il ne fait apparaître aucune méthode de paiement non configurée et ne lance pas un nouveau service de paiement tant que le prestataire, le pays et les opérations n'ont pas été vérifiés.
+
 ## 13. Expérience utilisateur 2026–2027 et assistant IA
 
 L'objectif UX est une application mobile-first, rapide, lisible, cohérente, accessible et localisée, sans surcharge de menus ni promesses trompeuses.
@@ -623,16 +638,3 @@ Le système peut proposer une amélioration ou un apprentissage ; un humain vali
 - Accessibilité, internationalisation et formats locaux de date, nombre, devise et téléphone.
 - Journaux d'erreurs sans exposer de secrets ni de données personnelles.
 - Déploiements progressifs, tests de régression et possibilité de retour arrière.
-
-## 12. Prochain développement recommandé
-
-Le prochain lot sera **Phase 0 — Extension du cockpit Revenus existant**, pas la création d'un deuxième tableau de bord.
-
-1. Cartographier les transitions actuelles de `affaires`, `factures`, `paiements`, `commandes` et `prive_radar`.
-2. Écrire des tests SQL sur la déduplication, les commissions, la livraison, la confirmation humaine et les accès croisés.
-3. Étendre `vueArgent` et `vueAffaires` pour faire apparaître ensemble les opportunités, affaires à valider, montants estimés, commissions potentielles, factures dues, paiements déclarés, montants confirmés et versements réellement rapprochés.
-4. Ajouter des filtres par canal, secteur, pays, partenaire, devise et vendeur sans modifier la signification des chiffres déjà affichés.
-5. Afficher la prochaine action proposée par l'orchestrateur, sa preuve, son coût estimé et le niveau de validation humaine requis.
-6. Préparer les connecteurs par adaptateurs séparés après que les tests du socle existant soient verts.
-
-Ce choix réutilise l'interface et les règles financières déjà présentes. Il prépare les nouveaux canaux sans engager de coûts de partenaire, inventaire ou publicité avant d'avoir prouvé la chaîne de revenu existante.
