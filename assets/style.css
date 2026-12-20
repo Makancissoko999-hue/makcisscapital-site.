@@ -737,3 +737,17 @@ body:not(.cat-mode-vitrine) #vitrine{display:none}
   mix-blend-mode:normal !important;
   box-shadow:none !important;
 }
+
+
+/* Vitrine publique : aucune image d'arrière-plan ne doit recouvrir la photo du produit. */
+.carte-produit-image {
+  background-image:none !important;
+  background-color:#fff !important;
+}
+.carte-produit-image img {
+  background-image:none !important;
+  opacity:1 !important;
+  filter:none !important;
+  mix-blend-mode:normal !important;
+  object-fit:contain !important;
+}
