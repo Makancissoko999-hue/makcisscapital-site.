@@ -634,3 +634,34 @@ La protection MFA fonctionne pour un fondateur qui l'a déjà enrôlée. Mais el
 5. Ajouter des scénarios : fondateur sans facteur refusé ; facteur en attente refusé ; facteur vérifié en `aal1` refusé ; facteur vérifié en `aal2` autorisé ; retrait du dernier facteur bloqué.
 
 **Important :** ne pas modifier la fonction en production avant d'avoir confirmé l'enrôlement TOTP du propriétaire. La rendre obligatoire trop tôt pourrait verrouiller le compte fondateur et bloquer toutes les opérations administratives. Aucune configuration MFA ou politique d'authentification n'a été modifiée pendant cet audit.
+
+
+## 29. Vérification du lien de désinscription — jeton imprévisible confirmé
+
+La table `affaires` reçoit un champ `jeton uuid not null default gen_random_uuid()` et un index unique. La fonction publique `se_desinscrire(uuid)` ne modifie que l'adresse email associée au jeton exact ; elle ajoute cette adresse à la liste d'opposition et marque les invitations correspondantes comme refusées.
+
+Le jeton UUID aléatoire généré côté base est un bon mécanisme de lien non devinable dans le modèle versionné. Je n'ai pas trouvé de fonction publique qui permette de lister les jetons ou les affaires. La fonction ne révèle pas l'adresse email dans son résultat, seulement `ok` ou `inconnu`.
+
+**Conclusion :** pas de défaut évident de contrôle d'accès dans le flux de désinscription examiné. Il faut préserver la génération aléatoire et l'unicité du jeton ; ne jamais remplacer le jeton par l'ID séquentiel d'une affaire ou une valeur fournie par le navigateur.
+
+## 30. Formulaire public de partenariat — limite anti-abus non atomique
+
+La table `partenariats` accepte les propositions anonymes et authentifiées. La politique de lecture/traitement est réservée au fondateur ; les champs sont bornés par contraintes (longueurs, email, type). Le trigger impose le statut `nouvelle` et la date serveur, et limite à 5 demandes par email sur 24 h et 60 demandes globales sur une heure.
+
+Cependant, le contrôle anti-abus fait un simple `count(*)` avant insertion, sans verrouillage transactionnel ni compteur atomique. Des insertions simultanées peuvent toutes constater un nombre inférieur au seuil puis dépasser la limite. Le plafond horaire global est aussi vulnérable à une rafale distribuée avant que les autres transactions ne voient leurs insertions.
+
+**Correction recommandée :** remplacer le comptage concurrent par un compteur atomique (clé email + fenêtre) ou une limite Cloudflare Turnstile/rate limit, tout en gardant les contraintes de données et la réception anonyme. Ajouter des tests de charge concurrents. Le seuil actuel doit rester un plafond métier, pas devenir un mécanisme de sécurité présumé suffisant.
+
+## 31. Risque transversal confirmé : `contexte_serveur()` ne prouve pas l'identité serveur
+
+La fonction retourne `auth.uid() is null` et elle est exécutable par `anon` et `authenticated`. Une requête anonyme a précisément `auth.uid() = null) ; elle satisfait donc cette fonction comme un appel serveur.
+
+Les triggers concernés utilisent ce résultat pour contourner certaines protections de profil, de commande et de produit, et les fonctions d'invitation l'utilisent pour autoriser des opérations réservées au serveur. Dans les policies versionnées actuelles, plusieurs tables n'accordent pas d'écriture à `anon`, ce qui réduit certaines voies d'accès direct. Mais la fonction reste une mauvaise frontière de confiance : tout endpoint/RPC anonyme qui obtiendrait un chemin d'écriture ou tout nouveau droit accordé plus tard pourrait transformer cette hypothèse en contournement.
+
+**Correction recommandée :**
+- Ne jamais traiter `auth.uid() IS NULL` comme une authentification serveur.
+- Remplacer les appels concernés par un contrôle de rôle SQL réel (par exemple `auth.role() = 'service_role'`) ou une fonction privée non exécutable par `anon`/membres, en vérifiant le comportement des tâches pg_cron et des migrations.
+- Pour les opérations serveur qui ont besoin d'un secret applicatif, utiliser un secret distinct par service et le vérifier côté Edge avant d'appeler une RPC strictement réservée à `service_role`.
+- Ajouter tests négatifs sous `anon`, `authenticated` et tests positifs sous `service_role`, plus scénarios de trigger déclenchés par les flux légitimes.
+
+Ce correctif est prioritaire mais transversal : ne pas changer seulement le corps de la fonction sans inventorier chaque trigger et job qui s'appuie sur elle. Aucune fonction ni permission de production n'a été modifiée.
