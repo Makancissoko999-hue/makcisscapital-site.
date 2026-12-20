@@ -1,5 +1,5 @@
 // MAKCISS CAPITAL : notifications sur le téléphone, installation et page hors connexion.
-const CACHE = 'makciss-v3';
+const CACHE = 'makciss-v4';
 const DE_BASE = ['/offline.html', '/assets/icone-192.png', '/assets/logo.svg'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(DE_BASE)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => e.waitUntil(
