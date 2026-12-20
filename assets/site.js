@@ -86,9 +86,9 @@ try { var codeInv = new URLSearchParams(location.search).get('invite'); if (code
             var photoProduit = document.createElement('img'); photoProduit.src = photo(p.photos[0]); photoProduit.alt = p.titre || 'Photo du produit';
             photoProduit.loading = 'lazy'; photoProduit.decoding = 'async'; img.appendChild(photoProduit);
           } else img.textContent = 'Pas de photo';
-          if (remise(p)) img.appendChild(el('span', 'badge-promo', '-' + remise(p) + ' %'));
           carte.appendChild(img);
           var corps = el('div', 'carte-produit-corps');
+          if (remise(p)) corps.appendChild(el('span', 'badge-promo en-ligne', '-' + remise(p) + ' %'));
           corps.appendChild(el('h3', null, p.titre));
           corps.appendChild(el('p', 'prix', Number(p.prix).toLocaleString(LOC) + ' ' + p.devise + ' / ' + p.unite));
           if (remise(p)) corps.appendChild(el('s', 'prix-barre', Number(p.prix_barre).toLocaleString(LOC) + ' ' + p.devise));
@@ -106,9 +106,9 @@ try { var codeInv = new URLSearchParams(location.search).get('invite'); if (code
             var c = el('a', 'carte-produit carte-exemple'); c.href = 'app.html#exemple/' + e.id;
             c.setAttribute('aria-label', 'Exemple : ' + e.titre + '. Essayer de l’acheter.');
             var img = el('div', 'carte-produit-image'); img.innerHTML = window.MakExemples.dessin(e);
-            img.appendChild(el('span', 'ruban-exemple', 'EXEMPLE'));
             c.appendChild(img);
             var corps = el('div', 'carte-produit-corps');
+            corps.appendChild(el('span', 'ruban-exemple statique', 'EXEMPLE'));
             corps.appendChild(el('h3', null, e.titre));
             corps.appendChild(el('p', 'prix', Number(e.prix).toLocaleString(LOC) + ' ' + e.devise + ' / ' + e.unite));
             corps.appendChild(el('p', 'meta', 'Livre : ' + e.pays.join(', ')));
