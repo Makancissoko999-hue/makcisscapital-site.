@@ -37,9 +37,9 @@ BEGIN
 
   IF NOT EXISTS (
     SELECT 1 FROM storage.buckets
-    WHERE id = 'essai-produits' AND public IS TRUE
+    WHERE id = 'essai-produits' AND public IS FALSE
   ) THEN
-    RAISE EXCEPTION 'Trial product images bucket must be public for published demo product cards';
+    RAISE EXCEPTION 'Trial product images bucket must remain private';
   END IF;
 
   IF NOT EXISTS (
