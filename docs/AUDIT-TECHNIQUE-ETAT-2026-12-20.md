@@ -1,0 +1,97 @@
+# MAKCISS CAPITAL — audit technique et état des travaux
+
+**État au 20 décembre 2026 — branche de travail uniquement**
+
+Ce document distingue les faits visibles dans le dépôt et les captures Cloudflare des points qui nécessitent encore une vérification sur les services de production. Il ne constitue pas une autorisation de fusion, de migration SQL ou de déploiement.
+
+## 1. Architecture observée
+
+- **Site public** : fichiers statiques publiés depuis le dépôt GitHub Pages. Le fichier `CNAME` contient `makcisscapital.com`.
+- **Moteur Worker** : `makcisscapital-site`, accessible par `makcisscapital-site.makancissoko999.workers.dev`. Le front-end appelle directement cette URL pour les API et les images.
+- **Base et authentification** : Supabase, projet `enwpmycfpbuavyvihiov`.
+- **Ressources Cloudflare visibles dans le tableau de bord** : bindings `AI`, `ASSETS`, `EXEMPLES`.
+- **KV de production** : namespace `makcisscapital-site-exemples`, environ 43,49 MB et 105 clés au moment de la capture. Ce namespace doit rester inchangé.
+- **Workers Routes** : aucune route personnalisée n'était affichée. Comme le site appelle déjà le Worker via `workers.dev`, ne pas créer de route globale `makcisscapital.com/*` sans re-concevoir d'abord la répartition Pages/Worker.
+- **DNS** : la zone Cloudflare montrait des enregistrements A et CNAME dirigés vers GitHub Pages, ainsi que des enregistrements de messagerie. Aucun changement DNS n'a été effectué.
+
+## 2. Travaux préparés sur cette branche
+
+### Déploiement et génération du site
+- Ajout du binding `previews.ai.binding` dans `wrangler.jsonc`. Le KV de production n'est volontairement pas relié aux aperçus.
+- `preview_urls` reste désactivé : aucun aperçu Worker public n'est exposé.
+- `scripts/construire.py` rafraîchit maintenant les sources générées avant de minifier et d'empreinter les fichiers.
+- Ajout de workflows de validation et de génération des bundles fingerprintés pour les branches de travail non-`main`.
+- Le pipeline vérifie la syntaxe Python, JavaScript, le Worker, le typage Deno de la fonction Radar et les références HTML vers les fichiers minifiés.
+
+### MAXIS TV et stockage vidéo
+- Les pages publique et membre utilisent désormais `createSignedUrls()` plutôt que des URL publiques permanentes pour les fichiers vidéo.
+- Les URL publiques signées sont limitées à une heure.
+- La carte vidéo signale les échecs de signature au lieu de supposer que le fichier est lisible.
+- La suppression vérifie le résultat de la suppression de la ligne vidéo puis celui du fichier. Le propriétaire et le fondateur sont prévus dans la nouvelle politique.
+- Proposition de migration `supabase/migration50_videos_privees.sql` : rendre le bucket `videos` privé et limiter la signature aux vidéos publiées, au propriétaire et au fondateur.
+- Test de configuration en lecture seule : `supabase/tests/videos_storage_privacy.sql`.
+
+**Ordre impératif si la migration est approuvée :** publier d'abord le front-end utilisant les URL signées ; appliquer ensuite la migration du bucket ; enfin tester les droits d'un visiteur, d'un membre, d'un propriétaire et du fondateur. La migration n'a pas été exécutée.
+
+### Audio et confidentialité
+- `/api/diag-son` refuse la lecture publique, accepte uniquement les envois POST de première partie en `text/plain`, limite le corps à 2 048 caractères et n'enregistre que les 50 derniers diagnostics.
+- La politique de confidentialité générée par `scripts/build_site.py` décrit les données de diagnostic audio : pays estimé, étape, erreur, source audio, navigateur et page.
+- **Reste à faire :** ajouter une limitation de fréquence au niveau Cloudflare. Le contrôle d'origine ne constitue pas une protection complète contre les requêtes non navigateur.
+
+### Moteur IA
+- Le statut Worker ne prétend plus que texte et image fonctionnent sans test.
+- Le texte est marqué testé uniquement après une vraie réponse de santé, mise en cache une heure en cas de succès et deux minutes en cas d'échec.
+- Les images sont présentées comme configurées mais non testées automatiquement ; aucun rendu d'image n'est généré uniquement pour un test de santé.
+- Le front-end peut basculer vers le moteur Supabase lors d'une panne technique ou d'une réponse 5xx du Worker. Les refus, erreurs d'autorisation et limites 4xx ne sont pas contournés.
+
+### Agents serveur
+- La fonction Edge `radars` vérifie maintenant les erreurs lors de l'enregistrement de l'état des agents.
+- Elle conserve le dernier succès connu lorsqu'un passage échoue.
+- Elle renvoie un statut partiel quand une tâche échoue, au lieu de toujours renvoyer un succès HTTP.
+- Le workflow GitHub historique `agents.yml` a un résumé final qui fait remonter les échecs des étapes configurées en `continue-on-error`.
+
+## 3. Risques et vérifications encore ouverts
+
+### A. Vidéos
+La migration 16 du dépôt crée le bucket `videos` avec `public = true` et une politique de lecture sur tous les objets du bucket. La RLS de la table `videos` protège les métadonnées, mais un bucket public peut permettre le téléchargement du fichier si son chemin est connu.
+
+C'est un risque confirmé dans la configuration du dépôt ; l'accès effectif dans le bucket de production doit encore être vérifié. La migration 50 reste une proposition non exécutée.
+
+### B. Pipelines Radar historiques
+- La fonction serveur Supabase `radars` renseigne bien `secteur` pour Radar Europe, Monde et Canada.
+- L'ancienne RPC `agent_deposer` de la migration 7 n'insère pas la colonne `secteur`.
+- En conflit, elle ne remplace pas le secteur existant ; elle peut toutefois créer de nouvelles lignes sans secteur.
+- Le front-end et l'Apporteur d'affaires filtrent sur `secteur`. Les lignes historiques sans secteur sont donc inutilisables pour cette correspondance.
+- Les migrations 15 et les notes agents indiquent que les missions Radar Europe, Radar Monde et Veille ont été déplacées sur le serveur toutes les trois heures. Les workflows GitHub historiques `agents.yml` et `radar.yml` conservent néanmoins des déclencheurs planifiés.
+
+**Décision à prendre après vérification de la production :** exécuter `supabase/tests/diagnostic_cron_agents.sql` dans Supabase SQL Editor. Ce fichier est en lecture seule ; il vérifie les jobs `radars`, `agent-apporteur` et `agent-journaliste`, ainsi que les dernières exécutions. Ne pas désactiver les anciens déclencheurs avant d'avoir confirmé que les jobs serveur sont actifs et réussissent.
+
+### C. Fonction Académie
+`/api/veille` n'est référencée par aucune page du front-end dans le dépôt ; la fonction Edge `radars` l'appelle pour l'agent Académie. La route est toutefois accessible publiquement et peut lancer une collecte et des résumés IA à la première requête d'une fenêtre de six heures. Un secret serveur partagé ou un autre mécanisme d'accès interne est à concevoir avant d'exposer davantage cette route. Ne pas casser l'agent Académie lors de la protection.
+
+### D. Migrations Supabase
+`migration49_registre_inalterable.sql` dans le dépôt ne contient que la note décrivant le registre ; le texte SQL complet est indiqué comme conservé dans l'historique du tableau de bord Supabase. Récupérer et sauvegarder le SQL réellement appliqué avant de toucher au registre.
+
+### E. Deuxième cible Cloudflare
+Le build du Worker `makcisscapital-site` a réussi sur une version précédente de la branche, sans URL de Preview (cohérent avec `preview_urls: false`). Cloudflare a aussi signalé une seconde cible `makcisscapital` en échec et non déployée. Le tableau de bord montré par le fondateur affichait `makcisscapital-site` ; l'autre cible peut être ancienne ou séparée. Ne pas la supprimer avant d'avoir lu ses journaux et vérifié ses usages.
+
+## 4. Tests déjà réalisés
+
+- Syntaxe Python : contrôlée par GitHub Actions.
+- Syntaxe des fichiers JavaScript du site : contrôlée.
+- Syntaxe du Worker : contrôlée.
+- Type-check Deno de `supabase/functions/radars/index.ts` : un premier défaut TypeScript a été détecté puis corrigé ; un passage ultérieur a réussi.
+- Build du site : 13 bundles minifiés générés ; les références des pages vers les fichiers fingerprintés ont été vérifiées.
+- Build Cloudflare Preview : le Worker `makcisscapital-site` a réussi après l'ajout du bloc `previews.ai`, sur un commit antérieur aux dernières améliorations.
+- **Non effectués :** tests réels Supabase, application de migration, tests de rôles Storage en production, test mobile réel, test de génération image, fusion et déploiement Pages/Worker.
+
+## 5. État de gouvernance
+
+- Toutes les modifications décrites sont sur `build/safe-hardening-2026-12`.
+- La PR n° 1 reste un brouillon ouvert.
+- `main` n'a pas été modifiée.
+- Aucun déploiement de production ni migration SQL n'a été lancé.
+- Aucune ressource KV de production n'a été créée, renommée, supprimée ou remplacée.
+- Aucun DNS, route Worker ou secret de production n'a été modifié.
+
+Les décisions financières restent soumises aux règles du fondateur : les agents n'effectuent aucun paiement, retrait ou engagement financier autonome.
