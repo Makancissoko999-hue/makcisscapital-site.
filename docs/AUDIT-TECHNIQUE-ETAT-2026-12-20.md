@@ -574,3 +574,14 @@ En conséquence, un participant qui dispose de droits UPDATE sur la commande peu
 - fondateur : correction exceptionnelle journalisée, sans effacer l'historique.
 
 Il faut ajouter des tests négatifs pour chaque rôle et chaque champ, ainsi qu'un test qui tente de remplacer la preuve après livraison. Cette correction complète les points 21 et 23 ; elle ne doit pas créer un second modèle de commande.
+
+
+## 27. Restitution du stock après annulation administrative
+
+Le mécanisme `decompter_stock()` décrément le stock uniquement au passage vers `acceptee`. Aucun trigger ou fonction de restitution (`stock_disponible = stock_disponible + quantite`) n'a été retrouvé dans les migrations versionnées examinées.
+
+Le parcours standard autorise le client à annuler seulement une commande encore `nouvelle`. Il ne permet donc pas une annulation client après acceptation. En revanche, `avancer_commande()` laisse le fondateur et le contexte serveur passer au-delà des transitions ordinaires ; une annulation administrative d'une commande déjà acceptée ne déclenche actuellement aucune restitution de stock démontrée.
+
+**Correction recommandée :** compléter le trigger de stock existant avec une restitution idempotente uniquement lors d'une transition valide `acceptee → annulee`, après verrouillage de la commande et du produit, et journaliser le geste administratif. Ne pas restaurer deux fois le stock en cas de répétition de requête ; ajouter un test de double annulation, de commande nouvelle annulée et de commande livrée. Une commande déjà livrée ne doit jamais recréditer le stock par cette règle.
+
+Aucune restitution de stock n'a été exécutée ni ajoutée à ce stade ; l'annulation post-acceptation reste à formaliser comme opération administrative.
