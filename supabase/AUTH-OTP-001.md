@@ -41,7 +41,7 @@ Les numéros doivent être au format E.164, par exemple `+34600123456`. Les num�
 ### E-mail OTP
 Dans Authentication > Email Templates :
 - Modifier le modèle « Magic Link » pour afficher `{{ .Token }}` et retirer `{{ .ConfirmationURL }}` de ce modèle. Dans `signInWithOtp`, Supabase envoie un lien magique si `{{ .ConfirmationURL }}` est présent, et un code OTP si `{{ .Token }}` est présent.
-- Le parcours d'inscription de ce site utilise aussi `signInWithOtp({ shouldCreateUser: true })) : il utilise donc le même modèle « Magic Link » pour envoyer le code de validation. Le modèle « Confirm signup » n'est pas utilisé par ce parcours ; il n'a pas besoin d'être modifié pour cette migration.
+- Le parcours d'inscription de ce site utilise aussi `signInWithOtp({ shouldCreateUser: true }) : il utilise donc le même modèle « Magic Link » pour envoyer le code de validation. Le modèle « Confirm signup » n'est pas utilisé par ce parcours ; il n'a pas besoin d'être modifié pour cette migration.
 - Vérifier qu'aucun autre client ou ancien formulaire ne continue d'appeler `signUp()` ou `signInWithPassword()` si l'objectif est d'imposer OTP sur tous les accès.
 - Vérifier le Site URL et les Redirect URLs autorisées pour `https://makcisscapital.com` et le domaine de test effectivement utilisé.
 - Configurer un SMTP personnalisé pour la production afin de fiabiliser la livraison et les volumes d'e-mails ; le service SMTP intégré de test Supabase est limité.
