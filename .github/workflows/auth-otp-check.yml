@@ -1,0 +1,88 @@
+name: Auth OTP migration checks
+on:
+  push:
+    branches:
+      - feature/auth-otp-email-sms
+    paths:
+      - 'assets/**'
+      - 'app.html'
+      - 'scripts/**'
+      - 'sw.js'
+      - 'supabase/**'
+      - '.github/workflows/auth-otp-check.yml'
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'assets/**'
+      - 'app.html'
+      - 'scripts/**'
+      - 'sw.js'
+      - 'supabase/**'
+      - '.github/workflows/auth-otp-check.yml'
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Check JavaScript source syntax
+        run: |
+          node --input-type=module --check < assets/app.js
+          node --check assets/config.js
+      - name: Verify the OTP runtime configuration
+        run: |
+          grep -F '<script src="assets/config.js" defer></script>' app.html
+          grep -F '<script type="module" src="assets/app.js"></script>' app.html
+          grep -F 'smsOtpEnabled: false' assets/config.js
+          grep -F "const retrait = moi.role === 'fondateur'" assets/app.js
+          grep -F 'Le TOTP du compte fondateur est obligatoire.' assets/app.js
+          ! grep -F 'signInWithPassword(' assets/app.js
+          ! grep -F 'updateUser({password' assets/app.js
+          ! grep -F 'resetPasswordForEmail(' assets/app.js
+          ! grep -F 'afficherNouveauMotDePasse' assets/app.js
+          grep -F 'PASSWORD_RECOVERY' assets/app.js
+      - name: Verify the OTP Auth configuration guide
+        run: |
+          grep -F 'Magic Link' supabase/AUTH-OTP-001.md
+          grep -F 'signInWithOtp({ shouldCreateUser: true })' supabase/AUTH-OTP-001.md
+          grep -F "Le modèle « Confirm signup » n'est pas utilisé" supabase/AUTH-OTP-001.md
+          grep -F '{{ .Token }}' supabase/AUTH-OTP-001.md
+          grep -F 'Custom Access Token' supabase/AUTH-OTP-001.md
+          grep -F 'public.makciss_access_token_otp_only' supabase/migration51_auth_otp_only_hook.sql
+          grep -F 'supabase/migration51_auth_otp_only_hook.sql' supabase/AUTH-OTP-001.md
+          grep -F "v_method IN ('otp', 'email/signup') AND NOT v_has_legacy" supabase/migration51_auth_otp_only_hook.sql
+          grep -F "a.item ->> 'method' IN ('password', 'magiclink', 'recovery')" supabase/migration51_auth_otp_only_hook.sql
+          grep -F 'TO supabase_auth_admin' supabase/migration51_auth_otp_only_hook.sql
+          ! grep -F 'SECURITY DEFINER' supabase/migration51_auth_otp_only_hook.sql
+          grep -F "'password', 'magiclink', 'recovery'" supabase/migration51_auth_otp_only_hook.sql
+          ! grep -F 'séparément seulement' supabase/AUTH-OTP-001.md
+          grep -F 'AAL2 serveur obligatoire' supabase/AUTH-OTP-001.md
+          grep -F 'SET search_path TO '\''pg_catalog'\''' supabase/migration50_fondateur_aal2_obligatoire.sql
+          grep -F "COALESCE(auth.jwt() ->> 'aal', 'aal1') = 'aal2'" supabase/migration50_fondateur_aal2_obligatoire.sql
+          ! grep -F 'not exists (select 1 from auth.mfa_factors' supabase/migration50_fondateur_aal2_obligatoire.sql
+      - name: Validate Cloudflare Worker without deploying
+        run: npx --yes wrangler@4.176.0 deploy --dry-run --outdir /tmp/wrangler-dist
+      - name: Run the production build
+        run: python3 scripts/construire.py
+      - name: Verify the generated entry points
+        run: |
+          python3 - <<'PY'
+          import json, re
+          with open('assets/min/manifeste.json', encoding='utf-8') as f:
+              manifest = json.load(f)
+          with open('app.html', encoding='utf-8') as f:
+              html = f.read()
+          assert re.fullmatch(r'assets/min/app\.[0-9a-f]{10}\.js', manifest['app.js']), manifest['app.js']
+          assert re.fullmatch(r'assets/min/config\.[0-9a-f]{10}\.js', manifest['config.js']), manifest['config.js']
+          assert manifest['app.js'] in html, 'Compiled app entry point missing from app.html'
+          assert manifest['config.js'] in html, 'Compiled runtime config missing from app.html'
+          print('Production build and generated entry points OK')
+          PY
+      - name: Verify service worker cache version
+        run: grep -F "const CACHE = 'makciss-v3';" sw.js

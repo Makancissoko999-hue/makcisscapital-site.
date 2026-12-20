@@ -123,23 +123,36 @@ let moi = null;      // profil connecté
 let nonLus = 0;
 let canalPerso = null;
 
+let fermerRecuperationMotDePasse = false;
 sb.auth.onAuthStateChange((evt) => {
-  if (evt === 'PASSWORD_RECOVERY') return afficherNouveauMotDePasse();
-  if (evt === 'SIGNED_OUT' || evt === 'SIGNED_IN') demarrer();
+  if (evt === 'PASSWORD_RECOVERY') {
+    // Refuser le parcours historique de réinitialisation ; le jeton de récupération
+    // ne doit pas ouvrir une session applicative. L'appel démarre après ce callback
+    // pour éviter de réentrer dans le verrou interne d'Auth.
+    fermerRecuperationMotDePasse = true;
+    queueMicrotask(() => {
+      sb.auth.signOut().then(({error}) => {
+        if (error) {
+          fermerRecuperationMotDePasse = false;
+          racine.replaceChildren(h('main', {class: 'contenu'}, alerte(
+            'La récupération par mot de passe n’est plus disponible. Fermez cette page et reconnectez-vous avec un code OTP.'
+          )));
+        }
+      });
+    });
+    return;
+  }
+  if (evt === 'SIGNED_OUT' || evt === 'SIGNED_IN') {
+    if (evt === 'SIGNED_OUT' && fermerRecuperationMotDePasse) {
+      fermerRecuperationMotDePasse = false;
+      return afficherConnexion('connexion', alerte(
+        'La récupération par mot de passe est désactivée. Utilisez un code OTP e-mail ou SMS.',
+        'info'
+      ));
+    }
+    demarrer();
+  }
 });
-function afficherNouveauMotDePasse() {
-  const msg = h('div');
-  const form = h('form', {class: 'form', onsubmit: async ev => {
-    ev.preventDefault();
-    const {error} = await sb.auth.updateUser({password: new FormData(form).get('motdepasse')});
-    if (error) return msg.replaceChildren(alerte(erreurLisible(error)));
-    msg.replaceChildren(alerte('Mot de passe changé. Vous êtes connecté.', 'ok'));
-    setTimeout(() => { location.hash = 'catalogue'; demarrer(); }, 1200);
-  }}, msg,
-    h('label', {}, 'Nouveau mot de passe', h('input', {name: 'motdepasse', type: 'password', required: true, minlength: 8, autocomplete: 'new-password'}), h('span', {class: 'aide'}, 'Au moins 8 caractères.')),
-    h('button', {class: 'bouton bouton-indigo', type: 'submit'}, 'Enregistrer le mot de passe'));
-  racine.replaceChildren(h('main', {class: 'app-corps contenu', id: 'principal'}, h('div', {class: 'titre-vue'}, h('h1', {}, 'Nouveau mot de passe')), form));
-}
 window.addEventListener('hashchange', () => afficher());
 demarrer();
 
@@ -215,71 +228,171 @@ function afficher() {
 
 // ---------- Connexion / inscription ----------
 function afficherConnexion(mode = 'connexion', message, rolePrevu) {
+  // Authentification passwordless : e-mail OTP ou SMS OTP.
+  // L'inscription conserve l'email comme identifiant principal et les métadonnées métier du profil.
+  let canal = 'email';
+  let phase = 'identifiants';
+  let emailEnAttente = '';
+  let telephoneEnAttente = '';
+
   const msg = h('div');
   if (message) msg.append(message);
-  const champs = mode === 'inscription' ? [
-    h('fieldset', {style: 'border:0;padding:0;margin:0'}, h('legend', {style: 'font-weight:700;margin-bottom:.4rem'}, 'Je suis'),
-      h('div', {class: 'choix-roles roles-images'}, [['client', 'catalogue', 'J’achète'], ['vendeur', 'vendre', 'Je vends'], ['livreur', 'livrer', 'Je livre']].map(([r, ic, l]) =>
-        h('label', {}, h('input', {type: 'radio', name: 'role', value: r, checked: r === (rolePrevu || 'client'), onchange: () => {
-          form.querySelector('.champ-entreprise').hidden = r === 'client';
-        }}), icone(ic), h('span', {}, l)))),
-      h('button', {type: 'button', class: 'bouton-exemple', onclick: () => ouvrirGuide(PARCOURS_ROLE[(form.querySelector('input[name=role]:checked') || {}).value || 'client'])},
-        icone('aide'), 'Voir l’exemple en images')),
-    h('label', {}, 'Nom complet', h('input', {name: 'nom', required: true, autocomplete: 'name'})),
-    h('label', {}, 'Téléphone avec indicatif', h('input', {name: 'telephone', type: 'tel', placeholder: '+34 600 000 000', autocomplete: 'tel'})),
-    h('label', {}, 'Pays', h('input', {name: 'pays', required: true, autocomplete: 'country-name'})),
-    h('label', {}, 'Ville', h('input', {name: 'ville', autocomplete: 'address-level2'})),
-    h('label', {class: 'champ-entreprise', hidden: !rolePrevu || rolePrevu === 'client'}, 'Nom de votre commerce (facultatif)', h('input', {name: 'entreprise', autocomplete: 'organization'}))
-  ] : [];
-  const form = h('form', {class: 'form', onsubmit: async (ev) => {
+
+  const champRole = h('fieldset', {style: 'border:0;padding:0;margin:0'},
+    h('legend', {style: 'font-weight:700;margin-bottom:.4rem'}, 'Je suis'),
+    h('div', {class: 'choix-roles roles-images'},
+      [['client', 'catalogue', 'J’achète'], ['vendeur', 'vendre', 'Je vends'], ['livreur', 'livrer', 'Je livre']].map(([r, ic, l]) =>
+        h('label', {}, h('input', {type: 'radio', name: 'role', value: r, checked: r === (rolePrevu || 'client')}), icone(ic), h('span', {}, l)))),
+    h('button', {type: 'button', class: 'bouton-exemple', onclick: () =>
+      ouvrirGuide(PARCOURS_ROLE[(form.querySelector('input[name=role]:checked') || {}).value || 'client'])},
+      icone('aide'), 'Voir l’exemple en images'));
+
+  const nom = h('input', {name: 'nom', required: true, autocomplete: 'name'});
+  const telephoneInscription = h('input', {name: 'telephone', type: 'tel', placeholder: '+34 600 000 000', autocomplete: 'tel'});
+  const pays = h('input', {name: 'pays', required: true, autocomplete: 'country-name'});
+  const ville = h('input', {name: 'ville', autocomplete: 'address-level2'});
+  const entreprise = h('input', {name: 'entreprise', autocomplete: 'organization'});
+  const email = h('input', {name: 'email', type: 'email', required: true, autocomplete: 'email', placeholder: 'vous@exemple.com'});
+  const telephone = h('input', {name: 'telephone_sms', type: 'tel', required: true, autocomplete: 'tel', placeholder: '+34 600 000 000'});
+  const code = h('input', {name: 'code_otp', type: 'text', required: true, inputmode: 'numeric', autocomplete: 'one-time-code', maxlength: 8, minlength: 6, pattern: '[0-9]{6,8}', placeholder: 'Code à 6 chiffres'});
+  const zoneChamps = h('div', {class: 'pile'});
+  const zoneCode = h('div');
+  const bouton = h('button', {class: 'bouton bouton-indigo', type: 'submit'}, 'Envoyer le code');
+  const retourCode = h('button', {type: 'button', class: 'bascule', hidden: true, onclick: () => {
+    phase = 'identifiants'; msg.replaceChildren(); actualiser();
+  }}, 'Changer d’adresse ou de numéro');
+
+  const form = h('form', {class: 'form', onsubmit: async ev => {
     ev.preventDefault();
-    const f = new FormData(form), bouton = form.querySelector('button[type=submit]');
-    bouton.disabled = true; msg.replaceChildren();
+    bouton.disabled = true;
+    msg.replaceChildren();
     try {
-      if (mode === 'connexion') {
-        const {error} = await sb.auth.signInWithPassword({email: f.get('email'), password: f.get('motdepasse')});
-        if (error) throw error;
+      if (phase === 'identifiants') {
+        if (mode === 'inscription' || canal === 'email') {
+          emailEnAttente = email.value.trim().toLowerCase();
+          if (!emailEnAttente) throw new Error('Saisissez une adresse e-mail valide.');
+
+          const options = {
+            shouldCreateUser: mode === 'inscription',
+            emailRedirectTo: location.origin + location.pathname
+          };
+          if (mode === 'inscription') {
+            options.data = {
+              role: (form.querySelector('input[name=role]:checked') || {}).value || 'client',
+              nom: nom.value.trim(),
+              telephone: telephoneInscription.value.trim(),
+              pays: pays.value.trim(),
+              ville: ville.value.trim(),
+              entreprise: entreprise.value.trim(),
+              invite: codeInvite()
+            };
+          }
+          const {error} = await sb.auth.signInWithOtp({email: emailEnAttente, options});
+          if (error) throw error;
+          canal = 'email';
+        } else {
+          telephoneEnAttente = telephone.value.replace(/[\s().-]/g, '');
+          if (!/^\+[1-9]\d{7,14}$/.test(telephoneEnAttente)) {
+            throw new Error('Utilisez le format international, par exemple +34600123456.');
+          }
+          const {error} = await sb.auth.signInWithOtp({
+            phone: telephoneEnAttente,
+            options: {shouldCreateUser: false}
+          });
+          if (error) throw error;
+        }
+        phase = 'code';
+        msg.replaceChildren(alerte(
+          canal === 'email'
+            ? 'Un code de connexion vient d’être demandé. Consultez votre boîte e-mail et vos courriers indésirables.'
+            : 'Un code de connexion vient d’être demandé par SMS.',
+          'ok'
+        ));
+        code.value = '';
+        actualiser();
+        code.focus();
       } else {
-        const {data, error} = await sb.auth.signUp({email: f.get('email'), password: f.get('motdepasse'), options: {
-          emailRedirectTo: location.origin + location.pathname,
-          data: {role: f.get('role'), nom: f.get('nom'), telephone: f.get('telephone'), pays: f.get('pays'), ville: f.get('ville'), entreprise: f.get('entreprise'), invite: codeInvite()}}});
-        if (error) throw error;
-        if (!data.session) afficherConnexion('connexion', alerte('Compte créé. Ouvrez le lien reçu par email pour confirmer, puis connectez-vous.', 'ok'));
+        const token = code.value.trim();
+        if (!/^\d{6,8}$/.test(token)) throw new Error('Saisissez le code numérique reçu.');
+        const verification = canal === 'email'
+          ? await sb.auth.verifyOtp({email: emailEnAttente, token, type: 'email'})
+          : await sb.auth.verifyOtp({phone: telephoneEnAttente, token, type: 'sms'});
+        if (verification.error) throw verification.error;
+        msg.replaceChildren(alerte('Code vérifié. Ouverture de votre espace…', 'ok'));
+        // SIGNED_IN déclenche le gestionnaire de session global, qui conserve l’étape MFA TOTP du fondateur.
       }
     } catch (e) {
       msg.replaceChildren(alerte(erreurLisible(e)));
-      if (/Email not confirmed/i.test(e.message || '')) msg.append(h('button', {type: 'button', class: 'bascule', onclick: async () => {
-        const {error} = await sb.auth.resend({type: 'signup', email: f.get('email'), options: {emailRedirectTo: location.origin + location.pathname}});
-        msg.replaceChildren(error ? alerte(erreurLisible(error)) : alerte('Nouvel email de confirmation envoyé. Regardez aussi dans les spams.', 'ok'));
-      }}, 'Renvoyer l’email de confirmation'));
+      if (phase === 'code') { code.value = ''; code.focus(); }
+    } finally {
+      bouton.disabled = false;
     }
-    bouton.disabled = false;
-  }},
-    msg, ...champs,
-    h('label', {}, 'Email', h('input', {name: 'email', type: 'email', required: true, autocomplete: 'email'})),
-    h('label', {}, 'Mot de passe', h('input', {name: 'motdepasse', type: 'password', required: true, minlength: 8, autocomplete: mode === 'connexion' ? 'current-password' : 'new-password'}),
-      mode === 'inscription' ? h('span', {class: 'aide'}, 'Au moins 8 caractères.') : null),
-    h('button', {class: 'bouton bouton-indigo', type: 'submit'}, mode === 'connexion' ? 'Se connecter' : 'Créer mon compte'),
-    mode === 'inscription' ? h('p', {class: 'aide'}, 'Avant toute action, chaque compte vérifie son identité : pièce officielle et selfie, contrôlés par MAKCISS CAPITAL. Vos données sont traitées selon notre ', h('a', {href: 'confidentialite.html'}, 'politique de confidentialité'), '.') : null,
-    mode === 'connexion' ? h('p', {}, h('button', {type: 'button', class: 'bascule', onclick: async () => {
-      const email = form.querySelector('input[name=email]').value.trim();
-      if (!email) return msg.replaceChildren(alerte('Saisissez d’abord votre email, puis touchez « Mot de passe oublié ».', 'info'));
-      const {error} = await sb.auth.resetPasswordForEmail(email, {redirectTo: location.origin + location.pathname});
-      msg.replaceChildren(error ? alerte(erreurLisible(error)) : alerte('Si un compte existe avec cet email, un lien pour choisir un nouveau mot de passe vient d’être envoyé.', 'ok'));
-    }}, 'Mot de passe oublié ?')) : null,
-    h('p', {}, mode === 'connexion' ? 'Pas encore de compte ? ' : 'Déjà inscrit ? ',
-      h('button', {type: 'button', class: 'bascule', onclick: () => afficherConnexion(mode === 'connexion' ? 'inscription' : 'connexion')}, mode === 'connexion' ? 'Créer un compte' : 'Se connecter')));
+  }});
+
+  function actualiser() {
+    const inscription = mode === 'inscription';
+    champRole.hidden = !inscription || phase !== 'identifiants';
+    zoneChamps.replaceChildren();
+    if (phase === 'identifiants') {
+      if (!inscription) {
+        zoneChamps.append(
+          h('div', {class: 'choix-roles', role: 'group', 'aria-label': 'Méthode de connexion'},
+            h('button', {type: 'button', class: 'bouton ' + (canal === 'email' ? 'bouton-indigo' : 'bouton-petit'), onclick: () => { canal = 'email'; msg.replaceChildren(); actualiser(); }}, 'E-mail'),
+            h('button', {type: 'button', class: 'bouton ' + (canal === 'sms' ? 'bouton-indigo' : 'bouton-petit'), disabled: CFG.smsOtpEnabled !== true, onclick: () => { canal = 'sms'; msg.replaceChildren(); actualiser(); }}, 'SMS'),
+            CFG.smsOtpEnabled === true ? null : h('p', {class: 'aide'}, 'La connexion SMS sera disponible après activation du fournisseur SMS dans Supabase.')
+          )
+        );
+      }
+      if (inscription || canal === 'email') {
+        zoneChamps.append(h('label', {}, 'Adresse e-mail', email));
+      } else {
+        zoneChamps.append(h('label', {}, 'Téléphone au format international', telephone));
+      }
+      if (inscription) {
+        zoneChamps.append(
+          h('label', {}, 'Nom complet', nom),
+          h('label', {}, 'Téléphone (pour activer la connexion SMS après inscription)', telephoneInscription),
+          h('label', {}, 'Pays', pays),
+          h('label', {}, 'Ville', ville),
+          h('label', {class: 'champ-entreprise'}, 'Nom de votre commerce (facultatif)', entreprise)
+        );
+      }
+    } else {
+      zoneChamps.append(
+        h('p', {class: 'aide'}, canal === 'email'
+          ? 'Entrez le code reçu par e-mail. Il ne faut jamais le communiquer à une autre personne.'
+          : 'Entrez le code reçu par SMS. Il ne faut jamais le communiquer à une autre personne.'),
+        h('label', {}, 'Code de vérification', code)
+      );
+    }
+    bouton.textContent = phase === 'code' ? 'Vérifier le code' : 'Envoyer le code';
+    retourCode.hidden = phase !== 'code';
+  }
+
+  form.append(msg, champRole, zoneChamps, bouton, retourCode);
+  if (mode === 'inscription') {
+    form.append(h('p', {class: 'aide'}, 'Votre compte est créé après validation du code reçu par e-mail. Le numéro de téléphone pourra ensuite être vérifié dans « Mon profil » pour activer la connexion par SMS.'),
+      h('p', {class: 'aide'}, 'Vos données sont traitées selon notre ', h('a', {href: 'confidentialite.html'}, 'politique de confidentialité'), '.'));
+  }
+  form.append(h('p', {}, mode === 'connexion' ? 'Pas encore de compte ? ' : 'Déjà inscrit ? ',
+    h('button', {type: 'button', class: 'bascule', onclick: () => afficherConnexion(mode === 'connexion' ? 'inscription' : 'connexion')},
+      mode === 'connexion' ? 'Créer un compte' : 'Se connecter')));
+
+  actualiser();
   const direct = h('span', {}, 'Le marché est ouvert, partout dans le monde');
   racine.replaceChildren(h('div', {class: 'app'},
-    h('header', {class: 'app-haut'}, h('div', {class: 'contenu'}, h('a', {class: 'logo', href: 'index.html'}, h('img', {src: 'assets/logo.svg', alt: '', width: 32, height: 32}), h('span', {}, 'MAKCISS CAPITAL')),
+    h('header', {class: 'app-haut'}, h('div', {class: 'contenu'}, h('a', {class: 'logo', href: 'index.html'},
+      h('img', {src: 'assets/logo.svg', alt: '', width: 32, height: 32}), h('span', {}, 'MAKCISS CAPITAL')),
       h('div', {class: 'app-droite'}, boutonsAide(PARCOURS_ROLE[rolePrevu === 'vendeur' ? 'vendeur' : rolePrevu === 'livreur' ? 'livreur' : 'client'])))),
     h('main', {class: 'app-corps', id: 'principal'}, h('div', {class: 'contenu accueil-connexion'},
       h('section', {class: 'accueil-vitrine'},
         h('p', {class: 'accueil-direct'}, h('span', {class: 'point-direct'}), direct),
         h('h1', {}, 'Le marché du monde, dans votre téléphone.'),
         h('ul', {class: 'accueil-garanties'}, h('li', {}, '✓ Vendeurs vérifiés'), h('li', {}, '🔒 Vous payez le vendeur directement'), h('li', {}, '🚚 Livraison confirmée par photo'))),
-      h('section', {class: 'accueil-formulaire carte'}, h('h2', {}, mode === 'connexion' ? 'Connexion' : 'Créer un compte'), form)))));
-  sb.rpc('marche_en_direct').then(({data}) => { if (data && data.total) direct.textContent = Number(data.total).toLocaleString(LOC) + ' achats ouverts dans ' + data.pays + ' pays en ce moment'; }).catch(() => {});
+      h('section', {class: 'accueil-formulaire carte'}, h('h2', {}, mode === 'connexion' ? 'Connexion sécurisée' : 'Créer un compte'), form)))));
+  sb.rpc('marche_en_direct').then(({data}) => {
+    if (data && data.total) direct.textContent = Number(data.total).toLocaleString(LOC) + ' achats ouverts dans ' + data.pays + ' pays en ce moment';
+  }).catch(() => {});
 }
 
 // ---------- Catalogue ----------
@@ -869,14 +982,17 @@ async function blocDoubleProtection() {
   if (error) return zone;
   const actifs = (f.totp || []).filter(x => x.status === 'verified');
   if (actifs.length) {
+    const retrait = moi.role === 'fondateur'
+      ? h('p', {class: 'meta'}, 'Le TOTP du compte fondateur est obligatoire. Sa désactivation est bloquée dans l’application.')
+      : h('button', {class: 'bouton bouton-petit bouton-danger', onclick: async () => {
+          if (!confirm('Retirer la double protection ? Votre compte sera moins protégé.')) return;
+          const {error} = await sb.auth.mfa.unenroll({factorId: actifs[0].id});
+          if (error) return alert(erreurLisible(error));
+          vueProfil();
+        }}, 'Retirer');
     zone.append(h('div', {class: 'ligne'}, h('div', {}, h('strong', {}, '🛡 Double protection active'),
       h('p', {class: 'meta'}, 'Un code à 6 chiffres est demandé à chaque connexion.' + (moi.role === 'fondateur' ? ' Sans ce code, l’espace privé reste fermé.' : ''))),
-      h('button', {class: 'bouton bouton-petit bouton-danger', onclick: async () => {
-        if (!confirm('Retirer la double protection ? Votre compte sera moins protégé.')) return;
-        const {error} = await sb.auth.mfa.unenroll({factorId: actifs[0].id});
-        if (error) return alert(erreurLisible(error));
-        vueProfil();
-      }}, 'Retirer')));
+      retrait));
     return zone;
   }
   const msg = h('div');
@@ -2659,6 +2775,98 @@ async function vuePrive() {
 }
 
 // ---------- Profil ----------
+async function blocConnexionSMS() {
+  const zone = h('div', {class: 'carte bloc-securite'});
+  if (CFG.smsOtpEnabled !== true) {
+    zone.append(h('strong', {}, '📱 Connexion SMS en préparation'),
+      h('p', {class: 'meta'}, 'L’association et la connexion par SMS seront activées après configuration du fournisseur SMS dans Supabase.'));
+    return zone;
+  }
+  const msg = h('div');
+  const champs = h('div', {class: 'pile'});
+  const tel = h('input', {name: 'telephone_auth', type: 'tel', required: true, autocomplete: 'tel', placeholder: '+34 600 000 000'});
+  const code = h('input', {name: 'code_sms', type: 'text', required: true, inputmode: 'numeric', autocomplete: 'one-time-code', minlength: 6, maxlength: 8, pattern: '[0-9]{6,8}', placeholder: 'Code à 6 chiffres'});
+  let phase = 'telephone';
+  let enAttente = '';
+  const bouton = h('button', {class: 'bouton bouton-petit bouton-indigo', type: 'submit'}, 'Envoyer le code SMS');
+  const form = h('form', {class: 'form', onsubmit: async ev => {
+    ev.preventDefault();
+    bouton.disabled = true;
+    try {
+      if (phase === 'telephone') {
+        enAttente = tel.value.replace(/[\s().-]/g, '');
+        if (!/^\+[1-9]\d{7,14}$/.test(enAttente)) throw new Error('Utilisez le format international, par exemple +34600123456.');
+        const {error} = await sb.auth.updateUser({phone: enAttente});
+        if (error) throw error;
+        phase = 'code';
+        msg.replaceChildren(alerte('Un code de vérification a été envoyé par SMS à ' + enAttente + '.', 'ok'));
+        tel.disabled = true;
+        actualiser();
+        code.focus();
+      } else {
+        const token = code.value.trim();
+        if (!/^\d{6,8}$/.test(token)) throw new Error('Saisissez le code numérique reçu.');
+        const {error} = await sb.auth.verifyOtp({phone: enAttente, token, type: 'phone_change'});
+        if (error) throw error;
+        const {error: profileError} = await sb.from('profils').update({telephone: enAttente}).eq('id', moi.id);
+        if (profileError) throw profileError;
+        moi.telephone = enAttente;
+        msg.replaceChildren(alerte('Numéro vérifié. La connexion par SMS est maintenant liée à ce compte.', 'ok'));
+        form.hidden = true;
+        setTimeout(() => vueProfil(), 900);
+      }
+    } catch (e) {
+      msg.replaceChildren(alerte(erreurLisible(e)));
+      if (phase === 'code') { code.value = ''; code.focus(); }
+    } finally {
+      bouton.disabled = false;
+    }
+  }});
+
+  function actualiser() {
+    champs.replaceChildren(
+      phase === 'telephone'
+        ? h('label', {}, 'Numéro international', tel)
+        : h('label', {}, 'Code reçu par SMS', code)
+    );
+    bouton.textContent = phase === 'telephone' ? 'Envoyer le code SMS' : 'Vérifier le numéro';
+  }
+
+  const {data, error} = await sb.auth.getUser();
+  if (error) {
+    zone.append(alerte(erreurLisible(error)));
+    return zone;
+  }
+  const user = data.user;
+  const verified = !!user.phone_confirmed_at && !!user.phone;
+  const titre = h('strong', {}, verified ? '🛡 Connexion SMS vérifiée' : '📱 Activer la connexion par SMS');
+  const description = h('p', {class: 'meta'}, verified
+    ? 'Votre numéro ' + user.phone + ' est confirmé dans Supabase Auth. Vous pouvez l’utiliser comme méthode de connexion.'
+    : 'Vérifiez votre numéro une seule fois pour relier la connexion SMS à votre compte e-mail existant. Votre rôle et vos données ne changent pas.');
+  actualiser();
+  if (verified) {
+    form.hidden = true;
+    tel.value = '';
+    zone.append(titre, description,
+      h('button', {type: 'button', class: 'bascule', onclick: () => {
+        phase = 'telephone';
+        enAttente = '';
+        tel.disabled = false;
+        tel.value = '';
+        code.value = '';
+        msg.replaceChildren();
+        form.hidden = false;
+        actualiser();
+      }}, 'Modifier mon numéro'),
+      msg, form);
+  } else {
+    tel.value = user.phone || moi.telephone || '';
+    zone.append(titre, description, msg, form);
+  }
+  form.append(champs, bouton);
+  return zone;
+}
+
 function vueProfil() {
   const msg = h('div');
   const form = h('form', {class: 'form carte', onsubmit: async ev => {
@@ -2667,10 +2875,11 @@ function vueProfil() {
     if (error) return msg.replaceChildren(alerte(error.message));
     Object.assign(moi, Object.fromEntries(f)); msg.replaceChildren(alerte('Profil enregistré.', 'ok'));
   }}, msg,
-    ...[['nom', 'Nom complet'], ['telephone', 'Téléphone'], ['pays', 'Pays'], ['ville', 'Ville'], ['entreprise', 'Entreprise']].map(([k, l]) => h('label', {}, l, h('input', {name: k, value: moi[k] || ''}))),
+    ...[['nom', 'Nom complet'], ['pays', 'Pays'], ['ville', 'Ville'], ['entreprise', 'Entreprise']].map(([k, l]) => h('label', {}, l, h('input', {name: k, value: moi[k] || ''}))),
     h('button', {class: 'bouton bouton-indigo', type: 'submit'}, 'Enregistrer'));
-  const secu = h('div'), invit = h('div');
+  const secu = h('div'), sms = h('div'), invit = h('div');
   blocDoubleProtection().then(b => secu.replaceChildren(b));
+  blocConnexionSMS().then(b => sms.replaceChildren(b));
   blocInviter(invit);
   const favs = h('div');
   sb.from('favoris').select('produit:produits(id, titre, prix, devise, unite, statut)').eq('profil_id', moi.id).order('cree_le', {ascending: false}).limit(50).then(({data}) => {
@@ -2681,7 +2890,7 @@ function vueProfil() {
   });
   coque('profil', [h('div', {class: 'titre-vue'}, h('h1', {}, 'Mon profil'), h('button', {class: 'bouton bouton-petit bouton-danger', onclick: () => sb.auth.signOut()}, 'Se déconnecter')),
     h('a', {class: 'carte lien-affaires', href: '#affaires'}, h('strong', {}, '🤝 Mes affaires MAKCISS'), h('span', {class: 'meta'}, 'Les acheteurs et vendeurs que MAKCISS vous présente')),
-    favs, invit, secu, blocPush(),
+    favs, invit, secu, sms, blocPush(),
     h('p', {class: 'meta', style: 'margin-bottom:1rem'}, 'Rôle : ' + ROLES[moi.role] + ' · Statut : ' + (moi.statut === 'actif' ? 'actif' : moi.statut === 'a_verifier' ? 'en vérification' : 'suspendu')),
     form, h('p', {class: 'meta', style: 'margin-top:1rem'}, 'Pour supprimer votre compte et vos données, écrivez à makancissoko999@gmail.com.')]);
 }
