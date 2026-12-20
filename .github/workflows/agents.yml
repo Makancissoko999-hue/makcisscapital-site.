@@ -73,7 +73,7 @@ jobs:
           resultat=0
           for etape in ACTUALITES RADAR_MONDE DEVISES DEPOT ENREGISTRER; do
             valeur="${!etape}"
-            printf '%s : %s\\n' "$etape" "$valeur"
+            printf '%s : %s\n' "$etape" "$valeur"
             if [[ "$valeur" != "success" && "$valeur" != "skipped" ]]; then
               resultat=1
             fi
