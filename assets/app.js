@@ -604,50 +604,109 @@ async function vueCatalogue() {
 }
 const photoPublique = chemin => sb.storage.from('produits').getPublicUrl(chemin).data.publicUrl;
 
-// ---------- Mode essai : vrais parcours, données isolées, aucun paiement réel ----------
+// ---------- Mode essai : parcours complets, persistants et isolés ----------
 function urlPhotoEssai(chemin) {
   return sb.storage.from('essai-produits').getPublicUrl(chemin).data.publicUrl;
 }
+function cleEssaiFichier() {
+  return (crypto.randomUUID ? crypto.randomUUID() : Date.now() + '-' + Math.random().toString(16).slice(2));
+}
+async function creerPreuveEssai(commandeId, fichier) {
+  const blob = await compresser(fichier);
+  const chemin = moi.id + '/' + commandeId + '/' + cleEssaiFichier() + '.jpg';
+  const {error} = await sb.storage.from('essai-preuves').upload(chemin, blob, {contentType: 'image/jpeg', upsert: false});
+  if (error) throw error;
+  return chemin;
+}
+
 async function vueEssai() {
-  if (CFG.trialModeEnabled !== true) return vueVerification();
-  const estFournisseur = moi.role === 'vendeur' && moi.espace_commercial === 'fournisseur';
-  const estVendeur = moi.role === 'vendeur';
-  const estClient = moi.role === 'client';
-  const estLivreur = moi.role === 'livreur';
-  const msg = h('div'), produitsZone = h('div', {class: 'grille-produits'}), commandesZone = h('div', {class: 'pile'});
+  if (CFG.trialModeEnabled !== true || !moi || moi.statut === 'suspendu') return vueVerification();
+
+  const roleInitial = moi.espace_commercial === 'fournisseur'
+    ? 'fournisseur'
+    : (['client', 'vendeur', 'livreur'].includes(moi.role) ? moi.role : 'client');
+  let {data: sessionEssai, error: erreurSession} = await sb.from('essai_sessions')
+    .select('role_actif').eq('owner_id', moi.id).maybeSingle();
+  if (erreurSession) return vueVerification();
+  if (!sessionEssai) {
+    const {error} = await sb.from('essai_sessions').upsert({
+      owner_id: moi.id, role_actif: roleInitial, modifie_le: new Date().toISOString()
+    }, {onConflict: 'owner_id'});
+    if (error) return vueVerification();
+    sessionEssai = {role_actif: roleInitial};
+  }
+
+  let role = sessionEssai.role_actif;
+  const estVendeur = () => ['vendeur', 'fournisseur'].includes(role);
+  const estFournisseur = () => role === 'fournisseur';
+  const estClient = () => role === 'client';
+  const estLivreur = () => role === 'livreur';
+
+  const msg = h('div');
+  const produitsZone = h('div', {class: 'grille-produits'});
+  const commandesZone = h('div', {class: 'pile'});
+  const selectRole = h('select', {class: 'essai-role', 'aria-label': 'Rôle simulé'},
+    [['client', 'Acheteur'], ['vendeur', 'Vendeur'], ['fournisseur', 'Fournisseur'], ['livreur', 'Livreur']]
+      .map(([v, libelle]) => h('option', {value: v}, libelle)));
+  selectRole.value = role;
+
+  const switcher = h('div', {class: 'carte essai-switcher'},
+    h('div', {}, h('strong', {}, 'Tester l’application comme…'),
+      h('p', {class: 'meta'}, 'Ce changement n’altère jamais votre vrai rôle ni vos permissions commerciales.')),
+    selectRole);
   const atelier = creerAtelierPhotos(6);
   const forme = h('form', {class: 'form carte', onsubmit: async ev => {
     ev.preventDefault();
-    if (!estVendeur) return;
+    if (!estVendeur()) return;
     const f = new FormData(forme), bouton = forme.querySelector('button[type=submit]');
     const images = atelier.fichiers();
     if (!images.length) return msg.replaceChildren(alerte('Ajoutez au moins une photo du produit.'));
-    bouton.disabled = true; msg.replaceChildren(alerte('Publication dans le catalogue d’essai…', 'info'));
+    bouton.disabled = true;
+    msg.replaceChildren(alerte('Enregistrement du produit d’essai…', 'info'));
+    let produitId = null;
+    const chemins = [];
     try {
-      const chemins = [];
+      // Enregistrer d’abord un brouillon non visible, puis les photos, puis publier dans le bac à sable.
+      const {data: produit, error: insertion} = await sb.from('essai_produits').insert({
+        vendeur_id: moi.id,
+        titre: String(f.get('titre')).trim(),
+        description: String(f.get('description') || ''),
+        categorie: f.get('categorie'),
+        prix: Number(f.get('prix')),
+        devise: f.get('devise'),
+        unite: String(f.get('unite')).trim(),
+        stock_disponible: f.get('stock') === '' ? null : Number(f.get('stock')),
+        pays_livraison: String(f.get('pays') || '').split(',').map(x => x.trim()).filter(Boolean),
+        photos: [],
+        statut: 'retire'
+      }).select('id').single();
+      if (insertion) throw insertion;
+      produitId = produit.id;
+
       for (let i = 0; i < images.length; i++) {
-        const fichier = images[i];
-        const chemin = moi.id + '/' + Date.now() + '-' + i + '.jpg';
-        const {error} = await sb.storage.from('essai-produits').upload(chemin, fichier, {contentType: 'image/jpeg', upsert: false});
+        const chemin = moi.id + '/' + produitId + '/' + cleEssaiFichier() + '-' + i + '.jpg';
+        const {error} = await sb.storage.from('essai-produits').upload(chemin, images[i], {
+          contentType: 'image/jpeg', upsert: false
+        });
         if (error) throw error;
         chemins.push(chemin);
       }
-      const {error} = await sb.from('essai_produits').insert({
-        vendeur_id: moi.id, titre: f.get('titre'), description: f.get('description') || '',
-        categorie: f.get('categorie'), prix: +f.get('prix'), devise: f.get('devise'),
-        unite: f.get('unite'), stock_disponible: f.get('stock') === '' ? null : +f.get('stock'),
-        pays_livraison: String(f.get('pays') || '').split(',').map(x => x.trim()).filter(Boolean),
-        photos: chemins, statut: 'publie'
-      });
-      if (error) throw error;
-      forme.reset(); atelier.reset();
-      msg.replaceChildren(alerte('Produit publié dans le catalogue d’essai. Il n’apparaît pas dans le catalogue commercial réel.', 'ok'));
+      const {error: publication} = await sb.from('essai_produits').update({
+        photos: chemins, statut: 'publie', modifie_le: new Date().toISOString()
+      }).eq('id', produitId).eq('vendeur_id', moi.id);
+      if (publication) throw publication;
+
+      forme.reset();
+      atelier.reset();
+      msg.replaceChildren(alerte('Produit publié dans votre catalogue d’essai. Il est visible depuis vos autres appareils après connexion.', 'ok'));
       await charger();
     } catch (e) {
+      if (chemins.length) await sb.storage.from('essai-produits').remove(chemins).catch(() => {});
+      if (produitId) await sb.from('essai_produits').delete().eq('id', produitId).eq('vendeur_id', moi.id);
       msg.replaceChildren(alerte(erreurLisible(e)));
     } finally { bouton.disabled = false; }
   }},
-    h('h2', {}, estFournisseur ? 'Proposer une offre fournisseur' : 'Publier un produit d’essai'),
+    h('h2', {}, estFournisseur() ? 'Proposer une offre fournisseur' : 'Publier un produit d’essai'),
     h('p', {class: 'aide'}, 'Votre annonce est visible dans le marché d’essai uniquement. Elle ne crée ni vente réelle ni obligation de livraison.'),
     h('label', {}, 'Nom du produit', h('input', {name: 'titre', required: true, minlength: 3, maxlength: 140, placeholder: 'Ex. panneaux solaires 450 W'})),
     h('label', {}, 'Description', h('textarea', {name: 'description', rows: 3, maxlength: 5000, placeholder: 'Caractéristiques, conditionnement, disponibilité…'})),
@@ -661,84 +720,252 @@ async function vueEssai() {
     atelier.node,
     msg,
     h('button', {class: 'bouton bouton-plein', type: 'submit'}, 'Publier dans le marché d’essai'));
-  const espace = h('div', {class: 'pile'});
+
+  const produitsZoneTitre = estClient() ? 'Catalogue de test' : 'Mes offres de démonstration';
   const top = [
-    h('div', {class: 'titre-vue'}, h('h1', {}, 'Mode essai'), h('span', {class: 'etat etat-construction'}, 'ENVIRONNEMENT DE TEST')),
+    h('div', {class: 'titre-vue'}, h('div', {}, h('h1', {}, 'Mode essai'),
+      h('p', {class: 'meta'}, 'Même expérience que le marché, dans un environnement isolé.')),
+      h('span', {class: 'etat etat-construction'}, 'ENVIRONNEMENT DE TEST')),
     h('div', {class: 'carte essai-banniere'},
       h('strong', {}, 'Tous les parcours. Aucun argent réel.'),
-      h('p', {class: 'meta'}, 'Les produits, commandes et statuts créés ici restent séparés du marché commercial. Les paiements sont simulés et les livraisons ne sont pas expédiées.'))
+      h('p', {class: 'meta'}, 'Vous pouvez changer de rôle, publier des produits, commander, accepter, simuler un paiement et parcourir une livraison. Toutes les données restent dans le bac à sable. Aucun vrai paiement ni colis n’est déclenché.')),
+    switcher
   ];
-  if (estVendeur) top.push(forme);
-  if (estClient) top.push(h('h2', {class: 'titre-section-prive'}, 'Catalogue de test'), produitsZone);
-  if (estLivreur) top.push(h('h2', {class: 'titre-section-prive'}, 'Livraisons à prendre et à suivre'));
-  top.push(h('h2', {class: 'titre-section-prive'}, estClient ? 'Mes commandes d’essai' : estLivreur ? 'Mes parcours de livraison' : 'Commandes liées à mon espace'), commandesZone);
-  coque('essai', [...top, espace]);
+  if (estVendeur()) top.push(forme);
+  top.push(h('h2', {class: 'titre-section-prive'}, produitsZoneTitre), produitsZone);
+  top.push(h('h2', {class: 'titre-section-prive'}, estLivreur() ? 'Livraisons à prendre et à suivre' : 'Commandes et suivi de livraison'), commandesZone);
+  coque('essai', top);
+
+  selectRole.addEventListener('change', async () => {
+    selectRole.disabled = true;
+    const nouveau = selectRole.value;
+    const {error} = await sb.from('essai_sessions').upsert({
+      owner_id: moi.id, role_actif: nouveau, modifie_le: new Date().toISOString()
+    }, {onConflict: 'owner_id'});
+    selectRole.disabled = false;
+    if (error) {
+      selectRole.value = role;
+      return msg.replaceChildren(alerte(erreurLisible(error)));
+    }
+    location.hash = 'essai';
+    await vueEssai();
+  });
 
   async function charger() {
-    if (estClient) {
-      const {data, error} = await sb.from('essai_produits').select('*').eq('statut', 'publie').order('cree_le', {ascending: false}).limit(120);
+    const vendeurOuClient = estVendeur() || estClient();
+    if (vendeurOuClient) {
+      let requete = sb.from('essai_produits').select('*').order('cree_le', {ascending: false}).limit(120);
+      if (estVendeur()) requete = requete.eq('vendeur_id', moi.id);
+      else requete = requete.eq('statut', 'publie');
+      const {data, error} = await requete;
       if (error) produitsZone.replaceChildren(alerte(erreurLisible(error)));
-      else produitsZone.replaceChildren(...((data || []).length ? data.map(p => {
-        const img = h('div', {class: 'produit-image'});
-        if (p.photos && p.photos[0]) img.append(h('img', {src: urlPhotoEssai(p.photos[0]), alt: p.titre, loading: 'lazy', decoding: 'async'}));
-        else img.append('Pas de photo');
-        const quantite = h('input', {type: 'number', min: 1, max: p.stock_disponible || 1000, value: 1, 'aria-label': 'Quantité pour ' + p.titre});
-        return h('article', {class: 'produit'},
-          img,
-          h('div', {class: 'produit-corps'}, h('h3', {}, p.titre), h('p', {class: 'meta'}, p.categorie + ' · ' + (p.pays_livraison || []).join(', ')),
+      else if (!(data || []).length) {
+        produitsZone.replaceChildren(vide(
+          estClient() ? 'Le marché d’essai attend ses premiers produits' : 'Votre galerie d’essai est vide',
+          estClient() ? 'Passez au rôle Vendeur ou Fournisseur pour publier une offre. Vous pourrez ensuite revenir ici comme acheteur.' :
+            'Publiez une offre ci-dessus. Elle restera enregistrée dans votre compte et sera visible depuis votre rôle Acheteur.'
+        ));
+      } else {
+        const cartes = [];
+        for (const p of data) {
+          const img = h('div', {class: 'produit-image'});
+          if (p.photos && p.photos[0]) img.append(h('img', {
+            src: urlPhotoEssai(p.photos[0]), alt: p.titre, loading: 'lazy', decoding: 'async'
+          }));
+          else img.append('Pas de photo');
+
+          const corps = h('div', {class: 'produit-corps'},
+            h('h3', {}, p.titre),
+            h('p', {class: 'meta'}, p.categorie + ' · ' + (p.pays_livraison || []).join(', ')),
             h('p', {class: 'prix'}, argent(p.prix, p.devise) + ' / ' + p.unite),
-            h('label', {}, 'Quantité', quantite),
-            h('button', {class: 'bouton bouton-indigo', type: 'button', onclick: async e => {
-              e.target.disabled = true;
-              const {error} = await sb.rpc('essai_commande_creer', {p_produit_id: p.id, p_quantite: Number(quantite.value)});
-              e.target.disabled = false;
-              msg.replaceChildren(error ? alerte(erreurLisible(error)) : alerte('Commande d’essai créée. Elle est suivable depuis votre espace.', 'ok'));
-              if (!error) await chargerCommandes();
-            }}, 'Commander (simulation)')));
-      }) : [vide('Le marché d’essai attend ses premiers produits', 'Un vendeur ou un fournisseur peut publier une offre depuis son espace d’essai.')]));
+            h('span', {class: 'etat ' + (p.statut === 'publie' ? 'etat-service' : 'etat-reserve')},
+              p.statut === 'publie' ? 'Publié dans le bac à sable' : 'Archivé'));
+
+          if (estClient() && p.statut === 'publie') {
+            const quantite = h('input', {
+              type: 'number', min: 1, max: p.stock_disponible || 1000, value: 1,
+              'aria-label': 'Quantité pour ' + p.titre
+            });
+            corps.append(h('label', {}, 'Quantité', quantite),
+              h('button', {class: 'bouton bouton-indigo', type: 'button', onclick: async e => {
+                e.target.disabled = true;
+                const {error} = await sb.rpc('essai_commande_creer', {
+                  p_produit_id: p.id, p_quantite: Number(quantite.value)
+                });
+                e.target.disabled = false;
+                msg.replaceChildren(error
+                  ? alerte(erreurLisible(error))
+                  : alerte('Commande d’essai créée. Elle est suivable depuis le suivi ci-dessous.', 'ok'));
+                if (!error) await chargerCommandes();
+              }}, 'Commander (simulation)'));
+          }
+
+          if (estVendeur()) {
+            const archive = h('button', {class: 'bouton bouton-petit', type: 'button',
+              onclick: async () => {
+                const prochain = p.statut === 'publie' ? 'retire' : 'publie';
+                const {error} = await sb.from('essai_produits').update({
+                  statut: prochain, modifie_le: new Date().toISOString()
+                }).eq('id', p.id).eq('vendeur_id', moi.id);
+                if (error) return msg.replaceChildren(alerte(erreurLisible(error)));
+                await charger();
+              }}, p.statut === 'publie' ? 'Archiver' : 'Republier');
+
+            const atelierEdition = creerAtelierPhotos(6);
+            const detailsEdition = h('details', {class: 'essai-edition-photos'},
+              h('summary', {}, 'Modifier les photos'),
+              atelierEdition.node,
+              h('button', {class: 'bouton bouton-petit bouton-indigo', type: 'button', onclick: async e => {
+                const nouveaux = atelierEdition.fichiers();
+                if (!nouveaux.length) return msg.replaceChildren(alerte('Ajoutez au moins une image avant de remplacer la galerie.'));
+                e.target.disabled = true;
+                const ajoutes = [];
+                try {
+                  for (let i = 0; i < nouveaux.length; i++) {
+                    const path = moi.id + '/' + p.id + '/' + cleEssaiFichier() + '-' + i + '.jpg';
+                    const {error} = await sb.storage.from('essai-produits').upload(path, nouveaux[i], {contentType: 'image/jpeg', upsert: false});
+                    if (error) throw error;
+                    ajoutes.push(path);
+                  }
+                  const {error} = await sb.from('essai_produits').update({
+                    photos: ajoutes, modifie_le: new Date().toISOString()
+                  }).eq('id', p.id).eq('vendeur_id', moi.id);
+                  if (error) throw error;
+                  if (p.photos && p.photos.length) await sb.storage.from('essai-produits').remove(p.photos);
+                  atelierEdition.reset();
+                  msg.replaceChildren(alerte('Galerie du produit mise à jour.', 'ok'));
+                  await charger();
+                } catch (err) {
+                  if (ajoutes.length) await sb.storage.from('essai-produits').remove(ajoutes);
+                  msg.replaceChildren(alerte(erreurLisible(err)));
+                } finally { e.target.disabled = false; }
+              }}, 'Enregistrer la nouvelle galerie'));
+
+            detailsEdition.addEventListener('toggle', async () => {
+              if (!detailsEdition.open || detailsEdition.dataset.charge === '1') return;
+              detailsEdition.dataset.charge = '1';
+              const fichiersExistants = [];
+              for (const path of (p.photos || [])) {
+                const {data, error} = await sb.storage.from('essai-produits').download(path);
+                if (!error && data) {
+                  fichiersExistants.push(new File([data], path.split('/').pop() || 'photo.jpg', {
+                    type: data.type || 'image/jpeg'
+                  }));
+                }
+              }
+              atelierEdition.ajouter(fichiersExistants);
+            });
+            corps.append(h('div', {class: 'actions'}, archive), detailsEdition);
+          }
+          cartes.push(h('article', {class: 'produit'}, img, corps));
+        }
+        produitsZone.replaceChildren(...cartes);
+      }
     }
     await chargerCommandes();
   }
 
   async function chargerCommandes() {
-    const {data, error} = await sb.from('essai_commandes').select('*').order('cree_le', {ascending: false}).limit(100);
+    const {data, error} = await sb.from('essai_commandes').select('*')
+      .order('cree_le', {ascending: false}).limit(100);
     if (error) return commandesZone.replaceChildren(alerte(erreurLisible(error)));
     const commandes = data || [];
-    if (!commandes.length) return commandesZone.replaceChildren(vide('Aucune commande d’essai', 'Les prochaines commandes apparaîtront ici.'));
-    const {data: events} = await sb.from('essai_evenements').select('*').in('commande_id', commandes.map(c => c.id)).order('cree_le');
-    const libelles = {nouvelle:'Envoyée au vendeur', acceptee:'Acceptée', preparation:'Prête pour enlèvement', en_livraison:'En cours de livraison', livree:'Livrée (simulation)', annulee:'Annulée', refusee:'Refusée'};
+    if (!commandes.length) return commandesZone.replaceChildren(vide(
+      'Aucune commande d’essai',
+      'Passez au rôle Acheteur, commandez une offre puis changez de rôle pour accepter et livrer.'
+    ));
+    const {data: events, error: erreurEvents} = await sb.from('essai_evenements').select('*')
+      .in('commande_id', commandes.map(c => c.id)).order('cree_le');
+    if (erreurEvents) return commandesZone.replaceChildren(alerte(erreurLisible(erreurEvents)));
+    const libelles = {
+      nouvelle:'Envoyée au vendeur', acceptee:'Acceptée', preparation:'Prête pour enlèvement',
+      en_livraison:'En cours de livraison', livree:'Livrée (simulation)', annulee:'Annulée',
+      refusee:'Refusée'
+    };
     commandesZone.replaceChildren(...commandes.map(c => {
+      const l = (events || []).filter(e => e.commande_id === c.id);
       const actions = [];
-      if (estVendeur && c.vendeur_id === moi.id && c.statut === 'nouvelle') {
+      if (estVendeur() && c.vendeur_id === moi.id && c.statut === 'nouvelle') {
         actions.push(h('button', {class: 'bouton bouton-petit bouton-indigo', onclick: () => agir(c.id, 'accepter')}, 'Accepter'));
         actions.push(h('button', {class: 'bouton bouton-petit bouton-danger', onclick: () => agir(c.id, 'refuser')}, 'Refuser'));
       }
-      if (estVendeur && c.vendeur_id === moi.id && c.statut === 'acceptee') actions.push(h('button', {class: 'bouton bouton-petit bouton-indigo', onclick: () => agir(c.id, 'preparer')}, 'Prêt à enlever'));
-      if (estLivreur && c.statut === 'preparation' && !c.livreur_id) actions.push(h('button', {class: 'bouton bouton-petit bouton-indigo', onclick: () => agir(c.id, 'prendre')}, 'Prendre cette livraison'));
-      if (estLivreur && c.livreur_id === moi.id && c.statut === 'en_livraison') actions.push(h('button', {class: 'bouton bouton-petit bouton-plein', onclick: () => agir(c.id, 'livrer')}, 'Confirmer livraison d’essai'));
-      if (estClient && c.client_id === moi.id && ['nouvelle','acceptee'].includes(c.statut)) actions.push(h('button', {class: 'bouton bouton-petit bouton-danger', onclick: () => agir(c.id, 'annuler')}, 'Annuler'));
-      const l = (events || []).filter(e => e.commande_id === c.id);
+      if (estVendeur() && c.vendeur_id === moi.id && c.statut === 'acceptee') {
+        actions.push(h('button', {class: 'bouton bouton-petit bouton-indigo', onclick: () => agir(c.id, 'preparer')}, 'Prêt à enlever'));
+      }
+      if (estLivreur() && c.statut === 'preparation' && !c.livreur_id) {
+        actions.push(h('button', {class: 'bouton bouton-petit bouton-indigo', onclick: () => agir(c.id, 'prendre')}, 'Prendre cette livraison'));
+      }
+      if (estLivreur() && c.livreur_id === moi.id && c.statut === 'en_livraison') {
+        const fichier = h('input', {type: 'file', accept: 'image/*', capture: 'environment', hidden: true});
+        fichier.addEventListener('change', async () => {
+          const f = fichier.files && fichier.files[0];
+          if (!f) return;
+          const boutonLivrer = actions.find(x => x.textContent === 'Confirmer livraison avec photo');
+          if (boutonLivrer) boutonLivrer.disabled = true;
+          let preuve = null;
+          try {
+            preuve = await creerPreuveEssai(c.id, f);
+            await agir(c.id, 'livrer', preuve);
+          } catch (err) {
+            if (preuve) await sb.storage.from('essai-preuves').remove([preuve]);
+            msg.replaceChildren(alerte(erreurLisible(err)));
+          } finally { if (boutonLivrer) boutonLivrer.disabled = false; }
+        });
+        actions.push(fichier, h('button', {class: 'bouton bouton-petit bouton-plein', type: 'button',
+          onclick: () => fichier.click()}, 'Confirmer livraison avec photo'));
+      }
+      if (estClient() && c.client_id === moi.id && ['nouvelle','acceptee'].includes(c.statut)) {
+        actions.push(h('button', {class: 'bouton bouton-petit bouton-danger', onclick: () => agir(c.id, 'annuler')}, 'Annuler'));
+      }
+      const paiementDejaSimule = l.some(e => e.action === 'simuler_paiement');
+      if (estClient() && c.client_id === moi.id && ['acceptee','preparation','en_livraison','livree'].includes(c.statut)) {
+        actions.push(h('button', {class: 'bouton bouton-petit bouton-indigo', disabled: paiementDejaSimule,
+          onclick: () => agir(c.id, 'simuler_paiement')}, paiementDejaSimule ? 'Paiement simulé' : 'Tester le paiement'));
+      }
+
+      const timeline = h('ol', {class: 'essai-historique'}, l.map(x => {
+        const label = x.action === 'simuler_paiement' ? 'Paiement simulé — aucun argent déplacé'
+          : x.action === 'livrer' ? 'Livraison terminée — simulation'
+          : x.action.replaceAll('_', ' ');
+        return h('li', {}, h('strong', {}, label), h('span', {class: 'meta'}, date(x.cree_le)));
+      }));
+      const preuves = l.filter(e => e.action === 'livrer' && e.details && e.details.note).map(e => e.details.note);
+      const voirPreuve = preuves.length ? h('button', {class: 'bouton bouton-petit', type: 'button', onclick: async () => {
+        const {data, error} = await sb.storage.from('essai-preuves').createSignedUrl(preuves[preuves.length - 1], 600);
+        if (error) return msg.replaceChildren(alerte(erreurLisible(error)));
+        window.open(data.signedUrl, '_blank', 'noopener');
+      }}, 'Voir la photo de livraison d’essai') : null;
+
       return h('article', {class: 'carte essai-commande'},
         h('div', {class: 'ligne'}, h('strong', {}, c.numero), h('span', {class: 'etat etat-construction'}, 'ESSAI')),
         h('h3', {}, c.titre_produit),
         h('p', {class: 'meta'}, c.quantite + ' × ' + argent(c.prix_unitaire, c.devise) + ' · Total simulé : ' + argent(c.montant_total, c.devise)),
         h('p', {}, h('strong', {}, libelles[c.statut] || c.statut)),
-        h('p', {class: 'meta'}, 'Paiement : simulé · Aucun argent transféré'),
-        h('ol', {class: 'essai-historique'}, l.map(x => h('li', {}, h('strong', {}, x.action.replaceAll('_', ' ')), h('span', {class: 'meta'}, date(x.cree_le))))),
+        h('p', {class: 'meta'}, 'Paiement : simulation · Aucun argent transféré'),
+        timeline, voirPreuve,
         actions.length ? h('div', {class: 'actions'}, actions) : null);
     }));
   }
 
-  async function agir(id, action) {
-    const {error} = await sb.rpc('essai_commande_agir', {p_commande_id: id, p_action: action});
+  async function agir(id, action, note) {
+    const {error} = await sb.rpc('essai_commande_agir', {
+      p_commande_id: id, p_action: action, p_note: note || null
+    });
     if (error) msg.replaceChildren(alerte(erreurLisible(error)));
-    else { msg.replaceChildren(alerte('Étape d’essai enregistrée.', 'ok')); await chargerCommandes(); }
+    else {
+      msg.replaceChildren(alerte(
+        action === 'simuler_paiement' ? 'Paiement d’essai enregistré. Aucun argent transféré.'
+          : 'Étape d’essai enregistrée.',
+        'ok'
+      ));
+      await chargerCommandes();
+    }
   }
 
   await charger();
 }
 
-// Espace fournisseur : visibilité distincte, mais données et commandes restent dans le périmètre d'essai.
+//// Espace fournisseur : visibilité distincte, mais données et commandes restent dans le périmètre d'essai.
 function vueFournisseur() {
   if (moi.role !== 'vendeur' || moi.espace_commercial !== 'fournisseur') return vuePlus();
   coque('fournisseur', [
@@ -2783,7 +3010,7 @@ function creerAtelierPhotos(limite = 6) {
     if (resultat) { fichiers[index] = resultat; dessinerApercus(); }
   }
 
-  return {node: zone, fichiers: () => [...fichiers], reset: () => {fichiers.splice(0); dessinerApercus();}};
+  return {node: zone, fichiers: () => [...fichiers], ajouter, reset: () => {fichiers.splice(0); dessinerApercus();}};
 }
 
 function champPhoto(nom, titre, aide, iconeNom, camera, requis) {
