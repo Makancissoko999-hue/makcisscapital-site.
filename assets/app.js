@@ -2936,25 +2936,39 @@ async function compresser(fichier) {
 function creerAtelierPhotos(limite = 6) {
   const fichiers = [];
   const apercus = h('div', {class: 'atelier-photos-grille'});
+  const erreurZone = h('div');
   const galerie = h('input', {type: 'file', accept: 'image/*', multiple: true, hidden: true, onchange: () => ajouter(galerie.files)});
   const camera = h('input', {type: 'file', accept: 'image/*', capture: 'environment', multiple: true, hidden: true, onchange: () => ajouter(camera.files)});
-  const zone = h('div', {class: 'atelier-photos'}, 
+  const zone = h('div', {class: 'atelier-photos'},
     h('div', {class: 'atelier-photos-actions'},
       h('button', {type: 'button', class: 'bouton bouton-indigo', onclick: () => galerie.click()}, '🖼 Choisir dans la galerie'),
       h('button', {type: 'button', class: 'bouton bouton-ligne', onclick: () => camera.click()}, '📷 Prendre une photo')),
-    galerie, camera, apercus,
-    h('p', {class: 'aide'}, 'Jusqu’à ' + limite + ' images. Modifiez chaque photo avant de la publier.'));
+    galerie, camera, apercus, erreurZone,
+    h('p', {class: 'aide'}, 'Jusqu’à ' + limite + ' images. Photos de 20 Mo maximum. Modifiez chaque photo avant de la publier.'));
   const objectUrls = new Set();
 
   function ajouter(liste) {
+    const rejets = [];
     for (const f of [...(liste || [])]) {
-      if (!f.type || !f.type.startsWith('image/')) continue;
-      if (f.size > 20 * 1024 * 1024) continue;
-      if (fichiers.length >= limite) break;
+      if (!f.type || !f.type.startsWith('image/')) {
+        rejets.push(f.name + ' : fichier non-image');
+        continue;
+      }
+      if (f.size > 20 * 1024 * 1024) {
+        rejets.push(f.name + ' : dépasse 20 Mo');
+        continue;
+      }
+      if (fichiers.length >= limite) {
+        rejets.push('Maximum ' + limite + ' images par galerie');
+        break;
+      }
       fichiers.push(f);
     }
     galerie.value = '';
     camera.value = '';
+    erreurZone.replaceChildren(rejets.length
+      ? alerte('Certaines photos n’ont pas été ajoutées : ' + rejets.slice(0, 3).join(' ; '))
+      : null);
     dessinerApercus();
   }
 
@@ -2975,7 +2989,7 @@ function creerAtelierPhotos(limite = 6) {
     const source = fichiers[index];
     let bitmap;
     try { bitmap = await ouvrirImageLocale(source); }
-    catch (e) { zone.replaceChildren(alerte(erreurLisible(e))); return; }
+    catch (e) { erreurZone.replaceChildren(alerte(erreurLisible(e))); return; }
 
     let rotation = 0;
     const ratio = h('select', {},
@@ -3069,7 +3083,7 @@ function creerAtelierPhotos(limite = 6) {
       dial.addEventListener('cancel', ev => { ev.preventDefault(); fermer(); }, {once: true});
       dial.showModal();
     });
-    if (resultat) { fichiers[index] = resultat; dessinerApercus(); }
+    if (resultat) { fichiers[index] = resultat; erreurZone.replaceChildren(); dessinerApercus(); }
   }
 
   return {node: zone, fichiers: () => [...fichiers], ajouter, reset: () => {fichiers.splice(0); dessinerApercus();}};
