@@ -17,8 +17,13 @@ jobs:
         with:
           node-version: 22
       - name: Check JavaScript syntax
-        run: node --input-type=module --check < assets/app.js
-      - name: Verify the app loads the OTP source entrypoint
-        run: grep -F '<script type="module" src="assets/app.js"></script>' app.html
+        run: |
+          node --input-type=module --check < assets/app.js
+          node --check assets/config.js
+      - name: Verify the app loads OTP source and runtime config
+        run: |
+          grep -F '<script src="assets/config.js" defer></script>' app.html
+          grep -F '<script type="module" src="assets/app.js"></script>' app.html
+          grep -F 'smsOtpEnabled: false' assets/config.js
       - name: Verify service worker cache version
         run: grep -F "const CACHE = 'makciss-v3';" sw.js
