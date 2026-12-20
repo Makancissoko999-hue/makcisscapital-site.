@@ -117,3 +117,37 @@ Exécuter `supabase/tests/diagnostic_cron_agents.sql` dans Supabase SQL Editor e
 - Le test de configuration de la migration 50 vérifie désormais la confidentialité du bucket, les opérations de signature, la restriction aux vidéos publiées/propriétaires/fondateur, le maintien de la politique d'upload et les droits de suppression du propriétaire/fondateur.
 - Ce test vérifie la définition des politiques dans `pg_policies` ; il ne remplace pas un test fonctionnel avec de vrais comptes de chaque rôle. La migration 50 n'a toujours pas été exécutée.
 - La PR n° 1 reste ouverte en brouillon et non fusionnée.
+
+
+## 9. Audit du circuit commercial — commandes, stock, livraison et facturation
+
+### Capacités déjà présentes (ne pas dupliquer)
+- La commande est créée depuis un produit publié. `preparer_commande()` impose le client connecté, le vendeur, le prix et la devise depuis la fiche produit ; le navigateur ne fixe pas ces valeurs.
+- `acceptation_auto` peut faire accepter une commande à la création. Sinon le vendeur accepte/refuse.
+- `decompter_stock()` décrémente le stock à l'acceptation, et la création vérifie la quantité disponible. Le scénario `scenario_complet.sql` couvre commande trop grande, stock décrémenté, prix imposé.
+- Le fondateur attribue le livreur ; le livreur passe en livraison puis confirme la remise avec une preuve photo.
+- `facturer_commission()` crée une facture de commission à la transition vers `livree`, en s'appuyant sur la formule du vendeur. La contrainte unique sur `commande_id` et `ON CONFLICT DO NOTHING` empêchent une seconde facture de commission pour la même commande.
+- Les vendeurs déclarent le paiement de leurs factures ; le fondateur confirme ou rejette la réception. Le Trésorier automatise facturation/relances mais son code interdit l'encaissement, le déplacement de fonds et la confirmation.
+
+### Risques et points à corriger avant extension
+
+1. **Champs de commande insuffisamment verrouillés — risque de modification des coordonnées / preuve.**
+   Dans `avancer_commande()`, les champs immuables comparés sont client, vendeur, produit, quantité, prix et devise. Le contrôle ne compare pas explicitement `adresse_livraison`, `telephone_livraison`, `note` ni `preuve_livraison`. La policy UPDATE permet à tout participant (client, vendeur ou livreur) d'actualiser la ligne. Le code visible ne démontre donc pas une restriction stricte de ces champs aux rôles attendus. Recommandation : matrice de transitions par rôle et liste blanche des colonnes modifiables ; seule la preuve de livraison doit être ajoutée par le livreur autorisé, et les coordonnées de livraison doivent être modifiables uniquement selon une règle métier explicite avant acceptation / avec journalisation.
+
+2. **Annulation après acceptation / restitution du stock — règle métier à formaliser.**
+   Le stock est décrémenté à l'acceptation. Le flux standard ne permet pas au client d'annuler après l'état `nouvelle`, mais l'intervention fondateur et les chemins serveur doivent être audités pour confirmer le traitement du stock si une commande acceptée est annulée. Ne pas ajouter une seconde mécanique de stock : compléter `decompter_stock()` / les transitions existantes si le besoin est validé, avec idempotence et journal.
+
+3. **Preuve de livraison : contrôler le propriétaire du fichier et le chemin.**
+   La migration de base lie l'upload au livreur attribué et au dossier de commande. Le trigger vérifie seulement que `preuve_livraison` n'est pas vide à la transition `livree`. Ajouter une vérification serveur que le chemin appartient bien au bucket `preuves`, commence par l'identifiant de la commande et a été déposé par le livreur affecté. Vérifier également qu'une preuve ne peut pas être remplacée après validation sans trace.
+
+4. **Catalogue partenaire : exposition d'images et fraîcheur des données.**
+   `supabase/functions/catalogue/index.ts` publie jusqu'à 1 000 produits, avec photos publiques, liens, prix et informations commerciales. Le flux est public et cache 5 minutes. Confirmer que chaque champ publié est volontairement public, que les URLs photo sont bien limitées au bucket `produits`, et prévoir pagination / curseur si le catalogue dépasse 1 000 produits. Le catalogue n'expose pas l'identité ni les coordonnées vendeur selon le code.
+
+5. **Commandes multi-vendeurs : modèle actuel = une commande, un produit, un vendeur.**
+   La table `commandes` référence un seul `produit_id` et un seul `vendeur_id`. Le panier multi-vendeurs doit donc être traité par sous-commandes distinctes si cette fonctionnalité existe dans l'interface. Vérifier le front-end et les tests avant de modifier le modèle : ne pas introduire un deuxième système de commande.
+
+### Limites de preuve
+- Les constats ci-dessus proviennent des fichiers SQL, fonctions et scénarios du dépôt sur la branche de travail.
+- `scenario_complet.sql` décrit des tests transactionnels ; il n'a pas été exécuté dans la base de production durant cet audit.
+- L'état effectif des policies, triggers et fonctions en production doit être comparé à la base réelle avant toute migration.
+- Aucune migration commerciale n'a été exécutée et aucun flux de paiement réel n'a été lancé.
