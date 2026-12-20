@@ -95,3 +95,16 @@ Le build du Worker `makcisscapital-site` a réussi sur une version précédente 
 - Aucun DNS, route Worker ou secret de production n'a été modifié.
 
 Les décisions financières restent soumises aux règles du fondateur : les agents n'effectuent aucun paiement, retrait ou engagement financier autonome.
+
+
+## 6. Dernière validation du 20 décembre 2026
+
+- Le workflow PR `Validate MAKCISS working branch` a terminé avec succès sur le commit de tête `414170eb74f8facec77b2c19101c92c8b73edd6f`.
+- Le build Cloudflare Preview du Worker `makcisscapital-site` a réussi sur ce même commit. Aucun URL de Preview n'a été émis, car `preview_urls: false` reste volontairement activé.
+- Une cible Cloudflare distincte, nommée `makcisscapital`, a signalé un build en échec et « Not deployed » sur le commit `63b577b`. Son rôle et son usage doivent être identifiés ; ne pas la supprimer ni modifier sa configuration avant examen.
+- La PR n° 1 reste ouverte en brouillon, non fusionnée. Le dépôt `main` reste intact.
+- Les validations CI ne remplacent pas les tests de rôles Storage, les tests fonctionnels mobiles ou l'exécution de la migration 50 sur un environnement Supabase contrôlé.
+
+## 7. Prochaine vérification de production, en lecture seule
+
+Exécuter `supabase/tests/diagnostic_cron_agents.sql` dans Supabase SQL Editor et examiner les résultats des jobs `radars`, `agent-apporteur` et `agent-journaliste`. Cette sortie permettra de décider si les anciens workflows GitHub redondants doivent être désactivés. Ne pas désactiver de déclencheur sur la base de la seule présence du code.
