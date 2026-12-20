@@ -226,6 +226,69 @@ function afficher() {
   (vues[vue] || vueCatalogue)(id);
 }
 
+// ---------- Pays, indicatifs téléphoniques et cohérence d'inscription ----------
+// La géolocalisation IP sert uniquement à présélectionner un pays ; elle ne prouve pas une résidence.
+let PAYS_ISO_OPTIONS = null;
+function listePaysISO() {
+  if (PAYS_ISO_OPTIONS) return PAYS_ISO_OPTIONS;
+  const noms = new Intl.DisplayNames(['fr'], {type: 'region'});
+  const exclus = new Set(['EU', 'EZ', 'UN', 'QO', 'XA', 'XB', 'ZZ', 'AA', 'QM', 'QN', 'QP', 'QQ', 'QR', 'QS', 'QT', 'QU', 'QV', 'QW', 'QX', 'QY', 'QZ', 'XC', 'XD', 'XE', 'XF', 'XG', 'XH', 'XI', 'XJ', 'XL', 'XM', 'XN', 'XO', 'XP', 'XQ', 'XR', 'XS', 'XT', 'XU', 'XV', 'XW', 'XX', 'XY', 'XZ']);
+  const L = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', resultat = [];
+  for (const a of L) for (const b of L) {
+    const code = a + b;
+    if (exclus.has(code)) continue;
+    try {
+      const nom = noms.of(code);
+      if (nom && nom !== code && !/région inconnue|unknown region/i.test(nom)) resultat.push({code, nom});
+    } catch (e) {}
+  }
+  return PAYS_ISO_OPTIONS = resultat.sort((a, b) => a.nom.localeCompare(b.nom, 'fr'));
+}
+function nomPaysISO(code) {
+  const x = listePaysISO().find(p => p.code === String(code || '').toUpperCase());
+  return x ? x.nom : '';
+}
+function codePaysParNom(nom) {
+  const n = String(nom || '').trim().toLocaleLowerCase('fr');
+  const x = listePaysISO().find(p => p.nom.toLocaleLowerCase('fr') === n);
+  return x ? x.code : null;
+}
+// Indicatifs non ambigus des principaux marchés visés. Les codes partagés (ex. +1)
+// ne sont volontairement pas interprétés comme une preuve de pays.
+const INDICATIFS_MARCHES = {
+  ES:'34', ML:'223', FR:'33', SN:'221', CI:'225', BF:'226', NE:'227', TG:'228', BJ:'229',
+  GW:'245', GN:'224', GM:'220', CM:'237', GA:'241', CG:'242', TD:'235', CF:'236', GQ:'240',
+  MA:'212', DZ:'213', TN:'216', DE:'49', PT:'351', IT:'39', NL:'31', BE:'32', IE:'353',
+  GB:'44', IN:'91', NG:'234', GH:'233', JP:'81', CN:'86', TR:'90', AE:'971', SA:'966',
+  CH:'41', AU:'61', NZ:'64', ZA:'27', BR:'55', MX:'52', KE:'254', TZ:'255', UG:'256',
+  ET:'251', RW:'250', AO:'244', MZ:'258', ZM:'260', ZW:'263'
+};
+function verifierTelephonePays(telephone, paysCode) {
+  const brut = String(telephone || '').trim();
+  if (!brut) return {ok: true, region: null, vide: true};
+  const normalise = brut.replace(/[\s().-]/g, '');
+  if (!/^\+[1-9]\d{7,14}$/.test(normalise)) {
+    return {ok: false, erreur: 'Saisissez le téléphone au format international E.164, par exemple +34600123456.'};
+  }
+  const indicatifs = Object.entries(INDICATIFS_MARCHES)
+    .map(([region, indicatif]) => ({region, indicatif: '+' + indicatif}))
+    .sort((a, b) => b.indicatif.length - a.indicatif.length);
+  const trouve = indicatifs.find(x => normalise.startsWith(x.indicatif));
+  if (trouve && trouve.region !== paysCode) {
+    return {ok: false, region: trouve.region, telephone: normalise,
+      erreur: 'Le numéro appartient à la région téléphonique ' + trouve.region + ', mais le pays choisi est ' + paysCode + '. Corrigez le pays ou le numéro avant de continuer.'};
+  }
+  return {ok: true, region: trouve ? trouve.region : null, telephone: normalise, vide: false};
+}
+async function detecterPaysReseau() {
+  try {
+    const r = await fetch('/api/pays', {method: 'GET', cache: 'no-store', credentials: 'same-origin', headers: {Accept: 'application/json'}});
+    if (!r.ok) return null;
+    const d = await r.json();
+    return d && /^[A-Z]{2}$/.test(d.country_code || '') && !['XX', 'T1'].includes(d.country_code) ? d : null;
+  } catch (e) { return null; }
+}
+
 // ---------- Connexion / inscription ----------
 function afficherConnexion(mode = 'connexion', message, rolePrevu) {
   // Authentification passwordless : e-mail OTP ou SMS OTP.
@@ -249,7 +312,15 @@ function afficherConnexion(mode = 'connexion', message, rolePrevu) {
 
   const nom = h('input', {name: 'nom', required: true, autocomplete: 'name'});
   const telephoneInscription = h('input', {name: 'telephone', type: 'tel', placeholder: '+34 600 000 000', autocomplete: 'tel'});
-  const pays = h('input', {name: 'pays', required: true, autocomplete: 'country-name'});
+  let paysIpInitial = '';
+  let paysChoisiManuellement = false;
+  const pays = h('select', {name: 'pays_code', required: true, onchange: () => {
+    paysChoisiManuellement = true;
+    const indicatif = INDICATIFS_MARCHES[pays.value];
+    telephoneInscription.placeholder = indicatif ? '+' + indicatif + ' …' : '+…';
+    paysAide.textContent = 'Pays sélectionné : ' + (nomPaysISO(pays.value) || '—') + '. Le numéro sera contrôlé avant toute activation de paiement local.';
+  }}, h('option', {value: ''}, 'Choisissez votre pays'), listePaysISO().map(p => h('option', {value: p.code}, p.nom)));
+  const paysAide = h('p', {class: 'aide'}, 'Détection du pays en cours. Confirmez le pays de votre compte.');
   const ville = h('input', {name: 'ville', autocomplete: 'address-level2'});
   const entreprise = h('input', {name: 'entreprise', autocomplete: 'organization'});
   const email = h('input', {name: 'email', type: 'email', required: true, autocomplete: 'email', placeholder: 'vous@exemple.com'});
@@ -268,6 +339,11 @@ function afficherConnexion(mode = 'connexion', message, rolePrevu) {
     msg.replaceChildren();
     try {
       if (phase === 'identifiants') {
+        if (mode === 'inscription') {
+          if (!/^[A-Z]{2}$/.test(pays.value)) throw new Error('Choisissez votre pays dans la liste.');
+          const controle = verifierTelephonePays(telephoneInscription.value, pays.value);
+          if (!controle.ok) throw new Error(controle.erreur);
+        }
         if (mode === 'inscription' || canal === 'email') {
           emailEnAttente = email.value.trim().toLowerCase();
           if (!emailEnAttente) throw new Error('Saisissez une adresse e-mail valide.');
@@ -281,7 +357,10 @@ function afficherConnexion(mode = 'connexion', message, rolePrevu) {
               role: (form.querySelector('input[name=role]:checked') || {}).value || 'client',
               nom: nom.value.trim(),
               telephone: telephoneInscription.value.trim(),
-              pays: pays.value.trim(),
+              pays: nomPaysISO(pays.value),
+              pays_code: pays.value,
+              pays_ip_initial: paysIpInitial || null,
+              pays_verification_statut: 'a_verifier',
               ville: ville.value.trim(),
               entreprise: entreprise.value.trim(),
               invite: codeInvite()
@@ -351,8 +430,9 @@ function afficherConnexion(mode = 'connexion', message, rolePrevu) {
       if (inscription) {
         zoneChamps.append(
           h('label', {}, 'Nom complet', nom),
-          h('label', {}, 'Téléphone (pour activer la connexion SMS après inscription)', telephoneInscription),
-          h('label', {}, 'Pays', pays),
+          h('label', {}, 'Téléphone (vérification nécessaire pour les paiements locaux)', telephoneInscription),
+          h('label', {}, 'Pays du compte', pays),
+          paysAide,
           h('label', {}, 'Ville', ville),
           h('label', {class: 'champ-entreprise'}, 'Nom de votre commerce (facultatif)', entreprise)
         );
@@ -371,7 +451,8 @@ function afficherConnexion(mode = 'connexion', message, rolePrevu) {
 
   form.append(msg, champRole, zoneChamps, bouton, retourCode);
   if (mode === 'inscription') {
-    form.append(h('p', {class: 'aide'}, 'Votre compte est créé après validation du code reçu par e-mail. Le numéro de téléphone pourra ensuite être vérifié dans « Mon profil » pour activer la connexion par SMS.'),
+    form.append(h('p', {class: 'aide'}, 'Votre compte est créé après validation du code reçu par e-mail. Les paiements locaux restent indisponibles jusqu’à la confirmation du téléphone et la cohérence du pays.'),
+      h('p', {class: 'aide'}, 'Votre localisation réseau ne change jamais automatiquement le pays de votre compte. Vous confirmez vous-même le pays déclaré.'),
       h('p', {class: 'aide'}, 'Vos données sont traitées selon notre ', h('a', {href: 'confidentialite.html'}, 'politique de confidentialité'), '.'));
   }
   form.append(h('p', {}, mode === 'connexion' ? 'Pas encore de compte ? ' : 'Déjà inscrit ? ',
@@ -390,6 +471,21 @@ function afficherConnexion(mode = 'connexion', message, rolePrevu) {
         h('h1', {}, 'Le marché du monde, dans votre téléphone.'),
         h('ul', {class: 'accueil-garanties'}, h('li', {}, '✓ Vendeurs vérifiés'), h('li', {}, '🔒 Vous payez le vendeur directement'), h('li', {}, '🚚 Livraison confirmée par photo'))),
       h('section', {class: 'accueil-formulaire carte'}, h('h2', {}, mode === 'connexion' ? 'Connexion sécurisée' : 'Créer un compte'), form)))));
+  if (mode === 'inscription') {
+    detecterPaysReseau().then(d => {
+      if (!d) {
+        paysAide.textContent = 'Pays non détecté automatiquement. Sélectionnez vous-même le pays de votre compte.';
+        return;
+      }
+      paysIpInitial = d.country_code;
+      if (!paysChoisiManuellement && !pays.value) {
+        pays.value = d.country_code;
+        const indicatif = INDICATIFS_MARCHES[pays.value];
+        telephoneInscription.placeholder = indicatif ? '+' + indicatif + ' …' : '+…';
+      }
+      paysAide.textContent = 'Pays détecté par le réseau : ' + (nomPaysISO(d.country_code) || d.country_code) + '. Confirmez ou sélectionnez votre pays de compte.';
+    });
+  }
   sb.rpc('marche_en_direct').then(({data}) => {
     if (data && data.total) direct.textContent = Number(data.total).toLocaleString(LOC) + ' achats ouverts dans ' + data.pays + ' pays en ce moment';
   }).catch(() => {});
