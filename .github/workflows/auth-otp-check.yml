@@ -2,7 +2,7 @@ name: Auth OTP migration checks
 on:
   push:
     branches:
-      - feature/auth-otp-email-sms
+      - feature/auth-otp-email-sms\n      - feature/country-aware-onboarding-wallet-2026-12
     paths:
       - 'assets/**'
       - 'app.html'
@@ -47,6 +47,16 @@ jobs:
           ! grep -F 'resetPasswordForEmail(' assets/app.js
           ! grep -F 'afficherNouveauMotDePasse' assets/app.js
           grep -F 'PASSWORD_RECOVERY' assets/app.js
+          grep -F 'async function vueEssai()' assets/app.js
+          grep -F "essai_commande_creer" assets/app.js
+          grep -F "essai_commande_agir" assets/app.js
+          grep -F "pays_code: pays.value" assets/app.js
+          grep -F 'trialModeEnabled: false' assets/config.js
+          grep -F 'CREATE TABLE IF NOT EXISTS public.essai_commandes' supabase/migration52_mode_essai.sql
+          grep -F "paiement_statut = 'simulation'" supabase/migration52_mode_essai.sql
+          grep -F 'ENABLE ROW LEVEL SECURITY' supabase/migration52_mode_essai.sql
+          grep -F 'essai_commande_agir' supabase/tests/scenario_mode_essai.sql
+
       - name: Verify the OTP Auth configuration guide
         run: |
           grep -F 'Magic Link' supabase/AUTH-OTP-001.md
