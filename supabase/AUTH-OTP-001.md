@@ -53,6 +53,7 @@ Dans Authentication > Sign In / Providers > Phone :
 - Activer le fournisseur Phone.
 - Configurer un prestataire SMS pris en charge (Twilio, Twilio Verify, MessageBird, Vonage ou Textlocal).
 - Renseigner ses identifiants uniquement dans le Dashboard Supabase, jamais dans le dépôt Git, le navigateur ou le code source.
+- Après activation et test du fournisseur, passer `smsOtpEnabled` à `true` dans `assets/config.js`, puis reconstruire l'application avec `python3 scripts/construire.py` avant déploiement.
 - Vérifier le modèle SMS avec `{{ .Code }}`, la fréquence d'envoi et la durée de validité.
 - Configurer CAPTCHA et les limites d'envoi avant ouverture publique.
 - Ajouter un numéro de test avec un code fixe pour valider l'intégration sans envoyer de SMS payant ; supprimer ce numéro de test avant production.
