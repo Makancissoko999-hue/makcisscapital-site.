@@ -1116,3 +1116,33 @@ Si l'email part mais que le marquage SQL échoue, l'affaire peut rester en broui
 Simuler deux appels concurrents de `invitations_pretes()`, une réponse Resend réussie suivie d'un échec SQL, un timeout après acceptation distante et une relance. Vérifier qu'une entreprise ne reçoit pas deux invitations identiques et que le quota n'est jamais dépassé.
 
 Aucun email n'a été envoyé pendant l'audit. Aucun réglage d'envoi automatique ni aucune affaire n'a été modifié.
+
+
+## 43. `contexte_serveur()` — confusion entre requête anonyme et contexte serveur
+
+### Définition actuelle
+Dans `supabase/schema.sql`, la fonction est définie comme :
+`select auth.uid() is null`.
+
+Son commentaire dit qu'elle détecte les appels du serveur (éditeur SQL, agents), mais cette expression signifie en réalité « aucun utilisateur authentifié ». Une requête avec le rôle API `anon` a également `auth.uid() = NULL`. La fonction est accordée à `anon` et `authenticated`.
+
+### Usages sensibles retrouvés
+La fonction est utilisée comme bypass dans plusieurs triggers et fonctions :
+- `avancer_commande()` : le test serveur/fondateur court-circuite les contrôles de transition et de champs immuables ;
+- `proteger_produit()`, `proteger_annonce()` et les triggers de promotion : le test serveur/fondateur contourne certaines règles de statut ;
+- `preparer_verification()` : le contexte serveur saute la normalisation et les contrôles de propriétaire du dossier ;
+- `invitations_pretes()` et `marquer_invitation_envoyee()` : la fonction utilise le prédicat comme garde « serveur uniquement ».
+
+### Portée réelle du risque
+Cette définition n'est pas une preuve d'identité du serveur : elle retourne aussi vrai pour un appel anonyme. Cependant, cela ne démontre pas à lui seul un contournement exploitable des tables. Les tables principales ont des privilèges SQL et des policies RLS qui peuvent encore empêcher un visiteur anonyme d'effectuer les écritures concernées ; les RPC d'envoi d'invitations sont en plus explicitement réservées à `service_role`.
+
+Il s'agit donc d'un défaut de conception transversal et d'une protection fragile, dont l'impact effectif dépend des droits SQL/RLS réels et de chaque chemin d'appel. Il ne faut pas le présenter comme une élévation de privilèges déjà exploitée.
+
+### Correction recommandée
+- Remplacer le test `auth.uid() IS NULL` par une détection explicite du rôle de confiance serveur, fondée sur le contexte JWT signé et/ou un rôle SQL interne non accessible à `anon` et `authenticated`.
+- Ne jamais exposer une fonction générique « contexte serveur » qui retourne vrai pour les visiteurs anonymes.
+- Pour les opérations serveur, conserver des grants stricts à `service_role` et des fonctions dédiées ; les triggers doivent valider le propriétaire et les champs même lorsqu'ils sont appelés par une requête ordinaire.
+- Ajouter des tests de rôle : `anon` ne doit jamais être reconnu comme serveur ; `authenticated` ne doit jamais être reconnu comme serveur ; `service_role` et le rôle de migration autorisé doivent suivre leur chemin explicitement défini.
+- Avant déploiement, vérifier les policies et privilèges réels de chaque table affectée, puis tester les triggers sur la base de staging.
+
+**Priorité élevée :** cette fonction est une dépendance commune à plusieurs contrôles métier. La remplacer sans cartographier chaque appel pourrait bloquer les agents, les validations de produits, les vidéos, les promotions et les opérations de commande. Aucune fonction ni permission de production n'a été modifiée.
