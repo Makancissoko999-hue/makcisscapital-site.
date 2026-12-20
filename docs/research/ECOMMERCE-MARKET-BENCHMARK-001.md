@@ -254,6 +254,18 @@ La valeur totale de la commande d'un commerçant n'est jamais le chiffre d'affai
 - Aucun agent, administrateur technique ou orchestrateur ne peut retirer, transférer, rembourser, payer ou déplacer des fonds.
 - Les agents peuvent prévoir, calculer, rapprocher, créer une facture brouillon et demander une approbation. Le fondateur autorise l'opération réelle.
 
+### 3.7 Pays du compte et disponibilité locale des paiements
+
+Le modèle de paiement doit être filtré par pays et par capacité réelle du prestataire, pas par une liste globale affichée à tous les membres.
+
+- Cloudflare peut fournir un code pays via `CF-IPCountry` ou `request.cf.country`. C'est utile pour présélectionner le pays, mais la géolocalisation IP reste une estimation et ne prouve pas une résidence. Pour les décisions importantes, combiner les signaux avec des informations de première partie et, si nécessaire, une localisation d'appareil demandée avec consentement. Sources : https://developers.cloudflare.com/network/ip-geolocation/ ; https://developers.cloudflare.com/workers/examples/geolocation-hello-world/ ; https://developer.mozilla.org/en-US/docs/Web/API/Geolocation_API.
+- Supabase Phone OTP prouve que le membre contrôle le numéro capable de recevoir le code. Il ne prouve pas l'identité civile ni le domicile. Les envois doivent être limités et protégés par CAPTCHA. Source : https://supabase.com/docs/guides/auth/phone-login.
+- CinetPay annonce des encaissements dans dix pays africains dont le Mali, et des cartes à portée internationale. Sa liste agrégée de moyens de paiement ne doit pas être interprétée comme la garantie que tous les réseaux locaux sont disponibles dans chaque pays. Source : https://cinetpay.com/products/payments.
+- La documentation API Flutterwave Francophone Mobile Money cite explicitement le Cameroun, la Côte d'Ivoire, le Mali et le Sénégal, avec devises XAF/XOF ; elle demande aussi de préciser la région et le réseau. L'activation sur le compte marchand et le réseau réellement disponible doivent être testés. Source : https://developer.flutterwave.com/api/charge/francophone-mobile-money.
+- Stripe adapte les moyens affichés selon le contexte de l'acheteur et la devise, mais certaines méthodes exigent que le marchand dispose d'une entité légale dans le pays concerné ou dans l'UE. Source : https://stripe.com/payments/payment-methods.
+
+Décision MAKCISS : le moteur serveur vérifie simultanément le pays client, le pays légal du marchand, la devise, l'opération (encaissement ou versement), les moyens effectivement activés et le statut du compte PSP. Si l'une de ces capacités n'est pas confirmée, le moyen n'apparaît pas. Le pays de l'IP ne change jamais le pays du compte d'un membre à chaque connexion ; les voyages et VPN ne doivent pas bloquer automatiquement un compte vérifié.
+
 ## 4. Séquence de référence d'une vente sans stock MAKCISS
 
 1. Un agent repère un produit ou une demande et enregistre la preuve, la source et la date.
