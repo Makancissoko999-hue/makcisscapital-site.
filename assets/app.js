@@ -2761,11 +2761,14 @@ async function vuePrive() {
 async function blocConnexionSMS() {
   const zone = h('div', {class: 'carte bloc-securite'});
   const msg = h('div');
+  const champs = h('div', {class: 'pile'});
   const tel = h('input', {name: 'telephone_auth', type: 'tel', required: true, autocomplete: 'tel', placeholder: '+34 600 000 000'});
   const code = h('input', {name: 'code_sms', type: 'text', required: true, inputmode: 'numeric', autocomplete: 'one-time-code', minlength: 6, maxlength: 8, pattern: '[0-9]{6,8}', placeholder: 'Code à 6 chiffres'});
+  let phase = 'telephone';
+  let enAttente = '';
+  const bouton = h('button', {class: 'bouton bouton-petit bouton-indigo', type: 'submit'}, 'Envoyer le code SMS');
   const form = h('form', {class: 'form', onsubmit: async ev => {
     ev.preventDefault();
-    const bouton = form.querySelector('button[type=submit]');
     bouton.disabled = true;
     try {
       if (phase === 'telephone') {
@@ -2775,7 +2778,6 @@ async function blocConnexionSMS() {
         if (error) throw error;
         phase = 'code';
         msg.replaceChildren(alerte('Un code de vérification a été envoyé par SMS à ' + enAttente + '.', 'ok'));
-        code.value = '';
         tel.disabled = true;
         actualiser();
         code.focus();
@@ -2788,6 +2790,7 @@ async function blocConnexionSMS() {
         if (profileError) throw profileError;
         moi.telephone = enAttente;
         msg.replaceChildren(alerte('Numéro vérifié. La connexion par SMS est maintenant liée à ce compte.', 'ok'));
+        form.hidden = true;
         setTimeout(() => vueProfil(), 900);
       }
     } catch (e) {
@@ -2797,22 +2800,16 @@ async function blocConnexionSMS() {
       bouton.disabled = false;
     }
   }});
-  let phase = 'telephone';
-  let enAttente = '';
+
   function actualiser() {
-    zone.replaceChildren(
-      h('strong', {}, '📱 Connexion par SMS'),
-      h('p', {class: 'meta'}, phase === 'telephone'
-        ? 'Vérifiez votre numéro une seule fois pour pouvoir ensuite recevoir vos codes de connexion par SMS. Le numéro du profil ne devient un identifiant SMS qu’après vérification.'
-        : 'Saisissez le code reçu sur votre téléphone pour confirmer que ce numéro vous appartient.'),
-      msg,
+    champs.replaceChildren(
       phase === 'telephone'
         ? h('label', {}, 'Numéro international', tel)
-        : h('label', {}, 'Code SMS', code),
-      bouton
+        : h('label', {}, 'Code reçu par SMS', code)
     );
     bouton.textContent = phase === 'telephone' ? 'Envoyer le code SMS' : 'Vérifier le numéro';
   }
+
   const {data, error} = await sb.auth.getUser();
   if (error) {
     zone.append(alerte(erreurLisible(error)));
@@ -2820,32 +2817,31 @@ async function blocConnexionSMS() {
   }
   const user = data.user;
   const verified = !!user.phone_confirmed_at && !!user.phone;
-  const bouton = h('button', {class: 'bouton bouton-petit bouton-indigo', type: 'submit'}, 'Envoyer le code SMS');
+  const titre = h('strong', {}, verified ? '🛡 Connexion SMS vérifiée' : '📱 Activer la connexion par SMS');
+  const description = h('p', {class: 'meta'}, verified
+    ? 'Votre numéro ' + user.phone + ' est confirmé dans Supabase Auth. Vous pouvez l’utiliser comme méthode de connexion.'
+    : 'Vérifiez votre numéro une seule fois pour relier la connexion SMS à votre compte e-mail existant. Votre rôle et vos données ne changent pas.');
+  actualiser();
   if (verified) {
-    enAttente = user.phone;
-    tel.value = user.phone;
-    zone.append(
-      h('strong', {}, '🛡 Connexion SMS vérifiée'),
-      h('p', {class: 'meta'}, 'Votre numéro ' + user.phone + ' est confirmé dans Supabase Auth. Vous pouvez l’utiliser comme méthode de connexion.'),
-      form
-    );
-    phase = 'telephone';
-    zone.querySelector('form') || zone.append(form);
-    const change = h('button', {type: 'button', class: 'bascule', onclick: () => {
-      msg.replaceChildren();
-      tel.disabled = false;
-      phase = 'telephone';
-      actualiser();
-      zone.append(form);
-    }}, 'Modifier mon numéro');
-    zone.append(change);
-    return zone;
+    form.hidden = true;
+    tel.value = '';
+    zone.append(titre, description,
+      h('button', {type: 'button', class: 'bascule', onclick: () => {
+        phase = 'telephone';
+        enAttente = '';
+        tel.disabled = false;
+        tel.value = '';
+        code.value = '';
+        msg.replaceChildren();
+        form.hidden = false;
+        actualiser();
+      }}, 'Modifier mon numéro'),
+      msg, form);
+  } else {
+    tel.value = user.phone || moi.telephone || '';
+    zone.append(titre, description, msg, form);
   }
-  tel.value = user.phone || moi.telephone || '';
-  form.append(msg, phase === 'telephone' ? h('label', {}, 'Numéro international', tel) : h('label', {}, 'Code SMS', code), bouton);
-  zone.append(h('strong', {}, '📱 Activer la connexion par SMS'),
-    h('p', {class: 'meta'}, 'Vérifiez votre numéro pour relier la connexion SMS à votre compte e-mail existant. Votre rôle et vos données ne changent pas.'),
-    form);
+  form.append(champs, bouton);
   return zone;
 }
 
