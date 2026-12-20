@@ -373,3 +373,26 @@ La fonction `public.video_vue(uuid)` est exécutable par `anon` et `authenticate
 Impact : les compteurs de vues peuvent être gonflés artificiellement et la fonction peut générer une charge inutile sur la base. Il ne s'agit pas d'une fuite d'identité ou d'un accès financier.
 
 **Correction recommandée :** conserver la lecture publique, mais enregistrer une vue selon une règle d'unicité (par compte connecté et période, ou jeton visiteur éphémère avec limite journalière), puis incrémenter à partir de cet événement unique. Ajouter des tests de répétition et d'accès anonyme ; ne pas faire confiance au Set JavaScript comme mécanisme de sécurité.
+
+
+## 12. Stock et cycle de vie des commandes — contrôle approfondi
+
+### Mécanismes existants confirmés
+- `preparer_commande()` verrouille la ligne produit avec `FOR UPDATE`, vérifie que le produit est publié, interdit l'auto-achat par le vendeur, contrôle la quantité disponible, puis impose côté base le vendeur, le prix et la devise.
+- Si `acceptation_auto` est activé, la commande est créée directement avec le statut `acceptee`.
+- Le trigger `decompter_stock` réduit le stock lors du passage à `acceptee`, à la création automatique ou après acceptation manuelle. Le verrou de ligne produit et la vérification du stock protègent le chemin contre les acceptations concurrentes dépassant le stock.
+- Le scénario `scenario_complet.sql` couvre la commande automatique, le refus d'une quantité supérieure au stock, le prix imposé par la fiche, et le décompte du stock. Ces contrôles sont présents dans le fichier de test ; ils ne constituent pas une nouvelle exécution en production.
+
+### Limites opérationnelles
+- Le parcours standard ne prévoit pas d'annulation client après acceptation. Il n'existe donc pas de restitution automatique du stock après acceptation dans le parcours utilisateur actuellement visible. Si une procédure de remboursement/annulation après acceptation est ajoutée, elle devra restituer le stock une seule fois, avec verrou et journal d'événement idempotent.
+- L'acceptation automatique engage immédiatement le stock, mais ne réserve pas de livreur. L'attribution du livreur reste une action manuelle du fondateur.
+- La commande est marquée `livree` par le livreur après dépôt d'une photo. Le système de commande ne constate pas lui-même que le client a reçu le colis ni que le paiement direct au vendeur a été encaissé.
+- Aucun champ de frais de livraison ni rémunération du livreur n'est présent dans le modèle de commande inspecté. Le plafond de 2 000 FCFA n'est donc pas appliqué par ce parcours.
+- La vérification du stock est solide dans la fonction versionnée, mais la disponibilité et les triggers effectivement actifs dans la base de production restent à confirmer par diagnostic.
+
+### Tests complémentaires à ajouter après confirmation de la base réelle
+1. Deux commandes simultanées pour le dernier stock disponible : une seule doit être acceptée.
+2. Double appel / rejeu d'une transition vers `acceptee` : le stock ne doit être décrémenté qu'une fois.
+3. Échec de génération de facture après livraison : l'état livré et la facture doivent rester cohérents et l'erreur observable.
+4. Attribution, retrait et réattribution du livreur : chaque transition doit être autorisée et journalisée.
+5. Preuve de livraison : vérifier que seul le livreur assigné peut téléverser pour la commande et que le fichier est inaccessible aux tiers.
