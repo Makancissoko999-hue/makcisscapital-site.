@@ -716,3 +716,29 @@ Les commandes et factures peuvent aussi devoir être conservées pour des obliga
 
 ### Limite
 Le dépôt ne montre pas le processus manuel éventuellement effectué par email ni les actions faites dans le tableau de bord Supabase. Il ne prouve donc pas qu'une demande réelle a été ignorée ; il révèle l'absence de mécanisme vérifiable dans le code versionné. Aucune donnée personnelle n'a été supprimée ni modifiée pendant cet audit.
+
+
+## 32. Contrôle des types et de la liste des fichiers Storage
+
+### Bucket public des photos de produits
+Le schéma de base crée le bucket `produits` en public avec une limite de 8 Mo, mais sans `allowed_mime_types`. La policy `vendeur depose photos` vérifie uniquement que le premier dossier du chemin correspond à `auth.uid()` ; elle ne vérifie pas que le compte a le rôle vendeur et le statut actif. La policy `photos produits lisibles` autorise `SELECT` sur tous les objets du bucket, sans filtre d'opération ni restriction de rôle.
+
+Le front-end compresse les images produit en JPEG, mais cette règle navigateur n'empêche pas un appel direct Storage d'envoyer un autre type de fichier. Un membre connecté non vendeur/non actif peut donc, selon les permissions effectives de la base, déposer un objet dans son propre dossier du bucket public, sans créer de fiche produit.
+
+Supabase documente qu'une policy `SELECT` couvre à la fois la liste et les téléchargements ; dans un bucket public, les URLs publiques peuvent déjà servir les téléchargements sans policy SELECT. La policy générale du dépôt peut donc exposer l'inventaire des objets (chemins et métadonnées) alors que le site n'a besoin que de télécharger les photos publiques. Référence officielle : https://supabase.com/docs/guides/storage/security/access-control et https://supabase.com/docs/guides/storage/security/permissions.
+
+### Autres buckets
+- `publicites` : limite de 8 Mo et MIME JPEG/PNG/WebP, mais la policy d'upload vérifie le dossier utilisateur sans vérifier directement le rôle vendeur actif. L'insertion de la ligne `annonces` est, elle, limitée à un vendeur actif ; un dépôt orphelin reste possible.
+- `messages` : bucket privé, dépôt réservé à un participant de conversation et limite de 25 Mo, mais aucun `allowed_mime_types` n'est défini dans le schéma versionné. Le sélecteur document accepte tout fichier ; il faut donc éviter de servir des types actifs ou exécutables sans contrôle.
+- `preuves` : bucket privé, limite de 8 Mo, aucun `allowed_mime_types` défini dans le schéma versionné. Les sélecteurs du front-end acceptent `image/*`, mais l'API Storage ne doit pas dépendre de cette restriction cliente.
+- `identites` : bucket privé avec limite 8 Mo et MIME JPEG/PNG/WebP ; niveau de restriction plus solide.
+- `videos` : bucket défini avec limite 60 Mo et MIME MP4/WebM/QuickTime ; migration 50 proposée en branche rend le bucket privé.
+
+### Correction recommandée
+- Pour `produits`, exiger dans la policy d'upload un compte vendeur actif, propriétaire du dossier ; fixer le MIME JPEG (aligné avec le front-end qui compresse en JPEG) et conserver la limite 8 Mo.
+- Réduire la policy SELECT au strict nécessaire : les URLs publiques n'ont pas besoin d'une policy générale de lecture sur un bucket public. Si une opération Storage authentifiée spécifique doit rester disponible, utiliser les helpers d'opération documentés et tester séparément listing / téléchargement.
+- Pour `publicites`, contrôler également le rôle vendeur actif à l'upload, ou supprimer les objets orphelins lors de l'échec de création de l'annonce.
+- Pour `messages` et `preuves`, définir une liste MIME adaptée aux vrais types supportés (images, audio et documents acceptés), en refusant explicitement les contenus exécutables/HTML/SVG si non nécessaires ; conserver les tailles actuelles et tester Android/iOS.
+- Ajouter des tests d'upload direct avec un client non vérifié, un vendeur inactif, un MIME non autorisé, un fichier supérieur à la limite et des tentatives de listing d'objets.
+
+L'état des buckets dans le tableau de bord Supabase peut avoir été modifié manuellement ; le diagnostic Storage en lecture seule doit donc être exécuté avant de considérer ces points comme avérés dans la configuration de production. Aucune policy, configuration de bucket ou donnée Storage n'a été modifiée.
