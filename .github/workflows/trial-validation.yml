@@ -62,6 +62,9 @@ jobs:
               "createSignedUrl(chemin, 3600)",
               "async function ouvrirImageLocale",
               "Format photo non pris en charge par ce navigateur",
+              "const erreurZone = h('div')",
+              "dépasse 20 Mo",
+              "Certaines photos n’ont pas été ajoutées",
           ):
               assert phrase in app, f"Application invariant missing: {phrase}"
 
