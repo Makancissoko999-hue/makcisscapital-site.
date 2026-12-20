@@ -243,3 +243,29 @@ Même après cloisonnement par mission, les agents doivent uniquement pouvoir me
 
 ### État
 Ce constat est une analyse statique des migrations et du code sur la branche d'audit. Aucun secret n'a été lu ni révélé. Aucune clé n'a été révoquée, aucune fonction SQL n'a été modifiée et aucune migration n'a été exécutée.
+
+
+## 10. Vérification du circuit Affaires / Négociateur
+
+### Ce qui existe déjà et doit être conservé
+- `affaires` et `affaire_messages` centralisent les dossiers de mise en relation.
+- Le vendeur peut répondre et accepter/refuser l'affaire ; les contre-propositions de commission suivent un circuit séparé.
+- `valider_message_affaire` exige `public.est_fondateur()`. La fonction marque le message comme envoyé et ne crée la conversation de demande qu'à l'étape `brouillon_relation`, après validation du fondateur.
+- La migration 29 a renforcé le contrôle : l'acceptation du vendeur prépare un brouillon de mise en relation, puis celui-ci attend la validation du fondateur.
+- La contre-proposition automatique n'est possible que si le fondateur configure explicitement `commission_auto_min`. En l'absence de réglage, la contre-proposition reste à décider par le fondateur.
+- Le scénario versionné `scenario_negociateur.sql` indique 22 contrôles réussis / 0 échoué le 19 décembre 2026. C'est un résultat consigné dans l'en-tête du fichier, pas une exécution refaite pendant cet audit.
+
+### Ce qui n'est pas encore une signature formelle
+- Les éléments versionnés contrôlés montrent un accord et des transitions d'état, mais aucun document contractuel signé, version de clauses figée, empreinte du contrat, identité de signataire ou horodatage de signature n'a été repéré dans `affaires` et `affaire_messages`.
+- Le bouton vendeur « J’accepte » traduit l'accord métier dans l'état du dossier ; ce mécanisme ne suffit pas à prouver une signature électronique formelle.
+- Le parcours standard `commandes` ne référence pas `affaires` ni un état de contrat accepté. Ainsi, le circuit existant des Affaires ne bloque pas à lui seul les coordonnées ou la suite d'une commande catalogue.
+- Pour les fournisseurs externes du Radar, l'envoi peut être manuel par email/LinkedIn ; le fondateur enregistre ensuite que l'invitation a été envoyée. Cela doit rester distingué de la preuve qu'un fournisseur a signé les conditions.
+
+### Direction de correction, sans créer de doublon
+1. Faire évoluer `affaires` / `affaire_messages` pour enregistrer une version unique des conditions acceptées et une preuve d'acceptation traçable.
+2. Relier le flux standard de commande à cette preuve quand la règle de commission s'applique, avant toute divulgation de données personnelles.
+3. Exposer les coordonnées minimales selon le rôle et la phase : acheteur, vendeur, livreur assigné, fondateur.
+4. Garder la validation humaine du fondateur pour les conditions contractuelles et financières, sauf mandat explicite déjà paramétré et contrôlé.
+5. Conserver un seul dossier d'affaire et un seul accord associé à la commande ; ne pas créer un deuxième module de contrats parallèle.
+
+Le diagnostic SQL en lecture seule a été étendu pour relever les fonctions, permissions, colonnes et politiques réellement présentes en production. Aucun changement de schéma n'est appliqué par cet audit.
