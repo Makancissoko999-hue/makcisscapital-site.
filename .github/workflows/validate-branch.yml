@@ -1,9 +1,14 @@
 name: Validate MAKCISS working branch
 
 on:
+  # Vérifier toutes les branches de travail.
   push:
+    branches-ignore:
+      - main
+  # Revalider chaque PR destinée à main.
+  pull_request:
     branches:
-      - build/safe-hardening-2026-12
+      - main
   workflow_dispatch:
 
 permissions:
