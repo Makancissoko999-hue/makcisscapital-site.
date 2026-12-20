@@ -6,7 +6,7 @@ DO $$
 DECLARE
   v_rel text;
 BEGIN
-  FOREACH v_rel IN ARRAY ARRAY['essai_produits', 'essai_commandes', 'essai_evenements'] LOOP
+  FOREACH v_rel IN ARRAY ARRAY['essai_sessions', 'essai_produits', 'essai_commandes', 'essai_evenements'] LOOP
     IF NOT EXISTS (
       SELECT 1 FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
       WHERE n.nspname='public' AND c.relname=v_rel AND c.relrowsecurity
@@ -27,6 +27,34 @@ BEGIN
     WHERE table_schema='public' AND table_name='profils' AND column_name='pays_verification_statut'
   ) THEN
     RAISE EXCEPTION 'profils.pays_verification_statut missing';
+  END IF;
+
+  IF NOT has_table_privilege('authenticated', 'public.essai_sessions', 'SELECT')
+     OR NOT has_table_privilege('authenticated', 'public.essai_sessions', 'INSERT')
+     OR NOT has_table_privilege('authenticated', 'public.essai_sessions', 'UPDATE') THEN
+    RAISE EXCEPTION 'authenticated must manage only their own trial role session';
+  END IF;
+  IF has_table_privilege('anon', 'public.essai_sessions', 'SELECT')
+     OR has_table_privilege('anon', 'public.essai_sessions', 'INSERT') THEN
+    RAISE EXCEPTION 'anon must not access trial role sessions';
+  END IF;
+
+  IF NOT EXISTS (
+    SELECT 1
+    FROM pg_constraint
+    WHERE conrelid = 'public.essai_commandes'::regclass
+      AND pg_get_constraintdef(oid) LIKE '%paiement_statut = ''simulation''%'
+  ) THEN
+    RAISE EXCEPTION 'Trial payments must be fixed to simulation';
+  END IF;
+
+  IF position('essai_sessions' IN pg_get_functiondef('public.essai_commande_creer(uuid,integer)'::regprocedure)) = 0
+     OR position('essai_sessions' IN pg_get_functiondef('public.essai_commande_agir(uuid,text,text)'::regprocedure)) = 0 THEN
+    RAISE EXCEPTION 'Trial RPCs must use the isolated role simulator';
+  END IF;
+
+  IF position('simuler_paiement' IN pg_get_functiondef('public.essai_commande_agir(uuid,text,text)'::regprocedure)) = 0 THEN
+    RAISE EXCEPTION 'Trial payment action must be a non-financial simulation';
   END IF;
 
   IF has_function_privilege('anon', 'public.essai_commande_creer(uuid,integer)', 'EXECUTE') THEN
