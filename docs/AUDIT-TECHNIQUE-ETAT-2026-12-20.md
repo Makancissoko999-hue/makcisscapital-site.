@@ -1021,3 +1021,26 @@ Le bouton `J'accepte` du vendeur enregistre une décision métier dans l'applica
 - Séparer clairement accord commercial dans l'application, acceptation de commission et signature électronique d'un document contractuel.
 
 Aucun modèle d'accord ni aucune preuve de signature n'ont été ajoutés pendant cet audit.
+
+
+## 39. Diagnostic Supabase élargi — lecture seule
+
+Le script `supabase/tests/diagnostic_flux_commercial.sql` a été complété pour examiner aussi :
+- les RPC `ia_reserver`, `ia_rendre`, `agent_deposer`, `contexte_serveur` et `est_fondateur`, avec leur définition, `SECURITY DEFINER`, paramètres de fonction et droits EXECUTE ;
+- la présence, les colonnes et les policies des tables `prive_cles_agents`, `prive_config` et `ia_usages` ;
+- la configuration réelle des buckets `produits`, `publicites`, `messages`, `preuves`, `identites` et `videos` ;
+- toutes les policies de `storage.objects`, afin de repérer des règles supplémentaires ou des règles manuelles qui changeraient les conclusions statiques ;
+- les privilèges INSERT/UPDATE/DELETE de `anon` et `authenticated` sur les tables sensibles.
+
+Le diagnostic ne réalise aucune écriture. Il doit être exécuté dans Supabase SQL Editor avec un rôle capable de lire le catalogue système. Les résultats permettront de comparer le schéma versionné à la base réellement installée ; ils ne sont pas encore disponibles dans cette conversation.
+
+## 40. Confirmation du workflow d'accord de commission Radar
+
+La revue des fonctions `decision_vendeur`, `contre_proposer_commission`, `decider_commission`, `accord_affaire`, `valider_message_affaire` et `declarer_marche_gagne` confirme le chemin nominal :
+- la commission est réglée par le fondateur avant l'envoi ;
+- le vendeur reçoit une proposition qui précise le taux et peut accepter, refuser ou proposer un taux inférieur ;
+- une contre-proposition attend le fondateur, sauf si celui-ci a explicitement configuré un seuil d'acceptation automatique ;
+- même après accord du vendeur, la mise en relation est préparée en brouillon puis validée par le fondateur ;
+- le vendeur ne peut déclarer le marché gagné qu'après l'étape `conclue`, et la fonction crée alors la facture d'apport.
+
+Le test `scenario_negociateur.sql` couvre le chemin nominal et le contrôle de propriété du vendeur. Il manque encore des cas pour les contre-propositions acceptées/refusées, le seuil automatique, les décisions concurrentes et la répétition de déclaration du marché gagné. Aucun contournement direct n'a été démontré dans le chemin nominal versionné ; ces tests complémentaires restent nécessaires.
