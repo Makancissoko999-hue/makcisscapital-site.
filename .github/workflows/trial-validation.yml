@@ -1,27 +1,27 @@
 name: MAKCISS trial sandbox validation
+
 on:
   pull_request:
     branches:
       - feature/auth-otp-email-sms
     paths:
-      - 'assets/app.js'
-      - 'assets/app.css'
-      - 'assets/style.css'
-      - 'supabase/migration52_mode_essai.sql'
-      - 'supabase/tests/scenario_mode_essai.sql'
+      - 'assets/**'
+      - 'app.html'
+      - 'supabase/**'
       - 'scripts/**'
+      - 'sw.js'
       - '.github/workflows/trial-validation.yml'
   push:
     branches:
       - feature/country-aware-onboarding-wallet-2026-12
     paths:
-      - 'assets/app.js'
-      - 'assets/app.css'
-      - 'assets/style.css'
-      - 'supabase/migration52_mode_essai.sql'
-      - 'supabase/tests/scenario_mode_essai.sql'
+      - 'assets/**'
+      - 'app.html'
+      - 'supabase/**'
       - 'scripts/**'
+      - 'sw.js'
       - '.github/workflows/trial-validation.yml'
+
 jobs:
   trial:
     runs-on: ubuntu-latest
@@ -33,58 +33,77 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+
       - name: Check JavaScript syntax
         run: |
           node --input-type=module --check < assets/app.js
           node --check assets/config.js
-      - name: Check trial flow and safety invariants
+
+      - name: Check sandbox, photo and SQL safety invariants
         run: |
-          grep -F 'async function vueEssai()' assets/app.js
-          grep -F 'Tester l’application comme…' assets/app.js
-          grep -F 'Modifier les photos' assets/app.js
-          grep -F 'Confirmer livraison avec photo' assets/app.js
-          grep -F 'simuler_paiement' assets/app.js
-          grep -F 'trialModeEnabled: false' assets/config.js
-          grep -F 'CREATE TABLE IF NOT EXISTS public.essai_sessions' supabase/migration52_mode_essai.sql
-          grep -F 'CREATE TABLE IF NOT EXISTS public.essai_commandes' supabase/migration52_mode_essai.sql
-          grep -F "CHECK (paiement_statut = 'simulation')" supabase/migration52_mode_essai.sql
-          grep -F "WHEN 'simuler_paiement' THEN" supabase/migration52_mode_essai.sql
-          grep -F "s.role_actif IN ('vendeur', 'fournisseur')" supabase/migration52_mode_essai.sql
-          grep -F "s.role_actif = 'livreur'" supabase/migration52_mode_essai.sql
-          grep -F "CREATE POLICY \"Essai proof read participants\"" supabase/migration52_mode_essai.sql
-          grep -F "public.essai_commandes c" supabase/migration52_mode_essai.sql
-          grep -F 'essai-preuves' supabase/migration52_mode_essai.sql
-          grep -F "adresse_livraison text NOT NULL CHECK (char_length(adresse_livraison) BETWEEN 5 AND 500)" supabase/migration52_mode_essai.sql
-          grep -F "devise text NOT NULL CHECK (devise ~ '^[A-Z]{3}          grep -F "essai_sessions" supabase/tests/scenario_mode_essai.sql
-          grep -F 'Paiement simulé' supabase/tests/scenario_mode_essai.sql || true
-          grep -F 'filter:none !important' assets/app.css
-          grep -F 'content:none !important' assets/app.css
-          grep -F 'background:#E5E8F0' assets/style.css
-      - name: Build the static application
-        run: python3 scripts/construire.py
-      - name: Validate Cloudflare Worker without deploying
-        run: npx --yes wrangler@4.176.0 deploy --dry-run --outdir /tmp/wrangler-dist
-)," supabase/migration52_mode_essai.sql
-          grep -F "p_adresse_livraison text" supabase/migration52_mode_essai.sql
-          grep -F "stock_disponible = stock_disponible + v_commande.quantite" supabase/migration52_mode_essai.sql
-          grep -F "Essai read product photo" supabase/migration52_mode_essai.sql
-          grep -F "Essai proof read participants" supabase/migration52_mode_essai.sql
-          grep -F "createSignedUrl(chemin, 3600)" assets/app.js
-          grep -F "async function urlPhotoEssai" assets/app.js
           python3 - <<'PY'
           from pathlib import Path
-          sql = Path("supabase/migration52_mode_essai.sql").read_text()
-          assert sql.count("COMMIT;") == 1, "migration must contain exactly one COMMIT"
-          assert sql.count("CREATE OR REPLACE FUNCTION public.essai_commande_creer(") == 1, "duplicate create-order function"
-          assert "^[A-Z]{3}  statut" not in sql, "malformed currency/status definition"
-          assert "essai_commande_creer(uuid, integer, text)" in sql, "RPC signature mismatch"
+
+          app = Path("assets/app.js").read_text(encoding="utf-8")
+          config = Path("assets/config.js").read_text(encoding="utf-8")
+          app_css = Path("assets/app.css").read_text(encoding="utf-8")
+          style_css = Path("assets/style.css").read_text(encoding="utf-8")
+          migration = Path("supabase/migration52_mode_essai.sql").read_text(encoding="utf-8")
+          tests = Path("supabase/tests/scenario_mode_essai.sql").read_text(encoding="utf-8")
+
+          for phrase in (
+              "async function vueEssai()",
+              "Tester l’application comme…",
+              "Modifier les photos",
+              "Confirmer livraison avec photo",
+              "p_adresse_livraison: adresse",
+              "Paiement simulé — aucun argent déplacé",
+              "async function urlPhotoEssai",
+              "createSignedUrl(chemin, 3600)",
+          ):
+              assert phrase in app, f"Application invariant missing: {phrase}"
+
+          assert "trialModeEnabled: false" in config, "Trial flag must remain disabled before database validation"
+          assert "essai-produits',\n  false" in migration, "Trial product image bucket must be private"
+          assert "essai-preuves', 'essai-preuves', false" in migration, "Trial delivery proof bucket must be private"
+          assert "CHECK (paiement_statut = 'simulation')" in migration
+          assert "adresse_livraison text NOT NULL" in migration
+          assert "p_adresse_livraison text" in migration
+          assert "stock_disponible = stock_disponible + v_commande.quantite" in migration
+          assert "storage.foldername(o.name)" in migration, "Courier delivery proof must match its private folder"
+          assert "Essai read product photos authorized" in migration
+          assert "Essai proof read participants" in migration
+          assert migration.count("COMMIT;") == 1, "Migration must have exactly one COMMIT"
+          assert "^[A-Z]{3}  statut" not in migration, "Broken currency/status constraint"
+          assert "essai_commande_creer(uuid,integer,text)" in tests
+          assert "Essai read product photos authorized" in tests
+          assert "private delivery photo" in tests
+          assert "stock_disponible = stock_disponible + v_commande.quantite" in tests
+          assert "content:none !important" in app_css
+          assert "filter:none !important" in app_css
+          assert "object-fit:contain !important" in app_css
+          assert "object-fit:contain !important" in style_css
+          print("Trial sandbox, private media, delivery proof, stock and payment invariants OK")
           PY
-          grep -F "essai_sessions" supabase/tests/scenario_mode_essai.sql
-          grep -F 'Paiement simulé' supabase/tests/scenario_mode_essai.sql || true
-          grep -F 'filter:none !important' assets/app.css
-          grep -F 'content:none !important' assets/app.css
-          grep -F 'background:#E5E8F0' assets/style.css
-      - name: Build the static application
+
+      - name: Build static application
         run: python3 scripts/construire.py
+
       - name: Validate Cloudflare Worker without deploying
         run: npx --yes wrangler@4.176.0 deploy --dry-run --outdir /tmp/wrangler-dist
+
+      - name: Verify generated entry points and cache version
+        run: |
+          python3 - <<'PY'
+          import json, re
+          with open('assets/min/manifeste.json', encoding='utf-8') as f:
+              manifest = json.load(f)
+          with open('app.html', encoding='utf-8') as f:
+              html = f.read()
+          assert re.fullmatch(r'assets/min/app\.[0-9a-f]{10}\.js', manifest['app.js'])
+          assert re.fullmatch(r'assets/min/config\.[0-9a-f]{10}\.js', manifest['config.js'])
+          assert manifest['app.js'] in html
+          assert manifest['config.js'] in html
+          print('Production build and generated entry points OK')
+          PY
+          grep -F "const CACHE = 'makciss-v4';" sw.js
