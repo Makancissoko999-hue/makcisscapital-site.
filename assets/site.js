@@ -309,6 +309,17 @@ try { var codeInv = new URLSearchParams(location.search).get('invite'); if (code
       });
       (window.MakTV ? window.MakTV.melanger(cartesV, autresCartes) : cartesV).forEach(function (c) { tvp.appendChild(c); });
       if (window.MakTV && window.MakTV.antenne) window.MakTV.antenne(tvp);
+    }).catch(function (e) {
+      if (window.console) console.error('MAXIS TV : chargement impossible', e);
+      tvp.innerHTML = '';
+      var erreur = el('div', 'vide-public');
+      erreur.appendChild(el('strong', null, 'MAXIS TV ne peut pas charger les publications.'));
+      erreur.appendChild(el('p', null, 'Vérifiez votre connexion puis réessayez. Les vidéos et les publications seront rechargées.'));
+      var relancer = el('button', 'bouton bouton-plein', 'Réessayer');
+      relancer.type = 'button';
+      relancer.addEventListener('click', function () { location.reload(); });
+      erreur.appendChild(relancer);
+      tvp.appendChild(erreur);
     });
   }
 
