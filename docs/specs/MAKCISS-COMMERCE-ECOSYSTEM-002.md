@@ -106,14 +106,17 @@ L'inspection du projet `enwpmycfpbuavyvihiov` et des fichiers de la branche `mai
 | Gouvernance | `registre`, `prive_agents`, `prive_config` | Traces, état des agents et configuration privée |
 | Académie | `prive_academie` | Espace privé de connaissances/leçons |
 
-Fonctions commerciales existantes retrouvées :
+Fonctions et écrans commerciaux existants retrouvés :
 - `agent_negociateur()` prépare des affaires à partir des correspondances et du radar.
 - `affaires_fondateur()` expose les affaires à valider au fondateur.
 - `valider_message_affaire()` valide un brouillon avant sa transition.
 - `regler_commission_affaire()` fixe la commission d'une affaire avant envoi.
-- `declarer_marche_gagne()` déclare un contrat apporté gagné et crée une facture de commission.
+- `declarer_marche_gagne()` déclare un contrat apporté gagné et crée une facture de commission de type apport.
 - `mes_affaires()` expose le suivi autorisé aux participants.
 - `bilan_argent()`, `confirmer_paiement()` et `annuler_facture()` contribuent au suivi financier.
+- Le client actuel contient déjà les vues `vueArgent` et `vueAffaires` ainsi que le tableau privé fondateur. Le code de `vueArgent` appelle `bilan_argent()` ; il existe donc déjà une base d'interface de trésorerie à étendre, pas à remplacer.
+- La migration financière décrit le principe de paiement direct client → vendeur ; une commande livrée déclenche une facture de commission MAKCISS avec un taux correspondant à la formule du vendeur. Le trésorier automatisé prépare les factures et relances, tandis que le fondateur confirme la réception d'un paiement déclaré.
+- `facturer_commission()` possède une protection contre la double facturation par l'identifiant unique de commande ; cette logique d'idempotence doit servir de modèle aux nouvelles intégrations.
 
 ### 3.1 Lacunes prouvées ou non résolues
 
@@ -453,11 +456,13 @@ Aucune intégration ne passe en production sans :
 
 ## 12. Prochain développement recommandé
 
-Le prochain lot de code sera une **Phase 0 — Revenue Control Tower** qui :
-1. cartographie les états réels existants de `affaires`, `factures`, `paiements`, `commandes` et `prive_radar` ;
-2. construit des tests SQL de transitions et d'accès ;
-3. expose au fondateur les opportunités par probabilité, valeur estimée, coûts et preuve ;
-4. calcule le revenu potentiel séparé du revenu encaissé ;
-5. indique la prochaine action à valider.
+Le prochain lot sera **Phase 0 — Extension du cockpit Revenus existant**, pas la création d'un deuxième tableau de bord.
 
-Ce choix exploite immédiatement les données existantes et prépare les intégrations suivantes sans engager de coûts de partenaire, inventaire ou publicité avant d'avoir prouvé la première chaîne de revenu.
+1. Cartographier les transitions actuelles de `affaires`, `factures`, `paiements`, `commandes` et `prive_radar`.
+2. Écrire des tests SQL sur la déduplication, les commissions, la livraison, la confirmation humaine et les accès croisés.
+3. Étendre `vueArgent` et `vueAffaires` pour faire apparaître ensemble les opportunités, affaires à valider, montants estimés, commissions potentielles, factures dues, paiements déclarés, montants confirmés et versements réellement rapprochés.
+4. Ajouter des filtres par canal, secteur, pays, partenaire, devise et vendeur sans modifier la signification des chiffres déjà affichés.
+5. Afficher la prochaine action proposée par l'orchestrateur, sa preuve, son coût estimé et le niveau de validation humaine requis.
+6. Préparer les connecteurs par adaptateurs séparés après que les tests du socle existant soient verts.
+
+Ce choix réutilise l'interface et les règles financières déjà présentes. Il prépare les nouveaux canaux sans engager de coûts de partenaire, inventaire ou publicité avant d'avoir prouvé la chaîne de revenu existante.
