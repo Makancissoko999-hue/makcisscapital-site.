@@ -53,6 +53,24 @@ BEGIN
     SELECT 1 FROM pg_policies
     WHERE schemaname = 'storage'
       AND tablename = 'objects'
+      AND policyname = 'Essai read product photos authorized'
+  ) THEN
+    RAISE EXCEPTION 'Private trial product photos must have an authenticated read policy';
+  END IF;
+
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_policies
+    WHERE schemaname = 'storage'
+      AND tablename = 'objects'
+      AND policyname = 'Essai proof read participants'
+  ) THEN
+    RAISE EXCEPTION 'Trial delivery proofs must be restricted to order participants';
+  END IF;
+
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_policies
+    WHERE schemaname = 'storage'
+      AND tablename = 'objects'
       AND policyname = 'Essai read product photo'
       AND cmd = 'SELECT'
   ) THEN
@@ -107,6 +125,15 @@ BEGIN
 
   IF position('simuler_paiement' IN pg_get_functiondef('public.essai_commande_agir(uuid,text,text)'::regprocedure)) = 0 THEN
     RAISE EXCEPTION 'Trial payment action must be a non-financial simulation';
+  END IF;
+
+  IF position('storage.objects' IN pg_get_functiondef('public.essai_commande_agir(uuid,text,text)'::regprocedure)) = 0
+     OR position('storage.foldername' IN pg_get_functiondef('public.essai_commande_agir(uuid,text,text)'::regprocedure)) = 0 THEN
+    RAISE EXCEPTION 'Trial courier must attach a matching private delivery photo';
+  END IF;
+
+  IF position('role_actif = ''livreur''' IN pg_get_functiondef('public.essai_commande_agir(uuid,text,text)'::regprocedure)) = 0 THEN
+    RAISE EXCEPTION 'Trial courier role must be checked on the server';
   END IF;
 
   IF has_function_privilege('anon', 'public.essai_commande_creer(uuid,integer,text)', 'EXECUTE') THEN
