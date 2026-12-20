@@ -14,6 +14,21 @@ Cette migration remplace la connexion par mot de passe dans l'interface MAKCISS 
 - Pour le compte fondateur, l'interface ne propose pas de désactiver le facteur TOTP vérifié ; les autres membres conservent leur gestion MFA actuelle. Toute rotation ou récupération du facteur fondateur doit suivre une procédure contrôlée, pas une désactivation accidentelle depuis le profil.
 - Les politiques RLS et les rôles PostgreSQL ne sont pas modifiés.
 
+## AUTH-OTP-002 — AAL2 serveur obligatoire pour le fondateur
+
+Le contrôle central `public.est_fondateur()` est utilisé directement par des fonctions sensibles et par les politiques RLS. Son ancienne condition acceptait aussi un fondateur AAL1 lorsqu'aucun facteur MFA vérifié n'était enregistré. Cette situation pouvait réouvrir l'espace privé après la suppression du facteur.
+
+La migration `supabase/migration50_fondateur_aal2_obligatoire.sql` ferme cette possibilité :
+- fondateur actif + jeton `aal2` : autorisé ;
+- fondateur actif + jeton `aal1` : refusé, même si aucun facteur TOTP n'est actuellement lié ;
+- vendeur, autre rôle ou identité absente : refusé ;
+- `SECURITY DEFINER` conservé pour la fonction centrale utilisée par les politiques et fonctions existantes, avec `search_path = pg_catalog` et références de schéma explicites ;
+- aucun utilisateur, UUID, rôle, statut, facteur MFA ou historique n'est modifié.
+
+Le fondateur qui perd son TOTP peut encore ouvrir son profil et réenrôler un facteur, mais tous les accès privilégiés restent fermés jusqu'à l'obtention d'un jeton AAL2. Il ne faut jamais interpréter l'absence de facteur comme une autorisation de secours.
+
+La logique a été testée dans une transaction temporaire sous le rôle `authenticated` : fondateur AAL2 autorisé, fondateur AAL1 refusé, vendeur AAL2 refusé, identité absente refusée. La transaction a été annulée. La migration persistante doit être appliquée séparément et vérifiée immédiatement après.
+
 ## Flux
 
 ### Connexion e-mail
