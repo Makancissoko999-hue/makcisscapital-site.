@@ -1081,3 +1081,38 @@ Le Worker conserve en KV les résultats de recherche Audius (titres, artistes, U
 - En l'absence de preuve de licence, utiliser des compositions originales ou des morceaux dont les droits commerciaux sont documentés et conservés.
 
 Le filtrage technique actuel améliore l'adéquation des morceaux, mais ne doit pas être interprété comme une validation des droits. Aucun morceau n'a été supprimé ni aucun paramètre Audius modifié pendant cet audit.
+
+
+## 42. Envoyeur d'invitations — idempotence et confirmation d'envoi
+
+### Protections déjà présentes
+- Le réglage `envoi_auto` vaut `non` par défaut et ne peut être modifié que par le fondateur.
+- Le quota journalier est limité entre 1 et 50.
+- `invitations_pretes()` ne renvoie aucune invitation si l'envoi automatique est désactivé.
+- Le système analyse les fournisseurs, respecte la liste de désinscription et bloque une entreprise déjà invitée dans les 30 derniers jours.
+- Le lien de désinscription repose sur un UUID généré par `gen_random_uuid()`, stocké avec un index unique.
+- Les RPC de préparation et de marquage sont réservées au rôle serveur (`service_role`).
+
+### Risque 1 — réservation concurrente non atomique
+`invitations_pretes()` compte les invitations envoyées dans les dernières 24 heures, calcule le quota restant puis retourne les affaires en brouillon. La fonction ne verrouille pas les affaires sélectionnées et ne leur attribue pas de statut « réservé/en cours d'envoi » avant de retourner la liste.
+
+Deux exécutions concurrentes (cron et appel manuel, relance ou retry) peuvent donc recevoir la même affaire avant que l'une d'elles ne l'ait marquée envoyée. Le code versionné ne démontre pas qu'un tel chevauchement a eu lieu, mais ne l'empêche pas explicitement.
+
+**Correction recommandée :** faire évoluer la fonction existante `invitations_pretes()` vers une réservation atomique, avec verrouillage `FOR UPDATE SKIP LOCKED` et un état temporaire/jeton de réservation expirant. Le statut final `invitation_envoyee` ne doit être posé qu'après acceptation du fournisseur email. Ajouter un mécanisme de reprise des réservations expirées.
+
+### Risque 2 — erreur du marquage ignorée après envoi
+Dans `supabase/functions/envoyer-invitations/index.ts`, après une réponse HTTP réussie de Resend, le code appelle `marquer_invitation_envoyee()` mais ne vérifie pas la propriété `error` du résultat Supabase. Il incrémente ensuite `ok` comme si le marquage avait réussi.
+
+Si l'email part mais que le marquage SQL échoue, l'affaire peut rester en brouillon et être renvoyée lors d'un passage ultérieur. L'état affiché peut aussi annoncer un envoi réussi alors que la base n'a pas enregistré la confirmation.
+
+**Correction recommandée :**
+- vérifier le résultat de `marquer_invitation_envoyee()` ;
+- ne pas compter l'envoi comme confirmé en base tant que le marquage n'est pas réussi ;
+- enregistrer séparément l'acceptation du fournisseur email et la confirmation de persistance ;
+- prévoir un état « envoi accepté / confirmation à réconcilier » afin d'éviter une répétition aveugle ;
+- conserver l'identifiant de message retourné par Resend si disponible, pour réconcilier l'état sans renvoyer le même email.
+
+### Test d'intégration nécessaire
+Simuler deux appels concurrents de `invitations_pretes()`, une réponse Resend réussie suivie d'un échec SQL, un timeout après acceptation distante et une relance. Vérifier qu'une entreprise ne reçoit pas deux invitations identiques et que le quota n'est jamais dépassé.
+
+Aucun email n'a été envoyé pendant l'audit. Aucun réglage d'envoi automatique ni aucune affaire n'a été modifié.
