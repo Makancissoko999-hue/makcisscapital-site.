@@ -375,7 +375,7 @@ function afficherConnexion(mode = 'connexion', message, rolePrevu) {
         h('p', {class: 'accueil-direct'}, h('span', {class: 'point-direct'}), direct),
         h('h1', {}, 'Le marché du monde, dans votre téléphone.'),
         h('ul', {class: 'accueil-garanties'}, h('li', {}, '✓ Vendeurs vérifiés'), h('li', {}, '🔒 Vous payez le vendeur directement'), h('li', {}, '🚚 Livraison confirmée par photo'))),
-      h('section', {class: 'accueil-formulaire carte'}, h('h2', {}, mode === 'connexion' ? 'Connexion sécurisée' : 'Créer un compte'), form))));
+      h('section', {class: 'accueil-formulaire carte'}, h('h2', {}, mode === 'connexion' ? 'Connexion sécurisée' : 'Créer un compte'), form)))));
   sb.rpc('marche_en_direct').then(({data}) => {
     if (data && data.total) direct.textContent = Number(data.total).toLocaleString(LOC) + ' achats ouverts dans ' + data.pays + ' pays en ce moment';
   }).catch(() => {});
