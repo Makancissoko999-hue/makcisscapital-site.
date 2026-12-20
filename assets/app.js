@@ -325,7 +325,8 @@ function afficherConnexion(mode = 'connexion', message, rolePrevu) {
         zoneChamps.append(
           h('div', {class: 'choix-roles', role: 'group', 'aria-label': 'Méthode de connexion'},
             h('button', {type: 'button', class: 'bouton ' + (canal === 'email' ? 'bouton-indigo' : 'bouton-petit'), onclick: () => { canal = 'email'; msg.replaceChildren(); actualiser(); }}, 'E-mail'),
-            h('button', {type: 'button', class: 'bouton ' + (canal === 'sms' ? 'bouton-indigo' : 'bouton-petit'), onclick: () => { canal = 'sms'; msg.replaceChildren(); actualiser(); }}, 'SMS')
+            h('button', {type: 'button', class: 'bouton ' + (canal === 'sms' ? 'bouton-indigo' : 'bouton-petit'), disabled: CFG.smsOtpEnabled !== true, onclick: () => { canal = 'sms'; msg.replaceChildren(); actualiser(); }}, 'SMS'),
+            CFG.smsOtpEnabled === true ? null : h('p', {class: 'aide'}, 'La connexion SMS sera disponible après activation du fournisseur SMS dans Supabase.')
           )
         );
       }
@@ -2760,6 +2761,11 @@ async function vuePrive() {
 // ---------- Profil ----------
 async function blocConnexionSMS() {
   const zone = h('div', {class: 'carte bloc-securite'});
+  if (CFG.smsOtpEnabled !== true) {
+    zone.append(h('strong', {}, '📱 Connexion SMS en préparation'),
+      h('p', {class: 'meta'}, 'L’association et la connexion par SMS seront activées après configuration du fournisseur SMS dans Supabase.'));
+    return zone;
+  }
   const msg = h('div');
   const champs = h('div', {class: 'pile'});
   const tel = h('input', {name: 'telephone_auth', type: 'tel', required: true, autocomplete: 'tel', placeholder: '+34 600 000 000'});
