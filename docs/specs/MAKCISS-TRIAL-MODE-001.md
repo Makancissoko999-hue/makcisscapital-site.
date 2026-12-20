@@ -44,7 +44,7 @@ Les produits d'essai sont visibles dans le marché d'essai uniquement. Ils ne so
 
 1. Choisir le rôle Fournisseur ou Vendeur et publier un produit avec photo.
 2. Revenir au sélecteur de rôle et choisir Acheteur.
-3. Commander l'offre dans le bac à sable, y compris une offre de son propre compte. Cette exception existe uniquement dans le bac à sable.
+3. Saisir une adresse fictive de démonstration puis commander l'offre dans le bac à sable, y compris une offre de son propre compte. Cette exception existe uniquement dans le bac à sable ; n'entrez pas une adresse réelle.
 4. Revenir au rôle Vendeur/Fournisseur et accepter la commande puis la marquer prête à enlever.
 5. Passer au rôle Livreur, prendre la livraison et la confirmer avec une photo.
 6. Repasser au rôle Acheteur et tester le bouton « Paiement simulé ».
