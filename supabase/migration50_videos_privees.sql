@@ -2,7 +2,7 @@
 -- Les métadonnées public.videos ont déjà leur RLS; le bucket était public et
 -- contournait donc le contrôle d'accès lors d'un téléchargement par URL publique.
 -- Les clients créent désormais des URL signées uniquement pour les vidéos publiées,
--- leurs propres fichiers ou les fichiers consultés par le fondateur (AAL2).
+-- leurs propres fichiers ou les fichiers gérés par le fondateur.
 -- La suppression par l'auteur reste possible même après suppression de la ligne vidéo.
 
 begin;
@@ -44,8 +44,25 @@ using (
     )
     or (
       storage.allow_only_operation('storage.object.delete_many')
-      and (storage.foldername(name))[1] = auth.uid()::text
+      and (
+        (storage.foldername(name))[1] = auth.uid()::text
+        or public.est_fondateur()
+      )
     )
+  )
+);
+
+drop policy if exists "membre supprime video" on storage.objects;
+drop policy if exists "video suppression autorisee" on storage.objects;
+create policy "video suppression autorisee"
+on storage.objects
+for delete
+to authenticated
+using (
+  bucket_id = 'videos'
+  and (
+    (storage.foldername(name))[1] = auth.uid()::text
+    or public.est_fondateur()
   )
 );
 
