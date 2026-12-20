@@ -281,7 +281,8 @@ try { var codeInv = new URLSearchParams(location.search).get('invite'); if (code
       var urls = [];
       if (l.length) {
         try {
-          var signes = await sbt.storage.from('videos').createSignedUrls(l.map(function (x) { return x.chemin; }), 86400);
+          var signes = await sbt.storage.from('videos').createSignedUrls(l.map(function (x) { return x.chemin; }), 3600);
+          if (signes.error) throw signes.error;
           urls = (signes.data || []).map(function (x) { return x && x.signedUrl || null; });
         } catch (e) { if (window.console) console.error('MAXIS TV : signatures vidéo indisponibles', e); }
       }
