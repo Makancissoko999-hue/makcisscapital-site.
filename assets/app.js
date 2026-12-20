@@ -2427,9 +2427,9 @@ async function vuePrive() {
     ...section('IA générative', 'agents', (() => {
       const z = h('div', {class: 'carte pile'}, h('p', {class: 'meta'}, 'Vérification…'));
       iaStatut().then(st => z.replaceChildren(
-        h('p', {}, (st.texte ? '🟢' : '⚪') + ' Textes et messages (IA gratuite) : ' + (st.texte ? 'branché' : 'pas encore branché')),
-        h('p', {}, (st.image ? '🟢' : '⚪') + ' Images (IA gratuite) : ' + (st.image ? 'branché' : 'pas encore branché')),
-        st.texte && st.image ? h('p', {class: 'meta'}, 'Gratuit : moteur IA MAKCISS dans votre compte Cloudflare (sans clé). Des limites par jour gardent l’usage dans la partie gratuite (par vendeur : 5 textes et 3 images).') : h('p', {class: 'meta'}, 'Pour brancher (gratuit, sans carte) : créez un compte sur dash.cloudflare.com, puis une clé « Workers AI ». Dans Supabase > Edge Functions > Secrets, ajoutez CLOUDFLARE_ACCOUNT_ID et CLOUDFLARE_API_TOKEN. Ne donnez jamais une clé dans une conversation.')));
+        h('p', {}, (st.texte ? '🟢' : '⚪') + ' Textes et messages : ' + (st.texte ? 'test réel réussi' : 'moteur texte indisponible ou non vérifié')),
+        h('p', {}, (st.image_verifiee ? (st.image ? '🟢' : '⚪') : st.image_configuree ? '🟡' : '⚪') + ' Images : ' + (st.image_verifiee ? (st.image ? 'test réel réussi' : 'indisponibles') : st.image_configuree ? 'configurées, mais non testées automatiquement' : 'non configurées')),
+        st.texte ? h('p', {class: 'meta'}, 'Le moteur texte a répondu au test de santé. La disponibilité des images est vérifiée lors d’une vraie demande afin de ne pas générer d’image inutilement.') : h('p', {class: 'meta'}, 'Le moteur texte n’a pas réussi le test de santé. Le secours Supabase peut être utilisé selon sa configuration.'))));
       return z;
     })()),
     ...section('Atelier de construction', 'agents', atelier())]);
