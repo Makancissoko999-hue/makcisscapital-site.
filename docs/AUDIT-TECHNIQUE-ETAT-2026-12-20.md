@@ -996,3 +996,28 @@ Le scénario `supabase/tests/scenario_negociateur.sql` couvre le chemin nominal 
 - seconde tentative de déclaration du marché gagné et vérification qu'une facture unique demeure.
 
 Ces cas doivent être ajoutés au test transactionnel avant toute extension du mécanisme. Aucun taux de commission, seuil automatique ou contrat n'a été modifié.
+
+
+## 35. Accord d'affaires, messages du Négociateur et preuve de signature
+
+### Protections présentes
+- Le vendeur répond uniquement si l'affaire l'attend ; `decision_vendeur()` verrouille la ligne avec `FOR UPDATE`.
+- Une acceptation vendeur fait passer l'affaire à `brouillon_relation` et crée un brouillon de message de mise en relation.
+- Le message reste en brouillon jusqu'à `valider_message_affaire()`, réservée au fondateur via `est_fondateur()`.
+- À la validation du fondateur, le système crée la conversation entre les deux parties et publie le message d'ouverture ; le fondateur peut corriger le texte avant l'envoi.
+- Les messages visibles dans l'espace membre sont filtrés selon le rôle et la phase du dossier. Les brouillons ne sont pas visibles aux parties ordinaires.
+- Le Négociateur ne contacte donc pas automatiquement les deux membres à chaque correspondance ; la validation humaine existe bien.
+
+### Limite juridique et probatoire
+Les structures `affaires` et `affaire_messages` enregistrent l'état du dossier et les messages envoyés. Je n'ai pas retrouvé de document contractuel signé, version des conditions figée, empreinte du document, identité vérifiée du signataire, horodatage de signature ou preuve de consentement cryptographique.
+
+Le bouton `J'accepte` du vendeur enregistre une décision métier dans l'application ; il ne constitue pas à lui seul la preuve qu'un contrat formel a été signé. Le même circuit ne doit donc pas être décrit comme une signature électronique formelle sans intégrer le niveau de preuve requis.
+
+### Correction recommandée
+- Conserver `affaires`, `affaire_messages`, les transitions et la validation humaine existantes.
+- Ajouter à ces objets une version des clauses présentées, l'identité de la partie, l'instant de l'acceptation, la méthode de confirmation, l'empreinte du contenu exact accepté et une trace inaltérable.
+- Pour toute signature formelle nécessitant un niveau de preuve supérieur, intégrer un prestataire de signature électronique approprié et conserver son reçu de preuve, plutôt que d'inventer une case à cocher qui serait présentée comme une signature qualifiée.
+- Relier l'accord accepté à la commande existante uniquement lorsque le parcours commercial l'exige, et bloquer la divulgation des coordonnées avant l'accord applicable.
+- Séparer clairement accord commercial dans l'application, acceptation de commission et signature électronique d'un document contractuel.
+
+Aucun modèle d'accord ni aucune preuve de signature n'ont été ajoutés pendant cet audit.
