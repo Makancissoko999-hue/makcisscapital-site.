@@ -1599,9 +1599,25 @@ async function appelMoteur(corps) {
 }
 async function iaStatut() {
   if (IA_STATUT) return IA_STATUT;
-  try { const j = await appelMoteur({action: 'statut'}); IA_STATUT = Object.assign({moteur: true}, j); return IA_STATUT; } catch (e) {}
-  try { const {data} = await sb.functions.invoke('ia', {body: {action: 'statut'}}); IA_STATUT = data && typeof data === 'object' ? data : {texte: false, image: false}; }
-  catch (e) { IA_STATUT = {texte: false, image: false}; }
+  try {
+    const j = await appelMoteur({action: 'statut'});
+    IA_STATUT = Object.assign({moteur: false, texte_verifie: false, image_verifiee: false, image_configuree: false}, j);
+    return IA_STATUT;
+  } catch (e) {}
+  try {
+    const {data, error} = await sb.functions.invoke('ia', {body: {action: 'statut'}});
+    if (error) throw error;
+    IA_STATUT = Object.assign({
+      moteur: false,
+      texte: false,
+      image: false,
+      texte_verifie: false,
+      image_verifiee: false,
+      image_configuree: Boolean(data && data.image)
+    }, data || {});
+  } catch (e) {
+    IA_STATUT = {moteur: false, texte: false, image: false, texte_verifie: false, image_verifiee: false, image_configuree: false};
+  }
   return IA_STATUT;
 }
 async function ia(action, corps) {
@@ -2427,9 +2443,9 @@ async function vuePrive() {
     ...section('IA générative', 'agents', (() => {
       const z = h('div', {class: 'carte pile'}, h('p', {class: 'meta'}, 'Vérification…'));
       iaStatut().then(st => z.replaceChildren(
-        h('p', {}, (st.texte ? '🟢' : '⚪') + ' Textes et messages : ' + (st.texte ? 'test réel réussi' : 'moteur texte indisponible ou non vérifié')),
-        h('p', {}, (st.image_verifiee ? (st.image ? '🟢' : '⚪') : st.image_configuree ? '🟡' : '⚪') + ' Images : ' + (st.image_verifiee ? (st.image ? 'test réel réussi' : 'indisponibles') : st.image_configuree ? 'configurées, mais non testées automatiquement' : 'non configurées')),
-        st.texte ? h('p', {class: 'meta'}, 'Le moteur texte a répondu au test de santé. La disponibilité des images est vérifiée lors d’une vraie demande afin de ne pas générer d’image inutilement.') : h('p', {class: 'meta'}, 'Le moteur texte n’a pas réussi le test de santé. Le secours Supabase peut être utilisé selon sa configuration.'))));
+        h('p', {}, (st.texte ? (st.texte_verifie ? '🟢' : '🟡') : '⚪') + ' Textes et messages : ' + (st.texte ? (st.texte_verifie ? 'test réel réussi' : 'configurés, mais non testés') : 'indisponibles')),
+        h('p', {}, (st.image_verifiee ? (st.image ? '🟢' : '⚪') : st.image_configuree ? '🟡' : '⚪') + ' Images : ' + (st.image_verifiee ? (st.image ? 'test réel réussi' : 'indisponibles') : st.image_configuree ? 'configurées, mais non testées' : 'non configurées')),
+        h('p', {class: 'meta'}, 'Le texte est marqué comme testé seulement après une vraie réponse du moteur. Les images ne sont pas générées uniquement pour un contrôle de santé ; leur disponibilité est confirmée lors d’une demande réelle.'))));
       return z;
     })()),
     ...section('Atelier de construction', 'agents', atelier())]);
