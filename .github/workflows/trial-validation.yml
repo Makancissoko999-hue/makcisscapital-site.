@@ -83,6 +83,8 @@ jobs:
           assert "filter:none !important" in app_css
           assert "object-fit:contain !important" in app_css
           assert "object-fit:contain !important" in style_css
+          assert "background-image:none !important" in app_css
+          assert "background-image:none !important" in style_css
           print("Trial sandbox, private media, delivery proof, stock and payment invariants OK")
           PY
 
