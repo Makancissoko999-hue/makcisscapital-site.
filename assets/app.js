@@ -1622,7 +1622,14 @@ async function iaStatut() {
 }
 async function ia(action, corps) {
   const st = await iaStatut();
-  if (st.moteur) return (await appelMoteur(Object.assign({action}, corps))).resultat;
+  if (st.moteur) {
+    try { return (await appelMoteur(Object.assign({action}, corps))).resultat; }
+    catch (e) {
+      // Ne pas contourner les refus, quotas ou erreurs de validation (4xx).
+      // Réessayer via le moteur Supabase uniquement sur panne technique ou 5xx.
+      if (e.statut && e.statut < 500) throw e;
+    }
+  }
   const {data, error} = await sb.functions.invoke('ia', {body: Object.assign({action}, corps)});
   if (error) {
     let m = error.message; try { const j = await error.context.json(); if (j && j.erreur) m = j.erreur; } catch (e) {}
