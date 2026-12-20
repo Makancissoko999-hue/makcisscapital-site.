@@ -1,0 +1,24 @@
+name: Auth OTP migration checks
+on:
+  push:
+    branches:
+      - feature/auth-otp-email-sms
+    paths:
+      - 'assets/app.js'
+      - 'app.html'
+      - 'sw.js'
+      - '.github/workflows/auth-otp-check.yml'
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check JavaScript syntax
+        run: node --check assets/app.js
+      - name: Verify the app loads the OTP source entrypoint
+        run: grep -F '<script src="assets/app.js" defer></script>' app.html
+      - name: Verify service worker cache version
+        run: grep -F "const CACHE = 'makciss-v3';" sw.js
