@@ -71,6 +71,8 @@ jobs:
           grep -F 'filter:none !important' assets/app.css
           grep -F 'content:none !important' assets/app.css
           grep -F 'background:#E5E8F0' assets/style.css
+          grep -F 'background-size:contain !important;' assets/app.css
+          grep -F 'background-color:#fff !important;' assets/app.css
           python3 - <<'PY'
           from pathlib import Path
           sql = Path("supabase/migration52_mode_essai.sql").read_text()
