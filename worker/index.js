@@ -68,7 +68,21 @@ async function ia(req, env) {
   let corps = {};
   try { corps = await req.json(); } catch { return json(req, { erreur: "Demande illisible" }, 400); }
   const action = String(corps.action || "");
-  if (action === "statut") return json(req, { texte: true, image: true, gratuit: true, moteur: "cloudflare" });
+  if (action === "statut") {
+    // Le texte est réellement testé par /api/sante (résultat mis en cache une heure).
+    // L'image est configurée dans le Worker, mais n'est pas générée uniquement pour un test de santé.
+    const reponseSante = await sante(req, env);
+    const etatSante = await reponseSante.json().catch(() => ({ ia: "erreur" }));
+    const texte = etatSante.ia === "ok";
+    return json(req, {
+      texte,
+      image: null,
+      image_configuree: Boolean(MODELE_IMAGE),
+      image_verifiee: false,
+      gratuit: true,
+      moteur: texte,
+    });
+  }
 
   const ok = await rpc(jeton, "ia_reserver", { p_action: action, p_produit: corps.produit_id || null });
   if (!ok || !ok.ok) return json(req, { erreur: ok?.erreur || "Refusé" }, ok?.code || 403);
