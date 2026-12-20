@@ -729,7 +729,8 @@ async function vueEssai() {
     h('div', {class: 'carte essai-banniere'},
       h('strong', {}, 'Tous les parcours. Aucun argent réel.'),
       h('p', {class: 'meta'}, 'Vous pouvez changer de rôle, publier des produits, commander, accepter, simuler un paiement et parcourir une livraison. Toutes les données restent dans le bac à sable. Aucun vrai paiement ni colis n’est déclenché.')),
-    switcher
+    switcher,
+    msg
   ];
   if (estVendeur()) top.push(forme);
   top.push(h('h2', {class: 'titre-section-prive'}, produitsZoneTitre), produitsZone);
