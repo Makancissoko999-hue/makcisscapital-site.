@@ -449,3 +449,41 @@ Le même fichier supprime explicitement cette policy puis la recrée sans cette 
 La table `paiement_vendeur` applique également une séparation utile : les moyens généraux peuvent être affichés, mais les instructions/coordonnées de paiement ne sont lisibles que par le vendeur lui-même, le fondateur ou un client ayant une commande acceptée, en livraison ou livrée avec ce vendeur.
 
 **Conclusion :** pas de fuite générale des profils vendeurs démontrée dans les policies versionnées actuelles. La base de production doit encore être comparée au schéma avant de considérer ce contrôle comme validé en production.
+
+
+## 23. Confidentialité des commandes — exposition des données acheteur aux autres participants
+
+### Constat confirmé dans le schéma versionné et le front-end
+
+La policy RLS `mes commandes` autorise chaque membre associé à une commande à lire la ligne complète :
+`client_id`, `vendeur_id`, `livreur_id`, `adresse_livraison`, `telephone_livraison`, `note`, `preuve_livraison`, prix, état et autres colonnes. PostgREST applique cette policy à la ligne, pas à une liste de colonnes choisie par le front-end : cacher un champ dans l'interface ne le protège donc pas d'un accès API direct.
+
+Le composant `carteCommande()` affiche actuellement l'adresse et le téléphone de livraison à toute personne qui n'est pas le client. Cela inclut le vendeur, le livreur assigné et le fondateur. Le code de lecture utilise aussi `select('*')` dans `vueCommandes()`.
+
+La policy `mes contacts` de `profils` permet par ailleurs la lecture du profil complet des personnes partageant une commande, sans condition sur le statut de la commande. Les colonnes de profil incluent le nom, le téléphone, le pays, la ville et l'entreprise. Ainsi, un vendeur ou un livreur ayant accès à une commande peut aussi interroger directement le profil du client, au-delà des informations affichées par l'écran.
+
+### Impact par rôle
+
+- **Vendeur :** peut obtenir le nom, le téléphone et d'autres attributs du client depuis la commande/profil, alors que le vendeur n'a besoin que des informations strictement nécessaires pour traiter la vente.
+- **Livreur assigné :** doit obtenir les données pratiques de remise, mais n'a pas besoin du profil complet du client ni de l'historique commercial.
+- **Client :** voit sa propre commande et ses propres coordonnées, ce qui correspond à l'usage attendu.
+- **Fondateur :** garde un accès administratif complet via la vérification fondateur, qui doit continuer d'exiger MFA lorsque le facteur est activé.
+
+Ce constat entre en conflit avec le principe de confidentialité acheteur/vendeur et de masquage de l'identité acheteur au fournisseur. Il s'agit d'une capacité de lecture autorisée par les policies versionnées ; cela ne prouve pas qu'un membre l'a exploitée.
+
+### Correction recommandée — réutiliser la commande existante
+
+Ne pas créer une seconde commande, ni une nouvelle table parallèle de livraison. Faire évoluer les lectures du système `commandes` déjà en place :
+
+1. Remplacer la lecture générique des lignes par des fonctions RPC ou vues sécurisées à colonnes minimales, distinctes pour le client, le vendeur, le livreur assigné et le fondateur.
+2. Pour le vendeur, retourner l'identifiant de commande, l'article, la quantité, le prix, le statut et les informations de traitement nécessaires ; ne pas retourner automatiquement le téléphone et le profil complet du client.
+3. Pour le livreur assigné, retourner l'adresse de remise nécessaire à sa mission et une référence opérationnelle. N'exposer le téléphone ou le nom du client que si une règle de livraison explicite le justifie, avec durée/étape d'accès limitée.
+4. Pour le client, conserver sa propre adresse et son téléphone ainsi que les informations commerciales du vendeur nécessaires à sa commande.
+5. Pour le fondateur, préserver le contrôle complet avec MFA et journalisation.
+6. Modifier les lectures de `vueCommandes()`, `vuePortefeuille()`, les jointures `profils` et les reçus pour utiliser ces contrats de données précis. Supprimer les `select('*')` non nécessaires.
+7. Ajouter des tests directs API/PostgREST sous les quatre rôles. Vérifier non seulement les champs affichés, mais aussi que les champs interdits ne sont pas présents dans les réponses SQL/API.
+
+### Déploiement prudent
+Il ne faut pas simplement retirer la policy actuelle tout de suite : les écrans commandes, portefeuille, reçus, notifications et discussions utilisent les lectures existantes. La correction doit être livrée dans cet ordre : créer les lectures limitées, adapter et tester tous les écrans, vérifier les accès Storage des preuves, puis seulement réduire les droits de lecture directs. Le changement de policy ne doit intervenir qu'une fois le front-end compatible et les scénarios RLS verts.
+
+Aucun changement de policy, de données personnelles ou de migration de production n'a été exécuté pendant cet audit.
