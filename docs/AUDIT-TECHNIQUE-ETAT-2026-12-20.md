@@ -396,3 +396,24 @@ Impact : les compteurs de vues peuvent être gonflés artificiellement et la fon
 3. Échec de génération de facture après livraison : l'état livré et la facture doivent rester cohérents et l'erreur observable.
 4. Attribution, retrait et réattribution du livreur : chaque transition doit être autorisée et journalisée.
 5. Preuve de livraison : vérifier que seul le livreur assigné peut téléverser pour la commande et que le fichier est inaccessible aux tiers.
+
+
+## 20. Cohérence financière : taux de commission appliqué aux commandes en cours
+
+### Comportement constaté
+- À la création de la commande, `preparer_commande()` fige le vendeur, le prix unitaire et la devise depuis le produit publié, mais ne fige pas le taux de commission du vendeur.
+- Le vendeur peut changer de formule via `choisir_formule()`, qui met à jour immédiatement `abonnements.formule` lorsque les conditions d'accès sont remplies.
+- La commission est créée seulement lorsque la commande passe à `livree`. À ce moment-là, `facturer_commission()` relit la formule actuellement enregistrée et applique son taux à la commande.
+
+### Conséquence
+Une commande acceptée peut donc être facturée au taux d'une formule choisie après la commande, et non nécessairement au taux en vigueur lorsque le client et le vendeur ont confirmé la vente. Cela peut faire varier la commission en cours d'exécution, à la hausse comme à la baisse. Le dépôt ne contient pas de test qui établit quelle date doit contractuellement fixer le taux.
+
+### Décision métier nécessaire avant correctif
+Définir explicitement l'instant où le taux est acquis :
+- à la création de commande ;
+- à l'acceptation par le vendeur ;
+- ou à la livraison, selon la formule encore active.
+
+Pour une tarification prévisible, la solution technique recommandée est de snapshotter le taux et le code de formule dans la commande au moment que la règle métier choisira, puis de facturer exclusivement depuis ce snapshot. Le changement de formule s'appliquerait alors aux nouvelles commandes, sans modifier les commandes déjà engagées.
+
+Aucune modification de table ou règle de commission n'a été appliquée : cette correction dépend de la règle contractuelle à retenir et doit être couverte par un scénario SQL avec changement de formule entre commande et livraison.
