@@ -56,6 +56,19 @@ jobs:
           grep -F "paiement_statut = 'simulation'" supabase/migration52_mode_essai.sql
           grep -F 'ENABLE ROW LEVEL SECURITY' supabase/migration52_mode_essai.sql
           grep -F 'essai_commande_agir' supabase/tests/scenario_mode_essai.sql
+          grep -F 'CREATE TABLE IF NOT EXISTS public.essai_sessions' supabase/migration52_mode_essai.sql
+          grep -F "s.role_actif IN ('vendeur', 'fournisseur')" supabase/migration52_mode_essai.sql
+          grep -F "s.role_actif = 'livreur'" supabase/migration52_mode_essai.sql
+          grep -F "WHEN 'simuler_paiement' THEN" supabase/migration52_mode_essai.sql
+          grep -F "CHECK (paiement_statut = 'simulation')" supabase/migration52_mode_essai.sql
+          grep -F "'essai-preuves'" supabase/migration52_mode_essai.sql
+          grep -F 'Tester l’application comme…' assets/app.js
+          grep -F 'Modifier les photos' assets/app.js
+          grep -F 'Confirmer livraison avec photo' assets/app.js
+          grep -F 'Paiement simulé — aucun argent déplacé' assets/app.js
+          grep -F 'filter:none !important' assets/app.css
+          grep -F 'content:none !important' assets/app.css
+          grep -F '.histoire-anneau{width:4.3rem;height:4.3rem;border-radius:50%;padding:2px;background:#E5E8F0' assets/style.css
 
       - name: Verify the OTP Auth configuration guide
         run: |
