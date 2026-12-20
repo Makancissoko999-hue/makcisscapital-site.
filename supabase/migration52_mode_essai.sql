@@ -282,6 +282,7 @@ USING (
     SELECT 1
     FROM public.essai_commandes c
     WHERE c.id::text = (storage.foldername(name))[2]
+      AND c.livreur_id::text = (storage.foldername(name))[1]
       AND (
         c.client_id = (SELECT auth.uid())
         OR c.vendeur_id = (SELECT auth.uid())
