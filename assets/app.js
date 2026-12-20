@@ -2853,7 +2853,7 @@ function vueProfil() {
     if (error) return msg.replaceChildren(alerte(error.message));
     Object.assign(moi, Object.fromEntries(f)); msg.replaceChildren(alerte('Profil enregistré.', 'ok'));
   }}, msg,
-    ...[['nom', 'Nom complet'], ['telephone', 'Téléphone'], ['pays', 'Pays'], ['ville', 'Ville'], ['entreprise', 'Entreprise']].map(([k, l]) => h('label', {}, l, h('input', {name: k, value: moi[k] || ''}))),
+    ...[['nom', 'Nom complet'], ['pays', 'Pays'], ['ville', 'Ville'], ['entreprise', 'Entreprise']].map(([k, l]) => h('label', {}, l, h('input', {name: k, value: moi[k] || ''}))),
     h('button', {class: 'bouton bouton-indigo', type: 'submit'}, 'Enregistrer'));
   const secu = h('div'), sms = h('div'), invit = h('div');
   blocDoubleProtection().then(b => secu.replaceChildren(b));
