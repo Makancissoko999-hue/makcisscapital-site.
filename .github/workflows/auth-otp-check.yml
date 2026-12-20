@@ -18,6 +18,7 @@ on:
       - 'app.html'
       - 'scripts/**'
       - 'sw.js'
+      - 'supabase/**'
       - '.github/workflows/auth-otp-check.yml'
 jobs:
   build:
