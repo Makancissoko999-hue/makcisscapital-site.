@@ -967,3 +967,32 @@ Le script `scripts/vers_supabase.py` accepte la clé, la table et les lignes com
 - Une exécution réussie et un échec réel mettent à jour le statut par le chemin de supervision officiel, non par la clé de collecte.
 
 Aucune clé existante n'a été révoquée et aucune RPC n'a été modifiée pendant cet audit.
+
+
+## 38. Négociateur Radar — contrôle de l'accord de commission
+
+### Chemin nominal vérifié dans le code
+1. Le fondateur règle `commission_pct` sur le brouillon avant d'envoyer la proposition au vendeur.
+2. Le message envoyé au vendeur précise la commission d'apport et lui propose d'accepter ou de refuser.
+3. Le vendeur ne peut décider que sur une affaire dont il est le vendeur et dont l'étape est `attente_vendeur`.
+4. `decision_vendeur(true)` ne conclut pas directement le dossier : il appelle `accord_affaire()`, qui place un message en brouillon à valider.
+5. Le fondateur confirme ce message via `valider_message_affaire()`. Le dossier passe alors à `conclue`.
+6. Le vendeur peut ensuite déclarer le marché gagné. `declarer_marche_gagne()` vérifie le vendeur propriétaire, le type Radar, l'étape `conclue`, le montant et la devise, puis crée une facture d'apport. La contrainte unique `factures.affaire_id` et le changement d'étape vers `gagnee` empêchent une seconde facture sur le chemin nominal.
+
+### Contre-propositions
+- Le vendeur peut proposer un pourcentage inférieur au taux MAKCISS, dans une fourchette de 0,5 à 30 %.
+- Sans seuil automatique configuré, la proposition attend la décision du fondateur via `decider_commission()`.
+- Si le fondateur a défini `commission_auto_min`, une contre-proposition au moins égale au seuil est acceptée automatiquement par la fonction SQL ; celle-ci crée encore un brouillon de mise en relation qui doit être validé par le fondateur.
+- La règle de seuil est modifiable uniquement par le fondateur et peut être supprimée pour revenir à une décision au cas par cas.
+
+### Conclusion et tests manquants
+Aucun raccourci direct permettant au vendeur de créer lui-même la facture d'apport avant accord n'a été retrouvé dans ce chemin versionné. Le vendeur ne peut passer à `conclue` qu'après la décision et la validation du message par le fondateur.
+
+Le scénario `supabase/tests/scenario_negociateur.sql` couvre le chemin nominal : message envoyé après validation fondateur, acceptation du vendeur, validation fondateur de la mise en relation, déclaration du marché gagné par le bon vendeur et facturation de la commission. Il ne couvre pas encore :
+- contre-proposition refusée par le fondateur ;
+- contre-proposition acceptée manuellement ;
+- seuil d'acceptation automatique configuré / retiré ;
+- deux décisions concurrentes sur la même affaire ;
+- seconde tentative de déclaration du marché gagné et vérification qu'une facture unique demeure.
+
+Ces cas doivent être ajoutés au test transactionnel avant toute extension du mécanisme. Aucun taux de commission, seuil automatique ou contrat n'a été modifié.
