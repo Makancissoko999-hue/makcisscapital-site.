@@ -27,6 +27,16 @@ begin
     raise exception 'ECHEC : politique de lecture/signature vidéo absente ou incomplète';
   end if;
 
-  raise notice 'OK : bucket privé et accès vidéo contrôlé par signature temporaire.';
+  if not exists (
+    select 1 from pg_policies
+    where schemaname = 'storage'
+      and tablename = 'objects'
+      and policyname = 'video suppression autorisee'
+      and cmd = 'DELETE'
+  ) then
+    raise exception 'ECHEC : politique de suppression vidéo absente';
+  end if;
+
+  raise notice 'OK : bucket privé, accès signé et suppression propriétaire/fondateur configurés.';
 end
 $$;
