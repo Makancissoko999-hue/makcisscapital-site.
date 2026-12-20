@@ -67,7 +67,7 @@ jobs:
           }.items():
               content = (root / page_name).read_text(encoding="utf-8")
               for prefix in required:
-                  if not re.search(r"assets/min/" + re.escape(prefix) + r"[0-9a-f]{10}\\.js", content):
+                  if not re.search(r"assets/min/" + re.escape(prefix) + r"[0-9a-f]{10}[.]js", content):
                       raise SystemExit(f"{page_name}: missing fingerprinted {prefix} bundle")
           print(f"Verified fingerprinted asset references in {len(pages)} HTML pages.")
           PY
