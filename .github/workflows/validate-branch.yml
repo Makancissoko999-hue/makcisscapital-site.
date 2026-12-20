@@ -43,6 +43,14 @@ jobs:
       - name: Check Worker module syntax
         run: node --input-type=module --check < worker/index.js
 
+      - name: Set up Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+
+      - name: Check Supabase Edge Function types
+        run: deno check --no-lock supabase/functions/radars/index.ts
+
       - name: Build fingerprinted website assets
         run: python3 scripts/construire.py
 
