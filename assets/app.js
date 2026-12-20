@@ -787,18 +787,30 @@ async function vueEssai() {
               type: 'number', min: 1, max: p.stock_disponible || 1000, value: 1,
               'aria-label': 'Quantité pour ' + p.titre
             });
-            corps.append(h('label', {}, 'Quantité', quantite),
+            const adresseEssai = h('textarea', {
+              rows: 2, maxlength: 500, required: true,
+              placeholder: 'Ex. Adresse fictive de démonstration, Jerez'
+            });
+            corps.append(
+              h('label', {}, 'Quantité', quantite),
+              h('label', {}, 'Adresse de livraison d’essai (utilisez une adresse fictive)', adresseEssai),
+              h('p', {class: 'aide'}, 'Cette adresse sert uniquement à tester le parcours. Aucun colis réel ne sera envoyé.'),
               h('button', {class: 'bouton bouton-indigo', type: 'button', onclick: async e => {
+                const adresse = adresseEssai.value.trim();
+                if (adresse.length < 5) return msg.replaceChildren(alerte('Saisissez une adresse fictive de démonstration.'));
                 e.target.disabled = true;
                 const {error} = await sb.rpc('essai_commande_creer', {
-                  p_produit_id: p.id, p_quantite: Number(quantite.value)
+                  p_produit_id: p.id,
+                  p_quantite: Number(quantite.value),
+                  p_adresse_livraison: adresse
                 });
                 e.target.disabled = false;
                 msg.replaceChildren(error
                   ? alerte(erreurLisible(error))
                   : alerte('Commande d’essai créée. Elle est suivable depuis le suivi ci-dessous.', 'ok'));
                 if (!error) await chargerCommandes();
-              }}, 'Commander (simulation)'));
+              }}, 'Commander (simulation)')
+            );
           }
 
           if (estVendeur()) {
@@ -941,6 +953,7 @@ async function vueEssai() {
         h('div', {class: 'ligne'}, h('strong', {}, c.numero), h('span', {class: 'etat etat-construction'}, 'ESSAI')),
         h('h3', {}, c.titre_produit),
         h('p', {class: 'meta'}, c.quantite + ' × ' + argent(c.prix_unitaire, c.devise) + ' · Total simulé : ' + argent(c.montant_total, c.devise)),
+        c.adresse_livraison ? h('p', {class: 'meta'}, 'Adresse d’essai : ' + c.adresse_livraison) : null,
         h('p', {}, h('strong', {}, libelles[c.statut] || c.statut)),
         h('p', {class: 'meta'}, 'Paiement : simulation · Aucun argent transféré'),
         timeline, voirPreuve,
