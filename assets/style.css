@@ -665,7 +665,7 @@ body:not(.cat-mode-vitrine) #vitrine{display:none}
 .histoires{display:flex;gap:.9rem;overflow-x:auto;scrollbar-width:none;padding:.2rem .1rem}
 .histoires::-webkit-scrollbar{display:none}
 .histoire{flex:none;display:grid;justify-items:center;gap:.35rem;border:0;background:none;color:#fff;font:inherit;font-size:.78rem;font-weight:700;cursor:pointer;width:4.6rem}
-.histoire-anneau{width:4.3rem;height:4.3rem;border-radius:50%;padding:3px;background:conic-gradient(#FFB81C,#FF5A4E,#3341D1,#2FD3A0,#FFB81C)}
+.histoire-anneau{width:4.3rem;height:4.3rem;border-radius:50%;padding:2px;background:#E5E8F0;border:1px solid #D9DDE8}
 .histoire-anneau img{width:100%;height:100%;border-radius:50%;object-fit:cover;border:3px solid #0B1230;display:block}
 .histoire-nom{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rangees{display:grid;gap:1.6rem}
