@@ -33,6 +33,7 @@ begin
       and tablename = 'objects'
       and policyname = 'video suppression autorisee'
       and cmd = 'DELETE'
+      and position('est_fondateur' in qual) > 0
   ) then
     raise exception 'ECHEC : politique de suppression vidéo absente';
   end if;
