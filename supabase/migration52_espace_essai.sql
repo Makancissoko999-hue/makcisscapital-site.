@@ -1,4 +1,69 @@
 -- AUTH/TRIAL-001 — Espace d'essai persistant, isolé des transactions réelles
+-- Type d'activité commercial : les fournisseurs restent des vendeurs au niveau des permissions,
+-- mais disposent d'une expérience dédiée et d'un type distinct dans leur profil.
+ALTER TABLE public.profils
+  ADD COLUMN IF NOT EXISTS type_activite text NOT NULL DEFAULT 'standard'
+  CHECK (type_activite IN ('standard', 'fournisseur'));
+
+CREATE OR REPLACE FUNCTION public.nouveau_profil()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = pg_catalog
+AS $function$
+DECLARE
+  v_role text := COALESCE(NEW.raw_user_meta_data ->> 'role', 'client');
+  v_type text := COALESCE(NEW.raw_user_meta_data ->> 'type_activite', 'standard');
+  v_parrain uuid;
+BEGIN
+  IF v_role = 'fournisseur' THEN
+    v_role := 'vendeur';
+    v_type := 'fournisseur';
+  END IF;
+  IF v_role NOT IN ('client', 'vendeur', 'livreur') THEN
+    v_role := 'client';
+    v_type := 'standard';
+  END IF;
+  IF v_role <> 'vendeur' OR v_type <> 'fournisseur' THEN
+    v_type := 'standard';
+  END IF;
+
+  SELECT p.id INTO v_parrain
+  FROM public.profils AS p
+  WHERE p.code_invitation = UPPER(NULLIF(BTRIM(NEW.raw_user_meta_data ->> 'invite'), ''));
+
+  INSERT INTO public.profils (
+    id, role, statut, nom, telephone, pays, ville, entreprise, invite_par, type_activite
+  )
+  VALUES (
+    NEW.id,
+    v_role::public.role_utilisateur,
+    'a_verifier'::public.statut_compte,
+    COALESCE(NEW.raw_user_meta_data ->> 'nom', ''),
+    NEW.raw_user_meta_data ->> 'telephone',
+    NEW.raw_user_meta_data ->> 'pays',
+    NEW.raw_user_meta_data ->> 'ville',
+    NEW.raw_user_meta_data ->> 'entreprise',
+    v_parrain,
+    v_type
+  );
+
+  IF v_parrain IS NOT NULL THEN
+    PERFORM public.notifier(
+      v_parrain,
+      'invitation',
+      'Quelqu’un a rejoint grâce à vous',
+      COALESCE(NULLIF(NEW.raw_user_meta_data ->> 'nom', ''), 'Un nouveau membre')
+        || ' vient de s’inscrire avec votre lien.',
+      '#profil'
+    );
+  END IF;
+  RETURN NEW;
+END;
+$function$;
+
+REVOKE ALL ON FUNCTION public.nouveau_profil() FROM PUBLIC, anon, authenticated;
+
 -- Les données créées ici sont accessibles uniquement au membre propriétaire.
 -- Aucune commande réelle, facture, transaction ou mouvement de fonds n'est créé.
 
