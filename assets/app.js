@@ -2452,7 +2452,7 @@ async function vuePrive() {
       iaStatut().then(st => z.replaceChildren(
         h('p', {}, (st.texte ? (st.texte_verifie ? '🟢' : '🟡') : '⚪') + ' Textes et messages : ' + (st.texte ? (st.texte_verifie ? 'test réel réussi' : 'configurés, mais non testés') : 'indisponibles')),
         h('p', {}, (st.image_verifiee ? (st.image ? '🟢' : '⚪') : st.image_configuree ? '🟡' : '⚪') + ' Images : ' + (st.image_verifiee ? (st.image ? 'test réel réussi' : 'indisponibles') : st.image_configuree ? 'configurées, mais non testées' : 'non configurées')),
-        h('p', {class: 'meta'}, 'Le texte est marqué comme testé seulement après une vraie réponse du moteur. Les images ne sont pas générées uniquement pour un contrôle de santé ; leur disponibilité est confirmée lors d’une demande réelle.'))));
+        h('p', {class: 'meta'}, 'Le texte est marqué comme testé seulement après une vraie réponse du moteur. Les images ne sont pas générées uniquement pour un contrôle de santé ; leur disponibilité est confirmée lors d’une demande réelle.')));
       return z;
     })()),
     ...section('Atelier de construction', 'agents', atelier())]);
