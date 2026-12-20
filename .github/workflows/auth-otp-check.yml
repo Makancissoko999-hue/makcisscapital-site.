@@ -53,7 +53,7 @@ jobs:
           grep -F "'password', 'magiclink', 'recovery'" supabase/AUTH-OTP-001.md
           ! grep -F 'séparément seulement' supabase/AUTH-OTP-001.md
       - name: Validate Cloudflare Worker without deploying
-        run: npx --yes wrangler@latest deploy --dry-run --outdir /tmp/wrangler-dist
+        run: npx --yes wrangler@4.176.0 deploy --dry-run --outdir /tmp/wrangler-dist
       - name: Run the production build
         run: python3 scripts/construire.py
       - name: Verify the generated entry points
