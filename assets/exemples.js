@@ -60,7 +60,9 @@
     }, true);
   }
   window.MakExemples = {liste: EXEMPLES, dessin: function (e) {
-    if (e.ia) return '<img src="' + IA + e.ia + '.jpg" data-secours="' + (e.photo || '') + '" alt="' + e.titre.replace(/"/g, '') + '" loading="lazy" decoding="async">';
+    // Les 14 cartes de référence utilisent d'abord une vraie photo produit ; l'IA sert de secours.
+    if (e.photo) return '<img src="' + e.photo + '" data-secours="' + (e.ia ? IA + e.ia + '.jpg' : '') + '" alt="' + e.titre.replace(/"/g, '') + '" loading="lazy" decoding="async">';
+    if (e.ia) return '<img src="' + IA + e.ia + '.jpg" alt="' + e.titre.replace(/"/g, '') + '" loading="lazy" decoding="async">';
     return e.photo ? '<img src="' + e.photo + '" alt="' + e.titre.replace(/"/g, '') + '" loading="lazy" decoding="async">' : DESSINS[e.dessin];
   }, choisir: choisir};
 })();
