@@ -791,3 +791,21 @@ Les contrôles SQL de migration 50 vérifient la configuration des policies, mai
 
 ### État de production
 La migration 50 est uniquement proposée sur la branche d'audit et dans la PR n° 1. Elle n'a pas été appliquée à Supabase. L'état exact du bucket réel doit être vérifié avec `diagnostic_flux_commercial.sql` avant de conclure sur l'exposition effective en production.
+
+
+## 35. Matrice des rôles : quatre rôles d'authentification, pas six espaces séparés
+
+Le schéma `role_utilisateur` ne déclare que `client`, `vendeur`, `livreur` et `fondateur`. Le front-end `ROLES` et la navigation appliquent les mêmes quatre valeurs.
+
+Les fournisseurs externes recensés par Radar sont des lignes privées dans `prive_fournisseurs` et des dossiers dans `affaires` ; ils ne constituent pas un rôle membre authentifié. Le dépôt ne contient pas de rôle `fournisseur` séparé ni de rôle `administrateur` délégué. Les fonctions de contrôle administratif vérifient `public.est_fondateur()`, donc elles sont réservées au fondateur.
+
+### Écart avec la matrice métier à six espaces
+La matrice discutée pour MAKCISS CAPITAL prévoyait les espaces Client, Vendeur, Fournisseur, Livraison, Administrateur et Super Administrateur/Fondateur. Le système livré n'en implémente que quatre au niveau de l'identité et des permissions.
+
+### Décision d'architecture recommandée
+- Ne pas créer un deuxième espace vendeur si le fournisseur commercial vend les mêmes produits et utilise les mêmes commandes ; commencer par un sous-type/capacité du rôle vendeur seulement si les différences fonctionnelles sont confirmées.
+- Si les fournisseurs Radar restent des entreprises externes invitées à répondre à des opportunités, conserver le modèle actuel de dossiers d'affaires et invitations ; ne leur donner un compte dédié que si elles doivent vraiment gérer leurs propres offres dans le portail.
+- N'ajouter un rôle administrateur délégué que si le fondateur veut déléguer des tâches opérationnelles. Il doit avoir des permissions limitées et nominatives ; il ne doit jamais hériter des droits financiers ou du contrôle du Super Administrateur.
+- Garder le fondateur comme rôle de souveraineté, avec MFA obligatoire à mettre en place avant de créer des comptes administrateurs délégués.
+
+Cet écart n'est pas nécessairement un défaut du code actuel : il indique que la matrice initiale n'est pas encore implémentée comme six espaces indépendants. Une confirmation de la séparation métier est nécessaire avant d'étendre l'enum, les pages et les policies RLS. Aucune valeur de rôle n'a été ajoutée.
