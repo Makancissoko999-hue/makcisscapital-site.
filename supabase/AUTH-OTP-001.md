@@ -70,76 +70,17 @@ Le retrait du champ mot de passe dans le site n'empêche pas un appel direct à 
 
 La solution compatible avec l'offre Free est le hook **Custom Access Token**. Supabase fournit à ce hook `authentication_method` et les méthodes d'authentification présentes dans `claims.amr`. Le hook peut retourner une erreur HTTP 403 et empêcher l'émission du jeton. Le hook **Password Verification Attempt**, qui paraît plus direct, est réservé aux offres Teams et Enterprise : ne pas le retenir pour ce projet Free.
 
-Procédure proposée, à réaliser dans une migration SQL versionnée puis à activer dans Authentication > Hooks > Custom Access Token :
+La fonction est versionnée dans `supabase/migration51_auth_otp_only_hook.sql`. Elle :
+- accepte les premiers facteurs `otp` et `email/signup` seulement si aucun marqueur legacy n'est présent dans `claims.amr` ;
+- accepte `totp`, `email_change` et `token_refresh` seulement si la session d'origine contient `otp` ou `email/signup`, sans `password`, `magiclink` ni `recovery` ;
+- refuse toute autre méthode avec HTTP 403 ;
+- s'exécute sans `SECURITY DEFINER` et ne lit que l'événement JSON ;
+- donne `EXECUTE` à `supabase_auth_admin` uniquement et retire les droits de `PUBLIC`, `anon` et `authenticated`.
 
-1. Créer une fonction SQL sans `SECURITY DEFINER` qui ne lit que l'événement transmis par Supabase Auth.
-2. Autoriser les premiers facteurs `otp` et `email/signup`.
-3. Autoriser `totp`, `email_change` et `token_refresh` uniquement lorsque `claims.amr` contient `otp` ou `email/signup`, et ne contient aucune méthode legacy `password`, `magiclink` ou `recovery`.
-4. Refuser toute autre méthode avec HTTP 403.
-5. Donner `EXECUTE` uniquement à `supabase_auth_admin`, retirer l'accès de `PUBLIC`, `anon` et `authenticated`, et accorder l'usage du schéma à `supabase_auth_admin`.
-6. Configurer l'URI Postgres du hook : `pg-functions://postgres/public/makciss_access_token_otp_only`.
+Après création de la fonction par la migration versionnée, l'activation dans le Dashboard se fait avec l'URI Postgres :
+`pg-functions://postgres/public/makciss_access_token_otp_only`.
 
-SQL de référence à versionner (ne pas exécuter avant la recette des modèles e-mail et le test sur un environnement de validation) :
-
-```sql
-create or replace function public.makciss_access_token_otp_only(event jsonb)
-returns jsonb
-language plpgsql
-set search_path = pg_catalog
-as $function$
-declare
-  v_method text := event ->> 'authentication_method';
-  v_amr jsonb;
-  v_has_otp boolean := false;
-  v_has_legacy boolean := false;
-begin
-  v_amr := case
-    when pg_catalog.jsonb_typeof(event #> '{claims,amr}') = 'array'
-      then event #> '{claims,amr}'
-    else '[]'::jsonb
-  end;
-
-  select
-    exists (
-      select 1
-      from pg_catalog.jsonb_array_elements(v_amr) as a(item)
-      where a.item ->> 'method' in ('otp', 'email/signup')
-    ),
-    exists (
-      select 1
-      from pg_catalog.jsonb_array_elements(v_amr) as a(item)
-      where a.item ->> 'method' in ('password', 'magiclink', 'recovery')
-    )
-  into v_has_otp, v_has_legacy;
-
-  if v_method in ('otp', 'email/signup') then
-    return event;
-  end if;
-
-  if v_method in ('totp', 'email_change', 'token_refresh')
-     and v_has_otp
-     and not v_has_legacy then
-    return event;
-  end if;
-
-  return pg_catalog.jsonb_build_object(
-    'error',
-    pg_catalog.jsonb_build_object(
-      'http_code', 403,
-      'message', 'Connexion par mot de passe ou méthode non autorisée. Utilisez un code OTP MAKCISS.'
-    )
-  );
-end;
-$function$;
-
-revoke all on function public.makciss_access_token_otp_only(jsonb)
-  from public, anon, authenticated;
-grant usage on schema public to supabase_auth_admin;
-grant execute on function public.makciss_access_token_otp_only(jsonb)
-  to supabase_auth_admin;
-```
-
-Le hook ne doit pas être activé avant les deux modèles OTP. À activer ensuite seulement après ces essais :
+Le hook ne doit pas être activé avant la configuration du modèle Magic Link en OTP et un test réel de réception du code e-mail. À activer ensuite seulement après ces essais :
 - Connexion directe par mot de passe refusée avec HTTP 403.
 - Connexion e-mail OTP existante acceptée.
 - Inscription OTP d'un nouveau membre acceptée.
@@ -176,4 +117,4 @@ Dans Authentication > Sign In / Providers > Phone :
 
 ## Limites du déploiement
 
-Cette branche contient le code applicatif et la procédure SQL de référence du hook, mais ce hook n'est pas encore créé ni activé dans le projet. La configuration des deux modèles e-mail, du hook Auth et du fournisseur SMS doit être faite dans Supabase avant la production ; les réglages Auth du Dashboard ne sont pas modifiables depuis les actions disponibles dans cette session. Le projet est actuellement sur l'offre Free et aucun numéro téléphonique n'est encore vérifié dans Auth. Ne pas fusionner ou annoncer l'OTP strict e-mail/SMS comme actif en production avant la configuration, le déploiement versionné de la fonction SQL et les tests ci-dessus.
+Cette branche contient le code applicatif et la migration versionnée du hook OTP strict. La fonction sera créée en base mais restera inactive tant que le modèle Magic Link n'est pas configuré et testé. L'activation du hook et la configuration du fournisseur SMS doivent être faites dans le Dashboard Supabase, dont les réglages Auth ne sont pas modifiables depuis les actions disponibles dans cette session. Le projet est actuellement sur l'offre Free et aucun numéro téléphonique n'est encore vérifié dans Auth. Ne pas fusionner ou annoncer l'OTP strict e-mail/SMS comme actif en production avant la configuration, l'activation du hook et les tests ci-dessus.
