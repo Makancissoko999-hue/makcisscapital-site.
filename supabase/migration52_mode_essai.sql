@@ -240,8 +240,7 @@ CREATE TABLE IF NOT EXISTS public.essai_commandes (
   prix_unitaire numeric(14,2) NOT NULL CHECK (prix_unitaire >= 0),
   montant_total numeric(14,2) NOT NULL CHECK (montant_total >= 0),
   adresse_livraison text NOT NULL CHECK (char_length(adresse_livraison) BETWEEN 5 AND 500),
-  devise text NOT NULL CHECK (devise ~ '^[A-Z]{3}
-  statut text NOT NULL DEFAULT 'nouvelle'
+  devise text NOT NULL CHECK (devise ~ '^[A-Z]{3}  statut text NOT NULL DEFAULT 'nouvelle'
     CHECK (statut IN ('nouvelle', 'acceptee', 'preparation', 'en_livraison', 'livree', 'annulee', 'refusee')),
   paiement_statut text NOT NULL DEFAULT 'simulation'
     CHECK (paiement_statut = 'simulation'),
@@ -747,7 +746,11 @@ GRANT SELECT ON public.essai_commandes, public.essai_evenements TO authenticated
 REVOKE INSERT, UPDATE, DELETE ON public.essai_commandes, public.essai_evenements FROM authenticated;
 GRANT USAGE, SELECT ON SEQUENCE public.essai_evenements_id_seq TO authenticated;
 
-CREATE OR REPLACE FUNCTION public.essai_commande_creer(p_produit_id uuid, p_quantite integer)
+CREATE OR REPLACE FUNCTION public.essai_commande_creer(
+  p_produit_id uuid,
+  p_quantite integer,
+  p_adresse_livraison text
+)
 RETURNS uuid
 LANGUAGE plpgsql
 SECURITY DEFINER
@@ -779,6 +782,10 @@ BEGIN
     RAISE EXCEPTION 'Quantité invalide' USING ERRCODE = '22023';
   END IF;
 
+  IF p_adresse_livraison IS NULL OR char_length(btrim(p_adresse_livraison)) NOT BETWEEN 5 AND 500 THEN
+    RAISE EXCEPTION 'Adresse de démonstration requise (5 à 500 caractères)' USING ERRCODE = '22023';
+  END IF;
+
   SELECT * INTO v_produit
   FROM public.essai_produits p
   WHERE p.id = p_produit_id AND p.statut = 'publie'
@@ -806,11 +813,12 @@ BEGIN
 
   INSERT INTO public.essai_commandes (
     id, numero, produit_id, titre_produit, client_id, vendeur_id,
-    quantite, prix_unitaire, montant_total, devise, statut, paiement_statut
+    quantite, prix_unitaire, montant_total, adresse_livraison, devise, statut, paiement_statut
   )
   VALUES (
     v_commande_id, v_numero, v_produit.id, v_produit.titre, v_uid, v_produit.vendeur_id,
-    p_quantite, v_produit.prix, v_produit.prix * p_quantite, v_produit.devise, 'nouvelle', 'simulation'
+    p_quantite, v_produit.prix, v_produit.prix * p_quantite,
+    btrim(p_adresse_livraison), v_produit.devise, 'nouvelle', 'simulation'
   );
 
   INSERT INTO public.essai_evenements (commande_id, acteur_id, action, details)
@@ -912,12 +920,28 @@ BEGIN
         OR v_commande.statut NOT IN ('acceptee', 'preparation', 'en_livraison', 'livree') THEN
         RAISE EXCEPTION 'Paiement de démonstration non autorisé à cette étape' USING ERRCODE = '42501';
       END IF;
+      IF EXISTS (
+        SELECT 1 FROM public.essai_evenements e
+        WHERE e.commande_id = p_commande_id AND e.action = 'simuler_paiement'
+      ) THEN
+        RAISE EXCEPTION 'Le paiement de démonstration a déjà été simulé' USING ERRCODE = '23505';
+      END IF;
       -- Aucun champ de paiement réel n'est modifié : paiement_statut reste 'simulation'.
       v_nouveau_statut := v_commande.statut;
 
     ELSE
       RAISE EXCEPTION 'Action inconnue' USING ERRCODE = '22023';
   END CASE;
+
+  -- Si la commande est annulée ou refusée avant expédition, restituer le stock simulé.
+  -- Les transitions sont verrouillées sur la ligne de commande : le stock ne peut être rendu deux fois.
+  IF p_action IN ('annuler', 'refuser') THEN
+    UPDATE public.essai_produits
+    SET stock_disponible = stock_disponible + v_commande.quantite,
+        modifie_le = now()
+    WHERE id = v_commande.produit_id
+      AND stock_disponible IS NOT NULL;
+  END IF;
 
   IF v_nouveau_statut IS DISTINCT FROM v_commande.statut OR p_action = 'prendre' THEN
     UPDATE public.essai_commandes
@@ -943,9 +967,9 @@ BEGIN
 END;
 $function$;
 
-REVOKE ALL ON FUNCTION public.essai_commande_creer(uuid, integer) FROM PUBLIC, anon;
+REVOKE ALL ON FUNCTION public.essai_commande_creer(uuid, integer, text) FROM PUBLIC, anon;
 REVOKE ALL ON FUNCTION public.essai_commande_agir(uuid, text, text) FROM PUBLIC, anon;
-GRANT EXECUTE ON FUNCTION public.essai_commande_creer(uuid, integer) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.essai_commande_creer(uuid, integer, text) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.essai_commande_agir(uuid, text, text) TO authenticated;
 
 COMMENT ON TABLE public.essai_sessions IS
@@ -954,7 +978,7 @@ COMMENT ON TABLE public.essai_sessions IS
 COMMENT ON TABLE public.essai_produits IS
   'Catalogue isolé de produits d’essai. Aucun produit d’essai n’est un produit commercial publié.';
 COMMENT ON TABLE public.essai_commandes IS
-  'Commandes de démonstration persistantes et suivables. paiement_statut reste obligatoirement simulation.';
+  'Commandes de démonstration persistantes et suivables, avec adresse de livraison fictive. paiement_statut reste obligatoirement simulation.';
 COMMENT ON TABLE public.essai_evenements IS
   'Historique des actions sur les commandes d’essai. Ne contient aucune preuve de paiement réel.';
 
