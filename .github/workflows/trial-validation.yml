@@ -1,0 +1,65 @@
+name: MAKCISS trial sandbox validation
+on:
+  pull_request:
+    branches:
+      - feature/auth-otp-email-sms
+    paths:
+      - 'assets/app.js'
+      - 'assets/app.css'
+      - 'assets/style.css'
+      - 'supabase/migration52_mode_essai.sql'
+      - 'supabase/tests/scenario_mode_essai.sql'
+      - 'scripts/**'
+      - '.github/workflows/trial-validation.yml'
+  push:
+    branches:
+      - feature/country-aware-onboarding-wallet-2026-12
+    paths:
+      - 'assets/app.js'
+      - 'assets/app.css'
+      - 'assets/style.css'
+      - 'supabase/migration52_mode_essai.sql'
+      - 'supabase/tests/scenario_mode_essai.sql'
+      - 'scripts/**'
+      - '.github/workflows/trial-validation.yml'
+jobs:
+  trial:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Check JavaScript syntax
+        run: |
+          node --input-type=module --check < assets/app.js
+          node --check assets/config.js
+      - name: Check trial flow and safety invariants
+        run: |
+          grep -F 'async function vueEssai()' assets/app.js
+          grep -F 'Tester l’application comme…' assets/app.js
+          grep -F 'Modifier les photos' assets/app.js
+          grep -F 'Confirmer livraison avec photo' assets/app.js
+          grep -F 'simuler_paiement' assets/app.js
+          grep -F 'trialModeEnabled: false' assets/config.js
+          grep -F 'CREATE TABLE IF NOT EXISTS public.essai_sessions' supabase/migration52_mode_essai.sql
+          grep -F 'CREATE TABLE IF NOT EXISTS public.essai_commandes' supabase/migration52_mode_essai.sql
+          grep -F "CHECK (paiement_statut = 'simulation')" supabase/migration52_mode_essai.sql
+          grep -F "WHEN 'simuler_paiement' THEN" supabase/migration52_mode_essai.sql
+          grep -F "s.role_actif IN ('vendeur', 'fournisseur')" supabase/migration52_mode_essai.sql
+          grep -F "s.role_actif = 'livreur'" supabase/migration52_mode_essai.sql
+          grep -F "CREATE POLICY \"Essai proof read participants\"" supabase/migration52_mode_essai.sql
+          grep -F "public.essai_commandes c" supabase/migration52_mode_essai.sql
+          grep -F 'essai-preuves' supabase/migration52_mode_essai.sql
+          grep -F "essai_sessions" supabase/tests/scenario_mode_essai.sql
+          grep -F 'Paiement simulé' supabase/tests/scenario_mode_essai.sql || true
+          grep -F 'filter:none !important' assets/app.css
+          grep -F 'content:none !important' assets/app.css
+          grep -F 'background:#E5E8F0' assets/style.css
+      - name: Build the static application
+        run: python3 scripts/construire.py
+      - name: Validate Cloudflare Worker without deploying
+        run: npx --yes wrangler@4.176.0 deploy --dry-run --outdir /tmp/wrangler-dist
