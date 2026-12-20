@@ -39,9 +39,9 @@ Les numéros doivent être au format E.164, par exemple `+34600123456`. Les num�
 
 ### E-mail OTP
 Dans Authentication > Email Templates :
-- Modifier le modèle « Magic Link » / « OTP » pour afficher `{{ .Token }}`.
-- Modifier également le modèle « Confirm signup » pour afficher `{{ .Token }}`.
-- Retirer les liens de connexion si un code OTP strict est exigé.
+- Modifier le modèle « Magic Link » pour afficher `{{ .Token }}` ; c'est ce modèle que Supabase réutilise pour envoyer un code OTP au lieu d'un lien.
+- Vérifier le modèle « Confirm signup » séparément seulement si le projet utilise aussi le parcours classique `signUp()`. La migration OTP utilise `signInWithOtp()` pour l'inscription.
+- Ne pas exposer un lien de connexion si un code OTP strict est exigé.
 - Vérifier le Site URL et les Redirect URLs autorisées pour `https://makcisscapital.com` et le domaine de test effectivement utilisé.
 
 Exemple de corps de message :
