@@ -68,23 +68,35 @@ BEGIN
     RAISE EXCEPTION 'Trial payments must be fixed to simulation';
   END IF;
 
-  IF position('essai_sessions' IN pg_get_functiondef('public.essai_commande_creer(uuid,integer)'::regprocedure)) = 0
+  IF position('essai_sessions' IN pg_get_functiondef('public.essai_commande_creer(uuid,integer,text)'::regprocedure)) = 0
      OR position('essai_sessions' IN pg_get_functiondef('public.essai_commande_agir(uuid,text,text)'::regprocedure)) = 0 THEN
     RAISE EXCEPTION 'Trial RPCs must use the isolated role simulator';
+  END IF;
+
+  IF NOT EXISTS (
+    SELECT 1 FROM information_schema.columns
+    WHERE table_schema='public' AND table_name='essai_commandes' AND column_name='adresse_livraison'
+  ) OR position('p_adresse_livraison' IN pg_get_functiondef('public.essai_commande_creer(uuid,integer,text)'::regprocedure)) = 0 THEN
+    RAISE EXCEPTION 'Trial checkout must store a demo delivery address';
+  END IF;
+
+  IF position('stock_disponible = stock_disponible + v_commande.quantite'
+      IN pg_get_functiondef('public.essai_commande_agir(uuid,text,text)'::regprocedure)) = 0 THEN
+    RAISE EXCEPTION 'Cancelled/refused trial orders must restore simulated stock';
   END IF;
 
   IF position('simuler_paiement' IN pg_get_functiondef('public.essai_commande_agir(uuid,text,text)'::regprocedure)) = 0 THEN
     RAISE EXCEPTION 'Trial payment action must be a non-financial simulation';
   END IF;
 
-  IF has_function_privilege('anon', 'public.essai_commande_creer(uuid,integer)', 'EXECUTE') THEN
+  IF has_function_privilege('anon', 'public.essai_commande_creer(uuid,integer,text)', 'EXECUTE') THEN
     RAISE EXCEPTION 'anon must not execute essai_commande_creer';
   END IF;
   IF has_function_privilege('anon', 'public.essai_commande_agir(uuid,text,text)', 'EXECUTE') THEN
     RAISE EXCEPTION 'anon must not execute essai_commande_agir';
   END IF;
 
-  IF NOT has_function_privilege('authenticated', 'public.essai_commande_creer(uuid,integer)', 'EXECUTE') THEN
+  IF NOT has_function_privilege('authenticated', 'public.essai_commande_creer(uuid,integer,text)', 'EXECUTE') THEN
     RAISE EXCEPTION 'authenticated must execute essai_commande_creer';
   END IF;
   IF NOT has_function_privilege('authenticated', 'public.essai_commande_agir(uuid,text,text)', 'EXECUTE') THEN
