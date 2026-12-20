@@ -400,9 +400,30 @@ async function sante(req, env) {
   return r;
 }
 
+// Pays d'origine détecté côté Cloudflare. Ce signal sert uniquement à présélectionner le pays.
+// Il ne prouve ni résidence légale, ni identité, ni éligibilité à recevoir des paiements.
+function apiPays(req) {
+  if (req.method !== "GET") return new Response("Méthode refusée", { status: 405, headers: { Allow: "GET" } });
+  const brut = String(req.cf?.country || "").toUpperCase();
+  const code = /^[A-Z]{2}$/.test(brut) && !["XX", "T1"].includes(brut) ? brut : null;
+  return new Response(JSON.stringify({
+    country_code: code,
+    source: code ? "cloudflare_ip" : "unavailable",
+    precision: "country",
+    detected_at: new Date().toISOString()
+  }), {
+    headers: {
+      "Content-Type": "application/json; charset=utf-8",
+      "Cache-Control": "no-store",
+      "Vary": "CF-IPCountry"
+    }
+  });
+}
+
 export default {
   async fetch(req, env) {
     const u = new URL(req.url);
+    if (u.pathname === "/api/pays") return apiPays(req);
     if (u.pathname === "/api/ia") return ia(req, env);
     if (u.pathname === "/api/sante") return sante(req, env);
     if (u.pathname === "/api/exemples") return apiExemples(req, env);

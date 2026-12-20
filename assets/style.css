@@ -665,7 +665,7 @@ body:not(.cat-mode-vitrine) #vitrine{display:none}
 .histoires{display:flex;gap:.9rem;overflow-x:auto;scrollbar-width:none;padding:.2rem .1rem}
 .histoires::-webkit-scrollbar{display:none}
 .histoire{flex:none;display:grid;justify-items:center;gap:.35rem;border:0;background:none;color:#fff;font:inherit;font-size:.78rem;font-weight:700;cursor:pointer;width:4.6rem}
-.histoire-anneau{width:4.3rem;height:4.3rem;border-radius:50%;padding:3px;background:conic-gradient(#FFB81C,#FF5A4E,#3341D1,#2FD3A0,#FFB81C)}
+.histoire-anneau{width:4.3rem;height:4.3rem;border-radius:50%;padding:2px;background:#E5E8F0;border:1px solid #D9DDE8}
 .histoire-anneau img{width:100%;height:100%;border-radius:50%;object-fit:cover;border:3px solid #0B1230;display:block}
 .histoire-nom{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rangees{display:grid;gap:1.6rem}
@@ -704,3 +704,63 @@ body:not(.cat-mode-vitrine) #vitrine{display:none}
 .grille-portefeuille{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:.8rem;margin-bottom:1rem}.tuile-portefeuille .prix{font-size:1.25rem;font-weight:800;margin:.2rem 0}.ligne-portefeuille .ligne{align-items:flex-start;gap:.6rem}
 .tuile-portefeuille.ok .prix{color:#1E7A4E}.tuile-portefeuille.alerte .prix{color:#C0392B}.a-confirmer{border-left:4px solid #FFB81C}.consignes-paiement{background:#F6F7FB}
 .compte-reception.a-relier{border:2px solid #FFB81C}.compte-reception.relie{border-left:4px solid #1E7A4E}.liste-comptes{margin:.4rem 0 .6rem;padding-left:1.1rem}.compte-reception summary,details.carte summary{cursor:pointer;font-weight:700;color:var(--indigo)}
+
+/* Catalogue public : photographie produit sans voile, recadrage intégral. */
+.carte-produit-image { position:relative; overflow:hidden; background:#fff; }
+.carte-produit-image > img { display:block; width:100%; height:100%; object-fit:contain; object-position:center; padding:.5rem; background:#fff; }
+.carte-produit-image .badge-promo { box-shadow:none; }
+
+
+/* Vitrine : les photos doivent montrer l'objet entier, sans calque décoratif. */
+.carte-produit-image {
+  position:relative;
+  background:#fff !important;
+  overflow:hidden;
+}
+.carte-produit-image::before,
+.carte-produit-image::after {
+  content:none !important;
+  display:none !important;
+}
+.carte-produit-image img {
+  position:relative;
+  z-index:0;
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:contain !important;
+  object-position:center;
+  padding:.5rem;
+  background:#fff;
+  opacity:1 !important;
+  filter:none !important;
+  mix-blend-mode:normal !important;
+  box-shadow:none !important;
+}
+
+
+/* Vitrine publique : aucune image d'arrière-plan ne doit recouvrir la photo du produit. */
+.carte-produit-image {
+  background-image:none !important;
+  background-color:#fff !important;
+}
+.carte-produit-image img {
+  background-image:none !important;
+  opacity:1 !important;
+  filter:none !important;
+  mix-blend-mode:normal !important;
+  object-fit:contain !important;
+}
+
+
+/* Badges éditoriaux sous la photo, jamais sur le produit. */
+.ruban-exemple.statique {
+  position:static;
+  display:inline-block;
+  align-self:start;
+  margin-bottom:.25rem;
+}
+.carte-produit-image img {
+  transform:none !important;
+  transition:none !important;
+}

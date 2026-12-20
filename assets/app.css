@@ -434,3 +434,101 @@ button.bouton{cursor:pointer;font:inherit;font-weight:700}
 .analyse-ia ul{margin:0;padding-left:1rem;display:grid;gap:.15rem}
 .analyse-envoyer{background:#E6F6EC}.analyse-a_verifier{background:#FFF4D6}.analyse-bloquee{background:#FDECEA}
 .analyse-ia .pour{color:#14532D}.analyse-ia .contre{color:#8E2A22}
+
+/* Catalogue photo clarity: the whole item must remain visible, without decorative colour veils. */
+.produit-image { background:#fff; overflow:hidden; }
+.produit-image > img { display:block; width:100%; height:100%; min-width:0; min-height:0; object-fit:contain; object-position:center; padding:.45rem; background:#fff; }
+.produit-image.image-exemple > img { object-fit:contain; padding:.25rem; background:#fff; }
+.carte-produit-image { position:relative; overflow:hidden; background:#fff; }
+.carte-produit-image > img { display:block; width:100%; height:100%; object-fit:contain; object-position:center; padding:.45rem; background:#fff; }
+.carte-exemple .carte-produit-image img, .image-exemple img, .image-demo img { object-fit:contain; background:#fff; }
+.produit-image .badge-promo, .carte-produit-image .badge-promo { top:.35rem; right:.35rem; box-shadow:none; }
+.atelier-photos { display:grid; gap:.7rem; }
+.atelier-photos-actions, .atelier-photo-actions { display:flex; flex-wrap:wrap; gap:.45rem; }
+.atelier-photos-grille { display:grid; grid-template-columns:repeat(auto-fill,minmax(105px,1fr)); gap:.55rem; }
+.atelier-photo-carte { min-width:0; border:1px solid #E2E5EF; border-radius:.9rem; padding:.35rem; background:#fff; display:grid; gap:.35rem; }
+.atelier-photo-carte img { width:100%; aspect-ratio:1/1; object-fit:contain; background:#F8F9FC; border-radius:.6rem; }
+.atelier-photo-actions .bouton { flex:1; min-width:0; font-size:.78rem; padding:.45rem .5rem; }
+.atelier-photo-dialog { border:0; border-radius:1.2rem; width:min(760px,96vw); max-height:94dvh; padding:1rem; color:#15204B; box-shadow:0 24px 80px rgba(0,0,0,.35); }
+.atelier-photo-dialog::backdrop { background:rgba(14,22,56,.78); backdrop-filter:blur(4px); }
+.atelier-photo-entete { display:flex; align-items:center; justify-content:space-between; gap:.7rem; margin-bottom:.7rem; }
+.atelier-photo-canvas { display:block; width:100%; max-height:42dvh; object-fit:contain; background:#F2F4F8; border-radius:.8rem; }
+.atelier-photo-outils { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.6rem; padding-top:.8rem; }
+.atelier-photo-outils label { min-width:0; display:grid; gap:.2rem; font-size:.84rem; font-weight:700; }
+.atelier-photo-outils input, .atelier-photo-outils select { min-width:0; width:100%; }
+@media(max-width:520px){.atelier-photo-outils{grid-template-columns:1fr}.atelier-photo-dialog{padding:.75rem}}
+.grille-plus { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:.7rem; }
+.grille-plus .outil-atelier { display:grid; grid-template-columns:auto 1fr; align-items:center; gap:.7rem; }
+.grille-plus .outil-atelier p { margin:.2rem 0 0; }
+.essai-banniere { border-left:5px solid #E0A100; display:grid; gap:.35rem; }
+.essai-commande { display:grid; gap:.35rem; }
+.essai-historique { margin:.5rem 0; padding-left:1.2rem; display:grid; gap:.25rem; }
+.essai-historique li { padding-left:.2rem; }
+
+/* Catalogue : aucune teinte décorative, aucun halo ni filtre ne doit masquer la photo réelle. */
+.produit-image::before, .produit-image::after,
+.carte-produit-image::before, .carte-produit-image::after { content:none !important; display:none !important; }
+.produit-image > img, .carte-produit-image > img,
+.produit-image img, .carte-produit-image img {
+  opacity:1 !important; filter:none !important; mix-blend-mode:normal !important;
+  background:#fff; object-position:center;
+}
+.produit-image, .carte-produit-image { background-color:#fff !important; }
+
+
+/* Catalogue photo : montrer le produit entier sans halo, voile coloré ni filtre.
+   Les badges (promotion / exemple) restent dans les informations sous la photo. */
+.produit-image,
+.carte-produit-image,
+.image-exemple,
+.image-demo {
+  background-color:#fff !important;
+}
+.carte-produit-image {
+  background-size:contain !important;
+  background-position:center !important;
+  background-repeat:no-repeat !important;
+}
+.produit-image::before,
+.produit-image::after,
+.carte-produit-image::before,
+.carte-produit-image::after,
+.image-exemple::before,
+.image-exemple::after,
+.image-demo::before,
+.image-demo::after {
+  content:none !important;
+  display:none !important;
+}
+.produit-image img,
+.carte-produit-image img,
+.image-exemple img,
+.image-demo img {
+  width:100%;
+  height:100%;
+  display:block;
+  object-fit:contain !important;
+  object-position:center;
+  padding:.45rem;
+  background:#fff;
+  opacity:1 !important;
+  filter:none !important;
+  mix-blend-mode:normal !important;
+  box-shadow:none !important;
+}
+
+
+/* Dernier garde-fou : aucun arrière-plan graphique ne doit se superposer aux photos catalogue. */
+.produit-image,
+.carte-produit-image,
+.image-exemple,
+.image-demo {
+  background-image:none !important;
+  background-color:#fff !important;
+}
+.produit-image img,
+.carte-produit-image img,
+.image-exemple img,
+.image-demo img {
+  background-image:none !important;
+}

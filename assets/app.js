@@ -181,21 +181,24 @@ async function demarrer() {
   afficher();
   try {
     const cle = 'mk-guide-vu-' + moi.id;
-    if (moi.role !== 'fondateur' && !localStorage.getItem(cle)) { localStorage.setItem(cle, '1'); setTimeout(() => ouvrirGuide(PARCOURS_ROLE[moi.role]), 600); }
+    if (moi.role !== 'fondateur' && !localStorage.getItem(cle)) { localStorage.setItem(cle, '1'); setTimeout(() => ouvrirGuide(moi.espace_commercial === 'fournisseur' ? 'vendeur' : PARCOURS_ROLE[moi.role]), 600); }
   } catch (e) {}
 }
 
 // ---------- Coque ----------
 function onglets() {
-  if (moi.role !== 'fondateur' && moi.statut !== 'actif') return [['verification', 'Identité'], ['profil', 'Profil']];
-  const t = [['catalogue', 'Catalogue']];
-  if (moi.role === 'client') t.push(['demandes', 'Je cherche']);
-  t.push(['tv', 'MAXIS TV']);
-  t.push(['commandes', moi.role === 'livreur' ? 'Livraisons' : 'Commandes'], ['messages', 'Messages'], ['portefeuille', 'Portefeuille']);
-  if (moi.role === 'vendeur') t.push(['vendre', 'Mes produits']);
-  if (moi.role === 'fondateur') t.push(['prive', 'Privé']);
-  t.push(['profil', 'Profil']);
-  return t;
+  const essaiActif = CFG.trialModeEnabled === true && moi.statut !== 'suspendu';
+  if (moi.role !== 'fondateur' && moi.statut !== 'actif') {
+    return [...(essaiActif ? [['essai', 'Mode essai']] : []), ['verification', 'Identité'], ['profil', 'Profil']];
+  }
+  // Navigation courte : les fonctions secondaires sont regroupées dans « Plus ».
+  return [
+    ['catalogue', 'Marché'],
+    ['commandes', moi.role === 'livreur' ? 'Livraisons' : 'Commandes'],
+    ['messages', 'Messages'],
+    ...(essaiActif ? [['essai', 'Essai']] : []),
+    ['plus', 'Plus']
+  ];
 }
 function coque(vue, contenu) {
   const nav = h('nav', {class: 'app-nav', 'aria-label': 'Navigation de l’application'},
@@ -221,9 +224,100 @@ function afficher() {
   if (ancre.startsWith('inscription')) { ancre = 'catalogue'; history.replaceState(null, '', '#catalogue'); }
   const [vue, id] = (ancre || 'catalogue').split('/');
   if (vue === 'exemple') return vueExemple(id);
-  if (moi.role !== 'fondateur' && moi.statut !== 'actif' && !['profil', 'notifications'].includes(vue)) return vueVerification();
-  const vues = {demandes: vueDemandes, notifications: vueNotifications, catalogue: vueCatalogue, produit: vueProduit, commandes: vueCommandes, messages: vueMessages, conversation: vueConversation, vendre: vueVendre, prive: vuePrive, profil: vueProfil, argent: vueArgent, portefeuille: vuePortefeuille, tv: vueTV, affaires: vueAffaires, studio: vueStudio};
+  const essaiActif = CFG.trialModeEnabled === true && moi.statut !== 'suspendu';
+  if (moi.role !== 'fondateur' && moi.statut !== 'actif'
+      && !['profil', 'notifications', ...(essaiActif ? ['essai', 'plus'] : [])].includes(vue)) {
+    return vueVerification();
+  }
+  const vues = {demandes: vueDemandes, notifications: vueNotifications, catalogue: vueCatalogue, produit: vueProduit, commandes: vueCommandes, messages: vueMessages, conversation: vueConversation, vendre: vueVendre, fournisseur: vueFournisseur, essai: vueEssai, plus: vuePlus, prive: vuePrive, profil: vueProfil, argent: vueArgent, portefeuille: vuePortefeuille, tv: vueTV, affaires: vueAffaires, studio: vueStudio};
   (vues[vue] || vueCatalogue)(id);
+}
+
+// ---------- Pays, indicatifs téléphoniques et cohérence d'inscription ----------
+// La géolocalisation IP sert uniquement à présélectionner un pays ; elle ne prouve pas une résidence.
+let PAYS_ISO_OPTIONS = null;
+function listePaysISO() {
+  if (PAYS_ISO_OPTIONS) return PAYS_ISO_OPTIONS;
+  const noms = new Intl.DisplayNames(['fr'], {type: 'region'});
+  const exclus = new Set(['EU', 'EZ', 'UN', 'QO', 'XA', 'XB', 'ZZ', 'AA', 'QM', 'QN', 'QP', 'QQ', 'QR', 'QS', 'QT', 'QU', 'QV', 'QW', 'QX', 'QY', 'QZ', 'XC', 'XD', 'XE', 'XF', 'XG', 'XH', 'XI', 'XJ', 'XL', 'XM', 'XN', 'XO', 'XP', 'XQ', 'XR', 'XS', 'XT', 'XU', 'XV', 'XW', 'XX', 'XY', 'XZ']);
+  const L = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', resultat = [];
+  for (const a of L) for (const b of L) {
+    const code = a + b;
+    if (exclus.has(code)) continue;
+    try {
+      const nom = noms.of(code);
+      if (nom && nom !== code && !/région inconnue|unknown region/i.test(nom)) resultat.push({code, nom});
+    } catch (e) {}
+  }
+  return PAYS_ISO_OPTIONS = resultat.sort((a, b) => a.nom.localeCompare(b.nom, 'fr'));
+}
+function nomPaysISO(code) {
+  const x = listePaysISO().find(p => p.code === String(code || '').toUpperCase());
+  return x ? x.nom : '';
+}
+function codePaysParNom(nom) {
+  const n = String(nom || '').trim().toLocaleLowerCase('fr');
+  const x = listePaysISO().find(p => p.nom.toLocaleLowerCase('fr') === n);
+  return x ? x.code : null;
+}
+// Indicatifs non ambigus des principaux marchés visés. Les codes partagés (ex. +1)
+// ne sont volontairement pas interprétés comme une preuve de pays.
+const INDICATIFS_MARCHES = {
+  ES:'34', ML:'223', FR:'33', SN:'221', CI:'225', BF:'226', NE:'227', TG:'228', BJ:'229',
+  GW:'245', GN:'224', GM:'220', CM:'237', GA:'241', CG:'242', TD:'235', CF:'236', GQ:'240',
+  MA:'212', DZ:'213', TN:'216', DE:'49', PT:'351', IT:'39', NL:'31', BE:'32', IE:'353',
+  GB:'44', IN:'91', NG:'234', GH:'233', JP:'81', CN:'86', TR:'90', AE:'971', SA:'966',
+  CH:'41', AU:'61', NZ:'64', ZA:'27', BR:'55', MX:'52', KE:'254', TZ:'255', UG:'256',
+  ET:'251', RW:'250', AO:'244', MZ:'258', ZM:'260', ZW:'263'
+};
+function verifierTelephonePays(telephone, paysCode) {
+  const brut = String(telephone || '').trim();
+  if (!brut) return {ok: true, region: null, vide: true};
+  const normalise = brut.replace(/[\s().-]/g, '');
+  if (!/^\+[1-9]\d{7,14}$/.test(normalise)) {
+    return {ok: false, erreur: 'Saisissez le téléphone au format international E.164, par exemple +34600123456.'};
+  }
+  const indicatifs = Object.entries(INDICATIFS_MARCHES)
+    .map(([region, indicatif]) => ({region, indicatif: '+' + indicatif}))
+    .sort((a, b) => b.indicatif.length - a.indicatif.length);
+  const trouve = indicatifs.find(x => normalise.startsWith(x.indicatif));
+  if (trouve && trouve.region !== paysCode) {
+    return {ok: false, region: trouve.region, telephone: normalise,
+      erreur: 'Le numéro appartient à la région téléphonique ' + trouve.region + ', mais le pays choisi est ' + paysCode + '. Corrigez le pays ou le numéro avant de continuer.'};
+  }
+  return {ok: true, region: trouve ? trouve.region : null, telephone: normalise, vide: false};
+}
+async function detecterPaysReseau() {
+  try {
+    const r = await fetch('/api/pays', {method: 'GET', cache: 'no-store', credentials: 'same-origin', headers: {Accept: 'application/json'}});
+    if (!r.ok) return null;
+    const d = await r.json();
+    return d && /^[A-Z]{2}$/.test(d.country_code || '') && !['XX', 'T1'].includes(d.country_code) ? d : null;
+  } catch (e) { return null; }
+}
+
+// Regroupe les fonctions secondaires pour éviter une barre de navigation surchargée.
+function vuePlus() {
+  const items = [];
+  const ajouter = (titre, detail, href, iconeNom) => items.push(
+    h('a', {class: 'carte outil-atelier', href}, h('span', {class: 'grand-picto petit'}, icone(iconeNom)), h('div', {}, h('strong', {}, titre), h('p', {class: 'meta'}, detail)))
+  );
+  if (moi.role === 'client') ajouter('Mes demandes', 'Trouver un produit ou un fournisseur.', '#demandes', 'chercher');
+  if (moi.role === 'vendeur' && moi.espace_commercial === 'fournisseur') ajouter('Espace fournisseur', 'Proposer des offres, répondre aux besoins et suivre les demandes.', '#fournisseur', 'partenariats');
+  if (moi.role === 'vendeur' && moi.espace_commercial !== 'fournisseur') {
+    ajouter('Mes produits', 'Publier et gérer le catalogue.', '#vendre', 'vendre');
+    ajouter('Mon argent', 'Commissions, factures et tarifs.', '#argent', 'argent');
+    ajouter('Studio IA', 'Créer des visuels et des campagnes.', '#studio', 'image');
+  }
+  if (moi.role === 'fondateur') ajouter('Administration', 'Agents, radar, affaires, sécurité et gouvernance.', '#prive', 'settings');
+  ajouter('Mes affaires', 'Suivre les mises en relation et commissions.', '#affaires', 'partenariats');
+  ajouter('MAXIS TV', 'Vidéos, contenus et découverte.', '#tv', 'tv');
+  ajouter('Portefeuille', 'Historique et suivi financier.', '#portefeuille', 'wallet');
+  if (CFG.trialModeEnabled === true) ajouter('Mode essai', 'Tester le parcours complet sans argent réel.', '#essai', 'flask-conical');
+  ajouter('Mon profil et sécurité', 'Informations, téléphone et connexion.', '#profil', 'user');
+  const zone = h('div', {class: 'pile'});
+  coque('plus', [h('div', {class: 'titre-vue'}, h('h1', {}, 'Plus'), h('p', {class: 'meta'}, 'Les services de votre espace sont regroupés ici.')),
+    h('div', {class: 'grille-plus'}, items), h('div', {class: 'carte'}, h('strong', {}, 'Besoin d’aide ?'), h('p', {class: 'meta'}, 'Utilisez le bouton Aide en haut de l’application pour être accompagné selon votre rôle.'))]);
 }
 
 // ---------- Connexion / inscription ----------
@@ -241,15 +335,23 @@ function afficherConnexion(mode = 'connexion', message, rolePrevu) {
   const champRole = h('fieldset', {style: 'border:0;padding:0;margin:0'},
     h('legend', {style: 'font-weight:700;margin-bottom:.4rem'}, 'Je suis'),
     h('div', {class: 'choix-roles roles-images'},
-      [['client', 'catalogue', 'J’achète'], ['vendeur', 'vendre', 'Je vends'], ['livreur', 'livrer', 'Je livre']].map(([r, ic, l]) =>
+      [['client', 'catalogue', 'J’achète'], ['vendeur', 'vendre', 'Je vends'], ['fournisseur', 'partenariats', 'Je fournis'], ['livreur', 'livrer', 'Je livre']].map(([r, ic, l]) =>
         h('label', {}, h('input', {type: 'radio', name: 'role', value: r, checked: r === (rolePrevu || 'client')}), icone(ic), h('span', {}, l)))),
     h('button', {type: 'button', class: 'bouton-exemple', onclick: () =>
-      ouvrirGuide(PARCOURS_ROLE[(form.querySelector('input[name=role]:checked') || {}).value || 'client'])},
+      ouvrirGuide(PARCOURS_ROLE[((form.querySelector('input[name=role]:checked') || {}).value === 'fournisseur' ? 'vendeur' : (form.querySelector('input[name=role]:checked') || {}).value) || 'client'])},
       icone('aide'), 'Voir l’exemple en images'));
 
   const nom = h('input', {name: 'nom', required: true, autocomplete: 'name'});
   const telephoneInscription = h('input', {name: 'telephone', type: 'tel', placeholder: '+34 600 000 000', autocomplete: 'tel'});
-  const pays = h('input', {name: 'pays', required: true, autocomplete: 'country-name'});
+  let paysIpInitial = '';
+  let paysChoisiManuellement = false;
+  const pays = h('select', {name: 'pays_code', required: true, onchange: () => {
+    paysChoisiManuellement = true;
+    const indicatif = INDICATIFS_MARCHES[pays.value];
+    telephoneInscription.placeholder = indicatif ? '+' + indicatif + ' …' : '+…';
+    paysAide.textContent = 'Pays sélectionné : ' + (nomPaysISO(pays.value) || '—') + '. Le numéro sera contrôlé avant toute activation de paiement local.';
+  }}, h('option', {value: ''}, 'Choisissez votre pays'), listePaysISO().map(p => h('option', {value: p.code}, p.nom)));
+  const paysAide = h('p', {class: 'aide'}, 'Détection du pays en cours. Confirmez le pays de votre compte.');
   const ville = h('input', {name: 'ville', autocomplete: 'address-level2'});
   const entreprise = h('input', {name: 'entreprise', autocomplete: 'organization'});
   const email = h('input', {name: 'email', type: 'email', required: true, autocomplete: 'email', placeholder: 'vous@exemple.com'});
@@ -268,6 +370,11 @@ function afficherConnexion(mode = 'connexion', message, rolePrevu) {
     msg.replaceChildren();
     try {
       if (phase === 'identifiants') {
+        if (mode === 'inscription') {
+          if (!/^[A-Z]{2}$/.test(pays.value)) throw new Error('Choisissez votre pays dans la liste.');
+          const controle = verifierTelephonePays(telephoneInscription.value, pays.value);
+          if (!controle.ok) throw new Error(controle.erreur);
+        }
         if (mode === 'inscription' || canal === 'email') {
           emailEnAttente = email.value.trim().toLowerCase();
           if (!emailEnAttente) throw new Error('Saisissez une adresse e-mail valide.');
@@ -277,11 +384,16 @@ function afficherConnexion(mode = 'connexion', message, rolePrevu) {
             emailRedirectTo: location.origin + location.pathname
           };
           if (mode === 'inscription') {
+            const roleChoisi = (form.querySelector('input[name=role]:checked') || {}).value || 'client';
             options.data = {
-              role: (form.querySelector('input[name=role]:checked') || {}).value || 'client',
+              role: roleChoisi === 'fournisseur' ? 'vendeur' : roleChoisi,
+              espace_commercial: roleChoisi === 'fournisseur' ? 'fournisseur' : (roleChoisi === 'vendeur' ? 'vendeur' : null),
               nom: nom.value.trim(),
               telephone: telephoneInscription.value.trim(),
-              pays: pays.value.trim(),
+              pays: nomPaysISO(pays.value),
+              pays_code: pays.value,
+              pays_ip_initial: paysIpInitial || null,
+              pays_verification_statut: 'a_verifier',
               ville: ville.value.trim(),
               entreprise: entreprise.value.trim(),
               invite: codeInvite()
@@ -351,8 +463,9 @@ function afficherConnexion(mode = 'connexion', message, rolePrevu) {
       if (inscription) {
         zoneChamps.append(
           h('label', {}, 'Nom complet', nom),
-          h('label', {}, 'Téléphone (pour activer la connexion SMS après inscription)', telephoneInscription),
-          h('label', {}, 'Pays', pays),
+          h('label', {}, 'Téléphone (vérification nécessaire pour les paiements locaux)', telephoneInscription),
+          h('label', {}, 'Pays du compte', pays),
+          paysAide,
           h('label', {}, 'Ville', ville),
           h('label', {class: 'champ-entreprise'}, 'Nom de votre commerce (facultatif)', entreprise)
         );
@@ -371,7 +484,8 @@ function afficherConnexion(mode = 'connexion', message, rolePrevu) {
 
   form.append(msg, champRole, zoneChamps, bouton, retourCode);
   if (mode === 'inscription') {
-    form.append(h('p', {class: 'aide'}, 'Votre compte est créé après validation du code reçu par e-mail. Le numéro de téléphone pourra ensuite être vérifié dans « Mon profil » pour activer la connexion par SMS.'),
+    form.append(h('p', {class: 'aide'}, 'Votre compte est créé après validation du code reçu par e-mail. Les paiements locaux restent indisponibles jusqu’à la confirmation du téléphone et la cohérence du pays.'),
+      h('p', {class: 'aide'}, 'Votre localisation réseau ne change jamais automatiquement le pays de votre compte. Vous confirmez vous-même le pays déclaré.'),
       h('p', {class: 'aide'}, 'Vos données sont traitées selon notre ', h('a', {href: 'confidentialite.html'}, 'politique de confidentialité'), '.'));
   }
   form.append(h('p', {}, mode === 'connexion' ? 'Pas encore de compte ? ' : 'Déjà inscrit ? ',
@@ -383,13 +497,28 @@ function afficherConnexion(mode = 'connexion', message, rolePrevu) {
   racine.replaceChildren(h('div', {class: 'app'},
     h('header', {class: 'app-haut'}, h('div', {class: 'contenu'}, h('a', {class: 'logo', href: 'index.html'},
       h('img', {src: 'assets/logo.svg', alt: '', width: 32, height: 32}), h('span', {}, 'MAKCISS CAPITAL')),
-      h('div', {class: 'app-droite'}, boutonsAide(PARCOURS_ROLE[rolePrevu === 'vendeur' ? 'vendeur' : rolePrevu === 'livreur' ? 'livreur' : 'client'])))),
+      h('div', {class: 'app-droite'}, boutonsAide(PARCOURS_ROLE[rolePrevu === 'fournisseur' ? 'vendeur' : rolePrevu === 'vendeur' ? 'vendeur' : rolePrevu === 'livreur' ? 'livreur' : 'client'])))),
     h('main', {class: 'app-corps', id: 'principal'}, h('div', {class: 'contenu accueil-connexion'},
       h('section', {class: 'accueil-vitrine'},
         h('p', {class: 'accueil-direct'}, h('span', {class: 'point-direct'}), direct),
         h('h1', {}, 'Le marché du monde, dans votre téléphone.'),
         h('ul', {class: 'accueil-garanties'}, h('li', {}, '✓ Vendeurs vérifiés'), h('li', {}, '🔒 Vous payez le vendeur directement'), h('li', {}, '🚚 Livraison confirmée par photo'))),
       h('section', {class: 'accueil-formulaire carte'}, h('h2', {}, mode === 'connexion' ? 'Connexion sécurisée' : 'Créer un compte'), form)))));
+  if (mode === 'inscription') {
+    detecterPaysReseau().then(d => {
+      if (!d) {
+        paysAide.textContent = 'Pays non détecté automatiquement. Sélectionnez vous-même le pays de votre compte.';
+        return;
+      }
+      paysIpInitial = d.country_code;
+      if (!paysChoisiManuellement && !pays.value) {
+        pays.value = d.country_code;
+        const indicatif = INDICATIFS_MARCHES[pays.value];
+        telephoneInscription.placeholder = indicatif ? '+' + indicatif + ' …' : '+…';
+      }
+      paysAide.textContent = 'Pays détecté par le réseau : ' + (nomPaysISO(d.country_code) || d.country_code) + '. Confirmez ou sélectionnez votre pays de compte.';
+    });
+  }
   sb.rpc('marche_en_direct').then(({data}) => {
     if (data && data.total) direct.textContent = Number(data.total).toLocaleString(LOC) + ' achats ouverts dans ' + data.pays + ' pays en ce moment';
   }).catch(() => {});
@@ -452,23 +581,23 @@ async function vueCatalogue() {
     if (!data.length && !exemples.length && !galerie.length) return liste.replaceChildren(vide('Aucun produit pour le moment', 'Les produits apparaissent ici dès qu’un vendeur vérifié les publie.'));
     noteEx.hidden = !exemples.length && !galerie.length;
     liste.replaceChildren(...data.map(p => h('a', {class: 'produit', href: '#produit/' + p.id},
-      h('div', {class: 'produit-image'}, p.photos[0] ? h('img', {src: photoPublique(p.photos[0]), alt: '', loading: 'lazy', decoding: 'async'}) : 'Pas de photo', remise(p) ? h('span', {class: 'badge-promo'}, '-' + remise(p) + ' %') : null),
-      h('div', {class: 'produit-corps'}, h('h3', {}, p.titre), h('span', {class: 'prix'}, argent(p.prix, p.devise), h('span', {class: 'meta'}, ' / ' + p.unite)), remise(p) ? h('s', {class: 'prix-barre'}, argent(p.prix_barre, p.devise)) : null,
+      h('div', {class: 'produit-image'}, p.photos[0] ? h('img', {src: photoPublique(p.photos[0]), alt: p.titre, loading: 'lazy', decoding: 'async'}) : 'Pas de photo'),
+      h('div', {class: 'produit-corps'}, remise(p) ? h('span', {class: 'badge-promo en-ligne'}, '-' + remise(p) + ' %') : null, h('h3', {}, p.titre), h('span', {class: 'prix'}, argent(p.prix, p.devise), h('span', {class: 'meta'}, ' / ' + p.unite)), remise(p) ? h('s', {class: 'prix-barre'}, argent(p.prix_barre, p.devise)) : null,
         h('span', {class: 'meta'}, p.categorie + (p.pays_livraison.length ? ' · livre : ' + p.pays_livraison.join(', ') : ''))))),
       ...galerie.map(x => {
         const e = depuisGalerie(x);
-        const image = h('div', {class: 'produit-image image-exemple'}, h('span', {class: 'ruban-exemple'}, 'EXEMPLE'), x.livrable ? h('span', {class: 'badge-livrable'}, '🚚 Livrable chez vous') : null);
+        const image = h('div', {class: 'produit-image image-exemple'});
         image.insertAdjacentHTML('afterbegin', window.MakExemples ? window.MakExemples.dessin(e) : '');
         return h('button', {class: 'produit produit-exemple', type: 'button', 'aria-label': 'Exemple : ' + e.titre + ', ' + x.ville + ', ' + x.pays, onclick: () => { location.hash = 'exemple/' + x.id; }},
-          image, h('div', {class: 'produit-corps'}, h('h3', {}, e.titre), h('span', {class: 'prix'}, argent(e.prix, e.devise), h('span', {class: 'meta'}, ' / ' + e.unite)),
+          image, h('div', {class: 'produit-corps'}, h('span', {class: 'badge-exemple statique'}, 'EXEMPLE'), x.livrable ? h('span', {class: 'etat etat-service'}, 'Livrable chez vous') : null, h('h3', {}, e.titre), h('span', {class: 'prix'}, argent(e.prix, e.devise), h('span', {class: 'meta'}, ' / ' + e.unite)),
             x.prix_visiteur ? h('span', {class: 'meta'}, '≈ ' + argent(x.prix_visiteur, x.devise_visiteur)) : null,
             h('span', {class: 'meta'}, '📍 ' + x.ville + ', ' + x.pays)));
       }),
       ...exemples.map(e => {
-        const image = h('div', {class: 'produit-image image-exemple'}, h('span', {class: 'ruban-exemple'}, 'EXEMPLE'));
+        const image = h('div', {class: 'produit-image image-exemple'});
         image.insertAdjacentHTML('afterbegin', window.MakExemples.dessin(e));
         return h('button', {class: 'produit produit-exemple', type: 'button', 'aria-label': 'Exemple : ' + e.titre + '. Voir comment acheter.', onclick: () => { location.hash = 'exemple/' + e.id; }},
-          image, h('div', {class: 'produit-corps'}, h('h3', {}, e.titre), h('span', {class: 'prix'}, argent(e.prix, e.devise), h('span', {class: 'meta'}, ' / ' + e.unite)),
+          image, h('div', {class: 'produit-corps'}, h('span', {class: 'badge-exemple statique'}, 'EXEMPLE'), h('h3', {}, e.titre), h('span', {class: 'prix'}, argent(e.prix, e.devise), h('span', {class: 'meta'}, ' / ' + e.unite)),
             h('span', {class: 'meta'}, 'Livre : ' + e.pays.join(', '))));
       }));
   }
@@ -477,6 +606,402 @@ async function vueCatalogue() {
 }
 const photoPublique = chemin => sb.storage.from('produits').getPublicUrl(chemin).data.publicUrl;
 
+// ---------- Mode essai : parcours complets, persistants et isolés ----------
+async function urlPhotoEssai(chemin) {
+  const {data, error} = await sb.storage.from('essai-produits').createSignedUrl(chemin, 3600);
+  if (error || !data?.signedUrl) throw error || new Error('Photo de démonstration indisponible.');
+  return data.signedUrl;
+}
+function cleEssaiFichier() {
+  return (crypto.randomUUID ? crypto.randomUUID() : Date.now() + '-' + Math.random().toString(16).slice(2));
+}
+async function creerPreuveEssai(commandeId, fichier) {
+  const blob = await compresser(fichier);
+  const chemin = moi.id + '/' + commandeId + '/' + cleEssaiFichier() + '.jpg';
+  const {error} = await sb.storage.from('essai-preuves').upload(chemin, blob, {contentType: 'image/jpeg', upsert: false});
+  if (error) throw error;
+  return chemin;
+}
+
+async function vueEssai() {
+  if (CFG.trialModeEnabled !== true || !moi || moi.statut === 'suspendu') return vueVerification();
+
+  const roleInitial = moi.espace_commercial === 'fournisseur'
+    ? 'fournisseur'
+    : (['client', 'vendeur', 'livreur'].includes(moi.role) ? moi.role : 'client');
+  let {data: sessionEssai, error: erreurSession} = await sb.from('essai_sessions')
+    .select('role_actif').eq('owner_id', moi.id).maybeSingle();
+  if (erreurSession) return vueVerification();
+  if (!sessionEssai) {
+    const {error} = await sb.from('essai_sessions').upsert({
+      owner_id: moi.id, role_actif: roleInitial, modifie_le: new Date().toISOString()
+    }, {onConflict: 'owner_id'});
+    if (error) return vueVerification();
+    sessionEssai = {role_actif: roleInitial};
+  }
+
+  let role = sessionEssai.role_actif;
+  const estVendeur = () => ['vendeur', 'fournisseur'].includes(role);
+  const estFournisseur = () => role === 'fournisseur';
+  const estClient = () => role === 'client';
+  const estLivreur = () => role === 'livreur';
+
+  const msg = h('div');
+  const produitsZone = h('div', {class: 'grille-produits'});
+  const commandesZone = h('div', {class: 'pile'});
+  const selectRole = h('select', {class: 'essai-role', 'aria-label': 'Rôle simulé'},
+    [['client', 'Acheteur'], ['vendeur', 'Vendeur'], ['fournisseur', 'Fournisseur'], ['livreur', 'Livreur']]
+      .map(([v, libelle]) => h('option', {value: v}, libelle)));
+  selectRole.value = role;
+
+  const switcher = h('div', {class: 'carte essai-switcher'},
+    h('div', {}, h('strong', {}, 'Tester l’application comme…'),
+      h('p', {class: 'meta'}, 'Ce changement n’altère jamais votre vrai rôle ni vos permissions commerciales.')),
+    selectRole);
+  const atelier = creerAtelierPhotos(6);
+  const forme = h('form', {class: 'form carte', onsubmit: async ev => {
+    ev.preventDefault();
+    if (!estVendeur()) return;
+    const f = new FormData(forme), bouton = forme.querySelector('button[type=submit]');
+    const images = atelier.fichiers();
+    if (!images.length) return msg.replaceChildren(alerte('Ajoutez au moins une photo du produit.'));
+    bouton.disabled = true;
+    msg.replaceChildren(alerte('Enregistrement du produit d’essai…', 'info'));
+    let produitId = null;
+    const chemins = [];
+    try {
+      // Enregistrer d’abord un brouillon non visible, puis les photos, puis publier dans le bac à sable.
+      const {data: produit, error: insertion} = await sb.from('essai_produits').insert({
+        vendeur_id: moi.id,
+        titre: String(f.get('titre')).trim(),
+        description: String(f.get('description') || ''),
+        categorie: f.get('categorie'),
+        prix: Number(f.get('prix')),
+        devise: f.get('devise'),
+        unite: String(f.get('unite')).trim(),
+        stock_disponible: f.get('stock') === '' ? null : Number(f.get('stock')),
+        pays_livraison: String(f.get('pays') || '').split(',').map(x => x.trim()).filter(Boolean),
+        photos: [],
+        statut: 'retire'
+      }).select('id').single();
+      if (insertion) throw insertion;
+      produitId = produit.id;
+
+      for (let i = 0; i < images.length; i++) {
+        const chemin = moi.id + '/' + produitId + '/' + cleEssaiFichier() + '-' + i + '.jpg';
+        const {error} = await sb.storage.from('essai-produits').upload(chemin, images[i], {
+          contentType: 'image/jpeg', upsert: false
+        });
+        if (error) throw error;
+        chemins.push(chemin);
+      }
+      const {error: publication} = await sb.from('essai_produits').update({
+        photos: chemins, statut: 'publie', modifie_le: new Date().toISOString()
+      }).eq('id', produitId).eq('vendeur_id', moi.id);
+      if (publication) throw publication;
+
+      forme.reset();
+      atelier.reset();
+      msg.replaceChildren(alerte('Produit publié dans votre catalogue d’essai. Il est visible depuis vos autres appareils après connexion.', 'ok'));
+      await charger();
+    } catch (e) {
+      if (chemins.length) await sb.storage.from('essai-produits').remove(chemins).catch(() => {});
+      if (produitId) await sb.from('essai_produits').delete().eq('id', produitId).eq('vendeur_id', moi.id);
+      msg.replaceChildren(alerte(erreurLisible(e)));
+    } finally { bouton.disabled = false; }
+  }},
+    h('h2', {}, estFournisseur() ? 'Proposer une offre fournisseur' : 'Publier un produit d’essai'),
+    h('p', {class: 'aide'}, 'Votre annonce est visible dans le marché d’essai uniquement. Elle ne crée ni vente réelle ni obligation de livraison.'),
+    h('label', {}, 'Nom du produit', h('input', {name: 'titre', required: true, minlength: 3, maxlength: 140, placeholder: 'Ex. panneaux solaires 450 W'})),
+    h('label', {}, 'Description', h('textarea', {name: 'description', rows: 3, maxlength: 5000, placeholder: 'Caractéristiques, conditionnement, disponibilité…'})),
+    h('label', {}, 'Catégorie', h('select', {name: 'categorie'}, CATEGORIES.map(c => h('option', {value: c}, c)))),
+    h('div', {class: 'grille-deux'},
+      h('label', {}, 'Prix d’essai', h('input', {name: 'prix', type: 'number', min: 0, step: '.01', required: true})),
+      h('label', {}, 'Devise', h('select', {name: 'devise'}, DEVISES.map(d => h('option', {value: d}, d)))),
+      h('label', {}, 'Unité', h('input', {name: 'unite', value: 'pièce', required: true})),
+      h('label', {}, 'Stock simulé', h('input', {name: 'stock', type: 'number', min: 0, placeholder: 'Illimité si vide'}))),
+    h('label', {}, 'Pays de livraison', h('input', {name: 'pays', value: moi.pays || '', placeholder: 'Espagne, Mali, France…'})),
+    atelier.node,
+    msg,
+    h('button', {class: 'bouton bouton-plein', type: 'submit'}, 'Publier dans le marché d’essai'));
+
+  const produitsZoneTitre = estClient() ? 'Catalogue de test' : 'Mes offres de démonstration';
+  const top = [
+    h('div', {class: 'titre-vue'}, h('div', {}, h('h1', {}, 'Mode essai'),
+      h('p', {class: 'meta'}, 'Même expérience que le marché, dans un environnement isolé.')),
+      h('span', {class: 'etat etat-construction'}, 'ENVIRONNEMENT DE TEST')),
+    h('div', {class: 'carte essai-banniere'},
+      h('strong', {}, 'Tous les parcours. Aucun argent réel.'),
+      h('p', {class: 'meta'}, 'Vous pouvez changer de rôle, publier des produits, commander, accepter, simuler un paiement et parcourir une livraison. Toutes les données restent dans le bac à sable. Aucun vrai paiement ni colis n’est déclenché.')),
+    switcher,
+    msg
+  ];
+  if (estVendeur()) top.push(forme);
+  top.push(h('h2', {class: 'titre-section-prive'}, produitsZoneTitre), produitsZone);
+  top.push(h('h2', {class: 'titre-section-prive'}, estLivreur() ? 'Livraisons à prendre et à suivre' : 'Commandes et suivi de livraison'), commandesZone);
+  coque('essai', top);
+
+  selectRole.addEventListener('change', async () => {
+    selectRole.disabled = true;
+    const nouveau = selectRole.value;
+    const {error} = await sb.from('essai_sessions').upsert({
+      owner_id: moi.id, role_actif: nouveau, modifie_le: new Date().toISOString()
+    }, {onConflict: 'owner_id'});
+    selectRole.disabled = false;
+    if (error) {
+      selectRole.value = role;
+      return msg.replaceChildren(alerte(erreurLisible(error)));
+    }
+    location.hash = 'essai';
+    await vueEssai();
+  });
+
+  async function charger() {
+    const vendeurOuClient = estVendeur() || estClient();
+    if (vendeurOuClient) {
+      let requete = sb.from('essai_produits').select('*').order('cree_le', {ascending: false}).limit(120);
+      if (estVendeur()) requete = requete.eq('vendeur_id', moi.id);
+      else requete = requete.eq('statut', 'publie');
+      const {data, error} = await requete;
+      if (error) produitsZone.replaceChildren(alerte(erreurLisible(error)));
+      else if (!(data || []).length) {
+        produitsZone.replaceChildren(vide(
+          estClient() ? 'Le marché d’essai attend ses premiers produits' : 'Votre galerie d’essai est vide',
+          estClient() ? 'Passez au rôle Vendeur ou Fournisseur pour publier une offre. Vous pourrez ensuite revenir ici comme acheteur.' :
+            'Publiez une offre ci-dessus. Elle restera enregistrée dans votre compte et sera visible depuis votre rôle Acheteur.'
+        ));
+      } else {
+        const cartes = [];
+        for (const p of data) {
+          const img = h('div', {class: 'produit-image'});
+          if (p.photos && p.photos[0]) {
+            try {
+              const src = await urlPhotoEssai(p.photos[0]);
+              img.append(h('img', {src, alt: p.titre, loading: 'lazy', decoding: 'async'}));
+            } catch (e) {
+              img.append(h('span', {class: 'meta'}, 'Photo privée indisponible'));
+            }
+          } else img.append('Pas de photo');
+
+          const corps = h('div', {class: 'produit-corps'},
+            h('h3', {}, p.titre),
+            h('p', {class: 'meta'}, p.categorie + ' · ' + (p.pays_livraison || []).join(', ')),
+            h('p', {class: 'prix'}, argent(p.prix, p.devise) + ' / ' + p.unite),
+            h('span', {class: 'etat ' + (p.statut === 'publie' ? 'etat-service' : 'etat-reserve')},
+              p.statut === 'publie' ? 'Publié dans le bac à sable' : 'Archivé'));
+
+          if (estClient() && p.statut === 'publie') {
+            const quantite = h('input', {
+              type: 'number', min: 1, max: p.stock_disponible || 1000, value: 1,
+              'aria-label': 'Quantité pour ' + p.titre
+            });
+            const adresseEssai = h('textarea', {
+              rows: 2, maxlength: 500, required: true,
+              placeholder: 'Ex. Adresse fictive de démonstration, Jerez'
+            });
+            corps.append(
+              h('label', {}, 'Quantité', quantite),
+              h('label', {}, 'Adresse de livraison d’essai (utilisez une adresse fictive)', adresseEssai),
+              h('p', {class: 'aide'}, 'Cette adresse sert uniquement à tester le parcours. Aucun colis réel ne sera envoyé.'),
+              h('button', {class: 'bouton bouton-indigo', type: 'button', onclick: async e => {
+                const adresse = adresseEssai.value.trim();
+                if (adresse.length < 5) return msg.replaceChildren(alerte('Saisissez une adresse fictive de démonstration.'));
+                e.target.disabled = true;
+                const {error} = await sb.rpc('essai_commande_creer', {
+                  p_produit_id: p.id,
+                  p_quantite: Number(quantite.value),
+                  p_adresse_livraison: adresse
+                });
+                e.target.disabled = false;
+                msg.replaceChildren(error
+                  ? alerte(erreurLisible(error))
+                  : alerte('Commande d’essai créée. Elle est suivable depuis le suivi ci-dessous.', 'ok'));
+                if (!error) await chargerCommandes();
+              }}, 'Commander (simulation)')
+            );
+          }
+
+          if (estVendeur()) {
+            const archive = h('button', {class: 'bouton bouton-petit', type: 'button',
+              onclick: async () => {
+                const prochain = p.statut === 'publie' ? 'retire' : 'publie';
+                const {error} = await sb.from('essai_produits').update({
+                  statut: prochain, modifie_le: new Date().toISOString()
+                }).eq('id', p.id).eq('vendeur_id', moi.id);
+                if (error) return msg.replaceChildren(alerte(erreurLisible(error)));
+                await charger();
+              }}, p.statut === 'publie' ? 'Archiver' : 'Republier');
+
+            const atelierEdition = creerAtelierPhotos(6);
+            const detailsEdition = h('details', {class: 'essai-edition-photos'},
+              h('summary', {}, 'Modifier les photos'),
+              atelierEdition.node,
+              h('button', {class: 'bouton bouton-petit bouton-indigo', type: 'button', onclick: async e => {
+                const nouveaux = atelierEdition.fichiers();
+                if (!nouveaux.length) return msg.replaceChildren(alerte('Ajoutez au moins une image avant de remplacer la galerie.'));
+                e.target.disabled = true;
+                const ajoutes = [];
+                try {
+                  for (let i = 0; i < nouveaux.length; i++) {
+                    const path = moi.id + '/' + p.id + '/' + cleEssaiFichier() + '-' + i + '.jpg';
+                    const {error} = await sb.storage.from('essai-produits').upload(path, nouveaux[i], {contentType: 'image/jpeg', upsert: false});
+                    if (error) throw error;
+                    ajoutes.push(path);
+                  }
+                  const {error} = await sb.from('essai_produits').update({
+                    photos: ajoutes, modifie_le: new Date().toISOString()
+                  }).eq('id', p.id).eq('vendeur_id', moi.id);
+                  if (error) throw error;
+                  if (p.photos && p.photos.length) await sb.storage.from('essai-produits').remove(p.photos);
+                  atelierEdition.reset();
+                  msg.replaceChildren(alerte('Galerie du produit mise à jour.', 'ok'));
+                  await charger();
+                } catch (err) {
+                  if (ajoutes.length) await sb.storage.from('essai-produits').remove(ajoutes);
+                  msg.replaceChildren(alerte(erreurLisible(err)));
+                } finally { e.target.disabled = false; }
+              }}, 'Enregistrer la nouvelle galerie'));
+
+            detailsEdition.addEventListener('toggle', async () => {
+              if (!detailsEdition.open || detailsEdition.dataset.charge === '1') return;
+              detailsEdition.dataset.charge = '1';
+              const fichiersExistants = [];
+              for (const path of (p.photos || [])) {
+                const {data, error} = await sb.storage.from('essai-produits').download(path);
+                if (!error && data) {
+                  fichiersExistants.push(new File([data], path.split('/').pop() || 'photo.jpg', {
+                    type: data.type || 'image/jpeg'
+                  }));
+                }
+              }
+              atelierEdition.ajouter(fichiersExistants);
+            });
+            corps.append(h('div', {class: 'actions'}, archive), detailsEdition);
+          }
+          cartes.push(h('article', {class: 'produit'}, img, corps));
+        }
+        produitsZone.replaceChildren(...cartes);
+      }
+    }
+    await chargerCommandes();
+  }
+
+  async function chargerCommandes() {
+    const {data, error} = await sb.from('essai_commandes').select('*')
+      .order('cree_le', {ascending: false}).limit(100);
+    if (error) return commandesZone.replaceChildren(alerte(erreurLisible(error)));
+    const commandes = data || [];
+    if (!commandes.length) return commandesZone.replaceChildren(vide(
+      'Aucune commande d’essai',
+      'Passez au rôle Acheteur, commandez une offre puis changez de rôle pour accepter et livrer.'
+    ));
+    const {data: events, error: erreurEvents} = await sb.from('essai_evenements').select('*')
+      .in('commande_id', commandes.map(c => c.id)).order('cree_le');
+    if (erreurEvents) return commandesZone.replaceChildren(alerte(erreurLisible(erreurEvents)));
+    const libelles = {
+      nouvelle:'Envoyée au vendeur', acceptee:'Acceptée', preparation:'Prête pour enlèvement',
+      en_livraison:'En cours de livraison', livree:'Livrée (simulation)', annulee:'Annulée',
+      refusee:'Refusée'
+    };
+    commandesZone.replaceChildren(...commandes.map(c => {
+      const l = (events || []).filter(e => e.commande_id === c.id);
+      const actions = [];
+      if (estVendeur() && c.vendeur_id === moi.id && c.statut === 'nouvelle') {
+        actions.push(h('button', {class: 'bouton bouton-petit bouton-indigo', onclick: () => agir(c.id, 'accepter')}, 'Accepter'));
+        actions.push(h('button', {class: 'bouton bouton-petit bouton-danger', onclick: () => agir(c.id, 'refuser')}, 'Refuser'));
+      }
+      if (estVendeur() && c.vendeur_id === moi.id && c.statut === 'acceptee') {
+        actions.push(h('button', {class: 'bouton bouton-petit bouton-indigo', onclick: () => agir(c.id, 'preparer')}, 'Prêt à enlever'));
+      }
+      if (estLivreur() && c.statut === 'preparation' && !c.livreur_id) {
+        actions.push(h('button', {class: 'bouton bouton-petit bouton-indigo', onclick: () => agir(c.id, 'prendre')}, 'Prendre cette livraison'));
+      }
+      if (estLivreur() && c.livreur_id === moi.id && c.statut === 'en_livraison') {
+        const fichier = h('input', {type: 'file', accept: 'image/*', capture: 'environment', hidden: true});
+        fichier.addEventListener('change', async () => {
+          const f = fichier.files && fichier.files[0];
+          if (!f) return;
+          const boutonLivrer = actions.find(x => x.textContent === 'Confirmer livraison avec photo');
+          if (boutonLivrer) boutonLivrer.disabled = true;
+          let preuve = null;
+          try {
+            preuve = await creerPreuveEssai(c.id, f);
+            await agir(c.id, 'livrer', preuve);
+          } catch (err) {
+            if (preuve) await sb.storage.from('essai-preuves').remove([preuve]);
+            msg.replaceChildren(alerte(erreurLisible(err)));
+          } finally { if (boutonLivrer) boutonLivrer.disabled = false; }
+        });
+        actions.push(fichier, h('button', {class: 'bouton bouton-petit bouton-plein', type: 'button',
+          onclick: () => fichier.click()}, 'Confirmer livraison avec photo'));
+      }
+      if (estClient() && c.client_id === moi.id && ['nouvelle','acceptee'].includes(c.statut)) {
+        actions.push(h('button', {class: 'bouton bouton-petit bouton-danger', onclick: () => agir(c.id, 'annuler')}, 'Annuler'));
+      }
+      const paiementDejaSimule = l.some(e => e.action === 'simuler_paiement');
+      if (estClient() && c.client_id === moi.id && ['acceptee','preparation','en_livraison','livree'].includes(c.statut)) {
+        actions.push(h('button', {class: 'bouton bouton-petit bouton-indigo', disabled: paiementDejaSimule,
+          onclick: () => agir(c.id, 'simuler_paiement')}, paiementDejaSimule ? 'Paiement simulé' : 'Tester le paiement'));
+      }
+
+      const timeline = h('ol', {class: 'essai-historique'}, l.map(x => {
+        const label = x.action === 'simuler_paiement' ? 'Paiement simulé — aucun argent déplacé'
+          : x.action === 'livrer' ? 'Livraison terminée — simulation'
+          : x.action.replaceAll('_', ' ');
+        return h('li', {}, h('strong', {}, label), h('span', {class: 'meta'}, date(x.cree_le)));
+      }));
+      const preuves = l.filter(e => e.action === 'livrer' && e.details && e.details.note).map(e => e.details.note);
+      const voirPreuve = preuves.length ? h('button', {class: 'bouton bouton-petit', type: 'button', onclick: async () => {
+        const {data, error} = await sb.storage.from('essai-preuves').createSignedUrl(preuves[preuves.length - 1], 600);
+        if (error) return msg.replaceChildren(alerte(erreurLisible(error)));
+        window.open(data.signedUrl, '_blank', 'noopener');
+      }}, 'Voir la photo de livraison d’essai') : null;
+
+      return h('article', {class: 'carte essai-commande'},
+        h('div', {class: 'ligne'}, h('strong', {}, c.numero), h('span', {class: 'etat etat-construction'}, 'ESSAI')),
+        h('h3', {}, c.titre_produit),
+        h('p', {class: 'meta'}, c.quantite + ' × ' + argent(c.prix_unitaire, c.devise) + ' · Total simulé : ' + argent(c.montant_total, c.devise)),
+        c.adresse_livraison ? h('p', {class: 'meta'}, 'Adresse d’essai : ' + c.adresse_livraison) : null,
+        h('p', {}, h('strong', {}, libelles[c.statut] || c.statut)),
+        h('p', {class: 'meta'}, 'Paiement : simulation · Aucun argent transféré'),
+        timeline, voirPreuve,
+        actions.length ? h('div', {class: 'actions'}, actions) : null);
+    }));
+  }
+
+  async function agir(id, action, note) {
+    const {error} = await sb.rpc('essai_commande_agir', {
+      p_commande_id: id, p_action: action, p_note: note || null
+    });
+    if (error) msg.replaceChildren(alerte(erreurLisible(error)));
+    else {
+      msg.replaceChildren(alerte(
+        action === 'simuler_paiement' ? 'Paiement d’essai enregistré. Aucun argent transféré.'
+          : 'Étape d’essai enregistrée.',
+        'ok'
+      ));
+      await chargerCommandes();
+    }
+  }
+
+  await charger();
+}
+
+//// Espace fournisseur : visibilité distincte, mais données et commandes restent dans le périmètre d'essai.
+function vueFournisseur() {
+  if (moi.role !== 'vendeur' || moi.espace_commercial !== 'fournisseur') return vuePlus();
+  coque('fournisseur', [
+    h('div', {class: 'titre-vue'}, h('h1', {}, 'Espace fournisseur')),
+    h('div', {class: 'carte'}, h('strong', {}, 'Votre espace d’approvisionnement'),
+      h('p', {class: 'meta'}, 'Présentez vos offres, précisez vos quantités, vos délais et les marchés desservis. Les acheteurs peuvent vous trouver et vous contacter via MAKCISS.')),
+    h('div', {class: 'grille-plus'},
+      h('a', {class: 'carte outil-atelier', href: '#vendre'}, h('strong', {}, 'Publier une offre'), h('p', {class: 'meta'}, 'Ajouter un produit ou une offre d’approvisionnement.')),
+      h('a', {class: 'carte outil-atelier', href: '#affaires'}, h('strong', {}, 'Mes affaires'), h('p', {class: 'meta'}, 'Suivre les acheteurs, demandes et commissions.')),
+      CFG.trialModeEnabled === true ? h('a', {class: 'carte outil-atelier', href: '#essai'}, h('strong', {}, 'Tester le parcours fournisseur'), h('p', {class: 'meta'}, 'Essayer les commandes et les livraisons sans argent réel.')) : null)
+  ]);
+}
+
+// Regroupe la navigation secondaire.
 async function vueProduit(id) {
   const {data: p, error} = await sb.from('produits').select('*').eq('id', id).single();
   if (error) return coque('catalogue', alerte('Produit introuvable.'));
@@ -1220,12 +1745,12 @@ async function vueVendre() {
   if (moi.role !== 'vendeur') return vueCatalogue();
   const zone = h('div', {class: 'pile'}), msg = h('div');
   if (moi.statut !== 'actif') return coque('vendre', [h('div', {class: 'titre-vue'}, h('h1', {}, 'Mes produits')), alerte('Votre compte vendeur est en vérification. Vous pourrez publier dès qu’il sera activé.', 'info')]);
-  const photos = h('input', {type: 'file', name: 'photos', accept: 'image/*', multiple: true});
+  const atelier = creerAtelierPhotos(6);
   const form = h('form', {class: 'form carte', onsubmit: async ev => {
     ev.preventDefault(); const f = new FormData(form), bouton = form.querySelector('button[type=submit]');
     bouton.disabled = true; msg.replaceChildren(alerte('Envoi en cours…', 'info'));
     const chemins = [];
-    for (const fichier of [...photos.files].slice(0, 6)) {
+    for (const fichier of atelier.fichiers().slice(0, 6)) {
       const chemin = moi.id + '/' + Date.now() + '-' + chemins.length + '.jpg';
       let corps; try { corps = await compresser(fichier); } catch (e) { bouton.disabled = false; return msg.replaceChildren(alerte('Photo illisible : ' + fichier.name)); }
       const {error} = await sb.storage.from('produits').upload(chemin, corps, {contentType: 'image/jpeg'});
@@ -1237,7 +1762,7 @@ async function vueVendre() {
       pays_livraison: String(f.get('pays')).split(',').map(s => s.trim()).filter(Boolean), photos: chemins});
     bouton.disabled = false;
     if (error) return msg.replaceChildren(alerte(error.message));
-    form.reset(); msg.replaceChildren(alerte('Produit envoyé. Il sera visible dans le catalogue après vérification.', 'ok')); charger();
+    form.reset(); atelier.reset(); msg.replaceChildren(alerte('Produit envoyé. Il sera visible dans le catalogue après vérification.', 'ok')); charger();
   }},
     h('h2', {style: 'font-size:1.3rem'}, 'Ajouter un produit'), msg,
     h('label', {}, 'Titre', h('input', {name: 'titre', required: true, minlength: 3, maxlength: 140})),
@@ -1249,7 +1774,7 @@ async function vueVendre() {
       h('label', {}, 'Unité', h('input', {name: 'unite', value: 'pièce', required: true}))),
     h('label', {}, 'Quantité disponible', h('input', {name: 'stock', type: 'number', min: 0})),
     h('label', {}, 'Pays de livraison', h('input', {name: 'pays', placeholder: 'Espagne, France, Mali'}), h('span', {class: 'aide'}, 'Séparés par des virgules.')),
-    h('label', {}, 'Photos (6 maximum)', photos),
+    atelier.node,
     h('button', {class: 'bouton bouton-plein', type: 'submit'}, 'Envoyer pour vérification'));
   const pubs = h('div', {class: 'pile'}), acheteurs = h('div', {class: 'pile'}), opportunites = h('div', {class: 'pile'}), tableauBord = h('div');
   sb.rpc('stats_vendeur').then(({data}) => {
@@ -1420,7 +1945,9 @@ async function vueDemandes() {
         h('div', {class: 'ligne'}, h('h3', {}, d.titre), h('span', {class: 'etat ' + (d.statut === 'ouverte' ? 'etat-construction' : 'etat-service')}, d.statut === 'ouverte' ? 'Recherche en cours' : d.statut === 'trouvee' ? 'Trouvé' : 'Fermée')),
         h('p', {class: 'meta'}, [d.categorie, d.quantite, d.pays, d.budget != null ? 'budget ' + argent(d.budget, d.devise) : null].filter(Boolean).join(' · ')),
         trouves.length ? h('div', {class: 'grille-produits', style: 'margin-top:.7rem'}, trouves.map(c => h('a', {class: 'produit', href: '#produit/' + c.produit.id},
-          h('div', {class: 'produit-image', style: c.produit.photos[0] ? `background-image:url("${photoPublique(c.produit.photos[0])}")` : null}, c.produit.photos[0] ? null : 'Pas de photo'),
+          h('div', {class: 'produit-image'}, c.produit.photos[0]
+            ? h('img', {src: photoPublique(c.produit.photos[0]), alt: c.produit.titre, loading: 'lazy', decoding: 'async'})
+            : 'Pas de photo'),
           h('div', {class: 'produit-corps'}, h('h3', {}, c.produit.titre), h('span', {class: 'prix'}, argent(c.produit.prix, c.produit.devise), h('span', {class: 'meta'}, ' / ' + c.produit.unite)))))) :
           h('p', {class: 'meta'}, d.statut === 'ouverte' ? 'Pas encore de produit trouvé. Les vendeurs voient votre recherche et peuvent vous écrire.' : ''),
         d.statut === 'ouverte' ? h('div', {class: 'actions'},
@@ -2359,14 +2886,213 @@ function listePays() {
   for (const a of L) for (const b of L) { const c = a + b; if (exclus.has(c)) continue; try { const n = noms.of(c); if (n && n !== c) res.push(n); } catch (e) {} }
   return PAYS = [...new Set(res)].sort((x, y) => x.localeCompare(y, 'fr'));
 }
+// Ouvre une photo locale. createImageBitmap est privilégié, avec repli HTMLImageElement
+// pour les navigateurs mobiles qui ne l'implémentent pas ou refusent certains fichiers.
+async function ouvrirImageLocale(fichier) {
+  if (typeof createImageBitmap === 'function') {
+    try {
+      const bitmap = await createImageBitmap(fichier);
+      if (bitmap.width > 0 && bitmap.height > 0) {
+        return {
+          source: bitmap,
+          width: bitmap.width,
+          height: bitmap.height,
+          close: () => { if (typeof bitmap.close === 'function') bitmap.close(); }
+        };
+      }
+      if (typeof bitmap.close === 'function') bitmap.close();
+    } catch (e) {
+      // Certains navigateurs ou formats mobiles ne passent pas par createImageBitmap.
+    }
+  }
+
+  const url = URL.createObjectURL(fichier);
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      if (!img.naturalWidth || !img.naturalHeight) {
+        reject(new Error('La photo ne contient pas une image lisible.'));
+        return;
+      }
+      resolve({source: img, width: img.naturalWidth, height: img.naturalHeight, close: () => {}});
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      reject(new Error('Format photo non pris en charge par ce navigateur. Choisissez une photo JPG, PNG ou WebP.'));
+    };
+    img.src = url;
+  });
+}
+
 // Réduit la photo (max 1600 px, JPEG) pour qu'elle passe vite, même sur un petit réseau.
 async function compresser(fichier) {
-  const img = await createImageBitmap(fichier);
+  const img = await ouvrirImageLocale(fichier);
   const r = Math.min(1, 1600 / Math.max(img.width, img.height));
   const c = document.createElement('canvas'); c.width = Math.round(img.width * r); c.height = Math.round(img.height * r);
-  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+  const ctx = c.getContext('2d');
+  if (!ctx) { img.close(); throw new Error('Impossible de préparer cette photo sur cet appareil.'); }
+  try { ctx.drawImage(img.source, 0, 0, c.width, c.height); }
+  finally { img.close(); }
   return new Promise((ok, ko) => c.toBlob(b => b ? ok(b) : ko(new Error('Photo illisible')), 'image/jpeg', 0.85));
 }
+// Atelier photo intégré MAKCISS : galerie, appareil photo, recadrage, rotation, lumière et texte.
+function creerAtelierPhotos(limite = 6) {
+  const fichiers = [];
+  const apercus = h('div', {class: 'atelier-photos-grille'});
+  const erreurZone = h('div');
+  const galerie = h('input', {type: 'file', accept: 'image/*', multiple: true, hidden: true, onchange: () => ajouter(galerie.files)});
+  const camera = h('input', {type: 'file', accept: 'image/*', capture: 'environment', multiple: true, hidden: true, onchange: () => ajouter(camera.files)});
+  const zone = h('div', {class: 'atelier-photos'},
+    h('div', {class: 'atelier-photos-actions'},
+      h('button', {type: 'button', class: 'bouton bouton-indigo', onclick: () => galerie.click()}, '🖼 Choisir dans la galerie'),
+      h('button', {type: 'button', class: 'bouton bouton-ligne', onclick: () => camera.click()}, '📷 Prendre une photo')),
+    galerie, camera, apercus, erreurZone,
+    h('p', {class: 'aide'}, 'Jusqu’à ' + limite + ' images. Photos de 20 Mo maximum. Modifiez chaque photo avant de la publier.'));
+  const objectUrls = new Set();
+
+  function ajouter(liste) {
+    const rejets = [];
+    for (const f of [...(liste || [])]) {
+      if (!f.type || !f.type.startsWith('image/')) {
+        rejets.push(f.name + ' : fichier non-image');
+        continue;
+      }
+      if (f.size > 20 * 1024 * 1024) {
+        rejets.push(f.name + ' : dépasse 20 Mo');
+        continue;
+      }
+      if (fichiers.length >= limite) {
+        rejets.push('Maximum ' + limite + ' images par galerie');
+        break;
+      }
+      fichiers.push(f);
+    }
+    galerie.value = '';
+    camera.value = '';
+    erreurZone.replaceChildren(rejets.length
+      ? alerte('Certaines photos n’ont pas été ajoutées : ' + rejets.slice(0, 3).join(' ; '))
+      : null);
+    dessinerApercus();
+  }
+
+  function dessinerApercus() {
+    objectUrls.forEach(u => URL.revokeObjectURL(u));
+    objectUrls.clear();
+    apercus.replaceChildren(...fichiers.map((f, index) => {
+      const url = URL.createObjectURL(f); objectUrls.add(url);
+      return h('article', {class: 'atelier-photo-carte'},
+        h('img', {src: url, alt: 'Photo produit ' + (index + 1)}),
+        h('div', {class: 'atelier-photo-actions'},
+          h('button', {type: 'button', class: 'bouton bouton-petit bouton-indigo', onclick: () => editer(index)}, 'Modifier'),
+          h('button', {type: 'button', class: 'bouton bouton-petit bouton-danger', onclick: () => { fichiers.splice(index, 1); dessinerApercus(); }}, 'Retirer')));
+    }));
+  }
+
+  async function editer(index) {
+    const source = fichiers[index];
+    let bitmap;
+    try { bitmap = await ouvrirImageLocale(source); }
+    catch (e) { erreurZone.replaceChildren(alerte(erreurLisible(e))); return; }
+
+    let rotation = 0;
+    const ratio = h('select', {},
+      h('option', {value: 'original'}, 'Original'),
+      h('option', {value: '1:1'}, 'Carré 1:1'),
+      h('option', {value: '4:5'}, 'Portrait 4:5'),
+      h('option', {value: '9:16'}, 'Story 9:16'),
+      h('option', {value: '16:9'}, 'Paysage 16:9'));
+    const filtre = h('select', {},
+      h('option', {value: 'none'}, 'Naturel'),
+      h('option', {value: 'vivid'}, 'Vif'),
+      h('option', {value: 'warm'}, 'Chaud'),
+      h('option', {value: 'mono'}, 'Noir et blanc'));
+    const luminosite = h('input', {type: 'range', min: 70, max: 140, value: 100});
+    const contraste = h('input', {type: 'range', min: 70, max: 150, value: 100});
+    const saturation = h('input', {type: 'range', min: 0, max: 160, value: 100});
+    const texte = h('input', {type: 'text', maxlength: 42, placeholder: 'Ajouter un texte sur la photo (facultatif)'});
+    const canvas = h('canvas', {class: 'atelier-photo-canvas'});
+    const ctx = canvas.getContext('2d');
+    const dial = h('dialog', {class: 'atelier-photo-dialog'});
+    const resultat = await new Promise(resolve => {
+      const fermer = () => { try { dial.close(); } catch (e) {} dial.remove(); bitmap.close(); resolve(null); };
+      const dessiner = () => {
+        const temp = document.createElement('canvas');
+        const tourne = ((rotation % 360) + 360) % 360;
+        temp.width = tourne === 90 || tourne === 270 ? bitmap.height : bitmap.width;
+        temp.height = tourne === 90 || tourne === 270 ? bitmap.width : bitmap.height;
+        const tc = temp.getContext('2d');
+        tc.translate(temp.width / 2, temp.height / 2);
+        tc.rotate(tourne * Math.PI / 180);
+        tc.drawImage(bitmap.source, -bitmap.width / 2, -bitmap.height / 2);
+
+        let ar;
+        if (ratio.value === 'original') ar = temp.width / temp.height;
+        else { const [a, b] = ratio.value.split(':').map(Number); ar = a / b; }
+        let sx = 0, sy = 0, sw = temp.width, sh = temp.height;
+        if (sw / sh > ar) { sw = sh * ar; sx = (temp.width - sw) / 2; }
+        else { sh = sw / ar; sy = (temp.height - sh) / 2; }
+        const max = 1600, outW = ar >= 1 ? max : Math.round(max * ar), outH = ar >= 1 ? Math.round(max / ar) : max;
+        canvas.width = outW; canvas.height = outH;
+        ctx.clearRect(0, 0, outW, outH);
+        const f = filtre.value;
+        const contrastBoost = f === 'vivid' ? 1.12 : f === 'warm' ? 1.04 : 1;
+        const satBoost = f === 'vivid' ? 1.25 : f === 'warm' ? 1.1 : f === 'mono' ? 0 : 1;
+        ctx.filter = 'brightness(' + luminosite.value + '%) contrast(' + Math.round(contraste.value * contrastBoost) + '%) saturate(' + Math.round(saturation.value * satBoost) + '%)'
+          + (f === 'mono' ? ' grayscale(1)' : f === 'warm' ? ' sepia(.18)' : '');
+        ctx.drawImage(temp, sx, sy, sw, sh, 0, 0, outW, outH);
+        ctx.filter = 'none';
+        const label = texte.value.trim();
+        if (label) {
+          const taille = Math.max(26, Math.round(outW / 22));
+          ctx.font = '700 ' + taille + 'px system-ui, sans-serif';
+          const padding = Math.round(taille * .55);
+          const maxLargeur = outW - padding * 2;
+          let l = label;
+          while (ctx.measureText(l).width > maxLargeur && l.length > 4) l = l.slice(0, -2) + '…';
+          const hauteur = taille + padding * 1.25;
+          ctx.fillStyle = 'rgba(14,22,56,.72)';
+          ctx.fillRect(0, outH - hauteur, outW, hauteur);
+          ctx.fillStyle = '#fff';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(l, padding, outH - hauteur / 2, maxLargeur);
+        }
+      };
+      [ratio, filtre, luminosite, contraste, saturation, texte].forEach(x => x.addEventListener('input', dessiner));
+      const appliquer = h('button', {type: 'button', class: 'bouton bouton-plein', onclick: async () => {
+        appliquer.disabled = true;
+        canvas.toBlob(blob => {
+          appliquer.disabled = false;
+          if (!blob) return;
+          const nom = source.name.replace(/\.[^.]+$/, '') + '-makciss.jpg';
+          const file = new File([blob], nom, {type: 'image/jpeg', lastModified: Date.now()});
+          try { dial.close(); } catch (e) {}
+          dial.remove(); bitmap.close(); resolve(file);
+        }, 'image/jpeg', .9);
+      }}, 'Appliquer les modifications');
+      dial.append(h('div', {class: 'atelier-photo-entete'}, h('strong', {}, 'Éditeur photo MAKCISS'), h('button', {type: 'button', class: 'bouton bouton-petit', onclick: fermer}, 'Fermer')),
+        canvas,
+        h('div', {class: 'atelier-photo-outils'},
+          h('label', {}, 'Recadrage', ratio),
+          h('label', {}, 'Style', filtre),
+          h('label', {}, 'Luminosité', luminosite),
+          h('label', {}, 'Contraste', contraste),
+          h('label', {}, 'Saturation', saturation),
+          h('label', {}, 'Texte sur la photo', texte),
+          h('button', {type: 'button', class: 'bouton bouton-ligne', onclick: () => { rotation = (rotation + 90) % 360; dessiner(); }}, '↻ Tourner de 90°'),
+          h('button', {type: 'button', class: 'bouton bouton-petit bouton-whatsapp', onclick: () => { texte.value = 'NOUVEAU'; dessiner(); }}, 'Sticker NOUVEAU'),
+          appliquer));
+      dessiner();
+      document.body.appendChild(dial);
+      dial.addEventListener('cancel', ev => { ev.preventDefault(); fermer(); }, {once: true});
+      dial.showModal();
+    });
+    if (resultat) { fichiers[index] = resultat; erreurZone.replaceChildren(); dessinerApercus(); }
+  }
+
+  return {node: zone, fichiers: () => [...fichiers], ajouter, reset: () => {fichiers.splice(0); dessinerApercus();}};
+}
+
 function champPhoto(nom, titre, aide, iconeNom, camera, requis) {
   const apercu = h('div', {class: 'photo-apercu'}, icone(iconeNom));
   const entree = h('input', {type: 'file', name: nom, accept: 'image/*', capture: camera, required: requis, class: 'sr-only', onchange: () => {
@@ -2891,6 +3617,6 @@ function vueProfil() {
   coque('profil', [h('div', {class: 'titre-vue'}, h('h1', {}, 'Mon profil'), h('button', {class: 'bouton bouton-petit bouton-danger', onclick: () => sb.auth.signOut()}, 'Se déconnecter')),
     h('a', {class: 'carte lien-affaires', href: '#affaires'}, h('strong', {}, '🤝 Mes affaires MAKCISS'), h('span', {class: 'meta'}, 'Les acheteurs et vendeurs que MAKCISS vous présente')),
     favs, invit, secu, sms, blocPush(),
-    h('p', {class: 'meta', style: 'margin-bottom:1rem'}, 'Rôle : ' + ROLES[moi.role] + ' · Statut : ' + (moi.statut === 'actif' ? 'actif' : moi.statut === 'a_verifier' ? 'en vérification' : 'suspendu')),
+    h('p', {class: 'meta', style: 'margin-bottom:1rem'}, 'Rôle : ' + (moi.espace_commercial === 'fournisseur' ? 'Fournisseur' : ROLES[moi.role]) + ' · Statut : ' + (moi.statut === 'actif' ? 'actif' : moi.statut === 'a_verifier' ? 'en vérification' : 'suspendu')),
     form, h('p', {class: 'meta', style: 'margin-top:1rem'}, 'Pour supprimer votre compte et vos données, écrivez à makancissoko999@gmail.com.')]);
 }
