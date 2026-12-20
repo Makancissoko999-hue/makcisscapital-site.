@@ -1,9 +1,10 @@
 name: Build fingerprinted MAKCISS site assets
 
 on:
+  # Compiler toutes les branches de travail, jamais main directement.
   push:
-    branches:
-      - build/safe-hardening-2026-12
+    branches-ignore:
+      - main
 
 permissions:
   contents: write
