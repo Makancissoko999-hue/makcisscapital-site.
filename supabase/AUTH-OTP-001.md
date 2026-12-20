@@ -66,7 +66,7 @@ Exemple de corps de message :
 
 ### Blocage serveur des connexions par mot de passe
 
-Le retrait du champ mot de passe dans le site n'empêche pas un appel direct à l'API Auth. Le fournisseur e-mail reste actif car il est nécessaire à l'OTP ; il faut donc filtrer la méthode au moment de l'émission des jetons.
+Le client ne contient plus de connexion par mot de passe, de formulaire de changement de mot de passe ou de lien de récupération ; l'événement `PASSWORD_RECOVERY` ferme la session et renvoie vers l'écran OTP. Cela ne suffit toutefois pas à empêcher un appel direct à l'API Auth. Le fournisseur e-mail reste actif car il est nécessaire à l'OTP ; il faut donc filtrer la méthode au moment de l'émission des jetons.
 
 La solution compatible avec l'offre Free est le hook **Custom Access Token**. Supabase fournit à ce hook `authentication_method` et les méthodes d'authentification présentes dans `claims.amr`. Le hook peut retourner une erreur HTTP 403 et empêcher l'émission du jeton. Le hook **Password Verification Attempt**, qui paraît plus direct, est réservé aux offres Teams et Enterprise : ne pas le retenir pour ce projet Free.
 
