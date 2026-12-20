@@ -43,6 +43,7 @@ Dans Authentication > Email Templates :
 - Vérifier le modèle « Confirm signup » séparément seulement si le projet utilise aussi le parcours classique `signUp()`. La migration OTP utilise `signInWithOtp()` pour l'inscription.
 - Ne pas exposer un lien de connexion si un code OTP strict est exigé.
 - Vérifier le Site URL et les Redirect URLs autorisées pour `https://makcisscapital.com` et le domaine de test effectivement utilisé.
+- Configurer un SMTP personnalisé pour la production afin de fiabiliser la livraison et les volumes d'e-mails ; le service SMTP intégré de test Supabase est limité.
 
 Exemple de corps de message :
 `<h2>Code de connexion MAKCISS CAPITAL</h2><p>Votre code à usage unique : <strong>{{ .Token }}</strong></p><p>Ne communiquez ce code à personne.</p>`
