@@ -474,3 +474,40 @@ button.bouton{cursor:pointer;font:inherit;font-weight:700}
   background:#fff; object-position:center;
 }
 .produit-image, .carte-produit-image { background:#fff !important; }
+
+
+/* Catalogue photo : montrer le produit entier sans halo, voile coloré ni filtre.
+   Les badges (promotion / exemple) restent dans les informations sous la photo. */
+.produit-image,
+.carte-produit-image,
+.image-exemple,
+.image-demo {
+  background:#fff !important;
+}
+.produit-image::before,
+.produit-image::after,
+.carte-produit-image::before,
+.carte-produit-image::after,
+.image-exemple::before,
+.image-exemple::after,
+.image-demo::before,
+.image-demo::after {
+  content:none !important;
+  display:none !important;
+}
+.produit-image img,
+.carte-produit-image img,
+.image-exemple img,
+.image-demo img {
+  width:100%;
+  height:100%;
+  display:block;
+  object-fit:contain !important;
+  object-position:center;
+  padding:.45rem;
+  background:#fff;
+  opacity:1 !important;
+  filter:none !important;
+  mix-blend-mode:normal !important;
+  box-shadow:none !important;
+}
