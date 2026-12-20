@@ -921,3 +921,16 @@ Ces constats sont basés sur les fichiers versionnés. Ils ne remplacent pas la 
 7. Jeton de réservation périmé : un autre worker peut reprendre seulement après vérification de l'état externe.
 
 Aucun email n'a été envoyé pendant l'audit et aucune file réelle n'a été modifiée.
+
+
+## 37. Revalidation CI de la branche — commit courant confirmé
+
+Commit de tête contrôlé : `43a908308a1232a20e2a9de761bdffef9cb0bc74`.
+
+Les deux workflows ont terminé avec succès sur ce commit :
+- `Validate MAKCISS working branch` : succès. Toutes les étapes sont vertes, dont la syntaxe Python, JavaScript navigateur, syntaxe Worker, contrôle Deno des Edge Functions, construction fingerprintée et validation des références HTML.
+- `Build fingerprinted MAKCISS site assets` : succès. Syntaxe, construction du site, contrôle des assets et commit des bundles générés réussis.
+
+La PR n° 1 pointe bien sur ce commit, reste ouverte et en brouillon, et GitHub la signale mergeable. Elle contient 41 fichiers modifiés.
+
+**Portée du résultat :** ces tests valident le code et la génération des assets de la branche. Ils ne valident pas les policies, fonctions SQL et données de la base réelle, ni les comportements de l'application avec de vrais comptes, appareils mobiles et fournisseurs externes. Aucun merge ni déploiement n'a été exécuté.
