@@ -151,3 +151,60 @@ Exécuter `supabase/tests/diagnostic_cron_agents.sql` dans Supabase SQL Editor e
 - `scenario_complet.sql` décrit des tests transactionnels ; il n'a pas été exécuté dans la base de production durant cet audit.
 - L'état effectif des policies, triggers et fonctions en production doit être comparé à la base réelle avant toute migration.
 - Aucune migration commerciale n'a été exécutée et aucun flux de paiement réel n'a été lancé.
+
+
+## 9. Audit du parcours commercial et financier — 20 décembre 2026
+
+### Périmètre inspecté
+Code de l'application `assets/app.js`, schéma de base `supabase/schema.sql`, migrations 10, 14, 16, 20, 27–29 et 32, ainsi que `supabase/tests/scenario_argent_tv.sql`. Les éléments ci-dessous décrivent le dépôt versionné. L'état exact de la base de production reste à confirmer par le diagnostic SQL en lecture seule.
+
+### Constats vérifiés dans le dépôt
+
+1. **Deux flux d'argent distincts sont présents dans le code.**
+   - Le flux client → vendeur est présenté dans le portefeuille par la table `public.paiements` et les RPC `declarer_paiement_commande` et `repondre_paiement`.
+   - Le flux vendeur → MAKCISS est implémenté par `factures`, `declarer_paiement` et `confirmer_paiement` dans les migrations 14/16.
+   - Cette séparation est cohérente avec la règle « MAKCISS ne détient pas l'argent du client ». Il faut conserver deux écritures métier distinctes et ne pas les fusionner.
+   - **Blocage de traçabilité :** la table `paiements` et les deux RPC du premier flux ne sont définies ni dans `supabase/schema.sql`, ni dans les migrations versionnées inspectées. Le portefeuille lit cette table et arrête son affichage si cette requête échoue. La base de production peut toutefois contenir une modification appliquée manuellement hors dépôt ; le diagnostic doit le déterminer avant toute correction.
+   - Le scénario `scenario_argent_tv.sql` teste les factures de commissions/abonnements et les moyens de paiement du vendeur, mais ne couvre pas le registre `paiements` client → vendeur.
+
+2. **Incohérence de permissions pour les preuves de paiement.**
+   - L'interface permet au client de déposer une image de preuve dans le bucket `preuves`.
+   - Dans `schema.sql`, la politique d'insertion `preuves envoi` autorise uniquement le livreur assigné à la commande. Aucune politique client d'insertion de preuve de paiement n'est définie dans le schéma versionné.
+   - Sauf permission supplémentaire appliquée hors dépôt, l'envoi de la preuve par le client sera refusé par Storage. La politique de lecture actuelle rend les preuves accessibles aux participants de la commande ; il faudra distinguer preuve de livraison et preuve de paiement, sans élargir les accès à tout le bucket.
+
+3. **Confidentialité acheteur non conforme à la règle fournisseur.**
+   - La politique `mes commandes` autorise le client, le vendeur, le livreur et le fondateur à lire la ligne complète de `commandes`.
+   - Cette ligne contient notamment `client_id`, `adresse_livraison` et `telephone_livraison`.
+   - La politique `mes contacts` autorise également la lecture des lignes de profil des personnes liées à une commande ou une conversation.
+   - En l'état du schéma versionné, un vendeur participant à une commande peut donc accéder à des données permettant d'identifier et de contacter l'acheteur. Cela contredit la règle MAKCISS selon laquelle le fournisseur ne doit pas connaître l'identité de l'acheteur.
+   - La correction devra passer par une exposition minimale des données (vue/RPC contrôlée), et réserver l'adresse précise au service de livraison et au livreur assigné. Ne pas simplement cacher les champs dans l'interface : les restrictions doivent être côté base.
+
+4. **Le parcours de commande est unitaire, pas un panier multi-vendeurs.**
+   - La table `commandes` contient un seul `produit_id` et une seule quantité par commande.
+   - L'interface crée une commande depuis la fiche d'un produit ; aucune table panier ou ligne de commande multi-articles n'a été trouvée dans le schéma inspecté.
+   - Le découpage automatique en sous-commandes par vendeur n'est donc pas démontré par le code versionné. Il faudra concevoir cette capacité autour du modèle existant, sans ajouter un deuxième checkout concurrent.
+
+5. **Frais et orchestration de livraison incomplets dans le modèle inspecté.**
+   - La commande contient l'adresse, le téléphone et l'identifiant du livreur ; l'interface permet au fondateur d'attribuer manuellement un livreur.
+   - Le livreur fait passer la commande à « en livraison », puis « livrée » après ajout d'une photo.
+   - Aucun champ de frais de livraison ni de montant dû au livreur n'est défini dans `commandes` ; aucun calcul de prix de livraison n'apparaît dans le parcours inspecté.
+   - Le plafond de livraison de 2 000 FCFA et le choix de rémunération du livreur (mission ou mensuel) ne sont donc pas contrôlés par ce flux de commande.
+
+6. **Le taux de commission n'est pas figé au moment de la commande.**
+   - Le trigger `facturer_commission` lit la formule actuellement enregistrée dans `abonnements` lorsque la commande devient `livree`.
+   - Un changement de formule entre l'acceptation et la livraison peut donc modifier le taux qui sera appliqué à la vente déjà engagée.
+   - Recommandation : figer le taux applicable au moment clairement défini par la règle commerciale (commande acceptée ou accord contractuel) et calculer la facture à partir de cette valeur immuable.
+
+7. **Le contrat de commission n'est pas une condition du flux de commande standard.**
+   - Le flux standard permet de créer, accepter et livrer une commande, puis génère une facture de commission.
+   - Le modèle `commandes` ne contient pas de référence à un accord signé ni d'état d'acceptation contractuelle qui bloque l'accès aux coordonnées.
+   - Le système séparé `affaires`/Négociateur contient des échanges et validations de commission, mais cela ne démontre pas que chaque commande catalogue est bloquée jusqu'à la signature de son accord. Il faut relier cette règle au flux existant plutôt que créer un deuxième contrat parallèle.
+
+8. **Une erreur de lecture peut masquer des factures.**
+   - Dans `vuePortefeuille()`, l'interface vérifie les erreurs de requête des commandes et des paiements, mais pas celle de la requête `factures`.
+   - Si la lecture des factures échoue, l'affichage peut présenter un portefeuille sans les commissions dues, au lieu de signaler l'erreur.
+
+### Suite technique préparée
+Le fichier `supabase/tests/diagnostic_flux_commercial.sql` est un diagnostic strictement en lecture seule. Il contrôle la présence du registre direct des paiements, les fonctions RPC, les règles RLS, les politiques Storage, le bucket de preuves, les triggers et les colonnes de livraison/commission.
+
+**Aucune migration commerciale n'a été exécutée et aucun flux financier ou droit de production n'a été modifié.** Les corrections de code resteront bloquées jusqu'à comparaison de ces résultats avec la base réelle, afin de ne pas écraser une migration manuelle ou casser un parcours déjà utilisé.
