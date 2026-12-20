@@ -306,7 +306,7 @@ function afficherConnexion(mode = 'connexion', message, rolePrevu) {
           : await sb.auth.verifyOtp({phone: telephoneEnAttente, token, type: 'sms'});
         if (verification.error) throw verification.error;
         msg.replaceChildren(alerte('Code vérifié. Ouverture de votre espace…', 'ok'));
-        await demarrer();
+        // SIGNED_IN déclenche le gestionnaire de session global, qui conserve l’étape MFA TOTP du fondateur.
       }
     } catch (e) {
       msg.replaceChildren(alerte(erreurLisible(e)));
