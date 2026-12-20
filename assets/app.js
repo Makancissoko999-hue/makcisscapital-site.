@@ -224,9 +224,11 @@ function afficher() {
   if (ancre.startsWith('inscription')) { ancre = 'catalogue'; history.replaceState(null, '', '#catalogue'); }
   const [vue, id] = (ancre || 'catalogue').split('/');
   if (vue === 'exemple') return vueExemple(id);
-  const essaiActif = CFG.trialModeEnabled === true;
-  if (['essai', 'plus'].includes(vue) && !essaiActif && moi.role !== 'fondateur' && moi.statut !== 'actif' && vue === 'essai') return vueVerification();
-  if (moi.role !== 'fondateur' && moi.statut !== 'actif' && !['profil', 'notifications', ...(essaiActif ? ['essai', 'plus'] : [])].includes(vue)) return vueVerification();
+  const essaiActif = CFG.trialModeEnabled === true && moi.statut !== 'suspendu';
+  if (moi.role !== 'fondateur' && moi.statut !== 'actif'
+      && !['profil', 'notifications', ...(essaiActif ? ['essai', 'plus'] : [])].includes(vue)) {
+    return vueVerification();
+  }
   const vues = {demandes: vueDemandes, notifications: vueNotifications, catalogue: vueCatalogue, produit: vueProduit, commandes: vueCommandes, messages: vueMessages, conversation: vueConversation, vendre: vueVendre, fournisseur: vueFournisseur, essai: vueEssai, plus: vuePlus, prive: vuePrive, profil: vueProfil, argent: vueArgent, portefeuille: vuePortefeuille, tv: vueTV, affaires: vueAffaires, studio: vueStudio};
   (vues[vue] || vueCatalogue)(id);
 }
