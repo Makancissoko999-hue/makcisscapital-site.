@@ -1,0 +1,39 @@
+name: Supplier invitation safety checks
+
+on:
+  push:
+    branches:
+      - fix/supplier-invitation-atomicity-2026-12
+    paths:
+      - "supabase/functions/envoyer-invitations/**"
+      - "supabase/migration52_reservation_invitation_atomique.sql"
+      - ".github/workflows/supplier-invitations.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "supabase/functions/envoyer-invitations/**"
+      - "supabase/migration52_reservation_invitation_atomique.sql"
+      - ".github/workflows/supplier-invitations.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: supplier-invitations-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  typecheck:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Type-check invitation sender
+        run: deno check --no-lock supabase/functions/envoyer-invitations/index.ts
