@@ -751,3 +751,16 @@ body:not(.cat-mode-vitrine) #vitrine{display:none}
   mix-blend-mode:normal !important;
   object-fit:contain !important;
 }
+
+
+/* Badges éditoriaux sous la photo, jamais sur le produit. */
+.ruban-exemple.statique {
+  position:static;
+  display:inline-block;
+  align-self:start;
+  margin-bottom:.25rem;
+}
+.carte-produit-image img {
+  transform:none !important;
+  transition:none !important;
+}
