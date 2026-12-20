@@ -71,6 +71,7 @@ jobs:
           assert "p_adresse_livraison text" in migration
           assert "stock_disponible = stock_disponible + v_commande.quantite" in migration
           assert "storage.foldername(o.name)" in migration, "Courier delivery proof must match its private folder"
+          assert "c.livreur_id::text = (storage.foldername(name))[1]" in migration, "Proof reads must be bound to the assigned courier folder"
           assert "Essai read product photos authorized" in migration
           assert "Essai proof read participants" in migration
           assert migration.count("COMMIT;") == 1, "Migration must have exactly one COMMIT"
