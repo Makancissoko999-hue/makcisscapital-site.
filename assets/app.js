@@ -605,8 +605,10 @@ async function vueCatalogue() {
 const photoPublique = chemin => sb.storage.from('produits').getPublicUrl(chemin).data.publicUrl;
 
 // ---------- Mode essai : parcours complets, persistants et isolés ----------
-function urlPhotoEssai(chemin) {
-  return sb.storage.from('essai-produits').getPublicUrl(chemin).data.publicUrl;
+async function urlPhotoEssai(chemin) {
+  const {data, error} = await sb.storage.from('essai-produits').createSignedUrl(chemin, 3600);
+  if (error || !data?.signedUrl) throw error || new Error('Photo de démonstration indisponible.');
+  return data.signedUrl;
 }
 function cleEssaiFichier() {
   return (crypto.randomUUID ? crypto.randomUUID() : Date.now() + '-' + Math.random().toString(16).slice(2));
@@ -770,10 +772,14 @@ async function vueEssai() {
         const cartes = [];
         for (const p of data) {
           const img = h('div', {class: 'produit-image'});
-          if (p.photos && p.photos[0]) img.append(h('img', {
-            src: urlPhotoEssai(p.photos[0]), alt: p.titre, loading: 'lazy', decoding: 'async'
-          }));
-          else img.append('Pas de photo');
+          if (p.photos && p.photos[0]) {
+            try {
+              const src = await urlPhotoEssai(p.photos[0]);
+              img.append(h('img', {src, alt: p.titre, loading: 'lazy', decoding: 'async'}));
+            } catch (e) {
+              img.append(h('span', {class: 'meta'}, 'Photo privée indisponible'));
+            }
+          } else img.append('Pas de photo');
 
           const corps = h('div', {class: 'produit-corps'},
             h('h3', {}, p.titre),
