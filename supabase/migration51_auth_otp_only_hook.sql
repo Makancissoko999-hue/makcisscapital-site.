@@ -33,7 +33,7 @@ BEGIN
   INTO v_has_otp, v_has_legacy;
 
   -- Premier facteur : OTP e-mail ou OTP SMS.
-  IF v_method IN ('otp', 'email/signup') THEN
+  IF v_method IN ('otp', 'email/signup') AND NOT v_has_legacy THEN
     RETURN event;
   END IF;
 
