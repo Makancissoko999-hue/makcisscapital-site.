@@ -29,6 +29,26 @@ BEGIN
     RAISE EXCEPTION 'profils.pays_verification_statut missing';
   END IF;
 
+  IF has_table_privilege('anon', 'public.essai_produits', 'SELECT')
+     OR has_table_privilege('anon', 'public.essai_commandes', 'SELECT')
+     OR has_table_privilege('anon', 'public.essai_evenements', 'SELECT') THEN
+    RAISE EXCEPTION 'anon must not read trial marketplace records';
+  END IF;
+
+  IF NOT EXISTS (
+    SELECT 1 FROM storage.buckets
+    WHERE id = 'essai-produits' AND public IS TRUE
+  ) THEN
+    RAISE EXCEPTION 'Trial product images bucket must be public for published demo product cards';
+  END IF;
+
+  IF NOT EXISTS (
+    SELECT 1 FROM storage.buckets
+    WHERE id = 'essai-preuves' AND public IS FALSE
+  ) THEN
+    RAISE EXCEPTION 'Trial delivery proof bucket must remain private';
+  END IF;
+
   IF NOT has_table_privilege('authenticated', 'public.essai_sessions', 'SELECT')
      OR NOT has_table_privilege('authenticated', 'public.essai_sessions', 'INSERT')
      OR NOT has_table_privilege('authenticated', 'public.essai_sessions', 'UPDATE') THEN
