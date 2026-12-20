@@ -269,3 +269,12 @@ Ce constat est une analyse statique des migrations et du code sur la branche d'a
 5. Conserver un seul dossier d'affaire et un seul accord associé à la commande ; ne pas créer un deuxième module de contrats parallèle.
 
 Le diagnostic SQL en lecture seule a été étendu pour relever les fonctions, permissions, colonnes et politiques réellement présentes en production. Aucun changement de schéma n'est appliqué par cet audit.
+
+
+## 11. Validation continue de la branche — 20 décembre 2026
+
+Sur la tête `adbc949f6ca8ba0a6480f37733a790f3f117842b` :
+- `Validate MAKCISS working branch` : réussi, y compris syntaxe Python, JavaScript navigateur, Worker, contrôle de types Deno des fonctions Edge, compilation des bundles et vérification des références HTML.
+- `Build fingerprinted MAKCISS site assets` : réussi, y compris construction du site, vérification des fichiers générés et étape de commit des bundles.
+- PR n° 1 : toujours ouverte, brouillon, non fusionnée ; branche marquée mergeable.
+- Aucun déploiement de production effectué. Les migrations SQL ajoutées restent des diagnostics ou propositions non exécutés.
