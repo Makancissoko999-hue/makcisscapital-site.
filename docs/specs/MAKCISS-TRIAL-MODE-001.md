@@ -92,6 +92,11 @@ Les modifications sont exportées en JPEG optimisé et sauvegardées dans Supaba
 - Aucun filtre CSS, opacité ou blend-mode appliqué aux photographies.
 - Image ajustée au cadre sans recadrage agressif (`object-fit: contain`).
 - Anneau décoratif multicolore des miniatures d'histoire remplacé par une bordure grise neutre.
+- Les badges de promotion et les rubans « EXEMPLE » sont placés sous la photo, pas sur le produit.
+- Les cartes publiques et les correspondances de recherche utilisent de vrais éléments `img` ; elles n'utilisent pas d'image de fond CSS pour les produits.
+- Le zoom au survol est neutralisé afin de ne pas couper les bords du produit.
+
+Une image qui contient déjà un cercle, une couleur ou un logo incrusté dans ses pixels ne peut pas être corrigée par CSS sans retoucher le fichier source. Le studio photo ne doit pas effacer de détails du produit réel ; cette correction relève d'une retouche explicite et d'un aperçu validé par le vendeur.
 
 Une inspection des styles source a confirmé la présence de l'anneau arc-en-ciel dans les vignettes « histoires » et des règles d'image en dégradé de fond. Les styles ont été neutralisés dans les composants catalogue. L'aperçu final sur le site hébergé doit encore être fait dans une recette visuelle.
 
