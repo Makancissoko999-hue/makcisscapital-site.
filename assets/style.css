@@ -709,3 +709,31 @@ body:not(.cat-mode-vitrine) #vitrine{display:none}
 .carte-produit-image { position:relative; overflow:hidden; background:#fff; }
 .carte-produit-image > img { display:block; width:100%; height:100%; object-fit:contain; object-position:center; padding:.5rem; background:#fff; }
 .carte-produit-image .badge-promo { box-shadow:none; }
+
+
+/* Vitrine : les photos doivent montrer l'objet entier, sans calque décoratif. */
+.carte-produit-image {
+  position:relative;
+  background:#fff !important;
+  overflow:hidden;
+}
+.carte-produit-image::before,
+.carte-produit-image::after {
+  content:none !important;
+  display:none !important;
+}
+.carte-produit-image img {
+  position:relative;
+  z-index:0;
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:contain !important;
+  object-position:center;
+  padding:.5rem;
+  background:#fff;
+  opacity:1 !important;
+  filter:none !important;
+  mix-blend-mode:normal !important;
+  box-shadow:none !important;
+}
