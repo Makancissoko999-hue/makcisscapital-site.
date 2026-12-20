@@ -473,7 +473,7 @@ button.bouton{cursor:pointer;font:inherit;font-weight:700}
   opacity:1 !important; filter:none !important; mix-blend-mode:normal !important;
   background:#fff; object-position:center;
 }
-.produit-image, .carte-produit-image { background:#fff !important; }
+.produit-image, .carte-produit-image { background-color:#fff !important; }
 
 
 /* Catalogue photo : montrer le produit entier sans halo, voile coloré ni filtre.
@@ -482,7 +482,12 @@ button.bouton{cursor:pointer;font:inherit;font-weight:700}
 .carte-produit-image,
 .image-exemple,
 .image-demo {
-  background:#fff !important;
+  background-color:#fff !important;
+}
+.carte-produit-image {
+  background-size:contain !important;
+  background-position:center !important;
+  background-repeat:no-repeat !important;
 }
 .produit-image::before,
 .produit-image::after,
