@@ -64,6 +64,7 @@ Le même parcours fonctionne aussi avec plusieurs comptes de démonstration : ch
 - Les photos de produits d'essai sont conservées dans un bucket privé séparé ; des URL signées temporaires sont émises uniquement pour les membres authentifiés autorisés.
 - Les preuves de livraison sont privées ; une règle RLS autorise seulement les participants de la commande. Le RPC serveur vérifie que le fichier appartient au dossier du livreur et de la commande avant d'accepter la livraison.
 - Les fichiers téléchargés sont compressés et plafonnés à six images par galerie.
+- L'ouverture des fichiers tente createImageBitmap, puis utilise HTMLImageElement en repli pour les navigateurs mobiles qui n'implémentent pas cette API.
 - L'enregistrement de produit commence par une ligne d'essai non publiée, transfère les photos, puis publie. En cas d'échec, les fichiers déjà chargés et la ligne brouillon sont supprimés.
 - Les photos des produits réels et les pièces d'identité ne sont pas copiées vers les buckets d'essai.
 
