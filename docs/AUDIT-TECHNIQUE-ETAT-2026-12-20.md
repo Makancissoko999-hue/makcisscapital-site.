@@ -742,3 +742,32 @@ Supabase documente qu'une policy `SELECT` couvre à la fois la liste et les tél
 - Ajouter des tests d'upload direct avec un client non vérifié, un vendeur inactif, un MIME non autorisé, un fichier supérieur à la limite et des tentatives de listing d'objets.
 
 L'état des buckets dans le tableau de bord Supabase peut avoir été modifié manuellement ; le diagnostic Storage en lecture seule doit donc être exécuté avant de considérer ces points comme avérés dans la configuration de production. Aucune policy, configuration de bucket ou donnée Storage n'a été modifiée.
+
+
+## 33. Photos non publiées accessibles via les buckets publics
+
+### Constat dans les parcours existants
+- Les photos de produits sont téléversées dans le bucket public `produits` avant la création de la fiche produit. La table force ensuite le statut `en_verification` jusqu'à validation.
+- Les images de publicité sont téléversées dans le bucket public `publicites` avant l'insertion de l'annonce, qui commence elle aussi en `en_verification`.
+- Les deux buckets sont déclarés `public = true`. Leurs policies `photos produits lisibles` et `publicites lisibles` autorisent `SELECT` pour tous les objets du bucket, sans vérifier que la ligne produit/annonce correspondante est publiée.
+- Le front-end peut donc cacher la fiche en attente dans les requêtes SQL, mais ces règles Storage ne tiennent pas compte de son statut.
+
+### Impact
+Un visiteur peut potentiellement lister les chemins et métadonnées des objets des buckets et accéder aux images d'éléments pas encore approuvés, ainsi qu'aux fichiers orphelins après un upload interrompu. Les politiques RLS des tables `produits` et `annonces` ne protègent pas les objets Storage.
+
+La documentation Supabase précise :
+- les téléchargements d'un bucket public par URL ne vérifient pas les policies ;
+- les opérations de liste vérifient les policies ;
+- une policy SELECT générale sur un bucket public permet de lister tous les objets correspondants ;
+- les policies de liste/téléchargement peuvent être séparées avec les helpers d'opération.
+Références : https://supabase.com/docs/guides/storage/security/access-control et https://supabase.com/docs/guides/storage/security/permissions.
+
+### Correction recommandée
+- Séparer l'étape de dépôt de l'étape de publication : les médias en attente doivent résider dans un bucket privé.
+- Après validation par le fondateur, déplacer/copier l'image vers le bucket public actuel ou la servir depuis un bucket privé via un contrôle de signature qui vérifie que le produit/l'annonce est publié.
+- Garder le nom des tables `produits` et `annonces` et les écrans actuels ; n'ajouter qu'une étape de stockage sécurisé dans le workflow de validation.
+- Ne pas retirer brutalement les buckets publics : les fiches déjà publiées et le catalogue partenaire utilisent des URL publiques. Préparer une transition compatible, mettre à jour le chemin stocké lors de la publication, tester les anciens médias et nettoyer les objets orphelins après vérification.
+- Les policies SELECT des buckets publics ne doivent pas autoriser le listing si le site a uniquement besoin de télécharger les fichiers par URL publique.
+- Ajouter des tests : produit en vérification non listable/non téléchargeable ; annonce en vérification non listable/non téléchargeable ; produit publié lisible publiquement ; vendeur ne peut pas publier seul ; ancien média public encore affiché.
+
+Aucune modification de bucket, URL publique ou image de membre n'a été effectuée pendant cet audit.
