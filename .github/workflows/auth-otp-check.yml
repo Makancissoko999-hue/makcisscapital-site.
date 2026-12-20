@@ -17,8 +17,8 @@ jobs:
         with:
           node-version: 22
       - name: Check JavaScript syntax
-        run: node --check assets/app.js
+        run: node --input-type=module --check < assets/app.js
       - name: Verify the app loads the OTP source entrypoint
-        run: grep -F '<script src="assets/app.js" defer></script>' app.html
+        run: grep -F '<script type="module" src="assets/app.js"></script>' app.html
       - name: Verify service worker cache version
         run: grep -F "const CACHE = 'makciss-v3';" sw.js
