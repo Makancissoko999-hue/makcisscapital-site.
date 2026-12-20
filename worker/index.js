@@ -289,16 +289,39 @@ async function apiVeille(req, env) {
 }
 
 
-// Journal des erreurs de son envoyées par les téléphones (sans donnée personnelle : étape, erreur, navigateur).
+// Journal des erreurs audio : collecte publique limitée, consultation interdite depuis Internet.
 async function apiDiagSon(req, env) {
+  if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors(req) });
+  const headers = { ...cors(req), "Cache-Control": "no-store" };
+  if (req.method !== "POST") {
+    return new Response("Méthode refusée", { status: 405, headers: { ...headers, "Allow": "POST, OPTIONS" } });
+  }
+  const taille = Number(req.headers.get("content-length") || 0);
+  if (taille > 2048) return new Response("Demande trop volumineuse", { status: 413, headers });
+
+  let d;
+  try {
+    const brut = await req.text();
+    if (brut.length > 2048) return new Response("Demande trop volumineuse", { status: 413, headers });
+    d = JSON.parse(brut);
+    if (!d || typeof d !== "object" || Array.isArray(d)) throw new Error("Objet attendu");
+  } catch {
+    return new Response("Demande invalide", { status: 400, headers });
+  }
+
   const cle = "diag-son";
   const liste = (await env.EXEMPLES.get(cle, "json")) || [];
-  if (req.method === "POST") {
-    try { const d = await req.json(); liste.unshift({ quand: new Date().toISOString(), pays: req.cf?.country || "", etape: String(d.etape || "").slice(0, 20), erreur: String(d.erreur || "").slice(0, 160), src: String(d.src || "").slice(0, 120), ua: String(d.ua || "").slice(0, 160), page: String(d.page || "").slice(0, 40) }); } catch (e) {}
-    await env.EXEMPLES.put(cle, JSON.stringify(liste.slice(0, 50)));
-    return new Response("ok", { headers: cors(req) });
-  }
-  return new Response(JSON.stringify(liste), { headers: { ...cors(req), "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" } });
+  liste.unshift({
+    quand: new Date().toISOString(),
+    pays: String(req.cf?.country || "").slice(0, 2),
+    etape: String(d.etape || "").slice(0, 20),
+    erreur: String(d.erreur || "").slice(0, 160),
+    src: String(d.src || "").slice(0, 120),
+    ua: String(d.ua || "").slice(0, 160),
+    page: String(d.page || "").slice(0, 40),
+  });
+  await env.EXEMPLES.put(cle, JSON.stringify(liste.slice(0, 50)));
+  return new Response("ok", { status: 202, headers });
 }
 // ---------- Musique de MAXIS TV : de vrais enregistrements d'artistes, sous licence libre (Wikimedia Commons) ----------
 // Chaque pays a son style ; chaque produit reçoit un morceau différent ; le nom de l'artiste et la licence sont affichés.
