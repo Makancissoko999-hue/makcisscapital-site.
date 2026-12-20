@@ -310,6 +310,21 @@ Ces entités sont proposées pour combler les écarts. Elles ne doivent pas êtr
 
 ## 7. Modèle financier inviolable
 
+### 7.1 Portefeuille de revenus MAKCISS
+
+Le futur écran « Portefeuille MAKCISS » est un registre de suivi et de rapprochement, pas un compte de conservation des fonds d'autrui.
+
+Il affiche séparément :
+- **À potentiel** : valeur de commande ou commission estimée, non acquise.
+- **En attente** : commission déclarée par une plateforme, mais pas encore validée.
+- **Validée** : commission confirmée selon les règles du programme ou du contrat.
+- **À recevoir** : montant validé dont le versement est attendu.
+- **Reçu** : montant réellement arrivé sur le compte MAKCISS, avec référence de rapprochement.
+- **Annulé / repris** : commission refusée, remboursée, annulée ou reprise.
+- **Net** : montant reçu diminué des frais, taxes et coûts attribuables.
+
+Chaque ligne porte le canal, la plateforme, la source d'opportunité, la commande externe, la devise, le taux de change éventuel et la preuve de règlement. Le total « reçu » est le seul total qui peut être présenté comme revenu encaissé.
+
 - Autorité financière automatique des agents : **0 EUR**.
 - Aucune IA ne retire, transfère, rembourse, paie un fournisseur, règle une facture ou déplace de l'argent.
 - Aucun agent ne possède un jeton bancaire ou une clé de paiement permettant de déplacer les fonds.
