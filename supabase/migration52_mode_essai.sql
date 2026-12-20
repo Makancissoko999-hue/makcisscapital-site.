@@ -228,6 +228,22 @@ CREATE INDEX IF NOT EXISTS essai_produits_statut_date_idx
 CREATE INDEX IF NOT EXISTS essai_produits_vendeur_idx
   ON public.essai_produits (vendeur_id, cree_le DESC);
 
+DROP POLICY IF EXISTS "Essai read product photo" ON storage.objects;
+CREATE POLICY "Essai read product photo"
+ON storage.objects FOR SELECT TO authenticated
+USING (
+  bucket_id = 'essai-produits'
+  AND EXISTS (
+    SELECT 1
+    FROM public.essai_produits p
+    WHERE p.id::text = (storage.foldername(name))[2]
+      AND (
+        p.vendeur_id = (SELECT auth.uid())
+        OR p.statut = 'publie'
+      )
+  )
+);
+
 CREATE TABLE IF NOT EXISTS public.essai_commandes (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   numero text NOT NULL UNIQUE,
