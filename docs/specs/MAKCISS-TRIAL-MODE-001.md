@@ -16,9 +16,10 @@ Un membre peut, dans un espace distinct et synchronisé entre ses appareils :
 - jouer le livreur ;
 - publier des offres et télécharger des photos depuis la galerie ou la caméra ;
 - modifier les photos avant et après publication ;
-- créer une commande d'essai ;
-- accepter/refuser, préparer, attribuer/prendre et suivre une livraison ;
-- ajouter une preuve photo d'essai ;
+- créer une commande d'essai avec une adresse de livraison fictive obligatoire ;
+- accepter/refuser, préparer, prendre une livraison et suivre chaque transition ;
+- ajouter une preuve photo d'essai privée correspondant à la bonne commande ;
+- simuler le retour du stock si la commande est refusée ou annulée avant expédition ;
 - tester un paiement sans transfert d'argent.
 
 Le rôle choisi dans le mode essai est mémorisé dans `essai_sessions`. Il ne change jamais `profils.role`, `profils.statut` ni les accès réels.
@@ -58,8 +59,10 @@ Le même parcours fonctionne aussi avec plusieurs comptes de démonstration : ch
 - Les RPC d'essai sont autorisées à `authenticated`, jamais à `anon`.
 - Les commandes d'essai ne sont pas modifiables directement par le navigateur ; elles passent par `essai_commande_creer` et `essai_commande_agir`.
 - Les transitions de commande sont contrôlées dans le serveur.
-- Les photos de produits de démonstration sont servies depuis un bucket séparé.
-- Les preuves de livraison sont privées ; une règle RLS autorise seulement les participants de la commande.
+- La création d'une commande réserve le stock simulé ; un refus ou une annulation avant expédition restitue ce stock, une seule fois.
+- L'adresse de livraison est obligatoire dans l'essai, mais l'interface demande explicitement une adresse fictive et aucun colis ne part.
+- Les photos de produits d'essai sont conservées dans un bucket privé séparé ; des URL signées temporaires sont émises uniquement pour les membres authentifiés autorisés.
+- Les preuves de livraison sont privées ; une règle RLS autorise seulement les participants de la commande. Le RPC serveur vérifie que le fichier appartient au dossier du livreur et de la commande avant d'accepter la livraison.
 - Les fichiers téléchargés sont compressés et plafonnés à six images par galerie.
 - L'enregistrement de produit commence par une ligne d'essai non publiée, transfère les photos, puis publie. En cas d'échec, les fichiers déjà chargés et la ligne brouillon sont supprimés.
 - Les photos des produits réels et les pièces d'identité ne sont pas copiées vers les buckets d'essai.
@@ -99,9 +102,11 @@ Sur une base Supabase de développement :
 4. publier un produit et vérifier le retour de photo sur un deuxième appareil ;
 5. créer une commande puis effectuer toutes les transitions autorisées ;
 6. confirmer que le paiement reste toujours `simulation` ;
-7. vérifier qu'un compte non participant ne peut ni lire la commande ni sa preuve photo ;
-8. vérifier qu'un compte suspendu ne peut ni créer de produit ni agir sur une commande ;
-9. exécuter le build et le dry-run Cloudflare.
+7. confirmer qu'une livraison ne peut être marquée livrée sans preuve photo privée reliée au bon dossier ;
+8. vérifier qu'un compte non participant ne peut ni lire la commande ni sa preuve photo ;
+9. vérifier que le stock est restauré après refus ou annulation avant expédition ;
+10. vérifier qu'un compte suspendu ne peut ni créer de produit ni agir sur une commande ;
+11. exécuter le build et le dry-run Cloudflare.
 
 ## 8. Conditions d'activation
 
