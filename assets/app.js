@@ -969,14 +969,17 @@ async function blocDoubleProtection() {
   if (error) return zone;
   const actifs = (f.totp || []).filter(x => x.status === 'verified');
   if (actifs.length) {
+    const retrait = moi.role === 'fondateur'
+      ? h('p', {class: 'meta'}, 'Le TOTP du compte fondateur est obligatoire. Sa désactivation est bloquée dans l’application.')
+      : h('button', {class: 'bouton bouton-petit bouton-danger', onclick: async () => {
+          if (!confirm('Retirer la double protection ? Votre compte sera moins protégé.')) return;
+          const {error} = await sb.auth.mfa.unenroll({factorId: actifs[0].id});
+          if (error) return alert(erreurLisible(error));
+          vueProfil();
+        }}, 'Retirer');
     zone.append(h('div', {class: 'ligne'}, h('div', {}, h('strong', {}, '🛡 Double protection active'),
       h('p', {class: 'meta'}, 'Un code à 6 chiffres est demandé à chaque connexion.' + (moi.role === 'fondateur' ? ' Sans ce code, l’espace privé reste fermé.' : ''))),
-      h('button', {class: 'bouton bouton-petit bouton-danger', onclick: async () => {
-        if (!confirm('Retirer la double protection ? Votre compte sera moins protégé.')) return;
-        const {error} = await sb.auth.mfa.unenroll({factorId: actifs[0].id});
-        if (error) return alert(erreurLisible(error));
-        vueProfil();
-      }}, 'Retirer')));
+      retrait));
     return zone;
   }
   const msg = h('div');
