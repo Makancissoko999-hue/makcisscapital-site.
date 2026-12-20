@@ -809,3 +809,35 @@ La matrice discutée pour MAKCISS CAPITAL prévoyait les espaces Client, Vendeur
 - Garder le fondateur comme rôle de souveraineté, avec MFA obligatoire à mettre en place avant de créer des comptes administrateurs délégués.
 
 Cet écart n'est pas nécessairement un défaut du code actuel : il indique que la matrice initiale n'est pas encore implémentée comme six espaces indépendants. Une confirmation de la séparation métier est nécessaire avant d'étendre l'enum, les pages et les policies RLS. Aucune valeur de rôle n'a été ajoutée.
+
+
+## 36. Livraison : suivi de commande présent, rémunération et planning absents du modèle versionné
+
+### Capacités déjà présentes
+Le flux de livraison est intégré à la commande existante :
+- un fondateur attribue `livreur_id` ;
+- le livreur assigné peut passer la commande à `en_livraison` ;
+- il confirme ensuite la remise avec une preuve ;
+- notifications et journal suivent l'attribution et les étapes.
+
+### Éléments métier non retrouvés dans le schéma versionné
+La table `commandes` ne contient pas de frais de livraison, de rémunération du livreur, de tarif par mission, de contrat mensuel ni de référence de paiement au livreur. Je n'ai pas retrouvé de table ou fonction versionnée qui gère :
+- le choix du livreur entre paiement par mission et forfait mensuel ;
+- le calcul de rémunération par course ;
+- la limite du tarif de livraison définie pour le corridor Mali ;
+- le planning de travail et les jours de repos (5 jours de travail / 2 jours de repos) ;
+- le versement ou la validation des rémunérations des livreurs.
+
+La page `livrer.html` présente le recrutement et la livraison avec preuve photo, mais ne documente pas ces mécanismes de rémunération dans le parcours membre.
+
+### Conséquence
+Le système sait affecter et suivre un livreur, mais il ne permet pas encore de gérer automatiquement le coût logistique, la dette envers le livreur, ni ses préférences de contrat et de disponibilité. Le portefeuille actuel ne doit pas être interprété comme un système de paie du livreur.
+
+### Correction recommandée
+- Conserver `commandes` comme source de vérité de la livraison.
+- Définir les règles de frais de livraison et de rémunération avant d'ajouter des colonnes ou fonctions : qui paie, quand le montant est arrêté, comment gérer les annulations, les livraisons échouées et les remboursements.
+- Ajouter les informations de rémunération et d'accord du livreur dans un sous-ensemble séparé et clairement autorisé si elles sont individuelles, mais éviter une seconde table de suivi de livraison.
+- N'afficher au livreur que ses propres missions, ses conditions et ses paiements ; le vendeur et le client ne doivent pas consulter son dossier de rémunération.
+- Ajouter tests de calcul par mission, forfait mensuel, limites de frais, jours de repos, annulation et confirmation de paiement. Aucun agent ne doit déclencher de paiement ou de transfert sans validation humaine du fondateur.
+
+Aucun modèle de rémunération ou planning livreur n'a été ajouté. Le constat porte sur les objets versionnés ; la base réelle doit être comparée avant de conclure à l'absence en production.
