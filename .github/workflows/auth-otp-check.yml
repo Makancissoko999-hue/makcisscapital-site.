@@ -2,7 +2,8 @@ name: Auth OTP migration checks
 on:
   push:
     branches:
-      - feature/auth-otp-email-sms\n      - feature/country-aware-onboarding-wallet-2026-12
+      - feature/auth-otp-email-sms
+      - feature/country-aware-onboarding-wallet-2026-12
     paths:
       - 'assets/**'
       - 'app.html'
