@@ -487,3 +487,26 @@ Ne pas créer une seconde commande, ni une nouvelle table parallèle de livraiso
 Il ne faut pas simplement retirer la policy actuelle tout de suite : les écrans commandes, portefeuille, reçus, notifications et discussions utilisent les lectures existantes. La correction doit être livrée dans cet ordre : créer les lectures limitées, adapter et tester tous les écrans, vérifier les accès Storage des preuves, puis seulement réduire les droits de lecture directs. Le changement de policy ne doit intervenir qu'une fois le front-end compatible et les scénarios RLS verts.
 
 Aucun changement de policy, de données personnelles ou de migration de production n'a été exécuté pendant cet audit.
+
+
+## 24. Intégrité des coordonnées de livraison et des preuves dans les UPDATE de commande
+
+La fonction trigger `avancer_commande()` compare les champs suivants pour interdire leur modification par un membre ordinaire : `client_id`, `vendeur_id`, `produit_id`, `quantite`, `prix_unitaire` et `devise`. Elle verrouille également le changement de `livreur_id` aux membres ordinaires et valide les transitions de statut selon le rôle.
+
+En revanche, la comparaison n'inclut pas explicitement `adresse_livraison`, `telephone_livraison`, `note` ni `preuve_livraison`. La policy UPDATE `faire avancer` autorise le client, le vendeur, le livreur assigné ou le fondateur à mettre à jour la ligne. Un appel API direct peut donc tenter de modifier ces champs hors des boutons proposés par le front-end.
+
+### Risques
+- Le vendeur ou le livreur pourrait modifier l'adresse ou le téléphone après création, y compris pour détourner une remise ou altérer le contact prévu.
+- Le client pourrait changer les coordonnées après acceptation sans que le vendeur/livreur ait nécessairement validé ce changement.
+- Une preuve de livraison déjà enregistrée pourrait être remplacée par un autre chemin tant que la logique générale de transition ne bloque pas ce champ.
+- La note de commande peut être modifiée par un participant sans règle explicite, ce qui pourrait changer les instructions logistiques après coup.
+
+### Correction recommandée
+- Ajouter une liste blanche de champs modifiables selon rôle et état, dans la fonction trigger existante ; ne pas se fier aux champs désactivés dans l'interface.
+- Geler adresse, téléphone et note à l'acceptation, sauf procédure explicite de modification par le client avec confirmation requise du vendeur et du livreur.
+- Autoriser `preuve_livraison` uniquement au livreur assigné, une fois la commande en `en_livraison`, vers un fichier réellement présent dans le bucket `preuves` sous le dossier de la commande.
+- Après passage à `livree`, rendre le chemin de preuve immuable pour les membres ordinaires ; une correction du fondateur doit être journalisée.
+- Ajouter des tests RLS/trigger négatifs : vendeur modifie adresse, livreur modifie téléphone, client modifie l'adresse après acceptation, participant remplace une preuve, membre change le montant ou le vendeur. Chaque action non autorisée doit être refusée.
+- Garder le workflow de commande existant et faire correspondre les modifications aux nouveaux contrats de lecture différenciés décrits à la section 23.
+
+Aucun changement de trigger n'a été exécuté.
