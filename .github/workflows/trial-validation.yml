@@ -69,6 +69,9 @@ jobs:
               assert phrase in app, f"Application invariant missing: {phrase}"
 
           assert "trialModeEnabled: false" in config, "Trial flag must remain disabled before database validation"
+          assert "['essai', 'Mode essai']" in app, "Trial entry must be visible to unverified users when enabled"
+          assert "['verification', 'Identité']" in app, "Identity verification must remain available beside the trial"
+          assert "moi.statut !== 'suspendu'" in app, "Suspended users must not enter the trial"
           assert "'essai-produits',\n  false" in migration, "Trial product image bucket must be private"
           assert "'essai-preuves', 'essai-preuves', false" in migration, "Trial delivery proof bucket must be private"
           assert "CHECK (paiement_statut = 'simulation')" in migration
