@@ -7,6 +7,7 @@ on:
       - 'assets/app.js'
       - 'assets/app.css'
       - 'assets/style.css'
+      - 'assets/config.js'
       - 'supabase/migration52_mode_essai.sql'
       - 'supabase/tests/scenario_mode_essai.sql'
       - 'scripts/**'
@@ -18,6 +19,7 @@ on:
       - 'assets/app.js'
       - 'assets/app.css'
       - 'assets/style.css'
+      - 'assets/config.js'
       - 'supabase/migration52_mode_essai.sql'
       - 'supabase/tests/scenario_mode_essai.sql'
       - 'scripts/**'
@@ -44,6 +46,8 @@ jobs:
           grep -F 'Modifier les photos' assets/app.js
           grep -F 'Confirmer livraison avec photo' assets/app.js
           grep -F 'simuler_paiement' assets/app.js
+          grep -F 'async function urlPhotoEssai' assets/app.js
+          grep -F 'createSignedUrl(chemin, 3600)' assets/app.js
           grep -F 'trialModeEnabled: false' assets/config.js
           grep -F 'CREATE TABLE IF NOT EXISTS public.essai_sessions' supabase/migration52_mode_essai.sql
           grep -F 'CREATE TABLE IF NOT EXISTS public.essai_commandes' supabase/migration52_mode_essai.sql
@@ -51,14 +55,26 @@ jobs:
           grep -F "WHEN 'simuler_paiement' THEN" supabase/migration52_mode_essai.sql
           grep -F "s.role_actif IN ('vendeur', 'fournisseur')" supabase/migration52_mode_essai.sql
           grep -F "s.role_actif = 'livreur'" supabase/migration52_mode_essai.sql
-          grep -F "CREATE POLICY \"Essai proof read participants\"" supabase/migration52_mode_essai.sql
-          grep -F "public.essai_commandes c" supabase/migration52_mode_essai.sql
-          grep -F 'essai-preuves' supabase/migration52_mode_essai.sql
-          grep -F "essai_sessions" supabase/tests/scenario_mode_essai.sql
-          grep -F 'Paiement simulé' supabase/tests/scenario_mode_essai.sql || true
+          grep -F 'Essai read product photo' supabase/migration52_mode_essai.sql
+          grep -F 'Essai proof read participants' supabase/migration52_mode_essai.sql
+          grep -F 'adresse_livraison text NOT NULL' supabase/migration52_mode_essai.sql
+          grep -F 'p_adresse_livraison text' supabase/migration52_mode_essai.sql
+          grep -F 'stock_disponible = stock_disponible + v_commande.quantite' supabase/migration52_mode_essai.sql
+          grep -F 'Essai read product photo' supabase/tests/scenario_mode_essai.sql
+          grep -F 'adresse_livraison' supabase/tests/scenario_mode_essai.sql
+          grep -F 'stock_disponible = stock_disponible + v_commande.quantite' supabase/tests/scenario_mode_essai.sql
           grep -F 'filter:none !important' assets/app.css
           grep -F 'content:none !important' assets/app.css
           grep -F 'background:#E5E8F0' assets/style.css
+          python3 - <<'PY'
+          from pathlib import Path
+          sql = Path("supabase/migration52_mode_essai.sql").read_text()
+          assert sql.count("COMMIT;") == 1, "migration must contain exactly one COMMIT"
+          assert sql.count("CREATE OR REPLACE FUNCTION public.essai_commande_creer(") == 1, "duplicate create-order function"
+          assert "devise text NOT NULL CHECK (devise ~ '^[A-Z]{3}$')," in sql, "invalid currency constraint"
+          assert "^[A-Z]{3}  statut" not in sql, "malformed currency/status definition"
+          assert "essai_commande_creer(uuid, integer, text)" in sql, "RPC signature mismatch"
+          PY
       - name: Build the static application
         run: python3 scripts/construire.py
       - name: Validate Cloudflare Worker without deploying
