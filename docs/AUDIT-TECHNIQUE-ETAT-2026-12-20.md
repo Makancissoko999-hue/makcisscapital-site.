@@ -208,3 +208,38 @@ Code de l'application `assets/app.js`, schéma de base `supabase/schema.sql`, mi
 Le fichier `supabase/tests/diagnostic_flux_commercial.sql` est un diagnostic strictement en lecture seule. Il contrôle la présence du registre direct des paiements, les fonctions RPC, les règles RLS, les politiques Storage, le bucket de preuves, les triggers et les colonnes de livraison/commission.
 
 **Aucune migration commerciale n'a été exécutée et aucun flux financier ou droit de production n'a été modifié.** Les corrections de code resteront bloquées jusqu'à comparaison de ces résultats avec la base réelle, afin de ne pas écraser une migration manuelle ou casser un parcours déjà utilisé.
+
+
+## 10. Audit des privilèges des agents, fonctions SECURITY DEFINER et gouvernance
+
+### Contrôles confirmés dans le code
+
+- `est_fondateur()` vérifie le rôle fondateur actif et, si un facteur MFA est vérifié, exige un JWT `aal2`. C'est la barrière centrale des opérations du fondateur.
+- `confirmer_paiement()` exige `est_fondateur()`. Les vendeurs peuvent uniquement déclarer un paiement avec une référence ; ils ne peuvent pas confirmer leur propre paiement.
+- `agent_tresorier()` crée les factures d'abonnement, relance les factures en attente et déclenche des alertes pour les retards et les paiements déclarés. Le code examiné ne lui donne pas de fonction d'encaissement, de transfert, de confirmation ou d'annulation.
+- `agent_negociateur()` prépare des brouillons. `valider_message_affaire()` exige le fondateur et la double protection pour faire partir les propositions manuelles.
+- L'envoi automatique fournisseur est conditionné à `prive_config.envoi_auto = oui`, désactivé par défaut, et plafonné par un quota configuré par le fondateur. Le code de prise en charge exige le contexte serveur. Cette capacité reste une délégation d'envoi externe : elle doit être considérée comme une action commerciale engageante, même si elle ne touche pas aux fonds.
+- Les fonctions de commande et de commission s'exécutent côté base et non à partir des prix envoyés par le navigateur.
+
+### Risque prioritaire : clés d'agents non cloisonnées par mission
+
+La table `prive_cles_agents` conserve une empreinte SHA-256 de la clé aléatoire. La fonction `agent_deposer(p_cle, p_table, p_lignes)` valide qu'une clé existe et n'est pas révoquée, puis autorise quatre destinations : `prive_radar`, `prive_actualites`, `prive_agents`, `prive_academie`.
+
+Constat : la fonction ne compare pas le nom de la clé (`prive_cles_agents.nom`) à une identité d'agent autorisée, et ne limite pas la destination selon cette identité. Une clé valide peut donc, dans le code actuel, déposer des données dans toutes les destinations autorisées, y compris modifier l'état et le résultat d'autres agents via `prive_agents`. Un agent ou un poste compromis pourrait ainsi falsifier le statut d'un autre agent ou publier des données dans une autre zone de travail. La clé est forte cryptographiquement, mais son périmètre d'autorisation est trop large.
+
+**Correction recommandée :** remplacer l'autorisation globale par une matrice serveur clé → agent → tables/actions autorisées, vérifiée dans la fonction SQL. Les identifiants d'agent et tables cibles doivent être déterminés côté serveur ou validés contre cette matrice ; ne jamais faire confiance au seul nom envoyé par le client. Séparer au minimum les droits d'écriture Radar, actualités, état d'agent et Académie. Ajouter tests négatifs : clé Radar ne peut écrire que dans Radar ; clé Veille ne peut pas modifier le statut du Trésorier ; clé révoquée échoue ; aucune clé agent ne peut écrire dans les tables financières, profils, commandes ou configuration.
+
+### Risque de supervision : un agent peut écrire son propre statut
+
+Même après cloisonnement par mission, les agents doivent uniquement pouvoir mettre à jour leur propre état et ne pas pouvoir déclarer un succès pour un autre agent. Les statuts critiques devraient être calculés à partir d'exécutions serveur identifiées et journalisées, pas librement fournis dans le JSON d'un agent.
+
+### Contrôles complémentaires à terminer
+
+- Auditer les fonctions `SECURITY DEFINER` restantes pour chaque fonction : droits EXECUTE, vérification de l'identité, paramètres, `search_path`, données retournées, possibilités d'abus et journalisation.
+- Vérifier les droits effectifs dans Supabase production : les migrations seules ne prouvent pas que les mêmes privilèges sont actuellement déployés.
+- Vérifier les secrets de service et leur exposition dans GitHub Actions, Cloudflare Worker, Supabase Edge Functions et les variables d'environnement ; ne jamais afficher ni copier les valeurs de secrets dans les rapports.
+- Ajouter des tests d'isolation des clés agents et des tests de refus pour les fonctions financières.
+- Vérifier le réglage de l'envoi automatique en production avant de considérer les invitations externes comme manuelles ou automatiques.
+
+### État
+Ce constat est une analyse statique des migrations et du code sur la branche d'audit. Aucun secret n'a été lu ni révélé. Aucune clé n'a été révoquée, aucune fonction SQL n'a été modifiée et aucune migration n'a été exécutée.
