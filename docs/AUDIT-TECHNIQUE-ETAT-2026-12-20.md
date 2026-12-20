@@ -417,3 +417,24 @@ Définir explicitement l'instant où le taux est acquis :
 Pour une tarification prévisible, la solution technique recommandée est de snapshotter le taux et le code de formule dans la commande au moment que la règle métier choisira, puis de facturer exclusivement depuis ce snapshot. Le changement de formule s'appliquerait alors aux nouvelles commandes, sans modifier les commandes déjà engagées.
 
 Aucune modification de table ou règle de commission n'a été appliquée : cette correction dépend de la règle contractuelle à retenir et doit être couverte par un scénario SQL avec changement de formule entre commande et livraison.
+
+
+## 21. Preuve de livraison : la base valide actuellement une chaîne, pas le fichier
+
+### Constat vérifié
+- `avancer_commande()` exige seulement que `preuve_livraison` ne soit pas vide lorsque le livreur passe la commande à `livree`.
+- La politique Storage `preuves envoi` limite correctement l'upload au livreur attribué et au dossier de la commande.
+- Toutefois, le trigger de commande ne vérifie pas que le chemin `preuve_livraison` correspond à un objet réellement présent dans le bucket `preuves`, ni que cet objet a été envoyé par le livreur assigné.
+- Le scénario `scenario_complet.sql` utilise une valeur de test `<commande-id>/preuve.jpg` sans insérer de véritable objet de stockage. Le scénario teste donc la présence d'un texte, pas l'existence ni l'origine de la photo.
+
+### Impact
+Un livreur attribué peut, par appel direct à l'API, fournir un chemin fictif non vide et faire passer la commande à `livree`. Le trigger de commission s'exécute ensuite sur cette transition. Le scénario ne prouve pas qu'une livraison frauduleuse s'est produite en production ; il démontre que cette situation n'est pas empêchée par la validation SQL actuelle.
+
+### Correction recommandée
+- Dans le trigger existant, vérifier qu'un objet `storage.objects` existe dans le bucket `preuves`, sous le dossier de l'ID de cette commande.
+- Vérifier l'ownership / l'identité de l'uploader quand la colonne de stockage le permet, et ne pas accepter le simple texte fourni par le navigateur.
+- Empêcher le remplacement de la preuve après livraison, sauf action de correction du fondateur journalisée.
+- Adapter le scénario SQL pour créer une preuve de test réellement présente (ou utiliser un test d'intégration Storage), puis vérifier les cas : chemin fictif refusé, autre commande refusée, autre uploader refusé, vraie photo du livreur assigné acceptée.
+- Garder le nom du champ `preuve_livraison` et le bucket `preuves` existants ; corriger le contrôle à leur emplacement au lieu de créer un second système de preuves.
+
+Aucune modification de trigger ou de données n'a été exécutée à ce stade.
