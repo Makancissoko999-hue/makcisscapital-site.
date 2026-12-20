@@ -38,6 +38,8 @@ jobs:
           grep -F '<script src="assets/config.js" defer></script>' app.html
           grep -F '<script type="module" src="assets/app.js"></script>' app.html
           grep -F 'smsOtpEnabled: false' assets/config.js
+          grep -F "const retrait = moi.role === 'fondateur'" assets/app.js
+          grep -F 'Le TOTP du compte fondateur est obligatoire.' assets/app.js
       - name: Run the production build
         run: python3 scripts/construire.py
       - name: Verify the generated entry points
