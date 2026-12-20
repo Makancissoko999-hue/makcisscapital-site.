@@ -1945,7 +1945,9 @@ async function vueDemandes() {
         h('div', {class: 'ligne'}, h('h3', {}, d.titre), h('span', {class: 'etat ' + (d.statut === 'ouverte' ? 'etat-construction' : 'etat-service')}, d.statut === 'ouverte' ? 'Recherche en cours' : d.statut === 'trouvee' ? 'Trouvé' : 'Fermée')),
         h('p', {class: 'meta'}, [d.categorie, d.quantite, d.pays, d.budget != null ? 'budget ' + argent(d.budget, d.devise) : null].filter(Boolean).join(' · ')),
         trouves.length ? h('div', {class: 'grille-produits', style: 'margin-top:.7rem'}, trouves.map(c => h('a', {class: 'produit', href: '#produit/' + c.produit.id},
-          h('div', {class: 'produit-image', style: c.produit.photos[0] ? `background-image:url("${photoPublique(c.produit.photos[0])}")` : null}, c.produit.photos[0] ? null : 'Pas de photo'),
+          h('div', {class: 'produit-image'}, c.produit.photos[0]
+            ? h('img', {src: photoPublique(c.produit.photos[0]), alt: c.produit.titre, loading: 'lazy', decoding: 'async'})
+            : 'Pas de photo'),
           h('div', {class: 'produit-corps'}, h('h3', {}, c.produit.titre), h('span', {class: 'prix'}, argent(c.produit.prix, c.produit.devise), h('span', {class: 'meta'}, ' / ' + c.produit.unite)))))) :
           h('p', {class: 'meta'}, d.statut === 'ouverte' ? 'Pas encore de produit trouvé. Les vendeurs voient votre recherche et peuvent vous écrire.' : ''),
         d.statut === 'ouverte' ? h('div', {class: 'actions'},
