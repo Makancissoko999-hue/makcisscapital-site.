@@ -278,3 +278,9 @@ Sur la tête `adbc949f6ca8ba0a6480f37733a790f3f117842b` :
 - `Build fingerprinted MAKCISS site assets` : réussi, y compris construction du site, vérification des fichiers générés et étape de commit des bundles.
 - PR n° 1 : toujours ouverte, brouillon, non fusionnée ; branche marquée mergeable.
 - Aucun déploiement de production effectué. Les migrations SQL ajoutées restent des diagnostics ou propositions non exécutés.
+
+
+### Précision sur les deux types d'affaires et de commission
+- **Affaire Radar / marché public :** le message du Négociateur affiche le pourcentage d'apport ; le vendeur peut contre-proposer, et cette fonction est explicitement limitée à `genre = 'radar'`. Le fondateur peut décider ou définir à l'avance un seuil d'acceptation automatique.
+- **Affaire Demande / acheteur de la marketplace :** le message vendeur indique que « la commission MAKCISS habituelle s'applique quand la vente est livrée », mais n'affiche pas dans ce message le taux précis ni un mécanisme de contre-proposition équivalent. La commission catalogue est ensuite facturée par le trigger de commande, au taux de la formule vendeur lue au passage à `livree`.
+- Ces deux mécanismes ont des finalités différentes : commission d'apport sur le marché gagné d'un côté, commission de vente catalogue de l'autre. Ils ne doivent pas être fusionnés. Le point à corriger est la preuve d'acceptation des conditions exactes applicables à chaque parcours, pas la création d'une troisième commission.
