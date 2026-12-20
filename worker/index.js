@@ -291,11 +291,15 @@ async function apiVeille(req, env) {
 
 // Journal des erreurs audio : collecte publique limitée, consultation interdite depuis Internet.
 async function apiDiagSon(req, env) {
-  if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors(req) });
-  const headers = { ...cors(req), "Cache-Control": "no-store" };
+  const origine = req.headers.get("origin") || "";
+  const headers = { ...cors(req), "Cache-Control": "no-store", "Vary": "Origin" };
+  if (!ORIGINES.includes(origine)) return new Response("Origine refusée", { status: 403, headers });
+  if (req.method === "OPTIONS") return new Response(null, { status: 204, headers });
   if (req.method !== "POST") {
     return new Response("Méthode refusée", { status: 405, headers: { ...headers, "Allow": "POST, OPTIONS" } });
   }
+  const type = (req.headers.get("content-type") || "").split(";")[0].trim().toLowerCase();
+  if (type !== "text/plain") return new Response("Type de contenu refusé", { status: 415, headers });
   const taille = Number(req.headers.get("content-length") || 0);
   if (taille > 2048) return new Response("Demande trop volumineuse", { status: 413, headers });
 
