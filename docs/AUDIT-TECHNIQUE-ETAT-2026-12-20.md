@@ -585,3 +585,30 @@ Le parcours standard autorise le client à annuler seulement une commande encore
 **Correction recommandée :** compléter le trigger de stock existant avec une restitution idempotente uniquement lors d'une transition valide `acceptee → annulee`, après verrouillage de la commande et du produit, et journaliser le geste administratif. Ne pas restaurer deux fois le stock en cas de répétition de requête ; ajouter un test de double annulation, de commande nouvelle annulée et de commande livrée. Une commande déjà livrée ne doit jamais recréditer le stock par cette règle.
 
 Aucune restitution de stock n'a été exécutée ni ajoutée à ce stade ; l'annulation post-acceptation reste à formaliser comme opération administrative.
+
+
+## 28. Bucket `preuves` partagé entre justificatifs de livraison et reçus de paiement
+
+### Constat dans les fichiers versionnés
+
+Le schéma crée un seul bucket privé `preuves` et deux règles principales :
+- lecture : le client, le vendeur, le livreur affecté et le fondateur peuvent lire les objets rangés dans le dossier de la commande ;
+- dépôt : seul le livreur affecté à la commande peut envoyer un objet dans ce dossier.
+
+Deux parcours utilisent pourtant ce même bucket :
+- le livreur envoie la photo de livraison depuis `carteCommande()` ;
+- le client peut joindre une photo du reçu de paiement depuis `vuePortefeuille()`, avec un chemin de type `<commande-id>/paiement-...`.
+
+La règle de dépôt versionnée ne permet pas au client de téléverser ce reçu ; le champ étant présenté comme conseillé et non obligatoire, la déclaration de paiement sans photo peut rester utilisable, mais le justificatif joint risque d'être refusé. Aucun droit distinct de dépôt de reçu par le client n'a été retrouvé dans les migrations conservées.
+
+### Confidentialité secondaire
+La règle de lecture donne aussi au livreur accès à tous les fichiers du dossier de commande, y compris les reçus de paiement qui y seraient déposés après ajout d'une permission. Un justificatif de paiement peut contenir des informations personnelles ou financières qui ne sont pas nécessaires au livreur.
+
+### Correction recommandée
+- Séparer les usages par espace de chemin ou par bucket : preuve de livraison réservée au livreur assigné ; reçu de paiement déposé par le client et visible seulement par le client, le vendeur bénéficiaire et le fondateur.
+- Si le bucket existant est conservé, utiliser un chemin différencié et des politiques fondées sur le dossier + le type de pièce ; ne pas laisser la politique générale de lecture donner accès au reçu au livreur.
+- Modifier l'upload portefeuille pour respecter le chemin retenu et contrôler l'erreur Storage avant d'appeler `declarer_paiement_commande`.
+- Ajouter tests d'accès négatifs : livreur ne lit pas le reçu de paiement ; vendeur ne remplace pas la preuve de livraison ; client ne peut pas déposer une preuve de livraison ; client peut déposer son reçu de paiement ; vendeur peut lire uniquement le reçu de son propre paiement.
+- Le diagnostic commercial en lecture seule retourne déjà les politiques Storage appliquées au bucket `preuves`. L'exécuter dans la base de production avant de conclure, car un droit ajouté manuellement dans Supabase pourrait ne pas être présent dans le dépôt.
+
+Aucune policy Storage ou pièce stockée n'a été modifiée.
