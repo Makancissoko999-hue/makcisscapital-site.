@@ -841,3 +841,47 @@ Le système sait affecter et suivre un livreur, mais il ne permet pas encore de 
 - Ajouter tests de calcul par mission, forfait mensuel, limites de frais, jours de repos, annulation et confirmation de paiement. Aucun agent ne doit déclencher de paiement ou de transfert sans validation humaine du fondateur.
 
 Aucun modèle de rémunération ou planning livreur n'a été ajouté. Le constat porte sur les objets versionnés ; la base réelle doit être comparée avant de conclure à l'absence en production.
+
+
+## 32. Nouveaux contrôles : Courtier, désinscription et concurrence
+
+### 32.1. Confidentialité du texte libre dans le Courtier
+La RPC `public.demandes_ouvertes()` est une fonction `SECURITY DEFINER` exécutable par les membres authentifiés. Elle retourne `details` sans filtrage aux vendeurs actifs. Or le formulaire `Je cherche` dit que le nom et le téléphone ne sont jamais montrés aux vendeurs et invite le client à préciser qualité, couleur, taille et délai. Le texte peut cependant contenir téléphone, email, adresse ou autres coordonnées libres.
+
+**Impact :** les colonnes d'identité sont masquées, mais le contenu libre peut révéler indirectement l'identité et les coordonnées. C'est une exposition par contrat de données, pas une preuve qu'un membre a déjà publié un numéro.
+
+**Correction :** ne plus retourner `details` dans le contrat vendeur de `demandes_ouvertes()`. Garder le texte complet visible au client et au traitement interne. Si certaines précisions sont utiles aux vendeurs, définir des champs structurés explicitement autorisés (qualité, couleur, taille, délai) ou un résumé nettoyé côté serveur, sans prétendre qu'un filtre regex garantit l'anonymisation. Adapter l'écran vendeur et les scénarios RLS/API. Ne pas créer de second système de demande.
+
+### 32.2. Désinscription déclenchée par le simple chargement du lien
+Le jeton de désinscription est un UUID généré par `gen_random_uuid()`, unique dans `affaires`. C'est une bonne protection contre la devinette. En revanche, la page `desinscription.html` charge `assets/site.js`, dont le code appelle automatiquement `se_desinscrire(p_jeton)` dès le chargement de la page. Aucun bouton de confirmation ni méthode POST explicite ne précède l'appel.
+
+La RPC ajoute définitivement l'adresse à `prive_desinscriptions` et marque les invitations concernées comme refusées. Un scanner de sécurité email, un aperçu automatique ou un robot ouvrant les liens peut donc désinscrire le fournisseur sans action humaine intentionnelle.
+
+**Correction :** le GET initial doit uniquement afficher une page de confirmation et ne rien modifier. Un bouton explicite doit déclencher une action POST/RPC, avec jeton dans le corps et confirmation de résultat. Prévoir un écran idempotent : une adresse déjà désinscrite reste désinscrite, sans erreur. Garder le jeton UUID existant et la même liste d'opposition.
+
+### 32.3. Vérifications d'identité : contrôle concurrent non atomique
+Le trigger `preparer_verification()` recherche une vérification `en_attente` pour le membre, puis autorise l'insertion. L'index `(profil_id)` n'impose pas l'unicité d'une vérification en attente. Deux transactions peuvent effectuer le contrôle avant que l'une d'elles ait inséré sa ligne.
+
+**Correction :** ajouter une contrainte unique partielle sur `profil_id` pour `statut = 'en_attente'`, après diagnostic des éventuels doublons existants. Intercepter la violation de contrainte pour renvoyer un message lisible. Ajouter un scénario à deux sessions concurrentes. Garder l'historique des vérifications refusées/validées.
+
+### 32.4. Courtier : création concurrente de conversation
+`proposer_a_demande(p_demande)` recherche une conversation existante pour le vendeur et la demande, puis crée une conversation si elle n'en trouve pas. Aucun index unique ne garantit dans les objets versionnés qu'une seule conversation de demande puisse être créée par vendeur et demande. Deux appels simultanés peuvent donc créer deux conversations et envoyer deux notifications.
+
+**Correction :** ajouter une contrainte d'unicité correspondant à l'identité vendeur + demande dans la structure existante, ou une table de participants/association si le schéma actuel ne peut pas porter cette unicité. Utiliser un verrou transactionnel et traiter le conflit avec récupération de l'identifiant existant. Avant migration, détecter et fusionner/préserver les doublons existants sans perdre les messages.
+
+### 32.5. Partenariats : quotas globaux manipulables par concurrence et absence d'IP rate limit
+`preparer_partenariat()` compte les demandes de la même adresse email dans les dernières 24 heures (maximum 5) et toutes les demandes dans la dernière heure (maximum 60), puis autorise l'insertion. Le comptage n'est pas protégé par verrou atomique : plusieurs transactions peuvent constater un compteur inférieur au seuil puis insérer en parallèle. Le quota global ne différencie pas les adresses IP / origines ; un acteur peut consommer la capacité commune avec plusieurs emails.
+
+**Correction :** conserver les plafonds métier, les rendre atomiques avec une table de compteurs/clé de fenêtre et verrouillage ou une autre stratégie résistante à la concurrence. Ajouter une limite de débit Cloudflare au formulaire public et éventuellement Turnstile comme seconde barrière. Ne pas utiliser l'adresse IP comme seule identité du partenaire. Ajouter tests de rafale concurrente et d'épuisement du quota.
+
+### 32.6. Contrôles de fréquence généraux
+La fonction `freiner()` compte les lignes existantes pour une identité et une période, sans verrouillage/advisory lock par identité. Elle limite par utilisateur authentifié ; quand `auth.uid()` est NULL, elle ne compte rien et retourne immédiatement. Les triggers existants sont surtout attachés à des actions authenticated, mais le même helper ne doit pas être réutilisé pour protéger seul une action anonyme.
+
+**Correction :** garder les limites et ajouter une réservation atomique par clé de quota/identité/fenêtre. Pour les routes publiques, appliquer une limite réseau à l'edge (Cloudflare) et un contrôle applicatif distinct. Un quota ne doit jamais pouvoir être contourné en ouvrant plusieurs connexions simultanées.
+
+### 32.7. Ce qui est déjà correctement limité
+- `agent_passage()`, `alerter()` et les fonctions de notification internes sont révoquées des rôles `public`, `anon`, `authenticated` dans les migrations consultées.
+- `invitations_pretes()` et `marquer_invitation_envoyee()` sont accordées uniquement à `service_role`.
+- `se_desinscrire(uuid)` est publique (anon/authenticated) par conception afin de fonctionner sans compte, mais le jeton doit rester non devinable et le GET ne doit pas muter l'état.
+
+Ces constats sont basés sur les fichiers versionnés. Ils ne remplacent pas la lecture des policies, contraintes et fonctions effectivement installées dans Supabase production.
