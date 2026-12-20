@@ -2036,12 +2036,20 @@ function carteVideo(v, jaime, obs, source) {
     h('div', {class: 'tv-infos'}, h('strong', {}, v.auteur_affiche || 'Membre MAKCISS'), h('h3', {}, v.titre), v.legende ? h('p', {}, v.legende) : null,
       v.produit_id ? h('a', {class: 'bouton bouton-petit bouton-plein', href: '#produit/' + v.produit_id}, 'Voir le produit') : null),
     h('div', {class: 'tv-actions'}, coeur, son, partager, h('span', {class: 'tv-vues'}, '👁 ' + v.nb_vues)),
-    v.auteur_id === moi.id || moi.role === 'fondateur' ? h('button', {class: 'tv-supprimer', onclick: async () => {
+    v.auteur_id === moi.id || moi.role === 'fondateur' ? h('button', {class: 'tv-supprimer', onclick: async e => {
       if (!confirm('Supprimer cette vidéo ?')) return;
-      const {error: erreurLigne} = await sb.from('videos').delete().eq('id', v.id);
-      if (erreurLigne) return alerte(erreurLisible(erreurLigne));
+      const carte = e.currentTarget.closest('.tv-carte');
+      const {data: supprimees, error: erreurLigne} = await sb.from('videos').delete().eq('id', v.id).select('id');
+      if (erreurLigne || !supprimees?.length) {
+        carte.appendChild(alerte(erreurLigne ? erreurLisible(erreurLigne) : 'Suppression refusée : vérifiez vos droits.'));
+        return;
+      }
       const {error: erreurFichier} = await sb.storage.from('videos').remove([v.chemin]);
-      if (erreurFichier) console.error('MAXIS TV : fichier vidéo non supprimé', erreurFichier);
+      if (erreurFichier) {
+        carte.appendChild(alerte('La vidéo est retirée du fil, mais son fichier n’a pas été supprimé. Réessayez depuis votre espace.'));
+        console.error('MAXIS TV : fichier vidéo non supprimé', erreurFichier);
+        return;
+      }
       vueTV();
     }}, 'Supprimer') : null);
 }
