@@ -70,7 +70,7 @@ Le retrait du champ mot de passe dans le site n'empêche pas un appel direct à 
 
 La solution compatible avec l'offre Free est le hook **Custom Access Token**. Supabase fournit à ce hook `authentication_method` et les méthodes d'authentification présentes dans `claims.amr`. Le hook peut retourner une erreur HTTP 403 et empêcher l'émission du jeton. Le hook **Password Verification Attempt**, qui paraît plus direct, est réservé aux offres Teams et Enterprise : ne pas le retenir pour ce projet Free.
 
-La fonction est versionnée dans `supabase/migration51_auth_otp_only_hook.sql`. Elle :
+La fonction `public.makciss_access_token_otp_only(jsonb)` a été créée en base par la migration `auth_otp_only_hook` (version `20261220184153`) depuis `supabase/migration51_auth_otp_only_hook.sql`. Elle reste inactive tant que le hook n'est pas sélectionné dans le Dashboard. Elle :
 - accepte les premiers facteurs `otp` et `email/signup` seulement si aucun marqueur legacy n'est présent dans `claims.amr` ;
 - accepte `totp`, `email_change` et `token_refresh` seulement si la session d'origine contient `otp` ou `email/signup`, sans `password`, `magiclink` ni `recovery` ;
 - refuse toute autre méthode avec HTTP 403 ;
@@ -117,4 +117,4 @@ Dans Authentication > Sign In / Providers > Phone :
 
 ## Limites du déploiement
 
-Cette branche contient le code applicatif et la migration versionnée du hook OTP strict. La fonction sera créée en base mais restera inactive tant que le modèle Magic Link n'est pas configuré et testé. L'activation du hook et la configuration du fournisseur SMS doivent être faites dans le Dashboard Supabase, dont les réglages Auth ne sont pas modifiables depuis les actions disponibles dans cette session. Le projet est actuellement sur l'offre Free et aucun numéro téléphonique n'est encore vérifié dans Auth. Ne pas fusionner ou annoncer l'OTP strict e-mail/SMS comme actif en production avant la configuration, l'activation du hook et les tests ci-dessus.
+Cette branche contient le code applicatif et les migrations SQL AUTH-OTP-002 et AUTH-OTP-003, toutes deux appliquées au projet Supabase. La fonction du hook OTP strict est créée avec ses droits restreints, mais **le hook lui-même n'est pas activé dans Authentication > Hooks**. L'activation du hook et la configuration du fournisseur SMS doivent être faites dans le Dashboard Supabase, dont les réglages Auth ne sont pas modifiables depuis les actions disponibles dans cette session. Le projet est actuellement sur l'offre Free et aucun numéro téléphonique n'est encore vérifié dans Auth. La logique du hook a passé 15 tests d'autorisation/refus et les droits SQL ont été vérifiés (`supabase_auth_admin` autorisé, `anon`/`authenticated` refusés). Ne pas fusionner ou annoncer l'OTP strict e-mail/SMS comme actif en production avant la configuration du modèle Magic Link, l'activation du hook, la configuration SMS et les tests de bout en bout.
