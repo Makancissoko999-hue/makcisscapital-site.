@@ -274,11 +274,19 @@ try { var codeInv = new URLSearchParams(location.search).get('invite'); if (code
   if (tvp && window.supabase && window.MAKCISS_CONFIG) {
     var sbt = sbPublic(), vSeule = new URLSearchParams(location.search).get('v'), sonOn = false, vues = {};
     var req = sbt.from('videos').select('id,titre,legende,chemin,produit_id,auteur_affiche,nb_jaime,nb_vues,cree_le').eq('statut', 'publie').order('cree_le', {ascending: false}).limit(40);
-    Promise.all([req, window.MakTV ? window.MakTV.autres(sbt, false).catch(function () { return []; }) : Promise.resolve([])]).then(function (rr) {
+    Promise.all([req, window.MakTV ? window.MakTV.autres(sbt, false).catch(function () { return []; }) : Promise.resolve([])]).then(async function (rr) {
       var res = rr[0], autresCartes = rr[1], cartesV = [];
       var l = res.data || []; tvp.innerHTML = '';
       if (vSeule) { var i = l.findIndex(function (x) { return x.id === vSeule; }); if (i > 0) l.unshift(l.splice(i, 1)[0]); }
-      if (!l.length && !autresCartes.length) {
+      var urls = [];
+      if (l.length) {
+        try {
+          var signes = await sbt.storage.from('videos').createSignedUrls(l.map(function (x) { return x.chemin; }), 3600);
+          if (signes.error) throw signes.error;
+          urls = (signes.data || []).map(function (x) { return x && x.signedUrl || null; });
+        } catch (e) { if (window.console) console.error('MAXIS TV : signatures vidéo indisponibles', e); }
+      }
+      if (!urls.some(Boolean) && !autresCartes.length) {
         var v = el('div', 'vide-public'); v.appendChild(el('strong', null, 'Les premières vidéos arrivent.'));
         v.appendChild(el('p', null, 'Vendeurs : filmez votre produit, votre boutique ou une livraison. Après vérification, tout le monde la verra ici.'));
         var a = el('a', 'bouton bouton-plein', 'Publier ma vidéo'); a.href = 'app.html#tv'; v.appendChild(a); tvp.appendChild(v); return;
@@ -288,9 +296,10 @@ try { var codeInv = new URLSearchParams(location.search).get('invite'); if (code
         if (e.isIntersecting && e.intersectionRatio > .6) { vid.muted = !sonOn; vid.play().catch(function () {}); if (!vues[vid.dataset.id]) { vues[vid.dataset.id] = 1; sbt.rpc('video_vue', {p_id: vid.dataset.id}); } }
         else vid.pause();
       }); }, {threshold: [0, .6, 1]});
-      l.forEach(function (x) {
+      l.forEach(function (x, index) {
+        if (!urls[index]) return;
         var carte = el('article', 'tv-carte');
-        var vid = document.createElement('video'); vid.src = sbt.storage.from('videos').getPublicUrl(x.chemin).data.publicUrl;
+        var vid = document.createElement('video'); vid.src = urls[index];
         vid.playsInline = true; vid.loop = true; vid.muted = true; vid.preload = 'metadata'; vid.dataset.id = x.id; vid.setAttribute('playsinline', '');
         vid.addEventListener('click', function () { vid.paused ? vid.play() : vid.pause(); });
         carte.appendChild(vid); obs.observe(vid);
@@ -309,6 +318,17 @@ try { var codeInv = new URLSearchParams(location.search).get('invite'); if (code
       });
       (window.MakTV ? window.MakTV.melanger(cartesV, autresCartes) : cartesV).forEach(function (c) { tvp.appendChild(c); });
       if (window.MakTV && window.MakTV.antenne) window.MakTV.antenne(tvp);
+    }).catch(function (e) {
+      if (window.console) console.error('MAXIS TV : chargement impossible', e);
+      tvp.innerHTML = '';
+      var erreur = el('div', 'vide-public');
+      erreur.appendChild(el('strong', null, 'MAXIS TV ne peut pas charger les publications.'));
+      erreur.appendChild(el('p', null, 'Vérifiez votre connexion puis réessayez. Les vidéos et les publications seront rechargées.'));
+      var relancer = el('button', 'bouton bouton-plein', 'Réessayer');
+      relancer.type = 'button';
+      relancer.addEventListener('click', function () { location.reload(); });
+      erreur.appendChild(relancer);
+      tvp.appendChild(erreur);
     });
   }
 

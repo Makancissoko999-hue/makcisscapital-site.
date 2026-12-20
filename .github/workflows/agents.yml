@@ -31,20 +31,25 @@ jobs:
           python-version: "3.12"
       # Chaque agent travaille seul : l'échec de l'un n'arrête pas les autres.
       - name: Agent Actualités
+        id: actualites
         continue-on-error: true
         run: python scripts/actualites.py
       - name: Agent Radar Monde
+        id: radar_monde
         continue-on-error: true
         run: python scripts/radar_monde.py
       - name: Agent Devises
+        id: devises
         continue-on-error: true
         run: python scripts/devises.py
       - name: Déposer dans l'espace privé
+        id: depot
         continue-on-error: true
         env:
           MAKCISS_CLE_AGENT: ${{ secrets.MAKCISS_CLE_AGENT }}
         run: python scripts/vers_supabase.py
       - name: Enregistrer
+        id: enregistrer
         if: always()
         run: |
           git config user.name "Agents MAKCISS"
@@ -54,3 +59,23 @@ jobs:
           git commit -m "Agents : mise à jour des données"
           for i in 1 2 3; do git pull --rebase -q && git push && exit 0; sleep 5; done
           exit 1
+
+      # Les agents restent indépendants, mais leur échec ne doit pas être masqué par un workflow vert.
+      - name: Résumé et statut global
+        if: always()
+        env:
+          ACTUALITES: ${{ steps.actualites.outcome }}
+          RADAR_MONDE: ${{ steps.radar_monde.outcome }}
+          DEVISES: ${{ steps.devises.outcome }}
+          DEPOT: ${{ steps.depot.outcome }}
+          ENREGISTRER: ${{ steps.enregistrer.outcome }}
+        run: |
+          resultat=0
+          for etape in ACTUALITES RADAR_MONDE DEVISES DEPOT ENREGISTRER; do
+            valeur="${!etape}"
+            printf '%s : %s\n' "$etape" "$valeur"
+            if [[ "$valeur" != "success" && "$valeur" != "skipped" ]]; then
+              resultat=1
+            fi
+          done
+          exit "$resultat"

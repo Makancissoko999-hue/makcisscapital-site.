@@ -45,8 +45,14 @@ def main():
     except Exception as e:
         precedent.update({"agent": "Radar Monde", "statut": "echec", "erreur": str(e)[:300], "essai": maintenant()})
         ecrire("radar_monde.json", precedent)
-        print("ECHEC", e)
-        return 0
+        print("ECHEC", e, file=sys.stderr)
+        return 1
+
+    if not isinstance(brut, dict):
+        precedent.update({"agent": "Radar Monde", "statut": "echec", "erreur": "Réponse Banque mondiale invalide", "essai": maintenant()})
+        ecrire("radar_monde.json", precedent)
+        print("ECHEC : réponse Banque mondiale invalide", file=sys.stderr)
+        return 1
 
     notices = brut.get("procnotices") or brut.get("documents") or []
     if isinstance(notices, dict):
@@ -88,7 +94,7 @@ def main():
     }
     ecrire("radar_monde.json", resultat)
     print(resultat["statut"], len(avis))
-    return 0
+    return 0 if avis else 1
 
 
 if __name__ == "__main__":

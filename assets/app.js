@@ -448,11 +448,11 @@ async function vuePortefeuille() {
   const zone = h('div', {class: 'pile'}), msg = h('div');
   coque('portefeuille', [h('div', {class: 'titre-vue'}, h('h1', {}, moi.role === 'fondateur' ? 'Portefeuille de la plateforme' : 'Mon portefeuille')), msg, zone]);
   zone.replaceChildren(h('p', {class: 'meta'}, 'Chargement…'));
-  const [{data: cmds, error: e1}, {data: facts}, {data: pays, error: e2}] = await Promise.all([
+  const [{data: cmds, error: e1}, {data: facts, error: e3}, {data: pays, error: e2}] = await Promise.all([
     sb.from('commandes').select('id, numero, client_id, vendeur_id, livreur_id, quantite, prix_unitaire, devise, statut, cree_le, modifie_le, produit:produits(titre, unite), client:profils!commandes_client_id_fkey(nom), vendeur:profils!commandes_vendeur_id_fkey(nom, entreprise)').order('cree_le', {ascending: false}).limit(1000),
     sb.from('factures').select('*').order('cree_le', {ascending: false}).limit(1000),
     sb.from('paiements').select('*').order('declare_le', {ascending: false}).limit(1000)]);
-  if (e1 || e2) return zone.replaceChildren(alerte(erreurLisible(e1 || e2)));
+  if (e1 || e2 || e3) return zone.replaceChildren(alerte(erreurLisible(e1 || e2 || e3)));
   const P = pays || [], C = cmds || [];
   const montant = c => Number(c.quantite) * Number(c.prix_unitaire);
   const somme = (liste, f) => { const t = {}; liste.forEach(x => { t[x.devise] = (t[x.devise] || 0) + f(x); }); return t; };
@@ -1546,7 +1546,13 @@ async function blocArgentFondateur(bloc) {
 }
 
 // ---------- MAXIS TV : les vidéos du marché ----------
-const videoPublique = chemin => sb.storage.from('videos').getPublicUrl(chemin).data.publicUrl;
+async function urlsVideos(videos, expiration = 3600) {
+  const chemins = (videos || []).map(v => v.chemin).filter(Boolean);
+  if (!chemins.length) return [];
+  const {data, error} = await sb.storage.from('videos').createSignedUrls(chemins, expiration);
+  if (error) throw error;
+  return chemins.map((_, i) => data && data[i] ? data[i].signedUrl || null : null);
+}
 let sonTV = false;
 
 async function vueTV() {
@@ -1571,7 +1577,10 @@ async function vueTV() {
     if (e.isIntersecting && e.intersectionRatio > .6) { v.muted = !sonTV; v.play().catch(() => {}); if (!vues.has(v.dataset.id) && v.dataset.publie) { vues.add(v.dataset.id); sb.rpc('video_vue', {p_id: v.dataset.id}); } }
     else v.pause();
   }), {threshold: [0, .6, 1]});
-  const cartesV = toutes.map(v => carteVideo(v, jaime, obs));
+  let urls = [];
+  try { urls = await urlsVideos(toutes, 3600); }
+  catch (e) { console.error('MAXIS TV : signatures vidéo indisponibles', e); }
+  const cartesV = toutes.map((v, i) => carteVideo(v, jaime, obs, urls[i] || null));
   flux.replaceChildren(...(window.MakTV ? window.MakTV.melanger(cartesV, autresCartes) : cartesV));
   if (window.MakTV && window.MakTV.antenne) window.MakTV.antenne(flux);
 }
@@ -1590,14 +1599,37 @@ async function appelMoteur(corps) {
 }
 async function iaStatut() {
   if (IA_STATUT) return IA_STATUT;
-  try { const j = await appelMoteur({action: 'statut'}); IA_STATUT = Object.assign({moteur: true}, j); return IA_STATUT; } catch (e) {}
-  try { const {data} = await sb.functions.invoke('ia', {body: {action: 'statut'}}); IA_STATUT = data && typeof data === 'object' ? data : {texte: false, image: false}; }
-  catch (e) { IA_STATUT = {texte: false, image: false}; }
+  try {
+    const j = await appelMoteur({action: 'statut'});
+    IA_STATUT = Object.assign({moteur: false, texte_verifie: false, image_verifiee: false, image_configuree: false}, j);
+    return IA_STATUT;
+  } catch (e) {}
+  try {
+    const {data, error} = await sb.functions.invoke('ia', {body: {action: 'statut'}});
+    if (error) throw error;
+    IA_STATUT = Object.assign({
+      moteur: false,
+      texte: false,
+      image: false,
+      texte_verifie: false,
+      image_verifiee: false,
+      image_configuree: Boolean(data && data.image)
+    }, data || {});
+  } catch (e) {
+    IA_STATUT = {moteur: false, texte: false, image: false, texte_verifie: false, image_verifiee: false, image_configuree: false};
+  }
   return IA_STATUT;
 }
 async function ia(action, corps) {
   const st = await iaStatut();
-  if (st.moteur) return (await appelMoteur(Object.assign({action}, corps))).resultat;
+  if (st.moteur) {
+    try { return (await appelMoteur(Object.assign({action}, corps))).resultat; }
+    catch (e) {
+      // Ne pas contourner les refus, quotas ou erreurs de validation (4xx).
+      // Réessayer via le moteur Supabase uniquement sur panne technique ou 5xx.
+      if (e.statut && e.statut < 500) throw e;
+    }
+  }
   const {data, error} = await sb.functions.invoke('ia', {body: Object.assign({action}, corps)});
   if (error) {
     let m = error.message; try { const j = await error.context.json(); if (j && j.erreur) m = j.erreur; } catch (e) {}
@@ -2005,9 +2037,11 @@ function boutonDossier(r) {
   return h('div', {}, b, zone);
 }
 
-function carteVideo(v, jaime, obs) {
-  const video = h('video', {src: videoPublique(v.chemin), playsinline: true, loop: true, muted: true, preload: 'metadata', 'data-id': v.id, 'data-publie': v.statut === 'publie' ? '1' : null, onclick: e => e.target.paused ? e.target.play() : e.target.pause()});
-  obs.observe(video);
+function carteVideo(v, jaime, obs, source) {
+  const video = source
+    ? h('video', {src: source, playsinline: true, loop: true, muted: true, preload: 'metadata', 'data-id': v.id, 'data-publie': v.statut === 'publie' ? '1' : null, onclick: e => e.target.paused ? e.target.play() : e.target.pause()})
+    : h('div', {class: 'tv-video-indisponible', role: 'status'}, 'Vidéo temporairement indisponible');
+  if (source) obs.observe(video);
   const nb = h('span', {}, v.nb_jaime);
   const coeur = h('button', {class: 'tv-bouton' + (jaime.has(v.id) ? ' aime' : ''), 'aria-label': 'J’aime', disabled: v.statut !== 'publie', onclick: async () => {
     const deja = jaime.has(v.id);
@@ -2025,9 +2059,21 @@ function carteVideo(v, jaime, obs) {
     h('div', {class: 'tv-infos'}, h('strong', {}, v.auteur_affiche || 'Membre MAKCISS'), h('h3', {}, v.titre), v.legende ? h('p', {}, v.legende) : null,
       v.produit_id ? h('a', {class: 'bouton bouton-petit bouton-plein', href: '#produit/' + v.produit_id}, 'Voir le produit') : null),
     h('div', {class: 'tv-actions'}, coeur, son, partager, h('span', {class: 'tv-vues'}, '👁 ' + v.nb_vues)),
-    v.auteur_id === moi.id || moi.role === 'fondateur' ? h('button', {class: 'tv-supprimer', onclick: async () => {
+    v.auteur_id === moi.id || moi.role === 'fondateur' ? h('button', {class: 'tv-supprimer', onclick: async e => {
       if (!confirm('Supprimer cette vidéo ?')) return;
-      await sb.from('videos').delete().eq('id', v.id); if (v.auteur_id === moi.id) await sb.storage.from('videos').remove([v.chemin]); vueTV();
+      const carte = e.currentTarget.closest('.tv-carte');
+      const {data: supprimees, error: erreurLigne} = await sb.from('videos').delete().eq('id', v.id).select('id');
+      if (erreurLigne || !supprimees?.length) {
+        carte.appendChild(alerte(erreurLigne ? erreurLisible(erreurLigne) : 'Suppression refusée : vérifiez vos droits.'));
+        return;
+      }
+      const {error: erreurFichier} = await sb.storage.from('videos').remove([v.chemin]);
+      if (erreurFichier) {
+        carte.appendChild(alerte('La vidéo est retirée du fil, mais son fichier n’a pas été supprimé. Réessayez depuis votre espace.'));
+        console.error('MAXIS TV : fichier vidéo non supprimé', erreurFichier);
+        return;
+      }
+      vueTV();
     }}, 'Supprimer') : null);
 }
 
@@ -2149,8 +2195,12 @@ async function blocVideosFondateur(bloc) {
   const {data, error} = await sb.from('videos').select('*').eq('statut', 'en_verification').order('cree_le');
   if (error) return bloc.replaceChildren(alerte(error.message));
   if (!data.length) return bloc.replaceChildren(h('p', {class: 'meta'}, 'Aucune vidéo à valider.'));
-  bloc.replaceChildren(...data.map(v => h('article', {class: 'carte'},
-    h('video', {src: videoPublique(v.chemin), controls: true, playsinline: true, preload: 'metadata', class: 'studio-apercu'}),
+  let urls = [];
+  try { urls = await urlsVideos(data, 3600); }
+  catch (e) { console.error('MAXIS TV : signatures des vidéos à valider indisponibles', e); }
+  bloc.replaceChildren(...data.map((v, i) => h('article', {class: 'carte'},
+    urls[i] ? h('video', {src: urls[i], controls: true, playsinline: true, preload: 'metadata', class: 'studio-apercu'})
+      : h('p', {class: 'meta'}, 'Aperçu vidéo temporairement indisponible.'),
     h('h3', {}, v.titre), h('p', {class: 'meta'}, (v.auteur_affiche || 'Membre') + ' · ' + date(v.cree_le)), v.legende ? h('p', {}, v.legende) : null,
     h('div', {class: 'actions'},
       h('button', {class: 'bouton bouton-petit bouton-indigo', onclick: async () => { await sb.from('videos').update({statut: 'publie'}).eq('id', v.id); blocVideosFondateur(bloc); }}, 'Publier'),
@@ -2400,9 +2450,9 @@ async function vuePrive() {
     ...section('IA générative', 'agents', (() => {
       const z = h('div', {class: 'carte pile'}, h('p', {class: 'meta'}, 'Vérification…'));
       iaStatut().then(st => z.replaceChildren(
-        h('p', {}, (st.texte ? '🟢' : '⚪') + ' Textes et messages (IA gratuite) : ' + (st.texte ? 'branché' : 'pas encore branché')),
-        h('p', {}, (st.image ? '🟢' : '⚪') + ' Images (IA gratuite) : ' + (st.image ? 'branché' : 'pas encore branché')),
-        st.texte && st.image ? h('p', {class: 'meta'}, 'Gratuit : moteur IA MAKCISS dans votre compte Cloudflare (sans clé). Des limites par jour gardent l’usage dans la partie gratuite (par vendeur : 5 textes et 3 images).') : h('p', {class: 'meta'}, 'Pour brancher (gratuit, sans carte) : créez un compte sur dash.cloudflare.com, puis une clé « Workers AI ». Dans Supabase > Edge Functions > Secrets, ajoutez CLOUDFLARE_ACCOUNT_ID et CLOUDFLARE_API_TOKEN. Ne donnez jamais une clé dans une conversation.')));
+        h('p', {}, (st.texte ? (st.texte_verifie ? '🟢' : '🟡') : '⚪') + ' Textes et messages : ' + (st.texte ? (st.texte_verifie ? 'test réel réussi' : 'configurés, mais non testés') : 'indisponibles')),
+        h('p', {}, (st.image_verifiee ? (st.image ? '🟢' : '⚪') : st.image_configuree ? '🟡' : '⚪') + ' Images : ' + (st.image_verifiee ? (st.image ? 'test réel réussi' : 'indisponibles') : st.image_configuree ? 'configurées, mais non testées' : 'non configurées')),
+        h('p', {class: 'meta'}, 'Le texte est marqué comme testé seulement après une vraie réponse du moteur. Les images ne sont pas générées uniquement pour un contrôle de santé ; leur disponibilité est confirmée lors d’une demande réelle.')));
       return z;
     })()),
     ...section('Atelier de construction', 'agents', atelier())]);

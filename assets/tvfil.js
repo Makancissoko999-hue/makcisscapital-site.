@@ -78,9 +78,12 @@
         var lien = a.lien;
         if (a.type === 'produit' && app && lien) lien = '#produit/' + lien.split('id=')[1];
         if (a.type === 'opportunites' || a.type === 'achat') lien = app ? '#vendre' : 'app.html#inscription-vendeur';
-        // Les actualités ont leurs propres images : jamais une photo de produit (sinon on croirait voir un produit en double)
-        if (a.type === 'achat' || a.type === 'opportunites') photo = U('ex-0021');
-        else if (a.type === 'commerce') photo = U('ex-0017');
+        // Conserver d'abord le visuel éditorial fourni par la base (photo de secteur ou photo réelle du produit).
+        // Les images génériques ne servent que de secours si la publication n'a aucun visuel.
+        if (!photo) {
+          if (a.type === 'achat' || a.type === 'opportunites') photo = U('ex-0021');
+          else if (a.type === 'commerce') photo = U('ex-0017');
+        }
         return {genre: a.type, titre: a.titre, texte: a.texte, photo: photo, lien: lien, source: a.source,
           bouton: a.type === 'commerce' ? 'Lire la source' : a.type === 'produit' ? 'Voir le produit' : a.type === 'achat' ? (app ? 'Je peux fournir' : 'Je peux fournir') : (app ? 'Voir les opportunités' : 'Devenir vendeur'), embleme: a.type === 'commerce' ? '🌍' : null};
       });
@@ -125,14 +128,20 @@
   // ---------- Le son de MAXIS TV : rap, drill, amapiano, afro, chansons d'amour d'artistes d'aujourd'hui ----------
   // Chaque carte a son propre titre. Comme sur TikTok web, le navigateur exige UN premier toucher de l'écran :
   // dès ce premier toucher (n'importe où), la musique démarre puis change toute seule à chaque carte.
-  var MUSICALES = {vitrine: 1, produit: 1, pub: 1, maison: 1};
+  // Les cartes éditoriales de MAXIS TV ont aussi une ambiance musicale.
+  // Les vidéos restent exclues : leur piste audio appartient à la vidéo elle-même.
+  var MUSICALES = {vitrine: 1, produit: 1, pub: 1, maison: 1, commerce: 1, opportunites: 1, achat: 1, mission: 1, devises: 1};
   var SILENCE = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
   var casses = {}, essais = 0, dernier = null, voulu = true, debloque = false, lecteur = null, morceaux = {}, prets = {}, courante = null, visible = null, majBouton = function () {};
   try { voulu = localStorage.getItem('mk-tv-son') !== '0'; } catch (e) {}
   function hash(t) { var h = 0; for (var i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0; return Math.abs(h); }
   function listeMorceaux(code) {
-    if (!morceaux[code]) morceaux[code] = fetch(MOTEUR + '/api/musique?pays=' + code).then(function (r) { return r.json(); })
-      .then(function (d) { prets[code] = d.morceaux || []; return prets[code]; }).catch(function () { return []; });
+    if (!morceaux[code]) morceaux[code] = fetch(MOTEUR + '/api/musique?pays=' + encodeURIComponent(code), {cache: 'no-store'})
+      .then(function (r) { if (!r.ok) throw new Error('Musique HTTP ' + r.status); return r.json(); })
+      .then(function (d) {
+        prets[code] = Array.isArray(d.morceaux) ? d.morceaux.filter(function (m) { return m && /^https?:/.test(m.url || '') && m.titre && m.artiste && m.page; }) : [];
+        return prets[code];
+      }).catch(function (e) { signaler('catalogue-musique', e, code); prets[code] = []; return []; });
     return morceaux[code];
   }
   function lecteurPret() {

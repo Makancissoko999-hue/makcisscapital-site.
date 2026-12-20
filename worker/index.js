@@ -68,7 +68,22 @@ async function ia(req, env) {
   let corps = {};
   try { corps = await req.json(); } catch { return json(req, { erreur: "Demande illisible" }, 400); }
   const action = String(corps.action || "");
-  if (action === "statut") return json(req, { texte: true, image: true, gratuit: true, moteur: "cloudflare" });
+  if (action === "statut") {
+    // Le texte est réellement testé par /api/sante (résultat mis en cache une heure).
+    // L'image est configurée dans le Worker, mais n'est pas générée uniquement pour un test de santé.
+    const reponseSante = await sante(req, env);
+    const etatSante = await reponseSante.json().catch(() => ({ ia: "erreur" }));
+    const texte = etatSante.ia === "ok";
+    return json(req, {
+      texte,
+      texte_verifie: true,
+      image: null,
+      image_configuree: Boolean(MODELE_IMAGE),
+      image_verifiee: false,
+      gratuit: true,
+      moteur: texte,
+    });
+  }
 
   const ok = await rpc(jeton, "ia_reserver", { p_action: action, p_produit: corps.produit_id || null });
   if (!ok || !ok.ok) return json(req, { erreur: ok?.erreur || "Refusé" }, ok?.code || 403);
@@ -289,16 +304,43 @@ async function apiVeille(req, env) {
 }
 
 
-// Journal des erreurs de son envoyées par les téléphones (sans donnée personnelle : étape, erreur, navigateur).
+// Journal des erreurs audio : collecte publique limitée, consultation interdite depuis Internet.
 async function apiDiagSon(req, env) {
+  const origine = req.headers.get("origin") || "";
+  const headers = { ...cors(req), "Cache-Control": "no-store", "Vary": "Origin" };
+  if (!ORIGINES.includes(origine)) return new Response("Origine refusée", { status: 403, headers });
+  if (req.method === "OPTIONS") return new Response(null, { status: 204, headers });
+  if (req.method !== "POST") {
+    return new Response("Méthode refusée", { status: 405, headers: { ...headers, "Allow": "POST, OPTIONS" } });
+  }
+  const type = (req.headers.get("content-type") || "").split(";")[0].trim().toLowerCase();
+  if (type !== "text/plain") return new Response("Type de contenu refusé", { status: 415, headers });
+  const taille = Number(req.headers.get("content-length") || 0);
+  if (taille > 2048) return new Response("Demande trop volumineuse", { status: 413, headers });
+
+  let d;
+  try {
+    const brut = await req.text();
+    if (brut.length > 2048) return new Response("Demande trop volumineuse", { status: 413, headers });
+    d = JSON.parse(brut);
+    if (!d || typeof d !== "object" || Array.isArray(d)) throw new Error("Objet attendu");
+  } catch {
+    return new Response("Demande invalide", { status: 400, headers });
+  }
+
   const cle = "diag-son";
   const liste = (await env.EXEMPLES.get(cle, "json")) || [];
-  if (req.method === "POST") {
-    try { const d = await req.json(); liste.unshift({ quand: new Date().toISOString(), pays: req.cf?.country || "", etape: String(d.etape || "").slice(0, 20), erreur: String(d.erreur || "").slice(0, 160), src: String(d.src || "").slice(0, 120), ua: String(d.ua || "").slice(0, 160), page: String(d.page || "").slice(0, 40) }); } catch (e) {}
-    await env.EXEMPLES.put(cle, JSON.stringify(liste.slice(0, 50)));
-    return new Response("ok", { headers: cors(req) });
-  }
-  return new Response(JSON.stringify(liste), { headers: { ...cors(req), "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" } });
+  liste.unshift({
+    quand: new Date().toISOString(),
+    pays: String(req.cf?.country || "").slice(0, 2),
+    etape: String(d.etape || "").slice(0, 20),
+    erreur: String(d.erreur || "").slice(0, 160),
+    src: String(d.src || "").slice(0, 120),
+    ua: String(d.ua || "").slice(0, 160),
+    page: String(d.page || "").slice(0, 40),
+  });
+  await env.EXEMPLES.put(cle, JSON.stringify(liste.slice(0, 50)));
+  return new Response("ok", { status: 202, headers });
 }
 // ---------- Musique de MAXIS TV : de vrais enregistrements d'artistes, sous licence libre (Wikimedia Commons) ----------
 // Chaque pays a son style ; chaque produit reçoit un morceau différent ; le nom de l'artiste et la licence sont affichés.
@@ -395,8 +437,9 @@ async function sante(req, env) {
     const t = await ecrire(env, "Réponds en français, en 6 mots au plus.", "Dis bonjour aux vendeurs de MAKCISS CAPITAL.", 30);
     d = { ia: t ? "ok" : "vide", reponse: t, moteurs: MODELES_TEXTE, le: new Date().toISOString() };
   } catch (e) { d = { ia: "erreur", detail: String(e?.message || e).slice(0, 200) }; }
-  const r = new Response(JSON.stringify(d), { headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": d.ia === "ok" ? "public, max-age=3600" : "no-store" } });
-  if (d.ia === "ok") await cache.put(cle, r.clone());
+  const r = new Response(JSON.stringify(d), { headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": d.ia === "ok" ? "public, max-age=3600" : "public, max-age=120" } });
+  // Un échec est aussi mis en cache brièvement pour éviter une rafale de tests IA en cas de panne.
+  await cache.put(cle, r.clone());
   return r;
 }
 
