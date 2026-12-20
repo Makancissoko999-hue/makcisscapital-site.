@@ -4,26 +4,55 @@ on:
     branches:
       - feature/auth-otp-email-sms
     paths:
-      - 'assets/app.js'
+      - 'assets/**'
       - 'app.html'
+      - 'scripts/**'
+      - 'sw.js'
+      - '.github/workflows/auth-otp-check.yml'
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'assets/**'
+      - 'app.html'
+      - 'scripts/**'
       - 'sw.js'
       - '.github/workflows/auth-otp-check.yml'
 jobs:
-  syntax:
+  build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Check JavaScript syntax
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Check JavaScript source syntax
         run: |
           node --input-type=module --check < assets/app.js
           node --check assets/config.js
-      - name: Verify the app loads OTP source and runtime config
+      - name: Verify the OTP runtime configuration
         run: |
           grep -F '<script src="assets/config.js" defer></script>' app.html
           grep -F '<script type="module" src="assets/app.js"></script>' app.html
           grep -F 'smsOtpEnabled: false' assets/config.js
+      - name: Run the production build
+        run: python3 scripts/construire.py
+      - name: Verify the generated entry points
+        run: |
+          python3 - <<'PY'
+          import json, re
+          with open('assets/min/manifeste.json', encoding='utf-8') as f:
+              manifest = json.load(f)
+          with open('app.html', encoding='utf-8') as f:
+              html = f.read()
+          assert re.fullmatch(r'assets/min/app\.[0-9a-f]{10}\.js', manifest['app.js']), manifest['app.js']
+          assert re.fullmatch(r'assets/min/config\.[0-9a-f]{10}\.js', manifest['config.js']), manifest['config.js']
+          assert manifest['app.js'] in html, 'Compiled app entry point missing from app.html'
+          assert manifest['config.js'] in html, 'Compiled runtime config missing from app.html'
+          print('Production build and generated entry points OK')
+          PY
       - name: Verify service worker cache version
         run: grep -F "const CACHE = 'makciss-v3';" sw.js
