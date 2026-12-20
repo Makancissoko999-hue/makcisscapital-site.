@@ -165,6 +165,49 @@ USING (
   AND (storage.foldername(name))[1] = (SELECT auth.uid()::text)
 );
 
+-- Rôle de démonstration isolé : un même membre peut jouer chaque rôle dans son essai.
+-- Cela ne modifie jamais public.profils.role ni les permissions du marché réel.
+CREATE TABLE IF NOT EXISTS public.essai_sessions (
+  owner_id uuid PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
+  role_actif text NOT NULL DEFAULT 'client'
+    CHECK (role_actif IN ('client', 'vendeur', 'fournisseur', 'livreur')),
+  modifie_le timestamptz NOT NULL DEFAULT now()
+);
+
+ALTER TABLE public.essai_sessions ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Essai role owner" ON public.essai_sessions;
+CREATE POLICY "Essai role owner"
+ON public.essai_sessions FOR ALL TO authenticated
+USING (owner_id = (SELECT auth.uid()))
+WITH CHECK (owner_id = (SELECT auth.uid()));
+
+REVOKE ALL ON public.essai_sessions FROM anon;
+GRANT SELECT, INSERT, UPDATE ON public.essai_sessions TO authenticated;
+REVOKE DELETE ON public.essai_sessions FROM authenticated;
+
+-- Preuves de livraison d’essai : privées, cloisonnées par UUID du membre.
+INSERT INTO storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+VALUES ('essai-preuves', 'essai-preuves', false, 8388608, ARRAY['image/jpeg','image/png','image/webp'])
+ON CONFLICT (id) DO UPDATE SET
+  public = false,
+  file_size_limit = 8388608,
+  allowed_mime_types = ARRAY['image/jpeg','image/png','image/webp'];
+
+DROP POLICY IF EXISTS "Essai proof upload own folder" ON storage.objects;
+CREATE POLICY "Essai proof upload own folder"
+ON storage.objects FOR INSERT TO authenticated
+WITH CHECK (bucket_id = 'essai-preuves' AND (storage.foldername(name))[1] = (SELECT auth.uid()::text));
+
+DROP POLICY IF EXISTS "Essai proof read own folder" ON storage.objects;
+CREATE POLICY "Essai proof read own folder"
+ON storage.objects FOR SELECT TO authenticated
+USING (bucket_id = 'essai-preuves' AND (storage.foldername(name))[1] = (SELECT auth.uid()::text));
+
+DROP POLICY IF EXISTS "Essai proof delete own folder" ON storage.objects;
+CREATE POLICY "Essai proof delete own folder"
+ON storage.objects FOR DELETE TO authenticated
+USING (bucket_id = 'essai-preuves' AND (storage.foldername(name))[1] = (SELECT auth.uid()::text));
+
 CREATE TABLE IF NOT EXISTS public.essai_produits (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   vendeur_id uuid NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
@@ -243,8 +286,14 @@ WITH CHECK (
   AND EXISTS (
     SELECT 1 FROM public.profils p
     WHERE p.id = (SELECT auth.uid())
-      AND p.role::text = 'vendeur'
       AND p.statut::text <> 'suspendu'
+      AND (
+        p.role::text = 'vendeur'
+        OR EXISTS (
+          SELECT 1 FROM public.essai_sessions s
+          WHERE s.owner_id = p.id AND s.role_actif IN ('vendeur', 'fournisseur')
+        )
+      )
   )
 );
 
@@ -272,8 +321,14 @@ USING (
     AND EXISTS (
       SELECT 1 FROM public.profils p
       WHERE p.id = (SELECT auth.uid())
-        AND p.role::text = 'livreur'
         AND p.statut::text <> 'suspendu'
+        AND (
+          p.role::text = 'livreur'
+          OR EXISTS (
+            SELECT 1 FROM public.essai_sessions s
+            WHERE s.owner_id = p.id AND s.role_actif = 'livreur'
+          )
+        )
     )
   )
   OR public.est_fondateur()
@@ -319,7 +374,10 @@ BEGIN
     RAISE EXCEPTION 'Connexion requise' USING ERRCODE = '28000';
   END IF;
 
-  SELECT p.role::text INTO v_role
+  SELECT COALESCE(
+    (SELECT s.role_actif FROM public.essai_sessions s WHERE s.owner_id = v_uid),
+    p.role::text
+  ) INTO v_role
   FROM public.profils p
   WHERE p.id = v_uid AND p.statut::text <> 'suspendu';
 
@@ -340,10 +398,9 @@ BEGIN
     RAISE EXCEPTION 'Produit d’essai introuvable' USING ERRCODE = 'P0002';
   END IF;
 
-  IF v_produit.vendeur_id = v_uid THEN
-    RAISE EXCEPTION 'Vous ne pouvez pas commander votre propre produit' USING ERRCODE = '42501';
-  END IF;
-
+  -- Dans le bac à sable, le même membre peut simuler acheteur puis vendeur.
+  -- Cette exception ne touche jamais les commandes réelles.
+  
   IF v_produit.stock_disponible IS NOT NULL THEN
     IF v_produit.stock_disponible < p_quantite THEN
       RAISE EXCEPTION 'Stock d’essai insuffisant' USING ERRCODE = '22023';
@@ -396,7 +453,10 @@ BEGIN
     RAISE EXCEPTION 'Connexion requise' USING ERRCODE = '28000';
   END IF;
 
-  SELECT p.role::text INTO v_role
+  SELECT COALESCE(
+    (SELECT s.role_actif FROM public.essai_sessions s WHERE s.owner_id = v_uid),
+    p.role::text
+  ) INTO v_role
   FROM public.profils p
   WHERE p.id = v_uid AND p.statut::text <> 'suspendu';
 
@@ -415,19 +475,19 @@ BEGIN
 
   CASE p_action
     WHEN 'accepter' THEN
-      IF v_role <> 'vendeur' OR v_commande.vendeur_id <> v_uid OR v_commande.statut <> 'nouvelle' THEN
+      IF v_role NOT IN ('vendeur', 'fournisseur') OR v_commande.vendeur_id <> v_uid OR v_commande.statut <> 'nouvelle' THEN
         RAISE EXCEPTION 'Action vendeur non autorisée' USING ERRCODE = '42501';
       END IF;
       v_nouveau_statut := 'acceptee';
 
     WHEN 'refuser' THEN
-      IF v_role <> 'vendeur' OR v_commande.vendeur_id <> v_uid OR v_commande.statut <> 'nouvelle' THEN
+      IF v_role NOT IN ('vendeur', 'fournisseur') OR v_commande.vendeur_id <> v_uid OR v_commande.statut <> 'nouvelle' THEN
         RAISE EXCEPTION 'Action vendeur non autorisée' USING ERRCODE = '42501';
       END IF;
       v_nouveau_statut := 'refusee';
 
     WHEN 'preparer' THEN
-      IF v_role <> 'vendeur' OR v_commande.vendeur_id <> v_uid OR v_commande.statut <> 'acceptee' THEN
+      IF v_role NOT IN ('vendeur', 'fournisseur') OR v_commande.vendeur_id <> v_uid OR v_commande.statut <> 'acceptee' THEN
         RAISE EXCEPTION 'Action vendeur non autorisée' USING ERRCODE = '42501';
       END IF;
       v_nouveau_statut := 'preparation';
@@ -456,15 +516,26 @@ BEGIN
       END IF;
       v_nouveau_statut := 'annulee';
 
+    WHEN 'simuler_paiement' THEN
+      IF v_role <> 'client'
+        OR v_commande.client_id <> v_uid
+        OR v_commande.statut NOT IN ('acceptee', 'preparation', 'en_livraison', 'livree') THEN
+        RAISE EXCEPTION 'Paiement de démonstration non autorisé à cette étape' USING ERRCODE = '42501';
+      END IF;
+      -- Aucun champ de paiement réel n'est modifié : paiement_statut reste 'simulation'.
+      v_nouveau_statut := v_commande.statut;
+
     ELSE
       RAISE EXCEPTION 'Action inconnue' USING ERRCODE = '22023';
   END CASE;
 
-  UPDATE public.essai_commandes
-  SET statut = v_nouveau_statut,
-      livreur_id = CASE WHEN p_action = 'prendre' THEN v_uid ELSE livreur_id END,
-      modifie_le = now()
-  WHERE id = p_commande_id;
+  IF v_nouveau_statut IS DISTINCT FROM v_commande.statut OR p_action = 'prendre' THEN
+    UPDATE public.essai_commandes
+    SET statut = v_nouveau_statut,
+        livreur_id = CASE WHEN p_action = 'prendre' THEN v_uid ELSE livreur_id END,
+        modifie_le = now()
+    WHERE id = p_commande_id;
+  END IF;
 
   INSERT INTO public.essai_evenements (commande_id, acteur_id, action, details)
   VALUES (
@@ -486,6 +557,9 @@ REVOKE ALL ON FUNCTION public.essai_commande_creer(uuid, integer) FROM PUBLIC, a
 REVOKE ALL ON FUNCTION public.essai_commande_agir(uuid, text, text) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.essai_commande_creer(uuid, integer) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.essai_commande_agir(uuid, text, text) TO authenticated;
+
+COMMENT ON TABLE public.essai_sessions IS
+  'Rôle temporaire du bac à sable. N’altère pas le rôle réel ni les contrôles du marché commercial.';
 
 COMMENT ON TABLE public.essai_produits IS
   'Catalogue isolé de produits d’essai. Aucun produit d’essai n’est un produit commercial publié.';
