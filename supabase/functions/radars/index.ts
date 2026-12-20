@@ -79,12 +79,13 @@ async function radarEurope(): Promise<Agent> {
   const lignes = (d.notices ?? []).map((n: Record<string, unknown>) => {
     const num = premier(n["publication-number"]);
     const secteur = secteurCPV(premier(n["classification-cpv"])) ?? secteurMots(premier(n["notice-title"]));
-    return num && secteur && {
+    if (!num || !secteur) return [];
+    return [{
       id: "ted-" + num, zone: "Europe", titre: premier(n["notice-title"]).slice(0, 220), acheteur: premier(n["buyer-name"]).slice(0, 140),
       pays: premier(n["buyer-country"]), publie: jour(premier(n["publication-date"])), date_limite: jour(premier(n["deadline-receipt-tender-date-lot"])),
       lien: `https://ted.europa.eu/fr/notice/-/detail/${num}`, releve_le: maintenant(), secteur, categorie: secteur,
-    };
-  }).filter(Boolean);
+    }];
+  }).flat();
   const n = await deposer("prive_radar", lignes, "id");
   return { nom: "Radar Europe", statut: "ok", resultat: `${n} achats publics de marchandises utiles à nos vendeurs (sur ${d.notices?.length ?? 0} lus)`, dernier_passage: maintenant(), dernier_succes: maintenant() };
 }
