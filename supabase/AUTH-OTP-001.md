@@ -40,14 +40,102 @@ Les numéros doivent être au format E.164, par exemple `+34600123456`. Les num�
 
 ### E-mail OTP
 Dans Authentication > Email Templates :
-- Modifier le modèle « Magic Link » pour afficher `{{ .Token }}` ; c'est ce modèle que Supabase réutilise pour envoyer un code OTP au lieu d'un lien.
-- Vérifier le modèle « Confirm signup » séparément seulement si le projet utilise aussi le parcours classique `signUp()`. La migration OTP utilise `signInWithOtp()` pour l'inscription.
-- Ne pas exposer un lien de connexion si un code OTP strict est exigé.
+- Modifier le modèle « Magic Link » pour afficher `{{ .Token }}`.
+- Modifier aussi le modèle « Confirm signup » pour afficher `{{ .Token }}` : Supabase l'utilise pour les nouvelles adresses non confirmées lorsque la confirmation e-mail est activée. Les deux modèles doivent être configurés pour garantir un code à tous les membres.
+- Retirer les variables/lien `{{ .ConfirmationURL }}` des modèles utilisés par ce parcours ; sinon un membre peut encore se connecter avec un lien au lieu d'un code.
+- Vérifier le Site URL et les Redirect URLs autorisées pour `https://makcisscapital.com` et le domaine de test effectivement utilisé.
 - Vérifier le Site URL et les Redirect URLs autorisées pour `https://makcisscapital.com` et le domaine de test effectivement utilisé.
 - Configurer un SMTP personnalisé pour la production afin de fiabiliser la livraison et les volumes d'e-mails ; le service SMTP intégré de test Supabase est limité.
 
 Exemple de corps de message :
 `<h2>Code de connexion MAKCISS CAPITAL</h2><p>Votre code à usage unique : <strong>{{ .Token }}</strong></p><p>Ne communiquez ce code à personne.</p>`
+
+### Blocage serveur des connexions par mot de passe
+
+Le retrait du champ mot de passe dans le site n'empêche pas un appel direct à l'API Auth. Le fournisseur e-mail reste actif car il est nécessaire à l'OTP ; il faut donc filtrer la méthode au moment de l'émission des jetons.
+
+La solution compatible avec l'offre Free est le hook **Custom Access Token**. Supabase fournit à ce hook `authentication_method` et les méthodes d'authentification présentes dans `claims.amr`. Le hook peut retourner une erreur HTTP 403 et empêcher l'émission du jeton. Le hook **Password Verification Attempt**, qui paraît plus direct, est réservé aux offres Teams et Enterprise : ne pas le retenir pour ce projet Free.
+
+Procédure proposée, à réaliser dans une migration SQL versionnée puis à activer dans Authentication > Hooks > Custom Access Token :
+
+1. Créer une fonction SQL sans `SECURITY DEFINER` qui ne lit que l'événement transmis par Supabase Auth.
+2. Autoriser les premiers facteurs `otp` et `email/signup`.
+3. Autoriser `totp`, `email_change` et `token_refresh` uniquement lorsque `claims.amr` contient `otp` ou `email/signup`, et ne contient aucune méthode legacy `password`, `magiclink` ou `recovery`.
+4. Refuser toute autre méthode avec HTTP 403.
+5. Donner `EXECUTE` uniquement à `supabase_auth_admin`, retirer l'accès de `PUBLIC`, `anon` et `authenticated`, et accorder l'usage du schéma à `supabase_auth_admin`.
+6. Configurer l'URI Postgres du hook : `pg-functions://postgres/public/makciss_access_token_otp_only`.
+
+SQL de référence à versionner (ne pas exécuter avant la recette des modèles e-mail et le test sur un environnement de validation) :
+
+```sql
+create or replace function public.makciss_access_token_otp_only(event jsonb)
+returns jsonb
+language plpgsql
+set search_path = pg_catalog
+as $function$
+declare
+  v_method text := event ->> 'authentication_method';
+  v_amr jsonb;
+  v_has_otp boolean := false;
+  v_has_legacy boolean := false;
+begin
+  v_amr := case
+    when pg_catalog.jsonb_typeof(event #> '{claims,amr}') = 'array'
+      then event #> '{claims,amr}'
+    else '[]'::jsonb
+  end;
+
+  select
+    exists (
+      select 1
+      from pg_catalog.jsonb_array_elements(v_amr) as a(item)
+      where a.item ->> 'method' in ('otp', 'email/signup')
+    ),
+    exists (
+      select 1
+      from pg_catalog.jsonb_array_elements(v_amr) as a(item)
+      where a.item ->> 'method' in ('password', 'magiclink', 'recovery')
+    )
+  into v_has_otp, v_has_legacy;
+
+  if v_method in ('otp', 'email/signup') then
+    return event;
+  end if;
+
+  if v_method in ('totp', 'email_change', 'token_refresh')
+     and v_has_otp
+     and not v_has_legacy then
+    return event;
+  end if;
+
+  return pg_catalog.jsonb_build_object(
+    'error',
+    pg_catalog.jsonb_build_object(
+      'http_code', 403,
+      'message', 'Connexion par mot de passe ou méthode non autorisée. Utilisez un code OTP MAKCISS.'
+    )
+  );
+end;
+$function$;
+
+revoke all on function public.makciss_access_token_otp_only(jsonb)
+  from public, anon, authenticated;
+grant usage on schema public to supabase_auth_admin;
+grant execute on function public.makciss_access_token_otp_only(jsonb)
+  to supabase_auth_admin;
+```
+
+Le hook ne doit pas être activé avant les deux modèles OTP. À activer ensuite seulement après ces essais :
+- Connexion directe par mot de passe refusée avec HTTP 403.
+- Connexion e-mail OTP existante acceptée.
+- Inscription OTP d'un nouveau membre acceptée.
+- Connexion SMS OTP acceptée après confirmation du numéro.
+- TOTP du fondateur accepté après OTP ; accès privé toujours interdit avant AAL2.
+- Renouvellement d'une session OTP accepté ; renouvellement d'une session legacy par mot de passe refusé.
+- `magiclink` et `recovery` refusés.
+- Changement de numéro/e-mail après une session OTP vérifiée toujours fonctionnel.
+
+Les jetons d'accès déjà émis après une connexion par mot de passe peuvent rester valides jusqu'à leur expiration ; le hook bloquera leur renouvellement en vérifiant `claims.amr`. Ne pas supprimer ni remplacer les mots de passe existants dans `auth.users` pour faire ce blocage.
 
 ### SMS OTP
 Dans Authentication > Sign In / Providers > Phone :
@@ -74,4 +162,4 @@ Dans Authentication > Sign In / Providers > Phone :
 
 ## Limites du déploiement
 
-Cette branche contient le code applicatif. La configuration des modèles e-mail et du fournisseur SMS est une configuration Auth du Dashboard qui ne doit pas être simulée par du SQL. Le projet est actuellement sur l'offre Free et aucun numéro téléphonique n'est encore vérifié dans Auth. L'état exact du fournisseur SMS et des modèles e-mail n'a pas pu être lu ou modifié depuis les actions Supabase disponibles dans cette session. Ne pas fusionner ou annoncer le SMS comme actif en production avant la vérification de ces réglages, la configuration du fournisseur et les tests ci-dessus.
+Cette branche contient le code applicatif et la procédure SQL de référence du hook, mais ce hook n'est pas encore créé ni activé dans le projet. La configuration des deux modèles e-mail, du hook Auth et du fournisseur SMS doit être faite dans Supabase avant la production ; les réglages Auth du Dashboard ne sont pas modifiables depuis les actions disponibles dans cette session. Le projet est actuellement sur l'offre Free et aucun numéro téléphonique n'est encore vérifié dans Auth. Ne pas fusionner ou annoncer l'OTP strict e-mail/SMS comme actif en production avant la configuration, le déploiement versionné de la fonction SQL et les tests ci-dessus.
