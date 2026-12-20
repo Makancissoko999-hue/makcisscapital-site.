@@ -123,6 +123,12 @@ BEGIN
     RAISE EXCEPTION 'Cancelled/refused trial orders must restore simulated stock';
   END IF;
 
+  IF position('storage.objects' IN pg_get_functiondef('public.essai_commande_agir(uuid,text,text)'::regprocedure)) = 0
+     OR position('essai-preuves' IN pg_get_functiondef('public.essai_commande_agir(uuid,text,text)'::regprocedure)) = 0
+     OR position('p_commande_id' IN pg_get_functiondef('public.essai_commande_agir(uuid,text,text)'::regprocedure)) = 0 THEN
+    RAISE EXCEPTION 'Trial delivery cannot be confirmed without a private proof linked to the order';
+  END IF;
+
   IF position('simuler_paiement' IN pg_get_functiondef('public.essai_commande_agir(uuid,text,text)'::regprocedure)) = 0 THEN
     RAISE EXCEPTION 'Trial payment action must be a non-financial simulation';
   END IF;
