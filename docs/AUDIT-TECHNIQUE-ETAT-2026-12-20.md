@@ -771,3 +771,23 @@ Références : https://supabase.com/docs/guides/storage/security/access-control 
 - Ajouter des tests : produit en vérification non listable/non téléchargeable ; annonce en vérification non listable/non téléchargeable ; produit publié lisible publiquement ; vendeur ne peut pas publier seul ; ancien média public encore affiché.
 
 Aucune modification de bucket, URL publique ou image de membre n'a été effectuée pendant cet audit.
+
+
+## 34. MAXIS TV — fichiers vidéo non publiés exposés par le bucket initialement public
+
+La migration 16 crée le bucket `videos` avec `public = true` et une policy `videos lisibles` sur tous les objets du bucket. En parallèle, la table `public.videos` applique une RLS qui masque normalement les vidéos dont le statut n'est pas `publie` aux autres membres. Cette séparation ne protège toutefois pas le fichier lui-même : le bucket public sert un objet par son URL publique, et la policy SELECT générale permet également les opérations de liste.
+
+Conséquence : un membre peut ne pas voir la fiche d'une vidéo en attente dans la table, mais son fichier peut rester accessible via Storage indépendamment de la RLS de la table. Le risque s'étend aux fichiers non publiés et aux vidéos retirées si leur objet n'a pas été supprimé.
+
+### Correction déjà proposée sur la branche
+La migration 50 :
+- passe le bucket `videos` en privé ;
+- remplace la policy de lecture générale par une policy de création d'URL signée limitée aux vidéos publiées, au propriétaire ou au fondateur ;
+- limite les opérations SELECT aux signatures `storage.object.sign` et `storage.object.sign_many`, sans autoriser la liste ;
+- conserve une permission de SELECT ciblée sur `storage.object.delete_many` pour permettre la suppression Storage, en complément de la policy DELETE propriétaire/fondateur ;
+- met à jour le front-end MAXIS TV pour utiliser des URL signées temporaires.
+
+Les contrôles SQL de migration 50 vérifient la configuration des policies, mais les tests réels avec des sessions anon, vendeur, livreur et fondateur restent à exécuter. Les URLs signées sont temporaires ; elles restent accessibles jusqu'à leur expiration, même si le statut change après leur création.
+
+### État de production
+La migration 50 est uniquement proposée sur la branche d'audit et dans la PR n° 1. Elle n'a pas été appliquée à Supabase. L'état exact du bucket réel doit être vérifié avec `diagnostic_flux_commercial.sql` avant de conclure sur l'exposition effective en production.
