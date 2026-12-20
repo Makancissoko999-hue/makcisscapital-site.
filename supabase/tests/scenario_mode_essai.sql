@@ -67,6 +67,12 @@ BEGIN
     RAISE EXCEPTION 'Trial delivery proofs must be restricted to order participants';
   END IF;
 
+  IF position('c.livreur_id::text = (storage.foldername(name))[1]' IN
+       (SELECT qual FROM pg_policies WHERE schemaname='storage' AND tablename='objects'
+        AND policyname='Essai proof read participants')) = 0 THEN
+    RAISE EXCEPTION 'Trial proof reads must be bound to the assigned courier folder';
+  END IF;
+
   IF NOT EXISTS (
     SELECT 1 FROM pg_policies
     WHERE schemaname = 'storage'
