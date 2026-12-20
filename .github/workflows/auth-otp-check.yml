@@ -49,7 +49,7 @@ jobs:
           grep -F "Le modèle « Confirm signup » n'est pas utilisé" supabase/AUTH-OTP-001.md
           grep -F '{{ .Token }}' supabase/AUTH-OTP-001.md
           grep -F 'Custom Access Token' supabase/AUTH-OTP-001.md
-          grep -F 'public.makciss_access_token_otp_only' supabase/AUTH-OTP-001.md
+          grep -F 'public.makciss_access_token_otp_only' supabase/migration51_auth_otp_only_hook.sql
           grep -F 'supabase/migration51_auth_otp_only_hook.sql' supabase/AUTH-OTP-001.md
           grep -F "v_method IN ('otp', 'email/signup') AND NOT v_has_legacy" supabase/migration51_auth_otp_only_hook.sql
           grep -F "a.item ->> 'method' IN ('password', 'magiclink', 'recovery')" supabase/migration51_auth_otp_only_hook.sql
