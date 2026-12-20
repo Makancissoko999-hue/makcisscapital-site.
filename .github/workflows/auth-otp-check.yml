@@ -46,7 +46,7 @@ jobs:
         run: |
           grep -F 'Magic Link' supabase/AUTH-OTP-001.md
           grep -F 'signInWithOtp({ shouldCreateUser: true })' supabase/AUTH-OTP-001.md
-          grep -F "Le modèle « Confirm signup » n\'est pas utilisé" supabase/AUTH-OTP-001.md
+          grep -F "Le modèle « Confirm signup » n'est pas utilisé" supabase/AUTH-OTP-001.md
           grep -F '{{ .Token }}' supabase/AUTH-OTP-001.md
           grep -F 'Custom Access Token' supabase/AUTH-OTP-001.md
           grep -F 'public.makciss_access_token_otp_only' supabase/AUTH-OTP-001.md
