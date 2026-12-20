@@ -64,7 +64,7 @@ Le même parcours fonctionne aussi avec plusieurs comptes de démonstration : ch
 - Les photos de produits d'essai sont conservées dans un bucket privé séparé ; des URL signées temporaires sont émises uniquement pour les membres authentifiés autorisés.
 - Les preuves de livraison sont privées ; une règle RLS autorise seulement les participants de la commande. Le RPC serveur vérifie que le fichier appartient au dossier du livreur et de la commande avant d'accepter la livraison.
 - Les fichiers téléchargés sont compressés et plafonnés à six images par galerie.
-- L'ouverture des fichiers tente createImageBitmap, puis utilise HTMLImageElement en repli pour les navigateurs mobiles qui n'implémentent pas cette API.
+- L'ouverture des fichiers tente createImageBitmap, puis utilise HTMLImageElement en repli pour les navigateurs mobiles qui n'implémentent pas cette API. En cas d'échec, le message reste dans l'atelier sans retirer les boutons galerie/caméra.
 - L'enregistrement de produit commence par une ligne d'essai non publiée, transfère les photos, puis publie. En cas d'échec, les fichiers déjà chargés et la ligne brouillon sont supprimés.
 - Les photos des produits réels et les pièces d'identité ne sont pas copiées vers les buckets d'essai.
 
@@ -73,6 +73,7 @@ Le même parcours fonctionne aussi avec plusieurs comptes de démonstration : ch
 L'atelier déjà intégré permet :
 - galerie de fichiers de l'appareil ;
 - caméra arrière sur téléphone ;
+- contrôle des formats et limite de 20 Mo par fichier, avec message d'erreur visible sans masquer les commandes de galerie ;
 - aperçu avant publication ;
 - retrait et remplacement d'une image ;
 - recadrage Original, 1:1, 4:5, 9:16 et 16:9 ;
