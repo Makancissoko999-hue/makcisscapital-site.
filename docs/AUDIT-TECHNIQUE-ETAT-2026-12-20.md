@@ -665,3 +665,29 @@ Les triggers concernés utilisent ce résultat pour contourner certaines protect
 - Ajouter tests négatifs sous `anon`, `authenticated` et tests positifs sous `service_role`, plus scénarios de trigger déclenchés par les flux légitimes.
 
 Ce correctif est prioritaire mais transversal : ne pas changer seulement le corps de la fonction sans inventorier chaque trigger et job qui s'appuie sur elle. Aucune fonction ni permission de production n'a été modifiée.
+
+
+## 30. Contrats SQL du moteur IA Worker absents de l'historique versionné
+
+### Ce que fait le Worker
+La route `/api/ia` transmet le JWT du membre à Supabase REST et appelle `public.ia_reserver(p_action, p_produit)`. En cas d'échec du moteur, elle appelle `public.ia_rendre(p_usage)` pour rendre l'usage réservé. Les commentaires du Worker attribuent à `ia_reserver` la vérification du compte actif, de la propriété du produit, du rôle fondateur/MFA et des quotas.
+
+### Ce que le dépôt permet de vérifier
+Dans les migrations SQL et schémas versionnés examinés, je n'ai pas retrouvé :
+- la définition de `public.ia_reserver` ;
+- la définition de `public.ia_rendre` ;
+- la table `public.ia_usages` et ses contraintes d'unicité / index de quota.
+
+Le front-end appelle d'abord le Worker puis utilise la fonction Edge `ia` comme secours. Cette Edge Function valide effectivement le JWT avec `admin.auth.getUser`, lit le rôle et le statut du profil, vérifie la propriété du produit, applique des quotas et exige explicitement `aal2` pour l'action `message`. Mais ces contrôles ne prouvent pas que les RPC du Worker appliquent les mêmes garanties.
+
+### Risques à vérifier dans la base installée
+- Une permission `EXECUTE` trop large pourrait permettre d'appeler directement les RPC de réservation/remboursement, hors du Worker.
+- `ia_rendre` doit vérifier que l'usage appartient au JWT appelant, qu'il est encore réservé et qu'il ne peut être rendu qu'une fois.
+- `ia_reserver` doit vérifier le rôle, l'état actif, le propriétaire du produit et le niveau MFA pour chaque action sensible, pas seulement faire confiance au Worker.
+- Les quotas doivent être atomiques ou verrouillés côté base. Dans l'Edge Function de secours, les quotas sont lus par comptage puis un usage est inséré après génération ; deux requêtes simultanées pourraient toutes deux lire un compteur inférieur au plafond avant leurs insertions. Cela ne démontre pas un dépassement réel, mais signale une course possible sur le chemin de secours.
+- La route Worker renvoie l'état de santé avant d'appeler `ia_reserver` pour `action = statut`. Cette action ne renvoie pas de données de membre, mais doit rester documentée comme endpoint de santé et non comme preuve d'authentification.
+
+### Prochaine vérification
+Exécuter le diagnostic de permissions des fonctions (section 3 du `diagnostic_flux_commercial.sql`, à compléter avec `ia_reserver` et `ia_rendre`) pour obtenir leurs signatures, `SECURITY DEFINER`, droits `EXECUTE` pour `anon` et `authenticated`, et corps SQL. Comparer les résultats à la Edge Function de secours avant toute modification. Ne pas remplacer ces RPC ni désactiver le secours sans savoir quelles versions sont effectivement installées.
+
+Aucune clé API, aucun quota et aucune donnée IA n'ont été modifiés.
