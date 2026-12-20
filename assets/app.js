@@ -123,23 +123,36 @@ let moi = null;      // profil connecté
 let nonLus = 0;
 let canalPerso = null;
 
+let fermerRecuperationMotDePasse = false;
 sb.auth.onAuthStateChange((evt) => {
-  if (evt === 'PASSWORD_RECOVERY') return afficherNouveauMotDePasse();
-  if (evt === 'SIGNED_OUT' || evt === 'SIGNED_IN') demarrer();
+  if (evt === 'PASSWORD_RECOVERY') {
+    // Refuser le parcours historique de réinitialisation ; le jeton de récupération
+    // ne doit pas ouvrir une session applicative. L'appel démarre après ce callback
+    // pour éviter de réentrer dans le verrou interne d'Auth.
+    fermerRecuperationMotDePasse = true;
+    queueMicrotask(() => {
+      sb.auth.signOut().then(({error}) => {
+        if (error) {
+          fermerRecuperationMotDePasse = false;
+          racine.replaceChildren(h('main', {class: 'contenu'}, alerte(
+            'La récupération par mot de passe n’est plus disponible. Fermez cette page et reconnectez-vous avec un code OTP.'
+          )));
+        }
+      });
+    });
+    return;
+  }
+  if (evt === 'SIGNED_OUT' || evt === 'SIGNED_IN') {
+    if (evt === 'SIGNED_OUT' && fermerRecuperationMotDePasse) {
+      fermerRecuperationMotDePasse = false;
+      return afficherConnexion('connexion', alerte(
+        'La récupération par mot de passe est désactivée. Utilisez un code OTP e-mail ou SMS.',
+        'info'
+      ));
+    }
+    demarrer();
+  }
 });
-function afficherNouveauMotDePasse() {
-  const msg = h('div');
-  const form = h('form', {class: 'form', onsubmit: async ev => {
-    ev.preventDefault();
-    const {error} = await sb.auth.updateUser({password: new FormData(form).get('motdepasse')});
-    if (error) return msg.replaceChildren(alerte(erreurLisible(error)));
-    msg.replaceChildren(alerte('Mot de passe changé. Vous êtes connecté.', 'ok'));
-    setTimeout(() => { location.hash = 'catalogue'; demarrer(); }, 1200);
-  }}, msg,
-    h('label', {}, 'Nouveau mot de passe', h('input', {name: 'motdepasse', type: 'password', required: true, minlength: 8, autocomplete: 'new-password'}), h('span', {class: 'aide'}, 'Au moins 8 caractères.')),
-    h('button', {class: 'bouton bouton-indigo', type: 'submit'}, 'Enregistrer le mot de passe'));
-  racine.replaceChildren(h('main', {class: 'app-corps contenu', id: 'principal'}, h('div', {class: 'titre-vue'}, h('h1', {}, 'Nouveau mot de passe')), form));
-}
 window.addEventListener('hashchange', () => afficher());
 demarrer();
 
