@@ -30,8 +30,8 @@ body{background:var(--fond);color:var(--encre);-webkit-font-smoothing:antialiase
 
 /* ---------- Navigation du bas : îlot sombre flottant ---------- */
 .app-nav{background:rgba(14,20,51,.94);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.06);box-shadow:var(--ombre-forte);border-radius:24px;padding:6px;gap:2px}
-.app-nav a{color:#AEB3D1;border-radius:18px;font-size:.66rem;font-weight:700;letter-spacing:.01em;padding:.45rem .2rem;gap:.15rem;transition:background .2s,color .2s}
-.app-nav a svg{width:22px;height:22px}
+.app-nav a{color:#AEB3D1;border-radius:18px;font-size:.74rem;font-weight:700;letter-spacing:.01em;padding:.45rem .2rem;gap:.15rem;transition:background .2s,color .2s}
+.app-nav a svg{width:24px;height:24px}
 .app-nav a[aria-current="page"]{background:rgba(255,184,28,.14);color:var(--safran)}
 .app-nav a[aria-current="page"] svg{stroke:var(--safran)}
 .app-nav .pastille{background:var(--corail);box-shadow:0 0 0 2px var(--nuit)}
@@ -230,3 +230,59 @@ body{background:var(--fond);color:var(--encre);-webkit-font-smoothing:antialiase
 @media (max-width:360px){.bloc-adresse{grid-template-columns:1fr}}
 .adresse-livraison{white-space:pre-line}
 .tv-credit{display:block;margin-top:.4rem;font-size:.72rem;color:#D6DAF0;text-decoration:none;opacity:.9}
+
+/* ==========================================================================
+   Sobre et professionnel (décembre 2026) : un seul accent bleu nuit, fonds neutres,
+   icônes au trait d'une seule couleur. Plus de dégradés ni de jaune, vert, rouge partout.
+   Le rouge ne reste que pour les petits compteurs et les actions dangereuses.
+   ========================================================================== */
+:root{--safran:#1B2150;--safran-fonce:#0E1433;--menthe:#1B2150;--violet:#3341D1;--accent:#1B2150;--accent-doux:#EEF0F6}
+::selection{background:#DCE0F0;color:var(--nuit)}
+.ico-e{width:1.15em;height:1.15em;vertical-align:-.2em;flex:none;display:inline-block}
+.bouton-plein,.accueil-formulaire .bouton[type="submit"]{background:var(--accent)!important;color:#fff!important;box-shadow:none!important;border:0}
+.bouton-indigo{background:var(--accent)!important;color:#fff!important;box-shadow:none!important}
+.bouton-ligne,.bouton-whatsapp{background:#fff!important;color:var(--accent)!important;border:1px solid var(--trait)!important;box-shadow:none!important}
+.bouton-danger{background:#fff!important;color:#B42318!important;border:1px solid #EBD3D1!important;box-shadow:none!important}
+.app-nav a[aria-current="page"]{background:rgba(255,255,255,.1)!important;color:#fff!important}
+.app-nav a[aria-current="page"] svg,.onglets-prive button[aria-current="page"] svg{stroke:#fff!important}
+.stat-alerte{background:var(--accent-doux)!important;box-shadow:inset 0 0 0 1.5px var(--accent)!important}
+.galerie-promo,.badge-promo{background:var(--accent)!important;color:#fff!important}
+.alerte-ok,.alerte-info{background:var(--accent-doux)!important;color:var(--encre)!important;border-color:var(--trait)!important}
+.bandeau-debutant{background:#fff!important;color:var(--encre)!important;border:1px solid var(--trait)!important;box-shadow:none!important}
+.bandeau-debutant *{color:var(--encre)!important}
+.note-exemples{background:var(--accent-doux)!important;color:var(--encre)!important;border:0!important}
+/* Écrans refaits : blanc, filet gris, texte bleu nuit */
+.porte-hero,.profil-entete,.revenus-resume{background:#fff!important;color:var(--encre)!important;border:1px solid var(--trait);box-shadow:none}
+.porte-hero .tuile-portefeuille{background:var(--fond)!important;color:var(--encre)!important}
+.porte-hero .tuile-portefeuille .prix{color:var(--encre)!important}
+.porte-hero .tuile-portefeuille .meta,.porte-hero .tuile-portefeuille .aide,.porte-hero .tuile-portefeuille a{color:var(--gris)!important}
+.profil-entete h1{color:var(--encre)!important}
+.profil-entete .meta,.revenus-resume .meta{color:var(--gris)!important}
+.profil-avatar,.avatar-conv,.commentaire-avatar{background:var(--accent)!important;color:#fff!important;border:0!important}
+.avatar-makciss{background:var(--accent-doux)!important;color:var(--accent)!important}
+.badge-role,.badge-statut,.badge-statut.ok,.badge-statut.attente,.badge-programme,.badge-programme.inscrit{background:var(--accent-doux)!important;color:var(--encre)!important}
+.programme-ico{background:var(--accent-doux)!important;color:var(--accent)}
+.programme-ico .ico-e,.tuile-prive-ico .ico-e,.menu-ico .ico-e,.action-ico .ico-e,.raccourcis-marche .ico-e,.vide-ico .ico-e,.etape-ico .ico-e,.ico-a-faire .ico-e,.revenus-resume>span .ico-e{width:1em;height:1em;vertical-align:0}
+.carte-programme.inscrit{border:1.5px solid var(--accent)!important}
+.a-faire{border:1px solid var(--trait)!important}
+.ligne-a-faire{background:var(--fond)!important}
+.ligne-a-faire strong,.fleche-a-faire{color:var(--accent)!important}
+.etapes-icones li.actuelle{background:var(--accent)!important;color:#fff!important}
+.etapes-icones li.faite{background:#fff!important;color:var(--gris)!important}
+.etapes-vide li,.ligne-a-faire{background:var(--fond)!important}
+.bouton-jaime[aria-pressed=true]{background:var(--accent-doux)!important;border-color:var(--accent)!important}
+.bandeau-payer{background:var(--accent-doux)!important}
+.carte-video-ia .etat,.etat-service,.etat-construction,.etat-reserve{background:var(--accent-doux)!important;color:var(--encre)!important}
+.tuile-prive,.raccourcis-marche a,.action-argent,.profil-stats a{color:var(--encre)!important}
+.tuile-prive-ico,.menu-ico,.action-ico,.vide-ico,.etape-ico{color:var(--accent)}
+.vide-ico{font-size:2.6rem}
+.tuile-prive-ico{font-size:1.9rem!important}
+.menu-ico{font-size:1.3rem!important}
+.suivi li.fait .suivi-point{background:var(--accent)!important;border-color:var(--accent)!important;color:#fff!important}
+.suivi li.actuel .suivi-point{background:#fff!important;border:2px solid var(--accent)!important;color:var(--accent)!important;box-shadow:0 0 0 4px var(--accent-doux)!important}
+.suivi-demo li.en-cours .pastille-etape{background:var(--accent)!important;color:#fff!important;box-shadow:none!important}
+.consignes-paiement,.carte.consignes-paiement{background:var(--fond)!important;border:1px solid var(--trait)!important}
+.cc-onglet.actif{background:var(--accent)!important;color:#fff!important;border-color:var(--accent)!important}
+.grand-picto{background:var(--accent-doux)!important;color:var(--accent)!important}
+.bouton .ico-e,button .ico-e,.cc-onglet .ico-e{margin-right:.4em}
+.tuile-app[aria-pressed="true"]{background:var(--accent)!important}

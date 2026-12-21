@@ -22,8 +22,38 @@ function h(tag, attrs, ...enfants) {
     else if (k === 'style') e.setAttribute('style', v);
     else e.setAttribute(k, v === true ? '' : v);
   }
-  for (const c of enfants.flat()) if (c != null && c !== false) e.append(c instanceof Node ? c : document.createTextNode(String(c)));
+  const brut = TEXTE_BRUT.has(tag);
+  for (const c of enfants.flat()) if (c != null && c !== false) {
+    if (c instanceof Node) e.append(c);
+    else if (brut) e.append(document.createTextNode(String(c)));
+    else e.append(...texteAvecIcones(String(c)));
+  }
   return e;
+}
+// Icônes au trait, d'une seule couleur (comme les grandes applications) : chaque émoji de l'interface devient une icône sobre.
+const ICONES_PRO = {"ok": "M22 11.1V12a10 10 0 1 1-5.9-9.1M22 4 12 14l-3-3", "colis": "M16.5 9.4 7.5 4.2M21 16V8a2 2 0 0 0-1-1.7l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.7l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16zM3.3 7 12 12l8.7-5M12 22V12", "camion": "M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2M15 18H9M19 18h2a1 1 0 0 0 1-1v-3.6a1 1 0 0 0-.2-.6l-3.5-4.4A1 1 0 0 0 17.5 8H14M7 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM17 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4z", "chariot": "M3 4h3l2.5 11h10L21 8H7M10 20a1 1 0 1 0 0-2 1 1 0 0 0 0 2zM18 20a1 1 0 1 0 0-2 1 1 0 0 0 0 2z", "repere": "M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0zM12 13a3 3 0 1 0 0-6 3 3 0 0 0 0 6z", "bulle": "M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z", "sac": "M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4zM3 6h18M16 10a4 4 0 0 1-8 0", "billet": "M2 6h20v12H2zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM6 12h.01M18 12h.01", "etincelle": "M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2zM19 3v4M21 5h-4", "accord": "M8 13l3 3 5-5M2 11l4-4 4 2 4-3 4 2 4 3v4l-6 6-2-1-2 1-6-6z", "film": "M3 3h18v18H3zM7 3v18M17 3v18M3 7.5h4M3 12h18M3 16.5h4M17 7.5h4M17 16.5h4", "cadenas": "M5 11h14v10H5zM7 11V7a5 5 0 0 1 10 0v4", "coeur": "M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7z", "sablier": "M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9", "liste": "M8 2h8v4H8zM16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2M9 12h6M9 16h4", "carte": "M2 5h20v14H2zM2 10h20", "scooter": "M5 18a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19 18a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM8 15h7l2-6h3M14 9h-3", "appel": "M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z", "ecran": "M3 6h18v12H3zM8 21h8M10 9.5l5 2.5-5 2.5z", "recu": "M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1zM8 8h8M8 12h8M8 16h5", "lien": "M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7", "cloche": "M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0", "etiquette": "M12.6 2.6a2 2 0 0 0-1.4-.6H4a2 2 0 0 0-2 2v7.2a2 2 0 0 0 .6 1.4l8.7 8.7a2.4 2.4 0 0 0 3.4 0l6.6-6.6a2.4 2.4 0 0 0 0-3.4zM7.5 8h.01", "courrier": "M2 4h20v16H2zM22 7l-10 6L2 7", "rond": "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z", "boutique": "M4 10h16l-2-5H6zM6 10v9h12v-9M10 19v-5h4v5", "corbeille": "M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6", "stylo": "M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z", "image": "M3 3h18v18H3zM9 10a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM21 15l-5-5L5 21", "alerte": "M12 3l10 18H2zM12 10v5M12 18h.01", "plus": "M12 5v14M5 12h14", "robot": "M5 8h14v12H5zM12 8V4M9 13v2M15 13v2M2 14h3M19 14h3", "bouclier": "M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z", "main": "M18 11V6a2 2 0 0 0-4 0M14 10V4a2 2 0 0 0-4 0v2M10 10.5V6a2 2 0 0 0-4 0v8M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.9-6-2.4l-3.6-3.6a2 2 0 0 1 2.8-2.8L7 15", "point": "M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8z", "question": "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17h.01", "photo": "M4 8h4l2-3h4l2 3h4v11H4zM12 17a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z", "pouce": "M7 10v12M15 5.9 14 10h5.8a2 2 0 0 1 2 2.3l-1.4 8A2 2 0 0 1 18.4 22H7V10l4-8a3 3 0 0 1 4 3.9z", "croix": "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM15 9l-6 6M9 9l6 6", "fleche": "M5 12h14M13 6l6 6-6 6", "trophee": "M6 9H4a2 2 0 0 1 0-4h2M18 9h2a2 2 0 0 0 0-4h-2M6 3h12v6a6 6 0 0 1-12 0zM12 15v4M8 21h8", "son": "M4 9v6h4l5 4V5L8 9zM16 8a5 5 0 0 1 0 8M19 5a9 9 0 0 1 0 14", "muet": "M11 5 6 9H2v6h4l5 4zM22 9l-6 6M16 9l6 6", "disquette": "M5 3h11l5 5v13H5zM7 3v5h8M7 21v-7h10v7", "globe": "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18", "personne": "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0", "porte-voix": "M3 10v4h3l6 4V6L6 10zM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12", "loupe": "M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4", "plan": "M9 4 3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14", "oeil": "M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z", "bol": "M2 12h20a10 10 0 0 1-20 0zM7 12a5 5 0 0 1 10 0", "pousse": "M12 22V10M12 10c0-4 3-6 7-6 0 4-3 6-7 6zM12 14c0-3-2-5-6-5 0 3 2 5 6 5z", "vetement": "M20.4 6.6 16 4a4 4 0 0 1-8 0L3.6 6.6 5 11h2v9h10v-9h2z", "mobile": "M7 2h10v20H7zM11 18h2", "briques": "M3 4h18v16H3zM3 9h18M3 14h18M9 4v5M15 9v5M9 14v6", "engrenage": "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1", "voiture": "M5 17h14v-5l-2-5H7l-2 5zM5 12h14M7 20a1 1 0 1 0 0-2M17 20a1 1 0 1 0 0-2", "canape": "M4 10V7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v3M2 11a2 2 0 0 1 4 0v3h12v-3a2 2 0 0 1 4 0v6H2zM5 17v2M19 17v2", "flamme": "M12 22c4 0 7-3 7-7 0-4-3-6-4-9-1 2-2 3-4 4 0-2-1-4-2-5-1 4-4 6-4 10 0 4 3 7 7 7z", "palette": "M12 22a10 10 0 1 1 10-10c0 2.8-2.2 4-4 4h-2a2 2 0 0 0-1.5 3.3A2 2 0 0 1 12 22zM7.5 11.5h.01M10.5 7.5h.01M15.5 8.5h.01", "actualiser": "M21 12a9 9 0 0 1-15 6.7L3 16M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M3 21v-5h5", "dossier": "M3 5h6l2 3h10v11H3z", "partage": "M4 12v8h16v-8M12 3v13M7 8l5-5 5 5", "boussole": "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM16 8l-2 6-6 2 2-6z", "musique": "M9 18V5l12-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM21 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z", "fusee": "M5 15c-1.5 1.3-2 5-2 5s3.7-.5 5-2c.7-.8.7-2.1-.1-2.9a2.2 2.2 0 0 0-2.9-.1zM12 15l-3-3a22 22 0 0 1 2-4A12.9 12.9 0 0 1 22 2c0 2.7-.8 7.5-6 11a22 22 0 0 1-4 2z", "cle": "M15.5 7.5l3 3L22 7l-3-3M21 2l-9.6 9.6M7.5 21a5.5 5.5 0 1 0 0-11 5.5 5.5 0 0 0 0 11z", "livre": "M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5zM4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5", "immeuble": "M4 21V3h10v18M14 9h6v12M8 7h2M8 11h2M8 15h2M2 21h20", "couronne": "M2 18h20M3 7l4 5 5-7 5 7 4-5-2 11H5z", "diplome": "M22 10 12 5 2 10l10 5zM6 12v5c3 2 9 2 12 0v-5", "sortie": "M9 21H5V3h4M16 17l5-5-5-5M21 12H9", "bouee": "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM5.6 5.6l3.6 3.6M14.8 14.8l3.6 3.6M14.8 9.2l3.6-3.6M5.6 18.4l3.6-3.6", "usine": "M2 20V9l6 4V9l6 4V4h8v16zM17 16h1M12 16h1M7 16h1", "batiment": "M3 22h18M6 18v-7M10 18v-7M14 18v-7M18 18v-7M12 2l10 6H2z", "cadenas-ouvert": "M5 11h14v10H5zM7 11V7a5 5 0 0 1 9.9-1", "boite": "M3 8l9-5 9 5v8l-9 5-9-5zM3 8l9 5 9-5M12 13v8"};
+const EMOJI_ICONE = {"✅": "ok", "✔": "ok", "📦": "colis", "🚚": "camion", "🛒": "chariot", "📍": "repere", "💬": "bulle", "🛍": "sac", "💶": "billet", "💸": "billet", "💰": "billet", "✨": "etincelle", "🤝": "accord", "🎬": "film", "🔒": "cadenas", "🔓": "cadenas-ouvert", "❤": "coeur", "⏳": "sablier", "📋": "liste", "💳": "carte", "🛵": "scooter", "📞": "appel", "📺": "ecran", "🧾": "recu", "🔗": "lien", "🔔": "cloche", "🏷": "etiquette", "✉": "courrier", "📨": "courrier", "⚪": "rond", "🟢": "point", "🟠": "point", "🏪": "boutique", "🗑": "corbeille", "✍": "stylo", "📝": "stylo", "🖼": "image", "⚠": "alerte", "➕": "plus", "🤖": "robot", "🛡": "bouclier", "👋": "main", "❓": "question", "📸": "photo", "👍": "pouce", "✖": "croix", "❌": "croix", "⛔": "croix", "👉": "fleche", "🏆": "trophee", "🔊": "son", "🔇": "muet", "💾": "disquette", "🌐": "globe", "🌍": "globe", "🙋": "main", "👤": "personne", "📣": "porte-voix", "🔎": "loupe", "🗺": "plan", "👀": "oeil", "👁": "oeil", "🍚": "bol", "🌾": "pousse", "👗": "vetement", "📱": "mobile", "🧱": "briques", "⚙": "engrenage", "🚗": "voiture", "🛋": "canape", "🔥": "flamme", "🎨": "palette", "🔄": "actualiser", "📁": "dossier", "📤": "partage", "🧭": "boussole", "🎵": "musique", "🚀": "fusee", "🔑": "cle", "📚": "livre", "🏙": "immeuble", "👑": "couronne", "🎓": "diplome", "🚪": "sortie", "🆘": "bouee", "🏭": "usine", "🏛": "batiment", "📄": "liste", "📰": "liste", "📊": "liste", "👥": "personne", "📈": "fleche", "🔐": "cadenas", "📢": "porte-voix", "🎉": "etincelle", "💡": "etincelle", "📅": "liste", "⭐": "etincelle", "🌅": "etincelle", "🏠": "boutique", "✈": "fleche", "🌟": "etincelle", "🎁": "boite"};
+const TEXTE_BRUT = new Set(['textarea', 'option', 'title', 'pre', 'script', 'style', 'input']);
+const RE_EMOJI = new RegExp('(' + Object.keys(EMOJI_ICONE).sort((a, b) => b.length - a.length).map(k => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')\uFE0F?', 'gu');
+function iconePro(nom) {
+  const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('fill', 'none'); s.setAttribute('stroke', 'currentColor'); s.setAttribute('class', 'ico-e');
+  s.setAttribute('stroke-width', '1.8'); s.setAttribute('stroke-linecap', 'round'); s.setAttribute('stroke-linejoin', 'round'); s.setAttribute('aria-hidden', 'true');
+  const p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); p.setAttribute('d', ICONES_PRO[nom]); s.append(p);
+  return s;
+}
+// Remplace les émojis d'un texte par des icônes au trait (le texte reste lisible par les lecteurs d'écran).
+function texteAvecIcones(t) {
+  if (!RE_EMOJI.test(t)) return [document.createTextNode(t)];
+  RE_EMOJI.lastIndex = 0;
+  const out = []; let i = 0, m;
+  while ((m = RE_EMOJI.exec(t))) {
+    if (m.index > i) out.push(document.createTextNode(t.slice(i, m.index)));
+    out.push(iconePro(EMOJI_ICONE[m[1]]));
+    i = m.index + m[0].length;
+  }
+  if (i < t.length) out.push(document.createTextNode(t.slice(i)));
+  return out;
 }
 const ICONES = {
   panier: 'M3 4h3l2.5 11h10L21 8H7M10 20a1 1 0 1 0 0-2 1 1 0 0 0 0 2zM18 20a1 1 0 1 0 0-2 1 1 0 0 0 0 2z',
@@ -77,6 +107,10 @@ const argent = (m, d) => Number(m).toLocaleString(LOC, {maximumFractionDigits: 2
 const date = iso => new Date(iso).toLocaleString(LOC, {dateStyle: 'medium', timeStyle: 'short'});
 const heure = iso => new Date(iso).toLocaleTimeString(LOC, {hour: '2-digit', minute: '2-digit'});
 function alerte(texte, type = 'erreur') { return h('div', {class: 'alerte alerte-' + type, role: type === 'erreur' ? 'alert' : 'status'}, texte); }
+function videIcones(ico, titre, etapes, action) {
+  return h('div', {class: 'vide-icones carte'}, h('span', {class: 'vide-ico', 'aria-hidden': 'true'}, ico), h('strong', {}, titre),
+    h('ol', {class: 'etapes-vide'}, etapes.map(([i, t], k) => h('li', {}, h('span', {class: 'etape-ico', 'aria-hidden': 'true'}, i), h('span', {}, (k + 1) + '. ' + t)))), action || null);
+}
 function vide(titre, texte, action) { return h('div', {class: 'vide carte'}, h('strong', {}, titre), h('p', {}, texte), action || null); }
 function erreurLisible(e) {
   const m = (e && (e.message || e.error_description)) || String(e);
@@ -177,14 +211,12 @@ async function demarrer() {
 // ---------- Coque ----------
 function onglets() {
   if (moi.role !== 'fondateur' && moi.statut !== 'actif') return [['verification', 'Identité'], ['profil', 'Profil']];
-  const t = [['catalogue', 'Catalogue']];
-  if (moi.role === 'client') t.push(['demandes', 'Je cherche']);
-  t.push(['tv', 'MAXIS TV']);
-  t.push(['commandes', moi.role === 'livreur' ? 'Livraisons' : 'Commandes'], ['messages', 'Messages'], ['portefeuille', 'Portefeuille']);
-  if (moi.role === 'vendeur') t.push(['vendre', 'Mes produits']);
-  if (moi.role === 'fondateur') t.push(['prive', 'Privé']);
-  t.push(['profil', 'Profil']);
-  return t;
+  // 6 onglets au plus, noms courts : rien n'est coupé sur un petit téléphone. MAXIS TV et « Je cherche » restent en haut du Marché.
+  const R = moi.role;
+  return [['catalogue', 'Marché'],
+    R === 'vendeur' ? ['vendre', 'Produits'] : R === 'fondateur' ? ['prive', 'Privé'] : ['tv', 'TV'],
+    ['commandes', R === 'livreur' ? 'Courses' : R === 'vendeur' ? 'Ventes' : R === 'fondateur' ? 'Ventes' : 'Achats'],
+    ['messages', 'Messages'], ['portefeuille', 'Argent'], ['profil', 'Moi']];
 }
 function coque(vue, contenu) {
   const nav = h('nav', {class: 'app-nav', 'aria-label': 'Navigation de l’application'},
@@ -311,7 +343,13 @@ async function vueCatalogue() {
   const majNbFiltres = () => { const n = (tri.value !== 'recent') + Boolean(paysF.value.trim()) + promoF.firstChild.checked; nbFiltres.textContent = n; nbFiltres.hidden = !n; };
   [tri, paysF].forEach(x => x.addEventListener('change', majNbFiltres)); promoF.firstChild.addEventListener('change', majNbFiltres);
   liste.replaceChildren(...Array.from({length: 6}, () => h('div', {class: 'produit squelette'}, h('div', {class: 'produit-image'}), h('div', {class: 'produit-corps'}, h('span'), h('span')))));
-  coque('catalogue', [h('div', {class: 'titre-vue'}, h('h1', {}, 'Le marché')), debutant, h('div', {class: 'recherche recherche-v2'}, icone('chercher'), q, boutonFiltres), filtres, tuiles, noteEx, liste]);
+  const raccourcisMarche = h('nav', {class: 'raccourcis-marche', 'aria-label': 'Raccourcis'},
+    h('a', {href: '#tv'}, h('span', {'aria-hidden': 'true'}, '📺'), 'MAXIS TV'),
+    moi.role !== 'fondateur' ? h('a', {href: '#demandes'}, h('span', {'aria-hidden': 'true'}, '🔎'), 'Je cherche') : null,
+    moi.role !== 'fondateur' ? h('a', {href: '#panier'}, h('span', {'aria-hidden': 'true'}, '🛒'), 'Panier') : null,
+    moi.role === 'vendeur' ? h('a', {href: '#studio'}, h('span', {'aria-hidden': 'true'}, '✨'), 'Studio IA') : null,
+    h('a', {href: '#profil'}, h('span', {'aria-hidden': 'true'}, '❤️'), 'Favoris'));
+  coque('catalogue', [h('div', {class: 'titre-vue'}, h('h1', {}, 'Le marché')), raccourcisMarche, debutant, h('div', {class: 'recherche recherche-v2'}, icone('chercher'), q, boutonFiltres), filtres, tuiles, noteEx, liste]);
   (async () => {
     if (moi.role === 'fondateur') return;
     const table = moi.role === 'vendeur' ? 'produits' : 'commandes', col = moi.role === 'vendeur' ? 'vendeur_id' : moi.role === 'livreur' ? 'livreur_id' : 'client_id';
@@ -569,7 +607,7 @@ async function vueProduit(id) {
 // chaque opération a son reçu. Tout passe par le registre inaltérable. MAKCISS ne touche jamais l'argent.
 async function vuePortefeuille() {
   const zone = h('div', {class: 'pile'}), msg = h('div');
-  coque('portefeuille', [h('div', {class: 'titre-vue'}, h('h1', {}, moi.role === 'fondateur' ? 'Portefeuille de la plateforme' : 'Mon portefeuille')), moi.role === 'client' ? etapesAchat(3) : null, msg, zone]);
+  coque('portefeuille', [h('div', {class: 'titre-vue'}, h('h1', {}, moi.role === 'fondateur' ? '💶 Argent de la plateforme' : '💶 Mon argent')), msg, zone]);
   zone.replaceChildren(h('p', {class: 'meta'}, 'Chargement…'));
   const [{data: cmds, error: e1}, {data: facts}, {data: pays, error: e2}] = await Promise.all([
     sb.from('commandes').select('id, numero, client_id, vendeur_id, livreur_id, quantite, prix_unitaire, devise, statut, cree_le, modifie_le, produit:produits(titre, unite), client:profils!commandes_client_id_fkey(nom), vendeur:profils!commandes_vendeur_id_fkey(nom, entreprise)').order('cree_le', {ascending: false}).limit(1000),
@@ -686,6 +724,11 @@ async function vuePortefeuille() {
       [vide('Aucune opération pour l’instant', 'Vos achats, ventes, paiements et factures apparaîtront ici, avec un reçu pour chacun.', h('a', {class: 'bouton bouton-indigo', href: '#catalogue'}, 'Voir le catalogue'))]));
   };
   filtre.addEventListener('change', dessiner);
+  // Le même filtre en puces avec icônes (plus simple à toucher qu'une liste déroulante)
+  const puces = h('div', {class: 'cc-onglets'});
+  const dessinerPuces = () => puces.replaceChildren(...[['', '📋 Tout'], ['paiement', '💸 Paiements'], ['commande', '📦 Commandes'], ['facture', '🧾 Factures']].map(([v, t]) =>
+    h('button', {type: 'button', class: 'cc-onglet' + (filtre.value === v ? ' actif' : ''), onclick: () => { filtre.value = v; dessiner(); dessinerPuces(); }}, t)));
+  dessinerPuces();
 
   const verif = h('div');
   // Mon compte de réception : le portefeuille est relié au VRAI compte du membre (Orange Money, Wave, Bizum, banque…)
@@ -724,19 +767,29 @@ async function vuePortefeuille() {
       h('li', {}, 'Retirer : l’argent est déjà chez vous. Retirez-le comme d’habitude, dans votre application Orange Money, Wave ou bancaire.'),
       h('li', {}, 'Payer : touchez « 💳 Payer » sur une commande, payez le vendeur, puis déclarez le paiement.')),
     h('p', {class: 'meta'}, 'Pourquoi MAKCISS ne garde pas d’argent dans l’application : garder l’argent des gens exige une licence de monnaie électronique (Banque d’Espagne, BCEAO). Sans cette licence, ce serait illégal et risqué pour vous. Le paiement par carte automatique arrivera avec un prestataire agréé.'));
+  const ancre = (id, ico, t, n) => h('a', {class: 'action-argent', href: 'javascript:void 0', onclick: () => document.getElementById(id)?.scrollIntoView({behavior: 'smooth', block: 'start'})},
+    h('span', {class: 'action-ico', 'aria-hidden': 'true'}, ico), h('span', {}, t), n ? h('b', {class: 'onglet-nb'}, String(n)) : null);
+  const actions = h('nav', {class: 'actions-argent', 'aria-label': 'Raccourcis'},
+    blocPayer.length ? ancre('arg-payer', '💳', 'Payer', blocPayer.length) : null,
+    aConfirmer.length ? ancre('arg-confirmer', '🔔', 'Confirmer', aConfirmer.length) : null,
+    ancre('arg-historique', '🧾', 'Reçus'),
+    blocCompte ? ancre('arg-compte', '🔗', 'Mon compte') : null,
+    ancre('arg-aide', '❓', 'Comment ça marche'));
+  if (blocCompte) blocCompte.id = 'arg-compte';
   zone.replaceChildren(...[
-    blocCompte, h('div', {class: 'grille-portefeuille'}, tuiles),
-    blocPayer.length ? h('h2', {class: 'titre-section-prive'}, '💳 À payer (' + blocPayer.length + ')') : null, ...blocPayer,
-    aConfirmer.length ? h('h2', {class: 'titre-section-prive'}, '🔔 Paiements à confirmer (' + aConfirmer.length + ')') : null, ...aConfirmer,
-    blocArgent,
+    h('div', {class: 'grille-portefeuille porte-hero'}, tuiles), actions,
+    blocPayer.length ? h('h2', {class: 'titre-section-prive', id: 'arg-payer'}, '💳 À payer (' + blocPayer.length + ')') : null, ...blocPayer,
+    aConfirmer.length ? h('h2', {class: 'titre-section-prive', id: 'arg-confirmer'}, '🔔 Paiements à confirmer (' + aConfirmer.length + ')') : null, ...aConfirmer,
+    blocCompte,
     moi.role === 'fondateur' ? h('details', {class: 'carte'}, h('summary', {}, '🔒 Vérifier que personne n’a rien modifié (avancé)'), h('p', {class: 'meta'}, 'MAKCISS relit toutes les opérations enregistrées et vérifie qu’aucune n’a été changée en cachette.'),
       h('button', {class: 'bouton bouton-petit bouton-plein', type: 'button', onclick: async () => {
         verif.replaceChildren(h('p', {class: 'meta'}, 'Vérification…'));
         const [{data, error}, {count}] = await Promise.all([sb.rpc('verifier_registre'), sb.from('registre').select('numero', {count: 'exact', head: true})]);
         verif.replaceChildren(error ? alerte(erreurLisible(error)) : data && data.length ? alerte('Attention : l’opération n° ' + data[0].numero + ' a été modifiée (' + data[0].probleme + ').') : alerte('Tout est en ordre : ' + (count || 0) + ' opération(s) relue(s), aucune n’a été modifiée.', 'ok'));
       }}, 'Lancer la vérification'), verif) : null,
-    h('p', {class: 'aide'}, '🔒 Rien ne peut être effacé : chaque commande, paiement et facture est inscrit au registre MAKCISS avec une empreinte numérique. MAKCISS ne garde jamais votre argent.'),
-    h('div', {class: 'titre-vue'}, h('h2', {}, 'Historique'), filtre), liste].filter(Boolean));
+    h('div', {class: 'titre-vue', id: 'arg-historique'}, h('h2', {}, '🧾 Historique et reçus')), puces, liste,
+    h('details', {class: 'carte explication-argent', id: 'arg-aide'}, h('summary', {}, '❓ Comment marche l’argent sur MAKCISS'), blocArgent,
+      h('p', {class: 'aide'}, '🔒 Rien ne peut être effacé : chaque commande, paiement et facture est inscrit au registre MAKCISS avec une empreinte numérique. MAKCISS ne garde jamais votre argent.'))].filter(Boolean));
   dessiner();
 }
 // Reçu imprimable (et enregistrable en PDF depuis le téléphone), avec l'empreinte du registre.
@@ -765,13 +818,26 @@ async function recu(o) {
 // ---------- Commandes ----------
 async function vueCommandes() {
   const zone = h('div', {class: 'pile'});
-  coque('commandes', [h('div', {class: 'titre-vue'}, h('h1', {}, moi.role === 'livreur' ? 'Mes livraisons' : moi.role === 'fondateur' ? 'Toutes les commandes' : 'Mes commandes')), zone]);
+  coque('commandes', [h('div', {class: 'titre-vue'}, h('h1', {}, moi.role === 'livreur' ? '🛵 Mes courses' : moi.role === 'fondateur' ? '📦 Toutes les commandes' : moi.role === 'vendeur' ? '📦 Mes ventes' : '📦 Mes achats'),
+    moi.role === 'client' ? h('a', {class: 'bouton bouton-petit bouton-indigo', href: '#panier'}, '🛒 Panier') : null), zone]);
   const {data, error} = await sb.from('commandes').select('*, produit:produits(titre, unite), client:profils!commandes_client_id_fkey(nom), vendeur:profils!commandes_vendeur_id_fkey(nom, entreprise), livreur:profils!commandes_livreur_id_fkey(nom)').order('cree_le', {ascending: false});
   if (error) return zone.replaceChildren(alerte(error.message));
-  if (!data.length) return zone.replaceChildren(vide('Aucune commande', moi.role === 'client' ? 'Parcourez le catalogue pour passer votre première commande.' : 'Les commandes apparaîtront ici.', moi.role === 'client' ? h('a', {class: 'bouton bouton-indigo', href: '#catalogue'}, 'Voir le catalogue') : null));
+  if (!data.length) return zone.replaceChildren(moi.role === 'livreur'
+    ? videIcones('🛵', 'Vos courses arrivent ici', [['📍', 'Une commande près de vous'], ['📦', 'Récupérez le colis'], ['📸', 'Livrez et prenez la photo']])
+    : moi.role === 'vendeur' ? videIcones('📦', 'Vos ventes arrivent ici', [['📸', 'Publiez un produit'], ['🔔', 'Un client commande'], ['👍', 'Acceptez la commande']], h('a', {class: 'bouton bouton-plein', href: '#vendre'}, '➕ Ajouter un produit'))
+    : videIcones('🛍️', 'Vos achats arrivent ici', [['🛍️', 'Choisissez un produit'], ['🛒', 'Commandez'], ['🚚', 'Suivez la livraison']], h('a', {class: 'bouton bouton-plein', href: '#catalogue'}, '🛍️ Aller au marché')));
   let livreurs = [];
   if (moi.role === 'fondateur') livreurs = (await sb.from('profils').select('id, nom, entreprise').eq('role', 'livreur').eq('statut', 'actif')).data || [];
-  zone.replaceChildren(...data.map(c => carteCommande(c, livreurs)));
+  const GROUPES = [['cours', '⏳ En cours', c => ['nouvelle', 'acceptee', 'en_livraison'].includes(c.statut)], ['livree', '✅ Livrées', c => c.statut === 'livree'], ['fin', '✖ Annulées', c => ['refusee', 'annulee'].includes(c.statut)], ['tout', '📋 Toutes', () => true]];
+  let choix = data.some(GROUPES[0][2]) ? 'cours' : 'tout';
+  const barre = h('div', {class: 'cc-onglets filtres-commandes'}), liste = h('div', {class: 'pile'});
+  const dessiner = () => {
+    barre.replaceChildren(...GROUPES.map(([k, t, f]) => { const n = data.filter(f).length; return h('button', {type: 'button', class: 'cc-onglet' + (k === choix ? ' actif' : ''), onclick: () => { choix = k; dessiner(); }}, t, h('span', {class: 'cc-nb'}, String(n))); }));
+    const l = data.filter(GROUPES.find(g => g[0] === choix)[2]);
+    liste.replaceChildren(...(l.length ? l.map(c => carteCommande(c, livreurs)) : [h('p', {class: 'meta'}, 'Rien ici.')]));
+  };
+  dessiner();
+  zone.replaceChildren(barre, liste);
 }
 // Suivi en étapes, comme sur les grands marchés : le client voit d'un coup d'œil où en est sa commande
 function suiviCommande(c) {
@@ -891,13 +957,19 @@ function carteCommande(c, livreurs) {
 async function vueMessages() {
   nonLus = 0;
   const zone = h('div', {class: 'pile conversations'});
-  coque('messages', [h('div', {class: 'titre-vue'}, h('h1', {}, 'Messages')), zone]);
+  const aide = h('a', {class: 'ligne-conv ligne-assistance', href: 'mailto:contact@makcisscapital.com?subject=Aide%20MAKCISS'},
+    h('span', {class: 'avatar-conv avatar-makciss', 'aria-hidden': 'true'}, '🆘'), h('div', {}, h('strong', {}, 'Assistance MAKCISS'), h('p', {class: 'meta'}, 'Une question ? Écrivez-nous')), h('span', {class: 'chevron', 'aria-hidden': 'true'}, '›'));
+  coque('messages', [h('div', {class: 'titre-vue'}, h('h1', {}, '💬 Messages')), zone, aide]);
   const {data, error} = await sb.from('conversations').select('id, dernier_message_le, produit:produits(titre), commande:commandes(numero), participants(profil:profils(id, nom, entreprise))').order('dernier_message_le', {ascending: false});
   if (error) return zone.replaceChildren(alerte(error.message));
-  if (!data.length) return zone.replaceChildren(vide('Aucune conversation', 'Écrivez à un vendeur depuis une fiche produit, ou discutez d’une commande.'));
+  if (!data.length) return zone.replaceChildren(videIcones('💬', 'Vos discussions arrivent ici', [['🛍️', 'Ouvrez un produit'], ['💬', 'Touchez « Écrire »'], ['🤝', 'Le vendeur vous répond']], h('a', {class: 'bouton bouton-plein', href: '#catalogue'}, '🛍️ Aller au marché')));
+  const quand = d => { const x = new Date(d), j = new Date(); return x.toDateString() === j.toDateString() ? x.toLocaleTimeString(LOC, {hour: '2-digit', minute: '2-digit'}) : x.toLocaleDateString(LOC, {day: 'numeric', month: 'short'}); };
   zone.replaceChildren(...data.map(c => {
-    const autres = c.participants.map(p => p.profil).filter(p => p && p.id !== moi.id).map(p => p.entreprise || p.nom).join(', ');
-    return h('a', {href: '#conversation/' + c.id}, h('div', {}, h('strong', {}, autres || 'Conversation'), h('p', {class: 'meta'}, c.commande ? 'Commande ' + c.commande.numero : c.produit ? c.produit.titre : '')), h('span', {class: 'meta'}, date(c.dernier_message_le)));
+    const autres = c.participants.map(p => p.profil).filter(p => p && p.id !== moi.id).map(p => p.entreprise || p.nom).join(', ') || 'Conversation';
+    return h('a', {class: 'ligne-conv', href: '#conversation/' + c.id},
+      h('span', {class: 'avatar-conv', 'aria-hidden': 'true'}, autres.slice(0, 1).toUpperCase()),
+      h('div', {}, h('strong', {}, autres), h('p', {class: 'meta'}, c.commande ? '📦 Commande ' + c.commande.numero : c.produit ? '🏷️ ' + c.produit.titre : '💬 Discussion')),
+      h('span', {class: 'meta heure-conv'}, quand(c.dernier_message_le)));
   }));
 }
 
@@ -2670,7 +2742,7 @@ function blocProspection() {
   return h('div', {class: 'pile'}, h('details', {class: 'explication'}, h('summary', {}, 'Comment ça marche ?'), h('p', {}, 'L’agent Prospecteur cherche, toutes les 6 heures, des commerces de tous genres (mode, électronique, alimentation, matériaux, artisanat, gros…) et des sociétés de livraison qui publient elles-mêmes leurs coordonnées professionnelles. Il visite leur site, note l’intérêt et les risques, et prépare un message dans leur langue. Rien ne part sans votre « Valider » : au plus 20 par jour, avec désinscription, jamais deux fois la même adresse. Dans les pays où la loi demande un accord préalable (Espagne, Afrique…), le contact se fait à la main : site, appel, WhatsApp.')),
     h('div', {class: 'ligne'}, filtre, typeF), zone);
 }
-const SECTION_COURTE = {tvmembres: 'Vidéos MAXIS TV à valider', signalements: 'Signalements', videos: 'Vidéos et affiches de l’IA', prospection: 'Prospection : commerces et livraison', boutiques: 'Boutiques partenaires (vente sans stock)', negociateur: 'Affaires du Négociateur', argent: 'Argent', identites: 'Identités à contrôler', produits: 'Produits à valider', agents: 'Agents'};
+const SECTION_COURTE = {revenus: 'Centre des revenus (sans stock)', tvmembres: 'Vidéos MAXIS TV à valider', signalements: 'Signalements', videos: 'Vidéos et affiches de l’IA', prospection: 'Prospection : commerces et livraison', boutiques: 'Boutiques partenaires (vente sans stock)', negociateur: 'Affaires du Négociateur', argent: 'Argent', identites: 'Identités à contrôler', produits: 'Produits à valider', agents: 'Agents'};
 const idSection = t => 'sect-' + t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
 // ---------- Vidéos et affiches fabriquées par l'IA : le fondateur publie en un toucher ----------
@@ -2743,6 +2815,78 @@ function blocVideosIA() {
     h('p', {}, 'Chaque jour, l’IA dessine les images de 2 petites vidéos sur ce que fait vraiment l’application (acheter, vendre, suivre un colis, devenir livreur…). Les phrases à l’écran sont écrites à l’avance : jamais une promesse inventée. Chaque nouveau produit publié a aussi sa vidéo, avec ses vraies photos. Vous publiez sur MAXIS TV en un toucher (la musique y est ajoutée en direct), ou vous partagez sur TikTok et WhatsApp : là-bas, choisissez un son de leur bibliothèque.')), etat, zone);
 }
 
+// ---------- Centre des revenus : programmes de vente sans stock et d'affiliation ----------
+// Chaque programme : son icône, son lien d'inscription OFFICIEL, l'accès à son espace. Une fois inscrit, le fondateur colle
+// ses liens de produits à commission : ils sont publiés dans le catalogue, et l'usine en fait des vidéos publicitaires.
+const PROGRAMMES = [
+  {code: 'tiktok-shop', nom: 'TikTok Shop', ico: '🎵', fond: '#111', groupe: 'Réseaux sociaux qui vendent', plateforme: 'tiktok', quoi: 'Vendez les produits des marques dans vos vidéos TikTok : commission sur chaque vente.', note: 'Programme créateurs : un nombre minimum d’abonnés est demandé (souvent 1 000).', inscrire: 'https://business.tiktokshop.com/', espace: 'https://www.tiktok.com/'},
+  {code: 'amazon-fr', nom: 'Amazon Partenaires (France)', ico: '📦', fond: '#232F3E', groupe: 'Grands marchés', plateforme: 'autre', quoi: 'Partagez des liens de produits Amazon : commission sur les achats.', inscrire: 'https://partenaires.amazon.fr/', espace: 'https://partenaires.amazon.fr/home'},
+  {code: 'amazon-es', nom: 'Amazon Afiliados (Espagne)', ico: '📦', fond: '#37475A', groupe: 'Grands marchés', plateforme: 'autre', quoi: 'Le même programme pour les clients d’Espagne.', inscrire: 'https://afiliados.amazon.es/', espace: 'https://afiliados.amazon.es/home'},
+  {code: 'aliexpress', nom: 'AliExpress Portals', ico: '🛒', fond: '#E43225', groupe: 'Grands marchés', plateforme: 'autre', quoi: 'Des millions de produits livrés partout : liens à commission.', inscrire: 'https://portals.aliexpress.com/', espace: 'https://portals.aliexpress.com/'},
+  {code: 'jumia', nom: 'Jumia KOL (Afrique)', ico: '🟠', fond: '#F68B1E', groupe: 'Grands marchés', plateforme: 'autre', quoi: 'Le grand marché africain : commission sur les ventes faites par vos liens.', inscrire: 'https://kol.jumia.com/register', espace: 'https://kol.jumia.com/'},
+  {code: 'ebay', nom: 'eBay Partner Network', ico: '🏷️', fond: '#0064D2', groupe: 'Grands marchés', plateforme: 'autre', quoi: 'Liens à commission vers les produits eBay du monde entier.', inscrire: 'https://partnernetwork.ebay.com/', espace: 'https://partnernetwork.ebay.com/'},
+  {code: 'cj-dropshipping', nom: 'CJ Dropshipping', ico: '🚚', fond: '#1F7A4D', groupe: 'Fournisseurs sans stock (dropshipping)', plateforme: 'autre', quoi: 'Le fournisseur stocke et livre : vous vendez sans stock et gardez la marge.', inscrire: 'https://cjdropshipping.com/', espace: 'https://cjdropshipping.com/'},
+  {code: 'awin', nom: 'Awin (milliers de marques)', ico: '🌐', fond: '#3B4BD8', groupe: 'Réseaux de marques', plateforme: 'autre', quoi: 'Un seul compte pour rejoindre les programmes de milliers de marques.', inscrire: 'https://www.awin.com/', espace: 'https://ui.awin.com/'},
+  {code: 'shopify', nom: 'Shopify Affiliés', ico: '🛍️', fond: '#5E8E3E', groupe: 'Réseaux de marques', plateforme: 'shopify', quoi: 'Commission quand un commerçant ouvre sa boutique Shopify grâce à vous.', inscrire: 'https://www.shopify.com/affiliates', espace: 'https://app.impact.com/'},
+];
+function blocRevenus() {
+  const zone = h('div', {class: 'pile'});
+  async function charger() {
+    const {data, error} = await sb.from('plateformes_revenus').select('*');
+    if (error) return zone.replaceChildren(alerte(erreurLisible(error)));
+    const etat = Object.fromEntries((data || []).map(x => [x.code, x]));
+    const inscrits = PROGRAMMES.filter(p => etat[p.code]?.statut === 'inscrit').length;
+    const groupes = [...new Set(PROGRAMMES.map(p => p.groupe))];
+    zone.replaceChildren(
+      h('div', {class: 'revenus-resume'}, h('span', {'aria-hidden': 'true'}, '💰'), h('div', {}, h('strong', {}, inscrits + ' / ' + PROGRAMMES.length + ' programmes rejoints'),
+        h('p', {class: 'meta'}, '1. 📝 Inscrivez-vous sur le site officiel · 2. ✅ Touchez « Je suis inscrit » · 3. 🔗 Collez vos liens de produits : ils passent au catalogue et en vidéo.'))),
+      ...groupes.flatMap(g => [h('h3', {class: 'titre-groupe'}, g), h('div', {class: 'grille-programmes'}, PROGRAMMES.filter(p => p.groupe === g).map(p => carte(p, etat[p.code])))]));
+  }
+  function carte(p, e) {
+    const statut = e?.statut || 'a_rejoindre', msg = h('div');
+    const marquer = async () => {
+      const ident = prompt('Votre identifiant d’affilié chez ' + p.nom + ' (facultatif, jamais votre mot de passe) :', e?.identifiant || '');
+      if (ident === null) return;
+      let partenaire = e?.partenaire_id;
+      if (!partenaire) {
+        const {data: pv, error: ep} = await sb.from('partenaires_vente').insert({nom: p.nom, site: p.inscrire, plateforme: p.plateforme, statut: 'actif', commission_pct: 0,
+          accord_preuve: 'Programme officiel ' + p.nom + ' : conditions acceptées par le fondateur à son inscription (' + new Date().toLocaleDateString('fr-FR') + ').'}).select('id').single();
+        if (ep) return msg.replaceChildren(alerte(erreurLisible(ep)));
+        partenaire = pv.id;
+      }
+      const {error} = await sb.from('plateformes_revenus').upsert({code: p.code, nom: p.nom, statut: 'inscrit', identifiant: ident.trim() || null, partenaire_id: partenaire, maj_le: new Date().toISOString()});
+      if (error) return msg.replaceChildren(alerte(erreurLisible(error)));
+      charger();
+    };
+    const formLien = () => {
+      const lien = h('input', {type: 'url', required: true, placeholder: 'https://… (votre lien à commission)'}), titre = h('input', {required: true, maxlength: 120, placeholder: 'Nom du produit'});
+      const prix = h('input', {type: 'number', step: '0.01', min: 0, placeholder: 'Prix'}), devise = h('select', {}, DEVISES.map(d => h('option', {}, d)));
+      const image = h('input', {type: 'url', placeholder: 'https://… (photo du produit, facultatif)'}), m = h('div');
+      return h('form', {class: 'form', onsubmit: async ev => {
+        ev.preventDefault();
+        if (!/^https:\/\//.test(lien.value) || (image.value && !/^https:\/\//.test(image.value))) return m.replaceChildren(alerte('Les liens doivent commencer par https://'));
+        const {error} = await sb.from('produits_partenaires').insert({partenaire_id: e.partenaire_id, partenaire_nom: p.nom, ref_externe: 'lien-' + Date.now(), titre: titre.value.trim(), lien: lien.value.trim(),
+          image: image.value.trim() || null, prix: prix.value ? +prix.value : null, devise: devise.value, statut: 'publie'});
+        if (error) return m.replaceChildren(alerte(erreurLisible(error)));
+        ev.target.reset(); m.replaceChildren(alerte('✅ Publié dans le catalogue. Une vidéo publicitaire sera montée automatiquement.', 'ok'));
+      }}, h('label', {}, '🔗 Lien à commission', lien), h('label', {}, '🏷️ Nom du produit', titre), h('div', {class: 'ligne'}, h('label', {}, '💶 Prix', prix), h('label', {}, 'Devise', devise)), h('label', {}, '🖼️ Photo', image), m,
+        h('button', {class: 'bouton bouton-plein', type: 'submit'}, '🚀 Publier au catalogue'));
+    };
+    return h('article', {class: 'carte-programme' + (statut === 'inscrit' ? ' inscrit' : '')},
+      h('div', {class: 'programme-tete'}, h('span', {class: 'programme-ico', style: 'background:' + p.fond, 'aria-hidden': 'true'}, p.ico),
+        h('div', {}, h('strong', {}, p.nom), h('span', {class: 'badge-programme ' + statut}, statut === 'inscrit' ? '✅ Inscrit' + (e.identifiant ? ' · ' + e.identifiant : '') : '⚪ À rejoindre'))),
+      h('p', {class: 'meta'}, p.quoi), p.note ? h('p', {class: 'aide'}, 'ℹ️ ' + p.note) : null, msg,
+      h('div', {class: 'actions'},
+        statut !== 'inscrit' ? h('a', {class: 'bouton bouton-petit bouton-plein', href: p.inscrire, target: '_blank', rel: 'noopener'}, '📝 S’inscrire') : null,
+        h('a', {class: 'bouton bouton-petit bouton-indigo', href: p.espace, target: '_blank', rel: 'noopener'}, '🔑 Mon espace'),
+        statut !== 'inscrit' ? h('button', {class: 'bouton bouton-petit', type: 'button', onclick: marquer}, '✅ Je suis inscrit') : null),
+      statut === 'inscrit' && e.partenaire_id ? h('details', {class: 'ajout-lien'}, h('summary', {}, '➕ Ajouter un produit à commission'), formLien()) : null);
+  }
+  charger();
+  return h('div', {class: 'pile'}, h('details', {class: 'explication'}, h('summary', {}, 'Comment ça marche ?'),
+    h('p', {}, 'Vous rejoignez les programmes officiels des grandes boutiques. Vous ne gardez aucun stock : le client achète directement chez la boutique ou le fournisseur, par votre lien, et la boutique vous verse votre commission. Chaque produit que vous ajoutez est publié dans le catalogue MAKCISS (marqué du nom de la boutique) et l’usine en fait une vidéo publicitaire. Vos mots de passe restent chez chaque boutique : MAKCISS ne les demande jamais. Chaque programme a ses règles (pays acceptés, nombre d’abonnés) : elles sont sur son site.')), zone);
+}
+
 async function vuePrive(cible) {
   if (moi.role !== 'fondateur') return vueCatalogue();
   const identites = h('div', {class: 'pile'}), publicites = h('div', {class: 'pile'}), signaux = h('div', {class: 'pile'}), produits = h('div', {class: 'pile'}), academie = h('div', {class: 'pile'}), radar = h('div', {class: 'pile'}), agentsBloc = h('div', {class: 'pile'}), actus = h('div', {class: 'pile'}), alertes = h('div', {class: 'pile'}), brouillons = h('div', {class: 'pile'}), journal = h('div', {class: 'pile'}), rechercheBloc = h('div', {class: 'pile'}), partenaires = h('div', {class: 'pile'}), argentBloc = h('div', {class: 'pile'}), videosBloc = h('div', {class: 'pile'}), ambassadeurs = h('div', {class: 'pile'});
@@ -2751,7 +2895,7 @@ async function vuePrive(cible) {
     'Affaires du Négociateur': 'affaires', 'Radar privé': 'affaires', 'Recherches des acheteurs': 'affaires',
     'Vidéos MAXIS TV à valider': 'valider', 'Vidéos et affiches de l’IA': 'valider', 'Identités à contrôler': 'valider', 'Signalements': 'valider', 'Produits à valider': 'valider', 'Publicités à valider': 'valider',
     'Textes prêts à poster': 'contenus', 'Académie': 'contenus', 'Actualités': 'contenus', 'Partenariats': 'contenus', 'Ambassadeurs (qui fait venir du monde)': 'contenus',
-    'Argent': 'argent', 'Boutiques partenaires (vente sans stock)': 'affaires', 'Prospection : commerces et livraison': 'affaires', 'Agents': 'systeme', 'Journal des actions sensibles': 'systeme', 'Sauvegarde de mon compte': 'systeme', 'IA générative': 'systeme', 'Atelier de construction': 'systeme'};
+    'Argent': 'argent', 'Centre des revenus (sans stock)': 'argent', 'Boutiques partenaires (vente sans stock)': 'affaires', 'Prospection : commerces et livraison': 'affaires', 'Agents': 'systeme', 'Journal des actions sensibles': 'systeme', 'Sauvegarde de mon compte': 'systeme', 'IA générative': 'systeme', 'Atelier de construction': 'systeme'};
   const section = (titre, ic, bloc) => [h('section', {class: 'sect-prive', id: idSection(titre), 'data-titre': titre, 'data-ic': ic, 'data-onglet': ONGLET_DE[titre] || 'tableau'}, h('h2', {class: 'titre-section-prive'}, icone(ic), titre), bloc)];
   const ONGLETS_PRIVE = [['tableau', 'Tableau', 'agents'], ['affaires', 'Affaires', 'chercher'], ['valider', 'À valider', 'verification'], ['contenus', 'Contenus', 'pub'], ['argent', 'Argent', 'argent'], ['systeme', 'Système', 'journal']];
   let ongletPrive = sessionStorage.getItem('mk-onglet-prive') || 'tableau';
@@ -2773,7 +2917,7 @@ async function vuePrive(cible) {
     if (el) setTimeout(() => { el.scrollIntoView({behavior: 'smooth', block: 'start'}); el.classList.add('sect-eclair'); setTimeout(() => el.classList.remove('sect-eclair'), 1800); }, 60);
   };
   // Raccourcis en grandes icônes : on comprend sans lire
-  const RACCOURCIS = [['🎬', 'Vidéos IA', 'Vidéos et affiches de l’IA'], ['🤝', 'Entreprises', 'Prospection : commerces et livraison'], ['🏪', 'Boutiques partenaires', 'Boutiques partenaires (vente sans stock)'],
+  const RACCOURCIS = [['💰', 'Revenus', 'Centre des revenus (sans stock)'], ['🎬', 'Vidéos IA', 'Vidéos et affiches de l’IA'], ['🤝', 'Entreprises', 'Prospection : commerces et livraison'], ['🏪', 'Boutiques partenaires', 'Boutiques partenaires (vente sans stock)'],
     ['💬', 'Négociateur', 'Affaires du Négociateur'], ['🛡️', 'Identités', 'Identités à contrôler'], ['📦', 'Produits', 'Produits à valider'], ['💶', 'Argent', 'Argent'], ['🤖', 'Agents', 'Agents'], ['📚', 'Académie', 'Académie']];
   const raccourcis = h('div', {class: 'raccourcis-prive'}, ...RACCOURCIS.map(([ico, nom, titre]) => h('button', {type: 'button', class: 'tuile-prive', onclick: () => allerSection(titre)}, h('span', {class: 'tuile-prive-ico', 'aria-hidden': 'true'}, ico), h('span', {}, nom))),
     h('a', {class: 'tuile-prive', href: '#tv'}, h('span', {class: 'tuile-prive-ico', 'aria-hidden': 'true'}, '📺'), h('span', {}, 'MAXIS TV')));
@@ -2838,6 +2982,7 @@ async function vuePrive(cible) {
         document.body.append(a); a.click(); a.remove();
       }}, 'Télécharger ma sauvegarde'))),
     ...section('Alertes des agents', 'alerte', alertes),
+    ...section('Centre des revenus (sans stock)', 'argent', blocRevenus()),
     ...section('Argent', 'argent', argentBloc),
     ...section('Vidéos et affiches de l’IA', 'tv', blocVideosIA()),
     ...section('Vidéos MAXIS TV à valider', 'tv', videosBloc),
@@ -3119,27 +3264,61 @@ async function vuePrive(cible) {
 // ---------- Profil ----------
 function vueProfil() {
   const msg = h('div');
-  const form = h('form', {class: 'form carte', onsubmit: async ev => {
+  const form = h('form', {class: 'form', onsubmit: async ev => {
     ev.preventDefault(); const f = new FormData(form);
     const {error} = await sb.from('profils').update({nom: f.get('nom'), telephone: f.get('telephone'), pays: f.get('pays'), ville: f.get('ville'), entreprise: f.get('entreprise')}).eq('id', moi.id);
     if (error) return msg.replaceChildren(alerte(error.message));
-    Object.assign(moi, Object.fromEntries(f)); msg.replaceChildren(alerte('Profil enregistré.', 'ok'));
+    Object.assign(moi, Object.fromEntries(f)); msg.replaceChildren(alerte('✅ Enregistré.', 'ok'));
   }}, msg,
-    ...[['nom', 'Nom complet'], ['telephone', 'Téléphone'], ['pays', 'Pays'], ['ville', 'Ville'], ['entreprise', 'Entreprise']].map(([k, l]) => h('label', {}, l, h('input', {name: k, value: moi[k] || ''}))),
-    h('button', {class: 'bouton bouton-indigo', type: 'submit'}, 'Enregistrer'));
-  const secu = h('div'), invit = h('div');
+    ...[['nom', '👤 Nom complet'], ['telephone', '📞 Téléphone'], ['pays', '🌍 Pays'], ['ville', '🏙️ Ville'], ['entreprise', '🏪 Entreprise']].map(([k, l]) => h('label', {}, l, h('input', {name: k, value: moi[k] || ''}))),
+    h('button', {class: 'bouton bouton-indigo', type: 'submit'}, '💾 Enregistrer'));
+  const secu = h('div'), invit = h('div'), favs = h('div', {class: 'pile'}, h('p', {class: 'meta'}, 'Chargement…'));
   blocDoubleProtection().then(b => secu.replaceChildren(b));
   blocInviter(invit);
-  const favs = h('div');
+  const nbFav = h('b', {class: 'menu-nb'}), nbCmd = h('strong', {}, '…'), nbFavStat = h('strong', {}, '…'), nbInv = h('strong', {}, '…');
   sb.from('favoris').select('produit:produits(id, titre, prix, devise, unite, statut)').eq('profil_id', moi.id).order('cree_le', {ascending: false}).limit(50).then(({data}) => {
     const l = (data || []).map(f => f.produit).filter(x => x && x.statut === 'publie');
-    if (!l.length) return;
-    favs.replaceChildren(h('div', {class: 'carte'}, h('h2', {style: 'font-size:1.2rem'}, '♥ Mes favoris'),
-      h('div', {class: 'pile'}, l.map(x => h('a', {class: 'ligne lien-favori', href: '#produit/' + x.id}, h('span', {}, x.titre), h('strong', {}, argent(x.prix, x.devise)))))));
+    nbFav.textContent = l.length || ''; nbFavStat.textContent = l.length;
+    favs.replaceChildren(...(l.length ? l.map(x => h('a', {class: 'ligne lien-favori', href: '#produit/' + x.id}, h('span', {}, '❤️ ' + x.titre), h('strong', {}, argent(x.prix, x.devise))))
+      : [h('p', {class: 'meta'}, 'Touchez ♡ sur un produit pour le retrouver ici.')]));
   });
-  coque('profil', [h('div', {class: 'titre-vue'}, h('h1', {}, 'Mon profil'), h('button', {class: 'bouton bouton-petit bouton-danger', onclick: () => sb.auth.signOut()}, 'Se déconnecter')),
-    h('a', {class: 'carte lien-affaires', href: '#affaires'}, h('strong', {}, '🤝 Mes affaires MAKCISS'), h('span', {class: 'meta'}, 'Les acheteurs et vendeurs que MAKCISS vous présente')),
-    favs, invit, secu, blocPush(),
-    h('p', {class: 'meta', style: 'margin-bottom:1rem'}, 'Rôle : ' + ROLES[moi.role] + ' · Statut : ' + (moi.statut === 'actif' ? 'actif' : moi.statut === 'a_verifier' ? 'en vérification' : 'suspendu')),
-    form, h('p', {class: 'meta', style: 'margin-top:1rem'}, 'Pour supprimer votre compte et vos données, écrivez à makancissoko999@gmail.com.')]);
+  const col = moi.role === 'livreur' ? 'livreur_id' : moi.role === 'vendeur' ? 'vendeur_id' : 'client_id';
+  sb.from('commandes').select('id', {count: 'exact', head: true}).eq(col, moi.id).then(({count}) => { nbCmd.textContent = count || 0; });
+  sb.rpc('mes_invites').then(({data}) => { nbInv.textContent = (data || []).length; });
+  const ROLE_ICO = {client: '🛍️', vendeur: '🏪', livreur: '🛵', fondateur: '👑'};
+  const verifie = moi.statut === 'actif';
+  const entete = h('section', {class: 'carte profil-entete'},
+    h('span', {class: 'profil-avatar', 'aria-hidden': 'true'}, (moi.entreprise || moi.nom || 'M').slice(0, 1).toUpperCase()),
+    h('div', {}, h('h1', {}, moi.entreprise || moi.nom || 'Mon compte'), moi.entreprise && moi.nom ? h('p', {class: 'meta'}, moi.nom) : null,
+      h('div', {class: 'profil-badges'}, h('span', {class: 'badge-role'}, ROLE_ICO[moi.role] + ' ' + ROLES[moi.role]),
+        h('span', {class: 'badge-statut ' + (verifie ? 'ok' : 'attente')}, verifie ? '✅ Vérifié' : moi.statut === 'a_verifier' ? '⏳ En vérification' : '⛔ Suspendu')),
+      moi.ville || moi.pays ? h('p', {class: 'meta'}, '📍 ' + [moi.ville, moi.pays].filter(Boolean).join(', ')) : null));
+  const stats = h('div', {class: 'profil-stats'},
+    h('a', {href: '#commandes'}, nbCmd, h('span', {}, moi.role === 'vendeur' ? '📦 Ventes' : moi.role === 'livreur' ? '🛵 Courses' : '📦 Achats')),
+    h('a', {href: 'javascript:void 0', onclick: () => { const d = document.getElementById('menu-favoris'); if (d) { d.open = true; d.scrollIntoView({behavior: 'smooth'}); } }}, nbFavStat, h('span', {}, '❤️ Favoris')),
+    h('a', {href: 'javascript:void 0', onclick: () => { const d = document.getElementById('menu-inviter'); if (d) { d.open = true; d.scrollIntoView({behavior: 'smooth'}); } }}, nbInv, h('span', {}, '📣 Invités')));
+  const menu = (ico, titre, contenu, opts = {}) => h('details', {class: 'menu-moi', id: opts.id || null},
+    h('summary', {}, h('span', {class: 'menu-ico', 'aria-hidden': 'true'}, ico), h('span', {class: 'menu-titre'}, titre), opts.nb || null, h('span', {class: 'chevron', 'aria-hidden': 'true'}, '›')), h('div', {class: 'menu-corps'}, contenu));
+  const lien = (ico, titre, href) => h('a', {class: 'menu-moi menu-lien', href}, h('span', {class: 'menu-ico', 'aria-hidden': 'true'}, ico), h('span', {class: 'menu-titre'}, titre), h('span', {class: 'chevron', 'aria-hidden': 'true'}, '›'));
+  coque('profil', [entete, stats,
+    h('h2', {class: 'titre-groupe'}, 'Mon compte'),
+    h('div', {class: 'groupe-menu'},
+      menu('👤', 'Mes informations', form),
+      menu('❤️', 'Mes favoris', favs, {id: 'menu-favoris', nb: nbFav}),
+      lien('💶', 'Mon argent et mes reçus', '#portefeuille'),
+      moi.role === 'vendeur' ? lien('🏷️', 'Mes produits', '#vendre') : null,
+      moi.role === 'vendeur' ? lien('✨', 'Studio IA : mes publicités', '#studio') : null,
+      lien('🤝', 'Mes affaires MAKCISS', '#affaires')),
+    h('h2', {class: 'titre-groupe'}, 'Partager et rester informé'),
+    h('div', {class: 'groupe-menu'},
+      menu('📣', 'Inviter des gens', invit, {id: 'menu-inviter'}),
+      menu('🔔', 'Notifications sur le téléphone', blocPush()),
+      lien('📺', 'MAXIS TV', '#tv')),
+    h('h2', {class: 'titre-groupe'}, 'Sécurité et aide'),
+    h('div', {class: 'groupe-menu'},
+      menu('🛡️', 'Sécurité du compte', secu),
+      h('button', {type: 'button', class: 'menu-moi menu-lien', onclick: () => ouvrirGuide(PARCOURS_ROLE[moi.role])}, h('span', {class: 'menu-ico', 'aria-hidden': 'true'}, '🎓'), h('span', {class: 'menu-titre'}, 'Comment ça marche (en images)'), h('span', {class: 'chevron', 'aria-hidden': 'true'}, '›')),
+      lien('🆘', 'Écrire à l’assistance', 'mailto:contact@makcisscapital.com?subject=Aide%20MAKCISS'),
+      menu('🗑️', 'Supprimer mon compte', h('p', {class: 'meta'}, 'Écrivez à contact@makcisscapital.com depuis l’email de votre compte : votre compte et vos données seront supprimés.'))),
+    h('button', {class: 'bouton bouton-danger bouton-deconnexion', type: 'button', onclick: () => sb.auth.signOut()}, '🚪 Se déconnecter')]);
 }
