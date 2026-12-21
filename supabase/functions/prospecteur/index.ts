@@ -111,8 +111,9 @@ Deno.serve(async (req) => {
         tel: tg.phone || tg["contact:phone"] || "", secteur: livraison ? "livraison" : SECTEUR[tg.shop] || (tg.craft ? "artisanat (" + tg.craft + ")" : tg.shop || "commerce") };
     }).filter((c) => (c.email || c.site || c.tel) && !(c.email && opposes.has(c.email)));
     // Priorité : livraison et commerces avec email puis site ; au plus 30 par passage (les sites sont visités)
-    candidats.sort((a, b) => (Number(b.livraison) - Number(a.livraison)) || (Number(!!b.email) - Number(!!a.email)) || (Number(!!b.site) - Number(!!a.site)));
-    candidats = candidats.slice(0, 30);
+    // Équilibre : d'abord ceux qui ont un email, puis un site ; au plus 10 livraisons et 20 commerces par passage
+    candidats.sort((a, b) => (Number(!!b.email) - Number(!!a.email)) || (Number(!!b.site) - Number(!!a.site)));
+    candidats = candidats.filter((c) => c.livraison).slice(0, 10).concat(candidats.filter((c) => !c.livraison).slice(0, 20));
     const lignes = [];
     for (let i = 0; i < candidats.length; i += 6) {
       const lot = await Promise.all(candidats.slice(i, i + 6).map(async (c) => ({ c, v: c.site ? await visiter(c.site) : { en_ligne: false, plateforme: null, catalogue: false } })));
