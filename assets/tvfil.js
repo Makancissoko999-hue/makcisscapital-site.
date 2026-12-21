@@ -33,7 +33,16 @@
     c.dataset.pays = o.pays_code || 'MONDE'; c.dataset.cle = o.cle || o.titre;
     c.dataset.lire = [o.titre, o.texte, o.lignes ? o.lignes.map(function (l) { return l.join(' '); }).join('. ') : ''].filter(Boolean).join('. ');
     var fond = el('div', 'tv-fond');
-    if (o.photo) fond.style.backgroundImage = 'url("' + o.photo + '")'; else fond.appendChild(el('span', 'tv-embleme', o.embleme || '🌍'));
+    if (o.video) {
+      // Vidéo de l'IA (sans son dans le fichier) : la musique de MAXIS TV l'accompagne.
+      var v = document.createElement('video');
+      v.src = o.video; v.muted = true; v.loop = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.preload = 'none';
+      if (o.photo) v.poster = o.photo;
+      v.className = 'tv-fond-video';
+      c.classList.add('tv-carte-video-ia');
+      fond.appendChild(v);
+      if (window.IntersectionObserver) new IntersectionObserver(function (e) { e.forEach(function (x) { if (x.isIntersecting) v.play().catch(function () {}); else v.pause(); }); }, {threshold: 0.6}).observe(c);
+    } else if (o.photo) fond.style.backgroundImage = 'url("' + o.photo + '")'; else fond.appendChild(el('span', 'tv-embleme', o.embleme || '🌍'));
     c.appendChild(fond);
     var info = el('div', 'tv-infos');
     info.appendChild(el('span', 'tv-etiquette', ETIQUETTE[o.genre] || 'MAXIS TV'));
@@ -71,7 +80,8 @@
       sur(function () { return sb.from('tv_actus').select('*').order('cree_le', {ascending: false}).limit(30); }),
       sur(function () { return sb.from('annonces').select('id,titre,texte,image,produit_id,vendeur_affiche').eq('statut', 'publie').gt('fin_le', maintenant).order('cree_le', {ascending: false}).limit(15); }),
       devises(),
-      fetch(MOTEUR + '/api/vitrine').then(function (x) { return x.ok ? x.json() : null; }).catch(function () { return null; })
+      fetch(MOTEUR + '/api/vitrine').then(function (x) { return x.ok ? x.json() : null; }).catch(function () { return null; }),
+      sur(function () { return sb.from('videos').select('id,titre,legende,chemin').eq('statut', 'publie').like('chemin', '%/ia-%').order('cree_le', {ascending: false}).limit(20); })
     ]).then(function (r) {
       var actus = (r[0].data || []).map(function (a) {
         var photo = a.photo && a.photo.indexOf('produits:') === 0 ? sb.storage.from('produits').getPublicUrl(a.photo.slice(9)).data.publicUrl : a.photo;
@@ -96,6 +106,11 @@
           texte: '📍 ' + x.ville + ', ' + x.pays + ' · ' + Number(x.prix).toLocaleString() + ' ' + x.devise + (x.prix_visiteur ? ' (≈ ' + Number(x.prix_visiteur).toLocaleString() + ' ' + x.devise_visiteur + ')' : '') + (x.livrable ? ' · 🚚 Livrable chez vous' : ''),
           lien: (app ? '/' : '') + 'catalogue.html?ex=' + x.id, bouton: 'Voir dans le catalogue'});
       });
+      var videosIA = (r[4].data || []).map(function (v) {
+        return {genre: 'maison', cle: v.id, titre: v.titre, texte: (v.legende || '').split('#')[0].trim().slice(0, 160),
+          video: sb.storage.from('videos').getPublicUrl(v.chemin).data.publicUrl,
+          lien: app ? '#catalogue' : 'app.html#inscription', bouton: app ? 'Voir le marché' : 'Rejoindre MAKCISS'};
+      });
       MAISON.forEach(function (m) { if (!(app && /inscription/.test(m.lien))) pubs.push({genre: 'maison', titre: m.titre, texte: m.texte, photo: m.photo, lien: m.lien, bouton: m.bouton}); });
       // Mélange façon chaîne d'info : actualité, produit du marché, publicité (les nôtres et celles des membres), produit…
       var fil = [], i = 0, j = 0, k = 0;
@@ -106,6 +121,8 @@
         if (k < produits.length) fil.push(produits[k++]);
       }
       if (r[2]) fil.splice(Math.min(2, fil.length), 0, r[2]);
+      // Les vidéos de l'IA, une toutes les 3 cartes
+      videosIA.forEach(function (v, n) { fil.splice(Math.min(1 + n * 3, fil.length), 0, v); });
       return fil.map(function (o) { return carte(o, app); });
     });
   }

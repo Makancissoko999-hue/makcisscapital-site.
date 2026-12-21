@@ -1618,7 +1618,7 @@ async function vueTV() {
     window.MakTV ? window.MakTV.autres(sb, true).catch(() => []) : []]);
   if (error) return flux.replaceChildren(alerte(error.message));
   const jaime = new Set((aimes || []).map(a => a.video_id));
-  const toutes = [...(miennes || []), ...pub];
+  const toutes = [...(miennes || []), ...pub].filter(v => !/\/ia-/.test(v.chemin));
   if (!toutes.length && !autresCartes.length) return flux.replaceChildren(vide('Les premières vidéos arrivent', 'Filmez votre produit, votre boutique ou une livraison et publiez-la : après vérification, tout le marché la verra ici.',
     h('button', {class: 'bouton bouton-plein', onclick: () => publier.replaceChildren(formVideo(msg))}, 'Publier la première vidéo')));
   const vues = new Set();
@@ -2539,18 +2539,89 @@ function blocProspection() {
   return h('div', {class: 'pile'}, h('details', {class: 'explication'}, h('summary', {}, 'Comment ça marche ?'), h('p', {}, 'L’agent Prospecteur cherche, toutes les 6 heures, des commerces de tous genres (mode, électronique, alimentation, matériaux, artisanat, gros…) et des sociétés de livraison qui publient elles-mêmes leurs coordonnées professionnelles. Il visite leur site, note l’intérêt et les risques, et prépare un message dans leur langue. Rien ne part sans votre « Valider » : au plus 20 par jour, avec désinscription, jamais deux fois la même adresse. Dans les pays où la loi demande un accord préalable (Espagne, Afrique…), le contact se fait à la main : site, appel, WhatsApp.')),
     h('div', {class: 'ligne'}, filtre, typeF), zone);
 }
-const SECTION_COURTE = {prospection: 'Prospection : commerces et livraison', boutiques: 'Boutiques partenaires (vente sans stock)', negociateur: 'Affaires du Négociateur', argent: 'Argent', identites: 'Identités à contrôler', produits: 'Produits à valider', agents: 'Agents'};
+const SECTION_COURTE = {videos: 'Vidéos et affiches de l’IA', prospection: 'Prospection : commerces et livraison', boutiques: 'Boutiques partenaires (vente sans stock)', negociateur: 'Affaires du Négociateur', argent: 'Argent', identites: 'Identités à contrôler', produits: 'Produits à valider', agents: 'Agents'};
 const idSection = t => 'sect-' + t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
+// ---------- Vidéos et affiches fabriquées par l'IA : le fondateur publie en un toucher ----------
+const nomVideoIA = e => e.video.split('/').pop().replace(/\.mp4$/, '');
+async function videosIA() {
+  try { const r = await fetch('data/videos-ia.json', {cache: 'no-store'}); return r.ok ? await r.json() : []; } catch (e) { return []; }
+}
+async function etatVideosIA() {
+  const {data} = await sb.from('videos').select('chemin, statut').eq('auteur_id', moi.id).like('chemin', '%/ia-%');
+  const m = {}; (data || []).forEach(v => { const n = String(v.chemin || '').split('/ia-')[1]; if (n) m[n.replace(/\.mp4$/, '')] = v.statut; });
+  return m;
+}
+async function publierVideoIA(e, legende, statut = 'publie') {
+  const nom = nomVideoIA(e), chemin = moi.id + '/ia-' + nom + '.mp4';
+  if (statut === 'publie') {
+    const fichier = await (await fetch(e.video)).blob();
+    const {error: eu} = await sb.storage.from('videos').upload(chemin, fichier, {contentType: 'video/mp4', upsert: true});
+    if (eu) throw eu;
+  }
+  const titre = (e.titre || 'MAKCISS CAPITAL').slice(0, 90).padEnd(3, '.');
+  const {error} = await sb.from('videos').insert({auteur_id: moi.id, titre, legende: String(legende || '').slice(0, 300), chemin, duree: e.duree || null, statut});
+  if (error) throw error;
+}
+function blocVideosIA() {
+  const zone = h('div', {class: 'pile'}), etat = h('p', {class: 'meta'}, 'Chargement…');
+  async function charger() {
+    const [liste, fait] = await Promise.all([videosIA(), etatVideosIA()]);
+    const attente = liste.filter(e => !fait[nomVideoIA(e)]);
+    etat.textContent = attente.length ? attente.length + ' vidéo(s) prête(s) · ' + Object.values(fait).filter(x => x === 'publie').length + ' déjà publiée(s)' : '';
+    if (!attente.length) return zone.replaceChildren(vide('🎬 Rien à publier pour l’instant', 'L’IA prépare 2 nouvelles vidéos par jour sur ce que fait l’application, plus une vidéo pour chaque produit publié. Elles arrivent ici toutes seules.'));
+    const tout = h('button', {class: 'bouton bouton-plein', type: 'button', onclick: async () => {
+      if (!confirm('Publier les ' + attente.length + ' vidéo(s) sur MAXIS TV ?')) return;
+      tout.disabled = true;
+      for (const e of attente) { tout.textContent = '⏳ ' + e.titre; try { await publierVideoIA(e, [e.legende, e.hashtags].filter(Boolean).join(' ')); } catch (x) { alert(e.titre + ' : ' + (x.message || x)); } }
+      charger();
+    }}, '✅ Tout publier sur MAXIS TV (' + attente.length + ')');
+    zone.replaceChildren(tout, ...attente.map(carteVideoIA));
+  }
+  function carteVideoIA(e) {
+    const msg = h('div');
+    const texte = h('textarea', {rows: 3, maxlength: 300, 'aria-label': 'Texte de la publication'}, [e.legende, e.hashtags].filter(Boolean).join('\n'));
+    const fini = t => { msg.replaceChildren(alerte(t, 'ok')); setTimeout(charger, 1200); };
+    const partager = h('button', {class: 'bouton bouton-petit bouton-indigo', type: 'button', onclick: async () => {
+      try {
+        const f = new File([await (await fetch(e.video)).blob()], 'makciss-' + nomVideoIA(e) + '.mp4', {type: 'video/mp4'});
+        if (navigator.canShare && navigator.canShare({files: [f]})) await navigator.share({files: [f], text: texte.value});
+        else { await navigator.clipboard?.writeText(texte.value); const a = h('a', {href: e.video, download: f.name}); document.body.append(a); a.click(); a.remove(); msg.replaceChildren(alerte('Vidéo téléchargée et texte copié : collez-le sur TikTok, Instagram ou WhatsApp.', 'info')); }
+      } catch (x) { if (x.name !== 'AbortError') msg.replaceChildren(alerte(x.message || String(x))); }
+    }}, '📤 Partager (TikTok, WhatsApp…)');
+    return h('article', {class: 'carte pile carte-video-ia'},
+      h('div', {class: 'ligne'}, h('h3', {}, (e.icone || '🎬') + ' ' + e.titre), h('span', {class: 'etat etat-service'}, {fonction: '🧭 Fonction', produit: '🛍️ Produit', partenaire: '🤝 Partenaire'}[e.type] || '🎬')),
+      h('video', {src: e.video, poster: e.image, controls: true, playsinline: true, preload: 'none', class: 'video-ia'}),
+      h('div', {class: 'form'}, h('label', {}, '✍️ Texte de la publication', texte)),
+      msg,
+      h('div', {class: 'actions'},
+        h('button', {class: 'bouton bouton-petit bouton-plein', type: 'button', onclick: async ev => {
+          ev.target.disabled = true; ev.target.textContent = '⏳ Publication…';
+          try { await publierVideoIA(e, texte.value); fini('✅ En ligne sur MAXIS TV, avec la musique.'); } catch (x) { ev.target.disabled = false; ev.target.textContent = '✅ Publier sur MAXIS TV'; msg.replaceChildren(alerte(x.message || String(x))); }
+        }}, '✅ Publier sur MAXIS TV'),
+        partager,
+        h('a', {class: 'bouton bouton-petit', href: e.video, download: 'makciss-' + nomVideoIA(e) + '.mp4'}, '⬇️ Vidéo'),
+        h('a', {class: 'bouton bouton-petit', href: e.image, download: 'makciss-' + nomVideoIA(e) + '.jpg'}, '🖼️ Affiche'),
+        h('button', {class: 'bouton bouton-petit', type: 'button', onclick: ev => { navigator.clipboard?.writeText(texte.value); ev.target.textContent = '✓ Copié'; }}, '📋 Copier le texte'),
+        h('button', {class: 'bouton bouton-petit bouton-danger', type: 'button', onclick: async () => {
+          try { await publierVideoIA(e, texte.value, 'retire'); fini('Écartée.'); } catch (x) { msg.replaceChildren(alerte(x.message || String(x))); }
+        }}, '✖ Écarter')));
+  }
+  charger();
+  return h('div', {class: 'pile'}, h('details', {class: 'explication'}, h('summary', {}, 'Comment ça marche ?'),
+    h('p', {}, 'Chaque jour, l’IA dessine les images de 2 petites vidéos sur ce que fait vraiment l’application (acheter, vendre, suivre un colis, devenir livreur…). Les phrases à l’écran sont écrites à l’avance : jamais une promesse inventée. Chaque nouveau produit publié a aussi sa vidéo, avec ses vraies photos. Vous publiez sur MAXIS TV en un toucher (la musique y est ajoutée en direct), ou vous partagez sur TikTok et WhatsApp : là-bas, choisissez un son de leur bibliothèque.')), etat, zone);
+}
+
 async function vuePrive(cible) {
   if (moi.role !== 'fondateur') return vueCatalogue();
   const identites = h('div', {class: 'pile'}), publicites = h('div', {class: 'pile'}), signaux = h('div', {class: 'pile'}), produits = h('div', {class: 'pile'}), academie = h('div', {class: 'pile'}), radar = h('div', {class: 'pile'}), agentsBloc = h('div', {class: 'pile'}), actus = h('div', {class: 'pile'}), alertes = h('div', {class: 'pile'}), brouillons = h('div', {class: 'pile'}), journal = h('div', {class: 'pile'}), rechercheBloc = h('div', {class: 'pile'}), partenaires = h('div', {class: 'pile'}), argentBloc = h('div', {class: 'pile'}), videosBloc = h('div', {class: 'pile'}), ambassadeurs = h('div', {class: 'pile'});
   // L'espace privé est rangé en onglets : une seule partie visible à la fois, tout reste chargé en arrière-plan.
   const ONGLET_DE = {'Centre de contrôle': 'tableau', 'Alertes des agents': 'tableau',
     'Affaires du Négociateur': 'affaires', 'Radar privé': 'affaires', 'Recherches des acheteurs': 'affaires',
-    'Vidéos MAXIS TV à valider': 'valider', 'Identités à contrôler': 'valider', 'Signalements': 'valider', 'Produits à valider': 'valider', 'Publicités à valider': 'valider',
+    'Vidéos MAXIS TV à valider': 'valider', 'Vidéos et affiches de l’IA': 'valider', 'Identités à contrôler': 'valider', 'Signalements': 'valider', 'Produits à valider': 'valider', 'Publicités à valider': 'valider',
     'Textes prêts à poster': 'contenus', 'Académie': 'contenus', 'Actualités': 'contenus', 'Partenariats': 'contenus', 'Ambassadeurs (qui fait venir du monde)': 'contenus',
     'Argent': 'argent', 'Boutiques partenaires (vente sans stock)': 'affaires', 'Prospection : commerces et livraison': 'affaires', 'Agents': 'systeme', 'Journal des actions sensibles': 'systeme', 'Sauvegarde de mon compte': 'systeme', 'IA générative': 'systeme', 'Atelier de construction': 'systeme'};
-  const section = (titre, ic, bloc) => [h('section', {class: 'sect-prive', id: idSection(titre), 'data-titre': titre, 'data-onglet': ONGLET_DE[titre] || 'tableau'}, h('h2', {class: 'titre-section-prive'}, icone(ic), titre), bloc)];
+  const section = (titre, ic, bloc) => [h('section', {class: 'sect-prive', id: idSection(titre), 'data-titre': titre, 'data-ic': ic, 'data-onglet': ONGLET_DE[titre] || 'tableau'}, h('h2', {class: 'titre-section-prive'}, icone(ic), titre), bloc)];
   const ONGLETS_PRIVE = [['tableau', 'Tableau', 'agents'], ['affaires', 'Affaires', 'chercher'], ['valider', 'À valider', 'verification'], ['contenus', 'Contenus', 'pub'], ['argent', 'Argent', 'argent'], ['systeme', 'Système', 'journal']];
   let ongletPrive = sessionStorage.getItem('mk-onglet-prive') || 'tableau';
   const barrePrive = h('nav', {class: 'onglets-prive', 'aria-label': 'Parties de l’espace privé'});
@@ -2561,36 +2632,45 @@ async function vuePrive(cible) {
     dans.forEach(x => { x.hidden = x.dataset.onglet !== k; });
     [...barrePrive.children].forEach(b => b.setAttribute('aria-current', b.dataset.k === k ? 'page' : 'false'));
     // Sommaire : chaque partie de l'onglet en un toucher, même tout en bas de la page.
-    const titres = dans.filter(x => x.dataset.onglet === k && x.dataset.titre).map(x => x.dataset.titre);
+    const titres = dans.filter(x => x.dataset.onglet === k && x.dataset.titre);
     sommaire.hidden = titres.length < 2;
-    sommaire.replaceChildren(...titres.map(t => h('button', {type: 'button', class: 'cc-onglet', onclick: () => allerSection(t)}, t)));
+    sommaire.replaceChildren(...titres.map(x => h('button', {type: 'button', class: 'cc-onglet', onclick: () => allerSection(x.dataset.titre)}, icone(x.dataset.ic), x.dataset.titre)));
   };
   const allerSection = titre => {
     montrerOnglet(ONGLET_DE[titre] || 'tableau');
     const el = document.getElementById(idSection(titre));
     if (el) setTimeout(() => { el.scrollIntoView({behavior: 'smooth', block: 'start'}); el.classList.add('sect-eclair'); setTimeout(() => el.classList.remove('sect-eclair'), 1800); }, 60);
   };
+  // Raccourcis en grandes icônes : on comprend sans lire
+  const RACCOURCIS = [['🎬', 'Vidéos IA', 'Vidéos et affiches de l’IA'], ['🤝', 'Entreprises', 'Prospection : commerces et livraison'], ['🏪', 'Boutiques partenaires', 'Boutiques partenaires (vente sans stock)'],
+    ['💬', 'Négociateur', 'Affaires du Négociateur'], ['🛡️', 'Identités', 'Identités à contrôler'], ['📦', 'Produits', 'Produits à valider'], ['💶', 'Argent', 'Argent'], ['🤖', 'Agents', 'Agents'], ['📚', 'Académie', 'Académie']];
+  const raccourcis = h('div', {class: 'raccourcis-prive'}, ...RACCOURCIS.map(([ico, nom, titre]) => h('button', {type: 'button', class: 'tuile-prive', onclick: () => allerSection(titre)}, h('span', {class: 'tuile-prive-ico', 'aria-hidden': 'true'}, ico), h('span', {}, nom))),
+    h('a', {class: 'tuile-prive', href: '#tv'}, h('span', {class: 'tuile-prive-ico', 'aria-hidden': 'true'}, '📺'), h('span', {}, 'MAXIS TV')));
   // « À faire maintenant » : ce qui attend une décision, avec un bouton qui y mène directement.
   const aFaire = h('div', {class: 'carte pile a-faire', hidden: true});
   Promise.all([
     sb.from('prospects_partenaires').select('id', {count: 'exact', head: true}).eq('statut', 'brouillon').eq('canal', 'email'),
     sb.from('prospects_partenaires').select('id', {count: 'exact', head: true}).eq('statut', 'brouillon').neq('canal', 'email'),
     sb.from('prospects_partenaires').select('id', {count: 'exact', head: true}).eq('statut', 'repondu'),
-    sb.rpc('affaires_fondateur', {p_filtre: 'a_valider'})
-  ]).then(([pe, pm, pr, af]) => {
+    sb.rpc('affaires_fondateur', {p_filtre: 'a_valider'}),
+    Promise.all([videosIA(), etatVideosIA()]).then(([l, f]) => l.filter(e => !f[nomVideoIA(e)]).length).catch(() => 0)
+  ]).then(([pe, pm, pr, af, nVi]) => {
     const nPe = pe.count || 0, nPm = pm.count || 0, nPr = pr.count || 0, nAf = (af.data || []).length;
     const lignes = [
-      [nPe, 'message(s) à des entreprises, prêts à valider', 'Prospection : commerces et livraison'],
-      [nPm, 'entreprise(s) à contacter à la main (site, appel, WhatsApp)', 'Prospection : commerces et livraison'],
-      [nPr, 'entreprise(s) qui ont répondu : à ajouter comme partenaires', 'Boutiques partenaires (vente sans stock)'],
-      [nAf, 'message(s) du Négociateur à valider', 'Affaires du Négociateur']].filter(l => l[0] > 0);
+      [nVi, '🎬', 'vidéo(s) de l’IA prête(s) à publier', 'Vidéos et affiches de l’IA'],
+      [nPe, '✉️', 'message(s) à des entreprises, prêts à valider', 'Prospection : commerces et livraison'],
+      [nPm, '📞', 'entreprise(s) à contacter à la main (site, appel, WhatsApp)', 'Prospection : commerces et livraison'],
+      [nPr, '🙋', 'entreprise(s) qui ont répondu : à ajouter comme partenaires', 'Boutiques partenaires (vente sans stock)'],
+      [nAf, '💬', 'message(s) du Négociateur à valider', 'Affaires du Négociateur']].filter(l => l[0] > 0);
+    const pv = barrePrive.querySelector('[data-k="valider"] .onglet-nb');
+    if (pv && nVi) { pv.textContent = (+pv.textContent || 0) + nVi; pv.hidden = false; }
     const total = nPe + nPr + nAf;
     const pastille = barrePrive.querySelector('[data-k="affaires"] .onglet-nb');
     if (pastille && total) { pastille.textContent = total > 99 ? '99+' : total; pastille.hidden = false; }
-    if (!lignes.length) return;
+    if (!lignes.length) { aFaire.hidden = false; return aFaire.replaceChildren(h('p', {}, '✅ Rien n’attend votre décision. Les agents travaillent.')); }
     aFaire.hidden = false;
     aFaire.replaceChildren(h('h2', {style: 'font-size:1.1rem'}, 'À faire maintenant'),
-      ...lignes.map(([n, txt, titre]) => h('button', {type: 'button', class: 'ligne-a-faire', onclick: () => allerSection(titre)}, h('strong', {}, String(n)), h('span', {}, txt), h('span', {class: 'fleche-a-faire', 'aria-hidden': 'true'}, '›'))));
+      ...lignes.map(([n, ico, txt, titre]) => h('button', {type: 'button', class: 'ligne-a-faire', onclick: () => allerSection(titre)}, h('span', {class: 'ico-a-faire', 'aria-hidden': 'true'}, ico), h('strong', {}, String(n)), h('span', {}, txt), h('span', {class: 'fleche-a-faire', 'aria-hidden': 'true'}, '›'))));
   });
   barrePrive.replaceChildren(...ONGLETS_PRIVE.map(([k, t, ic]) => h('button', {type: 'button', 'data-k': k, onclick: () => { montrerOnglet(k); window.scrollTo({top: 0, behavior: 'smooth'}); }}, icone(ic), h('span', {}, t), h('b', {class: 'onglet-nb', hidden: true}))));
   const vueEnsemble = h('div');
@@ -2612,7 +2692,7 @@ async function vuePrive(cible) {
   });
   coque('prive', [h('div', {class: 'titre-vue'}, h('h1', {}, 'Espace privé')),
     barrePrive, sommaire,
-    h('section', {class: 'sect-prive', 'data-onglet': 'tableau'}, aFaire, alerte('Visible par vous seul : la base refuse ces données à tout autre compte.', 'info'), vueEnsemble, blocPush()),
+    h('section', {class: 'sect-prive', 'data-onglet': 'tableau'}, aFaire, raccourcis, alerte('Visible par vous seul : la base refuse ces données à tout autre compte.', 'info'), vueEnsemble, blocPush()),
     ...section('Centre de contrôle', 'agents', centreControle()),
     ...section('Prospection : commerces et livraison', 'chercher', blocProspection()),
     ...section('Boutiques partenaires (vente sans stock)', 'argent', blocBoutiquesPartenaires()),
@@ -2628,6 +2708,7 @@ async function vuePrive(cible) {
       }}, 'Télécharger ma sauvegarde'))),
     ...section('Alertes des agents', 'alerte', alertes),
     ...section('Argent', 'argent', argentBloc),
+    ...section('Vidéos et affiches de l’IA', 'tv', blocVideosIA()),
     ...section('Vidéos MAXIS TV à valider', 'tv', videosBloc),
     ...section('Identités à contrôler', 'verification', identites),
     ...section('Signalements', 'alerte', signaux),

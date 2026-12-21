@@ -5,6 +5,8 @@
 // Les images sont rangées dans le dossier du membre, avec son propre jeton (règles de stockage de la base).
 // Tout le reste du site est servi tel quel (fichiers statiques).
 
+import { avancerUsine, apiKits, imageKit } from "./usine.js";
+
 const SB = "https://enwpmycfpbuavyvihiov.supabase.co";
 const CLE_PUBLIQUE = "sb_publishable_SpeotWapYAw7NnPf1fwngw_2QrM_8Ei"; // clé publique (déjà visible dans le site)
 const ORIGINES = ["https://makcisscapital.com", "https://www.makcisscapital.com"];
@@ -481,6 +483,9 @@ export default {
     if (u.pathname === "/api/musique") return apiMusique(req, env);
     if (u.pathname === "/api/diag-son") return apiDiagSon(req, env);
     if (u.pathname === "/api/partenaire-import") return apiPartenaireImport(req, env);
+    if (u.pathname === "/api/kits") return apiKits(req, env);
+    const k = u.pathname.match(/^\/api\/kit-img\/([a-z]+-[a-z0-9]+)\/([0-3])\.jpg$/);
+    if (k) return imageKit(env, k[1], k[2]);
     const m = u.pathname.match(/^\/img\/ex\/([a-z]{2}-\d{4})\.jpg$/);
     if (m) return imageExemple(req, env, m[1]);
     return env.ASSETS.fetch(req);
@@ -491,6 +496,7 @@ export default {
     ctx.waitUntil((async () => {
       console.log("galerie :", await dessinerLot(env, 8));
       await entretenirMusique(env).catch((e) => console.log("musique :", e));
+      console.log("usine :", await avancerUsine(env, ecrire).catch((e) => "erreur " + String(e?.message || e)));
     })().catch((e) => console.log("galerie :", String(e?.message || e))));
   },
 };

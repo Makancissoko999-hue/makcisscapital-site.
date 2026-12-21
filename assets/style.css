@@ -704,3 +704,8 @@ body:not(.cat-mode-vitrine) #vitrine{display:none}
 .grille-portefeuille{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:.8rem;margin-bottom:1rem}.tuile-portefeuille .prix{font-size:1.25rem;font-weight:800;margin:.2rem 0}.ligne-portefeuille .ligne{align-items:flex-start;gap:.6rem}
 .tuile-portefeuille.ok .prix{color:#1E7A4E}.tuile-portefeuille.alerte .prix{color:#C0392B}.a-confirmer{border-left:4px solid #FFB81C}.consignes-paiement{background:#F6F7FB}
 .compte-reception.a-relier{border:2px solid #FFB81C}.compte-reception.relie{border-left:4px solid #1E7A4E}.liste-comptes{margin:.4rem 0 .6rem;padding-left:1.1rem}.compte-reception summary,details.carte summary{cursor:pointer;font-weight:700;color:var(--indigo)}
+
+/* Vidéos de l'IA dans MAXIS TV : le texte est déjà dans la vidéo */
+.tv-fond-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.tv-carte-video-ia .tv-fond{animation:none}
+.tv-carte-video-ia .tv-infos{display:none}
