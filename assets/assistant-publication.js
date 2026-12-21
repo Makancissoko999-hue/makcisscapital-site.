@@ -5,7 +5,22 @@
   window.__mkAssistantPublicationBooted = true;
 
   const ENDPOINT = "https://makcisscapital-site.makancissoko999.workers.dev/api/ia";
-  let client = null;
+  const config = window.MAKCISS_CONFIG;
+
+  // Capturer le client Supabase créé ensuite par l'application et partager sa session.
+  if (window.supabase && config && !window.__mkAssistantCreateClientWrapped) {
+    const createClientOriginal = window.supabase.createClient.bind(window.supabase);
+    window.supabase.createClient = function (url, key, options) {
+      const instance = createClientOriginal(url, key, options);
+      if (url === config.supabaseUrl) window.MAKCISS_AUTH_CLIENT = instance;
+      return instance;
+    };
+    window.__mkAssistantCreateClientWrapped = true;
+  }
+
+  function clientAuth() {
+    return window.MAKCISS_AUTH_CLIENT || null;
+  }
 
   function message(zone, texte, erreur = false) {
     zone.textContent = texte;
@@ -13,7 +28,8 @@
   }
 
   async function appeler(payload) {
-    if (!client) throw new Error("Le service de connexion n’est pas encore prêt.");
+    const client = clientAuth();
+    if (!client) throw new Error("La session de l’application n’est pas encore prête.");
     const { data, error } = await client.auth.getSession();
     if (error || !data || !data.session) throw new Error("Reconnectez-vous pour utiliser l’assistant IA.");
     const response = await fetch(ENDPOINT, {
@@ -121,11 +137,7 @@
   }
 
   function demarrer() {
-    const config = window.MAKCISS_CONFIG;
     if (!window.supabase || !config || !config.supabaseUrl || !config.supabaseAnonKey) return;
-    if (!client) {
-      client = window.supabase.createClient(config.supabaseUrl, config.supabaseAnonKey);
-    }
     chercherFormulaires();
     const cible = document.getElementById("app") || document.body;
     if (cible && !window.__mkAssistantPublicationObserver) {
