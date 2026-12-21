@@ -687,7 +687,7 @@ body:not(.cat-mode-vitrine) #vitrine{display:none}
 @media (prefers-reduced-motion:reduce){.v-carte,.une-point{transition:none}.une-squelette{animation:none}}
 
 /* Livraison et prix chez le visiteur */
-.badge-livrable{position:absolute;z-index:1;top:.55rem;right:.55rem;background:rgba(47,211,160,.95);color:#06301F;font-weight:800;font-size:.66rem;padding:.25rem .5rem;border-radius:999px}
+.badge-livrable{position:absolute;z-index:1;top:.55rem;right:.55rem;background:rgba(47,211,160,.95);color:#06301F;font-weight:800;font-size:.66rem;padding:.25rem .5rem;border-radius:999px;max-width:calc(100% - 1.1rem);white-space:nowrap}
 .v-carte .badge-livrable{top:auto;bottom:auto;top:2.3rem;left:.55rem;right:auto}
 .une-carte .badge-livrable{top:2.4rem;left:.55rem;right:auto}
 .galerie-chez-vous{font-size:.78rem;color:#4A5072;font-weight:600}
