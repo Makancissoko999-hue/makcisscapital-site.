@@ -485,6 +485,7 @@ export default {
     if (u.pathname === "/api/diag-son") return apiDiagSon(req, env);
     if (u.pathname === "/api/partenaire-import") return apiPartenaireImport(req, env);
     if (u.pathname === "/api/kits") return apiKits(req, env);
+    if (u.pathname === "/api/usine-etat") return new Response((await env.EXEMPLES.get("cron:dernier")) || "{}", {headers: {"Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "Access-Control-Allow-Origin": "*"}});
     if (u.pathname === "/api/actus") return apiActus(req, env, SB, CLE_PUBLIQUE);
     const ac = u.pathname.match(/^\/img\/actu\/([0-9a-f-]{36})\.jpg$/);
     if (ac) return imageActu(env, ac[1]);
@@ -494,14 +495,20 @@ export default {
     if (m) return imageExemple(req, env, m[1]);
     return env.ASSETS.fetch(req);
   },
-  // Toutes les 10 minutes : l'IA dessine un exemple de plus (s'arrête seule au plafond du jour)
+  // Toutes les 10 minutes : chaque travail est indépendant (l'échec de l'un n'arrête pas les autres),
+  // et le compte rendu du passage est gardé pour être lu dans /api/usine-etat.
   async scheduled(event, env, ctx) {
-    // 8 produits différents par passage (toutes les 10 minutes), plafond du jour dans la partie gratuite
+    const etape = (nom, f) => Promise.resolve().then(f).then((r) => [nom, String(r ?? "ok")], (e) => [nom, "erreur : " + String(e?.message || e).slice(0, 200)]);
     ctx.waitUntil((async () => {
-      console.log("galerie :", await dessinerLot(env, 8));
-      await entretenirMusique(env).catch((e) => console.log("musique :", e));
-      console.log("usine :", await avancerUsine(env, ecrire).catch((e) => "erreur " + String(e?.message || e)));
-      console.log("actus :", await enrichirActus(env, ecrire, SB, CLE_PUBLIQUE).catch((e) => "erreur " + String(e?.message || e)));
-    })().catch((e) => console.log("galerie :", String(e?.message || e))));
+      const r = await Promise.all([
+        etape("videos", () => avancerUsine(env, ecrire)),
+        etape("actualites", () => enrichirActus(env, ecrire, SB, CLE_PUBLIQUE)),
+        etape("galerie", () => dessinerLot(env, 4)),
+        etape("musique", () => entretenirMusique(env)),
+      ]);
+      const rapport = {le: new Date().toISOString(), ...Object.fromEntries(r)};
+      console.log(JSON.stringify(rapport));
+      await env.EXEMPLES.put("cron:dernier", JSON.stringify(rapport));
+    })());
   },
 };

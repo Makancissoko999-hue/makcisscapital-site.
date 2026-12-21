@@ -121,7 +121,7 @@ export async function avancerUsine(env, ecrire) {
 export async function apiKits(req, env) {
   const l = (await liste(env)).filter((k) => k.pret).map((k) => ({id: k.id, sujet: k.sujet, titre: k.titre, icone: k.icone, lien: k.lien, legende: k.legende, hashtags: k.hashtags, cree: k.cree,
     scenes: k.scenes.map((s, n) => ({texte: s.texte, image: "/api/kit-img/" + k.id + "/" + n + ".jpg"}))}));
-  return new Response(JSON.stringify({kits: l}), {headers: {"Content-Type": "application/json; charset=utf-8", "Cache-Control": "public, max-age=300", "Access-Control-Allow-Origin": "*"}});
+  return new Response(JSON.stringify({kits: l}), {headers: {"Content-Type": "application/json; charset=utf-8", "Cache-Control": "public, max-age=60", "Access-Control-Allow-Origin": "*"}});
 }
 
 export async function imageKit(env, id, n) {
