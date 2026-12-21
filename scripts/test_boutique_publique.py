@@ -1,5 +1,4 @@
 from pathlib import Path
-import re
 
 ROOT = Path(__file__).resolve().parents[1]
 SQL = (ROOT / "supabase/migration54_boutique_publique.sql").read_text(encoding="utf-8")
@@ -27,5 +26,7 @@ require(".from('profils')" not in JS and ".from('avis')" not in JS, "Le navigate
 require("textContent" in JS and "innerHTML" not in JS, "Le rendu doit échapper le texte utilisateur.")
 require("getPublicUrl(clean)" in JS, "La photo doit utiliser le bucket avatars.")
 require("boutique-public.css" in HTML and "boutique-public.js" in HTML, "Les ressources doivent être chargées par la page boutique.")
+require(r"\n<link" not in HTML and r"\n<script" not in HTML, "Les retours de ligne HTML ne doivent pas rester échappés.")
+require(HTML.index("assets/min/site.9b7f75acef.js") < HTML.index("assets/boutique-public.js"), "Le script public doit s'exécuter après le script boutique existant.")
 
 print("OK: contrôles statiques boutique publique (sécurité, avis livrés, données minimales, DOM sûr).")
