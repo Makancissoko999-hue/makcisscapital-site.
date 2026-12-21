@@ -245,11 +245,30 @@ def sujets_produits(deja):
     return out
 
 
+# Vidéos de départ : montées avec les images publicitaires déjà dessinées par l'IA (galerie MAKCISS),
+# pour que les premières vidéos existent sans attendre la ration d'IA du jour. Textes écrits à la main, vrais.
+def U(n):
+    return MOTEUR + "/img/ex/ex-%04d.jpg" % n
+DEPART = [
+    ("depart-acheter", "Acheter en 4 gestes", "🛒", "app.html#inscription", [19, 25, 27, 29], ["Cherchez votre produit", "Commandez en un toucher", "Payez le vendeur directement", "Recevez votre colis"]),
+    ("depart-vendre", "Votre boutique dans votre téléphone", "🏪", "app.html#inscription-vendeur", [18, 26, 28, 22], ["Photographiez votre produit", "Mettez votre prix", "Les acheteurs vous écrivent", "Inscription gratuite"]),
+    ("depart-livreur", "Devenez livreur MAKCISS", "🛵", "livrer.html", [15, 29, 28, 27], ["Inscrivez-vous gratuitement", "Livrez près de chez vous", "Confirmez par photo", "Chaque livraison est suivie"]),
+    ("depart-maxistv", "MAXIS TV : le marché en vidéo", "📺", "tv.html", [23, 24, 30, 28], ["Le marché du monde en vidéo", "Partout avec vous", "En famille", "Regardez, partagez, achetez"]),
+    ("depart-fournisseurs", "Fournisseurs : trouvez des acheteurs", "🏭", "app.html#inscription-vendeur", [21, 20, 16, 17], ["Nos radars lisent les achats publics", "On trouve ceux qui vous concernent", "On vous met en relation", "Vous vendez en grande quantité"]),
+]
+
+
+def sujets_depart(deja):
+    return [{"id": i, "type": "fonction", "titre": t, "icone": ic, "lien": l, "appel": "Inscription gratuite", "sous_titre": "Inscription gratuite",
+             "legende": t + " — " + " · ".join(tx) + ". makcisscapital.com", "hashtags": "#MAKCISS #MAXISTV #commerce #entrepreneur #afrique #vendre #acheter",
+             "textes": tx, "images": [U(n) for n in ims]} for i, t, ic, l, ims, tx in DEPART if i not in deja]
+
+
 def main():
     SORTIE.mkdir(parents=True, exist_ok=True)
     index = json.loads(INDEX.read_text(encoding="utf-8")) if INDEX.exists() else []
     deja = {e["id"] for e in index}
-    a_faire = (sujets_produits(deja) + sujets_kits(deja))[:MAX_PAR_PASSAGE]
+    a_faire = (sujets_produits(deja) + sujets_kits(deja) + sujets_depart(deja))[:MAX_PAR_PASSAGE]
     faits = 0
     for s in a_faire:
         try:
