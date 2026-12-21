@@ -6,6 +6,7 @@
 // Tout le reste du site est servi tel quel (fichiers statiques).
 
 import { avancerUsine, apiKits, imageKit } from "./usine.js";
+import { octets } from "./octets.js";
 import { enrichirActus, apiActus, imageActu } from "./actus.js";
 
 const SB = "https://enwpmycfpbuavyvihiov.supabase.co";
@@ -97,7 +98,7 @@ async function ia(req, env) {
       const r = await env.AI.run(MODELE_IMAGE, { prompt: consigne, steps: 6 });
       const b64 = String(r?.image || "");
       if (!b64) throw new Error("Image vide, réessayez");
-      const octets = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+      const octets = octets(b64);
       const chemin = `${ok.uid}/ia-${p.id}-${Date.now()}.jpg`;
       const up = await fetch(`${SB}/storage/v1/object/publicites/${chemin}`, {
         method: "POST",
@@ -155,7 +156,7 @@ async function dessinerLot(env, combien) {
     const r = await env.AI.run(MODELE_IMAGE, { prompt: item.prompt, steps: item.id.startsWith("ex-") ? 6 : 4 });
     const b64 = String(r?.image || "");
     if (!b64) continue;
-    const octets = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+    const octets = octets(b64);
     await env.EXEMPLES.put(V + "img:" + item.id, octets, { metadata: { type: "image/jpeg" } });
     deja.add(item.id); faits++; n++;
     await env.EXEMPLES.put(V + "prets", JSON.stringify([...deja]));
@@ -498,17 +499,16 @@ export default {
   // Toutes les 10 minutes : chaque travail est indépendant (l'échec de l'un n'arrête pas les autres),
   // et le compte rendu du passage est gardé pour être lu dans /api/usine-etat.
   async scheduled(event, env, ctx) {
-    const etape = (nom, f) => Promise.resolve().then(f).then((r) => [nom, String(r ?? "ok")], (e) => [nom, "erreur : " + String(e?.message || e).slice(0, 200)]);
+    // Un seul travail d'images par passage, à tour de rôle (vidéos, actualités, galerie) : chaque passage reste léger.
+    const tour = Math.floor(Date.now() / 600000) % 3;
+    const travaux = [["videos", () => avancerUsine(env, ecrire)], ["actualites", () => enrichirActus(env, ecrire, SB, CLE_PUBLIQUE)], ["galerie", () => dessinerLot(env, 3)]];
     ctx.waitUntil((async () => {
-      const r = await Promise.all([
-        etape("videos", () => avancerUsine(env, ecrire)),
-        etape("actualites", () => enrichirActus(env, ecrire, SB, CLE_PUBLIQUE)),
-        etape("galerie", () => dessinerLot(env, 4)),
-        etape("musique", () => entretenirMusique(env)),
-      ]);
-      const rapport = {le: new Date().toISOString(), ...Object.fromEntries(r)};
-      console.log(JSON.stringify(rapport));
-      await env.EXEMPLES.put("cron:dernier", JSON.stringify(rapport));
+      const rapport = JSON.parse((await env.EXEMPLES.get("cron:dernier")) || "{}");
+      const noter = async (nom, val) => { rapport[nom] = {le: new Date().toISOString(), resultat: val}; await env.EXEMPLES.put("cron:dernier", JSON.stringify(rapport)); };
+      const [nom, f] = travaux[tour];
+      await noter(nom, "en cours");
+      await noter(nom, await Promise.resolve().then(f).then((r) => String(r ?? "ok"), (e) => "erreur : " + String(e?.message || e).slice(0, 200)));
+      await noter("musique", await entretenirMusique(env).then(() => "ok", (e) => "erreur : " + String(e?.message || e).slice(0, 120)));
     })());
   },
 };

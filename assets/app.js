@@ -569,7 +569,7 @@ async function vueProduit(id) {
 // chaque opération a son reçu. Tout passe par le registre inaltérable. MAKCISS ne touche jamais l'argent.
 async function vuePortefeuille() {
   const zone = h('div', {class: 'pile'}), msg = h('div');
-  coque('portefeuille', [h('div', {class: 'titre-vue'}, h('h1', {}, moi.role === 'fondateur' ? 'Portefeuille de la plateforme' : 'Mon portefeuille')), msg, zone]);
+  coque('portefeuille', [h('div', {class: 'titre-vue'}, h('h1', {}, moi.role === 'fondateur' ? 'Portefeuille de la plateforme' : 'Mon portefeuille')), moi.role === 'client' ? etapesAchat(3) : null, msg, zone]);
   zone.replaceChildren(h('p', {class: 'meta'}, 'Chargement…'));
   const [{data: cmds, error: e1}, {data: facts}, {data: pays, error: e2}] = await Promise.all([
     sb.from('commandes').select('id, numero, client_id, vendeur_id, livreur_id, quantite, prix_unitaire, devise, statut, cree_le, modifie_le, produit:produits(titre, unite), client:profils!commandes_client_id_fkey(nom), vendeur:profils!commandes_vendeur_id_fkey(nom, entreprise)').order('cree_le', {ascending: false}).limit(1000),

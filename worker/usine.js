@@ -1,3 +1,4 @@
+import { octets } from "./octets.js";
 // Fabrique de contenus MAKCISS : chaque jour, l'IA prépare des « kits » (4 scènes en images + légende)
 // sur les fonctions qui marchent VRAIMENT dans l'application. Les textes à l'écran sont écrits à la main
 // (jamais une promesse inventée) ; l'IA dessine les images et varie la légende.
@@ -81,12 +82,12 @@ export async function avancerUsine(env, ecrire) {
   const jour = new Date().toISOString().slice(0, 10);
   if (enCours) {
     let faites = 0;
-    for (let n = 0; n < enCours.scenes.length && faites < 2; n++) {
+    for (let n = 0; n < enCours.scenes.length && faites < 4; n++) {
       if (enCours.scenes[n].ok) continue;
       const r = await env.AI.run("@cf/black-forest-labs/flux-1-schnell", {prompt: enCours.scenes[n].prompt + STYLE, steps: 6, seed: Math.floor(Math.random() * 1e9)});
       const b64 = String(r?.image || "");
       if (!b64) continue;
-      await env.EXEMPLES.put(PREFIXE + "img:" + enCours.id + ":" + n, Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)), {metadata: {type: "image/jpeg"}});
+      await env.EXEMPLES.put(PREFIXE + "img:" + enCours.id + ":" + n, octets(b64), {metadata: {type: "image/jpeg"}});
       enCours.scenes[n].ok = true; faites++;
     }
     if (enCours.scenes.every((s) => s.ok)) enCours.pret = true;

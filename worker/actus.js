@@ -1,3 +1,4 @@
+import { octets } from "./octets.js";
 // Actualités MAXIS TV : chaque information reçoit SA propre image, dessinée par l'IA d'après son sujet,
 // et, si elle n'est pas en français, sa traduction. Tout est préparé à l'avance par le cron (jamais à la demande).
 const PRE = "actu2:";
@@ -29,7 +30,7 @@ export async function enrichirActus(env, ecrire, sb, cle) {
     const r = await env.AI.run("@cf/black-forest-labs/flux-1-schnell", {prompt: prompt + STYLE, steps: 6});
     const b64 = String(r?.image || "");
     if (b64) {
-      await env.EXEMPLES.put(PRE + "img:" + a.id, Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)), {metadata: {type: "image/jpeg"}, expirationTtl: 40 * 86400});
+      await env.EXEMPLES.put(PRE + "img:" + a.id, octets(b64), {metadata: {type: "image/jpeg"}, expirationTtl: 40 * 86400});
       faits++;
     }
     await env.EXEMPLES.put(PRE + "info:" + a.id, JSON.stringify({titre, image: !!b64}), {expirationTtl: 40 * 86400});
