@@ -307,6 +307,48 @@ async function apiVeille(req, env) {
 }
 
 
+// ---------- Boutiques partenaires : importer le catalogue public d'une boutique qui a donné son accord ----------
+// Réservé au fondateur (vérifié par la base). Lit Shopify (/products.json) ou WooCommerce (Store API), sans clé.
+const net2 = (t) => net(t).slice(0, 600);
+async function apiPartenaireImport(req, env) {
+  if (req.method === "OPTIONS") return new Response(null, { headers: cors(req) });
+  const jeton = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
+  if (!jeton) return json(req, { erreur: "Connexion requise" }, 401);
+  const fondateur = await rpc(jeton, "est_fondateur", {});
+  if (fondateur !== true) return json(req, { erreur: "Réservé au fondateur" }, 403);
+  const u = new URL(req.url);
+  let site;
+  try { site = new URL(u.searchParams.get("site") || ""); } catch { return json(req, { erreur: "Adresse du site invalide" }, 400); }
+  if (site.protocol !== "https:" || /^(localhost|\d+\.\d+\.\d+\.\d+|\[)/i.test(site.hostname) || !site.hostname.includes(".")) return json(req, { erreur: "Le site doit commencer par https:// et être un vrai nom de domaine" }, 400);
+  const base = site.origin, devise = (u.searchParams.get("devise") || "EUR").toUpperCase().slice(0, 3);
+  const lire = async (chemin) => { const r = await fetch(base + chemin, { headers: { "User-Agent": "MAKCISS-Partenaires/1.0", Accept: "application/json" }, signal: AbortSignal.timeout(15000) }); return r.ok ? r.json() : null; };
+  let produits = [], plateforme = "autre";
+  try {
+    const sh = await lire("/products.json?limit=250");
+    if (sh && Array.isArray(sh.products)) {
+      plateforme = "shopify";
+      produits = sh.products.map((p) => ({
+        ref_externe: String(p.id), titre: net(p.title).slice(0, 160), description: net2(p.body_html), image: p.images?.[0]?.src || null,
+        prix: p.variants?.[0]?.price ? Number(p.variants[0].price) : null, devise, lien: base + "/products/" + p.handle, categorie: net(p.product_type).slice(0, 80) || null,
+        disponible: (p.variants || []).some((v) => v.available !== false),
+      }));
+    } else {
+      const wc = await lire("/wp-json/wc/store/v1/products?per_page=100");
+      if (Array.isArray(wc)) {
+        plateforme = "woocommerce";
+        produits = wc.map((p) => ({
+          ref_externe: String(p.id), titre: net(p.name).slice(0, 160), description: net2(p.short_description || p.description), image: p.images?.[0]?.src || null,
+          prix: p.prices?.price ? Number(p.prices.price) / Math.pow(10, p.prices.currency_minor_unit ?? 2) : null, devise: p.prices?.currency_code || devise,
+          lien: p.permalink, categorie: p.categories?.[0]?.name ? net(p.categories[0].name).slice(0, 80) : null, disponible: p.is_in_stock !== false,
+        }));
+      }
+    }
+  } catch (e) { return json(req, { erreur: "Le site ne répond pas : " + String(e?.message || e).slice(0, 80) }, 502); }
+  if (!produits.length) return json(req, { erreur: "Aucun catalogue public trouvé sur ce site (ni Shopify ni WooCommerce). Ajoutez les produits à la main ou demandez un fichier au partenaire." }, 404);
+  produits = produits.filter((p) => p.titre && p.lien && p.lien.startsWith("https://") && p.disponible).slice(0, 250);
+  return json(req, { plateforme, site: base, produits });
+}
+
 // Journal des erreurs de son envoyées par les téléphones (sans donnée personnelle : étape, erreur, navigateur).
 async function apiDiagSon(req, env) {
   const cle = "diag-son";
@@ -438,6 +480,7 @@ export default {
     if (u.pathname === "/api/veille") return apiVeille(req, env);
     if (u.pathname === "/api/musique") return apiMusique(req, env);
     if (u.pathname === "/api/diag-son") return apiDiagSon(req, env);
+    if (u.pathname === "/api/partenaire-import") return apiPartenaireImport(req, env);
     const m = u.pathname.match(/^\/img\/ex\/([a-z]{2}-\d{4})\.jpg$/);
     if (m) return imageExemple(req, env, m[1]);
     return env.ASSETS.fetch(req);

@@ -329,6 +329,9 @@ async function vueCatalogue() {
     if (q.value.trim()) req = req.ilike('titre', '%' + q.value.trim() + '%');
     const {data, error} = await req;
     if (error) return liste.replaceChildren(alerte(error.message));
+    let reqP = sb.from('produits_partenaires').select('id,titre,prix,devise,image,categorie,partenaire_nom').eq('statut', 'publie').order('maj_le', {ascending: false}).limit(60);
+    if (q.value.trim()) reqP = reqP.ilike('titre', '%' + q.value.trim() + '%');
+    const partenairesP = (await reqP).data || [];
     const exemples = !q.value.trim() && window.MakExemples ? window.MakExemples.choisir(data.length, cat.value, 12) : [];
     // La galerie mondiale (les mêmes produits que sur MAXIS TV), avec la recherche et la catégorie choisies
     let galerie = [];
@@ -337,12 +340,20 @@ async function vueCatalogue() {
       const dejaLa = new Set(exemples.map(e => e.ia).filter(Boolean));
       galerie = (g.items || []).filter(x => !dejaLa.has(x.id));
     } catch (e) {}
-    if (!data.length && !exemples.length && !galerie.length) return liste.replaceChildren(vide('Aucun produit pour le moment', 'Les produits apparaissent ici dès qu’un vendeur vérifié les publie.'));
+    if (!data.length && !partenairesP.length && !exemples.length && !galerie.length) return liste.replaceChildren(vide('Aucun produit pour le moment', 'Les produits apparaissent ici dès qu’un vendeur vérifié les publie.'));
     noteEx.hidden = !exemples.length && !galerie.length;
     liste.replaceChildren(...data.map(p => h('a', {class: 'produit', href: '#produit/' + p.id},
       h('div', {class: 'produit-image'}, p.photos[0] ? h('img', {src: photoPublique(p.photos[0]), alt: '', loading: 'lazy', decoding: 'async'}) : 'Pas de photo', remise(p) ? h('span', {class: 'badge-promo'}, '-' + remise(p) + ' %') : null),
       h('div', {class: 'produit-corps'}, h('h3', {}, p.titre), h('span', {class: 'prix'}, argent(p.prix, p.devise), h('span', {class: 'meta'}, ' / ' + p.unite)), remise(p) ? h('s', {class: 'prix-barre'}, argent(p.prix_barre, p.devise)) : null,
         h('span', {class: 'meta'}, p.categorie + (p.pays_livraison.length ? ' · livre : ' + p.pays_livraison.join(', ') : ''))))),
+      ...partenairesP.map(x => h('button', {class: 'produit produit-partenaire', type: 'button', 'aria-label': x.titre + ', vendu par ' + (x.partenaire_nom || 'un partenaire'), onclick: async () => {
+        const fen = window.open('', '_blank');
+        const {data: lien, error} = await sb.rpc('ouvrir_produit_partenaire', {p_id: x.id});
+        if (error || !lien) { if (fen) fen.close(); return alert(error ? error.message : 'Produit indisponible'); }
+        if (fen) { fen.opener = null; fen.location.href = lien; } else location.href = lien;
+      }}, h('div', {class: 'produit-image'}, x.image ? h('img', {src: x.image, alt: '', loading: 'lazy', decoding: 'async', referrerpolicy: 'no-referrer'}) : 'Pas de photo', h('span', {class: 'badge-partenaire'}, '🤝 ' + (x.partenaire_nom || 'Partenaire'))),
+        h('div', {class: 'produit-corps'}, h('h3', {}, x.titre), x.prix != null ? h('span', {class: 'prix'}, argent(x.prix, x.devise || 'EUR')) : null,
+          h('span', {class: 'meta'}, 'Commander chez ' + (x.partenaire_nom || 'le partenaire') + ' ↗')))),
       ...galerie.map(x => {
         const e = depuisGalerie(x);
         const image = h('div', {class: 'produit-image image-exemple'}, h('span', {class: 'ruban-exemple'}, 'EXEMPLE'), x.livrable ? h('span', {class: 'badge-livrable'}, '🚚 Livrable chez vous') : null);
@@ -2394,6 +2405,86 @@ async function vueVerification() {
 }
 
 // ---------- Espace privé du fondateur ----------
+// Boutiques partenaires : elles acceptent par écrit que MAKCISS publie leurs produits ; chaque vente = commission MAKCISS.
+// Sans preuve d'accord, la base refuse d'activer le partenaire et de publier ses produits.
+function blocBoutiquesPartenaires() {
+  const zone = h('div', {class: 'pile'}), msg = h('div');
+  const STATUTS = {propose: 'Proposé (pas encore d’accord)', accord: 'Accord reçu', actif: 'Actif : produits en ligne', suspendu: 'Suspendu'};
+  const form = h('form', {class: 'form carte', onsubmit: async ev => {
+    ev.preventDefault(); const f = new FormData(form);
+    const {error} = await sb.from('partenaires_vente').insert({nom: f.get('nom'), site: f.get('site'), plateforme: f.get('plateforme'), contact: f.get('contact'), commission_pct: +f.get('commission') || 10});
+    if (error) return msg.replaceChildren(alerte(error.message));
+    form.reset(); msg.replaceChildren(alerte('Partenaire ajouté. Notez son accord écrit pour pouvoir publier ses produits.', 'ok')); charger();
+  }},
+    h('h3', {}, '➕ Ajouter une boutique partenaire'),
+    h('label', {}, 'Nom de la boutique *', h('input', {name: 'nom', required: true})),
+    h('label', {}, 'Site (https://…) *', h('input', {name: 'site', type: 'url', required: true, placeholder: 'https://boutique-exemple.com'})),
+    h('label', {}, 'Plateforme', h('select', {name: 'plateforme'}, h('option', {value: 'shopify'}, 'Shopify'), h('option', {value: 'woocommerce'}, 'WooCommerce'), h('option', {value: 'tiktok'}, 'TikTok Shop'), h('option', {value: 'autre'}, 'Autre'))),
+    h('label', {}, 'Contact (email ou WhatsApp)', h('input', {name: 'contact'})),
+    h('label', {}, 'Commission MAKCISS sur chaque vente (%)', h('input', {name: 'commission', type: 'number', min: 0, max: 60, step: 0.5, value: 10})),
+    h('button', {class: 'bouton bouton-plein', type: 'submit'}, 'Ajouter'));
+  async function importer(p, sortie) {
+    const devise = prompt('Monnaie des prix de cette boutique (EUR, USD, XOF…) :', 'EUR'); if (!devise) return;
+    sortie.replaceChildren(alerte('Lecture du catalogue de ' + p.site + '…', 'ok'));
+    const {data: {session}} = await sb.auth.getSession();
+    try {
+      const r = await fetch(MOTEUR_BASE + '/api/partenaire-import?site=' + encodeURIComponent(p.site) + '&devise=' + encodeURIComponent(devise), {method: 'POST', headers: {authorization: 'Bearer ' + session.access_token}});
+      const d = await r.json();
+      if (!r.ok) return sortie.replaceChildren(alerte(d.erreur || 'Import impossible'));
+      const lignes = d.produits.map(x => ({partenaire_id: p.id, ref_externe: x.ref_externe, titre: x.titre, description: x.description, image: x.image, prix: x.prix, devise: x.devise, lien: x.lien, categorie: x.categorie, statut: 'a_valider'}));
+      const {error} = await sb.from('produits_partenaires').upsert(lignes, {onConflict: 'partenaire_id,ref_externe', ignoreDuplicates: true});
+      if (error) return sortie.replaceChildren(alerte(error.message));
+      sortie.replaceChildren(alerte(lignes.length + ' produit(s) lus sur ' + d.plateforme + '. Ils attendent votre validation ci-dessous.', 'ok')); charger();
+    } catch (e) { sortie.replaceChildren(alerte('Le moteur ne répond pas : ' + e.message)); }
+  }
+  async function charger() {
+    const [{data: P, error}, {data: PP}, {data: V}, {data: K}] = await Promise.all([
+      sb.from('partenaires_vente').select('*').order('cree_le', {ascending: false}),
+      sb.from('produits_partenaires').select('id, partenaire_id, titre, prix, devise, image, lien, statut').order('importe_le', {ascending: false}).limit(500),
+      sb.from('ventes_partenaires').select('partenaire_id, montant, devise, commission, statut'),
+      sb.from('clics_partenaires').select('produit_id').gte('quand', new Date(Date.now() - 30 * 864e5).toISOString()).limit(5000)]);
+    if (error) return zone.replaceChildren(alerte(error.message));
+    if (!P.length) return zone.replaceChildren(vide('Aucune boutique partenaire', 'Ajoutez une boutique qui accepte que vous vendiez ses produits contre une commission.'));
+    const clics = {}; (K || []).forEach(k => { clics[k.produit_id] = (clics[k.produit_id] || 0) + 1; });
+    zone.replaceChildren(...P.map(p => {
+      const sortie = h('div'), prods = (PP || []).filter(x => x.partenaire_id === p.id), ventes = (V || []).filter(v => v.partenaire_id === p.id);
+      const nbClics = prods.reduce((t, x) => t + (clics[x.id] || 0), 0);
+      const du = ventes.filter(v => v.statut === 'declaree').reduce((t, v) => t + Number(v.commission), 0);
+      const maj = async (champs) => { const {error} = await sb.from('partenaires_vente').update(champs).eq('id', p.id); error ? sortie.replaceChildren(alerte(error.message)) : charger(); };
+      const actions = [];
+      if (p.statut === 'propose') actions.push(h('button', {class: 'bouton bouton-petit bouton-indigo', onclick: () => {
+        const preuve = prompt('Collez ou résumez la preuve de son accord écrit (email, message WhatsApp, contrat) : date, qui, ce qui est accepté (publication + commission ' + p.commission_pct + ' %).');
+        if (preuve && preuve.trim().length > 15) maj({statut: 'accord', accord_preuve: preuve.trim()}); else if (preuve !== null) alert('Preuve trop courte : écrivez la date, la personne et ce qu’elle a accepté.');
+      }}, '✍️ J’ai son accord écrit'));
+      if (['accord', 'actif'].includes(p.statut)) actions.push(h('button', {class: 'bouton bouton-petit', style: 'background:#EEF0F7;color:var(--indigo)', onclick: () => importer(p, sortie)}, '⬇️ Importer son catalogue'));
+      if (p.statut === 'accord') actions.push(h('button', {class: 'bouton bouton-petit bouton-plein', onclick: () => maj({statut: 'actif'})}, '✅ Activer (produits visibles)'));
+      if (p.statut === 'actif') actions.push(h('button', {class: 'bouton bouton-petit bouton-danger', onclick: () => confirm('Suspendre ce partenaire ? Tous ses produits disparaissent du catalogue.') && maj({statut: 'suspendu'})}, 'Suspendre'));
+      if (p.statut === 'suspendu') actions.push(h('button', {class: 'bouton bouton-petit', onclick: () => maj({statut: 'actif'})}, 'Réactiver'));
+      if (['accord', 'actif'].includes(p.statut)) actions.push(h('button', {class: 'bouton bouton-petit', onclick: async () => {
+        const montant = parseFloat((prompt('Montant de la vente déclarée par ' + p.nom + ' :') || '').replace(',', '.')); if (!(montant > 0)) return;
+        const devise = (prompt('Monnaie :', 'EUR') || 'EUR').toUpperCase().slice(0, 3), ref = prompt('Référence de la commande chez le partenaire :') || '';
+        const {error} = await sb.from('ventes_partenaires').insert({partenaire_id: p.id, montant, devise, reference: ref, commission: 0});
+        error ? sortie.replaceChildren(alerte(error.message)) : charger();
+      }}, '💶 Déclarer une vente'));
+      const aValider = prods.filter(x => x.statut === 'a_valider'), enLigne = prods.filter(x => x.statut === 'publie');
+      const publier = async (ids, statut) => { const {error} = await sb.from('produits_partenaires').update({statut}).in('id', ids); error ? sortie.replaceChildren(alerte(error.message)) : charger(); };
+      return h('article', {class: 'carte'},
+        h('div', {class: 'ligne'}, h('div', {}, h('h3', {}, '🤝 ' + p.nom), h('p', {class: 'meta'}, p.site + ' · ' + p.plateforme + ' · commission ' + p.commission_pct + ' % · code ' + p.code_suivi)),
+          h('span', {class: 'etat ' + (p.statut === 'actif' ? 'etat-service' : p.statut === 'suspendu' ? 'etat-reserve' : 'etat-construction')}, STATUTS[p.statut])),
+        h('p', {class: 'meta'}, enLigne.length + ' produit(s) en ligne · ' + aValider.length + ' à valider · ' + nbClics + ' clic(s) en 30 j · ' + ventes.length + ' vente(s) déclarée(s)' + (du ? ' · commission due : ' + du.toFixed(2) : '')),
+        p.accord_preuve ? h('details', {}, h('summary', {}, 'Preuve de l’accord'), h('p', {class: 'meta', style: 'white-space:pre-line'}, p.accord_preuve)) : h('p', {class: 'aide'}, 'Pas encore d’accord écrit : rien ne peut être publié.'),
+        aValider.length ? h('div', {class: 'pile'}, h('div', {class: 'ligne'}, h('strong', {}, aValider.length + ' produit(s) à valider'),
+            p.statut === 'actif' ? h('button', {class: 'bouton bouton-petit bouton-plein', onclick: () => publier(aValider.map(x => x.id), 'publie')}, 'Tout publier') : h('span', {class: 'meta'}, 'Activez le partenaire pour publier')),
+          h('div', {class: 'grille-mini'}, aValider.slice(0, 24).map(x => h('div', {class: 'mini-produit'}, x.image ? h('img', {src: x.image, alt: '', loading: 'lazy', referrerpolicy: 'no-referrer'}) : null,
+            h('span', {}, x.titre), h('span', {class: 'meta'}, x.prix != null ? argent(x.prix, x.devise || 'EUR') : ''),
+            h('div', {class: 'actions'}, p.statut === 'actif' ? h('button', {class: 'bouton bouton-petit', onclick: () => publier([x.id], 'publie')}, 'Publier') : null, h('button', {class: 'bouton bouton-petit bouton-danger', onclick: () => publier([x.id], 'retire')}, 'Écarter')))))) : null,
+        enLigne.length ? h('details', {}, h('summary', {}, enLigne.length + ' produit(s) en ligne'), h('ul', {}, enLigne.map(x => h('li', {}, x.titre + ' · ' + (clics[x.id] || 0) + ' clic(s) ', h('button', {class: 'bouton bouton-petit bouton-danger', onclick: () => publier([x.id], 'retire')}, 'Retirer'))))) : null,
+        sortie, h('div', {class: 'actions'}, actions));
+    }));
+  }
+  charger();
+  return h('div', {class: 'pile'}, alerte('Vendez sans stock : une boutique accepte par écrit que vous publiiez ses produits. Le client commande chez elle grâce à votre lien (code de suivi) et elle vous verse votre commission. Sans accord écrit, rien n’est publié.', 'info'), form, msg, zone);
+}
 async function vuePrive() {
   if (moi.role !== 'fondateur') return vueCatalogue();
   const identites = h('div', {class: 'pile'}), publicites = h('div', {class: 'pile'}), signaux = h('div', {class: 'pile'}), produits = h('div', {class: 'pile'}), academie = h('div', {class: 'pile'}), radar = h('div', {class: 'pile'}), agentsBloc = h('div', {class: 'pile'}), actus = h('div', {class: 'pile'}), alertes = h('div', {class: 'pile'}), brouillons = h('div', {class: 'pile'}), journal = h('div', {class: 'pile'}), rechercheBloc = h('div', {class: 'pile'}), partenaires = h('div', {class: 'pile'}), argentBloc = h('div', {class: 'pile'}), videosBloc = h('div', {class: 'pile'}), ambassadeurs = h('div', {class: 'pile'});
@@ -2402,7 +2493,7 @@ async function vuePrive() {
     'Affaires du Négociateur': 'affaires', 'Radar privé': 'affaires', 'Recherches des acheteurs': 'affaires',
     'Vidéos MAXIS TV à valider': 'valider', 'Identités à contrôler': 'valider', 'Signalements': 'valider', 'Produits à valider': 'valider', 'Publicités à valider': 'valider',
     'Textes prêts à poster': 'contenus', 'Académie': 'contenus', 'Actualités': 'contenus', 'Partenariats': 'contenus', 'Ambassadeurs (qui fait venir du monde)': 'contenus',
-    'Argent': 'argent', 'Agents': 'systeme', 'Journal des actions sensibles': 'systeme', 'Sauvegarde de mon compte': 'systeme', 'IA générative': 'systeme', 'Atelier de construction': 'systeme'};
+    'Argent': 'argent', 'Boutiques partenaires (vente sans stock)': 'affaires', 'Agents': 'systeme', 'Journal des actions sensibles': 'systeme', 'Sauvegarde de mon compte': 'systeme', 'IA générative': 'systeme', 'Atelier de construction': 'systeme'};
   const section = (titre, ic, bloc) => [h('section', {class: 'sect-prive', 'data-onglet': ONGLET_DE[titre] || 'tableau'}, h('h2', {class: 'titre-section-prive'}, icone(ic), titre), bloc)];
   const ONGLETS_PRIVE = [['tableau', 'Tableau', 'agents'], ['affaires', 'Affaires', 'chercher'], ['valider', 'À valider', 'verification'], ['contenus', 'Contenus', 'pub'], ['argent', 'Argent', 'argent'], ['systeme', 'Système', 'journal']];
   let ongletPrive = sessionStorage.getItem('mk-onglet-prive') || 'tableau';
@@ -2454,6 +2545,7 @@ async function vuePrive() {
     ...section('Textes prêts à poster', 'pub', brouillons),
     ...section('Académie', 'academie', academie),
     ...section('Partenariats', 'pub', partenaires),
+    ...section('Boutiques partenaires (vente sans stock)', 'argent', blocBoutiquesPartenaires()),
     ...section('Ambassadeurs (qui fait venir du monde)', 'profil', ambassadeurs),
     ...section('Recherches des acheteurs', 'chercher', rechercheBloc),
     ...section('Radar privé', 'catalogue', radar),

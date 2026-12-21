@@ -1,0 +1,5 @@
+-- Migration 51 (appliquée le 21/12/2026) : vente sans stock avec des boutiques partenaires.
+-- partenaires_vente (accord écrit obligatoire avant activation), produits_partenaires (validés par le fondateur,
+-- visibles seulement si le partenaire est actif), clics_partenaires, ventes_partenaires (commission calculée par la base),
+-- RPC ouvrir_produit_partenaire (compte le clic, renvoie le lien avec le code de suivi). Registre inaltérable, aucune suppression.
+-- Import : Worker /api/partenaire-import (fondateur seulement) lit Shopify /products.json ou WooCommerce Store API.
