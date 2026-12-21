@@ -20,6 +20,7 @@ checks = {
     "Interface: aucune lecture ou transmission de photo": "FileReader" not in ui and "createImageBitmap" not in ui,
     "Interface: aucun envoi automatique du formulaire": "requestSubmit" not in ui and "form.submit(" not in ui,
     "Interface: confirmation avant remplacement": "window.confirm(" in ui,
+    "Interface: réutilisation de la session existante": "window.MAKCISS_AUTH_CLIENT" in ui and "window.supabase.createClient" in ui,
     "Interface: script chargé dans app.html": 'assets/assistant-publication.js' in html,
 }
 
