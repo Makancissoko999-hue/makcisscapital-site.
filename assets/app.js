@@ -152,6 +152,7 @@ if (!CFG.supabaseUrl || !CFG.supabaseAnonKey) {
   throw new Error('Configuration Supabase absente');
 }
 const sb = createClient(CFG.supabaseUrl, CFG.supabaseAnonKey);
+window.MAKCISS_SUPABASE = sb;
 // Lien d'invitation : app.html?invite=CODE (gardé jusqu'à l'inscription)
 try { const code = new URLSearchParams(location.search).get('invite'); if (code && /^[A-Za-z0-9]{5,12}$/.test(code)) localStorage.setItem('mk-invite', code.toUpperCase()); } catch (e) {}
 const codeInvite = () => { try { return localStorage.getItem('mk-invite') || ''; } catch (e) { return ''; } };
@@ -1183,6 +1184,7 @@ async function compterNotifs() {
   const {count} = await sb.from('notifications').select('id', {count: 'exact', head: true}).eq('lu', false);
   nbNotifs = count || 0; majCloche();
 }
+window.MAKCISS_REFRESH_NOTIF_COUNT = compterNotifs;
 function majCloche() {
   document.querySelectorAll('.cloche-nb').forEach(e => { e.textContent = nbNotifs > 99 ? '99+' : nbNotifs; e.hidden = !nbNotifs; });
 }
@@ -1242,13 +1244,13 @@ const ICONE_NOTIF = {message: 'messages', commande: 'commandes', livraison: 'liv
 async function vueNotifications() {
   const zone = h('div', {class: 'pile'});
   coque('notifications', [h('div', {class: 'titre-vue'}, h('h1', {}, 'Notifications')), blocPush(), zone]);
-  const {data, error} = await sb.from('notifications').select('*').order('cree_le', {ascending: false}).limit(60);
-  if (error) return zone.replaceChildren(alerte(error.message));
-  zone.replaceChildren(...(data.length ? data.map(n => h('a', {class: 'carte notif' + (n.lu ? '' : ' non-lue'), href: n.lien || '#notifications'},
-    h('span', {class: 'notif-icone'}, icone(ICONE_NOTIF[n.type] || 'cloche')),
-    h('span', {}, h('strong', {}, n.titre), n.corps ? h('span', {class: 'notif-corps'}, n.corps) : null, h('span', {class: 'meta'}, date(n.cree_le))))) :
-    [vide('Aucune notification', 'Messages, commandes, livraisons : tout ce qui vous concerne arrivera ici.')]));
-  if (data && data.some(n => !n.lu)) { await sb.from('notifications').update({lu: true}).eq('lu', false); nbNotifs = 0; majCloche(); }
+  const {data, error} = await sb.from('notifications').select('id,type,titre,corps,lien,lu,cree_le').order('cree_le', {ascending: false}).limit(100);
+  if (error) return zone.replaceChildren(alerte(erreurLisible(error)));
+  zone.replaceChildren(...(data.length
+    ? data.map(n => h('a', {class: 'carte notif' + (n.lu ? '' : ' non-lue'), href: n.lien || '#notifications'},
+        h('span', {class: 'notif-icone'}, icone(ICONE_NOTIF[n.type] || 'cloche')),
+        h('span', {}, h('strong', {}, n.titre), n.corps ? h('span', {class: 'notif-corps'}, n.corps) : null, h('span', {class: 'meta'}, date(n.cree_le)))))
+    : [vide('Aucune notification', 'Messages, commandes, livraisons : tout ce qui vous concerne arrivera ici.')]));
 }
 // Notifications sur le téléphone (même application fermée)
 const pushPossible = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window && CFG.vapidPublic;
