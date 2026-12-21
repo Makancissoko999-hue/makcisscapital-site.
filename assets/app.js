@@ -2488,10 +2488,10 @@ function blocBoutiquesPartenaires() {
 // Prospection : l'agent trouve des commerces de tous genres et des sociétés de livraison (fiches publiques),
 // les analyse et prépare un message. Rien ne part sans votre validation, email par email.
 function blocProspection() {
-  const zone = h('div', {class: 'pile'}), filtre = h('select', {'aria-label': 'Filtrer les prospects'},
+  const zone = h('div', {class: 'pile'}), filtre = h('select', {class: 'choix-filtre', 'aria-label': 'Filtrer les prospects'},
     h('option', {value: 'brouillon'}, 'À examiner'), h('option', {value: 'valide'}, 'Validés (envoi en cours)'), h('option', {value: 'envoye'}, 'Envoyés'),
     h('option', {value: 'repondu'}, 'Ont répondu'), h('option', {value: 'ecarte'}, 'Écartés'), h('option', {value: 'opposition'}, 'Ne veulent plus être contactés'));
-  const typeF = h('select', {'aria-label': 'Type'}, h('option', {value: ''}, 'Commerces et livraison'), h('option', {value: 'commerce'}, 'Commerces'), h('option', {value: 'livraison'}, 'Livraison'));
+  const typeF = h('select', {class: 'choix-filtre', 'aria-label': 'Type'}, h('option', {value: ''}, 'Commerces et livraison'), h('option', {value: 'commerce'}, 'Commerces'), h('option', {value: 'livraison'}, 'Livraison'));
   async function charger() {
     zone.replaceChildren(h('p', {class: 'meta'}, 'Chargement…'));
     let req = sb.from('prospects_partenaires').select('*').eq('statut', filtre.value).order('trouve_le', {ascending: false}).limit(200);
@@ -2536,10 +2536,12 @@ function blocProspection() {
   }
   filtre.addEventListener('change', charger); typeF.addEventListener('change', charger);
   charger();
-  return h('div', {class: 'pile'}, alerte('L’agent Prospecteur cherche, toutes les 6 heures, des commerces de tous genres (mode, électronique, alimentation, matériaux, artisanat, gros…) et des sociétés de livraison qui publient elles-mêmes leurs coordonnées professionnelles. Il visite leur site, note l’intérêt et les risques, et prépare un message dans leur langue. Rien ne part sans votre « Valider » : au plus 20 par jour, avec désinscription, jamais deux fois la même adresse. Dans les pays où la loi demande un accord préalable (Espagne, Afrique…), le contact se fait à la main : site, appel, WhatsApp.', 'info'),
+  return h('div', {class: 'pile'}, h('details', {class: 'explication'}, h('summary', {}, 'Comment ça marche ?'), h('p', {}, 'L’agent Prospecteur cherche, toutes les 6 heures, des commerces de tous genres (mode, électronique, alimentation, matériaux, artisanat, gros…) et des sociétés de livraison qui publient elles-mêmes leurs coordonnées professionnelles. Il visite leur site, note l’intérêt et les risques, et prépare un message dans leur langue. Rien ne part sans votre « Valider » : au plus 20 par jour, avec désinscription, jamais deux fois la même adresse. Dans les pays où la loi demande un accord préalable (Espagne, Afrique…), le contact se fait à la main : site, appel, WhatsApp.')),
     h('div', {class: 'ligne'}, filtre, typeF), zone);
 }
-async function vuePrive() {
+const SECTION_COURTE = {prospection: 'Prospection : commerces et livraison', boutiques: 'Boutiques partenaires (vente sans stock)', negociateur: 'Affaires du Négociateur', argent: 'Argent', identites: 'Identités à contrôler', produits: 'Produits à valider', agents: 'Agents'};
+const idSection = t => 'sect-' + t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+async function vuePrive(cible) {
   if (moi.role !== 'fondateur') return vueCatalogue();
   const identites = h('div', {class: 'pile'}), publicites = h('div', {class: 'pile'}), signaux = h('div', {class: 'pile'}), produits = h('div', {class: 'pile'}), academie = h('div', {class: 'pile'}), radar = h('div', {class: 'pile'}), agentsBloc = h('div', {class: 'pile'}), actus = h('div', {class: 'pile'}), alertes = h('div', {class: 'pile'}), brouillons = h('div', {class: 'pile'}), journal = h('div', {class: 'pile'}), rechercheBloc = h('div', {class: 'pile'}), partenaires = h('div', {class: 'pile'}), argentBloc = h('div', {class: 'pile'}), videosBloc = h('div', {class: 'pile'}), ambassadeurs = h('div', {class: 'pile'});
   // L'espace privé est rangé en onglets : une seule partie visible à la fois, tout reste chargé en arrière-plan.
@@ -2548,15 +2550,48 @@ async function vuePrive() {
     'Vidéos MAXIS TV à valider': 'valider', 'Identités à contrôler': 'valider', 'Signalements': 'valider', 'Produits à valider': 'valider', 'Publicités à valider': 'valider',
     'Textes prêts à poster': 'contenus', 'Académie': 'contenus', 'Actualités': 'contenus', 'Partenariats': 'contenus', 'Ambassadeurs (qui fait venir du monde)': 'contenus',
     'Argent': 'argent', 'Boutiques partenaires (vente sans stock)': 'affaires', 'Prospection : commerces et livraison': 'affaires', 'Agents': 'systeme', 'Journal des actions sensibles': 'systeme', 'Sauvegarde de mon compte': 'systeme', 'IA générative': 'systeme', 'Atelier de construction': 'systeme'};
-  const section = (titre, ic, bloc) => [h('section', {class: 'sect-prive', 'data-onglet': ONGLET_DE[titre] || 'tableau'}, h('h2', {class: 'titre-section-prive'}, icone(ic), titre), bloc)];
+  const section = (titre, ic, bloc) => [h('section', {class: 'sect-prive', id: idSection(titre), 'data-titre': titre, 'data-onglet': ONGLET_DE[titre] || 'tableau'}, h('h2', {class: 'titre-section-prive'}, icone(ic), titre), bloc)];
   const ONGLETS_PRIVE = [['tableau', 'Tableau', 'agents'], ['affaires', 'Affaires', 'chercher'], ['valider', 'À valider', 'verification'], ['contenus', 'Contenus', 'pub'], ['argent', 'Argent', 'argent'], ['systeme', 'Système', 'journal']];
   let ongletPrive = sessionStorage.getItem('mk-onglet-prive') || 'tableau';
   const barrePrive = h('nav', {class: 'onglets-prive', 'aria-label': 'Parties de l’espace privé'});
+  const sommaire = h('nav', {class: 'sommaire-prive', 'aria-label': 'Aller directement à'});
   const montrerOnglet = k => {
     ongletPrive = k; try { sessionStorage.setItem('mk-onglet-prive', k); } catch (e) {}
-    document.querySelectorAll('.sect-prive').forEach(x => { x.hidden = x.dataset.onglet !== k; });
+    const dans = [...document.querySelectorAll('.sect-prive')];
+    dans.forEach(x => { x.hidden = x.dataset.onglet !== k; });
     [...barrePrive.children].forEach(b => b.setAttribute('aria-current', b.dataset.k === k ? 'page' : 'false'));
+    // Sommaire : chaque partie de l'onglet en un toucher, même tout en bas de la page.
+    const titres = dans.filter(x => x.dataset.onglet === k && x.dataset.titre).map(x => x.dataset.titre);
+    sommaire.hidden = titres.length < 2;
+    sommaire.replaceChildren(...titres.map(t => h('button', {type: 'button', class: 'cc-onglet', onclick: () => allerSection(t)}, t)));
   };
+  const allerSection = titre => {
+    montrerOnglet(ONGLET_DE[titre] || 'tableau');
+    const el = document.getElementById(idSection(titre));
+    if (el) setTimeout(() => { el.scrollIntoView({behavior: 'smooth', block: 'start'}); el.classList.add('sect-eclair'); setTimeout(() => el.classList.remove('sect-eclair'), 1800); }, 60);
+  };
+  // « À faire maintenant » : ce qui attend une décision, avec un bouton qui y mène directement.
+  const aFaire = h('div', {class: 'carte pile a-faire', hidden: true});
+  Promise.all([
+    sb.from('prospects_partenaires').select('id', {count: 'exact', head: true}).eq('statut', 'brouillon').eq('canal', 'email'),
+    sb.from('prospects_partenaires').select('id', {count: 'exact', head: true}).eq('statut', 'brouillon').neq('canal', 'email'),
+    sb.from('prospects_partenaires').select('id', {count: 'exact', head: true}).eq('statut', 'repondu'),
+    sb.rpc('affaires_fondateur', {p_filtre: 'a_valider'})
+  ]).then(([pe, pm, pr, af]) => {
+    const nPe = pe.count || 0, nPm = pm.count || 0, nPr = pr.count || 0, nAf = (af.data || []).length;
+    const lignes = [
+      [nPe, 'message(s) à des entreprises, prêts à valider', 'Prospection : commerces et livraison'],
+      [nPm, 'entreprise(s) à contacter à la main (site, appel, WhatsApp)', 'Prospection : commerces et livraison'],
+      [nPr, 'entreprise(s) qui ont répondu : à ajouter comme partenaires', 'Boutiques partenaires (vente sans stock)'],
+      [nAf, 'message(s) du Négociateur à valider', 'Affaires du Négociateur']].filter(l => l[0] > 0);
+    const total = nPe + nPr + nAf;
+    const pastille = barrePrive.querySelector('[data-k="affaires"] .onglet-nb');
+    if (pastille && total) { pastille.textContent = total > 99 ? '99+' : total; pastille.hidden = false; }
+    if (!lignes.length) return;
+    aFaire.hidden = false;
+    aFaire.replaceChildren(h('h2', {style: 'font-size:1.1rem'}, 'À faire maintenant'),
+      ...lignes.map(([n, txt, titre]) => h('button', {type: 'button', class: 'ligne-a-faire', onclick: () => allerSection(titre)}, h('strong', {}, String(n)), h('span', {}, txt), h('span', {class: 'fleche-a-faire', 'aria-hidden': 'true'}, '›'))));
+  });
   barrePrive.replaceChildren(...ONGLETS_PRIVE.map(([k, t, ic]) => h('button', {type: 'button', 'data-k': k, onclick: () => { montrerOnglet(k); window.scrollTo({top: 0, behavior: 'smooth'}); }}, icone(ic), h('span', {}, t), h('b', {class: 'onglet-nb', hidden: true}))));
   const vueEnsemble = h('div');
   sb.rpc('tableau_fondateur').then(({data: t}) => {
@@ -2576,9 +2611,11 @@ async function vuePrive() {
       h('p', {class: 'meta'}, 'Ventes livrées (30 j) : ' + (t.volume_30j || 'aucune') + ' · Commissions à recevoir : ' + (t.commissions_dues || 'aucune') + ' · Encaissé ce mois : ' + (t.encaisse_mois || '0'))));
   });
   coque('prive', [h('div', {class: 'titre-vue'}, h('h1', {}, 'Espace privé')),
-    barrePrive,
-    h('section', {class: 'sect-prive', 'data-onglet': 'tableau'}, alerte('Visible par vous seul : la base refuse ces données à tout autre compte.', 'info'), vueEnsemble, blocPush()),
+    barrePrive, sommaire,
+    h('section', {class: 'sect-prive', 'data-onglet': 'tableau'}, aFaire, alerte('Visible par vous seul : la base refuse ces données à tout autre compte.', 'info'), vueEnsemble, blocPush()),
     ...section('Centre de contrôle', 'agents', centreControle()),
+    ...section('Prospection : commerces et livraison', 'chercher', blocProspection()),
+    ...section('Boutiques partenaires (vente sans stock)', 'argent', blocBoutiquesPartenaires()),
     ...section('Affaires du Négociateur', 'chercher', blocAffairesFondateur()),
     ...section('Sauvegarde de mon compte', 'journal', h('div', {class: 'carte pile'}, h('p', {class: 'meta'}, 'Téléchargez toutes vos données (membres, produits, commandes, affaires, factures, fournisseurs, Académie, journal) dans un fichier à garder en lieu sûr.'),
       h('button', {class: 'bouton bouton-indigo', onclick: async e => {
@@ -2599,8 +2636,6 @@ async function vuePrive() {
     ...section('Textes prêts à poster', 'pub', brouillons),
     ...section('Académie', 'academie', academie),
     ...section('Partenariats', 'pub', partenaires),
-    ...section('Boutiques partenaires (vente sans stock)', 'argent', blocBoutiquesPartenaires()),
-    ...section('Prospection : commerces et livraison', 'chercher', blocProspection()),
     ...section('Ambassadeurs (qui fait venir du monde)', 'profil', ambassadeurs),
     ...section('Recherches des acheteurs', 'chercher', rechercheBloc),
     ...section('Radar privé', 'catalogue', radar),
@@ -2617,6 +2652,7 @@ async function vuePrive() {
     })()),
     ...section('Atelier de construction', 'agents', atelier())]);
   montrerOnglet(ongletPrive);
+  if (cible && SECTION_COURTE[cible]) allerSection(SECTION_COURTE[cible]);
 
   blocArgentFondateur(argentBloc); blocVideosFondateur(videosBloc);
   sb.rpc('meilleurs_ambassadeurs').then(({data, error}) => ambassadeurs.replaceChildren(error ? alerte(error.message) : !data || !data.length

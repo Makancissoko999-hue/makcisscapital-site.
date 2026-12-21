@@ -139,6 +139,10 @@ Deno.serve(async (req) => {
     if (lignes.length) { const { error } = await sb.from("prospects_partenaires").upsert(lignes, { onConflict: "source_id", ignoreDuplicates: true }); if (error) throw new Error(error.message); }
     const nl = lignes.filter((l) => l.type === "livraison").length, ne = lignes.filter((l) => l.canal === "email").length;
     await etat(`${ville} (${pays}) : ${lignes.length} prospect(s) préparé(s) dont ${nl} livraison(s), ${ne} contactable(s) par email après votre validation · ${els.length} fiche(s) lue(s)`);
+    if (lignes.length) {
+      await sb.rpc("notifier_fondateurs", { p_type: "opportunite", p_titre: `🤝 ${lignes.length} entreprise(s) à contacter (${ville})`,
+        p_corps: `${ne} message(s) prêt(s) à valider, ${lignes.length - ne} à contacter à la main.`, p_lien: "#prive/prospection" });
+    }
     return Response.json({ ville, lus: els.length, prepares: lignes.length });
   } catch (e) {
     await etat("Erreur : " + String(e).slice(0, 160), "echec");

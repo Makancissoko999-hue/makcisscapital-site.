@@ -456,3 +456,20 @@ button.bouton{cursor:pointer;font:inherit;font-weight:700}
 .liste-diagnostic{list-style:none;margin:.4rem 0;padding:0;display:grid;gap:.2rem;font-size:.88rem}
 .liste-diagnostic .pour{color:#1E6B4A}
 .liste-diagnostic .contre{color:#8A5A00}
+
+/* Espace privé : sommaire, « À faire maintenant », section mise en lumière */
+.sommaire-prive{display:flex;gap:.4rem;overflow-x:auto;padding:.2rem 0 .6rem;scrollbar-width:none}
+.sommaire-prive[hidden]{display:none}
+.sommaire-prive .cc-onglet{white-space:nowrap}
+.sect-prive{scroll-margin-top:4.5rem}
+.sect-eclair{outline:3px solid #8F7CFF;outline-offset:6px;border-radius:12px;transition:outline-color .4s}
+.a-faire{border:2px solid #8F7CFF}
+.ligne-a-faire{display:flex;align-items:center;gap:.7rem;width:100%;text-align:left;background:#F3F1FF;border:0;border-radius:12px;padding:.8rem .9rem;font:inherit;color:#1B2150;cursor:pointer;min-height:3rem}
+.ligne-a-faire strong{font-size:1.35rem;min-width:2.2rem;color:#3B4BD8}
+.ligne-a-faire span:nth-child(2){flex:1}
+.fleche-a-faire{font-size:1.5rem;color:#3B4BD8}
+
+.choix-filtre{font:inherit;font-weight:600;color:#1B2150;background:#fff;border:1px solid rgba(59,75,216,.3);border-radius:12px;padding:.6rem .8rem;min-height:2.8rem;max-width:100%}
+.explication{background:#EEF0FF;border-radius:12px;padding:.7rem .9rem;color:#1B2150}
+.explication summary{font-weight:700;cursor:pointer}
+.explication p{margin:.6rem 0 0;line-height:1.5}
