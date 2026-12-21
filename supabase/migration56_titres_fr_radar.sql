@@ -53,7 +53,7 @@ alter table public.ia_usages
 
 alter table public.ia_usages
   add constraint ia_usages_action_check
-  check (action in ('texte_pub', 'image_pub', 'message', 'traduire_radar'));
+  check (action in ('texte_pub', 'image_pub', 'message', 'fiche_produit', 'traduire_radar'));
 
 comment on column public.prive_radar.titre_fr is
   'Traduction française du titre source ; le champ titre conserve toujours l’intitulé d’origine.';
