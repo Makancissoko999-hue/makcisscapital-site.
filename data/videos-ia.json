@@ -1,1 +1,44 @@
-[]
+[
+ {
+  "id": "depart-livreur",
+  "type": "fonction",
+  "titre": "Devenez livreur MAKCISS",
+  "icone": "🛵",
+  "lien": "livrer.html",
+  "legende": "Devenez livreur MAKCISS — Inscrivez-vous gratuitement · Livrez près de chez vous · Confirmez par photo · Chaque livraison est suivie. makcisscapital.com",
+  "hashtags": "#MAKCISS #MAXISTV #commerce #entrepreneur #afrique #vendre #acheter",
+  "video": "tv/ia/depart-livreur.mp4",
+  "image": "tv/ia/depart-livreur.jpg",
+  "duree": 15.8,
+  "produit_id": null,
+  "cree": "2026-12-21T20:43:25Z"
+ },
+ {
+  "id": "depart-vendre",
+  "type": "fonction",
+  "titre": "Votre boutique dans votre téléphone",
+  "icone": "🏪",
+  "lien": "app.html#inscription-vendeur",
+  "legende": "Votre boutique dans votre téléphone — Photographiez votre produit · Mettez votre prix · Les acheteurs vous écrivent · Inscription gratuite. makcisscapital.com",
+  "hashtags": "#MAKCISS #MAXISTV #commerce #entrepreneur #afrique #vendre #acheter",
+  "video": "tv/ia/depart-vendre.mp4",
+  "image": "tv/ia/depart-vendre.jpg",
+  "duree": 15.8,
+  "produit_id": null,
+  "cree": "2026-12-21T20:43:16Z"
+ },
+ {
+  "id": "depart-acheter",
+  "type": "fonction",
+  "titre": "Acheter en 4 gestes",
+  "icone": "🛒",
+  "lien": "app.html#inscription",
+  "legende": "Acheter en 4 gestes — Cherchez votre produit · Commandez en un toucher · Payez le vendeur directement · Recevez votre colis. makcisscapital.com",
+  "hashtags": "#MAKCISS #MAXISTV #commerce #entrepreneur #afrique #vendre #acheter",
+  "video": "tv/ia/depart-acheter.mp4",
+  "image": "tv/ia/depart-acheter.jpg",
+  "duree": 15.8,
+  "produit_id": null,
+  "cree": "2026-12-21T20:43:06Z"
+ }
+]
