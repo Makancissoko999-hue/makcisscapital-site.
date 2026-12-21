@@ -738,7 +738,7 @@ let canalConversation = null;
 async function vueConversation(id) {
   if (canalConversation) { sb.removeChannel(canalConversation); canalConversation = null; }
   const {data: conv, error} = await sb.from('conversations').select('id, demande_id, produit:produits(id, titre), commande:commandes(numero), participants(profil:profils(id, nom, entreprise))').eq('id', id).single();
-  if (error) return coque('messages', alerte('Conversation introuvable.'));
+  if (error || !conv) return coque('messages', alerte('Conversation introuvable.'));
   const autres = conv.participants.map(p => p.profil).filter(p => p && p.id !== moi.id);
   const nomAutres = autres.map(p => p.entreprise || p.nom).join(', ') || 'Conversation';
   const fil = h('div', {class: 'fil', 'aria-live': 'polite'});

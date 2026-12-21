@@ -337,9 +337,10 @@ async function academie(): Promise<Agent> {
   if (!r.ok) throw new Error("veille " + r.status);
   const d = await r.json();
   const lecons = (d.lecons ?? []) as { branche: string; source: string; titre: string; lien: string; texte: string }[];
-  const { data: deja } = await sb.from("prive_academie").select("titre").gte("cree_le", new Date(Date.now() - 30 * 864e5).toISOString());
-  const vus = new Set((deja ?? []).map((x: { titre: string }) => x.titre));
-  const nouvelles = lecons.filter((l) => !vus.has(l.titre)).map((l) => ({
+  const { data: deja } = await sb.from("prive_academie").select("titre, contenu").gte("cree_le", new Date(Date.now() - 30 * 864e5).toISOString());
+  // Déjà appris si même titre ou même lien source ; les résumés pas encore traduits attendent le prochain passage
+  const vus = new Set((deja ?? []).flatMap((x: { titre: string; contenu: string }) => [x.titre, (/Source : (\S+)/.exec(x.contenu || "") || [])[1]]));
+  const nouvelles = lecons.filter((l) => !vus.has(l.titre) && !vus.has(l.lien) && !/pas encore prêt/.test(l.texte)).map((l) => ({
     theme: "Veille : " + l.branche, titre: l.titre, contenu: l.texte + "\n\nSource : " + l.lien, source: l.source, auteur: "Académie (veille IA)",
   }));
   if (nouvelles.length) { const { error } = await sb.from("prive_academie").insert(nouvelles); if (error) throw new Error(error.message); }

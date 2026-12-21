@@ -256,11 +256,11 @@ const SOURCES_VEILLE = [
   ["Innovation", "Hacker News (meilleurs)", "https://hnrss.org/best"],
   ["Marché et startups", "TechCrunch", "https://techcrunch.com/feed/"],
 ];
-const net = (t) => String(t || "").replace(/<!\[CDATA\[|\]\]>/g, "").replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/&#0?39;|&apos;/g, "’").replace(/&quot;/g, '"').replace(/\s+/g, " ").trim();
+const net = (t) => String(t || "").replace(/<!\[CDATA\[|\]\]>/g, "").replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/&#0?39;|&apos;/g, "’").replace(/&quot;/g, '"').replace(/&#(\d+);/g, (m, n) => String.fromCodePoint(+n)).replace(/&#x([0-9a-f]+);/gi, (m, n) => String.fromCodePoint(parseInt(n, 16))).replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim();
 const tag = (b, n) => { const m = b.match(new RegExp("<" + n + "[^>]*>([\\s\\S]*?)</" + n + ">", "i")); return m ? net(m[1]) : ""; };
 async function apiVeille(req, env) {
-  const cle = "veille:" + new Date().toISOString().slice(0, 10) + "-" + Math.floor(new Date().getUTCHours() / 6);
-  const deja = await env.EXEMPLES.get(cle);
+  const cle = "veille2:" + new Date().toISOString().slice(0, 10) + "-" + Math.floor(new Date().getUTCHours() / 6);
+  const deja = (await env.EXEMPLES.get(cle)) || (await env.EXEMPLES.get(cle + ":provisoire"));
   if (deja) return new Response(deja, { headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "public, max-age=1800" } });
   // 1) Lire toutes les sources en même temps ; 2) résumer toutes les nouveautés en même temps (quelques secondes)
   const lus = await Promise.all(SOURCES_VEILLE.map(async ([branche, source, url]) => {
@@ -274,17 +274,24 @@ async function apiVeille(req, env) {
       }).filter((x) => x.titre && x.lien.startsWith("http"));
     } catch (e) { return []; }
   }));
-  const lecons = await Promise.all(lus.flat().map(async (l) => {
-    let texte = "";
+  // Une leçon après l'autre : l'IA gratuite refuse les rafales de 12 demandes en même temps
+  const lecons = []; let ratees = 0;
+  for (const l of lus.flat()) {
+    let titre = l.titre, texte = "";
     try {
-      texte = await ecrire(env,
-        "Tu es le professeur de l'Académie MAKCISS CAPITAL, une place de marché mondiale (acheteurs, vendeurs, livreurs, fournisseurs, agents IA). Tu expliques en français simple, sans inventer : seulement ce que dit la source.",
-        `Source : ${l.source}\nTitre : ${l.titre}\nExtrait : ${l.extrait}\n\nÉcris en français : 1) « En bref : » 2 ou 3 phrases qui expliquent la nouveauté. 2) « Pour MAKCISS : » 1 phrase sur ce que la plateforme pourrait en tirer, ou « Rien de direct pour nous. » si aucun lien. Pas de titre, pas de liste.`, 350);
-    } catch (e) { texte = "En bref : " + l.extrait.slice(0, 300); }
-    return { branche: l.branche, source: l.source, titre: l.titre, lien: l.lien, texte };
-  }));
+      const t = await ecrire(env,
+        "Tu es le professeur de l'Académie MAKCISS CAPITAL, une place de marché mondiale (acheteurs, vendeurs, livreurs, fournisseurs, agents IA). Le fondateur ne lit pas l'anglais : tu écris TOUT en français simple, sans inventer : seulement ce que dit la source.",
+        `Source : ${l.source}\nTitre : ${l.titre}\nExtrait : ${l.extrait || "(pas d'extrait, déduis seulement du titre)"}\n\nRéponds exactement sur 3 lignes, en français :\nTitre : le titre traduit en français\nEn bref : 2 ou 3 phrases qui expliquent la nouveauté\nPour MAKCISS : 1 phrase sur ce que la plateforme pourrait en tirer, ou « Rien de direct pour nous. »`, 400);
+      const mt = t.match(/^\s*Titre\s*:\s*(.+)$/im);
+      if (mt) titre = mt[1].trim().slice(0, 200);
+      texte = t.replace(/^\s*Titre\s*:.*$/im, "").trim();
+      if (!/En bref/i.test(texte)) throw new Error("réponse incomplète");
+    } catch (e) { ratees++; texte = "En bref : résumé en français pas encore prêt, il sera refait au prochain passage."; }
+    lecons.push({ branche: l.branche, source: l.source, titre, titre_original: l.titre, lien: l.lien, texte });
+  }
   const corps = JSON.stringify({ le: new Date().toISOString(), lecons });
-  if (lecons.length) await env.EXEMPLES.put(cle, corps, { expirationTtl: 2 * 86400 });
+  // Si l'IA a raté des résumés, on ne garde le résultat que 30 minutes pour réessayer vite
+  if (lecons.length) await env.EXEMPLES.put(ratees ? cle + ":provisoire" : cle, corps, { expirationTtl: ratees ? 1800 : 2 * 86400 });
   return new Response(corps, { headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "public, max-age=1800" } });
 }
 
@@ -296,6 +303,15 @@ async function apiDiagSon(req, env) {
   if (req.method === "POST") {
     try { const d = await req.json(); liste.unshift({ quand: new Date().toISOString(), pays: req.cf?.country || "", etape: String(d.etape || "").slice(0, 20), erreur: String(d.erreur || "").slice(0, 160), src: String(d.src || "").slice(0, 120), ua: String(d.ua || "").slice(0, 160), page: String(d.page || "").slice(0, 40) }); } catch (e) {}
     await env.EXEMPLES.put(cle, JSON.stringify(liste.slice(0, 50)));
+    // Auto-réparation : un morceau illisible signalé 2 fois est banni pour tout le monde
+    const m = (liste[0]?.etape === "fichier" || liste[0]?.etape === "lecture") && /\/tracks\/([A-Za-z0-9]+)\/stream/.exec(liste[0].src);
+    if (m) {
+      const n = liste.filter((x) => x.src && x.src.includes("/tracks/" + m[1] + "/")).length;
+      if (n >= 2) {
+        const bannis = (await env.EXEMPLES.get("musique-bannis", "json")) || [];
+        if (!bannis.includes(m[1])) { bannis.unshift(m[1]); await env.EXEMPLES.put("musique-bannis", JSON.stringify(bannis.slice(0, 500))); }
+      }
+    }
     return new Response("ok", { headers: cors(req) });
   }
   return new Response(JSON.stringify(liste), { headers: { ...cors(req), "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" } });
@@ -381,7 +397,8 @@ async function apiMusique(req, env) {
   const region = regionMusique((u.searchParams.get("pays") || "MONDE").toUpperCase());
   let val = (await musiqueEnStock(env, region)) || (await remplirMusique(env, region));
   if (!val && region !== "MONDE") val = (await musiqueEnStock(env, "MONDE")) || (await remplirMusique(env, "MONDE"));
-  const morceaux = val ? val.morceaux.slice(0, 60) : [];
+  const bannis = new Set((await env.EXEMPLES.get("musique-bannis", "json")) || []);
+  const morceaux = val ? val.morceaux.filter((x) => !bannis.has(String(x.id || (/\/tracks\/([A-Za-z0-9]+)\//.exec(x.src || x.url || "") || [])[1]))).slice(0, 60) : [];
   return new Response(JSON.stringify({ region, morceaux }), { headers: { ...cors(req), "Content-Type": "application/json; charset=utf-8", "Cache-Control": morceaux.length ? "public, max-age=1800" : "no-store" } });
 }
 
