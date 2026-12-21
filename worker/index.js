@@ -259,7 +259,7 @@ const SOURCES_VEILLE = [
 const net = (t) => String(t || "").replace(/<!\[CDATA\[|\]\]>/g, "").replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/&#0?39;|&apos;/g, "’").replace(/&quot;/g, '"').replace(/&#(\d+);/g, (m, n) => String.fromCodePoint(+n)).replace(/&#x([0-9a-f]+);/gi, (m, n) => String.fromCodePoint(parseInt(n, 16))).replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim();
 const tag = (b, n) => { const m = b.match(new RegExp("<" + n + "[^>]*>([\\s\\S]*?)</" + n + ">", "i")); return m ? net(m[1]) : ""; };
 async function apiVeille(req, env) {
-  const cle = "veille2:" + new Date().toISOString().slice(0, 10) + "-" + Math.floor(new Date().getUTCHours() / 6);
+  const cle = "veille3:" + new Date().toISOString().slice(0, 10) + "-" + Math.floor(new Date().getUTCHours() / 6);
   const deja = (await env.EXEMPLES.get(cle)) || (await env.EXEMPLES.get(cle + ":provisoire"));
   if (deja) return new Response(deja, { headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "public, max-age=1800" } });
   // 1) Lire toutes les sources en même temps ; 2) résumer toutes les nouveautés en même temps (quelques secondes)
@@ -274,21 +274,28 @@ async function apiVeille(req, env) {
       }).filter((x) => x.titre && x.lien.startsWith("http"));
     } catch (e) { return []; }
   }));
-  // Une leçon après l'autre : l'IA gratuite refuse les rafales de 12 demandes en même temps
-  const lecons = []; let ratees = 0;
-  for (const l of lus.flat()) {
+  // Chaque leçon n'est traduite qu'une fois (gardée 30 jours) ; 3 à la fois, 40 secondes au plus par passage :
+  // ce qui n'est pas fini sera traduit au passage suivant (aucune attente longue, aucun travail refait).
+  const debut = Date.now(), tous = lus.flat(), lecons = new Array(tous.length); let ratees = 0;
+  const traduire = async (l, i) => {
+    const cleL = "lecon:" + l.lien.slice(0, 400);
+    const gardee = await env.EXEMPLES.get(cleL, "json");
+    if (gardee) { lecons[i] = gardee; return; }
+    if (Date.now() - debut > 40000) { ratees++; lecons[i] = { branche: l.branche, source: l.source, titre: l.titre, lien: l.lien, texte: "En bref : résumé en français pas encore prêt, il sera refait au prochain passage." }; return; }
     let titre = l.titre, texte = "";
     try {
       const t = await ecrire(env,
         "Tu es le professeur de l'Académie MAKCISS CAPITAL, une place de marché mondiale (acheteurs, vendeurs, livreurs, fournisseurs, agents IA). Le fondateur ne lit pas l'anglais : tu écris TOUT en français simple, sans inventer : seulement ce que dit la source.",
-        `Source : ${l.source}\nTitre : ${l.titre}\nExtrait : ${l.extrait || "(pas d'extrait, déduis seulement du titre)"}\n\nRéponds exactement sur 3 lignes, en français :\nTitre : le titre traduit en français\nEn bref : 2 ou 3 phrases qui expliquent la nouveauté\nPour MAKCISS : 1 phrase sur ce que la plateforme pourrait en tirer, ou « Rien de direct pour nous. »`, 400);
-      const mt = t.match(/^\s*Titre\s*:\s*(.+)$/im);
-      if (mt) titre = mt[1].trim().slice(0, 200);
-      texte = t.replace(/^\s*Titre\s*:.*$/im, "").trim();
+        `Source : ${l.source}\nTitre : ${l.titre}\nExtrait : ${l.extrait || "(pas d'extrait, déduis seulement du titre)"}\n\nRéponds exactement sur 3 lignes, en français :\nTitre : le titre traduit en français\nEn bref : 2 ou 3 phrases qui expliquent la nouveauté\nPour MAKCISS : 1 phrase sur ce que la plateforme pourrait en tirer, ou « Rien de direct pour nous. »`, 300);
+      const mt = t.match(/^\s*\**\s*Titre\s*\**\s*:\s*(.+)$/im);
+      if (mt) titre = mt[1].replace(/\*/g, "").trim().slice(0, 200);
+      texte = t.replace(/^\s*\**\s*Titre\s*\**\s*:.*$/im, "").replace(/\*\*/g, "").trim();
       if (!/En bref/i.test(texte)) throw new Error("réponse incomplète");
-    } catch (e) { ratees++; texte = "En bref : résumé en français pas encore prêt, il sera refait au prochain passage."; }
-    lecons.push({ branche: l.branche, source: l.source, titre, titre_original: l.titre, lien: l.lien, texte });
-  }
+      lecons[i] = { branche: l.branche, source: l.source, titre, titre_original: l.titre, lien: l.lien, texte };
+      await env.EXEMPLES.put(cleL, JSON.stringify(lecons[i]), { expirationTtl: 30 * 86400 });
+    } catch (e) { ratees++; lecons[i] = { branche: l.branche, source: l.source, titre: l.titre, lien: l.lien, texte: "En bref : résumé en français pas encore prêt, il sera refait au prochain passage." }; }
+  };
+  for (let i = 0; i < tous.length; i += 3) await Promise.all(tous.slice(i, i + 3).map((l, k) => traduire(l, i + k)));
   const corps = JSON.stringify({ le: new Date().toISOString(), lecons });
   // Si l'IA a raté des résumés, on ne garde le résultat que 30 minutes pour réessayer vite
   if (lecons.length) await env.EXEMPLES.put(ratees ? cle + ":provisoire" : cle, corps, { expirationTtl: ratees ? 1800 : 2 * 86400 });
