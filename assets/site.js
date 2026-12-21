@@ -551,11 +551,21 @@ try { var codeInv = new URLSearchParams(location.search).get('invite'); if (code
   var desin = document.getElementById('desinscription');
   if (desin && window.supabase && window.MAKCISS_CONFIG) {
     var jt = new URLSearchParams(location.search).get('j');
-    if (!jt || !/^[0-9a-f-]{36}$/.test(jt)) desin.innerHTML = '<p>Lien incomplet. Écrivez-nous à makancissoko999@gmail.com et nous retirerons votre adresse.</p>';
-    else sbPublic().rpc('se_desinscrire', {p_jeton: jt}).then(function (r) {
+    if (!jt || !/^[0-9a-f-]{36}$/.test(jt)) desin.innerHTML = '<p>Lien incomplet. Écrivez-nous à contact@makcisscapital.com et nous retirerons votre adresse.</p>';
+    else {
+      // On ne désinscrit QUE sur un vrai clic : les robots de sécurité des entreprises ouvrent tous les liens des emails
       desin.innerHTML = '';
-      desin.appendChild(el('p', null, r.data === 'ok' ? 'C’est fait : votre adresse ne recevra plus aucun message de MAKCISS CAPITAL. / Done: your address will not receive any more messages from MAKCISS CAPITAL.'
-        : 'Lien inconnu. Écrivez-nous à makancissoko999@gmail.com et nous retirerons votre adresse.'));
-    });
+      desin.appendChild(el('p', null, 'Vous ne voulez plus recevoir de messages de MAKCISS CAPITAL ? / You no longer want to receive messages from MAKCISS CAPITAL?'));
+      var bDes = el('button', 'bouton', 'Confirmer la désinscription / Confirm unsubscribe'); bDes.type = 'button';
+      desin.appendChild(bDes);
+      bDes.addEventListener('click', function () {
+        bDes.disabled = true;
+        sbPublic().rpc('se_desinscrire', {p_jeton: jt}).then(function (r) {
+          desin.innerHTML = '';
+          desin.appendChild(el('p', null, r.data === 'ok' ? 'C’est fait : votre adresse ne recevra plus aucun message de MAKCISS CAPITAL. / Done: your address will not receive any more messages from MAKCISS CAPITAL.'
+            : 'Lien inconnu. Écrivez-nous à contact@makcisscapital.com et nous retirerons votre adresse.'));
+        });
+      });
+    }
   }
 })();
