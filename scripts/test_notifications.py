@@ -16,9 +16,9 @@ req("grant update (lu) on table public.notifications to authenticated" in S.lowe
 req("notifications-ui" in H and "notifications-ui" in B,"Ressources de notifications non chargées par le constructeur.")
 req('"notifications-ui.js"' in B and '"notifications-ui.css"' in B,"Constructeur non mis à jour.")
 
-app_ref=re.search(r'<script type="module" src="(assets/min/app\\.[a-f0-9]{10}\\.js)"',H)
-ui_ref=re.search(r'<script type="module" src="(assets/min/notifications-ui\\.[a-f0-9]{10}\\.js)"',H)
-css_ref=re.search(r'<link rel="stylesheet" href="(assets/min/notifications-ui\\.[a-f0-9]{10}\\.css)"',H)
+app_ref=re.search(r'<script type="module" src="(assets/min/app[.][a-f0-9]{10}[.]js)"',H)
+ui_ref=re.search(r'<script type="module" src="(assets/min/notifications-ui[.][a-f0-9]{10}[.]js)"',H)
+css_ref=re.search(r'<link rel="stylesheet" href="(assets/min/notifications-ui[.][a-f0-9]{10}[.]css)"',H)
 req(app_ref and ui_ref and css_ref,"Bundles versionnés non référencés dans app.html.")
 req(H.index(app_ref.group(1)) < H.index(ui_ref.group(1)),"Le module de notifications doit se charger après l'application.")
 APP=(R/app_ref.group(1)).read_text()
