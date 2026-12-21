@@ -8,6 +8,7 @@ const FORM = 'contact.html';
 const CATEGORIES = ['Agroalimentaire', 'Agriculture et matières premières', 'Textile et mode', 'Électronique', 'Matériaux de construction', 'Machines et équipements', 'Cosmétiques et beauté', 'Automobile et pièces', 'Maison et mobilier', 'Autre'];
 const DEVISES = ['EUR', 'XOF', 'USD', 'GBP', 'CNY', 'XAF'];
 const ROLES = {client: 'Client', vendeur: 'Vendeur', livreur: 'Livreur', fondateur: 'Fondateur'};
+const ETAPES_SUIVI = {commandee: 'Commande passée', acceptee: 'Acceptée par le vendeur', refusee: 'Refusée par le vendeur', annulee: 'Annulée', livreur: 'Livreur désigné', telephone_confirme: 'Téléphone du client confirmé', pris_en_charge: 'Colis récupéré par le livreur', en_route: 'En route', position: 'Position du livreur', arrive_ville: 'Arrivé dans votre ville', tentative: 'Tentative de livraison (absent)', incident: 'Souci signalé', livree: 'Livré'};
 const ETATS_CMD = {nouvelle: 'Nouvelle', acceptee: 'Acceptée par le vendeur', refusee: 'Refusée', en_livraison: 'En livraison', livree: 'Livrée', annulee: 'Annulée'};
 const ETATS_PROD = {brouillon: 'Brouillon', en_verification: 'En vérification', publie: 'Publié', retire: 'Retiré'};
 
@@ -370,7 +371,7 @@ async function vueProduit(id) {
   const zone = h('div');
   const form = h('form', {class: 'form carte', onsubmit: async ev => {
     ev.preventDefault(); const f = new FormData(form); const adr = lireAdresse(f);
-    const {data, error} = await sb.from('commandes').insert({produit_id: p.id, quantite: +f.get('quantite'), adresse_livraison: adr.texte, telephone_livraison: adr.telephone, note: f.get('note'),
+    const {data, error} = await sb.from('commandes').insert({produit_id: p.id, quantite: +f.get('quantite'), adresse_livraison: adr.texte, telephone_livraison: adr.telephone, gps_lat: adr.lat, gps_lng: adr.lng, note: f.get('note'),
       client_id: moi.id, vendeur_id: p.vendeur_id, prix_unitaire: p.prix, devise: p.devise}).select('numero, statut').single();
     zone.replaceChildren(error ? alerte(error.message) : alerte(data.statut === 'acceptee'
       ? 'Commande ' + data.numero + ' acceptée tout de suite par le vendeur. Un livreur va être désigné : suivez-la dans « Commandes ».'
@@ -705,6 +706,49 @@ function carteCommande(c, livreurs) {
       ? h('p', {class: 'meta'}, 'Votre note : ' + '★'.repeat(data[0].note)) : formAvis(c, () => zoneAvis.replaceChildren(alerte('Merci pour votre avis.', 'ok')))));
     actions.push(zoneAvis);
   }
+  // Le vendeur appelle le client avant d'expédier : numéro confirmé et inscrit au journal
+  const enCours = !['refusee', 'annulee', 'livree'].includes(c.statut);
+  if (moi.id === c.vendeur_id && enCours && !c.telephone_confirme_le) actions.push(h('button', {class: 'bouton bouton-petit', style: 'background:#FFF4D6;color:#7A5A00', onclick: async () => {
+    if (!confirm('Avez-vous appelé le client au ' + (c.telephone_livraison || 'numéro indiqué') + ' et confirmé l’adresse ?')) return;
+    const {error} = await sb.rpc('ajouter_suivi', {p_commande: c.id, p_etape: 'telephone_confirme', p_note: 'Appel du vendeur au client'});
+    error ? msg.replaceChildren(alerte(error.message)) : vueCommandes();
+  }}, '📞 Client appelé : téléphone confirmé'));
+  // Le livreur envoie sa position et les étapes du trajet
+  if (moi.id === c.livreur_id && c.statut === 'en_livraison') {
+    actions.push(h('button', {class: 'bouton bouton-petit bouton-indigo', onclick: () => {
+      if (!navigator.geolocation) return msg.replaceChildren(alerte('Votre téléphone ne donne pas sa position.'));
+      msg.replaceChildren(alerte('Recherche de votre position…', 'ok'));
+      navigator.geolocation.getCurrentPosition(async pos => {
+        const lieu = prompt('Où êtes-vous ? (ville, quartier, route)') || '';
+        const {error} = await sb.rpc('ajouter_suivi', {p_commande: c.id, p_etape: 'position', p_lieu: lieu, p_lat: +pos.coords.latitude.toFixed(6), p_lng: +pos.coords.longitude.toFixed(6)});
+        error ? msg.replaceChildren(alerte(error.message)) : vueCommandes();
+      }, () => msg.replaceChildren(alerte('Position refusée ou introuvable.')), {enableHighAccuracy: true, timeout: 15000});
+    }}, '📍 Envoyer ma position'));
+    const choix = h('select', {'aria-label': 'Étape du trajet'}, h('option', {value: ''}, 'Ajouter une étape…'),
+      h('option', {value: 'en_route'}, 'En route'), h('option', {value: 'arrive_ville'}, 'Arrivé dans la ville du client'),
+      h('option', {value: 'tentative'}, 'Tentative : client absent'), h('option', {value: 'incident'}, 'Souci (panne, retard…)'));
+    choix.addEventListener('change', async () => {
+      if (!choix.value) return;
+      const lieu = prompt('Lieu ou précision (facultatif)') || '';
+      const {error} = await sb.rpc('ajouter_suivi', {p_commande: c.id, p_etape: choix.value, p_lieu: lieu});
+      error ? msg.replaceChildren(alerte(error.message)) : vueCommandes();
+    });
+    actions.push(choix);
+  }
+  if (c.gps_lat != null && moi.id !== c.client_id) actions.push(h('a', {class: 'bouton bouton-petit', style: 'background:#E3F1EA;color:var(--baobab)', href: carte(c.gps_lat, c.gps_lng), target: '_blank', rel: 'noopener'}, '🗺️ Adresse du client sur la carte'));
+  // Journal détaillé du colis, visible par le client, le vendeur, le livreur et le fondateur
+  const journal = h('div', {class: 'journal-colis', hidden: true});
+  actions.push(h('button', {class: 'bouton bouton-petit', style: 'background:#EEF0F7;color:var(--indigo)', onclick: async () => {
+    journal.hidden = !journal.hidden; if (journal.hidden) return;
+    journal.replaceChildren(h('p', {class: 'meta'}, 'Chargement du suivi…'));
+    const {data, error} = await sb.from('suivi_colis').select('quand, etape, lieu, note, lat, lng').eq('commande_id', c.id).order('quand');
+    if (error) return journal.replaceChildren(alerte(error.message));
+    journal.replaceChildren(h('h4', {}, '📦 Suivi du colis ' + c.numero), data.length ? h('ol', {class: 'journal-liste'}, data.slice().reverse().map(e => h('li', {},
+      h('span', {class: 'journal-quand'}, new Date(e.quand).toLocaleString('fr-FR', {day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit'})),
+      h('span', {}, h('strong', {}, ETAPES_SUIVI[e.etape] || e.etape), e.lieu ? ' · ' + e.lieu : '', e.note ? h('span', {class: 'meta'}, ' — ' + e.note) : null,
+        e.lat != null ? h('a', {href: carte(e.lat, e.lng), target: '_blank', rel: 'noopener', class: 'journal-carte'}, ' voir sur la carte') : null)))) : h('p', {class: 'meta'}, 'Pas encore d’étape.'),
+      h('p', {class: 'aide'}, 'Ce journal est inaltérable : personne ne peut effacer ni modifier une étape.'));
+  }}, '📦 Suivi détaillé'));
   if (c.preuve_livraison) actions.push(h('button', {class: 'bouton bouton-petit', style: 'background:#E3F1EA;color:var(--baobab)', onclick: async () => {
     const {data} = await sb.storage.from('preuves').createSignedUrl(c.preuve_livraison, 600);
     if (data) window.open(data.signedUrl, '_blank', 'noopener');
@@ -717,7 +761,8 @@ function carteCommande(c, livreurs) {
     h('p', {class: 'meta'}, [moi.role !== 'client' && c.client ? 'Client : ' + c.client.nom : null, moi.role !== 'vendeur' && c.vendeur ? 'Vendeur : ' + (c.vendeur.entreprise || c.vendeur.nom) : null, c.livreur ? 'Livreur : ' + c.livreur.nom : null].filter(Boolean).join(' · ')),
     moi.id !== c.client_id ? h('p', {class: 'meta adresse-livraison'}, 'Livraison : ' + c.adresse_livraison + (c.telephone_livraison ? '\nTéléphone : ' + c.telephone_livraison : '')) : null,
     c.note ? h('p', {class: 'meta'}, 'Note : ' + c.note) : null,
-    msg, h('div', {class: 'actions'}, actions));
+    c.telephone_confirme_le ? h('p', {class: 'meta', style: 'color:var(--baobab)'}, '✓ Téléphone du client confirmé par le vendeur') : null,
+    msg, h('div', {class: 'actions'}, actions), journal);
 }
 
 // ---------- Messagerie ----------
@@ -2219,9 +2264,26 @@ function blocAdresse() {
     champ('cp', 'Code postal', {ac: 'postal-code'}),
     champ('repere', 'Point de repère', {large: true, placeholder: 'Ex. : en face de la pharmacie, portail bleu'}),
     champ('telephone', 'Téléphone pour le livreur', {required: true, type: 'tel', ac: 'tel', defaut: moi?.telephone || '', placeholder: '+34 600 000 000'}),
+    boutonPosition(),
     champ('email', 'Courrier électronique', {type: 'email', ac: 'email', defaut: moi?.email || ''}),
     h('p', {class: 'aide'}, 'Votre adresse n’est montrée qu’au vendeur et au livreur de cette commande.'));
 }
+// Position exacte de la porte : le livreur arrive sans chercher. Rien n'est envoyé sans l'accord du client.
+function boutonPosition() {
+  const lat = h('input', {type: 'hidden', name: 'adr_lat'}), lng = h('input', {type: 'hidden', name: 'adr_lng'});
+  const etat = h('span', {class: 'meta'});
+  const b = h('button', {type: 'button', class: 'bouton bouton-petit', style: 'background:#E3F1EA;color:var(--baobab)', onclick: () => {
+    if (!navigator.geolocation) return etat.textContent = 'Votre téléphone ne donne pas sa position.';
+    etat.textContent = 'Recherche de votre position…';
+    navigator.geolocation.getCurrentPosition(pos => {
+      lat.value = pos.coords.latitude.toFixed(6); lng.value = pos.coords.longitude.toFixed(6);
+      etat.replaceChildren('✓ Position enregistrée (précision ' + Math.round(pos.coords.accuracy) + ' m) · ', h('a', {href: carte(lat.value, lng.value), target: '_blank', rel: 'noopener'}, 'vérifier sur la carte'));
+      b.textContent = '📍 Mettre à jour ma position';
+    }, err => { etat.textContent = err.code === 1 ? 'Position refusée : remplissez bien le quartier et le point de repère.' : 'Position introuvable : réessayez dehors ou près d’une fenêtre.'; }, {enableHighAccuracy: true, timeout: 15000});
+  }}, '📍 Je suis à l’adresse : envoyer ma position exacte');
+  return h('div', {class: 'adr-large'}, b, ' ', etat, lat, lng, h('p', {class: 'aide'}, 'Facultatif. Seuls le vendeur et le livreur de cette commande la voient.'));
+}
+const carte = (lat, lng) => 'https://www.google.com/maps?q=' + lat + ',' + lng;
 // Lit le bloc, le garde pour la prochaine fois et renvoie le texte complet de l'adresse
 function lireAdresse(f) {
   const v = k => String(f.get('adr_' + k) || '').trim();
@@ -2233,7 +2295,8 @@ function lireAdresse(f) {
     [a.region, a.pays].filter(Boolean).join(', '),
     a.repere && 'Repère : ' + a.repere,
     a.email && 'Courriel : ' + a.email].filter(Boolean);
-  return {texte: lignes.join('\n'), telephone: a.telephone, adresse: a};
+  const lat = parseFloat(f.get('adr_lat')), lng = parseFloat(f.get('adr_lng'));
+  return {texte: lignes.join('\n'), telephone: a.telephone, adresse: a, lat: isFinite(lat) ? lat : null, lng: isFinite(lng) ? lng : null};
 }
 
 function listePays() {

@@ -1,0 +1,4 @@
+-- Migration 50 (appliquée le 21/12/2026) : suivi de colis inaltérable.
+-- commandes.gps_lat/gps_lng (position donnée par le client), commandes.telephone_confirme_le (vendeur),
+-- table suivi_colis (registre, sans suppression), trigger suivi_automatique (étapes + notification client),
+-- RPC ajouter_suivi (vendeur/livreur/fondateur ; téléphone confirmé réservé au vendeur), avancer_commande verrouille le GPS.

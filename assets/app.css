@@ -434,3 +434,13 @@ button.bouton{cursor:pointer;font:inherit;font-weight:700}
 .analyse-ia ul{margin:0;padding-left:1rem;display:grid;gap:.15rem}
 .analyse-envoyer{background:#E6F6EC}.analyse-a_verifier{background:#FFF4D6}.analyse-bloquee{background:#FDECEA}
 .analyse-ia .pour{color:#14532D}.analyse-ia .contre{color:#8E2A22}
+
+/* Journal de suivi du colis */
+.journal-colis{margin-top:.8rem;padding:.9rem 1rem;border-radius:.8rem;background:#F6F7FC;border:1px solid #E4E7F2}
+.journal-colis h4{margin:0 0 .6rem;font-size:1rem}
+.journal-liste{list-style:none;margin:0;padding:0 0 0 .9rem;border-left:3px solid #2FD3A0;display:grid;gap:.6rem}
+.journal-liste li{position:relative;display:grid;gap:.1rem}
+.journal-liste li::before{content:"";position:absolute;left:-1.32rem;top:.35rem;width:.7rem;height:.7rem;border-radius:50%;background:#2FD3A0;border:2px solid #fff}
+.journal-liste li:first-child::before{background:#3341D1}
+.journal-quand{font-size:.78rem;color:var(--gris);font-weight:700}
+.journal-carte{font-weight:700;white-space:nowrap}
