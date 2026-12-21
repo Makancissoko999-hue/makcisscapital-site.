@@ -28,7 +28,7 @@ jobs:
           node-version: "22"
       - name: Vérifier la syntaxe JavaScript
         run: |
-          node --check worker/index.js
+          node --input-type=module --check < worker/index.js
           node --check assets/assistant-publication.js
       - uses: denoland/setup-deno@v2
         with:
