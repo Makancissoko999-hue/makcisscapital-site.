@@ -1,0 +1,34 @@
+name: Notifications par type
+on:
+  pull_request:
+    paths:
+      - "assets/app.js"
+      - "assets/notifications-ui.js"
+      - "assets/notifications-ui.css"
+      - "assets/min/app.*.js"
+      - "app.html"
+      - "scripts/construire.py"
+      - "supabase/migration55_notifications_droits.sql"
+      - "supabase/tests/notifications_droits.sql"
+      - "scripts/test_notifications.py"
+      - "docs/specs/NOTIFICATIONS-PAR-TYPE-001.md"
+      - ".github/workflows/notifications-par-type.yml"
+  push:
+    branches:
+      - feature/notifications-par-type-2026-12
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Vérifier la syntaxe JavaScript
+        run: |
+          node --check assets/app.js
+          node --check assets/notifications-ui.js
+      - name: Vérifier les garde-fous
+        run: python3 scripts/test_notifications.py
