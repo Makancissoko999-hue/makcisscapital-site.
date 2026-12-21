@@ -595,37 +595,3 @@ button.bouton{cursor:pointer;font:inherit;font-weight:700}
 .badge-programme{display:inline-block;margin-top:.2rem;font-size:.78rem;font-weight:800;padding:.15rem .55rem;border-radius:999px;background:#EEF0FF;color:#3B4BD8}
 .badge-programme.inscrit{background:#EEF0F6;color:#1B2150}
 .ajout-lien summary{font-weight:800;cursor:pointer;color:#3B4BD8}
-
-/* ---------- Notifications : filtres par type et lecture individuelle ---------- */
-.notif-filtres{display:flex;flex-wrap:wrap;gap:.45rem;margin:.5rem 0 .85rem}
-.notif-filtre{background:#fff;border:1px solid #dfe3ef;color:#253052;white-space:nowrap}
-.notif-filtre.actif,.notif-filtre[aria-pressed="true"]{background:#0e1638;border-color:#0e1638;color:#fff}
-.notif-resume{margin:0 0 .8rem}
-.notif{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:.8rem}
-.notif-contenu{display:grid;grid-template-columns:2.6rem minmax(0,1fr);gap:.7rem;align-items:start;color:inherit;text-decoration:none;min-width:0}
-.notif-contenu>span:last-child{display:grid;gap:.15rem;min-width:0}
-.notif-contenu strong,.notif-corps{overflow-wrap:anywhere}
-.notif-meta{margin-top:.18rem}
-.notif-marquer{align-self:center;white-space:nowrap}
-.notif-statut-lue{font-size:.8rem;color:#59627d;white-space:nowrap}
-@media(max-width:560px){
-  .notif{grid-template-columns:minmax(0,1fr);align-items:start}
-  .notif-marquer{justify-self:end}
-}
-
-/* ---------- Notifications : filtres par type et lecture individuelle ---------- */
-.notif-filtres{display:flex;flex-wrap:wrap;gap:.45rem;margin:.5rem 0 .85rem}
-.notif-filtre{background:#fff;border:1px solid #dfe3ef;color:#253052;white-space:nowrap}
-.notif-filtre.actif,.notif-filtre[aria-pressed="true"]{background:#0e1638;border-color:#0e1638;color:#fff}
-.notif-resume{margin:0 0 .8rem}
-.notif{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:.8rem}
-.notif-contenu{display:grid;grid-template-columns:2.6rem minmax(0,1fr);gap:.7rem;align-items:start;color:inherit;text-decoration:none;min-width:0}
-.notif-contenu>span:last-child{display:grid;gap:.15rem;min-width:0}
-.notif-contenu strong,.notif-corps{overflow-wrap:anywhere}
-.notif-meta{margin-top:.18rem}
-.notif-marquer{align-self:center;white-space:nowrap}
-.notif-statut-lue{font-size:.8rem;color:#59627d;white-space:nowrap}
-@media(max-width:560px){
-  .notif{grid-template-columns:minmax(0,1fr);align-items:start}
-  .notif-marquer{justify-self:end}
-}
