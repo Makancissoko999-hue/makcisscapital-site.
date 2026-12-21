@@ -2891,12 +2891,17 @@ async function vuePrive(cible) {
   if (moi.role !== 'fondateur') return vueCatalogue();
   const identites = h('div', {class: 'pile'}), publicites = h('div', {class: 'pile'}), signaux = h('div', {class: 'pile'}), produits = h('div', {class: 'pile'}), academie = h('div', {class: 'pile'}), radar = h('div', {class: 'pile'}), agentsBloc = h('div', {class: 'pile'}), actus = h('div', {class: 'pile'}), alertes = h('div', {class: 'pile'}), brouillons = h('div', {class: 'pile'}), journal = h('div', {class: 'pile'}), rechercheBloc = h('div', {class: 'pile'}), partenaires = h('div', {class: 'pile'}), argentBloc = h('div', {class: 'pile'}), videosBloc = h('div', {class: 'pile'}), ambassadeurs = h('div', {class: 'pile'});
   // L'espace privé est rangé en onglets : une seule partie visible à la fois, tout reste chargé en arrière-plan.
-  const ONGLET_DE = {'Centre de contrôle': 'tableau', 'Alertes des agents': 'tableau',
+  const ONGLET_DE = {'Centre de contrôle': 'systeme', 'Alertes des agents': 'systeme',
     'Affaires du Négociateur': 'affaires', 'Radar privé': 'affaires', 'Recherches des acheteurs': 'affaires',
-    'Vidéos MAXIS TV à valider': 'valider', 'Vidéos et affiches de l’IA': 'valider', 'Identités à contrôler': 'valider', 'Signalements': 'valider', 'Produits à valider': 'valider', 'Publicités à valider': 'valider',
+    'Vidéos MAXIS TV à valider': 'valider', 'Vidéos et affiches de l’IA': 'contenus', 'Identités à contrôler': 'valider', 'Signalements': 'valider', 'Produits à valider': 'valider', 'Publicités à valider': 'valider',
     'Textes prêts à poster': 'contenus', 'Académie': 'contenus', 'Actualités': 'contenus', 'Partenariats': 'contenus', 'Ambassadeurs (qui fait venir du monde)': 'contenus',
     'Argent': 'argent', 'Centre des revenus (sans stock)': 'argent', 'Boutiques partenaires (vente sans stock)': 'affaires', 'Prospection : commerces et livraison': 'affaires', 'Agents': 'systeme', 'Journal des actions sensibles': 'systeme', 'Sauvegarde de mon compte': 'systeme', 'IA générative': 'systeme', 'Atelier de construction': 'systeme'};
-  const section = (titre, ic, bloc) => [h('section', {class: 'sect-prive', id: idSection(titre), 'data-titre': titre, 'data-ic': ic, 'data-onglet': ONGLET_DE[titre] || 'tableau'}, h('h2', {class: 'titre-section-prive'}, icone(ic), titre), bloc)];
+  // Chaque partie est une ligne repliée (icône + titre) : on l'ouvre d'un toucher, rien ne se mélange.
+  const section = (titre, ic, bloc) => [h('details', {class: 'sect-prive sect-repliable', id: idSection(titre), 'data-titre': titre, 'data-ic': ic, 'data-onglet': ONGLET_DE[titre] || 'tableau'},
+    h('summary', {}, h('span', {class: 'sect-ico'}, icone(ic)), h('h2', {class: 'titre-section-prive'}, titre), h('span', {class: 'chevron', 'aria-hidden': 'true'}, '›')), h('div', {class: 'sect-corps'}, bloc))];
+  const INTRO_ONGLET = {tableau: 'Ce qui vous attend et les chiffres du marché.', affaires: 'Trouver des clients, des partenaires et des affaires.', valider: 'Ce que les membres envoient : vous décidez.',
+    contenus: 'Vidéos, publicités, actualités et savoir de l’Académie.', argent: 'Vos revenus, les commissions et les paiements.', systeme: 'Les membres, les agents, la sécurité et les réglages.'};
+  const introOnglet = h('p', {class: 'intro-onglet'});
   const ONGLETS_PRIVE = [['tableau', 'Tableau', 'agents'], ['affaires', 'Affaires', 'chercher'], ['valider', 'À valider', 'verification'], ['contenus', 'Contenus', 'pub'], ['argent', 'Argent', 'argent'], ['systeme', 'Système', 'journal']];
   let ongletPrive = sessionStorage.getItem('mk-onglet-prive') || 'tableau';
   const barrePrive = h('nav', {class: 'onglets-prive', 'aria-label': 'Parties de l’espace privé'});
@@ -2908,12 +2913,14 @@ async function vuePrive(cible) {
     [...barrePrive.children].forEach(b => b.setAttribute('aria-current', b.dataset.k === k ? 'page' : 'false'));
     // Sommaire : chaque partie de l'onglet en un toucher, même tout en bas de la page.
     const titres = dans.filter(x => x.dataset.onglet === k && x.dataset.titre);
-    sommaire.hidden = titres.length < 2;
+    sommaire.hidden = true;
+    introOnglet.textContent = INTRO_ONGLET[k] || '';
     sommaire.replaceChildren(...titres.map(x => h('button', {type: 'button', class: 'cc-onglet', onclick: () => allerSection(x.dataset.titre)}, icone(x.dataset.ic), x.dataset.titre)));
   };
   const allerSection = titre => {
     montrerOnglet(ONGLET_DE[titre] || 'tableau');
     const el = document.getElementById(idSection(titre));
+    if (el && el.tagName === 'DETAILS') el.open = true;
     if (el) setTimeout(() => { el.scrollIntoView({behavior: 'smooth', block: 'start'}); el.classList.add('sect-eclair'); setTimeout(() => el.classList.remove('sect-eclair'), 1800); }, 60);
   };
   // Raccourcis en grandes icônes : on comprend sans lire
@@ -2966,7 +2973,7 @@ async function vuePrive(cible) {
       h('p', {class: 'meta'}, 'Ventes livrées (30 j) : ' + (t.volume_30j || 'aucune') + ' · Commissions à recevoir : ' + (t.commissions_dues || 'aucune') + ' · Encaissé ce mois : ' + (t.encaisse_mois || '0'))));
   });
   coque('prive', [h('div', {class: 'titre-vue'}, h('h1', {}, 'Espace privé')),
-    barrePrive, sommaire,
+    barrePrive, introOnglet, sommaire,
     h('section', {class: 'sect-prive', 'data-onglet': 'tableau'}, aFaire, raccourcis, alerte('Visible par vous seul : la base refuse ces données à tout autre compte.', 'info'), vueEnsemble, blocPush()),
     ...section('Centre de contrôle', 'agents', centreControle()),
     ...section('Prospection : commerces et livraison', 'chercher', blocProspection()),

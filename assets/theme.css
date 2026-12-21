@@ -286,3 +286,21 @@ body{background:var(--fond);color:var(--encre);-webkit-font-smoothing:antialiase
 .grand-picto{background:var(--accent-doux)!important;color:var(--accent)!important}
 .bouton .ico-e,button .ico-e,.cc-onglet .ico-e{margin-right:.4em}
 .tuile-app[aria-pressed="true"]{background:var(--accent)!important}
+/* Espace privé : parties repliées, rangées, une à la fois */
+.intro-onglet{margin:.2rem 0 .9rem;color:var(--gris);font-size:.92rem}
+.sect-repliable{background:#fff;border:1px solid var(--trait);border-radius:18px;margin:0 0 .6rem;overflow:hidden}
+.sect-repliable>summary{display:flex;align-items:center;gap:.8rem;padding:1rem 1rem;cursor:pointer;list-style:none}
+.sect-repliable>summary::-webkit-details-marker{display:none}
+.sect-repliable>summary .titre-section-prive{flex:1;margin:0!important;font-size:1.02rem!important;line-height:1.3}
+.sect-repliable>summary .titre-section-prive svg{display:none}
+.sect-ico{width:2.4rem;height:2.4rem;border-radius:12px;background:var(--accent-doux);color:var(--accent);display:grid;place-items:center;flex:none}
+.sect-ico svg{width:1.25rem;height:1.25rem}
+.sect-repliable[open]>summary{border-bottom:1px solid var(--trait)}
+.sect-repliable[open]>summary .chevron{transform:rotate(90deg)}
+.sect-corps{padding:1rem}
+.sect-corps>.pile>.carte,.sect-corps>.carte{box-shadow:none}
+.vide strong{color:var(--encre)!important}
+/* Les petites icônes au trait gardent toujours leur taille de texte, même posées sur une image */
+.produit-image .ico-e,.image-exemple .ico-e,.badge-livrable .ico-e,.tv-carte .ico-e{width:1.1em!important;height:1.1em!important;display:inline-block!important;position:static!important;background:none!important;border-radius:0!important}
+.badge-livrable,.produit-image .badge-livrable{background:rgba(255,255,255,.94)!important;color:var(--encre)!important;box-shadow:0 1px 4px rgba(14,20,51,.18)!important}
+.ruban-exemple{background:rgba(14,20,51,.82)!important;color:#fff!important}
