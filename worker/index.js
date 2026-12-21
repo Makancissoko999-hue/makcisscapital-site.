@@ -40,10 +40,14 @@ async function ecrire(env, systeme, demande, max = 900) {
   let derniere;
   for (const modele of MODELES_TEXTE) {
     try {
-      const r = await env.AI.run(modele, {
-        messages: [{ role: "system", content: systeme }, { role: "user", content: demande }],
-        max_tokens: Math.min(max, 1024),
-      });
+      // Jamais plus de 12 secondes par moteur : s'il traîne, on passe au suivant
+      const r = await Promise.race([
+        env.AI.run(modele, {
+          messages: [{ role: "system", content: systeme }, { role: "user", content: demande }],
+          max_tokens: Math.min(max, 1024),
+        }),
+        new Promise((_, non) => setTimeout(() => non(new Error("IA trop lente (" + modele + ")")), 12000)),
+      ]);
       // Les modèles récents répondent soit en « response », soit au format « choices »
       const t = typeof r?.response === "string" ? r.response
         : (r?.choices?.[0]?.message?.content ?? (typeof r === "string" ? r : ""));
@@ -259,7 +263,7 @@ const SOURCES_VEILLE = [
 const net = (t) => String(t || "").replace(/<!\[CDATA\[|\]\]>/g, "").replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/&#0?39;|&apos;/g, "’").replace(/&quot;/g, '"').replace(/&#(\d+);/g, (m, n) => String.fromCodePoint(+n)).replace(/&#x([0-9a-f]+);/gi, (m, n) => String.fromCodePoint(parseInt(n, 16))).replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim();
 const tag = (b, n) => { const m = b.match(new RegExp("<" + n + "[^>]*>([\\s\\S]*?)</" + n + ">", "i")); return m ? net(m[1]) : ""; };
 async function apiVeille(req, env) {
-  const cle = "veille3:" + new Date().toISOString().slice(0, 10) + "-" + Math.floor(new Date().getUTCHours() / 6);
+  const cle = "veille4:" + new Date().toISOString().slice(0, 10) + "-" + Math.floor(new Date().getUTCHours() / 6);
   const deja = (await env.EXEMPLES.get(cle)) || (await env.EXEMPLES.get(cle + ":provisoire"));
   if (deja) return new Response(deja, { headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "public, max-age=1800" } });
   // 1) Lire toutes les sources en même temps ; 2) résumer toutes les nouveautés en même temps (quelques secondes)
@@ -281,7 +285,7 @@ async function apiVeille(req, env) {
     const cleL = "lecon:" + l.lien.slice(0, 400);
     const gardee = await env.EXEMPLES.get(cleL, "json");
     if (gardee) { lecons[i] = gardee; return; }
-    if (Date.now() - debut > 40000) { ratees++; lecons[i] = { branche: l.branche, source: l.source, titre: l.titre, lien: l.lien, texte: "En bref : résumé en français pas encore prêt, il sera refait au prochain passage." }; return; }
+    if (Date.now() - debut > 30000) { ratees++; lecons[i] = { branche: l.branche, source: l.source, titre: l.titre, lien: l.lien, texte: "En bref : résumé en français pas encore prêt, il sera refait au prochain passage." }; return; }
     let titre = l.titre, texte = "";
     try {
       const t = await ecrire(env,
