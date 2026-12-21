@@ -3310,19 +3310,65 @@ async function vuePrive(cible) {
   const nbV = Object.fromEntries((vps || []).map(v => [v.secteur, v.vendeurs]));
   const filtreR = h('select', {'aria-label': 'Secteur'}, h('option', {value: ''}, 'Tous les secteurs'), CATEGORIES.map(c => h('option', {}, c)));
   const listeR = h('div', {class: 'pile'});
+  const msgTradR = h('div');
+  const boutonTradR = h('button', {class: 'bouton bouton-petit bouton-indigo', type: 'button'});
+  let traductionEnCours = false;
+  function majBoutonTradR() {
+    const restants = (rs || []).filter(r => !r.titre_fr).length;
+    boutonTradR.disabled = traductionEnCours || restants === 0;
+    boutonTradR.textContent = traductionEnCours ? 'Traduction en cours…' : restants ? 'Traduire les titres non traduits (' + restants + ')' : 'Titres de cette liste traduits';
+  }
   const dessinerR = () => {
     const l = (rs || []).filter(r => !filtreR.value || r.secteur === filtreR.value);
     listeR.replaceChildren(...(l.length ? l.map(r => h('article', {class: 'carte opportunite'},
       h('div', {class: 'ligne'}, h('span', {class: 'etat etat-construction'}, r.secteur), h('span', {class: 'meta'}, r.date_limite ? 'Date limite : ' + new Date(r.date_limite).toLocaleDateString(LOC) : 'Sans date limite')),
-      h('a', {href: r.lien, target: '_blank', rel: 'noopener'}, h('strong', {}, r.titre)),
+      h('a', {href: r.lien, target: '_blank', rel: 'noopener'}, h('strong', {}, r.titre_fr || r.titre)),
+      r.titre_fr && r.titre_fr !== r.titre ? h('p', {class: 'meta titre-radar-source'}, 'Titre source : ' + r.titre) : null,
       h('p', {class: 'meta'}, 'Acheteur : ' + [r.acheteur, r.pays, r.zone === 'Europe' ? 'achat public européen' : 'projet Banque mondiale'].filter(Boolean).join(' · ')),
       h('p', {class: nbV[r.secteur] ? 'opp-vendeurs ok' : 'opp-vendeurs'}, nbV[r.secteur] ? nbV[r.secteur] + ' vendeur(s) MAKCISS peuvent répondre : ils sont prévenus par l’Apporteur d’affaires.' : 'Aucun vendeur MAKCISS dans ce secteur pour l’instant : une piste pour recruter.'),
       boutonDossier(r))) : [h('p', {class: 'meta'}, 'Aucune opportunité ouverte dans ce secteur.')]));
+    majBoutonTradR();
   };
+  async function traduireTitresRadar() {
+    if (traductionEnCours) return;
+    const aTraduire = (rs || []).filter(r => !r.titre_fr && r.id && r.titre).slice(0, 8);
+    if (!aTraduire.length) return;
+    traductionEnCours = true;
+    msgTradR.replaceChildren();
+    majBoutonTradR();
+    try {
+      const {data: sessionData, error: sessionError} = await sb.auth.getSession();
+      if (sessionError || !sessionData?.session?.access_token) throw new Error('Session fondateur expirée. Reconnectez-vous.');
+      const reponse = await fetch('https://makcisscapital-site.makancissoko999.workers.dev/api/traduire-radar', {
+        method: 'POST',
+        headers: {'Authorization': 'Bearer ' + sessionData.session.access_token, 'Content-Type': 'application/json'},
+        body: JSON.stringify({lignes: aTraduire.map(r => ({id: r.id, titre: r.titre}))})
+      });
+      const resultat = await reponse.json().catch(() => ({}));
+      if (!reponse.ok) throw new Error(resultat.erreur || 'Traduction indisponible (' + reponse.status + ').');
+      const traductions = Array.isArray(resultat.traductions) ? resultat.traductions : [];
+      if (traductions.length !== aTraduire.length) throw new Error('La réponse de traduction est incomplète.');
+      traductions.forEach(x => {
+        const ligne = (rs || []).find(r => r.id === x.id);
+        if (ligne && typeof x.titre_fr === 'string') ligne.titre_fr = x.titre_fr;
+      });
+      dessinerR();
+      msgTradR.replaceChildren(alerte(resultat.traduites + ' titre(s) traduit(s). Le titre original reste conservé sous la traduction.', 'ok'));
+    } catch (erreur) {
+      msgTradR.replaceChildren(alerte(erreurLisible(erreur)));
+    } finally {
+      traductionEnCours = false;
+      majBoutonTradR();
+    }
+  }
+  boutonTradR.addEventListener('click', traduireTitresRadar);
   filtreR.addEventListener('change', dessinerR);
-  radar.replaceChildren(h('p', {class: 'aide'}, (rs || []).length + ' acheteurs cherchent des marchandises de nos secteurs. Les radars passent toutes les 3 heures.'), filtreR, listeR);
+  majBoutonTradR();
+  radar.replaceChildren(
+    h('p', {class: 'aide'}, (rs || []).length + ' acheteurs cherchent des marchandises de nos secteurs. Les radars passent toutes les 3 heures.'),
+    h('p', {class: 'meta'}, 'Traduction lancée par le fondateur, 8 titres par lot. Le titre source officiel est conservé.'),
+    h('div', {class: 'actions'}, filtreR, boutonTradR), msgTradR, listeR);
   dessinerR();
-}
 
 // ---------- Profil ----------
 const photoProfil = chemin => sb.storage.from('avatars').getPublicUrl(chemin).data.publicUrl;
