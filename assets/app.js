@@ -1240,17 +1240,127 @@ function boutonPanier() {
 function boutonCloche() {
   return h('a', {class: 'aide-rond cloche', href: '#notifications', 'aria-label': 'Notifications'}, icone('cloche'), h('span', {class: 'cloche-nb', hidden: !nbNotifs}, nbNotifs));
 }
-const ICONE_NOTIF = {message: 'messages', commande: 'commandes', livraison: 'livrer', produit: 'vendre', publicite: 'pub', identite: 'verification', validation: 'prive', signalement: 'alerte', alerte: 'alerte', argent: 'argent', invitation: 'profil', opportunite: 'catalogue'};
+const ICONE_NOTIF = {
+  message: 'messages', commande: 'commandes', livraison: 'livrer', suivi: 'livrer',
+  produit: 'vendre', publicite: 'pub', identite: 'verification', compte: 'profil',
+  validation: 'prive', signalement: 'alerte', alerte: 'alerte', argent: 'argent',
+  invitation: 'profil', opportunite: 'catalogue', demande: 'catalogue',
+  radar: 'catalogue', affaire: 'accord'
+};
+
+// Regroupement des événements réellement émis par les déclencheurs SQL existants.
+const GROUPES_NOTIFS = {
+  messages: {label: 'Messages', types: ['message']},
+  commandes: {label: 'Commandes', types: ['commande']},
+  livraisons: {label: 'Livraisons', types: ['livraison', 'suivi']},
+  boutique: {label: 'Boutique et ventes', types: ['produit', 'publicite', 'validation']},
+  opportunites: {label: 'Opportunités', types: ['opportunite', 'demande', 'radar', 'affaire']},
+  compte: {label: 'Compte', types: ['identite', 'compte', 'invitation']},
+  finances: {label: 'Finances', types: ['argent']},
+  securite: {label: 'Sécurité', types: ['alerte', 'signalement']}
+};
+let filtreNotifsCourant = 'toutes';
+
+function groupeNotification(type) {
+  return Object.keys(GROUPES_NOTIFS).find(k => GROUPES_NOTIFS[k].types.includes(type)) || 'autres';
+}
+
 async function vueNotifications() {
-  const zone = h('div', {class: 'pile'});
-  coque('notifications', [h('div', {class: 'titre-vue'}, h('h1', {}, 'Notifications')), blocPush(), zone]);
-  const {data, error} = await sb.from('notifications').select('id,type,titre,corps,lien,lu,cree_le').order('cree_le', {ascending: false}).limit(100);
+  const zone = h('div', {class: 'pile notif-zone', 'aria-live': 'polite'});
+  const titre = h('div', {class: 'titre-vue'}, h('h1', {}, 'Notifications'));
+  const push = blocPush();
+  const filtres = h('div', {class: 'notif-filtres', role: 'group', 'aria-label': 'Filtrer les notifications'});
+  const resume = h('p', {class: 'meta notif-resume', 'aria-live': 'polite'});
+  coque('notifications', [titre, push, filtres, resume, zone]);
+
+  const {data, error} = await sb.from('notifications')
+    .select('id, profil_id, type, titre, corps, lien, lu, cree_le')
+    .order('cree_le', {ascending: false}).limit(100);
   if (error) return zone.replaceChildren(alerte(erreurLisible(error)));
-  zone.replaceChildren(...(data.length
-    ? data.map(n => h('a', {class: 'carte notif' + (n.lu ? '' : ' non-lue'), href: n.lien || '#notifications'},
+
+  const notifications = data || [];
+  const choix = [
+    {id: 'toutes', label: 'Toutes'},
+    {id: 'non-lues', label: 'Non lues'},
+    ...Object.entries(GROUPES_NOTIFS).map(([id, g]) => ({id, label: g.label})),
+    {id: 'autres', label: 'Autres'}
+  ];
+  const boutons = new Map();
+
+  function correspond(n) {
+    if (filtreNotifsCourant === 'non-lues') return !n.lu;
+    if (filtreNotifsCourant === 'toutes') return true;
+    if (filtreNotifsCourant === 'autres') return groupeNotification(n.type) === 'autres';
+    return groupeNotification(n.type) === filtreNotifsCourant;
+  }
+
+  function marquerCommeLue(n) {
+    if (n.lu) return Promise.resolve(true);
+    return sb.from('notifications').update({lu: true})
+      .eq('id', n.id).eq('profil_id', moi.id).eq('lu', false)
+      .then(({error: updateError}) => {
+        if (updateError) {
+          toast('Impossible de mettre cette notification à jour : ' + erreurLisible(updateError));
+          return false;
+        }
+        n.lu = true;
+        nbNotifs = Math.max(0, nbNotifs - 1);
+        majCloche();
+        dessiner();
+        return true;
+      });
+  }
+
+  function ouvrirNotification(n) {
+    return async ev => {
+      ev.preventDefault();
+      if (!(await marquerCommeLue(n))) return;
+      if (n.lien) location.hash = n.lien.charAt(0) === '#' ? n.lien.slice(1) : n.lien;
+    };
+  }
+
+  function dessiner() {
+    const visibles = notifications.filter(correspond);
+    const nonLues = notifications.filter(n => !n.lu).length;
+    resume.textContent = notifications.length + ' notification(s) chargée(s) · ' + nonLues + ' non lue(s)';
+    boutons.forEach((b, id) => {
+      b.setAttribute('aria-pressed', String(filtreNotifsCourant === id));
+      b.classList.toggle('actif', filtreNotifsCourant === id);
+    });
+
+    if (!visibles.length) {
+      const message = filtreNotifsCourant === 'non-lues'
+        ? ['Vous êtes à jour', 'Aucune notification non lue.']
+        : ['Rien à afficher', 'Aucune notification dans cette catégorie pour le moment.'];
+      zone.replaceChildren(vide(message[0], message[1]));
+      return;
+    }
+
+    zone.replaceChildren(...visibles.map(n => {
+      const type = groupeNotification(n.type);
+      const libelle = GROUPES_NOTIFS[type] ? GROUPES_NOTIFS[type].label : 'Autres';
+      const contenu = h('a', {class: 'notif-contenu', href: n.lien || '#notifications', onclick: ouvrirNotification(n)},
         h('span', {class: 'notif-icone'}, icone(ICONE_NOTIF[n.type] || 'cloche')),
-        h('span', {}, h('strong', {}, n.titre), n.corps ? h('span', {class: 'notif-corps'}, n.corps) : null, h('span', {class: 'meta'}, date(n.cree_le)))))
-    : [vide('Aucune notification', 'Messages, commandes, livraisons : tout ce qui vous concerne arrivera ici.')]));
+        h('span', {}, h('strong', {}, n.titre),
+          n.corps ? h('span', {class: 'notif-corps'}, n.corps) : null,
+          h('span', {class: 'meta notif-meta'}, libelle + ' · ' + date(n.cree_le))));
+      const actions = n.lu
+        ? h('span', {class: 'notif-statut-lue', 'aria-label': 'Notification déjà lue'}, 'Lue')
+        : h('button', {class: 'bouton bouton-petit notif-marquer', type: 'button',
+            onclick: () => marquerCommeLue(n)}, 'Marquer comme lue');
+      return h('article', {class: 'carte notif' + (n.lu ? '' : ' non-lue')}, contenu, actions);
+    }));
+  }
+
+  choix.forEach(f => {
+    const b = h('button', {type: 'button', class: 'bouton bouton-petit notif-filtre',
+      'aria-pressed': String(f.id === filtreNotifsCourant),
+      onclick: () => { filtreNotifsCourant = f.id; dessiner(); }}, f.label);
+    boutons.set(f.id, b);
+    filtres.append(b);
+  });
+  if (!choix.some(f => f.id === filtreNotifsCourant)) filtreNotifsCourant = 'toutes';
+  dessiner();
 }
 // Notifications sur le téléphone (même application fermée)
 const pushPossible = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window && CFG.vapidPublic;
