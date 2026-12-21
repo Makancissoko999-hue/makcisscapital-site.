@@ -1,0 +1,72 @@
+name: Notifications par type
+on:
+  pull_request:
+    paths:
+      - "assets/app.js"
+      - "assets/notifications-ui.js"
+      - "assets/notifications-ui.css"
+      - "assets/min/app.*.js"
+      - "app.html"
+      - "scripts/construire.py"
+      - "supabase/migration55_notifications_droits.sql"
+      - "supabase/tests/notifications_droits.sql"
+      - "scripts/test_notifications.py"
+      - "docs/specs/NOTIFICATIONS-PAR-TYPE-001.md"
+      - ".github/workflows/notifications-par-type.yml"
+  push:
+    branches:
+      - feature/notifications-par-type-2026-12
+permissions:
+  contents: write
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Vérifier la syntaxe des sources JavaScript
+        run: |
+          node --check assets/app.js
+          node --check assets/notifications-ui.js
+      - name: Construire les ressources versionnées
+        run: python3 scripts/construire.py
+      - name: Vérifier les garde-fous du code et du SQL
+        run: python3 scripts/test_notifications.py
+      - name: Vérifier la syntaxe des bundles distribués
+        run: |
+          APP=$(python3 - <<'PY'
+          import re
+          from pathlib import Path
+          html = Path("app.html").read_text()
+          match = re.search(r'src=["\'](assets/min/app\.[a-f0-9]{10}\.js)["\']', html)
+          if not match:
+              raise SystemExit("Bundle app compilé introuvable")
+          print(match.group(1))
+          PY
+          )
+          UI=$(python3 - <<'PY'
+          import re
+          from pathlib import Path
+          html = Path("app.html").read_text()
+          match = re.search(r'src=["\'](assets/min/notifications-ui\.[a-f0-9]{10}\.js)["\']', html)
+          if not match:
+              raise SystemExit("Bundle de notifications compilé introuvable")
+          print(match.group(1))
+          PY
+          )
+          node --check "$APP"
+          node --check "$UI"
+      - name: Publier les bundles générés dans la branche
+        if: github.event_name == 'push'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A assets/min app.html
+          if ! git diff --cached --quiet; then
+            git commit -m "build: regenerate immutable notification bundles"
+            git push
+          fi
