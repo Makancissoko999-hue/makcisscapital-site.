@@ -18,8 +18,8 @@ const CLE_IMAGE = Deno.env.get("OPENAI_API_KEY") ?? "";
 const TEXTE_OK = CF || Boolean(CLE_TEXTE);
 const IMAGE_OK = CF || Boolean(CLE_IMAGE);
 // Par membre et par jour ; puis plafond pour tout le site (reste dans les 10 000 neurones gratuits de Cloudflare)
-const QUOTA: Record<string, number> = { texte_pub: 5, image_pub: 3, message: 30, traduire_radar: 10 };
-const PLAFOND_SITE: Record<string, number> = { texte_pub: 12, image_pub: 40, message: 10, traduire_radar: 20 };
+const QUOTA: Record<string, number> = { texte_pub: 5, image_pub: 3, message: 30, fiche_produit: 5, traduire_radar: 10 };
+const PLAFOND_SITE: Record<string, number> = { texte_pub: 12, image_pub: 40, message: 10, fiche_produit: 40, traduire_radar: 20 };
 const LANGUES: Record<string, string> = { fr: "français", es: "espagnol", en: "anglais" };
 const CORS = { "Access-Control-Allow-Origin": "https://makcisscapital.com", "Access-Control-Allow-Headers": "authorization, content-type, apikey, x-client-info", "Access-Control-Allow-Methods": "POST, OPTIONS" };
 const rep = (d: unknown, status = 200) => new Response(JSON.stringify(d), { status, headers: { ...CORS, "Content-Type": "application/json" } });
