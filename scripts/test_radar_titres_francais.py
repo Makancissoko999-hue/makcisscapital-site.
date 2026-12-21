@@ -19,4 +19,5 @@ require("jsonb_array_length(p_lignes)" in SQL and "nb_attendu > 8" in SQL, "La R
 require("revoke all on function public.enregistrer_traductions_radar(jsonb)" in SQL, "Révocation des droits publics absente.")
 require("grant execute on function public.enregistrer_traductions_radar(jsonb)" in SQL, "Droit RPC explicite absent.")
 require("assets/min/app.2026122102.js" in HTML, "Bundle non relié dans app.html.")
+require((ROOT/"assets/min/app.2026122102.js").exists(), "Bundle minifié mis à jour absent.")
 print("OK: contrôles statiques traduction radar.")
