@@ -1,0 +1,79 @@
+name: Traduction française du Radar
+
+on:
+  push:
+    branches:
+      - feature/traduction-radar-fr-2026-12
+    paths:
+      - "assets/app.js"
+      - "assets/app.css"
+      - "supabase/functions/ia/index.ts"
+      - "supabase/migration56_titres_fr_radar.sql"
+      - "supabase/tests/traduction_radar.sql"
+      - "scripts/test_traduction_radar.py"
+      - "scripts/construire.py"
+      - ".github/workflows/radar-traduction-fr.yml"
+  pull_request:
+    paths:
+      - "assets/app.js"
+      - "assets/app.css"
+      - "assets/min/app.*.js"
+      - "assets/min/app.*.css"
+      - "app.html"
+      - "supabase/functions/ia/index.ts"
+      - "supabase/migration56_titres_fr_radar.sql"
+      - "supabase/tests/traduction_radar.sql"
+      - "scripts/test_traduction_radar.py"
+      - "scripts/construire.py"
+      - ".github/workflows/radar-traduction-fr.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Vérifier la syntaxe JavaScript source
+        run: node --check assets/app.js
+      - name: Vérifier la fonction IA Supabase
+        run: deno check supabase/functions/ia/index.ts
+      - name: Construire les ressources versionnées
+        run: python3 scripts/construire.py
+      - name: Vérifier les garde-fous et le bundle distribué
+        run: python3 scripts/test_traduction_radar.py
+      - name: Vérifier la syntaxe du bundle compilé
+        run: |
+          FILE=$(python3 - <<'PY'
+          import re
+          from pathlib import Path
+          html = Path("app.html").read_text()
+          match = re.search(r'<script type="module" src="(assets/min/app[.][a-f0-9]{10}[.]js)"', html)
+          if not match:
+              raise SystemExit("Bundle app compilé introuvable")
+          print(match.group(1))
+          PY
+          )
+          node --check "$FILE"
+      - name: Enregistrer les bundles générés dans la branche
+        if: github.event_name == 'push'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A assets/min app.html
+          if ! git diff --cached --quiet; then
+            git commit -m "build: regenerate immutable app bundles for radar translation"
+            git push
+          fi

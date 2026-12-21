@@ -3331,13 +3331,76 @@ async function vuePrive(cible) {
     const l = (rs || []).filter(r => !filtreR.value || r.secteur === filtreR.value);
     listeR.replaceChildren(...(l.length ? l.map(r => h('article', {class: 'carte opportunite'},
       h('div', {class: 'ligne'}, h('span', {class: 'etat etat-construction'}, r.secteur), h('span', {class: 'meta'}, r.date_limite ? 'Date limite : ' + new Date(r.date_limite).toLocaleDateString(LOC) : 'Sans date limite')),
-      h('a', {href: r.lien, target: '_blank', rel: 'noopener'}, h('strong', {}, r.titre)),
+      h('a', {href: r.lien, target: '_blank', rel: 'noopener'}, h('strong', {}, r.titre_fr || r.titre)),
+      r.titre_fr && r.titre_fr !== r.titre ? h('p', {class: 'meta titre-radar-original'}, 'Titre original : ' + r.titre) : null,
       h('p', {class: 'meta'}, 'Acheteur : ' + [r.acheteur, r.pays, r.zone === 'Europe' ? 'achat public européen' : 'projet Banque mondiale'].filter(Boolean).join(' · ')),
       h('p', {class: nbV[r.secteur] ? 'opp-vendeurs ok' : 'opp-vendeurs'}, nbV[r.secteur] ? nbV[r.secteur] + ' vendeur(s) MAKCISS peuvent répondre : ils sont prévenus par l’Apporteur d’affaires.' : 'Aucun vendeur MAKCISS dans ce secteur pour l’instant : une piste pour recruter.'),
       boutonDossier(r))) : [h('p', {class: 'meta'}, 'Aucune opportunité ouverte dans ce secteur.')]));
   };
   filtreR.addEventListener('change', dessinerR);
-  radar.replaceChildren(h('p', {class: 'aide'}, (rs || []).length + ' acheteurs cherchent des marchandises de nos secteurs. Les radars passent toutes les 3 heures.'), filtreR, listeR);
+
+  const etatTraduction = h('p', {class: 'meta radar-traduction-etat', role: 'status'});
+  const boutonTraduction = h('button', {
+    class: 'bouton bouton-indigo bouton-traduire-radar',
+    type: 'button',
+    title: 'Fondateur actif et double authentification requis'
+  }, 'Traduire les titres non français');
+  boutonTraduction.addEventListener('click', async () => {
+    if (boutonTraduction.disabled) return;
+    boutonTraduction.disabled = true;
+    const initial = boutonTraduction.textContent;
+    let totalTraduit = 0;
+    let restants = null;
+    const maximumLots = 8; // 8 appels maximum, 5 intitulés par appel.
+    etatTraduction.textContent = 'Traduction en cours… Les titres d’origine sont conservés.';
+    try {
+      for (let numeroLot = 0; numeroLot < maximumLots; numeroLot++) {
+        boutonTraduction.textContent = 'Traduction… lot ' + (numeroLot + 1) + '/' + maximumLots;
+        const {data, error} = await sb.functions.invoke('ia', {
+          body: {action: 'traduire_radar', limite: 5}
+        });
+        if (error) throw new Error(erreurLisible(error));
+        if (data && data.erreur) throw new Error(String(data.erreur));
+        const resultat = data && data.resultat;
+        if (!resultat || !Array.isArray(resultat.traductions)) {
+          throw new Error('Réponse de traduction inattendue.');
+        }
+        resultat.traductions.forEach(t => {
+          const ligne = (rs || []).find(r => String(r.id) === String(t.id));
+          if (ligne) ligne.titre_fr = t.titre_fr;
+        });
+        totalTraduit += Number(resultat.traduits) || 0;
+        restants = Number(resultat.restants) || 0;
+        dessinerR();
+        etatTraduction.textContent = totalTraduit + ' titre(s) traduit(s) pendant cette opération · ' +
+          restants + ' titre(s) actif(s) restant(s).';
+        if (resultat.termines || restants === 0 || !resultat.traductions.length) break;
+      }
+      if (restants === 0) {
+        etatTraduction.textContent = 'Traduction terminée : tous les titres actifs ont une version française.';
+      } else if (restants !== null && totalTraduit > 0) {
+        etatTraduction.textContent = totalTraduit + ' titre(s) traduit(s). Il reste ' + restants +
+          ' titre(s) actifs ; relancez pour continuer.';
+      } else if (totalTraduit === 0) {
+        etatTraduction.textContent = 'Aucun titre à traduire pour le moment.';
+      }
+    } catch (e) {
+      etatTraduction.textContent = totalTraduit
+        ? totalTraduit + ' titre(s) traduit(s), puis arrêt : ' + erreurLisible(e)
+        : 'Traduction impossible : ' + erreurLisible(e);
+    } finally {
+      boutonTraduction.disabled = false;
+      boutonTraduction.textContent = initial;
+    }
+  });
+
+  radar.replaceChildren(
+    h('p', {class: 'aide'}, (rs || []).length + ' acheteurs cherchent des marchandises de nos secteurs. Les radars passent toutes les 3 heures.'),
+    boutonTraduction,
+    etatTraduction,
+    filtreR,
+    listeR
+  );
   dessinerR();
 }
 
