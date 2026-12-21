@@ -77,7 +77,9 @@
   function autres(sb, app) {
     var maintenant = new Date().toISOString();
     return Promise.all([
-      sur(function () { return sb.from('tv_actus').select('*').order('cree_le', {ascending: false}).limit(30); }),
+      // Les actualités passent par le moteur : chacune arrive avec SON image et son titre en français.
+      fetch(MOTEUR + '/api/actus').then(function (x) { if (!x.ok) throw 0; return x.json(); }).then(function (d) { return {data: d.actus || []}; })
+        .catch(function () { return sur(function () { return sb.from('tv_actus').select('*').order('cree_le', {ascending: false}).limit(30); }); }),
       sur(function () { return sb.from('annonces').select('id,titre,texte,image,produit_id,vendeur_affiche').eq('statut', 'publie').gt('fin_le', maintenant).order('cree_le', {ascending: false}).limit(15); }),
       devises(),
       fetch(MOTEUR + '/api/vitrine').then(function (x) { return x.ok ? x.json() : null; }).catch(function () { return null; }),
@@ -87,12 +89,13 @@
         var photo = a.photo && a.photo.indexOf('produits:') === 0 ? sb.storage.from('produits').getPublicUrl(a.photo.slice(9)).data.publicUrl : a.photo;
         var lien = a.lien;
         if (a.type === 'produit' && app && lien) lien = '#produit/' + lien.split('id=')[1];
-        if (a.type === 'opportunites' || a.type === 'achat') lien = app ? '#vendre' : 'app.html#inscription-vendeur';
+        if (a.type === 'opportunites') lien = app ? '#vendre' : 'app.html#inscription-vendeur';
         // Les actualités ont leurs propres images : jamais une photo de produit (sinon on croirait voir un produit en double)
-        if (a.type === 'achat' || a.type === 'opportunites') photo = U('ex-0021');
+        if (a.image) photo = MOTEUR + a.image;
+        else if (a.type === 'achat' || a.type === 'opportunites') photo = U('ex-0021');
         else if (a.type === 'commerce') photo = U('ex-0017');
         return {genre: a.type, titre: a.titre, texte: a.texte, photo: photo, lien: lien, source: a.source,
-          bouton: a.type === 'commerce' ? 'Lire la source' : a.type === 'produit' ? 'Voir le produit' : a.type === 'achat' ? (app ? 'Je peux fournir' : 'Je peux fournir') : (app ? 'Voir les opportunités' : 'Devenir vendeur'), embleme: a.type === 'commerce' ? '🌍' : null};
+          bouton: a.type === 'commerce' ? '📰 Lire la source' : a.type === 'produit' ? 'Voir le produit' : a.type === 'achat' ? '📄 Voir l’avis officiel' : (app ? 'Voir les opportunités' : 'Devenir vendeur'), embleme: a.type === 'commerce' ? '🌍' : null};
       });
       var pubs = (r[1].data || []).map(function (p) {
         return {genre: 'pub', titre: p.titre, texte: p.texte, photo: sb.storage.from('publicites').getPublicUrl(p.image).data.publicUrl, source: p.vendeur_affiche,

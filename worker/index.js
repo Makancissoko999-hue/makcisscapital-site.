@@ -6,6 +6,7 @@
 // Tout le reste du site est servi tel quel (fichiers statiques).
 
 import { avancerUsine, apiKits, imageKit } from "./usine.js";
+import { enrichirActus, apiActus, imageActu } from "./actus.js";
 
 const SB = "https://enwpmycfpbuavyvihiov.supabase.co";
 const CLE_PUBLIQUE = "sb_publishable_SpeotWapYAw7NnPf1fwngw_2QrM_8Ei"; // clé publique (déjà visible dans le site)
@@ -484,6 +485,9 @@ export default {
     if (u.pathname === "/api/diag-son") return apiDiagSon(req, env);
     if (u.pathname === "/api/partenaire-import") return apiPartenaireImport(req, env);
     if (u.pathname === "/api/kits") return apiKits(req, env);
+    if (u.pathname === "/api/actus") return apiActus(req, env, SB, CLE_PUBLIQUE);
+    const ac = u.pathname.match(/^\/img\/actu\/([0-9a-f-]{36})\.jpg$/);
+    if (ac) return imageActu(env, ac[1]);
     const k = u.pathname.match(/^\/api\/kit-img\/([a-z]+-[a-z0-9]+)\/([0-3])\.jpg$/);
     if (k) return imageKit(env, k[1], k[2]);
     const m = u.pathname.match(/^\/img\/ex\/([a-z]{2}-\d{4})\.jpg$/);
@@ -497,6 +501,7 @@ export default {
       console.log("galerie :", await dessinerLot(env, 8));
       await entretenirMusique(env).catch((e) => console.log("musique :", e));
       console.log("usine :", await avancerUsine(env, ecrire).catch((e) => "erreur " + String(e?.message || e)));
+      console.log("actus :", await enrichirActus(env, ecrire, SB, CLE_PUBLIQUE).catch((e) => "erreur " + String(e?.message || e)));
     })().catch((e) => console.log("galerie :", String(e?.message || e))));
   },
 };
