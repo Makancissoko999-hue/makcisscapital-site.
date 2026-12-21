@@ -1,0 +1,23 @@
+from pathlib import Path
+ROOT=Path(__file__).resolve().parents[1]
+APP=(ROOT/"assets/app.js").read_text(encoding="utf-8")
+WORKER=(ROOT/"worker/index.js").read_text(encoding="utf-8")
+SQL=(ROOT/"supabase/migration56_radar_titres_francais.sql").read_text(encoding="utf-8")
+HTML=(ROOT/"app.html").read_text(encoding="utf-8")
+def require(ok, message):
+    if not ok: raise AssertionError(message)
+require("r.titre_fr || r.titre" in APP, "Affichage de la traduction absent.")
+require("'Titre source : ' + r.titre" in APP, "Le titre original doit rester visible.")
+require("/api/traduire-radar" in APP and "access_token" in APP, "La session fondateur doit être utilisée.")
+require("slice(0, 8)" in APP, "Le lot UI doit être limité à huit.")
+require("if (fondateur !== true)" in WORKER, "Vérification fondateur absente du Worker.")
+require("new Set(lignes.map((x) => x.id)).size !== lignes.length" in WORKER, "Les identifiants en double doivent être refusés.")
+require("enregistrer_traductions_radar" in WORKER, "Sauvegarde RPC absente.")
+require('u.pathname === "/api/traduire-radar"' in WORKER, "La route Worker doit être enregistrée.")
+require("security definer" in SQL.lower() and "public.est_fondateur()" in SQL, "La RPC SQL doit vérifier le fondateur.")
+require("jsonb_array_length(p_lignes)" in SQL and "nb_attendu > 8" in SQL, "La RPC doit limiter les lots.")
+require("revoke all on function public.enregistrer_traductions_radar(jsonb)" in SQL, "Révocation des droits publics absente.")
+require("grant execute on function public.enregistrer_traductions_radar(jsonb)" in SQL, "Droit RPC explicite absent.")
+require("assets/min/app.2026122102.js" in HTML, "Bundle non relié dans app.html.")
+require((ROOT/"assets/min/app.2026122102.js").exists(), "Bundle minifié mis à jour absent.")
+print("OK: contrôles statiques traduction radar.")

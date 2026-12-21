@@ -1,0 +1,33 @@
+name: Traduction française du radar
+on:
+  pull_request:
+    paths:
+      - "assets/app.js"
+      - "assets/min/app.*.js"
+      - "app.html"
+      - "worker/index.js"
+      - "supabase/migration56_radar_titres_francais.sql"
+      - "supabase/tests/radar_titres_francais.sql"
+      - "scripts/test_radar_titres_francais.py"
+      - "docs/specs/RADAR-TITRES-FRANCAIS-001.md"
+      - ".github/workflows/traduction-radar.yml"
+  push:
+    branches:
+      - feature/traduction-titres-radar-2026-12
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Vérifier la syntaxe JavaScript
+        run: |
+          node --check assets/app.js
+          node --check assets/min/app.2026122102.js
+          node --input-type=module --check < worker/index.js
+      - name: Vérifier les garde-fous
+        run: python3 scripts/test_radar_titres_francais.py
