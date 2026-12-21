@@ -2,7 +2,7 @@ import { octets } from "./octets.js";
 // Actualités MAXIS TV : chaque information reçoit SA propre image, dessinée par l'IA d'après son sujet,
 // et, si elle n'est pas en français, sa traduction. Tout est préparé à l'avance par le cron (jamais à la demande).
 const PRE = "actu2:";
-const MAX_IMAGES_JOUR = 30;
+const MAX_IMAGES_JOUR = 24;
 const STYLE = ", realistic editorial news photograph, natural light, sharp, no text, no letters, no logos, no flags with text, no watermark";
 
 async function lireActus(sb, cle) {

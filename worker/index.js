@@ -128,7 +128,7 @@ async function ia(req, env) {
 
 // ---------- Galerie mondiale d'EXEMPLES : l'IA dessine toute seule, au plus 120 images par jour (partie gratuite) ----------
 // Les exemples sont marqués EXEMPLE sur le site et ne sont jamais commandables : ils montrent ce qu'on peut vendre.
-const MAX_IMAGES_JOUR = 90; // ~58 neurones par image : avec les vidéos (8 images) et les actualités (30 images), on reste sous les 10 000 gratuits par jour
+const MAX_IMAGES_JOUR = 50; // galerie : ~58 neurones par image. Les actualités (24 images) et les vidéos (8 images) passent avant : total sous les 10 000 gratuits par jour
 const V = "v2:"; // version 2 des images (consignes qualité publicitaire)
 async function listeTout(env) {
   const r = await env.ASSETS.fetch(new Request("https://makcisscapital.com/data/exemples-monde.json"));
@@ -501,7 +501,7 @@ export default {
   async scheduled(event, env, ctx) {
     // Un seul travail d'images par passage, à tour de rôle (vidéos, actualités, galerie) : chaque passage reste léger.
     const tour = Math.floor(Date.now() / 600000) % 3;
-    const travaux = [["videos", () => avancerUsine(env, ecrire)], ["actualites", () => enrichirActus(env, ecrire, SB, CLE_PUBLIQUE)], ["galerie", () => dessinerLot(env, 3)]];
+    const travaux = [["videos", () => avancerUsine(env, ecrire)], ["actualites", () => enrichirActus(env, ecrire, SB, CLE_PUBLIQUE)], ["galerie", () => new Date().getUTCHours() < 12 ? "attend midi : actualités et vidéos d’abord" : dessinerLot(env, 3)]];
     ctx.waitUntil((async () => {
       const rapport = JSON.parse((await env.EXEMPLES.get("cron:dernier")) || "{}");
       const noter = async (nom, val) => { rapport[nom] = {le: new Date().toISOString(), resultat: val}; await env.EXEMPLES.put("cron:dernier", JSON.stringify(rapport)); };
