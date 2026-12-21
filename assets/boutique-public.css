@@ -1,0 +1,18 @@
+.boutique-tete-enrichie{grid-template-columns:5.25rem minmax(0,1fr);align-items:start}
+.boutique-tete-enrichie .boutique-avatar{width:5.25rem;height:5.25rem;overflow:hidden;flex:none}
+.boutique-tete-enrichie .boutique-avatar img{width:100%;height:100%;display:block;object-fit:cover;border-radius:50%}
+.boutique-identite{min-width:0}
+.boutique-identite h1{margin-top:0}
+.boutique-statistiques{line-height:1.55}
+.boutique-bio{margin:.75rem 0 0;color:#e3e7f7;line-height:1.65;white-space:pre-line;overflow-wrap:anywhere;max-width:72ch}
+.boutique-avis{margin:2rem 0 2.5rem;padding:1.4rem;border:1px solid #e2e6f0;border-radius:1.4rem;background:#fff;color:#15204b}
+.boutique-avis h2{margin:0 0 .45rem;font-size:clamp(1.3rem,3vw,1.8rem);color:#15204b}
+.boutique-avis-intro,.boutique-avis-vide{margin:.2rem 0 1rem;color:#59627d;line-height:1.55}
+.boutique-avis-liste{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:.9rem}
+.boutique-avis-carte{padding:1rem;border:1px solid #e8ebf3;border-radius:1rem;background:#fbfcff;min-width:0}
+.boutique-avis-haut{display:flex;align-items:center;justify-content:space-between;gap:.8rem;flex-wrap:wrap}
+.boutique-etoiles{color:#c58a00;letter-spacing:.08em;font-size:1.1rem}
+.boutique-avis-date{font-size:.83rem;color:#65708d}
+.boutique-avis-verification{margin:.65rem 0 .3rem;font-size:.82rem;font-weight:700;color:#27724c}
+.boutique-avis-commentaire{margin:.4rem 0 0;line-height:1.6;overflow-wrap:anywhere;color:#283354}
+@media(max-width:520px){.boutique-tete-enrichie{grid-template-columns:3.75rem minmax(0,1fr);gap:.85rem;padding:1rem}.boutique-tete-enrichie .boutique-avatar{width:3.75rem;height:3.75rem}.boutique-avis{padding:1rem}}
