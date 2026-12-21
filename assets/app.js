@@ -3369,6 +3369,7 @@ async function vuePrive(cible) {
     h('p', {class: 'meta'}, 'Traduction lancée par le fondateur, 8 titres par lot. Le titre source officiel est conservé.'),
     h('div', {class: 'actions'}, filtreR, boutonTradR), msgTradR, listeR);
   dessinerR();
+}
 
 // ---------- Profil ----------
 const photoProfil = chemin => sb.storage.from('avatars').getPublicUrl(chemin).data.publicUrl;
