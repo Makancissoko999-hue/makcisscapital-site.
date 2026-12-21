@@ -1,4 +1,5 @@
 from pathlib import Path
+import re
 R=Path(__file__).resolve().parents[1]
 A=(R/"assets/app.js").read_text();J=(R/"assets/notifications-ui.js").read_text();S=(R/"supabase/migration55_notifications_droits.sql").read_text();H=(R/"app.html").read_text();B=(R/"scripts/construire.py").read_text()
 def req(v,m):
