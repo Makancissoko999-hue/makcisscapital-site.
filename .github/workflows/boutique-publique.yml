@@ -1,0 +1,32 @@
+name: Boutique publique vendeur
+
+on:
+  pull_request:
+    paths:
+      - "boutique.html"
+      - "assets/boutique-public.js"
+      - "assets/boutique-public.css"
+      - "supabase/migration54_boutique_publique.sql"
+      - "supabase/tests/boutique_publique.sql"
+      - "scripts/test_boutique_publique.py"
+      - "docs/specs/BOUTIQUE-PUBLIQUE-001.md"
+      - ".github/workflows/boutique-publique.yml"
+  push:
+    branches:
+      - feature/boutique-vendeur-publique-2026-12
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Vérifier la syntaxe JavaScript
+        run: node --check assets/boutique-public.js
+      - name: Vérifier les garde-fous vitrine
+        run: python3 scripts/test_boutique_publique.py
