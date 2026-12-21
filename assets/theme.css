@@ -304,3 +304,11 @@ body{background:var(--fond);color:var(--encre);-webkit-font-smoothing:antialiase
 .produit-image .ico-e,.image-exemple .ico-e,.badge-livrable .ico-e,.tv-carte .ico-e{width:1.1em!important;height:1.1em!important;display:inline-block!important;position:static!important;background:none!important;border-radius:0!important}
 .badge-livrable,.produit-image .badge-livrable{background:rgba(255,255,255,.94)!important;color:var(--encre)!important;box-shadow:0 1px 4px rgba(14,20,51,.18)!important}
 .ruban-exemple{background:rgba(14,20,51,.82)!important;color:#fff!important}
+
+/* Bouton panier rapide sur les cartes du catalogue */
+.produit-image .ajout-rapide{position:absolute;z-index:2;right:.5rem;bottom:.5rem;width:2.4rem;height:2.4rem;border-radius:50%;display:grid;place-items:center;background:#fff;color:var(--accent);box-shadow:0 2px 8px rgba(14,20,51,.2);cursor:pointer}
+.produit-image .ajout-rapide svg{width:1.2rem!important;height:1.2rem!important;position:static!important;display:block!important}
+.produit-image .ajout-rapide.ajoute{background:var(--accent);color:#fff}
+.produit-image .badge-livrable{right:auto!important;max-width:calc(100% - 3.8rem)!important}
+.ligne-panier-demo{display:flex;justify-content:space-between;align-items:center;gap:.8rem}
+.ligne-panier-demo p{margin:.2rem 0 0}

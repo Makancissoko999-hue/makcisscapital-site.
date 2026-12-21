@@ -360,7 +360,7 @@ async function vueCatalogue() {
     debutant.replaceChildren(h('button', {class: 'bandeau-debutant', type: 'button', onclick: () => ouvrirGuide(cle)}, h('span', {class: 'grand-picto petit'}, icone('aide')), h('span', {}, texte), h('strong', {}, '›')));
   })();
   async function charger() {
-    let req = sb.from('produits').select('id,titre,prix,prix_barre,devise,unite,photos,categorie,pays_livraison').eq('statut', 'publie').limit(60);
+    let req = sb.from('produits').select('id,titre,prix,prix_barre,devise,unite,photos,categorie,pays_livraison,vendeur_id').eq('statut', 'publie').limit(60);
     req = tri.value === 'prix_asc' ? req.order('prix', {ascending: true}) : tri.value === 'prix_desc' ? req.order('prix', {ascending: false}) : req.order('cree_le', {ascending: false});
     if (paysF.value.trim()) req = req.contains('pays_livraison', [paysF.value.trim()]);
     if (promoF.firstChild.checked) req = req.not('prix_barre', 'is', null);
@@ -382,7 +382,8 @@ async function vueCatalogue() {
     if (!data.length && !partenairesP.length && !exemples.length && !galerie.length) return liste.replaceChildren(vide('Aucun produit pour le moment', 'Les produits apparaissent ici dès qu’un vendeur vérifié les publie.'));
     noteEx.hidden = !exemples.length && !galerie.length;
     liste.replaceChildren(...data.map(p => h('a', {class: 'produit', href: '#produit/' + p.id},
-      h('div', {class: 'produit-image'}, p.photos[0] ? h('img', {src: photoPublique(p.photos[0]), alt: '', loading: 'lazy', decoding: 'async'}) : 'Pas de photo', remise(p) ? h('span', {class: 'badge-promo'}, '-' + remise(p) + ' %') : null),
+      h('div', {class: 'produit-image'}, p.photos[0] ? h('img', {src: photoPublique(p.photos[0]), alt: '', loading: 'lazy', decoding: 'async'}) : 'Pas de photo', remise(p) ? h('span', {class: 'badge-promo'}, '-' + remise(p) + ' %') : null,
+        moi.role !== 'fondateur' && p.vendeur_id !== moi.id ? boutonPanierRapide(() => ajouterAuPanier(p.id)) : null),
       h('div', {class: 'produit-corps'}, h('h3', {}, p.titre), h('span', {class: 'prix'}, argent(p.prix, p.devise), h('span', {class: 'meta'}, ' / ' + p.unite)), remise(p) ? h('s', {class: 'prix-barre'}, argent(p.prix_barre, p.devise)) : null,
         h('span', {class: 'meta'}, p.categorie + (p.pays_livraison.length ? ' · livre : ' + p.pays_livraison.join(', ') : ''))))),
       ...partenairesP.map(x => h('button', {class: 'produit produit-partenaire', type: 'button', 'aria-label': x.titre + ', vendu par ' + (x.partenaire_nom || 'un partenaire'), onclick: async () => {
@@ -395,7 +396,7 @@ async function vueCatalogue() {
           h('span', {class: 'meta'}, 'Commander chez ' + (x.partenaire_nom || 'le partenaire') + ' ↗')))),
       ...galerie.map(x => {
         const e = depuisGalerie(x);
-        const image = h('div', {class: 'produit-image image-exemple'}, h('span', {class: 'ruban-exemple'}, 'EXEMPLE'), x.livrable ? h('span', {class: 'badge-livrable'}, '🚚 Livrable chez vous') : null);
+        const image = h('div', {class: 'produit-image image-exemple'}, h('span', {class: 'ruban-exemple'}, 'EXEMPLE'), x.livrable ? h('span', {class: 'badge-livrable'}, '🚚 Livrable chez vous') : null, boutonPanierRapide(() => ajouterPanierDemo(e)));
         image.insertAdjacentHTML('afterbegin', window.MakExemples ? window.MakExemples.dessin(e) : '');
         return h('button', {class: 'produit produit-exemple', type: 'button', 'aria-label': 'Exemple : ' + e.titre + ', ' + x.ville + ', ' + x.pays, onclick: () => { location.hash = 'exemple/' + x.id; }},
           image, h('div', {class: 'produit-corps'}, h('h3', {}, e.titre), h('span', {class: 'prix'}, argent(e.prix, e.devise), h('span', {class: 'meta'}, ' / ' + e.unite)),
@@ -403,7 +404,7 @@ async function vueCatalogue() {
             h('span', {class: 'meta'}, '📍 ' + x.ville + ', ' + x.pays)));
       }),
       ...exemples.map(e => {
-        const image = h('div', {class: 'produit-image image-exemple'}, h('span', {class: 'ruban-exemple'}, 'EXEMPLE'));
+        const image = h('div', {class: 'produit-image image-exemple'}, h('span', {class: 'ruban-exemple'}, 'EXEMPLE'), boutonPanierRapide(() => ajouterPanierDemo(e)));
         image.insertAdjacentHTML('afterbegin', window.MakExemples.dessin(e));
         return h('button', {class: 'produit produit-exemple', type: 'button', 'aria-label': 'Exemple : ' + e.titre + '. Voir comment acheter.', onclick: () => { location.hash = 'exemple/' + e.id; }},
           image, h('div', {class: 'produit-corps'}, h('h3', {}, e.titre), h('span', {class: 'prix'}, argent(e.prix, e.devise), h('span', {class: 'meta'}, ' / ' + e.unite)),
@@ -457,6 +458,8 @@ async function vuePanier() {
   const {data, error} = await sb.from('panier').select('quantite, produit:produits(id, titre, prix, devise, unite, photos, vendeur_id, statut, vendeur_affiche)').eq('profil_id', moi.id).order('ajoute_le', {ascending: false});
   if (error) return zone.replaceChildren(alerte(erreurLisible(error)));
   const lignes = (data || []).filter(x => x.produit);
+  const demo = lirePanierDemo();
+  if (!lignes.length && demo.length) return zone.replaceChildren(blocPanierDemo(demo));
   if (!lignes.length) return zone.replaceChildren(vide('🛒 Votre panier est vide', 'Sur la page d’un produit, touchez « 🛒 Panier » pour l’ajouter ici, puis commandez tout en une fois.', h('a', {class: 'bouton bouton-plein', href: '#catalogue'}, 'Voir le catalogue')));
   const totaux = h('p', {class: 'panier-total'});
   const calculer = () => {
@@ -505,7 +508,27 @@ async function vuePanier() {
     h('label', {}, '✍️ Note pour les vendeurs', h('input', {name: 'note'})),
     h('p', {class: 'aide'}, '🔒 Vous payez chaque vendeur directement, quand il accepte votre commande. MAKCISS ne touche jamais votre argent.'),
     totaux, h('button', {class: 'bouton bouton-plein', type: 'submit'}, '✅ Commander tout'));
-  zone.replaceChildren(...lignes.map(carte), form);
+  zone.replaceChildren(...lignes.map(carte), form, demo.length ? blocPanierDemo(demo) : null);
+}
+// Les produits EXEMPLE mis au panier : on voit comment marche une commande groupée, sans rien commander pour de vrai.
+function blocPanierDemo(demo) {
+  const zone = h('div', {class: 'pile'});
+  const t = {}; demo.forEach(x => { t[x.devise] = (t[x.devise] || 0) + x.quantite * x.prix; });
+  const dessiner = () => zone.replaceChildren(
+    h('div', {class: 'ligne'}, h('h2', {class: 'titre-section-prive'}, 'Produits d’exemple'), h('span', {class: 'ruban-exemple statique'}, 'DÉMONSTRATION')),
+    h('p', {class: 'meta'}, 'Ces produits servent à montrer comment marche le panier. Rien n’est commandé, aucun argent ne bouge.'),
+    ...demo.map(x => h('article', {class: 'carte ligne-panier-demo'}, h('div', {}, h('strong', {}, x.titre), h('p', {class: 'meta'}, x.quantite + ' × ' + argent(x.prix, x.devise) + ' / ' + x.unite)),
+      h('button', {class: 'lien-discret', type: 'button', onclick: () => { ecrirePanierDemo(lirePanierDemo().filter(y => y.id !== x.id)); compterPanier(); vuePanier(); }}, ...texteAvecIcones('🗑️ Retirer')))),
+    h('p', {class: 'panier-total'}, 'Total : ', h('strong', {}, Object.entries(t).map(([d, v]) => argent(v, d)).join(' + '))),
+    h('div', {class: 'actions'},
+      h('button', {class: 'bouton bouton-plein', type: 'button', onclick: () => {
+        ecrirePanierDemo([]); compterPanier();
+        zone.replaceChildren(etapesAchat(3), alerte('Démonstration réussie : ' + demo.length + ' commande(s) seraient parties, une par vendeur. Chaque vendeur vous dirait comment le payer, puis le livreur vous apporterait le colis. Sur le vrai marché, c’est exactement comme ça.', 'ok'),
+          h('a', {class: 'bouton bouton-indigo', href: '#catalogue'}, ...texteAvecIcones('🛍️ Retour au marché')));
+      }}, ...texteAvecIcones('✅ Essayer la commande groupée')),
+      h('button', {class: 'bouton bouton-ligne', type: 'button', onclick: () => { ecrirePanierDemo([]); compterPanier(); vuePanier(); }}, 'Vider')));
+  dessiner();
+  return zone;
 }
 
 async function vueProduit(id) {
@@ -1173,10 +1196,37 @@ function ecouterNotifs() {
   compterNotifs();
 }
 let nbPanier = 0;
+// Panier de démonstration pour les produits EXEMPLE : il se remplit comme un vrai panier, mais rien n'est commandé ni payé.
+const PANIER_DEMO = 'mk-panier-demo';
+let panierDemoMemoire = [];
+function lirePanierDemo() { try { return JSON.parse(localStorage.getItem(PANIER_DEMO) || '[]'); } catch (e) { return panierDemoMemoire; } }
+function ecrirePanierDemo(l) { panierDemoMemoire = l; try { localStorage.setItem(PANIER_DEMO, JSON.stringify(l)); } catch (e) {} }
+function ajouterPanierDemo(e, quantite = 1) {
+  const l = lirePanierDemo(), x = l.find(y => y.id === e.id);
+  if (x) x.quantite += quantite; else l.unshift({id: e.id, titre: e.titre, prix: e.prix, devise: e.devise, unite: e.unite, quantite});
+  ecrirePanierDemo(l.slice(0, 50)); compterPanier();
+}
+// Petit bouton panier posé sur une carte du catalogue (il n'ouvre pas la fiche)
+function boutonPanierRapide(ajouter) {
+  const b = h('span', {class: 'ajout-rapide', role: 'button', tabindex: '0', 'aria-label': 'Ajouter au panier'}, icone('panier'));
+  const agir = async ev => {
+    ev.preventDefault(); ev.stopPropagation();
+    const err = await ajouter();
+    if (err) return toast(erreurLisible(err));
+    b.classList.add('ajoute'); b.replaceChildren(iconePro('ok')); toast('Ajouté au panier');
+    setTimeout(() => { b.classList.remove('ajoute'); b.replaceChildren(icone('panier')); }, 1400);
+  };
+  b.addEventListener('click', agir); b.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') agir(ev); });
+  return b;
+}
+function toast(texte) {
+  document.querySelector('.toast')?.remove();
+  const t = h('div', {class: 'toast', role: 'status'}, h('span', {}, texte)); document.body.append(t); setTimeout(() => t.remove(), 2200);
+}
 async function compterPanier() {
   if (!moi) return;
   const {count} = await sb.from('panier').select('produit_id', {count: 'exact', head: true}).eq('profil_id', moi.id);
-  nbPanier = count || 0;
+  nbPanier = (count || 0) + lirePanierDemo().reduce((a, x) => a + 1, 0);
   document.querySelectorAll('.panier-nb').forEach(e => { e.textContent = nbPanier; e.hidden = !nbPanier; });
 }
 function boutonPanier() {
@@ -1486,7 +1536,8 @@ function vueExemple(id, donne) {
     moi ? adresse : h('label', {}, 'Adresse de livraison', adresse),
     h('p', {}, 'Total : ', total),
     h('p', {class: 'aide'}, 'Démonstration : rien n’est vraiment commandé et aucun argent ne bouge. Touchez le bouton pour voir ce qui se passe.'),
-    h('button', {class: 'bouton bouton-plein', type: 'submit'}, 'Envoyer la commande'));
+    h('div', {class: 'actions'}, h('button', {class: 'bouton bouton-plein', type: 'submit'}, 'Envoyer la commande'),
+      moi ? h('button', {class: 'bouton bouton-ligne', type: 'button', onclick: ev => { ajouterPanierDemo(e, Math.max(1, +qte.value || 1)); ev.currentTarget.replaceChildren(...texteAvecIcones('✅ Dans le panier')); toast('Ajouté au panier'); }}, ...texteAvecIcones('🛒 Ajouter au panier')) : null));
   const discussion = h('div', {class: 'carte demo-discussion'},
     h('strong', {}, 'Écrire au vendeur'),
     h('div', {class: 'fil-demo'}, h('div', {class: 'bulle'}, 'Bonjour, c’est combien ?'),
