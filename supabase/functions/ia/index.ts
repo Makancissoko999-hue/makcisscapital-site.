@@ -18,8 +18,8 @@ const CLE_IMAGE = Deno.env.get("OPENAI_API_KEY") ?? "";
 const TEXTE_OK = CF || Boolean(CLE_TEXTE);
 const IMAGE_OK = CF || Boolean(CLE_IMAGE);
 // Par membre et par jour ; puis plafond pour tout le site (reste dans les 10 000 neurones gratuits de Cloudflare)
-const QUOTA: Record<string, number> = { texte_pub: 5, image_pub: 3, message: 30 };
-const PLAFOND_SITE: Record<string, number> = { texte_pub: 12, image_pub: 40, message: 10 };
+const QUOTA: Record<string, number> = { texte_pub: 5, image_pub: 3, message: 30, traduire_radar: 10 };
+const PLAFOND_SITE: Record<string, number> = { texte_pub: 12, image_pub: 40, message: 10, traduire_radar: 20 };
 const LANGUES: Record<string, string> = { fr: "français", es: "espagnol", en: "anglais" };
 const CORS = { "Access-Control-Allow-Origin": "https://makcisscapital.com", "Access-Control-Allow-Headers": "authorization, content-type, apikey, x-client-info", "Access-Control-Allow-Methods": "POST, OPTIONS" };
 const rep = (d: unknown, status = 200) => new Response(JSON.stringify(d), { status, headers: { ...CORS, "Content-Type": "application/json" } });
@@ -63,6 +63,9 @@ Deno.serve(async (req) => {
   const action = String(corps.action ?? "");
   if (action === "statut") return rep({ texte: TEXTE_OK, image: IMAGE_OK, gratuit: CF });
   if (!(action in QUOTA)) return rep({ erreur: "Action inconnue" }, 400);
+  if (action === "traduire_radar" && (moi.role !== "fondateur" || moi.statut !== "actif")) {
+    return rep({ erreur: "Réservé au fondateur avec un compte actif" }, 403);
+  }
   if (action === "image_pub" ? !IMAGE_OK : !TEXTE_OK) return rep({ erreur: "Cette IA n’est pas encore branchée" }, 503);
   // Plafond du site : jamais au-delà de la partie gratuite
   {
@@ -77,6 +80,116 @@ Deno.serve(async (req) => {
   }
 
   try {
+    if (action === "traduire_radar") {
+      // Traduction manuelle du Radar : fondateur actif + authentification renforcée.
+      const segments = jeton.split(".");
+      if (segments.length < 2) return rep({ erreur: "Jeton invalide" }, 401);
+      const base64 = segments[1].replace(/-/g, "+").replace(/_/g, "/");
+      const claims = JSON.parse(atob(base64.padEnd(Math.ceil(base64.length / 4) * 4, "=")));
+      if (claims.aal !== "aal2") return rep({ erreur: "Double protection exigée" }, 403);
+
+      const limite = Math.max(1, Math.min(5, Number(corps.limite) || 5));
+      const aujourd = new Date().toISOString().slice(0, 10);
+      const { data: lot, error: lectureErreur } = await admin
+        .from("prive_radar")
+        .select("id, titre")
+        .not("secteur", "is", null)
+        .or("date_limite.gte." + aujourd + ",date_limite.is.null")
+        .is("titre_fr", null)
+        .order("releve_le", { ascending: false })
+        .limit(limite);
+      if (lectureErreur) throw new Error("Lecture du Radar impossible : " + lectureErreur.message);
+
+      if (!lot?.length) {
+        const { count, error: comptageErreur } = await admin
+          .from("prive_radar")
+          .select("id", { count: "exact", head: true })
+          .not("secteur", "is", null)
+          .or("date_limite.gte." + aujourd + ",date_limite.is.null")
+          .is("titre_fr", null);
+        if (comptageErreur) throw new Error("Comptage du Radar impossible : " + comptageErreur.message);
+        return rep({ resultat: { traductions: [], traduits: 0, restants: count ?? 0, termines: (count ?? 0) === 0 } });
+      }
+
+      const sources = lot.map((x: { id: string; titre: string }) => ({
+        id: String(x.id),
+        titre: String(x.titre ?? "").slice(0, 450),
+      }));
+      const consigne = [
+        "Tu es traducteur professionnel spécialisé dans les marchés publics internationaux.",
+        "Traduis chaque intitulé dans un français clair, fidèle et naturel.",
+        "Les titres peuvent contenir un préfixe de pays ou une catégorie déjà en français suivis d'un intitulé en allemand, polonais, croate, grec, tchèque, suédois, lituanien, espagnol ou autre langue.",
+        "Traduis uniquement le texte ; conserve les noms propres, noms d'acheteurs, marques, références, acronymes, quantités, capacités, modèles, normes, unités, dates et codes exactement.",
+        "N'ajoute aucune caractéristique, obligation, quantité, certification, échéance ou information qui ne figure pas dans le texte source.",
+        "Si l'intitulé est déjà en français, renvoie-le inchangé.",
+        "Réponds uniquement en JSON valide, sans commentaire, avec exactement un objet par identifiant reçu et sans identifiant supplémentaire.",
+        "Format obligatoire : {\"traductions\":[{\"id\":\"identifiant exact\",\"titre_fr\":\"intitulé français\"}]}",
+        "Titres sources : " + JSON.stringify(sources),
+      ].join("\n");
+      const brut = await claude(
+        "Traduis fidèlement des intitulés de marchés publics. Respecte strictement les identifiants et les faits. Réponds uniquement en JSON valide.",
+        consigne,
+        1024
+      );
+      const debut = brut.indexOf("{");
+      const fin = brut.lastIndexOf("}");
+      if (debut < 0 || fin <= debut) throw new Error("Réponse de traduction invalide");
+      const resultat = JSON.parse(brut.slice(debut, fin + 1));
+      const traductions = resultat?.traductions;
+      if (!Array.isArray(traductions) || traductions.length !== sources.length) {
+        throw new Error("La traduction n'a pas renvoyé tous les intitulés attendus");
+      }
+
+      const attendus = new Map(sources.map(x => [x.id, x]));
+      const uniques = new Set<string>();
+      const valides: Array<{ id: string; titre_fr: string }> = [];
+      for (const element of traductions) {
+        const id = String(element?.id ?? "");
+        const titreFr = String(element?.titre_fr ?? "").trim();
+        if (!attendus.has(id) || uniques.has(id) || !titreFr || titreFr.length > 500) {
+          throw new Error("La réponse contient une traduction ou un identifiant invalide");
+        }
+        uniques.add(id);
+        valides.push({ id, titre_fr: titreFr });
+      }
+      if (uniques.size !== sources.length) throw new Error("Identifiants de traduction incomplets");
+
+      // Mise à jour idempotente : ne touche jamais au titre original et ne remplace
+      // jamais une traduction qui aurait été écrite entre-temps.
+      const enregistrees: Array<{ id: string; titre_fr: string }> = [];
+      for (const traduction of valides) {
+        const { data: maj, error: majErreur } = await admin
+          .from("prive_radar")
+          .update({ titre_fr: traduction.titre_fr })
+          .eq("id", traduction.id)
+          .is("titre_fr", null)
+          .select("id")
+          .maybeSingle();
+        if (majErreur) throw new Error("Enregistrement de traduction impossible : " + majErreur.message);
+        if (maj?.id) enregistrees.push(traduction);
+      }
+
+      const { count: restants, error: comptageErreur } = await admin
+        .from("prive_radar")
+        .select("id", { count: "exact", head: true })
+        .not("secteur", "is", null)
+        .or("date_limite.gte." + aujourd + ",date_limite.is.null")
+        .is("titre_fr", null);
+      if (comptageErreur) throw new Error("Comptage des traductions restantes impossible : " + comptageErreur.message);
+
+      const { error: usageErreur } = await admin.from("ia_usages").insert({ profil_id: moi.id, action });
+      if (usageErreur) throw new Error("Enregistrement du quota IA impossible : " + usageErreur.message);
+
+      return rep({
+        resultat: {
+          traductions: enregistrees,
+          traduits: enregistrees.length,
+          restants: restants ?? 0,
+          termines: (restants ?? 0) === 0,
+        },
+      });
+    }
+
     if (action === "texte_pub" || action === "image_pub") {
       const { data: p } = await admin.from("produits").select("id, vendeur_id, titre, description, prix, prix_barre, devise, unite, categorie, pays_livraison, statut").eq("id", String(corps.produit_id ?? "")).single();
       if (!p || (p.vendeur_id !== moi.id && moi.role !== "fondateur")) return rep({ erreur: "Ce produit n’est pas à vous" }, 403);
