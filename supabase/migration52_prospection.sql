@@ -1,0 +1,4 @@
+-- Migration 52 (appliquée le 21/12/2026) : prospection de partenaires (commerces de tous genres et livraison).
+-- prospects_partenaires (diagnostic, brouillon, canal email|manuel, statut), contrôles : validation fondateur obligatoire,
+-- email seulement FR/BE/LU/GB/US, liste d'opposition, jamais deux fois la même adresse, 20 envois max / 24 h,
+-- se_desinscrire étendu aux prospects, agent Prospecteur (fonction Edge, cron 41 */6), envoi par envoyer-invitations.

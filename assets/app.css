@@ -451,3 +451,8 @@ button.bouton{cursor:pointer;font:inherit;font-weight:700}
 .grille-mini{display:grid;grid-template-columns:repeat(auto-fill,minmax(9rem,1fr));gap:.6rem}
 .mini-produit{display:grid;gap:.25rem;padding:.5rem;border-radius:.7rem;background:#F6F7FC;font-size:.85rem}
 .mini-produit img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:.5rem}
+
+/* Prospection */
+.liste-diagnostic{list-style:none;margin:.4rem 0;padding:0;display:grid;gap:.2rem;font-size:.88rem}
+.liste-diagnostic .pour{color:#1E6B4A}
+.liste-diagnostic .contre{color:#8A5A00}

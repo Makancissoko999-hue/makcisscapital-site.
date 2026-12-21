@@ -2485,6 +2485,60 @@ function blocBoutiquesPartenaires() {
   charger();
   return h('div', {class: 'pile'}, alerte('Vendez sans stock : une boutique accepte par écrit que vous publiiez ses produits. Le client commande chez elle grâce à votre lien (code de suivi) et elle vous verse votre commission. Sans accord écrit, rien n’est publié.', 'info'), form, msg, zone);
 }
+// Prospection : l'agent trouve des commerces de tous genres et des sociétés de livraison (fiches publiques),
+// les analyse et prépare un message. Rien ne part sans votre validation, email par email.
+function blocProspection() {
+  const zone = h('div', {class: 'pile'}), filtre = h('select', {'aria-label': 'Filtrer les prospects'},
+    h('option', {value: 'brouillon'}, 'À examiner'), h('option', {value: 'valide'}, 'Validés (envoi en cours)'), h('option', {value: 'envoye'}, 'Envoyés'),
+    h('option', {value: 'repondu'}, 'Ont répondu'), h('option', {value: 'ecarte'}, 'Écartés'), h('option', {value: 'opposition'}, 'Ne veulent plus être contactés'));
+  const typeF = h('select', {'aria-label': 'Type'}, h('option', {value: ''}, 'Commerces et livraison'), h('option', {value: 'commerce'}, 'Commerces'), h('option', {value: 'livraison'}, 'Livraison'));
+  async function charger() {
+    zone.replaceChildren(h('p', {class: 'meta'}, 'Chargement…'));
+    let req = sb.from('prospects_partenaires').select('*').eq('statut', filtre.value).order('trouve_le', {ascending: false}).limit(200);
+    if (typeF.value) req = req.eq('type', typeF.value);
+    const {data, error} = await req;
+    if (error) return zone.replaceChildren(alerte(error.message));
+    if (!data.length) return zone.replaceChildren(vide('Rien ici', 'L’agent Prospecteur cherche de nouveaux commerces et livreurs toutes les 6 heures, ville après ville.'));
+    data.sort((a, b) => (b.diagnostic?.score || 0) - (a.diagnostic?.score || 0));
+    zone.replaceChildren(h('p', {class: 'meta'}, data.length + ' prospect(s)'), ...data.map(carteProspect));
+  }
+  function carteProspect(p) {
+    const msg = h('div'), d = p.diagnostic || {};
+    const objet = h('input', {value: p.brouillon_objet || '', 'aria-label': 'Objet'}), texte = h('textarea', {rows: 10, 'aria-label': 'Message'}, p.brouillon_texte || '');
+    const modifiable = p.statut === 'brouillon';
+    if (!modifiable) { objet.readOnly = true; texte.readOnly = true; }
+    const maj = async (champs, ok) => {
+      const {error} = await sb.from('prospects_partenaires').update(champs).eq('id', p.id);
+      if (error) return msg.replaceChildren(alerte(error.message));
+      msg.replaceChildren(alerte(ok, 'ok')); setTimeout(charger, 900);
+    };
+    const actions = [];
+    if (modifiable && p.canal === 'email') actions.push(h('button', {class: 'bouton bouton-petit bouton-plein', onclick: () => {
+      if (!confirm('Envoyer cet email à ' + p.email + ' ?\nIl partira au prochain passage de l’Envoyeur (chaque heure), avec un lien de désinscription.')) return;
+      maj({brouillon_objet: objet.value, brouillon_texte: texte.value, statut: 'valide'}, 'Validé : il part au prochain passage.');
+    }}, '✅ Valider l’envoi'));
+    if (modifiable) actions.push(h('button', {class: 'bouton bouton-petit', onclick: () => maj({brouillon_objet: objet.value, brouillon_texte: texte.value}, 'Texte enregistré.')}, '💾 Enregistrer le texte'));
+    actions.push(h('button', {class: 'bouton bouton-petit', onclick: async () => { try { await navigator.clipboard.writeText(objet.value + '\n\n' + texte.value); msg.replaceChildren(alerte('Message copié.', 'ok')); } catch (e) { msg.replaceChildren(alerte('Copie impossible : sélectionnez le texte.')); } }}, '📋 Copier'));
+    if (p.site) actions.push(h('a', {class: 'bouton bouton-petit', href: p.site, target: '_blank', rel: 'noopener'}, '🌐 Site'));
+    if (p.telephone) actions.push(h('a', {class: 'bouton bouton-petit', href: 'tel:' + p.telephone.replace(/[^+\d]/g, '')}, '📞 Appeler'),
+      h('a', {class: 'bouton bouton-petit', href: 'https://wa.me/' + p.telephone.replace(/[^\d]/g, ''), target: '_blank', rel: 'noopener'}, '💬 WhatsApp'));
+    if (['brouillon', 'envoye'].includes(p.statut)) actions.push(h('button', {class: 'bouton bouton-petit', style: 'background:#E3F1EA;color:var(--baobab)', onclick: () => maj({statut: 'repondu'}, 'Noté : il a répondu. Ajoutez-le dans « Boutiques partenaires » s’il accepte.')}, '🙋 Il a répondu'));
+    if (p.statut === 'brouillon') actions.push(h('button', {class: 'bouton bouton-petit bouton-danger', onclick: () => maj({statut: 'ecarte'}, 'Écarté.')}, 'Écarter'));
+    const couleur = d.score >= 60 ? 'etat-service' : d.score >= 40 ? 'etat-construction' : 'etat-reserve';
+    return h('article', {class: 'carte'},
+      h('div', {class: 'ligne'}, h('div', {}, h('h3', {}, (p.type === 'livraison' ? '🚚 ' : '🏪 ') + p.nom), h('p', {class: 'meta'}, [p.secteur, [p.ville, p.pays].filter(Boolean).join(', '), p.plateforme ? 'site ' + p.plateforme : null].filter(Boolean).join(' · '))),
+        h('span', {class: 'etat ' + couleur}, (d.score ?? '?') + '/100 · ' + (d.verdict || ''))),
+      h('ul', {class: 'liste-diagnostic'}, (d.pour || []).map(x => h('li', {class: 'pour'}, '✓ ' + x)), (d.contre || []).map(x => h('li', {class: 'contre'}, '⚠️ ' + x))),
+      h('p', {class: 'meta'}, [p.email ? '✉️ ' + p.email : null, p.telephone ? '📞 ' + p.telephone : null, p.canal === 'email' ? 'Envoi par email possible après validation' : 'Contact à la main seulement'].filter(Boolean).join(' · ')),
+      h('div', {class: 'form'}, h('label', {}, 'Objet', objet), h('label', {}, 'Message', texte)),
+      p.envoye_le ? h('p', {class: 'meta'}, 'Envoyé le ' + date(p.envoye_le)) : null,
+      msg, h('div', {class: 'actions'}, actions));
+  }
+  filtre.addEventListener('change', charger); typeF.addEventListener('change', charger);
+  charger();
+  return h('div', {class: 'pile'}, alerte('L’agent Prospecteur cherche, toutes les 6 heures, des commerces de tous genres (mode, électronique, alimentation, matériaux, artisanat, gros…) et des sociétés de livraison qui publient elles-mêmes leurs coordonnées professionnelles. Il visite leur site, note l’intérêt et les risques, et prépare un message dans leur langue. Rien ne part sans votre « Valider » : au plus 20 par jour, avec désinscription, jamais deux fois la même adresse. Dans les pays où la loi demande un accord préalable (Espagne, Afrique…), le contact se fait à la main : site, appel, WhatsApp.', 'info'),
+    h('div', {class: 'ligne'}, filtre, typeF), zone);
+}
 async function vuePrive() {
   if (moi.role !== 'fondateur') return vueCatalogue();
   const identites = h('div', {class: 'pile'}), publicites = h('div', {class: 'pile'}), signaux = h('div', {class: 'pile'}), produits = h('div', {class: 'pile'}), academie = h('div', {class: 'pile'}), radar = h('div', {class: 'pile'}), agentsBloc = h('div', {class: 'pile'}), actus = h('div', {class: 'pile'}), alertes = h('div', {class: 'pile'}), brouillons = h('div', {class: 'pile'}), journal = h('div', {class: 'pile'}), rechercheBloc = h('div', {class: 'pile'}), partenaires = h('div', {class: 'pile'}), argentBloc = h('div', {class: 'pile'}), videosBloc = h('div', {class: 'pile'}), ambassadeurs = h('div', {class: 'pile'});
@@ -2493,7 +2547,7 @@ async function vuePrive() {
     'Affaires du Négociateur': 'affaires', 'Radar privé': 'affaires', 'Recherches des acheteurs': 'affaires',
     'Vidéos MAXIS TV à valider': 'valider', 'Identités à contrôler': 'valider', 'Signalements': 'valider', 'Produits à valider': 'valider', 'Publicités à valider': 'valider',
     'Textes prêts à poster': 'contenus', 'Académie': 'contenus', 'Actualités': 'contenus', 'Partenariats': 'contenus', 'Ambassadeurs (qui fait venir du monde)': 'contenus',
-    'Argent': 'argent', 'Boutiques partenaires (vente sans stock)': 'affaires', 'Agents': 'systeme', 'Journal des actions sensibles': 'systeme', 'Sauvegarde de mon compte': 'systeme', 'IA générative': 'systeme', 'Atelier de construction': 'systeme'};
+    'Argent': 'argent', 'Boutiques partenaires (vente sans stock)': 'affaires', 'Prospection : commerces et livraison': 'affaires', 'Agents': 'systeme', 'Journal des actions sensibles': 'systeme', 'Sauvegarde de mon compte': 'systeme', 'IA générative': 'systeme', 'Atelier de construction': 'systeme'};
   const section = (titre, ic, bloc) => [h('section', {class: 'sect-prive', 'data-onglet': ONGLET_DE[titre] || 'tableau'}, h('h2', {class: 'titre-section-prive'}, icone(ic), titre), bloc)];
   const ONGLETS_PRIVE = [['tableau', 'Tableau', 'agents'], ['affaires', 'Affaires', 'chercher'], ['valider', 'À valider', 'verification'], ['contenus', 'Contenus', 'pub'], ['argent', 'Argent', 'argent'], ['systeme', 'Système', 'journal']];
   let ongletPrive = sessionStorage.getItem('mk-onglet-prive') || 'tableau';
@@ -2546,6 +2600,7 @@ async function vuePrive() {
     ...section('Académie', 'academie', academie),
     ...section('Partenariats', 'pub', partenaires),
     ...section('Boutiques partenaires (vente sans stock)', 'argent', blocBoutiquesPartenaires()),
+    ...section('Prospection : commerces et livraison', 'chercher', blocProspection()),
     ...section('Ambassadeurs (qui fait venir du monde)', 'profil', ambassadeurs),
     ...section('Recherches des acheteurs', 'chercher', rechercheBloc),
     ...section('Radar privé', 'catalogue', radar),
