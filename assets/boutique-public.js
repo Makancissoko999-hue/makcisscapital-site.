@@ -117,18 +117,28 @@
 
   function start() {
     var profile = null;
-    var observer = new MutationObserver(function () {
-      if (!profile) return;
+    var reviews = [];
+    var reviewsError = false;
+    var reviewsReady = false;
+    var rendered = false;
+
+    function tryRender() {
+      if (!profile || !reviewsReady || rendered) return;
       var header = boutique.querySelector('.boutique-tete');
       var emptyMessage = Array.prototype.some.call(
         boutique.querySelectorAll('.radar-etat'),
         function (item) { return /Cette boutique n’a pas de produit/i.test(item.textContent); }
       );
       if (!header && !emptyMessage) return;
+
+      rendered = true;
       renderHeader(profile);
       boutique.dataset.publicEnrichment = 'ready';
       observer.disconnect();
-    });
+      renderReviews(reviews, reviewsError);
+    }
+
+    var observer = new MutationObserver(tryRender);
     observer.observe(boutique, { childList: true, subtree: true });
 
     Promise.all([
@@ -142,7 +152,10 @@
         observer.disconnect();
         return;
       }
-      var rows = Array.isArray(profileResult.data) ? profileResult.data : (profileResult.data ? [profileResult.data] : []);
+
+      var rows = Array.isArray(profileResult.data)
+        ? profileResult.data
+        : (profileResult.data ? [profileResult.data] : []);
       if (!rows.length) {
         observer.disconnect();
         boutique.replaceChildren(node('p', 'radar-etat', 'Cette boutique est indisponible ou le compte vendeur n’est pas actif.'));
@@ -150,21 +163,12 @@
         if (grid) grid.replaceChildren();
         return;
       }
+
       profile = rows[0];
-      var headerNow = boutique.querySelector('.boutique-tete');
-      var emptyNow = Array.prototype.some.call(
-        boutique.querySelectorAll('.radar-etat'),
-        function (item) { return /Cette boutique n’a pas de produit/i.test(item.textContent); }
-      );
-      if (headerNow || emptyNow) {
-        renderHeader(profile);
-        boutique.dataset.publicEnrichment = 'ready';
-        observer.disconnect();
-      }
-      renderReviews(
-        Array.isArray(reviewsResult.data) ? reviewsResult.data : [],
-        Boolean(reviewsResult.error)
-      );
+      reviews = Array.isArray(reviewsResult.data) ? reviewsResult.data : [];
+      reviewsError = Boolean(reviewsResult.error);
+      reviewsReady = true;
+      tryRender();
     }).catch(function (error) {
       console.warn('Chargement de la vitrine publique impossible:', error);
       observer.disconnect();
