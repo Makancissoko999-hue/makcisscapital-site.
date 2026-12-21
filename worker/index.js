@@ -376,7 +376,7 @@ async function apiTraduireRadar(req, env) {
       "Ne complète pas, ne résume pas et ne reformule pas le besoin. Préserve les noms d'organismes, noms propres, marques, références, codes, normes, quantités, nombres, devises, dates, lots et acronymes officiels. " +
       "Si un titre est déjà en français, renvoie-le inchangé. Réponds uniquement en JSON valide.",
       "Traduis chaque intitulé en français. Retourne exactement un élément par identifiant, sans en ajouter ni en supprimer. " +
-      "Format obligatoire : {\\"traductions\\":[{\\"id\\":\\"identifiant exact\\",\\"titre_fr\\":\\"titre en français\\"}]}\\n\\n" +
+      "Format obligatoire : un objet JSON avec une clé traductions contenant exactement une entrée par identifiant, chaque entrée ayant les champs id et titre_fr. " +
       JSON.stringify({ titres: lignes }), 900);
     const resultat = lireJSON(texte);
     if (!Array.isArray(resultat.traductions)) throw new Error("Format de traduction invalide.");
