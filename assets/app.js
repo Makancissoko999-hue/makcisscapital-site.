@@ -983,14 +983,15 @@ async function vueMessages() {
   const aide = h('a', {class: 'ligne-conv ligne-assistance', href: 'mailto:contact@makcisscapital.com?subject=Aide%20MAKCISS'},
     h('span', {class: 'avatar-conv avatar-makciss', 'aria-hidden': 'true'}, '🆘'), h('div', {}, h('strong', {}, 'Assistance MAKCISS'), h('p', {class: 'meta'}, 'Une question ? Écrivez-nous')), h('span', {class: 'chevron', 'aria-hidden': 'true'}, '›'));
   coque('messages', [h('div', {class: 'titre-vue'}, h('h1', {}, '💬 Messages')), zone, aide]);
-  const {data, error} = await sb.from('conversations').select('id, dernier_message_le, produit:produits(titre), commande:commandes(numero), participants(profil:profils(id, nom, entreprise))').order('dernier_message_le', {ascending: false});
+  const {data, error} = await sb.from('conversations').select('id, dernier_message_le, produit:produits(titre), commande:commandes(numero), participants(profil:profils(id, nom, entreprise, photo))').order('dernier_message_le', {ascending: false});
   if (error) return zone.replaceChildren(alerte(error.message));
   if (!data.length) return zone.replaceChildren(videIcones('💬', 'Vos discussions arrivent ici', [['🛍️', 'Ouvrez un produit'], ['💬', 'Touchez « Écrire »'], ['🤝', 'Le vendeur vous répond']], h('a', {class: 'bouton bouton-plein', href: '#catalogue'}, '🛍️ Aller au marché')));
   const quand = d => { const x = new Date(d), j = new Date(); return x.toDateString() === j.toDateString() ? x.toLocaleTimeString(LOC, {hour: '2-digit', minute: '2-digit'}) : x.toLocaleDateString(LOC, {day: 'numeric', month: 'short'}); };
   zone.replaceChildren(...data.map(c => {
-    const autres = c.participants.map(p => p.profil).filter(p => p && p.id !== moi.id).map(p => p.entreprise || p.nom).join(', ') || 'Conversation';
+    const gens = c.participants.map(p => p.profil).filter(p => p && p.id !== moi.id);
+    const autres = gens.map(p => p.entreprise || p.nom).join(', ') || 'Conversation', ph = gens.find(p => p.photo);
     return h('a', {class: 'ligne-conv', href: '#conversation/' + c.id},
-      h('span', {class: 'avatar-conv', 'aria-hidden': 'true'}, autres.slice(0, 1).toUpperCase()),
+      h('span', {class: 'avatar-conv', 'aria-hidden': 'true'}, ph ? h('img', {src: photoProfil(ph.photo), alt: ''}) : autres.slice(0, 1).toUpperCase()),
       h('div', {}, h('strong', {}, autres), h('p', {class: 'meta'}, c.commande ? '📦 Commande ' + c.commande.numero : c.produit ? '🏷️ ' + c.produit.titre : '💬 Discussion')),
       h('span', {class: 'meta heure-conv'}, quand(c.dernier_message_le)));
   }));
@@ -3324,15 +3325,17 @@ async function vuePrive(cible) {
 }
 
 // ---------- Profil ----------
+const photoProfil = chemin => sb.storage.from('avatars').getPublicUrl(chemin).data.publicUrl;
 function vueProfil() {
   const msg = h('div');
   const form = h('form', {class: 'form', onsubmit: async ev => {
     ev.preventDefault(); const f = new FormData(form);
-    const {error} = await sb.from('profils').update({nom: f.get('nom'), telephone: f.get('telephone'), pays: f.get('pays'), ville: f.get('ville'), entreprise: f.get('entreprise')}).eq('id', moi.id);
-    if (error) return msg.replaceChildren(alerte(error.message));
-    Object.assign(moi, Object.fromEntries(f)); msg.replaceChildren(alerte('✅ Enregistré.', 'ok'));
+    const {error} = await sb.from('profils').update({nom: f.get('nom'), telephone: f.get('telephone'), pays: f.get('pays'), ville: f.get('ville'), entreprise: f.get('entreprise'), bio: (f.get('bio') || '').trim() || null}).eq('id', moi.id);
+    if (error) return msg.replaceChildren(alerte(erreurLisible(error)));
+    Object.assign(moi, Object.fromEntries(f)); msg.replaceChildren(alerte('✅ Enregistré.', 'ok')); setTimeout(vueProfil, 900);
   }}, msg,
-    ...[['nom', '👤 Nom complet'], ['telephone', '📞 Téléphone'], ['pays', '🌍 Pays'], ['ville', '🏙️ Ville'], ['entreprise', '🏪 Entreprise']].map(([k, l]) => h('label', {}, l, h('input', {name: k, value: moi[k] || ''}))),
+    ...[['nom', '👤 Nom complet'], ['entreprise', '🏪 Nom du commerce (facultatif)'], ['telephone', '📞 Téléphone'], ['pays', '🌍 Pays'], ['ville', '🏙️ Ville']].map(([k, l]) => h('label', {}, l, h('input', {name: k, value: moi[k] || ''}))),
+    h('label', {}, '✍️ À propos (ce que vous faites, en quelques mots)', h('textarea', {name: 'bio', rows: 3, maxlength: 300}, moi.bio || '')),
     h('button', {class: 'bouton bouton-indigo', type: 'submit'}, '💾 Enregistrer'));
   const secu = h('div'), invit = h('div'), favs = h('div', {class: 'pile'}, h('p', {class: 'meta'}, 'Chargement…'));
   blocDoubleProtection().then(b => secu.replaceChildren(b));
@@ -3349,9 +3352,32 @@ function vueProfil() {
   sb.rpc('mes_invites').then(({data}) => { nbInv.textContent = (data || []).length; });
   const ROLE_ICO = {client: '🛍️', vendeur: '🏪', livreur: '🛵', fondateur: '👑'};
   const verifie = moi.statut === 'actif';
-  const entete = h('section', {class: 'carte profil-entete'},
-    h('span', {class: 'profil-avatar', 'aria-hidden': 'true'}, (moi.entreprise || moi.nom || 'M').slice(0, 1).toUpperCase()),
-    h('div', {}, h('h1', {}, moi.entreprise || moi.nom || 'Mon compte'), moi.entreprise && moi.nom ? h('p', {class: 'meta'}, moi.nom) : null,
+  // Photo de profil : touchez la photo pour la changer (réduite à 512 px sur le téléphone avant l'envoi)
+  const choixPhoto = h('input', {type: 'file', accept: 'image/*', hidden: true});
+  const avatar = h('button', {type: 'button', class: 'profil-avatar profil-avatar-bouton', 'aria-label': 'Changer ma photo de profil', onclick: () => choixPhoto.click()},
+    moi.photo ? h('img', {src: photoProfil(moi.photo), alt: ''}) : (moi.entreprise || moi.nom || 'M').slice(0, 1).toUpperCase(), h('span', {class: 'avatar-camera', 'aria-hidden': 'true'}, iconePro('photo')));
+  choixPhoto.addEventListener('change', async () => {
+    const f = choixPhoto.files[0]; if (!f) return;
+    avatar.classList.add('envoi');
+    try {
+      const bitmap = await createImageBitmap(f);
+      const c = Math.min(bitmap.width, bitmap.height), cv = document.createElement('canvas'); cv.width = cv.height = 512;
+      cv.getContext('2d').drawImage(bitmap, (bitmap.width - c) / 2, (bitmap.height - c) / 2, c, c, 0, 0, 512, 512);
+      const blob = await new Promise(r => cv.toBlob(r, 'image/jpeg', .86));
+      const chemin = moi.id + '/photo-' + Date.now() + '.jpg';
+      const {error: eu} = await sb.storage.from('avatars').upload(chemin, blob, {contentType: 'image/jpeg', upsert: true});
+      if (eu) throw eu;
+      const ancienne = moi.photo;
+      const {error} = await sb.from('profils').update({photo: chemin}).eq('id', moi.id);
+      if (error) throw error;
+      if (ancienne) sb.storage.from('avatars').remove([ancienne]);
+      moi.photo = chemin; toast('Photo de profil changée'); vueProfil();
+    } catch (x) { avatar.classList.remove('envoi'); toast(erreurLisible(x)); }
+  });
+  const entete = h('section', {class: 'carte profil-entete'}, avatar, choixPhoto,
+    h('div', {}, h('div', {class: 'ligne-nom'}, h('h1', {}, moi.entreprise || moi.nom || 'Mon compte'),
+        h('button', {type: 'button', class: 'bouton-modifier', 'aria-label': 'Modifier mes informations', onclick: () => { const d = document.getElementById('menu-infos'); if (d) { d.open = true; d.scrollIntoView({behavior: 'smooth', block: 'start'}); } }}, iconePro('stylo'))),
+      moi.entreprise && moi.nom ? h('p', {class: 'meta'}, moi.nom) : null, moi.bio ? h('p', {class: 'profil-bio'}, moi.bio) : null,
       h('div', {class: 'profil-badges'}, h('span', {class: 'badge-role'}, ROLE_ICO[moi.role] + ' ' + ROLES[moi.role]),
         h('span', {class: 'badge-statut ' + (verifie ? 'ok' : 'attente')}, verifie ? '✅ Vérifié' : moi.statut === 'a_verifier' ? '⏳ En vérification' : '⛔ Suspendu')),
       moi.ville || moi.pays ? h('p', {class: 'meta'}, '📍 ' + [moi.ville, moi.pays].filter(Boolean).join(', ')) : null));
@@ -3365,7 +3391,7 @@ function vueProfil() {
   coque('profil', [entete, stats,
     h('h2', {class: 'titre-groupe'}, 'Mon compte'),
     h('div', {class: 'groupe-menu'},
-      menu('👤', 'Mes informations', form),
+      menu('👤', 'Mes informations', form, {id: 'menu-infos'}),
       menu('❤️', 'Mes favoris', favs, {id: 'menu-favoris', nb: nbFav}),
       lien('💶', 'Mon argent et mes reçus', '#portefeuille'),
       moi.role === 'vendeur' ? lien('🏷️', 'Mes produits', '#vendre') : null,
