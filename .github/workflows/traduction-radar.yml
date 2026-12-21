@@ -27,6 +27,7 @@ jobs:
       - name: Vérifier la syntaxe JavaScript
         run: |
           node --check assets/app.js
+          node --check assets/min/app.2026122102.js
           node --input-type=module --check < worker/index.js
       - name: Vérifier les garde-fous
         run: python3 scripts/test_radar_titres_francais.py
