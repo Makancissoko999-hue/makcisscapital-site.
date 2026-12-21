@@ -127,7 +127,7 @@ async function ia(req, env) {
 
 // ---------- Galerie mondiale d'EXEMPLES : l'IA dessine toute seule, au plus 120 images par jour (partie gratuite) ----------
 // Les exemples sont marqués EXEMPLE sur le site et ne sont jamais commandables : ils montrent ce qu'on peut vendre.
-const MAX_IMAGES_JOUR = 150; // ~58 neurones par image (4 étapes ; 6 pour les exemples de la plateforme) : reste dans les 10 000 gratuits
+const MAX_IMAGES_JOUR = 90; // ~58 neurones par image : avec les vidéos (8 images) et les actualités (30 images), on reste sous les 10 000 gratuits par jour
 const V = "v2:"; // version 2 des images (consignes qualité publicitaire)
 async function listeTout(env) {
   const r = await env.ASSETS.fetch(new Request("https://makcisscapital.com/data/exemples-monde.json"));
