@@ -712,3 +712,4 @@ main:has(.assist){padding-bottom:0}
 .tuile-jointe{border-color:#1B2150!important;border-width:2px!important}.tuile-prive small{font-size:.75rem;color:#5B6186}
 .bloc-fiche strong{display:flex;gap:.5rem;align-items:center}.bloc-fiche strong svg{width:20px;height:20px}
 .bloc-appel>strong{display:flex;gap:.5rem;align-items:center}.bloc-appel>strong svg{width:20px;height:20px;flex:none}
+.apres-appel{display:grid;gap:.5rem;border-top:1px solid #DDE1EC;padding-top:.6rem}.apres-appel p{display:flex;gap:.5rem;align-items:center}.apres-appel p svg{width:20px;height:20px;flex:none}.table-recettes{width:100%;border-collapse:collapse;font-size:.92rem}.table-recettes th,.table-recettes td{padding:.45rem .3rem;border-bottom:1px solid #E4E7F0;text-align:right}.table-recettes th:first-child{text-align:left}

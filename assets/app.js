@@ -2735,7 +2735,21 @@ function blocAffairesFondateur() {
       h('div', {class: 'boutons'},
         c.telephone ? h('a', {class: 'bouton bouton-petit bouton-plein', href: 'tel:' + c.telephone}, iconePro('appel'), 'Appeler ' + c.telephone) : null,
         c.site && /^https?:/.test(c.site) ? h('a', {class: 'bouton bouton-petit', href: c.site, target: '_blank', rel: 'noopener'}, iconePro('boutique'), 'Son site') : null),
-      h('details', {}, h('summary', {}, 'Quoi dire au téléphone'), a.fiche && a.fiche.accroche ? h('p', {}, h('strong', {}, 'Pour commencer : '), a.fiche.accroche) : null, h('p', {}, mots), a.fiche && (a.fiche.questions || []).length ? h('div', {}, h('strong', {}, 'Questions à poser'), h('ul', {}, a.fiche.questions.map(q => h('li', {}, q)))) : null, fin ? h('p', {class: 'meta'}, fin) : null));
+      h('details', {}, h('summary', {}, 'Quoi dire au téléphone'), a.fiche && a.fiche.accroche ? h('p', {}, h('strong', {}, 'Pour commencer : '), a.fiche.accroche) : null, h('p', {}, mots), a.fiche && (a.fiche.questions || []).length ? h('div', {}, h('strong', {}, 'Questions à poser'), h('ul', {}, a.fiche.questions.map(q => h('li', {}, q)))) : null, fin ? h('p', {class: 'meta'}, fin) : null),
+      c.telephone ? resultatAppel(a) : null);
+  }
+  // Après l'appel : un seul toucher, et les agents apprennent
+  function resultatAppel(a) {
+    const z = h('div', {class: 'apres-appel'});
+    const note = h('input', {type: 'text', maxlength: 300, placeholder: 'Note (facultatif)', 'aria-label': 'Note sur l’appel'});
+    const dire = async (r, b) => {
+      const tous = z.querySelectorAll('button'); tous.forEach(x => { x.disabled = true; });
+      const {error} = await sb.rpc('noter_appel', {p_affaire: a.id, p_resultat: r, p_note: note.value || null});
+      if (error) { tous.forEach(x => { x.disabled = false; }); return toast(erreurLisible(error)); }
+      z.replaceChildren(h('p', {role: 'status'}, iconePro('ok'), {oui: 'Noté : intéressé. Rouvrez cette page pour lui envoyer le lien d’accord à signer.', rappeler: 'Noté. On vous le rappellera demain.', non: 'Noté. On ne le dérange plus.', mauvais: 'Noté. Ce numéro ne sera plus proposé.'}[r]));
+    };
+    z.append(h('strong', {}, 'Après l’appel'), note, h('div', {class: 'boutons'}, ...[['oui', 'pouce', 'Intéressé'], ['rappeler', 'sablier', 'À rappeler'], ['non', 'croix', 'Non'], ['mauvais', 'alerte', 'Mauvais numéro']].map(([r, i, t]) => h('button', {type: 'button', class: 'bouton bouton-petit', onclick: () => dire(r)}, iconePro(i), t))));
+    return z;
   }
   function carteAffaire(a) {
     const msg = h('div');
@@ -3783,6 +3797,25 @@ function blocChemin(aller) {
   });
   return z;
 }
+// Aujourd'hui : les gestes qui peuvent rapporter, à refaire chaque jour, et ce que chacun donne vraiment
+function blocPlan(aller) {
+  const z = h('div', {class: 'carte pile'}, h('p', {class: 'meta'}, 'Chargement…'));
+  sb.rpc('plan_du_jour').then(({data: d, error}) => {
+    if (error) return z.replaceChildren(alerte(erreurLisible(error)));
+    const R = Object.fromEntries((d.recettes || []).map(r => [r.code, r]));
+    const G = [['appels', 'appel', 'Appeler des vendeurs', d.a_appeler + ' à appeler', () => aller('Affaires du Négociateur')], ['annonces', 'partage', 'Partager des annonces', d.a_partager + ' prête(s), plus bas', () => { const e = document.querySelector('.equipe-tache'); if (e) e.scrollIntoView({behavior: 'smooth', block: 'center'}); else toast('L’équipe prépare les prochaines annonces.'); }],
+      ['demandes', 'loupe', 'Partager « Je cherche »', 'But : 1 demande reçue', () => aller('Ce que les gens cherchent')], ['boutique', 'boutique', 'Mettre un produit en vente', d.cle_cj ? 'Choisir dans la liste CJ' : 'Il manque la clé CJ', () => aller('Centre des revenus (sans stock)')]].filter(([c]) => R[c]);
+    const faits = G.filter(([c]) => R[c].aujourdhui >= R[c].objectif).length;
+    const tete = x => h('tr', {}, ...x.map(t => h('th', {scope: 'col'}, t)));
+    z.replaceChildren(h('div', {class: 'bloc-tete'}, h('h2', {}, iconePro('actualiser'), 'À refaire chaque jour'), h('span', {class: 'pastille-resume'}, faits + ' / ' + G.length)),
+      d.ouverts ? h('button', {type: 'button', class: 'ligne-a-faire', onclick: () => aller('Affaires du Négociateur')}, h('span', {class: 'ico-a-faire'}, iconePro('oeil')), h('strong', {}, String(d.ouverts)), h('span', {}, 'entreprise(s) ont ouvert l’accord : appelez-les d’abord'), h('span', {class: 'fleche-a-faire'}, '›')) : null,
+      ...G.map(([c, i, t, s, f]) => { const r = R[c], ok = r.aujourdhui >= r.objectif; return h('div', {class: 'chemin-etape' + (ok ? ' fait' : ' suivante')}, h('span', {class: 'chemin-num'}, iconePro(ok ? 'ok' : i)), h('div', {}, h('strong', {}, t), h('p', {class: 'meta'}, r.aujourdhui + ' / ' + r.objectif + ' aujourd’hui · ' + s)), h('button', {type: 'button', class: 'bouton bouton-petit' + (ok ? '' : ' bouton-plein'), onclick: f}, 'Ouvrir')); }),
+      h('details', {}, h('summary', {}, 'Ce qui rapporte vraiment'), h('table', {class: 'table-recettes'}, h('thead', {}, tete(['Façon', 'Essais', 'Intérêt', 'Gagnés'])), h('tbody', {}, d.recettes.map(r => h('tr', {}, h('th', {scope: 'row'}, r.nom), h('td', {}, String(r.essais)), h('td', {}, String(r.signes)), h('td', {}, String(r.gagnes))))))),
+      h('details', {}, h('summary', {}, 'Leçons de l’Académie'), ...(d.lecons.length ? d.lecons.map(l => { const u = (/Source : (https:\/\/\S+)/.exec(l.contenu) || [])[1]; return h('p', {}, u ? h('a', {href: u, target: '_blank', rel: 'noopener'}, l.titre) : l.titre, h('span', {class: 'meta'}, ' · ' + l.source)); }) : [h('p', {class: 'meta'}, 'Les prochaines leçons arrivent demain matin.')])),
+      h('details', {}, h('summary', {}, 'Registre · ' + d.trace.lignes + ' événement(s) · ' + (d.trace.anomalies ? d.trace.anomalies + ' anomalie(s)' : 'intact')), h('div', {class: 'equipe-fil'}, d.journal.map(j => h('p', {class: 'equipe-bulle'}, h('strong', {}, j.acteur), h('span', {}, [j.action, j.cible, j.detail].filter(Boolean).join(' · ')), h('small', {}, new Date(j.le).toLocaleString('fr-FR', {dateStyle: 'short', timeStyle: 'short'})))))));
+  });
+  return z;
+}
 // L'équipe : chaque agent passe son travail au suivant ; à la fin, une annonce vraie à partager, dont on mesure le résultat
 function blocEquipe() {
   const z = h('div', {class: 'carte pile'}, h('p', {class: 'meta'}, 'Chargement…'));
@@ -4237,7 +4270,7 @@ async function vuePrive(cible) {
     barrePrive, introOnglet, sommaire,
     h('section', {class: 'sect-prive tableau-prive', 'data-onglet': 'tableau'},
       h('div', {class: 'carte pile bloc-acces'}, h('div', {class: 'bloc-tete'}, h('h2', {}, iconePro('boussole'), 'Accès rapide')), raccourcis),
-      blocPlateformes(() => allerSection('Centre des revenus (sans stock)')), aFaire, blocChemin(t => allerSection(t)), blocEquipe(),
+      blocPlan(t => allerSection(t)), blocPlateformes(() => allerSection('Centre des revenus (sans stock)')), aFaire, blocChemin(t => allerSection(t)), blocEquipe(),
       vueEnsemble, missionsJour, blocEnvoiEmails(), blocBudgetIA(), blocPush(),
       h('p', {class: 'meta note-prive'}, iconePro('cadenas'), 'Visible par vous seul : la base refuse ces données à tout autre compte.')),
     ...section('Centre de contrôle', 'agents', centreControle()),
