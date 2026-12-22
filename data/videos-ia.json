@@ -1,5 +1,33 @@
 [
  {
+  "id": "depart-fournisseurs",
+  "type": "fonction",
+  "titre": "Fournisseurs : trouvez des acheteurs",
+  "icone": "🏭",
+  "lien": "app.html#inscription-vendeur",
+  "legende": "Fournisseurs : trouvez des acheteurs — Nos radars lisent les achats publics · On trouve ceux qui vous concernent · On vous met en relation · Vous vendez en grande quantité. makcisscapital.com",
+  "hashtags": "#MAKCISS #MAXISTV #commerce #entrepreneur #afrique #vendre #acheter",
+  "video": "tv/ia/depart-fournisseurs.mp4",
+  "image": "tv/ia/depart-fournisseurs.jpg",
+  "duree": 15.8,
+  "produit_id": null,
+  "cree": "2026-12-22T02:09:42Z"
+ },
+ {
+  "id": "depart-maxistv",
+  "type": "fonction",
+  "titre": "MAXIS TV : le marché en vidéo",
+  "icone": "📺",
+  "lien": "tv.html",
+  "legende": "MAXIS TV : le marché en vidéo — Le marché du monde en vidéo · Partout avec vous · En famille · Regardez, partagez, achetez. makcisscapital.com",
+  "hashtags": "#MAKCISS #MAXISTV #commerce #entrepreneur #afrique #vendre #acheter",
+  "video": "tv/ia/depart-maxistv.mp4",
+  "image": "tv/ia/depart-maxistv.jpg",
+  "duree": 15.8,
+  "produit_id": null,
+  "cree": "2026-12-22T02:09:35Z"
+ },
+ {
   "id": "depart-livreur",
   "type": "fonction",
   "titre": "Devenez livreur MAKCISS",
