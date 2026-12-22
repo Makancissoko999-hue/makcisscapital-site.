@@ -63,7 +63,7 @@ async function copierPhoto(pid: string, url: string | null): Promise<string | nu
   } catch { return null; }
 }
 async function traduire(textes: string[], secret: string, langue = "fr"): Promise<string[]> {
-  try { const r = await fetch("https://makcisscapital-site.makancissoko999.workers.dev/api/traduire-lot", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ secret, langue, textes }), signal: AbortSignal.timeout(30000) }); const d = await r.json(); return d.traductions?.length === textes.length ? d.traductions : textes; } catch { return textes; }
+  try { const r = await fetch("https://makcisscapital-site.makancissoko999.workers.dev/api/traduire-lot", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ secret, langue, textes }), signal: AbortSignal.timeout(20000) }); const d = await r.json(); return d.traductions?.length === textes.length ? d.traductions : textes; } catch { return textes; }
 }
 Deno.serve(async (req) => {
   if (req.method !== "POST") return new Response("Méthode refusée", { status: 405 });
@@ -81,7 +81,10 @@ Deno.serve(async (req) => {
     const dv = await (await fetch("https://makcisscapital.com/data/devises.json", { signal: AbortSignal.timeout(10000) })).json(), usd = Number(dv.taux?.USD); if (!(usd > 0.5 && usd < 2)) throw new Error("taux du dollar indisponible");
     const debut = Date.now(), lignes: O[] = []; let erreurs = 0;
     const { data: anciens } = await sb.rpc("cj_a_verifier");
-    for (const a of anciens ?? []) { if (Date.now() - debut > 50000) break; try { const e = await etudier({ pid: a.pid, titre: a.titre_original, titreFr: a.titre, categorie: a.categorie, entrepot: a.entrepot, destination: a.destination, image: a.image, listes: a.listes }, usd); if (e && !e.refus) lignes.push(e); } catch { erreurs++; } }
+    for (const a of anciens ?? []) { if (Date.now() - debut > 40000) break; try { const e = await etudier({ pid: a.pid, titre: a.titre_original, titreFr: a.titre, categorie: a.categorie, entrepot: a.entrepot, destination: a.destination, image: a.image, listes: a.listes }, usd); if (e && !e.refus) lignes.push(e); } catch { erreurs++; } }
+    // On enregistre à chaque étape : la fonction est coupée au bout de 150 secondes
+    const reste = () => 118000 - (Date.now() - debut), deposer = async (l: O[]) => { if (!l.length) return; const { error } = await sb.rpc("cj_deposer", { p_lignes: l }); if (error) throw new Error(error.message); };
+    await deposer(lignes);
     const tour = Math.floor(Date.now() / 216e5), vus = new Set<string>(); const nouveaux: O[] = [];
     // D'abord ce que de vraies personnes ont demandé, traduit pour CJ ; ensuite nos idées
     const { data: voulu } = await sb.rpc("cj_idees", { p_max: 2 }); const enAnglais = voulu?.length ? await traduire(voulu, s.valeur, "en") : [];
@@ -89,27 +92,28 @@ Deno.serve(async (req) => {
     const plan: { mot?: string; entrepot: string; page: number }[] = [...enAnglais.flatMap((mot) => [{ mot, entrepot: "ES", page: 1 }, { mot, entrepot: "DE", page: 1 }]), { entrepot: "DE", page: 1 + (tour % 20) }, { entrepot: "ES", page: 1 + (tour % 15) }, { entrepot: "FR", page: 1 }, { entrepot: "DE", page: 1 + ((tour + 7) % 20) }];
     const pertes = { lus: 0, interdits: 0, sans_stock: 0, sans_transport: 0, trop_chers: 0 };
     for (const { mot, entrepot, page } of plan) {
-      if (Date.now() - debut > 95000 || nouveaux.length >= 12) break; let l: O[] = [];
+      if (Date.now() - debut > 60000 || nouveaux.length >= 8) break; let l: O[] = [];
       try { const d = await cj("product/listV2?page=" + page + "&size=50&orderBy=1&sort=desc&startSellPrice=2&endSellPrice=40&countryCode=" + entrepot + "&startWarehouseInventory=20" + (mot ? "&keyWord=" + encodeURIComponent(mot) : "")); l = (d.content ?? []).flatMap((c: O) => c.productList ?? []); } catch { erreurs++; continue; }
       let pris = 0, essais = 0;
-      for (const p of l) { const titre = String(p.nameEn ?? "").trim(); if (pris >= 4 || essais >= 9 || Date.now() - debut > 105000) break; pertes.lus++;
+      for (const p of l) { const titre = String(p.nameEn ?? "").trim(); if (pris >= 4 || essais >= 9 || Date.now() - debut > 68000) break; pertes.lus++;
         if (!titre || INTERDIT.test(titre) || refuses.has(String(p.categoryId)) || vus.has(String(p.id))) { pertes.interdits++; continue; } vus.add(String(p.id)); essais++;
         try { const e = await etudier({ pid: String(p.id), titre, categorie: 'Autre', entrepot, image: p.bigImage, listes: Number(p.listedNum) || 0 }, usd); if (e?.refus === 'rayon') { pertes.interdits++; if (e.cat) refuses.add(String(e.cat)); essais--; } else if (e?.refus === 'transport') pertes.sans_transport++; else if (!e || e.refus || e.stock < 10) pertes.sans_stock++; else if (e.prix_conseille > 79) pertes.trop_chers++; else { nouveaux.push(e); pris++; } } catch { erreurs++; } }
     }
+    await deposer(nouveaux);
     // Les noms restés en anglais (IA fatiguée ce jour-là) sont retraduits au passage suivant
     const anglais = lignes.filter((l) => l.titre === String(l.titre_original).slice(0, 140)); if (anglais.length) { const t2 = await traduire(anglais.map((l) => l.titre_original), s.valeur); anglais.forEach((l, i) => (l.titre = t2[i].slice(0, 140))); }
     if (nouveaux.length) { const tr = await traduire(nouveaux.map((n) => n.titre_original), s.valeur); nouveaux.forEach((n, i) => (n.titre = tr[i].slice(0, 140))); const av = nouveaux.filter((n) => n.variante); if (av.length) { const tv = await traduire(av.map((n) => n.variante), s.valeur); av.forEach((n, i) => (n.variante = tv[i].slice(0, 80))); } }
     // Photos et description en français : une seule fois par produit, et tant qu'elles manquent
     const incomplets = [...nouveaux, ...lignes.filter((l) => (anciens ?? []).find((a: O) => a.pid === l.pid)?.incomplet)].slice(0, 12);
-    for (let i = 0; i < incomplets.length; i += 3) await Promise.all(incomplets.slice(i, i + 3).map(async (n) => { n.photos = await copierPhotos(n.pid, n.images); n.photo = n.photos[0] ?? null; }));
-    const aDire = incomplets.filter((n) => n.texte); for (let i = 0; i < aDire.length; i += 4) { const g = aDire.slice(i, i + 4), t = await traduire(g.map((n) => n.texte), s.valeur); g.forEach((n, k) => { if (t[k] && t[k] !== n.texte) n.description = t[k]; }); }
+    for (let i = 0; i < incomplets.length; i += 3) if (reste() > 20000) await Promise.all(incomplets.slice(i, i + 3).map(async (n) => { n.photos = await copierPhotos(n.pid, n.images); n.photo = n.photos[0] ?? null; }));
+    const aDire = incomplets.filter((n) => n.texte); for (let i = 0; i < aDire.length; i += 4) { if (reste() < 25000) break; const g = aDire.slice(i, i + 4), t = await traduire(g.map((n) => n.texte), s.valeur); g.forEach((n, k) => { if (t[k] && t[k] !== n.texte) n.description = t[k]; }); }
     for (const l of [...lignes, ...nouveaux]) { delete l.images; delete l.texte; }
-    const { error } = await sb.rpc("cj_deposer", { p_lignes: [...lignes, ...nouveaux] }); if (error) throw new Error(error.message);
+    await deposer([...lignes, ...nouveaux]);
     // Produits en vente livrés en Espagne : fiche espagnole, une seule fois (sert aux publicités et à la page)
     let espagnol = 0; try {
       const { data: v } = await sb.from("cj_produits").select("produit_id,titre,description").eq("statut", "publie").eq("destination", "ES").not("produit_id", "is", null).not("description", "is", null).limit(60);
       const { data: faits } = await sb.from("produits_langue").select("produit_id").eq("langue", "es"); const deja = new Set((faits ?? []).map((x) => x.produit_id)), aFaire = (v ?? []).filter((x) => !deja.has(x.produit_id)).slice(0, 4);
-      if (aFaire.length) { const src = aFaire.flatMap((x) => [x.titre, x.description]), t = await traduire(src, s.valeur, "es"); const lignesEs = aFaire.map((x, i) => ({ produit_id: x.produit_id, langue: "es", titre: t[2 * i], description: t[2 * i + 1] })).filter((l, i) => l.titre && l.description && l.description !== aFaire[i].description); if (lignesEs.length) { const { error: ee } = await sb.from("produits_langue").upsert(lignesEs, { onConflict: "produit_id,langue" }); if (!ee) espagnol = lignesEs.length; } }
+      if (aFaire.length && reste() > 8000) { const src = aFaire.flatMap((x) => [x.titre, x.description]), t = await traduire(src, s.valeur, "es"); const lignesEs = aFaire.map((x, i) => ({ produit_id: x.produit_id, langue: "es", titre: t[2 * i], description: t[2 * i + 1] })).filter((l, i) => l.titre && l.description && l.description !== aFaire[i].description); if (lignesEs.length) { const { error: ee } = await sb.from("produits_langue").upsert(lignesEs, { onConflict: "produit_id,langue" }); if (!ee) espagnol = lignesEs.length; } }
     } catch { /* prochaine fois */ }
     await etat(nouveaux.length + " produit(s) trouvé(s) en Europe · " + lignes.length + " vérifié(s)" + (erreurs ? " · " + erreurs + " lecture(s) ratée(s)" : ""), nouveaux.length + lignes.length || !erreurs ? "ok" : "echec");
     return Response.json({ nouveaux: nouveaux.length, verifies: lignes.length, erreurs, pertes, espagnol });
