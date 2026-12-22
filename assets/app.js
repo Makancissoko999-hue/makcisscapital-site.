@@ -3820,6 +3820,44 @@ function blocChemin(aller) {
   });
   return z;
 }
+// La tournée : aller voir les commerces de Jerez, un par un, avec quoi dire en espagnol
+function blocTournee() {
+  const z = h('div', {class: 'pile'}, h('p', {class: 'meta'}, 'Chargement…')); let ici = null, tout = false;
+  const DIRE = {beaute: ['¿Tiene clientas que pagan más tarde? Con esto lo apunta en el móvil y ellas ven lo que queda.', 'Avez-vous des clientes qui paient plus tard ? Vous le notez dans le téléphone et elles voient ce qui reste.'],
+    bar: ['¿Tiene clientes habituales con cuenta abierta? Con esto no se pierde nada: cada uno ve lo que debe.', 'Avez-vous des habitués avec une ardoise ? Avec ça rien ne se perd : chacun voit ce qu’il doit.'],
+    alimentation: ['¿Todavía apunta lo que le deben en una libreta? Aquí lo tiene en el móvil y le avisa si se retrasan.', 'Notez-vous encore les dettes sur un cahier ? Ici c’est dans le téléphone, et il vous prévient des retards.'],
+    mode: ['¿Le reservan ropa o pagan en varias veces? Aquí apunta cada pago y el cliente ve lo que queda.', 'On vous réserve des habits ou on paie en plusieurs fois ? Notez chaque paiement, le client voit ce qui reste.'],
+    reparation: ['Cuando entrega un trabajo, ¿siempre le pagan todo? Aquí hace el recibo y apunta lo que queda.', 'Quand vous rendez un travail, on vous paie toujours tout ? Ici vous faites le reçu et notez ce qui reste.'],
+    autre: ['¿Cómo apunta sus ventas y lo que le deben? Esto lo hace en el móvil, gratis.', 'Comment notez-vous vos ventes et vos dettes ? Ceci le fait dans le téléphone, gratuitement.']};
+  const GENRE = {beaute: 'Coiffure et beauté', bar: 'Bar ou café', alimentation: 'Alimentation', mode: 'Habits et mode', reparation: 'Réparation et matériel', autre: 'Commerce'};
+  const carte = l => 'https://www.google.com/maps/dir/?api=1&travelmode=walking&destination=' + l.lat + ',' + l.lon;
+  function montrerQR() {
+    const f = h('dialog', {class: 'carte tournee-qr'}, h('h2', {}, 'Tu negocio en tu teléfono'), h('img', {src: 'assets/qr-petit-commerce.svg', alt: 'Code QR vers la page petit commerce', width: 260, height: 260}), h('p', {}, 'Apunte con la cámara de su móvil. Gratis.'), h('button', {type: 'button', class: 'bouton bouton-plein', onclick: () => { f.close(); f.remove(); }}, 'Fermer'));
+    document.body.append(f); f.addEventListener('close', () => f.remove()); f.showModal();
+  }
+  async function noter(l, r, demander) {
+    let note = null; if (demander) { note = prompt('Une note ? (prénom, jour pour revenir…)', l.note || ''); if (note === null) return; }
+    const {error} = await sb.rpc('tournee_noter', {p_osm: l.osm, p_resultat: r, p_note: note}); if (error) return toast(erreurLisible(error)); ici = null; toast('Noté'); charger();
+  }
+  function etape(l, i) {
+    const d = DIRE[l.genre] || DIRE.autre;
+    return h('article', {class: 'carte pile'}, h('div', {class: 'bloc-tete'}, h('h3', {}, l.nom), h('span', {class: 'pastille-resume'}, l.metres < 1000 ? 'à ' + l.metres + ' m' : 'à ' + (l.metres / 1000).toLocaleString(LOC, {maximumFractionDigits: 1}) + ' km')),
+      h('p', {class: 'meta'}, [GENRE[l.genre] || GENRE.autre, l.adresse, l.deja ? 'À revoir' : null, l.note].filter(Boolean).join(' · ')),
+      i ? null : h('blockquote', {class: 'tournee-dire'}, h('p', {lang: 'es'}, h('strong', {}, '« Hola, buenas. Vivo aquí en Jerez y he hecho una aplicación para comercios. ' + d[0] + ' ¿Le enseño dos minutos? »')), h('p', {class: 'meta'}, 'Bonjour. J’habite ici à Jerez et j’ai fait une application pour les commerces. ' + d[1] + ' Je vous montre deux minutes ?')),
+      h('div', {class: 'actions'}, h('a', {class: 'bouton bouton-petit', href: carte(l), target: '_blank', rel: 'noopener'}, iconePro('repere'), 'Y aller'), i ? null : h('button', {type: 'button', class: 'bouton bouton-petit', onclick: montrerQR}, iconePro('mobile'), 'Montrer le code')),
+      i ? null : h('div', {class: 'actions'}, h('button', {type: 'button', class: 'bouton bouton-petit bouton-plein', onclick: () => noter(l, 'inscrit', true)}, iconePro('ok'), 'Inscrit'), h('button', {type: 'button', class: 'bouton bouton-petit', onclick: () => noter(l, 'interesse', true)}, iconePro('pouce'), 'Intéressé'), h('button', {type: 'button', class: 'bouton bouton-petit', onclick: () => noter(l, 'repasser', true)}, iconePro('actualiser'), 'Repasser'), h('button', {type: 'button', class: 'bouton bouton-petit', onclick: () => noter(l, 'non')}, iconePro('croix'), 'Non'), h('button', {type: 'button', class: 'bouton bouton-petit', onclick: () => noter(l, 'ferme')}, 'N’existe plus')));
+  }
+  async function charger() {
+    const {data: d, error} = await sb.rpc('tournee', ici ? {p_lat: ici[0], p_lon: ici[1]} : {}); if (error || !d) return z.replaceChildren(alerte(erreurLisible(error || {message: 'Réessayez dans un instant'})));
+    z.replaceChildren(...[h('div', {class: 'stats'}, ...[[d.aujourdhui + ' / 3', 'visites aujourd’hui'], [d.vus, 'commerces vus'], [d.reste, 'encore à voir']].map(([n, t]) => h('div', {class: 'stat'}, h('strong', {}, String(n)), h('span', {}, t)))),
+      h('button', {type: 'button', class: 'bouton', onclick: e => { if (!navigator.geolocation) return toast('Position indisponible'); e.currentTarget.disabled = true; const b = e.currentTarget; navigator.geolocation.getCurrentPosition(p => { ici = [p.coords.latitude, p.coords.longitude]; const J = ici[0] > 36.5 && ici[0] < 36.9 && ici[1] > -6.4 && ici[1] < -5.9; if (!J) { ici = null; b.disabled = false; return toast('Vous n’êtes pas à Jerez : la route part du centre'); } charger(); }, () => { b.disabled = false; toast('Autorisez la position dans le navigateur'); }, {timeout: 10000}); }}, iconePro('repere'), 'Partir d’où je suis'),
+      ...(d.route.length ? d.route.slice(0, tout ? 8 : 3).map(etape) : [vide('La liste arrive', 'L’agent lit la carte de Jerez. Revenez dans quelques minutes.')]),
+      d.route.length > 3 && !tout ? h('button', {type: 'button', class: 'bouton', onclick: () => { tout = true; charger(); }}, 'Voir la suite de la route') : null,
+      d.suivis.length ? h('details', {open: true}, h('summary', {}, 'À suivre (' + d.suivis.length + ')'), ...d.suivis.map(l => h('div', {class: 'entreprise-ligne'}, h('span', {}, l.nom, h('small', {class: 'meta'}, ' · ' + [l.statut === 'inscrit' ? 'Inscrit' : 'Intéressé', l.adresse, l.note].filter(Boolean).join(' · '))), h('a', {class: 'bouton bouton-petit', href: carte(l), target: '_blank', rel: 'noopener'}, 'Y aller')))) : null,
+      h('p', {class: 'meta'}, 'Votre position sert seulement à calculer la route : elle n’est pas gardée. Commerces : © ', h('a', {href: 'https://www.openstreetmap.org/copyright', target: '_blank', rel: 'noopener'}, 'contributeurs OpenStreetMap'), '. Un magasin peut avoir changé.')].filter(Boolean));
+  }
+  charger(); return z;
+}
 // Radars VIP : un radar par secteur et par pays ; les entreprises s'inscrivent, le VIP se paie au mois
 function blocRadars() {
   const z = h('div', {class: 'pile'}, h('p', {class: 'meta'}, 'Chargement…')), prixTxt = v => argent(v, 'EUR');
@@ -3874,7 +3912,7 @@ function blocPlan(aller) {
   sb.rpc('plan_du_jour').then(({data: d, error}) => {
     if (error) return z.replaceChildren(alerte(erreurLisible(error)));
     const R = Object.fromEntries((d.recettes || []).map(r => [r.code, r]));
-    const G = [['appels', 'appel', 'Appeler des vendeurs', d.a_appeler + ' à appeler', () => aller('Affaires du Négociateur')], ['annonces', 'partage', 'Partager des annonces', 'Produits et matériel', () => aller('Ventes et publicités')],
+    const G = [['tournee', 'repere', 'Aller voir des commerces', 'Phrase en espagnol prête', () => aller('Ma tournée des commerces')], ['appels', 'appel', 'Appeler des vendeurs', d.a_appeler + ' à appeler', () => aller('Affaires du Négociateur')], ['annonces', 'partage', 'Partager des annonces', 'Produits et matériel', () => aller('Ventes et publicités')],
       ['demandes', 'loupe', 'Partager « Je cherche »', 'But : 1 demande reçue', () => aller('Ce que les gens cherchent')], ['boutique', 'boutique', 'Mettre un produit en vente', d.cle_cj ? 'Choisir dans la liste CJ' : 'Il manque la clé CJ', () => aller('Produits CJ (vente sans stock)')]].filter(([c]) => R[c]);
     const faits = G.filter(([c]) => R[c].aujourdhui >= R[c].objectif).length;
     const tete = x => h('tr', {}, ...x.map(t => h('th', {scope: 'col'}, t)));
@@ -3953,7 +3991,7 @@ function blocAides() {
   };
   charger(); return z;
 }
-const SECTION_COURTE = {radars: 'Radars VIP', entreprise: 'Mon entreprise', ventes: 'Ventes et publicités', cj: 'Produits CJ (vente sans stock)', besoins: 'Ce que les gens cherchent', aides: 'Aides demandées', assistance: 'Assistance : questions des membres', confiance: 'Confiance des comptes', entreprises: 'Entreprises à vérifier', revenus: 'Centre des revenus (sans stock)', tvmembres: 'Vidéos MAXIS TV à valider', signalements: 'Signalements', videos: 'Vidéos et affiches de l’IA', materiel: 'Matériel confié : trouver l’acheteur', prospection: 'Prospection : commerces et livraison', boutiques: 'Boutiques partenaires (vente sans stock)', negociateur: 'Affaires du Négociateur', argent: 'Argent', identites: 'Identités à contrôler', produits: 'Produits à valider', agents: 'Agents'};
+const SECTION_COURTE = {tournee: 'Ma tournée des commerces', radars: 'Radars VIP', entreprise: 'Mon entreprise', ventes: 'Ventes et publicités', cj: 'Produits CJ (vente sans stock)', besoins: 'Ce que les gens cherchent', aides: 'Aides demandées', assistance: 'Assistance : questions des membres', confiance: 'Confiance des comptes', entreprises: 'Entreprises à vérifier', revenus: 'Centre des revenus (sans stock)', tvmembres: 'Vidéos MAXIS TV à valider', signalements: 'Signalements', videos: 'Vidéos et affiches de l’IA', materiel: 'Matériel confié : trouver l’acheteur', prospection: 'Prospection : commerces et livraison', boutiques: 'Boutiques partenaires (vente sans stock)', negociateur: 'Affaires du Négociateur', argent: 'Argent', identites: 'Identités à contrôler', produits: 'Produits à valider', agents: 'Agents'};
 const idSection = t => 'sect-' + t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
 // ---------- Vidéos et affiches fabriquées par l'IA : le fondateur publie en un toucher ----------
@@ -4300,9 +4338,9 @@ async function vuePrive(cible) {
     'Matériel confié : trouver l’acheteur': 'affaires', 'Affaires du Négociateur': 'affaires', 'Radar privé': 'affaires', 'Recherches des acheteurs': 'affaires',
     'Vidéos MAXIS TV à valider': 'valider', 'Vidéos et affiches de l’IA': 'contenus', 'Identités à contrôler': 'valider', 'Confiance des comptes': 'valider', 'Entreprises à vérifier': 'valider', 'Assistance : questions des membres': 'affaires', 'Signalements': 'valider', 'Produits à valider': 'valider', 'Publicités à valider': 'valider',
     'Textes prêts à poster': 'contenus', 'Académie': 'contenus', 'Actualités': 'contenus', 'Partenariats': 'contenus', 'Ambassadeurs (qui fait venir du monde)': 'contenus',
-    'Radars VIP': 'affaires', 'Ce que les gens cherchent': 'affaires', 'Aides demandées': 'affaires', 'Argent': 'argent', 'Centre des revenus (sans stock)': 'argent', 'Boutiques partenaires (vente sans stock)': 'affaires', 'Prospection : commerces et livraison': 'affaires', 'Agents': 'systeme', 'Journal des actions sensibles': 'systeme', 'Sauvegarde de mon compte': 'systeme', 'IA générative': 'systeme', 'Atelier de construction': 'systeme'};
+    'Ma tournée des commerces': 'affaires', 'Radars VIP': 'affaires', 'Ce que les gens cherchent': 'affaires', 'Aides demandées': 'affaires', 'Argent': 'argent', 'Centre des revenus (sans stock)': 'argent', 'Boutiques partenaires (vente sans stock)': 'affaires', 'Prospection : commerces et livraison': 'affaires', 'Agents': 'systeme', 'Journal des actions sensibles': 'systeme', 'Sauvegarde de mon compte': 'systeme', 'IA générative': 'systeme', 'Atelier de construction': 'systeme'};
   // Chaque partie est une ligne repliée (icône + titre) : on l'ouvre d'un toucher, rien ne se mélange.
-  const ICO_SECTION = {'Radars VIP': 'boussole', 'Ce que les gens cherchent': 'loupe', 'Aides demandées': 'main', 'Matériel confié : trouver l’acheteur': 'loupe', 'Prospection : commerces et livraison': 'courrier', 'Boutiques partenaires (vente sans stock)': 'boutique', 'Affaires du Négociateur': 'bulle', 'Recherches des acheteurs': 'loupe', 'Radar privé': 'boussole',
+  const ICO_SECTION = {'Ma tournée des commerces': 'repere', 'Radars VIP': 'boussole', 'Ce que les gens cherchent': 'loupe', 'Aides demandées': 'main', 'Matériel confié : trouver l’acheteur': 'loupe', 'Prospection : commerces et livraison': 'courrier', 'Boutiques partenaires (vente sans stock)': 'boutique', 'Affaires du Négociateur': 'bulle', 'Recherches des acheteurs': 'loupe', 'Radar privé': 'boussole',
     'Centre de contrôle': 'personne', 'Sauvegarde de mon compte': 'disquette', 'Alertes des agents': 'alerte', 'Agents': 'robot', 'Journal des actions sensibles': 'liste', 'IA générative': 'etincelle', 'Atelier de construction': 'engrenage',
     'Vidéos et affiches de l’IA': 'film', 'Textes prêts à poster': 'stylo', 'Académie': 'livre', 'Partenariats': 'accord', 'Ambassadeurs (qui fait venir du monde)': 'porte-voix', 'Actualités': 'globe',
     'Centre des revenus (sans stock)': 'billet', 'Argent': 'carte', 'Identités à contrôler': 'bouclier', 'Confiance des comptes': 'bouclier', 'Entreprises à vérifier': 'usine', 'Assistance : questions des membres': 'bouee', 'Signalements': 'alerte', 'Produits à valider': 'colis', 'Publicités à valider': 'porte-voix', 'Vidéos MAXIS TV à valider': 'ecran'};
@@ -4333,7 +4371,7 @@ async function vuePrive(cible) {
     if (el) setTimeout(() => { el.scrollIntoView({behavior: 'smooth', block: 'start'}); el.classList.add('sect-eclair'); setTimeout(() => el.classList.remove('sect-eclair'), 1800); }, 60);
   };
   // Raccourcis en grandes icônes : on comprend sans lire
-  const RACCOURCIS = [['📡', 'Radars VIP', 'Radars VIP'], ['📣', 'Ventes et pub', 'Ventes et publicités'], ['💰', 'Plateformes', 'Centre des revenus (sans stock)'], ['🔎', 'Demandes', 'Ce que les gens cherchent'], ['🎬', 'Vidéos IA', 'Vidéos et affiches de l’IA'], ['🤝', 'Entreprises', 'Prospection : commerces et livraison'], ['🏪', 'Boutiques partenaires', 'Boutiques partenaires (vente sans stock)'],
+  const RACCOURCIS = [['📍', 'Ma tournée', 'Ma tournée des commerces'], ['📡', 'Radars VIP', 'Radars VIP'], ['📣', 'Ventes et pub', 'Ventes et publicités'], ['💰', 'Plateformes', 'Centre des revenus (sans stock)'], ['🔎', 'Demandes', 'Ce que les gens cherchent'], ['🎬', 'Vidéos IA', 'Vidéos et affiches de l’IA'], ['🤝', 'Entreprises', 'Prospection : commerces et livraison'], ['🏪', 'Boutiques partenaires', 'Boutiques partenaires (vente sans stock)'],
     ['💬', 'Négociateur', 'Affaires du Négociateur'], ['🛡️', 'Identités', 'Identités à contrôler'], ['📦', 'Produits', 'Produits à valider'], ['💶', 'Argent', 'Argent'], ['🤖', 'Agents', 'Agents'], ['📚', 'Académie', 'Académie'], ['🆘', 'Assistance', 'Assistance : questions des membres']];
   const raccourcis = h('div', {class: 'raccourcis-prive'}, ...RACCOURCIS.map(([ico, nom, titre]) => h('button', {type: 'button', class: 'tuile-prive', onclick: () => allerSection(titre)}, h('span', {class: 'tuile-prive-ico', 'aria-hidden': 'true'}, ico), h('span', {}, nom))),
     h('a', {class: 'tuile-prive', href: '#vendeur/' + moi.id}, h('span', {class: 'tuile-prive-ico', 'aria-hidden': 'true'}, '🏪'), h('span', {}, 'Ma boutique')),
@@ -4421,6 +4459,7 @@ async function vuePrive(cible) {
       h('p', {class: 'meta note-prive'}, iconePro('cadenas'), 'Visible par vous seul : la base refuse ces données à tout autre compte.')),
     ...section('Centre de contrôle', 'agents', centreControle()),
     ...section('Matériel confié : trouver l’acheteur', 'chercher', blocMateriel()),
+    ...section('Ma tournée des commerces', 'chercher', blocTournee()),
     ...section('Radars VIP', 'chercher', blocRadars()),
     ...section('Ce que les gens cherchent', 'chercher', blocBesoins()),
     ...section('Aides demandées', 'chercher', blocAides()),
