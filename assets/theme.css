@@ -484,3 +484,15 @@ body{background:var(--fond);color:var(--encre);-webkit-font-smoothing:antialiase
 .accueil-vitrine{background:#0E1638!important;background-image:none!important}
 .accueil-vitrine::before,.accueil-vitrine::after{display:none!important}
 .accueil-direct .point-direct{background:#7C86B8!important;box-shadow:none!important;animation:none!important}
+/* Assistance MAKCISS */
+.fil-assistance{gap:.6rem;margin-bottom:1rem}
+.msg-assist{max-width:85%;padding:.6rem .8rem;border-radius:16px;background:#fff;border:1px solid #E3E6EF;display:grid;gap:.2rem}
+.msg-assist p{margin:0;white-space:pre-wrap}
+.msg-assist.de-membre{justify-self:end;background:#1B2150;color:#fff;border-color:#1B2150}
+.msg-assist.de-membre .meta{color:#C9CEE3}
+.msg-assist.de-fondateur{border-color:#1B2150;box-shadow:inset 3px 0 0 #1B2150}
+.msg-assist.en-attente{opacity:.65}
+.form-assistance{display:grid;grid-template-columns:1fr auto;gap:.5rem;align-items:end;margin-bottom:.5rem}
+
+.fil-assistance{display:grid}
+.msg-assist .meta{font-size:.75rem}
