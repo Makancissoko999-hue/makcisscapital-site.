@@ -90,7 +90,7 @@
       partager(o.titre, lienPartage);
     });
     act.appendChild(part);
-    if (!app) { var ins = el('a', 'tv-bouton tv-bouton-ico tv-inscrire'); ins.href = 'app.html#inscription'; ins.innerHTML = ico('inscrire') + '<span class="tv-libelle">Inscription gratuite</span>'; ins.setAttribute('aria-label', 'Inscription gratuite'); act.appendChild(ins); }
+    if (!app) { var ins = el('a', 'tv-bouton tv-bouton-ico tv-inscrire'); ins.href = 'app.html#inscription'; ins.innerHTML = ico('inscrire') + '<span class="tv-libelle">S’inscrire</span>'; ins.setAttribute('aria-label', 'Inscription gratuite'); act.appendChild(ins); }
     c.appendChild(act);
     return c;
   }

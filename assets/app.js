@@ -345,7 +345,7 @@ async function vueCatalogue() {
   const q = h('input', {type: 'search', placeholder: 'Rechercher un produit', 'aria-label': 'Rechercher un produit'});
   const cat = {value: ''};
   const tuiles = h('div', {class: 'tuiles-app', role: 'group', 'aria-label': 'Catégories'},
-    [['', 'Tout', '<rect x="10" y="10" width="14" height="14" rx="3" fill="#15204B"/><rect x="28" y="10" width="14" height="14" rx="3" fill="#E0A100"/><rect x="10" y="28" width="14" height="14" rx="3" fill="#E0A100"/><rect x="28" y="28" width="14" height="14" rx="3" fill="#15204B"/>']]
+    [['', 'Tout', '<g fill="none" stroke="#1B2150" stroke-width="2.4" stroke-linejoin="round"><rect x="10" y="10" width="13" height="13" rx="2.5"/><rect x="29" y="10" width="13" height="13" rx="2.5"/><rect x="10" y="29" width="13" height="13" rx="2.5"/><rect x="29" y="29" width="13" height="13" rx="2.5"/></g>']]
       .concat(window.MAK_CATEGORIES || []).map(([valeur, court, svg]) => {
         const b = h('button', {type: 'button', class: 'tuile-app', 'aria-pressed': String(valeur === ''), onclick: () => {
           cat.value = valeur; tuiles.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); charger();
@@ -2486,7 +2486,7 @@ function carteVideo(v, jaime, obs) {
   const infos = h('div', {class: 'tv-infos'}, h('strong', {}, v.auteur_affiche || 'Membre MAKCISS'), h('h3', {}, v.titre));
   if (window.MakTV) window.MakTV.detail(infos, v.legende); else if (v.legende) infos.append(h('p', {}, v.legende));
   if (v.produit_id) infos.append(h('a', {class: 'bouton bouton-petit bouton-plein', href: '#produit/' + v.produit_id}, 'Voir le produit'));
-  return h('article', {class: 'tv-carte'}, video,
+  return h('article', {class: 'tv-carte' + (/\/ia-/.test(v.chemin || '') ? ' tv-titre-incruste' : '')}, video,
     v.statut !== 'publie' ? h('span', {class: 'tv-etat'}, v.statut === 'retire' ? 'Non publiée' : 'En vérification : visible par vous seul') : null,
     infos,
     h('div', {class: 'tv-actions'}, coeur, v.statut === 'publie' ? h('button', {class: 'tv-bouton', 'aria-label': 'Commentaires', onclick: () => ouvrirCommentairesVideo(v)}, '💬') : null, son, partager, h('span', {class: 'tv-vues'}, '👁 ' + v.nb_vues)),

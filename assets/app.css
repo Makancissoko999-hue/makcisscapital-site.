@@ -489,7 +489,7 @@ button.bouton{cursor:pointer;font:inherit;font-weight:700}
 /* Vidéos de l'IA dans MAXIS TV : le texte est déjà dans la vidéo */
 .tv-fond-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .tv-carte-video-ia .tv-fond{animation:none}
-.tv-carte-video-ia .tv-infos{background:linear-gradient(transparent,rgba(5,8,25,.75))}
+.tv-carte-video-ia .tv-infos{display:none}
 
 /* Panier, J'aime, commentaires, étapes en icônes */
 .etapes-icones{display:flex;gap:.3rem;list-style:none;padding:0;margin:0 0 1rem;overflow-x:auto}

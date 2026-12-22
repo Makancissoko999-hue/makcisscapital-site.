@@ -7,12 +7,12 @@
 
 import { avancerUsine, apiKits, imageKit } from "./usine.js";
 import { octets } from "./octets.js";
-import { apiTraduireLot } from "./traduire.js";
+import { apiTraduireLot, apiTraduirePublic } from "./traduire.js";
 import { enrichirActus, apiActus, imageActu } from "./actus.js";
 
 const SB = "https://enwpmycfpbuavyvihiov.supabase.co";
 const CLE_PUBLIQUE = "sb_publishable_SpeotWapYAw7NnPf1fwngw_2QrM_8Ei"; // clé publique (déjà visible dans le site)
-const ORIGINES = ["https://makcisscapital.com", "https://www.makcisscapital.com"];
+const ORIGINES = ["https://makcisscapital.com", "https://www.makcisscapital.com", "https://makcisscapital-site.makancissoko999.workers.dev"];
 // Modèles de texte, du premier choix au secours : si Cloudflare en retire un, le suivant prend le relais tout seul.
 const MODELES_TEXTE = ["@cf/google/gemma-4-26b-a4b-it", "@cf/mistralai/mistral-small-3.1-24b-instruct", "@cf/meta/llama-3.3-70b-instruct-fp8-fast"];
 const MODELE_TEXTE = MODELES_TEXTE[0];
@@ -522,6 +522,7 @@ export default {
     if (u.pathname === "/api/partenaire-import") return apiPartenaireImport(req, env);
     if (u.pathname === "/api/kits") return apiKits(req, env);
     if (u.pathname === "/api/traduire-lot") return apiTraduireLot(req, env, SB, CLE_PUBLIQUE, ecrire);
+    if (u.pathname === "/api/trad") return apiTraduirePublic(req, env, ecrire, cors(req));
     if (u.pathname === "/api/usine-etat") return new Response((await env.EXEMPLES.get("cron:dernier")) || "{}", {headers: {"Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "Access-Control-Allow-Origin": "*"}});
     if (u.pathname === "/api/actus") return apiActus(req, env, SB, CLE_PUBLIQUE);
     const ac = u.pathname.match(/^\/img\/actu\/([0-9a-f-]{36})\.jpg$/);

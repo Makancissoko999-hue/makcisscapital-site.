@@ -416,10 +416,15 @@ f"""<section class="heros heros-marche heros-sobre">
 {appel("Rejoignez le marché", "Inscription gratuite pour acheter, vendre ou livrer.")}""")
 
 def puces_categories():
-    tout = '<button class="cat-puce" type="button" data-cat="" aria-pressed="true"><span class="cat-puce-icone" aria-hidden="true"><svg viewBox="0 0 52 52"><g fill="#E0A100"><rect x="10" y="10" width="13" height="13" rx="3"/><rect x="29" y="10" width="13" height="13" rx="3"/><rect x="10" y="29" width="13" height="13" rx="3"/></g><rect x="29" y="29" width="13" height="13" rx="3" fill="#15204B"/></svg></span><span>Tout</span></button>'
+    tout = f'<button class="cat-puce" type="button" data-cat="" aria-pressed="true"><span class="cat-puce-icone" aria-hidden="true">{pro_grille(22)}</span><span>Tout</span></button>'
     return tout + "".join(
-        f'<button class="cat-puce" type="button" data-cat="{nom}" aria-pressed="false"><span class="cat-puce-icone" aria-hidden="true">{picto(svg, 30)}</span><span>{court}</span></button>'
+        f'<button class="cat-puce" type="button" data-cat="{nom}" aria-pressed="false"><span class="cat-puce-icone" aria-hidden="true">{pro(ICO_CATEGORIE.get(court, "boite"), 22)}</span><span>{court}</span></button>'
         for nom, court, svg in CATEGORIES_PICTOS)
+
+def pro_grille(taille=22):
+    return (f'<svg class="ico-pro" viewBox="0 0 24 24" width="{taille}" height="{taille}" fill="none" stroke="currentColor" stroke-width="1.7" '
+            'stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/>'
+            '<rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>')
 
 
 PAGES["catalogue.html"] = ("Catalogue — MAKCISS CAPITAL",
@@ -806,7 +811,8 @@ def main():
     import json as _json
     (RACINE / "assets" / "categories.js").write_text(
         "// Généré par scripts/build_site.py : ne pas modifier à la main.\nwindow.MAK_CATEGORIES = "
-        + _json.dumps([list(c) for c in CATEGORIES_PICTOS], ensure_ascii=False) + ";\n", encoding="utf-8")
+        + _json.dumps([[nom, court, '<g transform="translate(8 8) scale(1.5)" fill="none" stroke="#1B2150" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="'
+                       + ICONES_PRO[ICO_CATEGORIE.get(court, "boite")] + '"/></g>'] for nom, court, svg in CATEGORIES_PICTOS], ensure_ascii=False) + ";\n", encoding="utf-8")
     print(f"{len(PAGES)} pages écrites")
 
 

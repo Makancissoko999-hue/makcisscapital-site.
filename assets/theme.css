@@ -425,3 +425,18 @@ body{background:var(--fond);color:var(--encre);-webkit-font-smoothing:antialiase
 .photo-ia img{width:100%;height:100%;object-fit:cover}
 .marque-ia{position:absolute;left:.5rem;bottom:.5rem;background:rgba(14,22,56,.8);color:#fff;font-size:.72rem;font-weight:700;padding:.2rem .5rem;border-radius:99px;z-index:2}
 .produit-image{position:relative}
+/* Grand écran (ordinateur, application installée) : la barre de navigation devient une barre blanche sous l'en-tête, dans le flux de la page */
+@media (min-width:60rem){
+  .app-nav{position:sticky!important;top:58px;left:auto;right:auto;bottom:auto;z-index:39;margin:0;border-radius:0!important;background:#fff!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+    border:0!important;border-bottom:1px solid #E3E6EF!important;box-shadow:none!important;display:flex;justify-content:center;gap:.25rem;padding:.4rem 1rem!important}
+  .app-nav a{flex:0 0 auto!important;flex-direction:row!important;gap:.45rem!important;color:#5A6485!important;font-size:.92rem!important;padding:.5rem .95rem!important;border-radius:12px!important;overflow:visible}
+  .app-nav a svg{width:20px!important;height:20px!important;stroke:currentColor!important}
+  .app-nav a:hover{background:#F3F4F9!important;color:#1B2150!important}
+  .app-nav a[aria-current="page"]{background:#EEF0F6!important;color:#1B2150!important}
+  .app-nav a[aria-current="page"] svg{stroke:#1B2150!important}
+  .app-corps{padding-top:1.2rem}
+}
+/* Puces de catégories : icônes au trait, sans couleurs vives */
+.puce .picto svg [fill="#E0A100"],.puce svg [fill="#E0A100"],.chip svg [fill="#E0A100"]{fill:#C9CEE3}
+.tuile-app[aria-pressed="true"] svg g{stroke:#fff}
+.cat-puce[aria-pressed="true"] .ico-pro{color:#fff}

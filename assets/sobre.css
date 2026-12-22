@@ -87,3 +87,23 @@
 .guide.en-lecture .guide-image{box-shadow:inset 0 0 0 2px #1B2150}
 .guide-boutons button:focus-visible{outline-color:#3341D1}
 .tv-tete h1,.heros h1,.tete-page h1{background:none!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;color:#fff!important}
+.cat-puce[aria-pressed="true"] .ico-pro{color:#fff}
+.cat-puce-icone{color:#1B2150}
+/* Marché en direct : fond bleu nuit uni, icônes au trait */
+.section-direct{background:#0E1638!important}
+.direct-icone{color:#fff;font-size:1rem}
+.direct-icone svg{display:block}
+.section-direct .bouton-plein{background:#fff;color:#1B2150}
+.direct-pastille{background:rgba(255,255,255,.1)!important;color:#fff!important}
+/* En-tête des pages (catalogue, etc.) : bleu nuit uni */
+.tete-page,.tete-catalogue,.catalogue-tete{background:#0E1638!important;background-image:none!important}
+.micro,.bouton-micro,.recherche-micro{background:#EEF0F6!important;color:#1B2150!important}
+.cat-micro{background:#1B2150!important;color:#fff!important}
+.cat-micro svg *{fill:currentColor}
+.cat-micro.ecoute{background:#C0392B!important}
+.cat-puce[aria-pressed="true"]{background:#1B2150!important;border-color:#1B2150!important;color:#fff!important}
+.cat-tete{background:#0E1638!important;background-image:none!important}
+.cat-puce-icone svg{width:1.4rem;height:1.4rem}
+.cat-puce[aria-pressed="true"] .cat-puce-icone{background:rgba(255,255,255,.12)}
+@media (min-width:60rem){.entete .contenu{gap:.6rem}.entete .nav{gap:.1rem;flex-wrap:nowrap}.entete .nav a{padding:.4rem .55rem;font-size:.88rem;white-space:nowrap}.entete .choix-langue{flex:none}}
+@media (min-width:60rem) and (max-width:80rem){.entete .logo span{font-size:.95rem}.entete .nav a{padding:.35rem .45rem;font-size:.84rem}}

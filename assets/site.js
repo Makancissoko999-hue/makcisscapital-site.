@@ -289,7 +289,7 @@ try { var codeInv = new URLSearchParams(location.search).get('invite'); if (code
         else vid.pause();
       }); }, {threshold: [0, .6, 1]});
       l.forEach(function (x) {
-        var carte = el('article', 'tv-carte');
+        var carte = el('article', 'tv-carte' + (/\/ia-/.test(x.chemin) ? ' tv-titre-incruste' : ''));
         var vid = document.createElement('video'); vid.src = sbt.storage.from('videos').getPublicUrl(x.chemin).data.publicUrl;
         vid.playsInline = true; vid.loop = true; vid.muted = true; vid.preload = 'metadata'; vid.dataset.id = x.id; vid.setAttribute('playsinline', '');
         vid.addEventListener('click', function () { vid.paused ? vid.play() : vid.pause(); });
@@ -305,7 +305,7 @@ try { var codeInv = new URLSearchParams(location.search).get('invite'); if (code
         var lien = location.origin + '/tv.html?v=' + x.id;
         if (window.MakTV) {
           var pt = window.MakTV.action('partager', 'Partager'); pt.addEventListener('click', function () { window.MakTV.partager(x.titre, lien); }); act.appendChild(pt);
-          var ins = el('a', 'tv-bouton tv-bouton-ico tv-inscrire'); ins.href = 'app.html#inscription'; ins.innerHTML = window.MakTV.ico('inscrire') + '<span class="tv-libelle">Inscription gratuite</span>'; ins.setAttribute('aria-label', 'Inscription gratuite'); act.appendChild(ins);
+          var ins = el('a', 'tv-bouton tv-bouton-ico tv-inscrire'); ins.href = 'app.html#inscription'; ins.innerHTML = window.MakTV.ico('inscrire') + '<span class="tv-libelle">S’inscrire</span>'; ins.setAttribute('aria-label', 'Inscription gratuite'); act.appendChild(ins);
         }
         act.appendChild(el('span', 'tv-vues', '♥ ' + x.nb_jaime + ' · 👁 ' + x.nb_vues));
         carte.appendChild(act); cartesV.push(carte);
@@ -320,15 +320,15 @@ try { var codeInv = new URLSearchParams(location.search).get('invite'); if (code
   try {
   var direct = document.getElementById('marche-direct');
   if (direct && window.supabase && window.MAKCISS_CONFIG) {
-    var ICONES = {'Automobile et pièces': '🚗', 'Électronique': '📱', 'Machines et équipements': '⚙️', 'Maison et mobilier': '🛋️', 'Agroalimentaire': '🍚',
-      'Matériaux de construction': '🧱', 'Textile et mode': '👗', 'Agriculture et matières premières': '🌾', 'Cosmétiques et beauté': '✨'};
+    // Icônes au trait (même famille que l'application)
+    var ICONES = {"Automobile et pièces": "M5 17h14v-5l-2-5H7l-2 5zM5 12h14M7 20a1 1 0 1 0 0-2M17 20a1 1 0 1 0 0-2", "Électronique": "M7 2h10v20H7zM11 18h2", "Machines et équipements": "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1", "Maison et mobilier": "M4 10V7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v3M2 11a2 2 0 0 1 4 0v3h12v-3a2 2 0 0 1 4 0v6H2zM5 17v2M19 17v2", "Agroalimentaire": "M2 12h20a10 10 0 0 1-20 0zM7 12a5 5 0 0 1 10 0", "Matériaux de construction": "M3 4h18v16H3zM3 9h18M3 14h18M9 4v5M15 9v5M9 14v6", "Textile et mode": "M20.4 6.6 16 4a4 4 0 0 1-8 0L3.6 6.6 5 11h2v9h10v-9h2z", "Agriculture et matières premières": "M12 22V10M12 10c0-4 3-6 7-6 0 4-3 6-7 6zM12 14c0-3-2-5-6-5 0 3 2 5 6 5z", "Cosmétiques et beauté": "M12 22c4 0 7-3 7-7 0-4-3-6-4-9-1 2-2 3-4 4 0-2-1-4-2-5-1 4-4 6-4 10 0 4 3 7 7 7z"};
     sbPublic().rpc('marche_en_direct').then(function (r) {
       var d = r.data; if (!d || !d.total) { direct.hidden = true; return; }
       direct.querySelector('.direct-titre').textContent = Number(d.total).toLocaleString(LOC) + ' achats ouverts dans ' + d.pays + ' pays';
       var g = direct.querySelector('.direct-grille'); g.innerHTML = '';
       (d.secteurs || []).forEach(function (s) {
         var c = el('a', 'direct-carte'); c.href = 'app.html#inscription-vendeur';
-        c.appendChild(el('span', 'direct-icone', ICONES[s.secteur] || '🛍️'));
+        var ic = el('span', 'direct-icone'); ic.innerHTML = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + (ICONES[s.secteur] || 'M3 8l9-5 9 5v8l-9 5-9-5zM3 8l9 5 9-5M12 13v8') + '"/></svg>'; c.appendChild(ic);
         c.appendChild(el('strong', null, s.secteur));
         c.appendChild(el('span', 'direct-nombre', s.achats + ' achats · ' + s.pays + ' pays'));
         c.appendChild(el('span', 'direct-place', s.vendeurs ? s.vendeurs + ' vendeur(s) MAKCISS' : 'Place libre : soyez le premier vendeur'));
