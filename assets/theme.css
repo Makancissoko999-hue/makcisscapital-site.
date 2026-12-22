@@ -608,3 +608,16 @@ main:has(.assist){padding-bottom:0}
 .ligne-a-faire{align-items:center!important}.ligne-a-faire>span:nth-of-type(2){flex:1}.ligne-a-faire .fleche-a-faire{margin-left:auto}
 .ico-a-faire{display:inline-grid;place-items:center}
 .onglets-prive .onglet-nb{background:#1B2150!important;color:#fff!important}.onglets-prive [aria-current=page] .onglet-nb{background:#fff!important;color:#1B2150!important}
+/* Revue rapide des invitations */
+.revue-lancer{display:inline-flex;align-items:center;gap:.45rem;justify-self:start}.revue-lancer svg{width:18px;height:18px}
+.revue-fond{position:fixed;inset:0;z-index:60;background:rgba(18,22,52,.45);display:grid;place-items:center;padding:1rem}
+.revue-carte{width:min(40rem,100%);max-height:calc(100dvh - 2rem);overflow-y:auto;background:#fff;border-radius:18px;padding:1.1rem 1.2rem;display:grid;gap:.6rem;box-shadow:0 20px 50px rgba(18,22,52,.25)}
+.revue-carte h2{margin:0;font-size:1.1rem;color:#1B2150;line-height:1.35}
+.revue-tete{display:flex;justify-content:space-between;align-items:center}
+.revue-barre{height:4px;border-radius:9px;background:#EEF0F6;overflow:hidden}.revue-barre span{display:block;height:100%;background:#1B2150}
+.revue-analyse{margin:0;padding:0;list-style:none;display:grid;gap:.2rem;font-size:.88rem}
+.revue-analyse .pour{color:#1B2150}.revue-analyse .contre{color:#6B7194}
+.revue-carte textarea{width:100%;font:inherit;font-size:.9rem;border:1px solid #D5D9E6;border-radius:12px;padding:.6rem .7rem}
+.revue-actions{display:flex;flex-wrap:wrap;gap:.5rem}
+.revue-actions .bouton{display:inline-flex;align-items:center;gap:.4rem}.revue-actions svg{width:16px;height:16px}
+.sans-email summary{cursor:pointer;font-weight:600;color:#3A4473}

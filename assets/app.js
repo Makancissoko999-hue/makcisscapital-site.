@@ -2467,9 +2467,57 @@ function blocAffairesFondateur() {
     await iaStatut();
     const {data, error} = await sb.rpc('affaires_fondateur', {p_filtre: filtre});
     if (error) { etat.textContent = ''; return liste.replaceChildren(alerte(error.message)); }
-    const l = data || [];
-    etat.textContent = l.length ? l.length + ' affaire(s)' : '';
-    liste.replaceChildren(...(l.length ? l.map(carteAffaire) : [h('p', {class: 'meta'}, filtre === 'a_valider' ? 'Aucun message à valider : le Négociateur passe toutes les heures.' : 'Rien ici pour l’instant.')]));
+    const RANG = {reponse_recue: 0, brouillon_relance: 1};
+    const bloquee = a => (a.analyse_ia || {}).decision === 'bloquee';
+    const l = (data || []).slice().sort((x, y) => (bloquee(x) - bloquee(y)) || ((RANG[x.etape] ?? 2) - (RANG[y.etape] ?? 2)));
+    const actives = l.filter(a => !bloquee(a)), sansEmail = l.filter(bloquee);
+    etat.textContent = l.length ? actives.length + ' affaire(s) à décider' + (sansEmail.length ? ' · ' + sansEmail.length + ' sans email (à la main, si vous voulez)' : '') : '';
+    const aRevoir = actives.filter(a => a.etape === 'brouillon_fournisseur');
+    liste.replaceChildren(
+      filtre === 'a_valider' && aRevoir.length > 1 ? h('button', {type: 'button', class: 'bouton bouton-plein revue-lancer', onclick: () => revueRapide(aRevoir)}, iconePro('fleche'), 'Revue rapide : ' + aRevoir.length + ' invitation(s), une par une') : null,
+      ...(l.length ? [...actives.map(carteAffaire), sansEmail.length ? h('details', {class: 'carte sans-email'}, h('summary', {}, 'Entreprises sans email public (' + sansEmail.length + ')'), h('div', {class: 'pile'}, sansEmail.map(carteAffaire))) : null]
+        : [h('p', {class: 'meta'}, filtre === 'a_valider' ? 'Aucun message à valider : le Négociateur passe toutes les heures.' : 'Rien ici pour l’instant.')]));
+  }
+  // Revue rapide : une invitation à la fois, trois gestes — envoyer depuis mon email, plus tard, refuser
+  function revueRapide(file) {
+    let i = 0;
+    const boite = h('div', {class: 'revue-fond', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Revue rapide des invitations'});
+    const fermer = () => { boite.remove(); document.removeEventListener('keydown', clavier); charger(); };
+    const clavier = e => { if (e.key === 'Escape') fermer(); };
+    document.addEventListener('keydown', clavier);
+    function montrer() {
+      if (i >= file.length) return boite.replaceChildren(h('div', {class: 'revue-carte'}, h('h2', {}, 'Revue terminée'), h('p', {class: 'meta'}, 'Toutes les invitations ont été vues.'), h('button', {class: 'bouton bouton-plein', type: 'button', onclick: fermer}, 'Fermer')));
+      const a = file[i], m = (a.messages || []).find(x => x.statut === 'brouillon'), an = a.analyse_ia || {};
+      const texte = h('textarea', {rows: 8, maxlength: 2000}, m ? m.texte : '');
+      const msg = h('div');
+      const lignes = () => texte.value.split('\n');
+      const mailto = () => 'mailto:' + encodeURIComponent(a.fournisseur_email || '') + '?subject=' + encodeURIComponent((lignes()[0] || '').replace(/^Objet\s*:\s*/, '')) + '&body=' + encodeURIComponent(lignes().slice(1).join('\n').trim());
+      boite.replaceChildren(h('div', {class: 'revue-carte'},
+        h('div', {class: 'revue-tete'}, h('span', {class: 'meta'}, (i + 1) + ' sur ' + file.length), h('button', {type: 'button', class: 'assist-ico', 'aria-label': 'Fermer', onclick: fermer}, iconePro('croix'))),
+        h('div', {class: 'revue-barre'}, h('span', {style: 'width:' + Math.round(i / file.length * 100) + '%'})),
+        h('h2', {}, a.titre),
+        h('p', {class: 'meta'}, 'Fournisseur : ' + (a.fournisseur_nom || '—') + (a.fournisseur_email ? ' · ' + a.fournisseur_email : '') + (a.acheteur_public ? ' · Acheteur : ' + a.acheteur_public : '')),
+        a.lien ? h('a', {class: 'meta', href: a.lien, target: '_blank', rel: 'noopener'}, 'Voir l’avis officiel') : null,
+        h('ul', {class: 'revue-analyse'}, (an.pour || []).map(t => h('li', {class: 'pour'}, '+ ' + t)), (an.contre || []).map(t => h('li', {class: 'contre'}, '− ' + t))),
+        texte, msg,
+        h('div', {class: 'revue-actions'},
+          a.fournisseur_email && m ? h('a', {class: 'bouton bouton-plein', href: '#', onclick: async e => {
+            e.currentTarget.href = mailto();
+            setTimeout(async () => {
+              if (!confirm('L’email est-il parti depuis votre boîte ? (OK = je l’ai envoyé)')) return;
+              const {error} = await sb.rpc('valider_message_affaire', {p_message: m.id, p_texte: texte.value});
+              if (error) return msg.replaceChildren(alerte(error.message));
+              i++; montrer();
+            }, 400);
+          }}, iconePro('courrier'), 'Envoyer depuis mon email') : null,
+          h('button', {class: 'bouton', type: 'button', onclick: () => { i++; montrer(); }}, iconePro('sablier'), 'Plus tard'),
+          h('button', {class: 'bouton bouton-danger', type: 'button', onclick: async () => {
+            const {error} = await sb.rpc('refuser_affaire', {p_affaire: a.id});
+            if (error) return msg.replaceChildren(alerte(error.message));
+            i++; montrer();
+          }}, iconePro('croix'), 'Refuser'))));
+    }
+    document.body.append(boite); montrer();
   }
   function carteAffaire(a) {
     const msg = h('div');
@@ -3618,7 +3666,7 @@ async function vuePrive(cible) {
     Promise.all([videosIA(), etatVideosIA()]).then(([l, f]) => l.filter(e => !f[nomVideoIA(e)]).length).catch(() => 0),
     sb.rpc('assistance_fils').then(({data}) => (data || []).filter(f => f.a_traiter).length).catch(() => 0)
   ]).then(([pe, pm, pr, af, nVi, nAs]) => {
-    const nPe = pe.count || 0, nPm = pm.count || 0, nPr = pr.count || 0, nAf = (af.data || []).length;
+    const nPe = pe.count || 0, nPm = pm.count || 0, nPr = pr.count || 0, nAf = (af.data || []).filter(a => (a.analyse_ia || {}).decision !== 'bloquee').length;
     const lignes = [
       [nVi, '🎬', 'vidéo(s) de l’IA prête(s) à publier', 'Vidéos et affiches de l’IA'],
       [nPe, '✉️', 'message(s) à des entreprises, prêts à valider', 'Prospection : commerces et livraison'],

@@ -1,0 +1,5 @@
+-- 22/12/2026 (appliqué en direct : envoi_auto_pays_autorises, resume_sans_bloquees)
+-- Règle du fondateur : email automatique seulement vers FR / BE / LU / GB / US (pays de l'entreprise, prive_fournisseurs.pays).
+-- pays_email_auto(), pays_fournisseur() ; analyser_invitation ajoute « manuel » et ne décide jamais « envoyer » hors de ces pays ;
+-- preparer_relances, relances_pretes et invitations_pretes filtrent aussi ces pays (double garde).
+-- Relances déjà préparées hors de ces pays : retirées. resume_fondateur ne compte plus les invitations bloquées (sans email).
