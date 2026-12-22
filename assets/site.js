@@ -249,7 +249,7 @@ try { var codeInv = new URLSearchParams(location.search).get('invite'); if (code
     if (!idv || !/^[0-9a-f-]{36}$/.test(idv)) boutique.innerHTML = '<p class="radar-etat">Boutique introuvable.</p>';
     else sbb.from('produits').select('id,titre,prix,prix_barre,devise,unite,photos,categorie,pays_livraison,vendeur_affiche,vendeur_pays,vendeur_note,vendeur_nb_avis').eq('vendeur_id', idv).eq('statut', 'publie').order('cree_le', {ascending: false}).limit(120).then(function (res) {
       var l = res.data || []; boutique.innerHTML = '';
-      if (!l.length) { boutique.appendChild(el('p', 'radar-etat', 'Cette boutique n’a pas de produit en vente pour l’instant.')); return; }
+      if (!l.length) { boutique.appendChild(el('p', 'radar-etat', 'Cette boutique prépare ses premiers produits.')); var jc = el('a', 'bouton bouton-plein', 'Dites-nous ce que vous cherchez'); jc.href = 'je-cherche.html'; boutique.appendChild(jc); return; }
       var v = l[0]; document.title = (v.vendeur_affiche || 'Boutique') + ' — MAKCISS CAPITAL';
       var tete = el('div', 'boutique-tete');
       var av = el('div', 'boutique-avatar', (v.vendeur_affiche || 'M').trim().charAt(0).toUpperCase()); tete.appendChild(av);

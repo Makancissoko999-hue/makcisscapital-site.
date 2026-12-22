@@ -16,7 +16,7 @@ async function lire(url: string, ms = 7000): Promise<{ t: string; url: string } 
 function telephone(brut: string | null | undefined, pays: string): string | null {
   if (!brut) return null; let t = brut.split(/[;,/]/)[0].replace(/\(0\)/g, "").replace(/[^\d+]/g, ""); if (t.startsWith("00")) t = "+" + t.slice(2);
   if (!t.startsWith("+")) { const i = INDIC[pays]; if (!i) return null; t = "+" + i + (["ITA", "POL", "ESP", "PRT", "CZE", "LUX"].includes(pays) ? t : t.replace(/^0/, "")); }
-  return /^\+\d{9,15}$/.test(t) ? t : null;
+  return /^\+\d{9,15}$/.test(t) && !/^\+(33|34|39|40|41|43|48|49|351)(8\d0|90\d)/.test(t) ? t : null; // ni numéro gratuit ni surtaxé : injoignable de l'étranger
 }
 const telDansPage = (h: string, pays: string) => { const m = h.match(/href=["']tel:([^"']+)["']/i); let brut = ""; try { brut = m ? decodeURIComponent(m[1]) : ""; } catch { brut = m?.[1] ?? ""; } const a = telephone(brut, pays); if (a) return a; if (pays !== "FRA") return null; const f = h.replace(/<[^>]+>/g, " ").match(/(?:\+33\s?|0)[1-59](?:[\s.\-]?\d{2}){4}(?!\d)/); return telephone(f?.[0], pays); };
 

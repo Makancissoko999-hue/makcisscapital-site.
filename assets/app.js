@@ -2052,8 +2052,9 @@ async function vueVendeur(id) {
       h('div', {class: 'stat-boutique'}, h('strong', {}, v.note ? String(v.note).replace('.', ',') : '—'), h('span', {}, '★ Note')),
       h('div', {class: 'stat-boutique'}, h('strong', {}, String(v.nb_avis)), h('span', {}, '💬 Avis')),
       h('div', {class: 'stat-boutique'}, h('strong', {}, String(v.ventes)), h('span', {}, '📦 Livrées'))),
-    h('h2', {class: 'titre-groupe'}, 'Produits en vente (' + v.produits.length + ')'),
-    v.produits.length ? h('div', {class: 'grille-produits'}, v.produits.map(p => h('a', {class: 'produit', href: '#produit/' + p.id},
+    moi && moi.id === v.id ? blocMaBoutique(v) : null,
+    h('h2', {class: 'titre-groupe'}, 'Produits en vente (' + v.produits.length + ')'), rayons(v.produits),
+    v.produits.length ? h('div', {class: 'grille-produits'}, v.produits.map(p => h('a', {class: 'produit', href: '#produit/' + p.id, 'data-rayon': p.categorie || 'Autre'},
       h('div', {class: 'produit-image'}, p.photos && p.photos[0] ? h('img', {src: photoPublique(p.photos[0]), alt: '', loading: 'lazy'}) : 'Pas de photo',
         moi && moi.role !== 'fondateur' && moi.id !== v.id ? boutonPanierRapide(() => ajouterAuPanier(p.id)) : null),
       h('div', {class: 'produit-corps'}, h('h3', {}, p.titre), h('span', {class: 'prix'}, argent(p.prix, p.devise), h('span', {class: 'meta'}, ' / ' + p.unite))))))
@@ -2065,6 +2066,28 @@ async function vueVendeur(id) {
       ...v.avis.map(a => h('div', {class: 'avis-client'}, h('div', {class: 'ligne'}, h('strong', {}, a.client), h('span', {class: 'meta'}, new Date(a.cree_le).toLocaleDateString(LOC))),
         h('span', {class: 'etoiles'}, '★'.repeat(a.note) + '☆'.repeat(5 - a.note)), a.commentaire ? h('p', {}, a.commentaire) : null)))
       : h('div', {class: 'carte'}, h('p', {class: 'meta'}, '★ Pas encore d’avis. Seuls les clients qui ont reçu leur commande peuvent noter ce vendeur : les avis sont donc vrais.'))]);
+}
+// Rayons : une touche ne montre que cette catégorie (utile à partir de deux catégories)
+function rayons(produits) {
+  const c = [...new Set(produits.map(p => p.categorie || 'Autre'))]; if (c.length < 2) return null;
+  const z = h('div', {class: 'rayons', role: 'group', 'aria-label': 'Rayons'});
+  const montrer = (x, b) => { z.querySelectorAll('button').forEach(k => k.setAttribute('aria-pressed', String(k === b))); document.querySelectorAll('.produit[data-rayon]').forEach(e => { e.hidden = !!x && e.dataset.rayon !== x; }); };
+  z.append(...[null, ...c].map(x => { const b = h('button', {type: 'button', class: 'bouton bouton-petit', 'aria-pressed': String(!x), onclick: () => montrer(x, b)}, x || 'Tout'); return b; })); return z;
+}
+// Le propriétaire voit ce qui manque pour vendre, dans l'ordre
+function blocMaBoutique(v) {
+  const z = h('div', {class: 'carte pile'}, h('p', {class: 'meta'}, 'Chargement…')), lienPub = location.origin + '/boutique.html?v=' + v.id;
+  Promise.all([sb.from('paiement_vendeur').select('moyens').eq('vendeur_id', v.id).maybeSingle(), sb.from('commandes').select('id', {count: 'exact', head: true}).eq('vendeur_id', v.id).eq('statut', 'nouvelle')]).then(([{data: pv}, {count}]) => {
+    const paie = pv && pv.moyens && pv.moyens.length, n = v.produits.length, fond = moi.role === 'fondateur';
+    const partager = async () => { const t = 'Ma boutique ' + v.nom + ' : ' + lienPub; try { if (navigator.share) await navigator.share({text: t}); else { await navigator.clipboard.writeText(t); toast('Lien copié'); } } catch (e) {} };
+    const E = [[!!paie, 'billet', 'Dire comment on vous paie', paie ? pv.moyens.join(', ') : 'Sans cela, le client ne peut pas payer', paie ? 'Voir' : 'Ajouter', () => { location.hash = '#portefeuille'; }],
+      [n > 0, 'colis', 'Mettre des produits en vente', n + ' en vente', 'Ajouter', () => { location.hash = fond ? '#prive/cj' : '#vendre'; }],
+      [false, 'partage', 'Partager la boutique', n ? 'WhatsApp, Facebook, Instagram' : 'Après le premier produit', 'Partager', n ? partager : null]], suivante = E.findIndex(e => !e[0]);
+    z.replaceChildren(h('div', {class: 'bloc-tete'}, h('h2', {}, iconePro('boutique'), 'Gérer ma boutique'), h('span', {class: 'pastille-resume'}, 'Vous seul voyez ce cadre')),
+      h('button', {type: 'button', class: 'ligne-a-faire', onclick: () => { location.hash = '#commandes'; }}, h('span', {class: 'ico-a-faire'}, iconePro('chariot')), h('strong', {}, String(count || 0)), h('span', {}, 'commande(s) à accepter'), h('span', {class: 'fleche-a-faire'}, '›')),
+      ...E.map(([ok, i, t, d, b, f], k) => h('div', {class: 'chemin-etape' + (ok ? ' fait' : k === suivante ? ' suivante' : '')}, h('span', {class: 'chemin-num'}, iconePro(ok ? 'ok' : i)), h('div', {}, h('strong', {}, t), h('p', {class: 'meta'}, d)), f ? h('button', {type: 'button', class: 'bouton bouton-petit' + (ok ? '' : ' bouton-plein'), onclick: f}, b) : null)));
+  });
+  return z;
 }
 function etoiles(note, nb) {
   if (!nb) return h('span', {class: 'meta'}, 'Pas encore d’avis');
@@ -3804,7 +3827,7 @@ function blocPlan(aller) {
     if (error) return z.replaceChildren(alerte(erreurLisible(error)));
     const R = Object.fromEntries((d.recettes || []).map(r => [r.code, r]));
     const G = [['appels', 'appel', 'Appeler des vendeurs', d.a_appeler + ' à appeler', () => aller('Affaires du Négociateur')], ['annonces', 'partage', 'Partager des annonces', d.a_partager + ' prête(s), plus bas', () => { const e = document.querySelector('.equipe-tache'); if (e) e.scrollIntoView({behavior: 'smooth', block: 'center'}); else toast('L’équipe prépare les prochaines annonces.'); }],
-      ['demandes', 'loupe', 'Partager « Je cherche »', 'But : 1 demande reçue', () => aller('Ce que les gens cherchent')], ['boutique', 'boutique', 'Mettre un produit en vente', d.cle_cj ? 'Choisir dans la liste CJ' : 'Il manque la clé CJ', () => aller('Centre des revenus (sans stock)')]].filter(([c]) => R[c]);
+      ['demandes', 'loupe', 'Partager « Je cherche »', 'But : 1 demande reçue', () => aller('Ce que les gens cherchent')], ['boutique', 'boutique', 'Mettre un produit en vente', d.cle_cj ? 'Choisir dans la liste CJ' : 'Il manque la clé CJ', () => aller('Produits CJ (vente sans stock)')]].filter(([c]) => R[c]);
     const faits = G.filter(([c]) => R[c].aujourdhui >= R[c].objectif).length;
     const tete = x => h('tr', {}, ...x.map(t => h('th', {scope: 'col'}, t)));
     z.replaceChildren(h('div', {class: 'bloc-tete'}, h('h2', {}, iconePro('actualiser'), 'À refaire chaque jour'), h('span', {class: 'pastille-resume'}, faits + ' / ' + G.length)),
@@ -3882,7 +3905,7 @@ function blocAides() {
   };
   charger(); return z;
 }
-const SECTION_COURTE = {besoins: 'Ce que les gens cherchent', aides: 'Aides demandées', assistance: 'Assistance : questions des membres', confiance: 'Confiance des comptes', entreprises: 'Entreprises à vérifier', revenus: 'Centre des revenus (sans stock)', tvmembres: 'Vidéos MAXIS TV à valider', signalements: 'Signalements', videos: 'Vidéos et affiches de l’IA', materiel: 'Matériel confié : trouver l’acheteur', prospection: 'Prospection : commerces et livraison', boutiques: 'Boutiques partenaires (vente sans stock)', negociateur: 'Affaires du Négociateur', argent: 'Argent', identites: 'Identités à contrôler', produits: 'Produits à valider', agents: 'Agents'};
+const SECTION_COURTE = {cj: 'Produits CJ (vente sans stock)', besoins: 'Ce que les gens cherchent', aides: 'Aides demandées', assistance: 'Assistance : questions des membres', confiance: 'Confiance des comptes', entreprises: 'Entreprises à vérifier', revenus: 'Centre des revenus (sans stock)', tvmembres: 'Vidéos MAXIS TV à valider', signalements: 'Signalements', videos: 'Vidéos et affiches de l’IA', materiel: 'Matériel confié : trouver l’acheteur', prospection: 'Prospection : commerces et livraison', boutiques: 'Boutiques partenaires (vente sans stock)', negociateur: 'Affaires du Négociateur', argent: 'Argent', identites: 'Identités à contrôler', produits: 'Produits à valider', agents: 'Agents'};
 const idSection = t => 'sect-' + t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
 // ---------- Vidéos et affiches fabriquées par l'IA : le fondateur publie en un toucher ----------
@@ -3983,12 +4006,24 @@ function blocCJ() {
     if (error) return z.replaceChildren(alerte(erreurLisible(error)));
     if (!d.cle) return z.replaceChildren(formCle());
     const props = d.produits.filter(p => p.statut === 'propose'), pub = d.produits.filter(p => p.statut === 'publie');
-    z.replaceChildren(...[h('div', {class: 'bloc-tete'}, h('strong', {}, 'Agent CJ'), h('span', {class: 'pastille-resume'}, pub.length + ' en vente · ' + props.length + ' à choisir')),
+    const {data: cmd} = await sb.rpc('cj_commandes_fondateur');
+    z.replaceChildren(...[...(cmd || []).map(commandeCJ), h('div', {class: 'bloc-tete'}, h('strong', {}, 'Agent CJ'), h('span', {class: 'pastille-resume'}, pub.length + ' en vente · ' + props.length + ' à choisir')),
       h('p', {class: 'meta'}, (d.agent || {}).resultat || ''), d.agent && d.agent.statut !== 'ok' ? alerte(/1600001|clé|key/i.test(d.agent.resultat) ? 'CJ refuse la clé : recopiez-la en entier.' : 'L’agent n’a pas pu finir. Il réessaie tout seul dans quelques heures.') : null,
       props.length ? h('p', {class: 'aide'}, 'Publiez seulement si vous êtes prêt à livrer : quand un client achète, vous êtes le vendeur. Vous payez CJ, CJ expédie. Commandez d’abord un exemplaire pour vérifier la qualité.') : h('p', {class: 'meta'}, 'Les produits arrivent ici après le premier passage de l’agent (environ 2 minutes).'),
       h('div', {class: 'cj-liste'}, [...props, ...pub].map(carteCJ)),
       h('div', {class: 'actions'}, h('button', {type: 'button', class: 'bouton bouton-petit', onclick: charger}, iconePro('actualiser'), 'Actualiser'),
         h('button', {type: 'button', class: 'bouton bouton-petit', onclick: async () => { if (!confirm('Effacer la clé CJ ? L’agent s’arrêtera.')) return; const {error: e} = await sb.rpc('cj_oublier_cle'); if (e) return toast(erreurLisible(e)); charger(); }}, iconePro('corbeille'), 'Effacer la clé'))].filter(Boolean));
+  }
+  // Un client a payé : ce qu'il faut acheter chez CJ, et où l'envoyer
+  function commandeCJ(c) {
+    const m = h('div'), suivi = h('input', {maxlength: 80, value: c.suivi || '', placeholder: 'Numéro de suivi donné par CJ', 'aria-label': 'Numéro de suivi'});
+    const dire = async (s, q) => { if (q && !confirm(q)) return; const {error} = await sb.rpc('cj_commande_avancer', {p_id: c.id, p_statut: s, p_suivi: suivi.value || null}); if (error) return m.replaceChildren(alerte(erreurLisible(error))); toast('Enregistré'); charger(); };
+    const adresse = [c.client, c.adresse, c.telephone].filter(Boolean).join('\n');
+    return h('article', {class: 'carte pile cj-commande'}, h('div', {class: 'bloc-tete'}, h('strong', {}, iconePro('chariot'), c.statut === 'a_commander' ? 'À commander chez CJ' : 'Commandé chez CJ'), h('span', {class: 'pastille-resume'}, c.numero)),
+      h('p', {}, c.quantite + ' × ' + c.titre), h('ul', {class: 'cj-compte'}, h('li', {}, h('span', {}, 'Le client a payé'), h('strong', {}, eur(c.paye))), h('li', {}, h('span', {}, 'Coût prévu chez CJ'), h('strong', {}, eur(c.cout)))),
+      h('p', {style: 'white-space:pre-line;overflow-wrap:anywhere'}, adresse),
+      h('div', {class: 'actions'}, h('button', {type: 'button', class: 'bouton bouton-petit', onclick: async () => { try { await navigator.clipboard.writeText(adresse); toast('Adresse copiée'); } catch (e) {} }}, iconePro('liste'), 'Copier l’adresse'), c.statut === 'a_commander' ? h('button', {type: 'button', class: 'bouton bouton-petit', onclick: async () => { try { await navigator.clipboard.writeText(c.titre_original || c.titre); toast('Nom CJ copié : collez-le dans la recherche CJ'); } catch (e) {} window.open('https://www.cjdropshipping.com/', '_blank', 'noopener'); }}, iconePro('loupe'), 'Trouver chez CJ') : null),
+      suivi, m, h('div', {class: 'actions'}, c.statut === 'a_commander' ? h('button', {type: 'button', class: 'bouton bouton-petit bouton-plein', onclick: () => dire('commandee', 'Avez-vous déjà commandé et payé chez CJ ?')}, iconePro('ok'), 'C’est commandé') : [h('button', {type: 'button', class: 'bouton bouton-petit', onclick: () => dire('commandee')}, iconePro('camion'), 'Envoyer le suivi au client'), h('button', {type: 'button', class: 'bouton bouton-petit bouton-plein', onclick: () => dire('livree', 'Le client a bien reçu son colis ?')}, iconePro('ok'), 'Colis reçu')]));
   }
   function carteCJ(p) {
     const m = h('div'), titre = h('input', {maxlength: 140, value: p.titre, 'aria-label': 'Nom du produit'}), prix = h('input', {type: 'number', step: '0.01', min: 1, value: p.prix_conseille, 'aria-label': 'Prix de vente en euros'}), reste = h('strong', {});
@@ -4007,9 +4042,15 @@ function blocCJ() {
     const cle = h('input', {type: 'password', autocomplete: 'off', required: true, placeholder: 'Collez la clé ici', 'aria-label': 'Clé CJ'}), m = h('div');
     const etape = (n, ...x) => h('li', {}, h('span', {class: 'chemin-num'}, String(n)), h('span', {}, ...x));
     return h('form', {class: 'form', onsubmit: async e => { e.preventDefault(); const {error} = await sb.rpc('cj_enregistrer_cle', {p_cle: cle.value}); cle.value = ''; if (error) return m.replaceChildren(alerte(erreurLisible(error))); toast('Clé enregistrée : l’agent commence'); charger(); }},
-      h('strong', {}, 'Laissez l’agent travailler dans CJ à votre place'), h('p', {class: 'meta'}, 'Il lui faut une clé. Vous la copiez une seule fois. Le site CJ est en anglais : cherchez exactement les mots en gras.'),
-      h('ol', {class: 'cj-etapes'}, etape(1, h('a', {href: 'https://www.cjdropshipping.com/my.html#/authorize/API', target: '_blank', rel: 'noopener'}, 'Ouvrir la page des clés CJ'), ' et connectez-vous.'), etape(2, 'Touchez ', h('strong', {}, 'API Key'), ', puis ', h('strong', {}, 'Add API'), ' ou ', h('strong', {}, 'Generate'), '.'), etape(3, 'Touchez ', h('strong', {}, 'Copy'), '.'), etape(4, 'Revenez ici et collez.')),
-      cle, m, h('button', {type: 'submit', class: 'bouton bouton-plein'}, iconePro('cle'), 'Donner la clé à l’agent'), h('p', {class: 'aide'}, 'La clé est gardée chiffrée et ne s’affiche plus jamais. Ne l’envoyez à personne, même pas dans un message à Claude. L’agent cherche seulement : il n’achète rien et ne paie rien.'));
+      h('strong', {}, 'Donnez la clé CJ à l’agent'), h('ol', {class: 'cj-etapes'},
+        etape(1, h('a', {class: 'bouton bouton-petit bouton-plein', href: 'https://www.cjdropshipping.com/my.html#/authorize/API', target: '_blank', rel: 'noopener'}, iconePro('cle'), 'Ouvrir ma clé CJ')),
+        etape(2, 'Sur la ligne de votre clé, touchez l’image avec deux carrés : elle copie la clé. Si l’écran est trop petit, faites glisser vers la droite. Pas encore de clé ? Touchez ', h('strong', {}, 'Add API'), ', écrivez MAKCISS, puis ', h('strong', {}, 'Confirm'), '.'),
+        etape(3, 'Revenez ici et touchez ', h('strong', {}, 'Coller'), '.')),
+      h('button', {type: 'button', class: 'bouton bouton-plein', onclick: async e => {
+        try { const t = (await navigator.clipboard.readText()).trim(); if (t.length < 20) return m.replaceChildren(alerte('Ce n’est pas la clé. Retournez dans CJ et touchez les deux carrés.')); cle.value = t; e.target.closest('form').requestSubmit(); }
+        catch (x) { cle.focus(); m.replaceChildren(alerte('Votre téléphone bloque ce bouton : appuyez longtemps dans la case, puis touchez Coller.')); }
+      }}, iconePro('liste'), 'Coller'),
+      cle, m, h('button', {type: 'submit', class: 'bouton bouton-petit'}, iconePro('cle'), 'Donner la clé à l’agent'), h('p', {class: 'aide'}, 'La clé est gardée chiffrée et ne s’affiche plus jamais. Ne l’envoyez à personne, même pas dans un message à Claude. L’agent cherche seulement : il n’achète rien et ne paie rien.'));
   }
   charger(); return z;
 }
@@ -4079,7 +4120,7 @@ function blocRevenus() {
         statut !== 'inscrit' ? h('a', {class: 'bouton bouton-petit bouton-plein', href: p.inscrire, target: '_blank', rel: 'noopener'}, '📝 S’inscrire') : null,
         h('a', {class: 'bouton bouton-petit bouton-indigo', href: p.espace, target: '_blank', rel: 'noopener'}, '🔑 Mon espace'),
         statut !== 'inscrit' ? h('button', {class: 'bouton bouton-petit', type: 'button', onclick: marquer}, '✅ Je suis inscrit') : null),
-      p.code === 'cj-dropshipping' && statut === 'inscrit' ? blocCJ() : statut === 'inscrit' && e.partenaire_id ? h('details', {class: 'ajout-lien'}, h('summary', {}, '➕ Ajouter un produit à commission'), formLien()) : null);
+      p.code === 'cj-dropshipping' && statut === 'inscrit' ? h('a', {class: 'bouton bouton-plein', href: '#prive/cj'}, iconePro('boutique'), 'Choisir des produits CJ') : statut === 'inscrit' && e.partenaire_id ? h('details', {class: 'ajout-lien'}, h('summary', {}, '➕ Ajouter un produit à commission'), formLien()) : null);
   }
   charger();
   // Toutes les portes de revenus d'un coup d'œil : ce qui est dû et ce qui est encaissé, chaque monnaie à part
@@ -4290,6 +4331,7 @@ async function vuePrive(cible) {
         document.body.append(a); a.click(); a.remove();
       }}, 'Télécharger ma sauvegarde'))),
     ...section('Alertes des agents', 'alerte', alertes),
+    ...section('Produits CJ (vente sans stock)', 'argent', blocCJ()),
     ...section('Centre des revenus (sans stock)', 'argent', blocRevenus()),
     ...section('Argent', 'argent', argentBloc),
     ...section('Vidéos et affiches de l’IA', 'tv', blocVideosIA()),
