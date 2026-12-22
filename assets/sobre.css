@@ -107,3 +107,20 @@
 .cat-puce[aria-pressed="true"] .cat-puce-icone{background:rgba(255,255,255,.12)}
 @media (min-width:60rem){.entete .contenu{gap:.6rem}.entete .nav{gap:.1rem;flex-wrap:nowrap}.entete .nav a{padding:.4rem .55rem;font-size:.88rem;white-space:nowrap}.entete .choix-langue{flex:none}}
 @media (min-width:60rem) and (max-width:80rem){.entete .logo span{font-size:.95rem}.entete .nav a{padding:.35rem .45rem;font-size:.84rem}}
+/* Catalogue (vitrine) : plus de jaune ni d'anneaux multicolores */
+.cat-mode-vitrine .cat-puce,.cat-puce{color:#fff}
+.cat-mode-vitrine .cat-puce .cat-puce-icone{background:rgba(255,255,255,.1)!important;color:#fff}
+.cat-mode-vitrine .cat-puce[aria-pressed="true"]{background:#fff!important;color:#1B2150!important;border-color:#fff!important}
+.cat-mode-vitrine .cat-puce[aria-pressed="true"] .cat-puce-icone{background:#EEF0F6!important;color:#1B2150}
+.cat-mode-vitrine .cat-filtres summary,.rangee-tout{color:#C9CEE3!important}
+.v-sur{background:rgba(255,255,255,.9)!important;color:#1B2150!important}
+.v-prix{color:#fff!important}
+.une-point.actif{background:#fff!important}
+.histoire-anneau{background:rgba(255,255,255,.35)!important}
+.badge-exemple,.ruban-exemple{background:rgba(14,20,51,.82)!important;color:#fff!important}
+.note-exemples{background:#EEF0F6!important}
+.pouls::before,.point-vivant{background:#7C86B8!important;animation:none!important;box-shadow:none!important}
+.v-carte:focus-visible,.une-carte:focus-visible,.histoire:focus-visible,.galerie-carte:focus-visible,.cat-puce:focus-visible,.cat-micro:focus-visible{outline-color:#fff}
+.tv-devises .tv-fond{background:#0E1638!important}
+.installer-ok{background:#fff!important;color:#1B2150!important}
+.badge-livrable{background:rgba(255,255,255,.92)!important;color:#1B2150!important}
