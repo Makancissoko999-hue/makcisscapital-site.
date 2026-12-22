@@ -61,6 +61,7 @@
     var b = bouton('Créer le reçu', 'recu', 'ou-plein'), vue = el('div'); b.type = 'submit'; ajoute(g, c, p, m, r, d, v); ajoute(f, g, b);
     f.onsubmit = function (e) {
       e.preventDefault(); var tot = nombre(m.champ.value), paye = r.champ.value.trim() ? nombre(r.champ.value) : tot, dv = d.champ.value, reste = Math.max(tot - paye, 0); if (!tot) { m.champ.focus(); return; }
+      if (paye <= 0) { vue.textContent = ''; vue.appendChild(el('p', 'ou-erreur', 'Pas de reçu sans paiement. Notez cette somme dans « On me doit ».')); return; }
       garder('nom', v.champ.value); var jour = new Date(), num = 'R-' + jour.toISOString().slice(2, 10).replace(/-/g, '') + '-' + String(jour.getTime()).slice(-4);
       var k = el('canvas', 'ou-recu'); k.width = 1080; k.height = 1240; var x = k.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 1080, 1240); x.fillStyle = '#0E1638'; x.fillRect(0, 0, 1080, 210);
       function t(s, X, Y, taille, gras, coul, al) { x.fillStyle = coul || '#1B2150'; x.textAlign = al || 'left'; var T = taille; do { x.font = (gras ? '700 ' : '400 ') + T + 'px "Atkinson Hyperlegible", Arial, sans-serif'; T -= 2; } while (x.measureText(s).width > (al === 'right' ? 560 : 920) && T > 20); x.fillText(s, X, Y); }

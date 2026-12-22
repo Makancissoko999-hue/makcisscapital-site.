@@ -9,6 +9,9 @@ const CATEGORIES = ['Agroalimentaire', 'Agriculture et matières premières', 'T
 const DEVISES = ['EUR', 'XOF', 'USD', 'GBP', 'CNY', 'XAF'];
 const ROLES = {client: 'Client', vendeur: 'Vendeur', livreur: 'Livreur', fondateur: 'Fondateur'};
 const ETAPES_SUIVI = {commandee: 'Commande passée', acceptee: 'Acceptée par le vendeur', refusee: 'Refusée par le vendeur', annulee: 'Annulée', livreur: 'Livreur désigné', telephone_confirme: 'Téléphone du client confirmé', pris_en_charge: 'Colis récupéré par le livreur', en_route: 'En route', position: 'Position du livreur', arrive_ville: 'Arrivé dans votre ville', tentative: 'Tentative de livraison (absent)', incident: 'Souci signalé', livree: 'Livré'};
+// Où en est l'argent d'une commande : null (rien), 'declare' (le client dit avoir payé), 'confirme' (le vendeur l'a reçu)
+const paieCmd = c => { const l = (c.paiements || []).map(p => p.statut); return l.includes('confirme') ? 'confirme' : l.includes('declare') ? 'declare' : null; };
+const etatCmd = c => c.statut !== 'acceptee' ? ETATS_CMD[c.statut] : {confirme: 'Payée, à expédier', declare: 'Paiement à vérifier'}[paieCmd(c)] || 'À payer';
 const ETATS_CMD = {nouvelle: 'Nouvelle', acceptee: 'Acceptée par le vendeur', refusee: 'Refusée', en_livraison: 'En livraison', livree: 'Livrée', annulee: 'Annulée'};
 const ETATS_PROD = {brouillon: 'Brouillon', en_verification: 'En vérification', publie: 'Publié', retire: 'Retiré'};
 
@@ -669,7 +672,7 @@ async function vuePanier() {
   }},
     h('h2', {style: 'font-size:1.2rem'}, '📍 Où livrer ?'), blocAdresse(),
     h('label', {}, '✍️ Note pour les vendeurs', h('input', {name: 'note'})),
-    h('p', {class: 'aide'}, '🔒 Vous payez chaque vendeur directement, quand il accepte votre commande. MAKCISS ne touche jamais votre argent.'),
+    h('p', {class: 'aide'}, '🔒 Vous payez chaque vendeur directement, quand il accepte votre commande. Rien ne part sans paiement. MAKCISS ne touche jamais votre argent.'),
     totaux, h('button', {class: 'bouton bouton-plein', type: 'submit'}, '✅ Commander tout'));
   zone.replaceChildren(...lignes.map(carte), form, demo.length ? blocPanierDemo(demo) : null);
 }
@@ -703,8 +706,8 @@ async function vueProduit(id) {
     const {data, error} = await sb.from('commandes').insert({produit_id: p.id, quantite: +f.get('quantite'), adresse_livraison: adr.texte, telephone_livraison: adr.telephone, gps_lat: adr.lat, gps_lng: adr.lng, note: f.get('note'),
       client_id: moi.id, vendeur_id: p.vendeur_id, prix_unitaire: p.prix, devise: p.devise}).select('numero, statut').single();
     zone.replaceChildren(error ? alerte(error.message) : alerte(data.statut === 'acceptee'
-      ? 'Commande ' + data.numero + ' acceptée tout de suite par le vendeur. Un livreur va être désigné : suivez-la dans « Commandes ».'
-      : 'Commande ' + data.numero + ' envoyée au vendeur. Suivez-la dans « Commandes ».', 'ok'));
+      ? 'Commande ' + data.numero + ' acceptée. Payez maintenant dans « Commandes » : elle part quand le vendeur a reçu l’argent.'
+      : 'Demande ' + data.numero + ' envoyée. Ne payez rien encore : le vendeur vérifie que le produit est disponible, puis vous payez et il l’envoie.', 'ok'));
     if (!error) form.reset();
   }},
     etapesAchat(1),
@@ -713,7 +716,7 @@ async function vueProduit(id) {
     (p.quantite_min || 1) > 1 ? h('p', {class: 'meta'}, 'Vente en gros : commande minimale ' + p.quantite_min + ' ' + p.unite + '.') : null,
     blocAdresse(),
     h('label', {}, 'Note pour le vendeur', h('input', {name: 'note'})),
-    h('p', {class: 'aide'}, 'Vous payez le vendeur directement (à la livraison ou selon ses instructions, visibles dès qu’il accepte). MAKCISS CAPITAL ne détient jamais votre argent.'),
+    h('p', {class: 'aide'}, '1. Le vendeur accepte. 2. Vous le payez directement. 3. Il confirme et envoie le colis. Rien ne part sans paiement. MAKCISS CAPITAL ne détient jamais votre argent.'),
     h('button', {class: 'bouton bouton-plein', type: 'submit'}, 'Envoyer la commande'));
   const proprietaire = p.vendeur_id === moi.id, zoneSignal = h('div'), moyensAcceptes = h('div');
   if (!proprietaire) sb.rpc('produit_vue', {p_id: p.id});
@@ -894,12 +897,12 @@ async function vuePortefeuille() {
   const ops = [
     ...C.filter(c => moi.role === 'fondateur' || [c.client_id, c.vendeur_id, c.livreur_id].includes(moi.id)).map(c => ({quand: c.cree_le, type: 'commande', table: 'commandes', x: c,
       titre: (c.client_id === moi.id ? 'Achat · ' : c.vendeur_id === moi.id ? 'Vente · ' : c.livreur_id === moi.id ? 'Livraison · ' : 'Commande · ') + (c.produit ? c.produit.titre : 'Produit'),
-      montant: argent(montant(c), c.devise), etat: ETATS_CMD[c.statut] || c.statut, numero: c.numero})),
+      montant: argent(montant(c), c.devise), etat: etatCmd({...c, paiements: P.filter(p => p.commande_id === c.id)}) || c.statut, paye: P.some(p => p.commande_id === c.id && p.statut === 'confirme'), numero: c.numero})),
     ...P.map(p => ({quand: p.declare_le, type: 'paiement', table: 'paiements', x: p, c: C.find(x => x.id === p.commande_id),
       titre: (p.payeur_id === moi.id ? 'Paiement envoyé' : p.beneficiaire_id === moi.id ? 'Paiement reçu' : 'Paiement entre membres') + ' · ' + p.moyen,
-      montant: argent(p.montant, p.devise), etat: etatP[p.statut] + (p.motif ? ' — ' + p.motif : ''), numero: p.numero})),
+      montant: argent(p.montant, p.devise), etat: etatP[p.statut] + (p.motif ? ' — ' + p.motif : ''), paye: p.statut === 'confirme', numero: p.numero})),
     ...fx.map(f => ({quand: f.cree_le, type: 'facture', table: 'factures', x: f, titre: 'Facture MAKCISS · ' + (f.libelle || f.type), montant: argent(f.montant, f.devise),
-      etat: f.statut === 'payee' ? 'Payée' : f.statut === 'annulee' ? 'Annulée' : f.statut === 'declaree' ? 'Paiement déclaré, en vérification' : 'À payer', numero: f.numero}))]
+      etat: f.statut === 'payee' ? 'Payée' : f.statut === 'annulee' ? 'Annulée' : f.statut === 'declaree' ? 'Paiement déclaré, en vérification' : 'À payer', paye: f.statut === 'payee', numero: f.numero}))]
     .sort((a, b) => new Date(b.quand) - new Date(a.quand));
   const filtre = h('select', {'aria-label': 'Filtrer'}, [['', 'Toutes les opérations'], ['paiement', 'Paiements'], ['commande', 'Achats, ventes et livraisons'], ['facture', 'Factures MAKCISS']].map(([v, t]) => h('option', {value: v}, t)));
   const liste = h('div', {class: 'pile'});
@@ -907,7 +910,7 @@ async function vuePortefeuille() {
     const l = ops.filter(o => !filtre.value || o.type === filtre.value);
     liste.replaceChildren(...(l.length ? l.map(o => h('article', {class: 'carte ligne-portefeuille'},
       h('div', {class: 'ligne'}, h('div', {}, h('h3', {}, o.titre), h('p', {class: 'meta'}, (o.numero || '') + ' · ' + date(o.quand) + ' · ' + o.etat)), h('strong', {}, o.montant)),
-      h('div', {class: 'actions'}, h('button', {class: 'bouton bouton-petit bouton-indigo', type: 'button', onclick: () => recu(o)}, '🧾 Reçu')))) :
+      h('div', {class: 'actions'}, o.paye ? h('button', {class: 'bouton bouton-petit bouton-indigo', type: 'button', onclick: () => recu(o)}, '🧾 Reçu') : h('p', {class: 'meta'}, ['Refusée', 'Annulée'].includes(o.etat) ? 'Pas de reçu : rien n’a été payé.' : 'Le reçu arrive quand le paiement est confirmé.')))) :
       [vide('Aucune opération pour l’instant', 'Vos achats, ventes, paiements et factures apparaîtront ici, avec un reçu pour chacun.', h('a', {class: 'bouton bouton-indigo', href: '#catalogue'}, 'Voir le catalogue'))]));
   };
   filtre.addEventListener('change', dessiner);
@@ -1000,11 +1003,12 @@ async function vuePortefeuille() {
 }
 // Reçu imprimable (et enregistrable en PDF depuis le téléphone), avec l'empreinte du registre.
 async function recu(o) {
+  if (!o.paye) return toast('Le reçu arrive quand le paiement est confirmé.');
   const {data: reg} = await sb.from('registre').select('numero, quand, empreinte').eq('table_nom', o.table || (o.type === 'commande' ? 'commandes' : 'factures')).eq('ligne_id', o.x.id).order('numero', {ascending: false}).limit(1);
   const r = reg && reg[0];
   const x = o.x, lignes = o.type === 'commande'
     ? [['Produit', x.produit ? x.produit.titre : ''], ['Quantité', x.quantite + ' ' + (x.produit ? x.produit.unite || '' : '')], ['Prix unitaire', argent(x.prix_unitaire, x.devise)], ['Total', argent(Number(x.quantite) * Number(x.prix_unitaire), x.devise)],
-       ['Acheteur', x.client ? x.client.nom : ''], ['Vendeur', x.vendeur ? (x.vendeur.entreprise || x.vendeur.nom) : ''], ['État', o.etat], ['Paiement', 'Directement au vendeur — MAKCISS ne détient jamais les fonds']]
+       ['Acheteur', x.client ? x.client.nom : ''], ['Vendeur', x.vendeur ? (x.vendeur.entreprise || x.vendeur.nom) : ''], ['État', o.etat], ['Paiement', 'Confirmé par le vendeur — MAKCISS ne détient jamais les fonds']]
     : o.type === 'paiement' ? [['Montant', argent(x.montant, x.devise)], ['Moyen', x.moyen], ['Référence', x.reference || ''], ['Pour la commande', o.c ? o.c.numero + (o.c.produit ? ' — ' + o.c.produit.titre : '') : ''],
        ['Payé par', o.c && o.c.client ? o.c.client.nom : ''], ['Reçu par', o.c && o.c.vendeur ? (o.c.vendeur.entreprise || o.c.vendeur.nom) : ''], ['Déclaré le', date(x.declare_le)], ['État', o.etat], ['Réponse du vendeur le', x.repondu_le ? date(x.repondu_le) : '']]
     : [['Objet', x.libelle || x.type], ['Base', x.base != null ? argent(x.base, x.devise) : ''], ['Taux', x.taux != null ? String(x.taux).replace('.', ',') + ' %' : ''], ['Montant', argent(x.montant, x.devise)], ['État', o.etat], ['Référence de paiement', x.reference_paiement || ''], ['Payée le', x.payee_le ? date(x.payee_le) : '']];
@@ -1026,7 +1030,7 @@ async function vueCommandes() {
   const zone = h('div', {class: 'pile'});
   coque('commandes', [h('div', {class: 'titre-vue'}, h('h1', {}, moi.role === 'livreur' ? '🛵 Mes courses' : moi.role === 'fondateur' ? '📦 Toutes les commandes' : espace() === 'fournisseur' ? '🏭 Mes commandes' : moi.role === 'vendeur' ? '📦 Mes ventes' : '📦 Mes achats'),
     moi.role === 'client' ? h('a', {class: 'bouton bouton-petit bouton-indigo', href: '#panier'}, '🛒 Panier') : null), zone]);
-  const {data, error} = await sb.from('commandes').select('*, produit:produits(titre, unite), client:profils!commandes_client_id_fkey(nom), vendeur:profils!commandes_vendeur_id_fkey(nom, entreprise), livreur:profils!commandes_livreur_id_fkey(nom)').order('cree_le', {ascending: false});
+  const {data, error} = await sb.from('commandes').select('*, produit:produits(titre, unite), client:profils!commandes_client_id_fkey(nom), vendeur:profils!commandes_vendeur_id_fkey(nom, entreprise), livreur:profils!commandes_livreur_id_fkey(nom), paiements(statut)').order('cree_le', {ascending: false});
   if (error) return zone.replaceChildren(alerte(error.message));
   if (!data.length) return zone.replaceChildren(videEspace('commandes'));
   let livreurs = [];
@@ -1045,8 +1049,8 @@ async function vueCommandes() {
 // Suivi en étapes, comme sur les grands marchés : le client voit d'un coup d'œil où en est sa commande
 function suiviCommande(c) {
   if (['refusee', 'annulee'].includes(c.statut)) return null;
-  const etapes = [['🛒', 'Commandée'], ['👍', 'Acceptée'], ['🛵', 'Livreur trouvé'], ['🚚', 'En route'], ['📦', 'Livrée']];
-  const rang = {nouvelle: 0, acceptee: c.livreur_id ? 2 : 1, en_livraison: 3, livree: 4}[c.statut] ?? 0;
+  const etapes = [['🛒', 'Commandée'], ['👍', 'Acceptée'], ['💳', 'Payée'], ['🚚', 'En route'], ['📦', 'Livrée']];
+  const rang = {nouvelle: 0, acceptee: c.livreur_id || paieCmd(c) === 'confirme' ? 2 : 1, en_livraison: 3, livree: 4}[c.statut] ?? 0;
   return h('ol', {class: 'suivi', 'aria-label': 'Suivi de la commande'}, etapes.map(([, nom], i) =>
     h('li', {class: i < rang ? 'fait' : i === rang ? 'actuel' : ''}, h('span', {class: 'suivi-point'}, i < rang ? '✓' : etapes[i][0]), h('span', {}, nom))));
 }
@@ -1057,8 +1061,8 @@ function carteCommande(c, livreurs) {
     if (error) return msg.replaceChildren(alerte(error.message));
     vueCommandes();
   }
-  const actions = [];
-  if (moi.id === c.client_id && c.statut === 'nouvelle') actions.push(h('button', {class: 'bouton bouton-petit bouton-danger', onclick: () => confirm('Annuler cette commande ?') && changer({statut: 'annulee'})}, 'Annuler'));
+  const actions = [], paie = paieCmd(c);
+  if (moi.id === c.client_id && (c.statut === 'nouvelle' || (c.statut === 'acceptee' && !paie))) actions.push(h('button', {class: 'bouton bouton-petit bouton-danger', onclick: () => confirm('Annuler cette commande ?') && changer({statut: 'annulee'})}, 'Annuler'));
   if (moi.id === c.vendeur_id && c.statut === 'nouvelle') actions.push(
     h('button', {class: 'bouton bouton-petit bouton-indigo', onclick: () => changer({statut: 'acceptee'})}, 'Accepter'),
     h('button', {class: 'bouton bouton-petit bouton-danger', onclick: () => changer({statut: 'refusee'})}, 'Refuser'));
@@ -1073,7 +1077,9 @@ function carteCommande(c, livreurs) {
     }});
     actions.push(fichier, h('button', {class: 'bouton bouton-petit bouton-plein', onclick: () => fichier.click()}, 'Photo de livraison et confirmer'));
   }
-  if (moi.role === 'fondateur' && ['nouvelle', 'acceptee'].includes(c.statut)) {
+  // Rien ne part avant l'argent : la base le refuse aussi
+  if (moi.id === c.vendeur_id && c.statut === 'acceptee' && paie !== 'confirme') actions.push(paie === 'declare' ? h('a', {class: 'bouton bouton-petit bouton-plein', href: '#portefeuille'}, iconePro('billet'), 'Vérifier le paiement') : h('p', {class: 'meta'}, 'N’envoyez rien : le client n’a pas encore payé.'));
+  if (moi.role === 'fondateur' && c.statut === 'acceptee' && paie === 'confirme') {
     const sel = h('select', {'aria-label': 'Attribuer un livreur'}, h('option', {value: ''}, 'Attribuer un livreur'), livreurs.map(l => h('option', {value: l.id, selected: l.id === c.livreur_id}, l.entreprise || l.nom)));
     sel.addEventListener('change', () => sel.value && changer({livreur_id: sel.value}));
     actions.push(sel);
@@ -1083,8 +1089,8 @@ function carteCommande(c, livreurs) {
     if (error) return msg.replaceChildren(alerte(error.message));
     location.hash = 'conversation/' + data;
   }}, 'Discuter'));
-  if (moi.id === c.client_id && ['acceptee', 'en_livraison', 'livree'].includes(c.statut)) actions.push(h('a', {class: 'bouton bouton-petit bouton-plein', href: '#portefeuille'}, '💳 Payer / mes reçus'));
-  if (moi.id === c.client_id && ['acceptee', 'en_livraison'].includes(c.statut)) {
+  if (moi.id === c.client_id && ['acceptee', 'en_livraison', 'livree'].includes(c.statut)) actions.push(h('a', {class: 'bouton bouton-petit bouton-plein', href: '#portefeuille'}, iconePro(paie === 'confirme' ? 'recu' : 'carte'), paie === 'confirme' ? 'Mon reçu' : paie === 'declare' ? 'Paiement en vérification' : 'Payer maintenant'));
+  if (moi.id === c.client_id && c.statut === 'acceptee' && !paie) {
     const zonePaie = h('div', {class: 'paiement-client'});
     sb.from('paiement_vendeur').select('moyens, instructions').eq('vendeur_id', c.vendeur_id).maybeSingle().then(({data}) => zonePaie.replaceChildren(data && (data.moyens.length || data.instructions)
       ? h('div', {}, h('strong', {}, 'Comment payer le vendeur'), data.moyens.length ? h('p', {class: 'meta'}, data.moyens.join(' · ')) : null, data.instructions ? h('p', {style: 'white-space:pre-line'}, data.instructions) : null, h('p', {class: 'aide'}, 'Vous payez le vendeur directement. Ne payez jamais quelqu’un d’autre au nom de MAKCISS.'))
@@ -1146,7 +1152,7 @@ function carteCommande(c, livreurs) {
   }}, 'Voir la preuve'));
   return h('article', {class: 'carte'},
     h('div', {class: 'ligne'}, h('div', {}, h('h3', {}, c.produit ? c.produit.titre : 'Produit'), h('p', {class: 'meta'}, c.numero + ' · ' + date(c.cree_le))),
-      h('span', {class: 'etat ' + (c.statut === 'livree' ? 'etat-service' : ['refusee', 'annulee'].includes(c.statut) ? 'etat-reserve' : 'etat-construction')}, ETATS_CMD[c.statut])),
+      h('span', {class: 'etat ' + (c.statut === 'livree' ? 'etat-service' : ['refusee', 'annulee'].includes(c.statut) ? 'etat-reserve' : 'etat-construction')}, etatCmd(c))),
     suiviCommande(c),
     h('p', {style: 'margin-top:.6rem'}, c.quantite + ' ' + (c.produit ? c.produit.unite : '') + ' × ' + argent(c.prix_unitaire, c.devise) + ' = ', h('strong', {}, argent(c.quantite * c.prix_unitaire, c.devise))),
     h('p', {class: 'meta'}, [moi.role !== 'client' && c.client ? 'Client : ' + c.client.nom : null, moi.role !== 'vendeur' && c.vendeur ? 'Vendeur : ' + (c.vendeur.entreprise || c.vendeur.nom) : null, c.livreur ? 'Livreur : ' + c.livreur.nom : null].filter(Boolean).join(' · ')),
@@ -1436,7 +1442,7 @@ async function vueConversation(id) {
   }
 
   coque('messages', [h('div', {class: 'chat'},
-    h('div', {class: 'chat-haut'}, h('div', {}, h('h2', {}, nomAutres), h('p', {class: 'meta'}, conv.commande ? 'Commande ' + conv.commande.numero : conv.produit ? conv.produit.titre : '')),
+    h('div', {class: 'chat-haut'}, h('div', {style: 'margin-right:auto'}, h('h2', {}, nomAutres), h('p', {class: 'meta'}, conv.commande ? 'Commande ' + conv.commande.numero : conv.produit ? conv.produit.titre : '')),
       autres.length === 1 ? h('button', {class: 'icone-bouton appel', type: 'button', 'aria-label': 'Appel vidéo avec ' + nomAutres, onclick: () => appeler(autres[0], id, true)}, icone('video')) : null,
       autres.length === 1 ? h('button', {class: 'icone-bouton appel', type: 'button', 'aria-label': 'Appeler ' + nomAutres, onclick: () => appeler(autres[0], id)}, icone('telephone')) : null),
     fil, info,
@@ -1958,7 +1964,7 @@ function vueExemple(id, donne) {
     h('p', {class: 'meta'}, 'Dans le vrai marché, l’assistant répond tout de suite, puis le vendeur aussi : texte, photos, messages vocaux et appels.'));
   const ETAPES = [['commandes', 'Commande envoyée', 'Le vendeur la reçoit immédiatement.'], ['vendre', 'Acceptée par le vendeur', 'Le stock est réservé pour vous.'],
     ['livrer', 'Livreur vérifié désigné', 'Il récupère le colis chez le vendeur.'], ['livrer', 'En route', 'Vous suivez la livraison et pouvez lui écrire.'],
-    ['photo', 'Livrée', 'Le livreur prend une photo comme preuve. Vous payez à la livraison.'], ['verification', 'Vous notez le vendeur', '★★★★★ Les étoiles aident les autres acheteurs.']];
+    ['photo', 'Livrée', 'Le livreur prend une photo comme preuve.'], ['verification', 'Vous notez le vendeur', '★★★★★ Les étoiles aident les autres acheteurs.']];
   function jouerCommande() {
     const liste = h('ol', {class: 'suivi-demo'});
     const fin = h('div');
@@ -2186,14 +2192,14 @@ function boutonSignaler(cible, zone) {
 // ---------- Argent : MAKCISS ne garde jamais l'argent de personne ----------
 // Le client paie le vendeur directement. MAKCISS facture seulement sa part au vendeur :
 // une commission sur chaque vente livrée, et un abonnement s'il en choisit un. Le fondateur confirme chaque paiement reçu.
-const MOYENS = ['Espèces à la livraison', 'Orange Money', 'Wave', 'Moov Money', 'MTN Mobile Money', 'Virement bancaire', 'Carte bancaire', 'Apple Pay', 'Google Pay', 'Bizum', 'PayPal'];
+const MOYENS = ['Orange Money', 'Wave', 'Moov Money', 'MTN Mobile Money', 'Virement bancaire', 'Carte bancaire', 'Apple Pay', 'Google Pay', 'Bizum', 'PayPal'];
 // Chaque pays a ses moyens de paiement : l'Espagne n'affiche pas Orange Money, le Mali n'affiche pas Bizum.
 const ZONES_PAIEMENT = {
-  espagne: ['Virement bancaire', 'Bizum', 'Carte bancaire', 'Apple Pay', 'Google Pay', 'PayPal', 'Espèces à la livraison'],
-  europe: ['Virement bancaire', 'Carte bancaire', 'Apple Pay', 'Google Pay', 'PayPal', 'Espèces à la livraison'],
-  uemoa: ['Orange Money', 'Wave', 'Moov Money', 'MTN Mobile Money', 'Virement bancaire', 'Carte bancaire', 'Espèces à la livraison'],
-  afrique: ['Orange Money', 'MTN Mobile Money', 'Virement bancaire', 'Carte bancaire', 'PayPal', 'Espèces à la livraison'],
-  monde: ['Virement bancaire', 'Carte bancaire', 'Apple Pay', 'Google Pay', 'PayPal', 'Espèces à la livraison'],
+  espagne: ['Virement bancaire', 'Bizum', 'Carte bancaire', 'Apple Pay', 'Google Pay', 'PayPal'],
+  europe: ['Virement bancaire', 'Carte bancaire', 'Apple Pay', 'Google Pay', 'PayPal'],
+  uemoa: ['Orange Money', 'Wave', 'Moov Money', 'MTN Mobile Money', 'Virement bancaire', 'Carte bancaire'],
+  afrique: ['Orange Money', 'MTN Mobile Money', 'Virement bancaire', 'Carte bancaire', 'PayPal'],
+  monde: ['Virement bancaire', 'Carte bancaire', 'Apple Pay', 'Google Pay', 'PayPal'],
 };
 function zonePaiement(pays) {
   const p = String(pays || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');

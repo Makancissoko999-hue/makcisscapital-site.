@@ -3,6 +3,16 @@
 (function () {
   var T = [
     // Petit commerce
+    ["Payée, à expédier", "Pagado, por enviar", "Paid, to ship"],
+    ["Paiement à vérifier", "Pago por comprobar", "Payment to check"],
+    ["Payer maintenant", "Pagar ahora", "Pay now"],
+    ["Mon reçu", "Mi recibo", "My receipt"],
+    ["Vérifier le paiement", "Comprobar el pago", "Check the payment"],
+    ["N’envoyez rien : le client n’a pas encore payé.", "No envíe nada: el cliente aún no ha pagado.", "Do not ship: the customer has not paid yet."],
+    ["Le reçu arrive quand le paiement est confirmé.", "El recibo llega cuando se confirma el pago.", "The receipt comes once payment is confirmed."],
+    ["Pas de reçu : rien n’a été payé.", "Sin recibo: no se ha pagado nada.", "No receipt: nothing was paid."],
+    ["Pas de reçu sans paiement. Notez cette somme dans « On me doit ».", "No hay recibo sin pago. Anota esta cantidad en «Me deben».", "No receipt without payment. Record this amount under “I am owed”."],
+    ["1. Le vendeur accepte. 2. Vous le payez directement. 3. Il confirme et envoie le colis. Rien ne part sans paiement. MAKCISS CAPITAL ne détient jamais votre argent.", "1. El vendedor acepta. 2. Le pagas directamente. 3. Confirma y envía el paquete. Nada sale sin pago. MAKCISS CAPITAL nunca guarda tu dinero.", "1. The seller accepts. 2. You pay them directly. 3. They confirm and ship. Nothing ships without payment. MAKCISS CAPITAL never holds your money."],
     ["Entrer sans mot de passe (lien par email)", "Entrar sin contraseña (enlace por email)", "Enter without a password (email link)"],
     ["Regardez vos emails : si un compte existe, un lien pour entrer vient de partir. Rien reçu après 2 minutes ? Touchez « Créer un compte ».", "Mira tu email: si existe una cuenta, acabamos de enviar un enlace para entrar. ¿Nada en 2 minutos? Pulsa «Crear una cuenta».", "Check your email: if an account exists, a link to enter was just sent. Nothing after 2 minutes? Tap “Create an account”."],
     ["Si un compte existe avec cet email, un lien pour choisir un nouveau mot de passe vient d’être envoyé. Rien reçu après 2 minutes ? Cet email n’a sans doute pas de compte : touchez « Créer un compte ».", "Si existe una cuenta con este email, acabamos de enviar un enlace para elegir otra contraseña. ¿Nada en 2 minutos? Seguramente este email no tiene cuenta: pulsa «Crear una cuenta».", "If an account exists with this email, a link to choose a new password was just sent. Nothing after 2 minutes? This email probably has no account: tap “Create an account”."],

@@ -79,7 +79,7 @@ button.bouton{cursor:pointer;font:inherit;font-weight:700}
 .saisie input[type=text]{flex:1;font:inherit;padding:.7rem .9rem;border:2px solid var(--filet);border-radius:1.5rem;min-width:0}
 .icone-bouton{width:2.75rem;height:2.75rem;flex:none;border-radius:50%;border:0;background:#EEF0F7;color:var(--indigo);display:grid;place-items:center;cursor:pointer}
 .icone-bouton svg{width:1.35rem;height:1.35rem}
-.icone-bouton.principal{background:var(--safran);color:var(--nuit)}
+.icone-bouton.principal{background:#1B2150;color:#fff}
 .icone-bouton.enregistre{background:#D6423A;color:#fff}
 .icone-bouton.appel{background:#1B2150;color:#fff}
 

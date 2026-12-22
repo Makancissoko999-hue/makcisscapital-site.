@@ -73,7 +73,7 @@
     commander: function () {
       return tel(texte(46, 84, 'Commander', 14) + barre(46, 96, 50, C.gris, 5) + carte(46, 106, 148, 28) + texte(56, 125, '2 sacs', 11, C.nuit, 600) +
         barre(46, 146, 70, C.gris, 5) + carte(46, 156, 148, 40) + texte(56, 175, 'Hamdallaye ACI 2000', 10, C.nuit, 500) + texte(56, 188, 'Bamako', 10, C.nuit, 500) +
-        '<g transform="translate(46,210)"><rect width="148" height="40" rx="8" fill="' + C.clair + '"/><text x="10" y="17" font-family="system-ui" font-size="9.5" font-weight="700" fill="' + C.nuit + '">Paiement à la livraison</text><text x="10" y="31" font-family="system-ui" font-size="9" fill="' + C.nuit + '">MAKCISS ne garde jamais l’argent</text></g>' +
+        '<g transform="translate(46,210)"><rect width="148" height="40" rx="8" fill="' + C.clair + '"/><text x="10" y="17" font-family="system-ui" font-size="9.5" font-weight="700" fill="' + C.nuit + '">Payer avant l’envoi</text><text x="10" y="31" font-family="system-ui" font-size="9" fill="' + C.nuit + '">MAKCISS ne garde jamais l’argent</text></g>' +
         bouton(46, 266, 148, C.safran, 'Envoyer la commande') + doigt(150, 282), 'Passer la commande');
     },
     discuter: function () {
@@ -138,7 +138,7 @@
       ['email', 'Ouvrez votre email et touchez le bouton pour confirmer.'], ['identite', 'Prenez en photo votre pièce d’identité, puis un selfie avec la pièce.'],
       ['attente', 'MAKCISS vérifie votre pièce. Ensuite votre compte s’ouvre.'], ['categories', 'Touchez l’image de ce que vous cherchez.'],
       ['categories', 'Vous ne trouvez pas ? Touchez « Je cherche » et écrivez ce que vous voulez : MAKCISS vous présente les vendeurs.'],
-      ['produit', 'Regardez le produit, le prix et les avis du vendeur. Touchez « + Panier » : vous pouvez ajouter plusieurs produits.'], ['commander', 'Ouvrez le panier et touchez « Commander tout ». Écrivez votre adresse. Vous payez à la livraison ou avec le vendeur.'],
+      ['produit', 'Regardez le produit, le prix et les avis du vendeur. Touchez « + Panier » : vous pouvez ajouter plusieurs produits.'], ['commander', 'Ouvrez le panier et touchez « Commander tout ». Écrivez votre adresse. Quand le vendeur accepte, vous le payez, puis il envoie le colis.'],
       ['discuter', 'Parlez au vendeur : écrivez, envoyez une photo ou un message vocal. Chaque message peut être lu à voix haute.'], ['appel', 'Vous pouvez aussi l’appeler, avec ou sans vidéo.'],
       ['livraison', 'Le livreur apporte la commande. Il prend une photo comme preuve.'], ['noter', 'Donnez des étoiles au vendeur.'],
       ['signaler', 'Un problème ou une arnaque ? Touchez « Signaler ». MAKCISS s’en occupe.']]},
