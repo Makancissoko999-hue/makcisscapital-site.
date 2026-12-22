@@ -296,12 +296,12 @@ async function demarrer() {
 // ---------- Coque ----------
 // Chaque membre a SON espace : ce qu'il voit, ses onglets, son accueil et sa couleur dépendent de qui il est.
 const ESPACES = {
-  acheteur: {nom: 'Espace acheteur', ico: 'sac', accueil: 'catalogue', onglets: [['catalogue', 'Marché'], ['tv', 'TV'], ['commandes', 'Achats'], ['messages', 'Messages'], ['portefeuille', 'Argent'], ['profil', 'Moi']]},
-  vendeur: {nom: 'Espace vendeur', ico: 'boutique', accueil: 'accueil', onglets: [['accueil', 'Accueil'], ['vendre', 'Produits'], ['commandes', 'Ventes'], ['messages', 'Messages'], ['portefeuille', 'Argent'], ['profil', 'Moi']]},
-  fournisseur: {nom: 'Espace fournisseur', ico: 'boite', accueil: 'accueil', onglets: [['accueil', 'Accueil'], ['vendre', 'Catalogue'], ['commandes', 'Commandes'], ['messages', 'Messages'], ['portefeuille', 'Argent'], ['profil', 'Moi']]},
-  usine: {nom: 'Espace usine', ico: 'usine', accueil: 'accueil', onglets: [['accueil', 'Accueil'], ['vendre', 'Production'], ['commandes', 'Commandes'], ['messages', 'Messages'], ['portefeuille', 'Argent'], ['profil', 'Moi']]},
-  partenaire: {nom: 'Espace collaborateur', ico: 'accord', accueil: 'accueil', onglets: [['accueil', 'Accueil'], ['affaires', 'Affaires'], ['messages', 'Messages'], ['portefeuille', 'Argent'], ['profil', 'Moi']]},
-  livreur: {nom: 'Espace livreur', ico: 'scooter', accueil: 'commandes', onglets: [['commandes', 'Courses'], ['messages', 'Messages'], ['portefeuille', 'Argent'], ['profil', 'Moi']]},
+  acheteur: {nom: 'Espace acheteur', ico: 'sac', accueil: 'catalogue', onglets: [['catalogue', 'Marché'], ['demandes', 'Je cherche'], ['commandes', 'Mes achats', 'colis'], ['portefeuille', 'Payer', 'billet'], ['messages', 'Messages'], ['profil', 'Moi']]},
+  vendeur: {nom: 'Espace vendeur', ico: 'boutique', accueil: 'accueil', onglets: [['accueil', 'Accueil'], ['vendre', 'Boutique', 'boutique'], ['commandes', 'Ventes', 'etiquette'], ['catalogue/gros', 'Stock', 'camion'], ['messages', 'Clients', 'messages'], ['profil', 'Moi']]},
+  fournisseur: {nom: 'Espace fournisseur', ico: 'boite', accueil: 'accueil', onglets: [['accueil', 'Accueil'], ['vendre', 'Catalogue', 'liste'], ['commandes', 'En gros', 'boite'], ['vendre/acheteurs', 'Revendeurs', 'loupe'], ['messages', 'Messages'], ['profil', 'Moi']]},
+  usine: {nom: 'Espace usine', ico: 'usine', accueil: 'accueil', onglets: [['accueil', 'Accueil'], ['vendre', 'Production', 'usine'], ['commandes', 'À fabriquer', 'engrenage'], ['outils/opportunites', 'Marchés', 'globe'], ['messages', 'Messages'], ['profil', 'Moi']]},
+  partenaire: {nom: 'Espace collaborateur', ico: 'accord', accueil: 'accueil', onglets: [['accueil', 'Accueil'], ['affaires', 'Affaires', 'accord'], ['outils/opportunites', 'Marchés', 'boussole'], ['portefeuille', 'Mes gains', 'billet'], ['messages', 'Messages'], ['profil', 'Moi']]},
+  livreur: {nom: 'Espace livreur', ico: 'scooter', accueil: 'commandes', onglets: [['commandes', 'Courses', 'scooter'], ['portefeuille', 'Mes gains', 'billet'], ['messages', 'Messages'], ['profil', 'Moi']]},
   proprietaire: {nom: 'Propriétaire', ico: 'cadenas', accueil: 'prive', onglets: [['prive', 'Privé'], ['catalogue', 'Marché'], ['commandes', 'Ventes'], ['messages', 'Messages'], ['portefeuille', 'Argent'], ['profil', 'Moi']]},
 };
 const espace = () => !moi ? 'visiteur' : moi.role === 'fondateur' ? 'proprietaire' : moi.type_compte === 'fournisseur' ? 'fournisseur' : moi.type_compte === 'usine' ? 'usine'
@@ -317,8 +317,9 @@ function onglets() {
   return (ESPACES[espace()] || ESPACES.acheteur).onglets;
 }
 function coque(vue, contenu) {
+  const O = onglets(), ici = location.hash.slice(1), exact = O.some(o => o[0] === ici);
   const nav = h('nav', {class: 'app-nav', 'aria-label': 'Navigation de l’application'},
-    onglets().map(([id, nom]) => h('a', {href: '#' + id, 'aria-current': vue === id ? 'page' : null}, icone(id), nom,
+    O.map(([id, nom, ico]) => h('a', {href: '#' + id, 'aria-current': (exact ? id === ici : vue === id) ? 'page' : null}, icone(ico || id), nom,
       id === 'messages' && nonLus ? h('span', {class: 'pastille'}, nonLus) : null)));
   const E = ESPACES[espace()];
   racine.replaceChildren(h('div', {class: 'app espace-' + espace()},
@@ -370,7 +371,7 @@ async function vueAccueil() {
       ['globe', 'Grands marchés', 'Administrations et projets qui achètent', '#outils/opportunites'], ['loupe', 'Fournisseurs et vendeurs', 'Ceux qui cherchent une usine', '#vendre/acheteurs'], ['boutique', 'Vitrine de l’usine', 'Ce que voient les professionnels', '#vendeur/' + moi.id],
       ['affaires', 'Mes affaires', 'Présentées par MAKCISS', '#affaires'], ['bouee', 'Assistance', 'Réponse tout de suite', '#assistance']],
     partenaire: [['affaires', 'Mes affaires', 'Mises en relation proposées par MAKCISS', '#affaires'], ['cloche', 'Opportunités', 'Les achats ouverts à suivre', '#outils/opportunites'], ['bulle', 'Messages', 'Discuter avec les membres', '#messages'], ['billet', 'Argent', 'Paiements et factures', '#portefeuille'],
-      ['engrenage', 'Mes outils', 'Carnet, reçu, bénéfice, change', '#outils'], ['tv', 'MAXIS TV', 'Les vidéos du marché', '#tv'], ['bouee', 'Assistance', 'Réponse tout de suite', '#assistance']],
+      ['engrenage', 'Mes outils', 'Carnet, reçu, bénéfice, change', '#outils'], ['ecran', 'MAXIS TV', 'Les vidéos du marché', '#tv'], ['bouee', 'Assistance', 'Réponse tout de suite', '#assistance']],
   };
   const ETAPES = {
     vendeur: ['Ajoutez vos produits avec de vraies photos', 'MAKCISS vérifie puis les montre aux acheteurs', 'Le client vous paie, vous confirmez l’argent, puis vous envoyez'],
@@ -3988,6 +3989,45 @@ function blocRadars() {
   charger(); return z;
 }
 // Mon entreprise : les agents sont les travailleurs ; but commun : regagner l'argent dépensé, puis grandir
+// Mission : 1000 ventes par semaine. Seulement des chiffres vrais ; l'hypothèse est dite quand rien n'est encore mesuré.
+function blocMission(aller) {
+  const z = h('div', {class: 'carte pile', id: idSection('Mission 1000 ventes')}, h('p', {class: 'meta'}, 'Chargement…')), nb = v => Number(v || 0).toLocaleString(LOC);
+  const M = {intermediaire: ['accord', 'Intermédiaires', 'Un par marché : relient un acheteur et des vendeurs', 'Affaires du Négociateur'], recruteur: ['loupe', 'Chercheurs de vendeurs', 'Un par secteur et par pays', 'Affaires du Négociateur'], vendeur: ['porte-voix', 'Vendeurs de la boutique', 'Un par produit, par réseau et par façon de dire', 'Ventes et publicités']};
+  const ANGLE = {question: 'une question', prix: 'le prix', confiance: 'la confiance', cadeau: 'le cadeau', neuf: 'le neuf', avis: 'demander l’avis', direct: 'le nom du produit'};
+  sb.rpc('mission_fondateur').then(({data: d, error}) => {
+    if (error || !d) return z.replaceChildren(alerte(erreurLisible(error || {message: 'Réessayez dans un instant'})));
+    const B = d.brigade || {}, total = Object.values(B).reduce((a, x) => a + x.n, 0), max = Math.max(1, ...d.semaines.map(x => x.n));
+    z.replaceChildren(h('div', {class: 'bloc-tete'}, h('h2', {}, iconePro('trophee'), 'Mission : 1000 ventes par semaine'), h('span', {class: 'pastille-resume'}, nb(total) + ' agents de vente')),
+      h('div', {class: 'entreprise-but'}, h('p', {}, h('strong', {}, nb(d.ventes)), ' vente(s) payée(s) cette semaine · prochain palier : ', h('strong', {}, nb(d.palier))), h('div', {class: 'mission-barre', role: 'img', 'aria-label': d.ventes + ' sur ' + d.palier}, h('span', {style: 'width:' + Math.min(100, 100 * d.ventes / d.palier) + '%'})),
+        h('p', {class: 'meta'}, nb(d.visites) + ' visite(s) cette semaine. Il en faut environ ' + nb(d.visites_palier) + ' pour ce palier, ' + nb(d.visites_but) + ' pour 1000 ventes' + (d.mesure ? ' (votre taux réel : ' : ' (hypothèse, pas encore mesuré : ') + String(d.taux).replace('.', ',') + ' % des visiteurs achètent).')),
+      h('button', {type: 'button', class: 'ligne-a-faire', onclick: () => aller('Ventes et publicités')}, h('span', {class: 'ico-a-faire'}, iconePro('partage')), h('strong', {}, nb(d.a_partager)), h('span', {}, 'publicité(s) prête(s) : votre geste du jour'), h('span', {class: 'fleche-a-faire'}, '›')),
+      ...Object.entries(M).filter(([k]) => B[k]).map(([k, [i, t, txt, ou]]) => h('details', {class: 'entreprise-service'}, h('summary', {}, iconePro(i), ' ' + t + ' · ' + nb(B[k].travail) + ' / ' + nb(B[k].n) + ' au travail'),
+        h('p', {class: 'meta'}, txt + '. Essais : ' + nb(B[k].essais) + ' · ' + (k === 'vendeur' ? 'visites : ' : 'réponses : ') + nb(B[k].signes) + ' · gagnés : ' + nb(B[k].gagnes)),
+        ...(d.meilleurs || []).filter(x => x.metier === k).map(x => h('div', {class: 'entreprise-agent'}, h('strong', {}, k === 'vendeur' ? x.titre : x.secteur + ' · ' + x.pays), k === 'vendeur' ? h('span', {class: 'meta'}, (CANAUX[x.canal] || CANAUX.site)[1] + ' · commence par ' + (ANGLE[x.angle] || x.angle)) : null, h('span', {}, x.resultat || 'Premier passage à venir'))),
+        h('button', {type: 'button', class: 'bouton bouton-petit', onclick: () => aller(ou)}, 'Ouvrir'))),
+      h('details', {}, h('summary', {}, 'Les 6 dernières semaines'), ...d.semaines.map(x => h('div', {class: 'entreprise-ligne'}, h('span', {}, 'Semaine du ' + new Date(x.le).toLocaleDateString(LOC)), h('strong', {}, nb(x.n))))),
+      h('p', {class: 'aide'}, 'Comment ils apprennent : chaque heure, les vrais résultats sont comptés. Ce qui marche passe devant, ce qui échoue s’arrête 14 jours, puis recommence. Un nouveau produit crée 25 nouveaux agents.'));
+  });
+  return z;
+}
+// Caisse : chaque achat, paiement, facture et inscription, avec la part de MAKCISS
+function blocCaisse() {
+  const z = h('div', {class: 'carte pile', id: idSection('Caisse : tout ce qui passe')}, h('p', {class: 'meta'}, 'Chargement…'));
+  const G = {achat: 'chariot', reservation: 'etiquette', facture: 'recu', inscription: 'personne'}, F = [['', 'Tout'], ['achat', 'Achats'], ['facture', 'Commissions'], ['inscription', 'Inscriptions']]; let choix = '';
+  sb.rpc('caisse_fondateur').then(({data: d, error}) => {
+    if (error || !d) return z.replaceChildren(alerte(erreurLisible(error || {message: 'Réessayez dans un instant'})));
+    const liste = h('div', {class: 'pile'}), barre = h('div', {class: 'cc-onglets'});
+    const dessiner = () => { barre.replaceChildren(...F.map(([k, t]) => h('button', {type: 'button', class: 'cc-onglet' + (k === choix ? ' actif' : ''), onclick: () => { choix = k; dessiner(); }}, t)));
+      const l = d.fil.filter(x => !choix || x.genre === choix || (choix === 'achat' && x.genre === 'reservation'));
+      liste.replaceChildren(...(l.length ? l.map(x => h('div', {class: 'entreprise-ligne'}, h('span', {}, iconePro(G[x.genre]), ' ', h('strong', {}, x.titre), h('small', {class: 'meta', style: 'display:block'}, [x.detail, new Date(x.le).toLocaleString(LOC, {dateStyle: 'short', timeStyle: 'short'}), x.etat].filter(Boolean).join(' · '))),
+        x.montant != null ? h('span', {style: 'text-align:right'}, x.genre === 'facture' ? null : argent(x.montant, x.devise), h('strong', {style: 'display:block'}, 'Ma part : ' + argent(x.part, x.devise))) : null)) : [h('p', {class: 'meta'}, 'Rien ici.')])); };
+    dessiner();
+    z.replaceChildren(h('div', {class: 'bloc-tete'}, h('h2', {}, iconePro('billet'), 'Caisse : tout ce qui passe')),
+      h('div', {class: 'accueil-chiffres'}, ...[[d.prevue, 'ma part, ventes payées en cours'], [d.a_recevoir, 'commissions à recevoir'], [d.recue, 'gagné']].map(([v, t]) => h('div', {class: 'accueil-chiffre'}, h('strong', {}, argent(v, 'EUR')), h('span', {}, t)))), barre, liste,
+      h('p', {class: 'aide'}, 'Votre part vient des ventes : 5 % (Gratuit), 3 % (Pro) ou 1,5 % (Entreprise), et toute la marge sur votre boutique. S’inscrire reste gratuit.'));
+  });
+  return z;
+}
 function blocEntreprise(aller) {
   const z = h('div', {class: 'carte pile', id: idSection('Mon entreprise')}, h('p', {class: 'meta'}, 'Chargement…')), eur = v => argent(v, 'EUR');
   const ICO = {Direction: 'boussole', Finances: 'billet', Ventes: 'accord', 'Publicité': 'porte-voix', Recherche: 'loupe', 'Académie': 'livre', 'Contrôle': 'bouclier'};
@@ -4101,7 +4141,7 @@ function blocAides() {
   };
   charger(); return z;
 }
-const SECTION_COURTE = {tournee: 'Ma tournée des commerces', radars: 'Radars VIP', entreprise: 'Mon entreprise', ventes: 'Ventes et publicités', cj: 'Produits CJ (vente sans stock)', besoins: 'Ce que les gens cherchent', aides: 'Aides demandées', assistance: 'Assistance : questions des membres', confiance: 'Confiance des comptes', entreprises: 'Entreprises à vérifier', revenus: 'Centre des revenus (sans stock)', tvmembres: 'Vidéos MAXIS TV à valider', signalements: 'Signalements', videos: 'Vidéos et affiches de l’IA', materiel: 'Matériel confié : trouver l’acheteur', prospection: 'Prospection : commerces et livraison', boutiques: 'Boutiques partenaires (vente sans stock)', negociateur: 'Affaires du Négociateur', argent: 'Argent', identites: 'Identités à contrôler', produits: 'Produits à valider', agents: 'Agents'};
+const SECTION_COURTE = {mission: 'Mission 1000 ventes', caisse: 'Caisse : tout ce qui passe', tournee: 'Ma tournée des commerces', radars: 'Radars VIP', entreprise: 'Mon entreprise', ventes: 'Ventes et publicités', cj: 'Produits CJ (vente sans stock)', besoins: 'Ce que les gens cherchent', aides: 'Aides demandées', assistance: 'Assistance : questions des membres', confiance: 'Confiance des comptes', entreprises: 'Entreprises à vérifier', revenus: 'Centre des revenus (sans stock)', tvmembres: 'Vidéos MAXIS TV à valider', signalements: 'Signalements', videos: 'Vidéos et affiches de l’IA', materiel: 'Matériel confié : trouver l’acheteur', prospection: 'Prospection : commerces et livraison', boutiques: 'Boutiques partenaires (vente sans stock)', negociateur: 'Affaires du Négociateur', argent: 'Argent', identites: 'Identités à contrôler', produits: 'Produits à valider', agents: 'Agents'};
 const idSection = t => 'sect-' + t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
 // ---------- Vidéos et affiches fabriquées par l'IA : le fondateur publie en un toucher ----------
@@ -4564,7 +4604,7 @@ async function vuePrive(cible) {
     barrePrive, introOnglet, sommaire,
     h('section', {class: 'sect-prive tableau-prive', 'data-onglet': 'tableau'},
       h('div', {class: 'carte pile bloc-acces'}, h('div', {class: 'bloc-tete'}, h('h2', {}, iconePro('boussole'), 'Accès rapide')), raccourcis),
-      blocEntreprise(t => allerSection(t)), blocPlan(t => allerSection(t)), blocPlateformes(() => allerSection('Centre des revenus (sans stock)')), aFaire, blocChemin(t => allerSection(t)), blocEquipe(),
+      blocMission(t => allerSection(t)), blocCaisse(), blocEntreprise(t => allerSection(t)), blocPlan(t => allerSection(t)), blocPlateformes(() => allerSection('Centre des revenus (sans stock)')), aFaire, blocChemin(t => allerSection(t)), blocEquipe(),
       vueEnsemble, missionsJour, blocEnvoiEmails(), blocBudgetIA(), blocPush(),
       h('p', {class: 'meta note-prive'}, iconePro('cadenas'), 'Visible par vous seul : la base refuse ces données à tout autre compte.')),
     ...section('Centre de contrôle', 'agents', centreControle()),
@@ -4930,7 +4970,7 @@ function vueProfil() {
       moi.ville || moi.pays ? h('p', {class: 'meta'}, '📍 ' + [moi.ville, moi.pays].filter(Boolean).join(', ')) : null));
   const stats = h('div', {class: 'profil-stats'},
     h('a', {href: '#commandes'}, nbCmd, h('span', {}, moi.role === 'fondateur' ? '📦 Commandes' : espace() === 'partenaire' ? '📦 Commandes' : VEND_EN_GROS() ? '🏭 Commandes' : moi.role === 'vendeur' ? '📦 Ventes' : moi.role === 'livreur' ? '🛵 Courses' : '📦 Achats')),
-    h('a', {href: 'javascript:void 0', onclick: () => { const d = document.getElementById('menu-favoris'); if (d) { d.open = true; d.scrollIntoView({behavior: 'smooth'}); } }}, nbFavStat, h('span', {}, '❤️ Favoris')),
+    !['acheteur', 'proprietaire'].includes(espace()) ? null : h('a', {href: 'javascript:void 0', onclick: () => { const d = document.getElementById('menu-favoris'); if (d) { d.open = true; d.scrollIntoView({behavior: 'smooth'}); } }}, nbFavStat, h('span', {}, '❤️ Favoris')),
     h('a', {href: 'javascript:void 0', onclick: () => { const d = document.getElementById('menu-inviter'); if (d) { d.open = true; d.scrollIntoView({behavior: 'smooth'}); } }}, nbInv, h('span', {}, '📣 Invités')));
   const menu = (ico, titre, contenu, opts = {}) => h('details', {class: 'menu-moi', id: opts.id || null},
     h('summary', {}, h('span', {class: 'menu-ico', 'aria-hidden': 'true'}, ico), h('span', {class: 'menu-titre'}, titre), opts.nb || null, h('span', {class: 'chevron', 'aria-hidden': 'true'}, '›')), h('div', {class: 'menu-corps'}, contenu));
@@ -4939,14 +4979,15 @@ function vueProfil() {
     h('h2', {class: 'titre-groupe'}, 'Mon compte'),
     h('div', {class: 'groupe-menu'},
       menu('👤', 'Mes informations', form, {id: 'menu-infos'}),
-      menu('❤️', 'Mes favoris', favs, {id: 'menu-favoris', nb: nbFav}),
+      ['acheteur', 'proprietaire'].includes(espace()) ? menu('❤️', 'Mes favoris', favs, {id: 'menu-favoris', nb: nbFav}) : null,
+      ['vendeur', 'fournisseur', 'usine'].includes(espace()) ? h('a', {class: 'carte raccourci', href: '#portefeuille'}, iconePro('billet'), h('strong', {}, 'Mon argent')) : null,
       lien('💶', 'Mon argent et mes reçus', '#portefeuille'),
       lien(iconePro('engrenage'), 'Mes outils (carnet, reçu, bénéfice, change)', '#outils'),
-      lien(iconePro('cloche'), 'Mes opportunités', '#outils/opportunites'),
+      espace() === 'livreur' ? null : lien(iconePro('cloche'), 'Mes opportunités', '#outils/opportunites'),
       moi.role === 'vendeur' ? lien('🏷️', 'Mes produits', '#vendre') : null,
       moi.role === 'vendeur' ? lien('🏪', 'Ma boutique (ce que voient les clients)', '#vendeur/' + moi.id) : null,
       moi.role === 'vendeur' ? lien('✨', 'Studio IA : mes publicités', '#studio') : null,
-      moi.role === 'fondateur' ? lien('🤝', 'Affaires du Négociateur', '#prive/negociateur') : lien('🤝', 'Mes affaires MAKCISS', '#affaires'),
+      moi.role === 'fondateur' ? lien('🤝', 'Affaires du Négociateur', '#prive/negociateur') : espace() === 'livreur' ? null : lien('🤝', 'Mes affaires MAKCISS', '#affaires'),
       moi.role === 'fondateur' ? lien('💰', 'Centre des revenus : boutiques et inscriptions', '#prive/revenus') : null),
     h('h2', {class: 'titre-groupe'}, 'Partager et rester informé'),
     h('div', {class: 'groupe-menu'},

@@ -3,6 +3,13 @@
 (function () {
   var T = [
     // Petit commerce
+    ["Boutique", "Tienda", "Shop"],
+    ["Clients", "Clientes", "Customers"],
+    ["En gros", "Al por mayor", "Wholesale"],
+    ["Revendeurs", "Revendedores", "Resellers"],
+    ["À fabriquer", "Por fabricar", "To make"],
+    ["Marchés", "Mercados", "Markets"],
+    ["Mes gains", "Mis ganancias", "My earnings"],
     ["Espace usine", "Espacio fábrica", "Factory space"],
     ["Espace collaborateur", "Espacio colaborador", "Partner space"],
     ["Production", "Producción", "Production"],
