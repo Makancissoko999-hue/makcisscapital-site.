@@ -395,8 +395,13 @@ def pro_grille(taille=22):
 
 
 PAGES["catalogue.html"] = ("Catalogue — MAKCISS CAPITAL",
+<<<<<<< HEAD
 "Bienvenue sur MAKCISS CAPITAL : un aperçu du marché mondial. Créez votre compte gratuit pour voir tous les produits, chercher et commander.",
 f"""<section class="heros heros-sobre heros-pro heros-catalogue">
+=======
+"Cherchez parmi les produits des vendeurs vérifiés de MAKCISS CAPITAL. Recherche à la voix et par catégorie.",
+f"""<section class="cat-tete">
+>>>>>>> 89fba7e (Catalogue et Marché : publicités et MAXIS TV à la une, vrais produits, exemples derrière un bouton)
   <div class="contenu">
     <div>
       <p class="sur-titre">{pro("globe", 18)} Bienvenue sur MAKCISS CAPITAL</p>
@@ -406,10 +411,24 @@ f"""<section class="heros heros-sobre heros-pro heros-catalogue">
         <a class="bouton bouton-blanc" href="app.html#inscription">{pro("personne", 20)} Créer mon compte gratuit</a>
         <a class="bouton bouton-contour" href="app.html">{pro("sortie", 20)} Se connecter</a>
       </div>
+<<<<<<< HEAD
     </div>
   </div>
 </section>
 <section class="section">
+=======
+    </details>
+    <div id="cat-une"></div>
+    <div id="cat-resultats">
+    <p class="radar-etat" id="cat-etat" aria-live="polite">Chargement du catalogue…</p>
+    <div class="grille-publique" id="cat-grille"><div class="carte-squelette" aria-hidden="true"><div></div><span></span><span></span></div><div class="carte-squelette" aria-hidden="true"><div></div><span></span><span></span></div><div class="carte-squelette" aria-hidden="true"><div></div><span></span><span></span></div><div class="carte-squelette" aria-hidden="true"><div></div><span></span><span></span></div></div>
+    </div>
+  </div>
+</section>
+<div id="galerie"></div>
+<div class="contenu"><button class="bouton cat-voir-exemples" id="cat-voir-exemples" type="button" aria-expanded="false">{pro("image", 20)} <span>Voir des exemples de produits</span></button></div>
+<section class="section section-galerie" id="cat-exemples" hidden data-galerie data-n="24" data-lie="catalogue">
+>>>>>>> 89fba7e (Catalogue et Marché : publicités et MAXIS TV à la une, vrais produits, exemples derrière un bouton)
   <div class="contenu">
     <div id="vitrine" class="vitrine vitrine-apercu" data-apercu aria-label="Aperçu du marché">
       <div class="ligne-titre"><h2>À la une</h2></div>

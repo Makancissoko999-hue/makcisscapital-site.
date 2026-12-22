@@ -478,7 +478,13 @@ async function vueCatalogue() {
     moi.role !== 'fondateur' ? h('a', {href: '#panier'}, h('span', {'aria-hidden': 'true'}, '🛒'), 'Panier') : null,
     moi.role === 'vendeur' ? h('a', {href: '#studio'}, h('span', {'aria-hidden': 'true'}, '✨'), 'Studio IA') : null,
     h('a', {href: '#profil'}, h('span', {'aria-hidden': 'true'}, '❤️'), 'Favoris'));
-  coque('catalogue', [h('div', {class: 'titre-vue'}, h('h1', {}, 'Le marché')), raccourcisMarche, debutant, h('div', {class: 'recherche recherche-v2'}, icone('chercher'), q, boutonFiltres), filtres, tuiles, noteEx, liste]);
+  // Publicités et MAXIS TV d'abord ; les exemples seulement si on les demande
+  const une = window.MakUne ? window.MakUne(sb, true) : h('div'), zoneUne = h('div', {}, une);
+  let voirEx = false;
+  const boutonEx = h('button', {type: 'button', class: 'bouton cat-voir-exemples', 'aria-expanded': 'false', onclick: () => {
+    voirEx = !voirEx; boutonEx.setAttribute('aria-expanded', String(voirEx)); boutonEx.lastChild.textContent = voirEx ? 'Cacher les exemples' : 'Voir des exemples de produits'; charger();
+  }}, iconePro('image'), h('span', {}, 'Voir des exemples de produits'));
+  coque('catalogue', [h('div', {class: 'titre-vue'}, h('h1', {}, 'Le marché')), raccourcisMarche, debutant, h('div', {class: 'recherche recherche-v2'}, icone('chercher'), q, boutonFiltres), filtres, tuiles, zoneUne, noteEx, liste, boutonEx]);
   (async () => {
     if (moi.role === 'fondateur') return;
     const table = moi.role === 'vendeur' ? 'produits' : 'commandes', col = moi.role === 'vendeur' ? 'vendeur_id' : moi.role === 'livreur' ? 'livreur_id' : 'client_id';
@@ -489,6 +495,7 @@ async function vueCatalogue() {
     debutant.replaceChildren(h('button', {class: 'bandeau-debutant', type: 'button', onclick: () => ouvrirGuide(cle)}, h('span', {class: 'grand-picto petit'}, icone('aide')), h('span', {}, texte), h('strong', {}, '›')));
   })();
   async function charger() {
+    zoneUne.hidden = Boolean(q.value.trim() || cat.value);
     let req = sb.from('produits').select('id,titre,prix,prix_barre,devise,unite,photos,categorie,pays_livraison,vendeur_id,quantite_min').eq('statut', 'publie').limit(60);
     req = tri.value === 'prix_asc' ? req.order('prix', {ascending: true}) : tri.value === 'prix_desc' ? req.order('prix', {ascending: false}) : req.order('cree_le', {ascending: false});
     if (paysF.value.trim()) req = req.contains('pays_livraison', [paysF.value.trim()]);
@@ -500,15 +507,23 @@ async function vueCatalogue() {
     let reqP = sb.from('produits_partenaires').select('id,titre,prix,devise,image,categorie,partenaire_nom').eq('statut', 'publie').order('maj_le', {ascending: false}).limit(60);
     if (q.value.trim()) reqP = reqP.ilike('titre', '%' + q.value.trim() + '%');
     const partenairesP = (await reqP).data || [];
+<<<<<<< HEAD
     const exemples = !q.value.trim() && window.MakExemples ? window.MakExemples.choisir(data.length, cat.value, 24) : [];
     // La galerie mondiale (les mêmes produits que sur MAXIS TV), avec la recherche et la catégorie choisies
     let galerie = [];
     try {
       const g = await (await fetch(MOTEUR_BASE + '/api/exemples?n=120' + (cat.value ? '&categorie=' + encodeURIComponent(cat.value) : '') + (q.value.trim() ? '&q=' + encodeURIComponent(q.value.trim()) : ''))).json();
+=======
+    const exemples = voirEx && !q.value.trim() && window.MakExemples ? window.MakExemples.choisir(data.length, cat.value, 12) : [];
+    // La galerie mondiale (les mêmes produits que sur MAXIS TV), avec la recherche et la catégorie choisies
+    let galerie = [];
+    if (voirEx) try {
+      const g = await (await fetch(MOTEUR_BASE + '/api/exemples?n=60' + (cat.value ? '&categorie=' + encodeURIComponent(cat.value) : '') + (q.value.trim() ? '&q=' + encodeURIComponent(q.value.trim()) : ''))).json();
+>>>>>>> 89fba7e (Catalogue et Marché : publicités et MAXIS TV à la une, vrais produits, exemples derrière un bouton)
       const dejaLa = new Set(exemples.map(e => e.ia).filter(Boolean));
       galerie = (g.items || []).filter(x => !dejaLa.has(x.id));
     } catch (e) {}
-    if (!data.length && !partenairesP.length && !exemples.length && !galerie.length) return liste.replaceChildren(vide('Aucun produit pour le moment', 'Les produits apparaissent ici dès qu’un vendeur vérifié les publie.'));
+    if (!data.length && !partenairesP.length && !exemples.length && !galerie.length) return liste.replaceChildren(q.value.trim() || cat.value ? vide('Aucun produit ne correspond', 'Écrivez ce que vous voulez dans « Je cherche » : MAKCISS cherche le vendeur.') : vide('Les premiers produits arrivent bientôt', 'Les produits apparaissent ici dès qu’un vendeur vérifié les publie.'));
     noteEx.hidden = !exemples.length && !galerie.length;
     liste.replaceChildren(...data.map(p => h('a', {class: 'produit', href: '#produit/' + p.id},
       h('div', {class: 'produit-image'}, p.photos[0] ? h('img', {src: photoPublique(p.photos[0]), alt: '', loading: 'lazy', decoding: 'async'}) : 'Pas de photo', p.photos[0] && /\/ia-/.test(p.photos[0]) ? h('span', {class: 'marque-ia'}, 'Illustration IA') : null, remise(p) ? h('span', {class: 'badge-promo'}, '-' + remise(p) + ' %') : null,
