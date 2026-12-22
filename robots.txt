@@ -3,3 +3,5 @@ Disallow: /app.html
 Disallow: /data/
 Disallow: /agents/
 Sitemap: https://makcisscapital.com/sitemap.xml
+Sitemap: https://makcisscapital.com/sitemap-produits.xml
+Sitemap: https://makcisscapital.com/sitemap-marches.xml

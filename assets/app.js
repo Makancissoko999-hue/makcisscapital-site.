@@ -3820,6 +3820,25 @@ function blocChemin(aller) {
   });
   return z;
 }
+// Radars VIP : un radar par secteur et par pays ; les entreprises s'inscrivent, le VIP se paie au mois
+function blocRadars() {
+  const z = h('div', {class: 'pile'}, h('p', {class: 'meta'}, 'Chargement…')), prixTxt = v => argent(v, 'EUR');
+  const ES = {'Automobile et pièces': 'recambios o vehículos', 'Électronique': 'informática o material eléctrico', 'Maison et mobilier': 'mobiliario o artículos para el hogar', 'Machines et équipements': 'maquinaria o equipos', 'Matériaux de construction': 'materiales de construcción', 'Agroalimentaire': 'alimentación', 'Textile et mode': 'ropa de trabajo o textil', 'Agriculture et matières premières': 'productos agrícolas', 'Cosmétiques et beauté': 'productos de higiene'};
+  async function charger() {
+    const {data: d, error} = await sb.rpc('radars_fondateur'); if (error || !d) return z.replaceChildren(alerte(erreurLisible(error || {message: 'Réessayez dans un instant'})));
+    const partage = r => { const es = r.p === 'ESP', lien = location.origin + '/radar-vip.html?s=' + encodeURIComponent(r.s) + '&p=' + r.p + '&c=whatsapp' + (es ? '&l=es' : ''), txt = es ? '¿Vende ' + (ES[r.s] || r.s) + '? Ahora mismo hay ' + r.n + ' compras públicas abiertas en España. Reciba gratis las nuevas en su email: ' + lien : 'Vous vendez dans ce secteur : ' + r.s + ' ? ' + r.n + ' achats publics sont ouverts en ce moment (' + r.fr + '). Recevez gratuitement les nouveaux par email : ' + lien;
+      return h('div', {class: 'entreprise-ligne'}, h('span', {}, r.s + ' · ' + r.fr, h('small', {class: 'meta'}, ' · ' + r.n + ' ouverts' + (r.nv ? ', ' + r.nv + ' nouveau(x)' : ''))), h('button', {type: 'button', class: 'bouton bouton-petit bouton-plein', onclick: async () => { try { if (navigator.share) await navigator.share({text: txt}); else { await navigator.clipboard.writeText(txt); toast('Message copié : collez-le'); } } catch (e) {} }}, iconePro('partage'), 'Partager')); };
+    const choisis = [...d.liste.filter(r => r.p === 'ESP'), ...d.liste.filter(r => r.p === 'FRA')], reste = d.liste.filter(r => r.p !== 'ESP' && r.p !== 'FRA'), m = h('div');
+    const f = h('form', {class: 'form', onsubmit: async e => { e.preventDefault(); const n = Number(String(new FormData(f).get('prix')).replace(',', '.')); const {error: er} = await sb.rpc('radar_vip_prix', {p_prix: n || 0}); if (er) return m.replaceChildren(alerte(erreurLisible(er))); toast('Prix enregistré'); charger(); }}, h('label', {}, 'Prix du VIP par mois, en euros', h('input', {name: 'prix', inputmode: 'decimal', required: true, maxlength: 7, value: String(d.offre.prix)})), m, h('button', {class: 'bouton bouton-plein'}, 'Changer le prix'));
+    z.replaceChildren(...[h('div', {class: 'stats'}, ...[[d.radars, 'radars au travail'], [d.achats, 'achats ouverts'], [d.nouveaux, 'nouveaux (2 jours)'], [d.abonnes, 'entreprises inscrites'], [d.vip, 'VIP payants']].map(([n, t]) => h('div', {class: 'stat'}, h('strong', {}, String(n)), h('span', {}, t)))),
+      d.offre.ouvert ? null : h('button', {type: 'button', class: 'ligne-a-faire', onclick: () => { location.hash = '#prive/ventes'; }}, h('span', {class: 'ico-a-faire'}, iconePro('cadenas')), h('span', {}, 'L’inscription gratuite marche. Pour vendre le VIP, remplissez « Qui vend ? ».'), h('span', {class: 'fleche-a-faire'}, '›')),
+      h('h3', {}, 'Entreprises inscrites'), ...(d.gens.length ? d.gens.map(g => { const vip = g.vip_jusqu_a && new Date(g.vip_jusqu_a) > new Date(); return h('div', {class: 'entreprise-agent'}, h('strong', {}, g.email), h('span', {class: 'meta'}, g.secteur + ' · ' + g.pays), h('span', {}, vip ? 'VIP jusqu’au ' + new Date(g.vip_jusqu_a).toLocaleDateString(LOC) : g.vip_demande_le ? 'Demande le VIP : écrivez-lui pour le paiement' : 'Gratuit'),
+        vip || g.vip_demande_le ? h('div', {class: 'actions'}, h('a', {class: 'bouton bouton-petit', href: 'mailto:' + g.email}, iconePro('courrier'), 'Écrire'), h('button', {type: 'button', class: 'bouton bouton-petit bouton-plein', onclick: async () => { if (!confirm('Vous avez bien reçu ' + prixTxt(d.offre.prix) + ' de ' + g.email + ' ?')) return; const {error: er} = await sb.rpc('radar_vip_paye', {p_id: g.id, p_mois: 1}); if (er) return toast(erreurLisible(er)); toast('VIP actif pour 1 mois'); charger(); }}, 'Payé : 1 mois')) : null); }) : [vide('Aucune entreprise pour l’instant', 'Partagez un radar ci-dessous à une entreprise que vous connaissez.')]),
+      h('h3', {}, 'Partager un radar'), ...choisis.slice(0, 6).map(partage), h('details', {}, h('summary', {}, 'Tous les radars (' + d.radars + ')'), ...choisis.slice(6).map(partage), ...reste.map(partage)),
+      h('details', {}, h('summary', {}, 'Prix du VIP : ' + prixTxt(d.offre.prix) + ' par mois'), h('p', {class: 'meta'}, 'Gratuit : jusqu’à 3 achats par semaine. VIP : jusqu’à 15 par jour.'), f)].filter(Boolean));
+  }
+  charger(); return z;
+}
 // Mon entreprise : les agents sont les travailleurs ; but commun : regagner l'argent dépensé, puis grandir
 function blocEntreprise(aller) {
   const z = h('div', {class: 'carte pile', id: idSection('Mon entreprise')}, h('p', {class: 'meta'}, 'Chargement…')), eur = v => argent(v, 'EUR');
@@ -3933,7 +3952,7 @@ function blocAides() {
   };
   charger(); return z;
 }
-const SECTION_COURTE = {entreprise: 'Mon entreprise', ventes: 'Ventes et publicités', cj: 'Produits CJ (vente sans stock)', besoins: 'Ce que les gens cherchent', aides: 'Aides demandées', assistance: 'Assistance : questions des membres', confiance: 'Confiance des comptes', entreprises: 'Entreprises à vérifier', revenus: 'Centre des revenus (sans stock)', tvmembres: 'Vidéos MAXIS TV à valider', signalements: 'Signalements', videos: 'Vidéos et affiches de l’IA', materiel: 'Matériel confié : trouver l’acheteur', prospection: 'Prospection : commerces et livraison', boutiques: 'Boutiques partenaires (vente sans stock)', negociateur: 'Affaires du Négociateur', argent: 'Argent', identites: 'Identités à contrôler', produits: 'Produits à valider', agents: 'Agents'};
+const SECTION_COURTE = {radars: 'Radars VIP', entreprise: 'Mon entreprise', ventes: 'Ventes et publicités', cj: 'Produits CJ (vente sans stock)', besoins: 'Ce que les gens cherchent', aides: 'Aides demandées', assistance: 'Assistance : questions des membres', confiance: 'Confiance des comptes', entreprises: 'Entreprises à vérifier', revenus: 'Centre des revenus (sans stock)', tvmembres: 'Vidéos MAXIS TV à valider', signalements: 'Signalements', videos: 'Vidéos et affiches de l’IA', materiel: 'Matériel confié : trouver l’acheteur', prospection: 'Prospection : commerces et livraison', boutiques: 'Boutiques partenaires (vente sans stock)', negociateur: 'Affaires du Négociateur', argent: 'Argent', identites: 'Identités à contrôler', produits: 'Produits à valider', agents: 'Agents'};
 const idSection = t => 'sect-' + t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
 // ---------- Vidéos et affiches fabriquées par l'IA : le fondateur publie en un toucher ----------
@@ -4280,9 +4299,9 @@ async function vuePrive(cible) {
     'Matériel confié : trouver l’acheteur': 'affaires', 'Affaires du Négociateur': 'affaires', 'Radar privé': 'affaires', 'Recherches des acheteurs': 'affaires',
     'Vidéos MAXIS TV à valider': 'valider', 'Vidéos et affiches de l’IA': 'contenus', 'Identités à contrôler': 'valider', 'Confiance des comptes': 'valider', 'Entreprises à vérifier': 'valider', 'Assistance : questions des membres': 'affaires', 'Signalements': 'valider', 'Produits à valider': 'valider', 'Publicités à valider': 'valider',
     'Textes prêts à poster': 'contenus', 'Académie': 'contenus', 'Actualités': 'contenus', 'Partenariats': 'contenus', 'Ambassadeurs (qui fait venir du monde)': 'contenus',
-    'Ce que les gens cherchent': 'affaires', 'Aides demandées': 'affaires', 'Argent': 'argent', 'Centre des revenus (sans stock)': 'argent', 'Boutiques partenaires (vente sans stock)': 'affaires', 'Prospection : commerces et livraison': 'affaires', 'Agents': 'systeme', 'Journal des actions sensibles': 'systeme', 'Sauvegarde de mon compte': 'systeme', 'IA générative': 'systeme', 'Atelier de construction': 'systeme'};
+    'Radars VIP': 'affaires', 'Ce que les gens cherchent': 'affaires', 'Aides demandées': 'affaires', 'Argent': 'argent', 'Centre des revenus (sans stock)': 'argent', 'Boutiques partenaires (vente sans stock)': 'affaires', 'Prospection : commerces et livraison': 'affaires', 'Agents': 'systeme', 'Journal des actions sensibles': 'systeme', 'Sauvegarde de mon compte': 'systeme', 'IA générative': 'systeme', 'Atelier de construction': 'systeme'};
   // Chaque partie est une ligne repliée (icône + titre) : on l'ouvre d'un toucher, rien ne se mélange.
-  const ICO_SECTION = {'Ce que les gens cherchent': 'loupe', 'Aides demandées': 'main', 'Matériel confié : trouver l’acheteur': 'loupe', 'Prospection : commerces et livraison': 'courrier', 'Boutiques partenaires (vente sans stock)': 'boutique', 'Affaires du Négociateur': 'bulle', 'Recherches des acheteurs': 'loupe', 'Radar privé': 'boussole',
+  const ICO_SECTION = {'Radars VIP': 'boussole', 'Ce que les gens cherchent': 'loupe', 'Aides demandées': 'main', 'Matériel confié : trouver l’acheteur': 'loupe', 'Prospection : commerces et livraison': 'courrier', 'Boutiques partenaires (vente sans stock)': 'boutique', 'Affaires du Négociateur': 'bulle', 'Recherches des acheteurs': 'loupe', 'Radar privé': 'boussole',
     'Centre de contrôle': 'personne', 'Sauvegarde de mon compte': 'disquette', 'Alertes des agents': 'alerte', 'Agents': 'robot', 'Journal des actions sensibles': 'liste', 'IA générative': 'etincelle', 'Atelier de construction': 'engrenage',
     'Vidéos et affiches de l’IA': 'film', 'Textes prêts à poster': 'stylo', 'Académie': 'livre', 'Partenariats': 'accord', 'Ambassadeurs (qui fait venir du monde)': 'porte-voix', 'Actualités': 'globe',
     'Centre des revenus (sans stock)': 'billet', 'Argent': 'carte', 'Identités à contrôler': 'bouclier', 'Confiance des comptes': 'bouclier', 'Entreprises à vérifier': 'usine', 'Assistance : questions des membres': 'bouee', 'Signalements': 'alerte', 'Produits à valider': 'colis', 'Publicités à valider': 'porte-voix', 'Vidéos MAXIS TV à valider': 'ecran'};
@@ -4313,7 +4332,7 @@ async function vuePrive(cible) {
     if (el) setTimeout(() => { el.scrollIntoView({behavior: 'smooth', block: 'start'}); el.classList.add('sect-eclair'); setTimeout(() => el.classList.remove('sect-eclair'), 1800); }, 60);
   };
   // Raccourcis en grandes icônes : on comprend sans lire
-  const RACCOURCIS = [['📣', 'Ventes et pub', 'Ventes et publicités'], ['💰', 'Plateformes', 'Centre des revenus (sans stock)'], ['🔎', 'Demandes', 'Ce que les gens cherchent'], ['🎬', 'Vidéos IA', 'Vidéos et affiches de l’IA'], ['🤝', 'Entreprises', 'Prospection : commerces et livraison'], ['🏪', 'Boutiques partenaires', 'Boutiques partenaires (vente sans stock)'],
+  const RACCOURCIS = [['📡', 'Radars VIP', 'Radars VIP'], ['📣', 'Ventes et pub', 'Ventes et publicités'], ['💰', 'Plateformes', 'Centre des revenus (sans stock)'], ['🔎', 'Demandes', 'Ce que les gens cherchent'], ['🎬', 'Vidéos IA', 'Vidéos et affiches de l’IA'], ['🤝', 'Entreprises', 'Prospection : commerces et livraison'], ['🏪', 'Boutiques partenaires', 'Boutiques partenaires (vente sans stock)'],
     ['💬', 'Négociateur', 'Affaires du Négociateur'], ['🛡️', 'Identités', 'Identités à contrôler'], ['📦', 'Produits', 'Produits à valider'], ['💶', 'Argent', 'Argent'], ['🤖', 'Agents', 'Agents'], ['📚', 'Académie', 'Académie'], ['🆘', 'Assistance', 'Assistance : questions des membres']];
   const raccourcis = h('div', {class: 'raccourcis-prive'}, ...RACCOURCIS.map(([ico, nom, titre]) => h('button', {type: 'button', class: 'tuile-prive', onclick: () => allerSection(titre)}, h('span', {class: 'tuile-prive-ico', 'aria-hidden': 'true'}, ico), h('span', {}, nom))),
     h('a', {class: 'tuile-prive', href: '#vendeur/' + moi.id}, h('span', {class: 'tuile-prive-ico', 'aria-hidden': 'true'}, '🏪'), h('span', {}, 'Ma boutique')),
@@ -4401,6 +4420,7 @@ async function vuePrive(cible) {
       h('p', {class: 'meta note-prive'}, iconePro('cadenas'), 'Visible par vous seul : la base refuse ces données à tout autre compte.')),
     ...section('Centre de contrôle', 'agents', centreControle()),
     ...section('Matériel confié : trouver l’acheteur', 'chercher', blocMateriel()),
+    ...section('Radars VIP', 'chercher', blocRadars()),
     ...section('Ce que les gens cherchent', 'chercher', blocBesoins()),
     ...section('Aides demandées', 'chercher', blocAides()),
     ...section('Prospection : commerces et livraison', 'chercher', blocProspection()),

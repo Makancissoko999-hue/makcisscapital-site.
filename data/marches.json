@@ -1,0 +1,22 @@
+{
+ "le": "2026-12-22T00:00:00+00:00",
+ "marches": [
+  {
+   "n": 8,
+   "p": "ESP",
+   "s": "Textile et mode",
+   "es": "España",
+   "fr": "Espagne",
+   "ex": [
+    {
+     "titre": "Espagne – Vêtements professionnels, vêtements de travail spéciaux et accessoires – CTTE1277 Suministro de la ropa de trabajo para el personal de Solucions Integrals per als Residus, S.A. (SIRESA)",
+     "date_limite": "2027-02-04"
+    },
+    {
+     "titre": "Espagne – Gants – ACUERDO MARCO DE SUMINISTRO DE GUANTES DE NITRILO",
+     "date_limite": "2027-01-26"
+    }
+   ]
+  }
+ ]
+}

@@ -201,6 +201,7 @@ def page(fichier, titre, description, corps):
           <li><a href="vendre.html">Vendre</a></li>
           <li><a href="materiel.html">Trouver un acheteur</a></li>
           <li><a href="je-cherche.html">Je cherche un produit</a></li>
+          <li><a href="radar-vip.html">Radar des achats publics</a></li>
           <li><a href="app.html">Espace membres</a></li>
           <li><a href="outils.html">Outils gratuits</a></li>
           <li><a href="livrer.html">Livrer</a></li>
@@ -227,7 +228,7 @@ def page(fichier, titre, description, corps):
     </div>
   </div>
 </footer>
-{'<script src="' + A("config.js") + '" defer></script><script src="assets/vendor/supabase-2.120.1.js" defer></script><script src="' + A("exemples.js") + '" defer></script>' if fichier in ("catalogue.html", "index.html", "partenaires.html", "produit.html", "reservation.html", "boutique.html", "tv.html", "vendre.html", "desinscription.html", "materiel.html", "outils.html", "accord.html", "je-cherche.html") else ""}
+{'<script src="' + A("config.js") + '" defer></script><script src="assets/vendor/supabase-2.120.1.js" defer></script><script src="' + A("exemples.js") + '" defer></script>' if fichier in ("catalogue.html", "index.html", "partenaires.html", "produit.html", "reservation.html", "boutique.html", "tv.html", "vendre.html", "desinscription.html", "materiel.html", "outils.html", "accord.html", "je-cherche.html", "radar-vip.html") else ""}
 <script src="{A("langues.js")}" defer></script>
 {'<script src="' + A("tvfil.js") + '" defer></script>' if fichier == "tv.html" else ""}
 {'<script src="' + A("outils.js") + '" defer></script>' if fichier == "outils.html" else ""}
@@ -672,6 +673,12 @@ f"""{tete("Dites ce que vous cherchez", "Nos agents cherchent pour vous. Gratuit
   </form>
 </div></section>""")
 
+PAGES["radar-vip.html"] = ("Radar des achats publics — MAKCISS CAPITAL",
+"Des administrations cherchent un fournisseur maintenant. Choisissez votre secteur et votre pays : nos radars vous préviennent par email, gratuitement.",
+f"""{tete("Radar des achats publics", "Des administrations cherchent un fournisseur maintenant. Nos radars lisent les avis pour vous.")}
+<section class="section"><div class="contenu etroit"><div id="radar-vip" class="outil" data-pas-traduire aria-live="polite"><p>Chargement…</p></div>
+<p style="text-align:center"><a class="lien-fort" href="marches/">Voir tous les marchés</a></p></div></section>""")
+
 PAGES["comment-faire.html"] = ("Comment faire — MAKCISS CAPITAL",
 "Exemples en images et à écouter : acheter, vendre et livrer sur MAKCISS CAPITAL, étape par étape.",
 f"""{tete("Comment faire", "Des exemples en images. Choisissez : acheter, vendre ou livrer.")}
@@ -813,6 +820,7 @@ f"""{tete("Confidentialité", "Ce que nous collectons, pourquoi, combien de temp
     <p>À l’inscription : rôle (client, vendeur ou livreur), nom, email, téléphone, pays, ville et entreprise.</p>
     <p>Quand vous confiez du matériel à vendre sans compte : nom, email, téléphone, pays et description du matériel. Si vous le retirez, votre nom, votre email et votre téléphone sont effacés tout de suite.</p>
     <p>Quand vous réservez un produit sans compte : nom, téléphone, email si vous le donnez, adresse de livraison. Ils servent à vous répondre et à livrer ; le fournisseur qui expédie et le transporteur reçoivent seulement ce qu’il faut pour la livraison. Si la réservation est refusée ou annulée, ils sont effacés après 60 jours.</p>
+    <p>Quand vous vous inscrivez au radar des achats publics : votre email, le secteur et le pays choisis. Ils servent seulement à vous envoyer ces alertes, après votre confirmation. Chaque email contient un lien pour arrêter : votre email est alors effacé tout de suite. Sans confirmation, il est effacé après 7 jours.</p>
     <p>Quand vous arrivez depuis une publicité, nous comptons seulement une visite pour ce réseau, sans rien savoir de vous.</p>
     <p>Pour la vérification d’identité, obligatoire avant toute action : pays, type de pièce (passeport, carte d’identité, permis de conduire ou titre de séjour), nom écrit sur la pièce, photo du devant et du dos de la pièce, et un selfie avec la pièce.</p>
     <p>Pendant l’utilisation : produits publiés et leurs photos, commandes, adresses de livraison, messages, photos, documents et messages vocaux échangés, preuves de livraison. Les appels audio passent directement entre les deux appareils : ils ne sont ni enregistrés ni stockés ; seule leur durée est notée dans la conversation.</p>
@@ -842,7 +850,7 @@ def main():
     pages_publiques = [f for f in PAGES if f not in ("404.html", "accord.html", "reservation.html")]
     (RACINE / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(
         f'  <url><loc>{SITE}/{"" if f == "index.html" else f}</loc></url>\n' for f in pages_publiques) + '</urlset>\n', encoding="utf-8")
-    (RACINE / "robots.txt").write_text(f"User-agent: *\nDisallow: /app.html\nDisallow: /data/\nDisallow: /agents/\nSitemap: {SITE}/sitemap.xml\n", encoding="utf-8")
+    (RACINE / "robots.txt").write_text(f"User-agent: *\nDisallow: /app.html\nDisallow: /data/\nDisallow: /agents/\nSitemap: {SITE}/sitemap.xml\nSitemap: {SITE}/sitemap-produits.xml\nSitemap: {SITE}/sitemap-marches.xml\n", encoding="utf-8")
     (RACINE / "assets" / "logo.svg").write_text(
         LOGO.replace('<svg viewBox', '<svg xmlns="http://www.w3.org/2000/svg" viewBox').replace(' aria-hidden="true"', ''),
         encoding="utf-8")

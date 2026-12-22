@@ -8,6 +8,7 @@ on:
     branches: [main]
     paths:
       - "scripts/pages_produits.py"
+      - "scripts/pages_marches.py"
       - ".github/workflows/pages-produits.yml"
 
 permissions:
@@ -27,13 +28,13 @@ jobs:
         with:
           python-version: "3.12"
       - name: Écrire les pages
-        run: python scripts/pages_produits.py
+        run: python scripts/pages_produits.py && python scripts/pages_marches.py
       - name: Enregistrer
         run: |
           git config user.name "Agents MAKCISS"
           git config user.email "agents@makcisscapital.com"
-          git add -A p data/produits-pages.json sitemap-produits.xml
+          git add -A p marches data/produits-pages.json data/marches.json sitemap-produits.xml sitemap-marches.xml
           git diff --cached --quiet && exit 0
-          git commit -m "Agent Pages : pages produit à jour"
+          git commit -m "Agents Pages et Marchés : pages à jour"
           for i in 1 2 3; do git pull --rebase -q && git push && exit 0; sleep 5; done
           exit 1

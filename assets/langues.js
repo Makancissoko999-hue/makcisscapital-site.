@@ -2,6 +2,10 @@
 // La langue du téléphone est détectée ; le choix du visiteur est gardé. Les textes non traduits restent en français.
 (function () {
   var T = [
+    // Radar des achats publics
+    ["Radar des achats publics", "Radar de compras públicas", "Public purchase radar"],
+    ["Des administrations cherchent un fournisseur maintenant. Nos radars lisent les avis pour vous.", "Hay administraciones que buscan proveedor ahora. Nuestros radares leen los anuncios por ti.", "Public bodies are looking for a supplier now. Our radars read the notices for you."],
+    ["Voir tous les marchés", "Ver todos los mercados", "See all markets"],
     // Réservation sans compte
     ["Réserver sans compte", "Reservar sin cuenta", "Reserve without an account"],
     ["Vous ne payez rien maintenant. Nous confirmons d’abord que le produit est disponible.", "Ahora no pagas nada. Primero confirmamos que el producto está disponible.", "You pay nothing now. We first confirm that the product is available."],
