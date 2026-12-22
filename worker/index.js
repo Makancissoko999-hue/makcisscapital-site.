@@ -8,6 +8,7 @@
 import { avancerUsine, apiKits, imageKit } from "./usine.js";
 import { octets } from "./octets.js";
 import { apiTraduireLot, apiTraduirePublic } from "./traduire.js";
+import { apiComprendre } from "./comprendre.js";
 import { apiAssistant } from "./assistant.js";
 import { enrichirActus, apiActus, imageActu } from "./actus.js";
 
@@ -541,6 +542,7 @@ export default {
     if (u.pathname === "/api/diag-son") return apiDiagSon(req, env);
     if (u.pathname === "/api/partenaire-import") return apiPartenaireImport(req, env);
     if (u.pathname === "/api/kits") return apiKits(req, env);
+    if (u.pathname === "/api/comprendre") return apiComprendre(req, avecBudget(envBrut, true), SB, CLE_PUBLIQUE, ecrire, lireJSON);
     if (u.pathname === "/api/traduire-lot") return apiTraduireLot(req, env, SB, CLE_PUBLIQUE, ecrire);
     if (u.pathname === "/api/trad") return apiTraduirePublic(req, env, ecrire, cors(req));
     if (u.pathname === "/api/assistant") return apiAssistant(req, env, rpc, ecrire, cors(req));

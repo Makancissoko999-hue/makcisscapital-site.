@@ -2683,6 +2683,14 @@ function blocAffairesFondateur() {
     document.body.append(boite); montrer();
   }
   // Contact public trouvé par l'agent : on appelle, avec les mots déjà prêts
+  // Ce que l'Analyste a compris de l'entreprise, avec la preuve prise sur son site
+  function blocFiche(a) {
+    const f = a.fiche; if (!f || f.verdict === 'illisible') return null;
+    return h('div', {class: 'bloc-appel bloc-fiche'}, h('strong', {}, iconePro(f.verdict === 'oui' ? 'ok' : 'question'), f.verdict === 'oui' ? 'Convient à cet acheteur' : f.verdict === 'non' ? 'Ne convient pas' : 'À vérifier au téléphone'),
+      f.vend ? h('p', {}, f.vend) : null, f.raison ? h('p', {class: 'meta'}, f.raison) : null,
+      h('details', {}, h('summary', {}, 'Ce que l’Analyste a lu'), (f.produits || []).length ? h('ul', {}, f.produits.map(x => h('li', {}, x))) : null,
+        f.preuve ? h('p', {class: 'meta'}, 'Preuve sur son site : « ' + f.preuve + ' »') : h('p', {class: 'meta'}, 'Pas de preuve exacte retrouvée : posez la question.'), /^https?:/.test(f.page || '') ? h('a', {href: f.page, target: '_blank', rel: 'noopener'}, 'Voir la page lue') : null));
+  }
   function blocAccord(a) {
     const k = a.accord, z = h('div', {class: 'bloc-appel'});
     if (a.genre !== 'radar' || !a.fournisseur_nom) return null;
@@ -2720,7 +2728,7 @@ function blocAffairesFondateur() {
       h('div', {class: 'boutons'},
         c.telephone ? h('a', {class: 'bouton bouton-petit bouton-plein', href: 'tel:' + c.telephone}, iconePro('appel'), 'Appeler ' + c.telephone) : null,
         c.site && /^https?:/.test(c.site) ? h('a', {class: 'bouton bouton-petit', href: c.site, target: '_blank', rel: 'noopener'}, iconePro('boutique'), 'Son site') : null),
-      h('details', {}, h('summary', {}, 'Quoi dire au téléphone'), h('p', {}, mots), fin ? h('p', {class: 'meta'}, fin) : null));
+      h('details', {}, h('summary', {}, 'Quoi dire au téléphone'), a.fiche && a.fiche.accroche ? h('p', {}, h('strong', {}, 'Pour commencer : '), a.fiche.accroche) : null, h('p', {}, mots), a.fiche && (a.fiche.questions || []).length ? h('div', {}, h('strong', {}, 'Questions à poser'), h('ul', {}, a.fiche.questions.map(q => h('li', {}, q)))) : null, fin ? h('p', {class: 'meta'}, fin) : null));
   }
   function carteAffaire(a) {
     const msg = h('div');
@@ -2776,7 +2784,7 @@ function blocAffairesFondateur() {
         h('strong', {}, {envoyer: '✅ Analyse IA : sûre et bénéfique', a_verifier: '⚠️ Analyse IA : à vérifier par vous', bloquee: '⛔ Analyse IA : bloquée'}[a.analyse_ia.decision] + ' · bénéfice ' + a.analyse_ia.benefice + ' · risque ' + a.analyse_ia.risque),
         h('ul', {}, (a.analyse_ia.pour || []).map(t => h('li', {class: 'pour'}, '+ ' + t)), (a.analyse_ia.contre || []).map(t => h('li', {class: 'contre'}, '− ' + t)))) : null,
       a.email_envoye ? h('p', {class: 'meta'}, '📨 Envoyée automatiquement à ' + a.email_envoye + ' le ' + new Date(a.envoye_auto_le).toLocaleString(LOC, {dateStyle: 'short', timeStyle: 'short'})) : null,
-      blocAppel(a), blocAccord(a),
+      blocFiche(a), blocAppel(a), blocAccord(a),
       a.fournisseur_nom && !(a.contact && a.contact.statut === 'trouve' && !a.fournisseur_email) ? h('p', {class: 'meta'}, a.fournisseur_email ? '✉️ ' + a.fournisseur_email : 'Pas d’email public : cherchez l’entreprise sur LinkedIn ou son site.',
         a.fournisseur_site ? h('span', {}, ' · ', h('a', {href: /^https?:/.test(a.fournisseur_site) ? a.fournisseur_site : 'https://' + a.fournisseur_site, target: '_blank', rel: 'noopener'}, 'site de l’entreprise')) : null) : null,
       a.commission_proposee ? h('div', {class: 'brouillon-affaire'}, h('strong', {}, 'Le vendeur propose ' + a.commission_proposee + ' % (vous : ' + a.commission_pct + ' %)'),

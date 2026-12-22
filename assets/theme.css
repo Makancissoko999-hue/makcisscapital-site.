@@ -710,3 +710,4 @@ main:has(.assist){padding-bottom:0}
 .cj-produit input{font:inherit;padding:.65rem .75rem;border:1.5px solid #C9CEDD;border-radius:.7rem;background:#fff;color:#1B2150;width:100%;box-sizing:border-box}
 @media (max-width:30rem){.tableau-prive .raccourcis-prive{grid-template-columns:repeat(3,minmax(0,1fr))!important}.tableau-prive .raccourcis-prive .tuile-prive{min-width:0;padding-inline:.3rem}}
 .tuile-jointe{border-color:#1B2150!important;border-width:2px!important}.tuile-prive small{font-size:.75rem;color:#5B6186}
+.bloc-fiche strong{display:flex;gap:.5rem;align-items:center}.bloc-fiche strong svg{width:20px;height:20px}

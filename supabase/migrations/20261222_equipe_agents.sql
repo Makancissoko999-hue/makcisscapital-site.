@@ -3,3 +3,4 @@
 -- « equipe_salon_et_chasseur_vendeurs » et « equipe_mise_en_route » : equipe_dossiers, equipe_messages ; equipe_tourner() chaque minute
 -- (Radar > Orchestrateur > Chasseur de vendeurs > Gouverneur > Stratège > Négociateur > Envoyeur) ; equipe_salon() pour le fondateur.
 -- « chercheur_de_contacts » : prive_contacts, contacts_a_chercher, contact_trouve, lancer_contacts (fonction edge « contacts »).
+-- « analyste_entreprises » : prive_fiches, analyses_a_faire, analyse_deposer, lancer_analyste (fonction edge « analyste » + /api/comprendre du moteur).
