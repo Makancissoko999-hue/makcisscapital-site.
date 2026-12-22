@@ -4027,33 +4027,50 @@ function blocAgents(aller) {
   }
   charger(); return z;
 }
-// Finances : l'argent reçu et vérifié, face au but de 1 020 € par semaine
+// Finances : 1 020 ventes payées par semaine. Une commande en attente, annulée ou d'essai ne compte pas.
 function blocFinances() {
-  const z = h('div', {class: 'carte pile', id: idSection('Mes finances')}, h('p', {class: 'meta'}, 'Chargement…')), e = v => argent(v, 'EUR');
+  const z = h('div', {class: 'carte pile', id: idSection('Mes finances')}, h('p', {class: 'meta'}, 'Chargement…')), e = v => argent(v, 'EUR'), nb = v => Number(v || 0).toLocaleString(LOC);
   sb.rpc('finances_fondateur').then(({data: d, error}) => {
     if (error || !d) return z.replaceChildren(alerte(erreurLisible(error || {message: 'Réessayez dans un instant'})));
-    const barre = (t, v, but) => h('div', {}, h('p', {}, h('strong', {}, e(v)), ' sur ' + e(but) + ' · ' + t), h('div', {class: 'mission-barre', role: 'img', 'aria-label': v + ' / ' + but}, h('span', {style: 'width:' + Math.min(100, 100 * v / but) + '%'}))), li = (t, v) => h('div', {class: 'entreprise-ligne'}, h('span', {}, t), h('strong', {}, v)), brut = d.total - d.couts;
-    z.replaceChildren(h('div', {class: 'bloc-tete'}, h('h2', {}, iconePro('billet'), 'Mes finances'), h('span', {class: 'pastille-resume'}, e(d.semaine))),
-      h('div', {class: 'entreprise-but'}, barre('encaissé cette semaine', d.semaine, d.buts.semaine), li('Marge de la semaine (ce qui vous reste)', e(d.marge_semaine)), d.ventes_restantes ? h('p', {class: 'meta'}, 'Pour encaisser 1 020 € : encore ' + d.ventes_restantes + ' vente(s) à ' + e(d.panier) + ' en moyenne. Pour que 1 020 € vous restent : ' + d.ventes_marge + ' ventes par semaine, à ' + e(d.marge) + ' de marge chacune, avant impôts.') : null),
-      h('details', {}, h('summary', {}, 'Mois et année'), barre('ce mois', d.mois, d.buts.mois), barre('cette année', d.annee, d.buts.annee)),
-      li('Argent reçu, depuis le début', e(d.total)), li('Coût des produits vendus', '− ' + e(d.couts)), li('Marge', e(brut)), li('Dépenses notées', '− ' + e(d.depenses)), li('Résultat', e(brut - d.depenses)), li('Paiements déclarés, à vérifier', e(d.a_verifier)), li('Factures pas encore payées', e(d.impayees)),
-      h('details', {}, h('summary', {}, 'D’où vient l’argent'), ...(d.activites.length ? d.activites.map(x => li(x.a + ' · ' + x.n, e(x.m))) : [h('p', {class: 'meta'}, 'Aucun argent reçu pour l’instant.')]), ...d.produits.map(x => li('Produit : ' + x.a + ' · ' + x.n, e(x.m)))),
-      h('details', {}, h('summary', {}, 'Les 6 dernières semaines'), ...d.semaines.map(x => li('Semaine du ' + new Date(x.le).toLocaleDateString(LOC), e(x.m))), h('p', {class: 'meta'}, d.rythme > 0 ? 'Prévision, si le rythme reste le même : ' + e(d.rythme) + ' par semaine.' : 'Pas de prévision : il faut d’abord des ventes réelles.')),
-      h('p', {class: 'aide'}, 'Seulement l’argent confirmé reçu. Une commande non payée ne compte pas. Votre compte en banque n’est pas relié. Notez vos dépenses dans « Mon entreprise ».'));
+    const V = d.ventes, C = d.commandes, E = d.encaisse, D = d.depenses, li = (t, v) => h('div', {class: 'entreprise-ligne'}, h('span', {}, t), h('strong', {}, v));
+    const barre = (t, v, but) => h('div', {}, h('p', {}, h('strong', {}, nb(v)), ' / ' + nb(but) + ' ventes · ' + t), h('div', {class: 'mission-barre', role: 'img', 'aria-label': v + ' / ' + but}, h('span', {style: 'width:' + Math.min(100, 100 * v / but) + '%'})));
+    z.replaceChildren(h('div', {class: 'bloc-tete'}, h('h2', {}, iconePro('billet'), 'Mes finances'), h('span', {class: 'pastille-resume'}, nb(V.semaine) + ' / ' + nb(d.buts.semaine))),
+      h('div', {class: 'entreprise-but'}, barre('cette semaine', V.semaine, d.buts.semaine), barre('aujourd’hui', V.jour, d.buts.jour)),
+      h('details', {}, h('summary', {}, 'Mois et année'), barre('ce mois', V.mois, d.buts.mois), barre('cette année', V.annee, d.buts.annee)),
+      h('h3', {}, 'Commandes'), li('Payées, argent confirmé', nb(C.payees)), li('En attente de paiement (pas des ventes)', nb(C.attente)), li('Livrées', nb(V.livrees)), C.essais ? li('Essais, non comptés', nb(C.essais)) : '',
+      h('h3', {}, 'Argent, cette semaine'), li('Valeur des ventes', e(V.valeur)), li('Encaissé par MAKCISS', e(E.semaine)), li('Coût des produits', '− ' + e(E.cout_semaine)), li('Dépenses notées', '− ' + e(D.semaine)), li('Marge nette, avant impôts', e(E.semaine - E.cout_semaine - D.semaine)),
+      h('h3', {}, 'Coût pour gagner un client'), li('Publicité payée ÷ clients', d.cac.cout == null ? 'Pas encore de client' : e(d.cac.cout)), li('Nouveaux clients cette semaine', nb(d.cac.clients_semaine)),
+      h('details', {}, h('summary', {}, 'Depuis le début'), li('Encaissé', e(E.total)), li('Coût des produits', '− ' + e(E.cout)), li('Dépenses notées', '− ' + e(D.total)), li('Marge nette, avant impôts', e(E.total - E.cout - D.total)), li('Paiements déclarés, à vérifier', e(d.a_verifier)), li('Factures pas encore payées', e(d.impayees)), ...d.activites.map(x => li(x.a + ' · ' + nb(x.n), e(x.m))), ...d.produits.map(x => li('Produit : ' + x.a + ' · ' + nb(x.n), e(x.m)))),
+      h('details', {}, h('summary', {}, 'Les 6 dernières semaines'), ...d.semaines.map(x => li('Semaine du ' + new Date(x.le).toLocaleDateString(LOC), nb(x.n) + ' · ' + e(x.m)))),
+      d.panier ? h('details', {}, h('summary', {}, 'Si le but est atteint (estimation)'), h('p', {class: 'meta'}, nb(d.buts.semaine) + ' ventes de votre boutique à ' + e(d.panier) + ' en moyenne : ' + e(d.ca_but) + ' encaissés et ' + e(d.marge_but) + ' de marge par semaine, avant publicité et impôts. Sur la vente d’un autre vendeur, vous touchez seulement votre commission.')) : '',
+      h('p', {class: 'aide'}, 'Une vente = une commande payée, argent confirmé par le vendeur. Votre compte en banque n’est pas relié. Notez vos dépenses et votre publicité dans « Mon entreprise ».'));
   });
   return z;
 }
-// Mission : 1000 ventes par semaine. Seulement des chiffres vrais ; l'hypothèse est dite quand rien n'est encore mesuré.
+// Résultats mesurés par département et par agent
+function blocPerformances() {
+  const z = h('div', {class: 'carte pile', id: idSection('Résultats des agents')}, h('p', {class: 'meta'}, 'Chargement…')), nb = v => Number(v || 0).toLocaleString(LOC);
+  sb.rpc('performances_fondateur').then(({data: d, error}) => {
+    if (error || !d) return z.replaceChildren(alerte(erreurLisible(error || {message: 'Réessayez dans un instant'})));
+    const phrase = x => x.essais ? nb(x.essais) + ' essai(s) · ' + nb(x.signes) + ' réponse(s) ou visite(s) · ' + nb(x.gagnes) + ' gagné(s)' : nb(x.progres) + ' résultat(s) nouveau(x) en 7 jours';
+    z.replaceChildren(h('div', {class: 'bloc-tete'}, h('h2', {}, iconePro('trophee'), 'Résultats des agents'), h('span', {class: 'pastille-resume'}, nb(d.depts.reduce((a, x) => a + Number(x.gagnes), 0)) + ' gagné(s)')),
+      ...d.depts.map(x => h('div', {class: 'entreprise-agent'}, h('strong', {}, x.nom), h('span', {}, phrase(x)), h('span', {class: 'meta'}, nb(x.actifs) + ' au travail' + (x.alertes ? ' · ' + nb(x.alertes) + ' en alerte' : '')))),
+      h('details', {}, h('summary', {}, 'Les 10 agents les plus avancés'), ...(d.agents.length ? d.agents.map(x => h('div', {class: 'entreprise-agent'}, h('strong', {}, x.nom + ' · n° ' + x.id), h('span', {}, phrase(x)))) : [h('p', {class: 'meta'}, 'Aucun essai pour l’instant.')])),
+      h('p', {class: 'aide'}, 'Un même essai peut compter pour plusieurs départements : ne les additionnez pas. « Gagné » veut dire une vente ou une affaire conclue.'));
+  });
+  return z;
+}
+// Mission : 1 020 ventes par semaine. Seulement des chiffres vrais ; l'hypothèse est dite quand rien n'est encore mesuré.
 function blocMission(aller) {
-  const z = h('div', {class: 'carte pile', id: idSection('Mission 1000 ventes')}, h('p', {class: 'meta'}, 'Chargement…')), nb = v => Number(v || 0).toLocaleString(LOC);
+  const z = h('div', {class: 'carte pile', id: idSection('Mission 1020 ventes')}, h('p', {class: 'meta'}, 'Chargement…')), nb = v => Number(v || 0).toLocaleString(LOC);
   const M = {intermediaire: ['accord', 'Intermédiaires', 'Un par marché : relient un acheteur et des vendeurs', 'Affaires du Négociateur'], recruteur: ['loupe', 'Chercheurs de vendeurs', 'Un par secteur et par pays', 'Affaires du Négociateur'], vendeur: ['porte-voix', 'Vendeurs de la boutique', 'Un par produit, par réseau et par façon de dire', 'Ventes et publicités']};
   const ANGLE = {question: 'une question', prix: 'le prix', confiance: 'la confiance', cadeau: 'le cadeau', neuf: 'le neuf', avis: 'demander l’avis', direct: 'le nom du produit'};
   sb.rpc('mission_fondateur').then(({data: d, error}) => {
     if (error || !d) return z.replaceChildren(alerte(erreurLisible(error || {message: 'Réessayez dans un instant'})));
     const B = d.brigade || {}, total = Object.values(B).reduce((a, x) => a + x.n, 0), max = Math.max(1, ...d.semaines.map(x => x.n));
-    z.replaceChildren(h('div', {class: 'bloc-tete'}, h('h2', {}, iconePro('trophee'), 'Mission : 1000 ventes par semaine'), h('span', {class: 'pastille-resume'}, nb(total) + ' agents de vente')),
+    z.replaceChildren(h('div', {class: 'bloc-tete'}, h('h2', {}, iconePro('trophee'), 'Mission : 1 020 ventes par semaine'), h('span', {class: 'pastille-resume'}, nb(total) + ' agents de vente')),
       h('div', {class: 'entreprise-but'}, h('p', {}, h('strong', {}, nb(d.ventes)), ' vente(s) payée(s) cette semaine · prochain palier : ', h('strong', {}, nb(d.palier))), h('div', {class: 'mission-barre', role: 'img', 'aria-label': d.ventes + ' sur ' + d.palier}, h('span', {style: 'width:' + Math.min(100, 100 * d.ventes / d.palier) + '%'})),
-        h('p', {class: 'meta'}, nb(d.visites) + ' visite(s) cette semaine. Il en faut environ ' + nb(d.visites_palier) + ' pour ce palier, ' + nb(d.visites_but) + ' pour 1000 ventes' + (d.mesure ? ' (votre taux réel : ' : ' (hypothèse, pas encore mesuré : ') + String(d.taux).replace('.', ',') + ' % des visiteurs achètent).')),
+        h('p', {class: 'meta'}, nb(d.visites) + ' visite(s) cette semaine. Il en faut environ ' + nb(d.visites_palier) + ' pour ce palier, ' + nb(d.visites_but) + ' pour 1 020 ventes' + (d.mesure ? ' (votre taux réel : ' : ' (hypothèse, pas encore mesuré : ') + String(d.taux).replace('.', ',') + ' % des visiteurs achètent).')),
       h('button', {type: 'button', class: 'ligne-a-faire', onclick: () => aller('Ventes et publicités')}, h('span', {class: 'ico-a-faire'}, iconePro('partage')), h('strong', {}, nb(d.a_partager)), h('span', {}, 'publicité(s) prête(s) : votre geste du jour'), h('span', {class: 'fleche-a-faire'}, '›')),
       ...Object.entries(M).filter(([k]) => B[k]).map(([k, [i, t, txt, ou]]) => h('details', {class: 'entreprise-service'}, h('summary', {}, iconePro(i), ' ' + t + ' · ' + nb(B[k].travail) + ' / ' + nb(B[k].n) + ' au travail'),
         h('p', {class: 'meta'}, txt + '. Essais : ' + nb(B[k].essais) + ' · ' + (k === 'vendeur' ? 'visites : ' : 'réponses : ') + nb(B[k].signes) + ' · gagnés : ' + nb(B[k].gagnes)),
@@ -4074,7 +4091,8 @@ function blocCaisse() {
     const dessiner = () => { barre.replaceChildren(...F.map(([k, t]) => h('button', {type: 'button', class: 'cc-onglet' + (k === choix ? ' actif' : ''), onclick: () => { choix = k; dessiner(); }}, t)));
       const l = d.fil.filter(x => !choix || x.genre === choix || (choix === 'achat' && x.genre === 'reservation'));
       liste.replaceChildren(...(l.length ? l.map(x => h('div', {class: 'entreprise-ligne'}, h('span', {}, iconePro(G[x.genre]), ' ', h('strong', {}, x.titre), h('small', {class: 'meta', style: 'display:block'}, [x.detail, new Date(x.le).toLocaleString(LOC, {dateStyle: 'short', timeStyle: 'short'}), x.etat].filter(Boolean).join(' · '))),
-        x.montant != null ? h('span', {style: 'text-align:right'}, x.genre === 'facture' ? null : argent(x.montant, x.devise), h('strong', {style: 'display:block'}, 'Ma part : ' + argent(x.part, x.devise))) : null)) : [h('p', {class: 'meta'}, 'Rien ici.')])); };
+        x.montant != null ? h('span', {style: 'text-align:right'}, x.essai ? h('strong', {style: 'display:block'}, 'Essai, non compté') : [x.genre === 'facture' ? null : argent(x.montant, x.devise), h('strong', {style: 'display:block'}, 'Ma part : ' + argent(x.part, x.devise))],
+          h('button', {type: 'button', class: 'bouton bouton-petit', onclick: async ev => { if (!confirm(x.essai ? 'Compter cette ligne comme réelle ?' : 'C’est un essai ? Il ne comptera plus dans les ventes ni dans l’argent.')) return; ev.currentTarget.disabled = true; const {error: er} = await sb.rpc('marquer_essai', {p_ref: x.ref, p_oui: !x.essai}); if (er) return toast(erreurLisible(er)); x.essai = !x.essai; toast('Fait'); dessiner(); }}, x.essai ? 'C’est réel' : 'C’est un essai')) : null)) : [h('p', {class: 'meta'}, 'Rien ici.')])); };
     dessiner();
     z.replaceChildren(h('div', {class: 'bloc-tete'}, h('h2', {}, iconePro('billet'), 'Caisse : tout ce qui passe')),
       h('div', {class: 'accueil-chiffres'}, ...[[d.prevue, 'ma part, ventes payées en cours'], [d.a_recevoir, 'commissions à recevoir'], [d.recue, 'gagné']].map(([v, t]) => h('div', {class: 'accueil-chiffre'}, h('strong', {}, argent(v, 'EUR')), h('span', {}, t)))), barre, liste,
@@ -4091,8 +4109,8 @@ function blocEntreprise(aller) {
     const f = h('form', {class: 'form', onsubmit: async e => {
         e.preventDefault(); const v = new FormData(f), n = Number(String(v.get('montant')).replace(/\s/g, '').replace(',', '.'));
         if (!(n > 0)) return m.replaceChildren(alerte('Écrivez le montant en chiffres, par exemple 250'));
-        const {error: er} = await sb.rpc('livre_ajouter', {p_type: v.get('type'), p_libelle: v.get('libelle'), p_montant: n}); if (er) return m.replaceChildren(alerte(erreurLisible(er))); toast('Noté'); charger(true);
-      }}, h('label', {}, 'Quoi ?', h('select', {name: 'type'}, h('option', {value: 'depense'}, 'J’ai dépensé'), h('option', {value: 'gain'}, 'J’ai gagné (hors de l’application)'))),
+        const {error: er} = await sb.rpc('livre_ajouter', {p_type: v.get('type') === 'publicite' ? 'depense' : v.get('type'), p_categorie: v.get('type') === 'publicite' ? 'publicite' : 'autre', p_libelle: v.get('libelle'), p_montant: n}); if (er) return m.replaceChildren(alerte(erreurLisible(er))); toast('Noté'); charger(true);
+      }}, h('label', {}, 'Quoi ?', h('select', {name: 'type'}, h('option', {value: 'depense'}, 'J’ai dépensé'), h('option', {value: 'publicite'}, 'J’ai payé de la publicité'), h('option', {value: 'gain'}, 'J’ai gagné (hors de l’application)'))),
       h('label', {}, 'Pour quoi ?', h('input', {name: 'libelle', required: true, minlength: 2, maxlength: 120, placeholder: 'Ordinateur'})), h('label', {}, 'Combien, en euros ?', h('input', {name: 'montant', required: true, inputmode: 'decimal', maxlength: 12, placeholder: '250'})), m, h('button', {class: 'bouton bouton-plein'}, 'Noter'));
     z.replaceChildren(...[h('div', {class: 'bloc-tete'}, h('h2', {}, iconePro('immeuble'), 'Mon entreprise'), h('span', {class: 'pastille-resume'}, actifs + ' / ' + gens.length + ' au travail')),
       d.depense ? h('div', {class: 'entreprise-but'}, h('p', {}, h('strong', {}, eur(d.gagne)), ' regagnés sur ' + eur(d.depense)), h('div', {class: 'mission-barre', role: 'img', 'aria-label': pct + ' %'}, h('span', {style: 'width:' + pct + '%'})),
@@ -4195,7 +4213,7 @@ function blocAides() {
   };
   charger(); return z;
 }
-const SECTION_COURTE = {agents: 'Mes 1000 agents', finances: 'Mes finances', mission: 'Mission 1000 ventes', caisse: 'Caisse : tout ce qui passe', tournee: 'Ma tournée des commerces', radars: 'Radars VIP', entreprise: 'Mon entreprise', ventes: 'Ventes et publicités', cj: 'Produits CJ (vente sans stock)', besoins: 'Ce que les gens cherchent', aides: 'Aides demandées', assistance: 'Assistance : questions des membres', confiance: 'Confiance des comptes', entreprises: 'Entreprises à vérifier', revenus: 'Centre des revenus (sans stock)', tvmembres: 'Vidéos MAXIS TV à valider', signalements: 'Signalements', videos: 'Vidéos et affiches de l’IA', materiel: 'Matériel confié : trouver l’acheteur', prospection: 'Prospection : commerces et livraison', boutiques: 'Boutiques partenaires (vente sans stock)', negociateur: 'Affaires du Négociateur', argent: 'Argent', identites: 'Identités à contrôler', produits: 'Produits à valider', agents: 'Agents'};
+const SECTION_COURTE = {agents: 'Mes 1000 agents', finances: 'Mes finances', resultats: 'Résultats des agents', mission: 'Mission 1020 ventes', caisse: 'Caisse : tout ce qui passe', tournee: 'Ma tournée des commerces', radars: 'Radars VIP', entreprise: 'Mon entreprise', ventes: 'Ventes et publicités', cj: 'Produits CJ (vente sans stock)', besoins: 'Ce que les gens cherchent', aides: 'Aides demandées', assistance: 'Assistance : questions des membres', confiance: 'Confiance des comptes', entreprises: 'Entreprises à vérifier', revenus: 'Centre des revenus (sans stock)', tvmembres: 'Vidéos MAXIS TV à valider', signalements: 'Signalements', videos: 'Vidéos et affiches de l’IA', materiel: 'Matériel confié : trouver l’acheteur', prospection: 'Prospection : commerces et livraison', boutiques: 'Boutiques partenaires (vente sans stock)', negociateur: 'Affaires du Négociateur', argent: 'Argent', identites: 'Identités à contrôler', produits: 'Produits à valider', agents: 'Agents'};
 const idSection = t => 'sect-' + t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
 // ---------- Vidéos et affiches fabriquées par l'IA : le fondateur publie en un toucher ----------
@@ -4628,7 +4646,7 @@ async function vuePrive(cible) {
     barrePrive, introOnglet, sommaire,
     h('section', {class: 'sect-prive tableau-prive', 'data-onglet': 'tableau'},
       h('div', {class: 'carte pile bloc-acces'}, h('div', {class: 'bloc-tete'}, h('h2', {}, iconePro('boussole'), 'Accès rapide')), raccourcis),
-      blocAgents(t => allerSection(t)), blocFinances(), blocMission(t => allerSection(t)), blocCaisse(), blocEntreprise(t => allerSection(t)), blocPlan(t => allerSection(t)), blocPlateformes(() => allerSection('Centre des revenus (sans stock)')), aFaire, blocChemin(t => allerSection(t)), blocEquipe(),
+      blocFinances(), blocAgents(t => allerSection(t)), blocPerformances(), blocMission(t => allerSection(t)), blocCaisse(), blocEntreprise(t => allerSection(t)), blocPlan(t => allerSection(t)), blocPlateformes(() => allerSection('Centre des revenus (sans stock)')), aFaire, blocChemin(t => allerSection(t)), blocEquipe(),
       vueEnsemble, missionsJour, blocEnvoiEmails(), blocBudgetIA(), blocPush(),
       h('p', {class: 'meta note-prive'}, iconePro('cadenas'), 'Visible par vous seul : la base refuse ces données à tout autre compte.')),
     ...section('Centre de contrôle', 'agents', centreControle()),
