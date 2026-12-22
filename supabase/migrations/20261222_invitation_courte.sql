@@ -1,0 +1,1 @@
+-- 22/12/2026 : rediger_fournisseur réécrit (une langue selon le pays, court, un seul lien, phrase selon la ressemblance) ; brouillons réécrits ; quota_envoi mesure invitations et boutiques séparément.

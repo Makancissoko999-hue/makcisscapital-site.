@@ -3667,19 +3667,22 @@ function blocRevenus() {
 // Emails de prospection : montée progressive (30 → 45 → 60 par jour) et pause automatique si trop de désinscriptions
 function blocEnvoiEmails() {
   const carte = h('div', {class: 'carte pile budget-ia'});
-  const ETATS = {monte: ['Montée normale', 'cours'], stable: ['Bloqué à 30 : désinscriptions un peu hautes', 'cours'], pause: ['En pause automatique', ''], arrete: ['Envoi automatique arrêté', '']};
+  const ETATS = {monte: ['Montée normale', 'cours'], stable: ['Freiné : désinscriptions un peu hautes', 'cours'], pause: ['En pause automatique', ''], arrete: ['Arrêté', '']};
+  const pct = t => String(t).replace('.', ',') + ' %';
   async function charger() {
     const {data: q, error} = await sb.rpc('quota_envoi_fondateur');
     if (error || !q) return carte.replaceChildren(alerte(error ? erreurLisible(error) : 'Indisponible'));
-    const [lib, cl] = ETATS[q.etat] || [q.etat, ''];
+    const ligne = (titre, x, n) => { const [lib, cl] = ETATS[x.etat] || [x.etat, '']; return h('li', {},
+      h('span', {}, h('strong', {}, titre), h('br'), h('small', {class: 'meta'}, x.envoyes + ' envoyé(s) en 14 jours · ' + x.desinscriptions + ' désinscription(s) · ' + pct(x.taux))),
+      h('span', {class: 'puce-etat ' + cl}, lib), h('strong', {}, n + '/jour')); };
     carte.replaceChildren(
-      h('div', {class: 'bloc-tete'}, h('h2', {}, iconePro('courrier'), 'Emails de prospection'), h('span', {class: 'puce-etat ' + cl}, lib)),
-      h('p', {}, h('strong', {}, q.total + ' par jour'), ' aujourd’hui (' + q.invitations + ' invitations de fournisseurs, ' + q.partenaires + ' propositions aux boutiques). Palier prévu : ' + q.palier + ' par jour.'),
-      h('p', {class: 'meta'}, 'Sur les 14 derniers jours : ' + q.envoyes_14j + ' envoyé(s), ' + q.desinscriptions_14j + ' désinscription(s), soit ' + String(q.taux).replace('.', ',') + ' %. Au-dessus de 2 % on ne monte plus ; au-dessus de 5 % l’envoi se met en pause, pour protéger votre domaine.'),
-      q.etat === 'pause' ? h('div', {class: 'pile'},
-        h('p', {class: 'meta'}, 'Avant de reprendre : relisez et raccourcissez les messages, et visez des entreprises plus proches de ce que vous proposez. La reprise repart à 30 par jour, et la mesure recommence à zéro.'),
+      h('div', {class: 'bloc-tete'}, h('h2', {}, iconePro('courrier'), 'Emails de prospection'), h('span', {class: 'pastille-resume'}, q.total + ' par jour aujourd’hui')),
+      h('ul', {class: 'budget-travaux'}, ligne('Invitations aux fournisseurs (marchés publics)', q.inv, q.invitations), ligne('Propositions aux boutiques', q.par, q.partenaires)),
+      h('p', {class: 'meta'}, 'Montée prévue : 30, puis 45, puis 60 emails par jour au plus (palier actuel : ' + q.palier + '). Chaque type est mesuré à part : au-dessus de 2 % de désinscriptions il ne monte plus, au-dessus de 5 % il se met en pause, pour protéger votre domaine.'),
+      ['pause', 'partiel'].includes(q.etat) ? h('div', {class: 'pile'},
+        h('p', {class: 'meta'}, 'Le message des invitations a été raccourci (une seule langue, un seul lien) le 22/12. Pour le tester, reprenez : la mesure repart de zéro, à 30 emails par jour.'),
         h('button', {class: 'bouton', type: 'button', onclick: async () => {
-          if (!confirm('Reprendre l’envoi automatique à 30 emails par jour ? Il se remettra en pause tout seul si plus de 5 % des entreprises se désinscrivent.')) return;
+          if (!confirm('Reprendre l’envoi automatique à 30 emails par jour ? Chaque type se remettra en pause tout seul au-delà de 5 % de désinscriptions.')) return;
           const {error: e2} = await sb.rpc('envoi_reprendre');
           if (e2) return carte.append(alerte(erreurLisible(e2)));
           toast('Envoi repris à 30 par jour'); charger();
