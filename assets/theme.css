@@ -358,3 +358,11 @@ body{background:var(--fond);color:var(--encre);-webkit-font-smoothing:antialiase
 .bouton-lire.lit{background:var(--accent);color:#fff;border-color:var(--accent)}
 .bulle .bouton-lire,.bulle-affaire .bouton-lire{width:1.7rem;height:1.7rem;margin-top:.3rem}
 .ligne-lire{display:flex;align-items:center;gap:.6rem}
+
+/* Chaîne des opportunités */
+.chaine-opp{display:grid;gap:.35rem}
+.maillon{display:grid;grid-template-columns:2.4rem 1fr;gap:.7rem;align-items:center;background:#fff;border:1px solid var(--trait);border-radius:14px;padding:.55rem .8rem;position:relative}
+.maillon>div{display:flex;flex-wrap:wrap;align-items:baseline;gap:.2rem .5rem}
+.maillon strong{font-size:1.25rem;color:var(--encre)}
+.maillon .meta{width:100%;font-size:.78rem}
+.fleche-maillon{position:absolute;left:1.55rem;bottom:-.85rem;color:var(--gris);font-size:.9rem;z-index:1}

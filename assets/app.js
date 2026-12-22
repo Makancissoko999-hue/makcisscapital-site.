@@ -2280,7 +2280,33 @@ function blocAffairesFondateur() {
   };
   dessinerEnvoi();
   dessinerBarre(); charger();
-  return h('div', {class: 'pile'}, h('p', {class: 'aide'}, 'Le Négociateur écrit et analyse chaque affaire trois fois ; vous décidez ce qui part.'), envoi, blocRegle, barre, etat, liste);
+  // La chaîne des opportunités : chaque agent passe le relais au suivant, vous voyez tout d'un coup d'œil
+  const chaine = h('div', {class: 'chaine-opp'}), toutValider = h('div');
+  sb.rpc('chaine_opportunites').then(({data: c}) => {
+    if (!c) return;
+    const E = [['🏛', c.achats, 'Achats publics ouverts', 'Radar'], ['📁', c.dossiers, 'Dossiers préparés', 'Chercheur'], ['🏭', c.fournisseurs, 'Fournisseurs connus', 'Chercheur'],
+      ['✉', c.pretes_sures + c.pretes_a_verifier, 'Invitations prêtes', 'Négociateur'], ['📤', c.envoyees, 'Envoyées', 'Envoyeur'], ['💬', c.reponses, 'Réponses', 'Vous'], ['🏆', c.gagnees, 'Affaires gagnées', 'Vous']];
+    chaine.replaceChildren(...E.map(([i, n, t, qui], k) => h('div', {class: 'maillon'}, h('span', {class: 'sect-ico'}, ...texteAvecIcones(i)), h('div', {}, h('strong', {}, String(n)), h('span', {}, t), h('span', {class: 'meta'}, qui)), k < E.length - 1 ? h('span', {class: 'fleche-maillon', 'aria-hidden': 'true'}, '↓') : null)));
+    if (c.pretes_sures) toutValider.replaceChildren(h('div', {class: 'carte valider-tout'},
+      h('div', {}, h('strong', {}, ...texteAvecIcones('✅ ' + c.pretes_sures + ' invitation(s) jugée(s) sûres par l’analyse')),
+        h('p', {class: 'meta'}, 'Bon fournisseur, contrat déjà gagné qui ressemble, email vérifié, délai suffisant. ' + (c.pretes_a_verifier ? c.pretes_a_verifier + ' autre(s) restent « à vérifier » : vous les lisez une par une.' : ''))),
+      h('button', {class: 'bouton bouton-plein', type: 'button', onclick: async ev => {
+        if (!confirm('Valider les ' + c.pretes_sures + ' invitation(s) sûres ? Elles partiront avec le texte préparé, au rythme de l’Envoyeur.')) return;
+        ev.target.disabled = true;
+        const {data: l} = await sb.rpc('affaires_fondateur', {p_filtre: 'a_valider'});
+        let ok = 0, ko = 0;
+        for (const af of (l || []).filter(x => (x.analyse_ia?.decision || 'envoyer') === 'envoyer')) {
+          for (const m of (af.messages || []).filter(m => m.statut === 'brouillon' && m.de === 'makciss')) {
+            ev.target.textContent = 'Validation… ' + (ok + 1);
+            const {error} = await sb.rpc('valider_message_affaire', {p_message: m.id, p_texte: m.texte});
+            error ? ko++ : ok++;
+          }
+        }
+        toast('✅ ' + ok + ' validée(s)' + (ko ? ', ' + ko + ' refusée(s) par la base' : '')); charger(); toutValider.replaceChildren();
+      }}, ...texteAvecIcones('✅ Valider les invitations sûres'))));
+  });
+  return h('div', {class: 'pile'}, h('h3', {class: 'titre-groupe'}, 'La chaîne des opportunités'), chaine, toutValider,
+    h('p', {class: 'aide'}, 'Le Négociateur écrit et analyse chaque affaire trois fois ; vous décidez ce qui part.'), envoi, blocRegle, barre, etat, liste);
 }
 
 // Centre de contrôle du fondateur : tout le marché au même endroit, avec recherche.
