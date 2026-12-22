@@ -221,6 +221,7 @@ try { var codeInv = new URLSearchParams(location.search).get('invite'); if (code
       sb.rpc('reserver_produit', {p: d}).then(function (r) { if (r.error) { b.disabled = false; m.textContent = r.error.message; return; } location.href = 'reservation.html#' + r.data; });
     });
     place.replaceWith(f);
+    var ga = document.getElementById('garantie'); if (ga) ga.textContent = 'Vendu par MAKCISS CAPITAL. Vous payez seulement après notre confirmation. Livré par transporteur ; vous avez 14 jours après réception pour changer d’avis.';
   }
   // Suivi d'une réservation : le jeton reste après le #, jamais envoyé au serveur du site
   var boiteR = document.getElementById('reservation');
@@ -278,7 +279,7 @@ try { var codeInv = new URLSearchParams(location.search).get('invite'); if (code
       var cmd = el('a', 'bouton bouton-plein', 'Commander'); cmd.href = 'app.html#produit/' + p.id; actions.appendChild(cmd);
       var ecr = el('a', 'bouton bouton-indigo', 'Écrire au vendeur'); ecr.href = 'app.html#produit/' + p.id; actions.appendChild(ecr);
       info.appendChild(actions);
-      info.appendChild(el('p', 'aide-publique', 'Vous payez le vendeur directement. MAKCISS CAPITAL ne garde jamais votre argent. Livraison confirmée par une photo du livreur.'));
+      var garantie = el('p', 'aide-publique', 'Vous payez le vendeur directement. MAKCISS CAPITAL ne garde jamais votre argent. Livraison confirmée par une photo du livreur.'); garantie.id = 'garantie'; info.appendChild(garantie);
       info.appendChild(boutonsPartage(location.origin + '/produit.html?id=' + p.id, p.titre + ' — ' + Number(p.prix).toLocaleString(LOC) + ' ' + p.devise + ' sur MAKCISS CAPITAL'));
       var bloc = el('div', 'fiche-grille'); bloc.appendChild(gal); bloc.appendChild(info); fiche.appendChild(bloc);
     });
