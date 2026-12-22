@@ -67,22 +67,88 @@
 
 // « À la une » : une seule vidéo à la fois, puis la suivante, en boucle. La plus récente passe en premier.
 // La liste est relue toutes les 10 minutes : une vidéo ou une publicité publiée arrive ici toute seule.
+// Téléphone : la vidéo remplit l'écran. Ordinateur : grande scène, vidéo d'un côté, texte de l'autre.
+// Musique : un vrai morceau différent par vidéo ; le navigateur exige un premier toucher (ou clic) pour l'autoriser.
 window.MakUne = function (sb, app) {
+  var MOTEUR = 'https://makcisscapital-site.makancissoko999.workers.dev';
   function el(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
-  var bloc = el('section', 'cat-une'), tete = el('div', 'cat-une-tete'), ecran = el('a', 'cat-une-ecran'), points = el('div', 'cat-une-points');
+  function ico(d) { return '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + d + '"/></svg>'; }
+  var SON = 'M11 5 6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14', MUET = 'M11 5 6 9H2v6h4l5 4zM22 9l-6 6M16 9l6 6';
+  var bloc = el('section', 'cat-une'), tete = el('div', 'cat-une-tete'), scene = el('div', 'cat-une-scene'), fond = el('canvas', 'cat-une-fond'),
+    cadre = el('div', 'cat-une-cadre'), ecran = el('a', 'cat-une-ecran'), panneau = el('div', 'cat-une-panneau'), points = el('div', 'cat-une-points');
   bloc.hidden = true; tete.appendChild(el('h2', null, 'À la une'));
   var tout = el('a', 'cat-une-tout', 'MAXIS TV'); tout.href = app ? '#tv' : 'tv.html'; tete.appendChild(tout);
-  bloc.appendChild(tete); bloc.appendChild(ecran); bloc.appendChild(points);
+  var bSon = el('button', 'cat-une-son'), credit = el('a', 'cat-une-credit'); bSon.type = 'button'; credit.target = '_blank'; credit.rel = 'noopener';
+  fond.width = 48; fond.height = 27; fond.setAttribute('aria-hidden', 'true');
+  cadre.appendChild(ecran); cadre.appendChild(bSon);
+  scene.appendChild(fond); scene.appendChild(cadre); scene.appendChild(panneau);
+  bloc.appendChild(tete); bloc.appendChild(scene); bloc.appendChild(points); bloc.appendChild(credit);
   var calme = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var large = window.matchMedia ? window.matchMedia('(min-width: 56rem)') : {matches: false};
   var liste = [], rang = -1, minuteur = null, visible = true, essais = 0;
+
+  // ----- Musique -----
+  var voulu = true, debloque = false, lecteur = null, morceaux = [], piste = Math.floor(Date.now() / 86400000), rates = 0;
+  try { voulu = localStorage.getItem('mk-tv-son') !== '0'; } catch (e) {}
+  function etatSon() {
+    var joue = Boolean(lecteur && !lecteur.paused && debloque);
+    bSon.innerHTML = ico(joue ? SON : MUET); bSon.classList.toggle('actif', joue);
+    bSon.setAttribute('aria-label', joue ? 'Couper la musique' : 'Mettre la musique'); bSon.setAttribute('aria-pressed', String(joue));
+    credit.hidden = !joue;
+  }
+  function jouerMusique(changer) {
+    if (!voulu || !morceaux.length) return;
+    if (!lecteur) {
+      lecteur = new Audio(); lecteur.loop = true; lecteur.preload = 'auto'; lecteur.setAttribute('playsinline', '');
+      lecteur.addEventListener('playing', function () { rates = 0; etatSon(); }); lecteur.addEventListener('pause', etatSon);
+      lecteur.addEventListener('error', function () { if (rates++ < 6) jouerMusique(true); });
+    }
+    if (changer || !lecteur.src) {
+      piste++; var m = morceaux[piste % morceaux.length]; lecteur.src = m.url; lecteur.volume = 1;
+      credit.textContent = '♪ ' + String(m.titre).replace(/\s+/g, ' ') + ' — ' + m.artiste; credit.href = m.page;
+    }
+    var p = lecteur.play();
+    debloque = true;
+    if (p && p.catch) p.catch(function (e) { if (e && e.name === 'NotAllowedError') debloque = false; etatSon(); });
+  }
+  function regler() { // la musique suit la vidéo : elle s'arrête quand on ne la regarde plus
+    if (!lecteur || !debloque) return;
+    if (visible && !document.hidden && voulu) { if (lecteur.paused) jouerMusique(false); } else lecteur.pause();
+  }
+  function premierGeste(e) {
+    if (debloque || !voulu || !visible || (e.target && bSon.contains(e.target))) return;
+    if (e.type === 'click' && e.target && e.target.closest && e.target.closest('a[href]')) return; // il quitte la page
+    jouerMusique(false);
+  }
+  ['touchend', 'click', 'keydown'].forEach(function (t) { document.addEventListener(t, premierGeste, {capture: true, passive: true}); });
+  bSon.addEventListener('click', function () {
+    if (lecteur && !lecteur.paused) { voulu = false; lecteur.pause(); } else { voulu = true; jouerMusique(false); }
+    try { localStorage.setItem('mk-tv-son', voulu ? '1' : '0'); } catch (e) {}
+    etatSon();
+  });
+  document.addEventListener('visibilitychange', regler);
+  fetch(MOTEUR + '/api/musique').then(function (r) { return r.json(); }).then(function (d) { morceaux = d.morceaux || []; bSon.hidden = !morceaux.length; }).catch(function () { bSon.hidden = true; });
+  etatSon();
+
+  // ----- Vidéos -----
   function programmer(ms) { clearTimeout(minuteur); minuteur = setTimeout(suivant, ms); }
   function suivant() {
     if (!liste.length) return;
     if (!visible || document.hidden) { programmer(1500); return; } // personne ne regarde : on attend
     montrer((rang + 1) % liste.length);
   }
+  setInterval(function () { // lumière d'ambiance derrière la vidéo, sur grand écran seulement
+    var m = ecran.firstChild; if (!large.matches || !visible || !m || (m.tagName === 'VIDEO' && m.readyState < 2)) return;
+    try { fond.getContext('2d').drawImage(m, 0, 0, 48, 27); } catch (e) {}
+  }, 400);
+  function decrire(x) {
+    panneau.textContent = '';
+    panneau.appendChild(el('p', 'cat-une-marque', x.marque)); panneau.appendChild(el('h3', null, x.titre));
+    if (x.points.length) { var ul = el('ul'); x.points.forEach(function (p) { ul.appendChild(el('li', null, p)); }); panneau.appendChild(ul); }
+    var a = el('a', 'bouton bouton-blanc', x.produit ? 'Voir le produit' : 'Voir sur MAXIS TV'); a.href = x.lien; panneau.appendChild(a);
+  }
   function montrer(n) {
-    rang = n; var x = liste[n], ancien = ecran.firstChild, media;
+    var premier = rang === -1 && !ecran.firstChild; rang = n; var x = liste[n], ancien = ecran.firstChild, media;
     ecran.href = x.lien; ecran.setAttribute('aria-label', x.marque + ' : ' + x.titre);
     if (x.video) {
       media = el('video'); media.muted = true; media.playsInline = true; media.setAttribute('playsinline', ''); media.setAttribute('muted', ''); media.preload = 'auto';
@@ -90,29 +156,35 @@ window.MakUne = function (sb, app) {
       media.addEventListener('ended', suivant);
       media.addEventListener('loadedmetadata', function () { if (media.parentNode && !media.loop && isFinite(media.duration)) programmer(Math.min(media.duration, 60) * 1000 + 4000); });
       media.addEventListener('playing', function () { essais = 0; });
-      media.addEventListener('error', function () { if (++essais < liste.length) programmer(300); });
+      media.addEventListener('error', function () { if (media.parentNode && ++essais < liste.length) programmer(300); });
       media.src = x.video;
     } else { media = el('img'); media.alt = ''; media.src = x.image; }
     ecran.textContent = ''; ecran.appendChild(media);
     if (ancien && ancien.pause) { ancien.pause(); ancien.removeAttribute('src'); ancien.load(); }
     if (!x.video || x.membre) { var t = el('span', 'cat-une-texte'); t.appendChild(el('small', null, x.marque)); t.appendChild(el('strong', null, x.titre)); ecran.appendChild(t); }
+    decrire(x);
     points.textContent = ''; if (liste.length > 1) liste.forEach(function (_, i) { points.appendChild(el('i', i === n ? 'actif' : null)); });
+    if (!premier && debloque && voulu) jouerMusique(true); // un morceau différent pour chaque vidéo
     if (calme) return; // mouvement réduit : l'image reste, sans enchaînement
     programmer(x.video ? 25000 : 8000);
     if (x.video) { var p = media.play(); if (p && p.catch) p.catch(function () {}); }
   }
+  function enPoints(legende) {
+    var l = String(legende || '').split('\n')[0].split('#')[0].replace(/\.?\s*makcisscapital\.com\s*$/i, ''), i = l.indexOf(' — ');
+    return (i >= 0 ? l.slice(i + 3) : l).split(' · ').map(function (x) { return x.trim(); }).filter(Boolean).slice(0, 5);
+  }
   function charger() {
     return Promise.all([
-      sb.from('annonces').select('id,titre,image,produit_id,vendeur_affiche,cree_le').eq('statut', 'publie').gt('fin_le', new Date().toISOString()).order('cree_le', {ascending: false}).limit(6),
-      sb.from('videos').select('id,titre,chemin,auteur_affiche,cree_le').eq('statut', 'publie').order('cree_le', {ascending: false}).limit(12)
+      sb.from('annonces').select('id,titre,texte,image,produit_id,vendeur_affiche,cree_le').eq('statut', 'publie').gt('fin_le', new Date().toISOString()).order('cree_le', {ascending: false}).limit(6),
+      sb.from('videos').select('id,titre,legende,chemin,auteur_affiche,cree_le').eq('statut', 'publie').order('cree_le', {ascending: false}).limit(12)
     ]).then(function (r) {
       var pubs = (r[0].data || []).map(function (a) {
-        return {cle: 'a' + a.id, quand: a.cree_le, titre: a.titre, marque: 'Publicité · ' + (a.vendeur_affiche || 'Vendeur'), image: sb.storage.from('publicites').getPublicUrl(a.image).data.publicUrl,
+        return {cle: 'a' + a.id, quand: a.cree_le, titre: a.titre, points: a.texte ? [a.texte] : [], produit: Boolean(a.produit_id), marque: 'Publicité · ' + (a.vendeur_affiche || 'Vendeur'), image: sb.storage.from('publicites').getPublicUrl(a.image).data.publicUrl,
           lien: a.produit_id ? (app ? '#produit/' + a.produit_id : 'produit.html?id=' + a.produit_id) : (app ? '#tv' : 'tv.html')};
       });
       var vids = (r[1].data || []).map(function (v) {
         var maison = /\/ia-/.test(v.chemin); // nos vidéos portent déjà leur titre dans l'image
-        return {cle: 'v' + v.id, quand: v.cree_le, titre: v.titre, membre: !maison, marque: maison ? 'MAKCISS CAPITAL' : (v.auteur_affiche || 'Membre'),
+        return {cle: 'v' + v.id, quand: v.cree_le, titre: v.titre, points: enPoints(v.legende), membre: !maison, marque: maison ? 'MAKCISS CAPITAL' : (v.auteur_affiche || 'Membre'),
           video: sb.storage.from('videos').getPublicUrl(v.chemin).data.publicUrl, lien: app ? '#tv' : 'tv.html?v=' + v.id};
       });
       var neuve = pubs.concat(vids).sort(function (a, b) { return a.quand < b.quand ? 1 : -1; });
@@ -122,10 +194,10 @@ window.MakUne = function (sb, app) {
     }).catch(function () {});
   }
   if (window.IntersectionObserver) new IntersectionObserver(function (l) {
-    visible = l[l.length - 1].isIntersecting; var m = ecran.querySelector('video'); if (!m || calme) return;
+    visible = l[l.length - 1].isIntersecting; regler(); var m = ecran.querySelector('video'); if (!m || calme) return;
     if (visible) { var p = m.play(); if (p && p.catch) p.catch(function () {}); } else m.pause();
-  }, {threshold: 0.3}).observe(ecran);
+  }, {threshold: 0.3}).observe(cadre);
   charger();
-  var relire = setInterval(function () { if (rang >= 0 && !bloc.isConnected) { clearInterval(relire); clearTimeout(minuteur); return; } if (!document.hidden) charger(); }, 600000);
+  setInterval(function () { if (!document.hidden && bloc.isConnected) charger(); }, 600000);
   return bloc;
 };

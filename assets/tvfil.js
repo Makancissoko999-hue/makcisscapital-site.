@@ -181,7 +181,7 @@
   // ---------- Le son de MAXIS TV : rap, drill, amapiano, afro, chansons d'amour d'artistes d'aujourd'hui ----------
   // Chaque carte a son propre titre. Comme sur TikTok web, le navigateur exige UN premier toucher de l'écran :
   // dès ce premier toucher (n'importe où), la musique démarre puis change toute seule à chaque carte.
-  var MUSICALES = {vitrine: 1, produit: 1, pub: 1, maison: 1};
+  var MUSICALES = {vitrine: 1, produit: 1, pub: 1, maison: 1, commerce: 1, opportunites: 1, achat: 1, devises: 1};
   var SILENCE = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
   var casses = {}, essais = 0, dernier = null, voulu = true, debloque = false, lecteur = null, morceaux = {}, prets = {}, courante = null, visible = null, majBouton = function () {}, basculerMusique = function () {};
   try { voulu = localStorage.getItem('mk-tv-son') !== '0'; } catch (e) {}

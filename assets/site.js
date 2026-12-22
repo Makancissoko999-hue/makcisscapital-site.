@@ -277,6 +277,8 @@ try { var codeInv = new URLSearchParams(location.search).get('invite'); if (code
     Promise.all([req, window.MakTV ? window.MakTV.autres(sbt, false).catch(function () { return []; }) : Promise.resolve([])]).then(function (rr) {
       var res = rr[0], autresCartes = rr[1], cartesV = [];
       var l = res.data || []; tvp.innerHTML = '';
+      // Nos vidéos n'ont pas de son dans le fichier : MakTV les affiche avec la musique (sinon elles seraient en double et muettes)
+      if (window.MakTV && autresCartes.length) l = l.filter(function (x) { return !/\/ia-/.test(x.chemin); });
       if (vSeule) { var i = l.findIndex(function (x) { return x.id === vSeule; }); if (i > 0) l.unshift(l.splice(i, 1)[0]); }
       if (!l.length && !autresCartes.length) {
         var v = el('div', 'vide-public'); v.appendChild(el('strong', null, 'Les premières vidéos arrivent.'));
@@ -310,7 +312,9 @@ try { var codeInv = new URLSearchParams(location.search).get('invite'); if (code
         act.appendChild(el('span', 'tv-vues', '♥ ' + x.nb_jaime + ' · 👁 ' + x.nb_vues));
         carte.appendChild(act); cartesV.push(carte);
       });
-      (window.MakTV ? window.MakTV.melanger(cartesV, autresCartes) : cartesV).forEach(function (c) { tvp.appendChild(c); });
+      var filTV = window.MakTV ? window.MakTV.melanger(cartesV, autresCartes) : cartesV;
+      if (vSeule) { var iv = filTV.findIndex(function (c) { return c.dataset.cle === vSeule; }); if (iv > 0) filTV.unshift(filTV.splice(iv, 1)[0]); }
+      filTV.forEach(function (c) { tvp.appendChild(c); });
       if (window.MakTV && window.MakTV.antenne) window.MakTV.antenne(tvp);
     });
   }

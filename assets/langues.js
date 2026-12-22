@@ -2,6 +2,9 @@
 // La langue du téléphone est détectée ; le choix du visiteur est gardé. Les textes non traduits restent en français.
 (function () {
   var T = [
+    ["Voir sur MAXIS TV", "Ver en MAXIS TV", "Watch on MAXIS TV"],
+    ["Mettre la musique", "Poner la música", "Turn music on"],
+    ["Couper la musique", "Quitar la música", "Turn music off"],
     // Confier du matériel
     ["Vous vendez, nous cherchons l’acheteur", "Tú vendes, nosotros buscamos al comprador", "You sell, we find the buyer"],
     ["Machines, véhicules, mobilier, matériaux, équipements. Gratuit : une commission seulement si vous vendez grâce à nous.", "Máquinas, vehículos, mobiliario, materiales, equipos. Gratis: una comisión solo si vendes gracias a nosotros.", "Machines, vehicles, furniture, materials, equipment. Free: a commission only if you sell thanks to us."],
