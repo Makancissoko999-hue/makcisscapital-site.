@@ -155,7 +155,6 @@
 .etape-num{position:absolute;top:1rem;right:1.2rem;font-weight:800;font-size:1.6rem;color:#C9CEE3}
 .nav-connexion{font-weight:600}
 .cat-puce,.cat-puce>span:last-child{color:#1B2150!important}.cat-puce[aria-pressed="true"],.cat-puce[aria-pressed="true"]>span:last-child{color:#fff!important}
-<<<<<<< HEAD
 /* Catalogue public : vitrine d'accueil */
 .vitrine-apercu .une{margin-bottom:1.2rem}
 .note-apercu{margin-top:.8rem}
@@ -167,16 +166,3 @@
 .vitrine-apercu .rangee-tete h2,.vitrine-apercu .rangee-tete{color:#1B2150!important}
 .vitrine-apercu .rangee-tete h2{font-size:1.3rem}
 @media (min-width:48rem){.vitrine-apercu .une-carte{aspect-ratio:21/8!important;height:auto!important;max-height:420px}.vitrine-apercu .une-carte img{object-fit:cover;width:100%;height:100%}}
-=======
-
-/* Catalogue : à la une (publicités et MAXIS TV) */
-.cat-une-tete{display:flex;justify-content:space-between;align-items:center;margin:1.2rem 0 .7rem}.cat-une-tete h2{margin:0;font-size:1.25rem}
-.cat-une-tout{color:#1B2150;font-weight:700}
-.cat-une{min-width:0}.cat-une-piste{display:flex;gap:.8rem;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding-bottom:.4rem}.cat-une-piste::-webkit-scrollbar{display:none}
-.cat-une-carte{position:relative;flex:0 0 min(62%,15rem);aspect-ratio:9/14;border-radius:1.1rem;overflow:hidden;background:#0E1638;scroll-snap-align:start;text-decoration:none}
-.cat-une-carte video,.cat-une-carte img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.cat-une-texte{position:absolute;inset:auto 0 0;padding:2.5rem .9rem .9rem;display:grid;gap:.15rem;color:#fff;background:linear-gradient(transparent,rgba(8,12,34,.88))}
-.cat-une-texte small{font-size:.75rem;opacity:.85}.cat-une-texte strong{color:#fff;line-height:1.25}
-.cat-voir-exemples{font-family:inherit;display:flex;align-items:center;gap:.5rem;margin:1.2rem auto}.cat-voir-exemples svg{width:20px;height:20px}
-#cat-exemples[hidden]{display:none}
->>>>>>> 89fba7e (Catalogue et Marché : publicités et MAXIS TV à la une, vrais produits, exemples derrière un bouton)

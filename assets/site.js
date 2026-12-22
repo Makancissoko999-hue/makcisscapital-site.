@@ -71,7 +71,7 @@ try { var codeInv = new URLSearchParams(location.search).get('invite'); if (code
         if (res.error) { etat.textContent = 'Le catalogue n’a pas pu être chargé. Réessayez dans quelques minutes.'; return; }
         var data = res.data || [];
         etat.textContent = data.length ? data.length + ' produit' + (data.length > 1 ? 's' : '') + ' publié' + (data.length > 1 ? 's' : '') + '.' : '';
-        var exemples = []; // les exemples sont derrière le bouton « Voir des exemples de produits »
+        var exemples = (!texte.value.trim() && window.MakExemples) ? window.MakExemples.choisir(data.length, cat.value, Math.min(max, 12)) : [];
         if (!data.length && !exemples.length) {
           var v = el('div', 'vide-public');
           v.appendChild(el('strong', null, texte.value || cat.value ? 'Aucun produit ne correspond.' : 'Les premiers produits arrivent bientôt.'));
@@ -118,19 +118,6 @@ try { var codeInv = new URLSearchParams(location.search).get('invite'); if (code
     cat.addEventListener('change', charger);
     ['cat-tri', 'cat-pays', 'cat-promo'].forEach(function (i) { var x = document.getElementById(i); if (x) x.addEventListener('change', charger); });
     charger();
-    // À la une : publicités et MAXIS TV ; masqué pendant une recherche
-    var une = document.getElementById('cat-une');
-    if (une && window.MakUne) {
-      une.appendChild(window.MakUne(sb, false));
-      var majUne = function () { une.hidden = !!(texte.value.trim() || cat.value); };
-      texte.addEventListener('input', majUne); cat.addEventListener('change', majUne); majUne();
-    }
-    var bEx = document.getElementById('cat-voir-exemples'), zEx = document.getElementById('cat-exemples');
-    if (bEx && zEx) {
-      var basculer = function (ouvrir) { zEx.hidden = !ouvrir; bEx.setAttribute('aria-expanded', String(ouvrir)); bEx.querySelector('span').textContent = ouvrir ? 'Cacher les exemples' : 'Voir des exemples de produits'; };
-      bEx.addEventListener('click', function () { basculer(zEx.hidden); });
-      if (location.hash === '#galerie') basculer(true);
-    }
   }
 
   } catch (e) { if (window.console) console.error(e); }

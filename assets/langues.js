@@ -2,10 +2,6 @@
 // La langue du téléphone est détectée ; le choix du visiteur est gardé. Les textes non traduits restent en français.
 (function () {
   var T = [
-    ["Voir des exemples de produits", "Ver ejemplos de productos", "See sample products"],
-    ["Cacher les exemples", "Ocultar los ejemplos", "Hide samples"],
-    ["Les premiers produits arrivent bientôt", "Los primeros productos llegan pronto", "The first products are coming soon"],
-    ["Aucun produit ne correspond", "Ningún producto coincide", "No matching product"],
     // Confier du matériel
     ["Vous vendez, nous cherchons l’acheteur", "Tú vendes, nosotros buscamos al comprador", "You sell, we find the buyer"],
     ["Machines, véhicules, mobilier, matériaux, équipements. Gratuit : une commission seulement si vous vendez grâce à nous.", "Máquinas, vehículos, mobiliario, materiales, equipos. Gratis: una comisión solo si vendes gracias a nosotros.", "Machines, vehicles, furniture, materials, equipment. Free: a commission only if you sell thanks to us."],
