@@ -1240,15 +1240,29 @@ function boutonCloche() {
 }
 const ICONE_NOTIF = {message: 'messages', commande: 'commandes', livraison: 'livrer', produit: 'vendre', publicite: 'pub', identite: 'verification', validation: 'prive', signalement: 'alerte', alerte: 'alerte', argent: 'argent', invitation: 'profil', opportunite: 'catalogue'};
 async function vueNotifications() {
-  const zone = h('div', {class: 'pile'});
-  coque('notifications', [h('div', {class: 'titre-vue'}, h('h1', {}, 'Notifications')), blocPush(), zone]);
-  const {data, error} = await sb.from('notifications').select('*').order('cree_le', {ascending: false}).limit(60);
-  if (error) return zone.replaceChildren(alerte(error.message));
-  zone.replaceChildren(...(data.length ? data.map(n => h('a', {class: 'carte notif' + (n.lu ? '' : ' non-lue'), href: n.lien || '#notifications'},
-    h('span', {class: 'notif-icone'}, icone(ICONE_NOTIF[n.type] || 'cloche')),
-    h('span', {}, h('strong', {}, n.titre), n.corps ? h('span', {class: 'notif-corps'}, n.corps) : null, h('span', {class: 'meta'}, date(n.cree_le))))) :
-    [vide('Aucune notification', 'Messages, commandes, livraisons : tout ce qui vous concerne arrivera ici.')]));
-  if (data && data.some(n => !n.lu)) { await sb.from('notifications').update({lu: true}).eq('lu', false); nbNotifs = 0; majCloche(); }
+  const zone = h('div', {class: 'pile'}), filtres = h('div', {class: 'cc-onglets'});
+  coque('notifications', [h('div', {class: 'titre-vue'}, h('h1', {}, '🔔 Notifications')), filtres, zone, h('details', {class: 'carte explication'}, h('summary', {}, '🔔 Recevoir les notifications sur le téléphone'), blocPush())]);
+  const {data, error} = await sb.from('notifications').select('*').order('cree_le', {ascending: false}).limit(100);
+  if (error) return zone.replaceChildren(alerte(erreurLisible(error)));
+  // Familles de notifications, chacune avec son icône
+  const FAMILLES = [['tout', '📋 Tout', () => true], ['achats', '📦 Commandes', n => ['commande', 'livraison', 'produit'].includes(n.type)], ['messages', '💬 Messages', n => n.type === 'message'],
+    ['argent', '💶 Argent', n => n.type === 'argent'], ['autres', '🔔 Autres', n => !['commande', 'livraison', 'produit', 'message', 'argent'].includes(n.type)]];
+  const nonLues = new Set(data.filter(n => !n.lu).map(n => n.id));
+  let choix = 'tout';
+  const jour = d => { const x = new Date(d), a = new Date(); const diff = Math.floor((new Date(a.toDateString()) - new Date(x.toDateString())) / 864e5);
+    return diff === 0 ? 'Aujourd’hui' : diff === 1 ? 'Hier' : diff < 7 ? 'Cette semaine' : 'Plus ancien'; };
+  const dessiner = () => {
+    filtres.replaceChildren(...FAMILLES.map(([k, t, f]) => { const n = data.filter(f).length; return n || k === 'tout' ? h('button', {type: 'button', class: 'cc-onglet' + (k === choix ? ' actif' : ''), onclick: () => { choix = k; dessiner(); }}, t, h('span', {class: 'cc-nb'}, String(n))) : null; }));
+    const l = data.filter(FAMILLES.find(f => f[0] === choix)[2]);
+    if (!l.length) return zone.replaceChildren(videIcones('🔔', 'Rien ici pour le moment', [['📦', 'Vos commandes'], ['💬', 'Vos messages'], ['💶', 'Vos paiements']]));
+    const groupes = []; l.forEach(n => { const g = jour(n.cree_le); let G = groupes.find(x => x[0] === g); if (!G) groupes.push(G = [g, []]); G[1].push(n); });
+    zone.replaceChildren(...groupes.flatMap(([g, ns]) => [h('h2', {class: 'titre-groupe'}, g), h('div', {class: 'groupe-menu'}, ns.map(n => h('a', {class: 'ligne-notif' + (nonLues.has(n.id) ? ' non-lue' : ''), href: n.lien || '#notifications'},
+      h('span', {class: 'sect-ico'}, icone(ICONE_NOTIF[n.type] || 'cloche')),
+      h('span', {class: 'notif-texte'}, h('strong', {}, n.titre), n.corps ? h('span', {class: 'notif-corps'}, n.corps) : null),
+      h('span', {class: 'meta heure-conv'}, new Date(n.cree_le).toLocaleTimeString(LOC, {hour: '2-digit', minute: '2-digit'})))))]));
+  };
+  dessiner();
+  if (nonLues.size) { await sb.from('notifications').update({lu: true}).eq('lu', false); nbNotifs = 0; majCloche(); }
 }
 // Notifications sur le téléphone (même application fermée)
 const pushPossible = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window && CFG.vapidPublic;

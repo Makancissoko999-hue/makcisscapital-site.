@@ -340,3 +340,11 @@ body{background:var(--fond);color:var(--encre);-webkit-font-smoothing:antialiase
 .avis-client{border-top:1px solid var(--trait);padding-top:.7rem}
 .avis-client p{margin:.3rem 0 0}
 .etoiles{color:var(--accent);letter-spacing:.05em}
+
+/* Notifications rangées */
+.ligne-notif{display:grid;grid-template-columns:2.4rem 1fr auto;gap:.75rem;align-items:center;padding:.8rem 1rem;border-bottom:1px solid var(--trait);text-decoration:none;color:var(--encre)}
+.groupe-menu>.ligne-notif:last-child{border-bottom:0}
+.ligne-notif.non-lue{background:var(--accent-doux)}
+.ligne-notif.non-lue strong::before{content:'';display:inline-block;width:.5rem;height:.5rem;border-radius:50%;background:var(--accent);margin-right:.4rem;vertical-align:.1rem}
+.notif-texte{display:grid;gap:.15rem;min-width:0}
+.notif-texte .notif-corps{color:var(--gris);font-size:.88rem;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
