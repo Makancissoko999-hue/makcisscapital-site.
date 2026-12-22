@@ -227,7 +227,7 @@ def page(fichier, titre, description, corps):
     </div>
   </div>
 </footer>
-{'<script src="' + A("config.js") + '" defer></script><script src="assets/vendor/supabase-2.120.1.js" defer></script><script src="' + A("exemples.js") + '" defer></script>' if fichier in ("catalogue.html", "index.html", "partenaires.html", "produit.html", "boutique.html", "tv.html", "vendre.html", "desinscription.html", "materiel.html", "outils.html", "accord.html", "je-cherche.html") else ""}
+{'<script src="' + A("config.js") + '" defer></script><script src="assets/vendor/supabase-2.120.1.js" defer></script><script src="' + A("exemples.js") + '" defer></script>' if fichier in ("catalogue.html", "index.html", "partenaires.html", "produit.html", "reservation.html", "boutique.html", "tv.html", "vendre.html", "desinscription.html", "materiel.html", "outils.html", "accord.html", "je-cherche.html") else ""}
 <script src="{A("langues.js")}" defer></script>
 {'<script src="' + A("tvfil.js") + '" defer></script>' if fichier == "tv.html" else ""}
 {'<script src="' + A("outils.js") + '" defer></script>' if fichier == "outils.html" else ""}
@@ -468,6 +468,12 @@ PAGES["produit.html"] = ("Produit — MAKCISS CAPITAL",
     <p><a class="lien-fort" href="catalogue.html">‹ Retour au marché</a></p>
     <div id="fiche-produit" class="fiche-publique" aria-live="polite"><p class="radar-etat">Chargement du produit…</p></div>
   </div>
+</section>""")
+
+PAGES["reservation.html"] = ("Ma réservation — MAKCISS CAPITAL",
+"Suivez votre réservation, payez le vendeur et suivez votre colis.",
+"""<section class="section section-fiche">
+  <div class="contenu etroit"><div id="reservation" class="outil" aria-live="polite"><p>Chargement…</p></div></div>
 </section>""")
 
 PAGES["boutique.html"] = ("Boutique — MAKCISS CAPITAL",
@@ -806,6 +812,8 @@ f"""{tete("Confidentialité", "Ce que nous collectons, pourquoi, combien de temp
     <h2>Données collectées</h2>
     <p>À l’inscription : rôle (client, vendeur ou livreur), nom, email, téléphone, pays, ville et entreprise.</p>
     <p>Quand vous confiez du matériel à vendre sans compte : nom, email, téléphone, pays et description du matériel. Si vous le retirez, votre nom, votre email et votre téléphone sont effacés tout de suite.</p>
+    <p>Quand vous réservez un produit sans compte : nom, téléphone, email si vous le donnez, adresse de livraison. Ils servent à vous répondre et à livrer ; le fournisseur qui expédie et le transporteur reçoivent seulement ce qu’il faut pour la livraison. Si la réservation est refusée ou annulée, ils sont effacés après 60 jours.</p>
+    <p>Quand vous arrivez depuis une publicité, nous comptons seulement une visite pour ce réseau, sans rien savoir de vous.</p>
     <p>Pour la vérification d’identité, obligatoire avant toute action : pays, type de pièce (passeport, carte d’identité, permis de conduire ou titre de séjour), nom écrit sur la pièce, photo du devant et du dos de la pièce, et un selfie avec la pièce.</p>
     <p>Pendant l’utilisation : produits publiés et leurs photos, commandes, adresses de livraison, messages, photos, documents et messages vocaux échangés, preuves de livraison. Les appels audio passent directement entre les deux appareils : ils ne sont ni enregistrés ni stockés ; seule leur durée est notée dans la conversation.</p>
     <h2>Pourquoi</h2>
@@ -828,10 +836,10 @@ def main():
         if fichier == "404.html":
             html = html.replace('<meta name="robots" content="index, follow">', '<meta name="robots" content="noindex">')
             html = html.replace('<head>', '<head>\n<base href="/">', 1)
-        if fichier == "accord.html":  # page privée, ouverte seulement par son lien
+        if fichier in ("accord.html", "reservation.html"):  # page privée, ouverte seulement par son lien
             html = html.replace('<meta name="robots" content="index, follow">', '<meta name="robots" content="noindex, nofollow">')
         (RACINE / fichier).write_text(html, encoding="utf-8")
-    pages_publiques = [f for f in PAGES if f not in ("404.html", "accord.html")]
+    pages_publiques = [f for f in PAGES if f not in ("404.html", "accord.html", "reservation.html")]
     (RACINE / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(
         f'  <url><loc>{SITE}/{"" if f == "index.html" else f}</loc></url>\n' for f in pages_publiques) + '</urlset>\n', encoding="utf-8")
     (RACINE / "robots.txt").write_text(f"User-agent: *\nDisallow: /app.html\nDisallow: /data/\nDisallow: /agents/\nSitemap: {SITE}/sitemap.xml\n", encoding="utf-8")

@@ -3905,7 +3905,7 @@ function blocAides() {
   };
   charger(); return z;
 }
-const SECTION_COURTE = {cj: 'Produits CJ (vente sans stock)', besoins: 'Ce que les gens cherchent', aides: 'Aides demandées', assistance: 'Assistance : questions des membres', confiance: 'Confiance des comptes', entreprises: 'Entreprises à vérifier', revenus: 'Centre des revenus (sans stock)', tvmembres: 'Vidéos MAXIS TV à valider', signalements: 'Signalements', videos: 'Vidéos et affiches de l’IA', materiel: 'Matériel confié : trouver l’acheteur', prospection: 'Prospection : commerces et livraison', boutiques: 'Boutiques partenaires (vente sans stock)', negociateur: 'Affaires du Négociateur', argent: 'Argent', identites: 'Identités à contrôler', produits: 'Produits à valider', agents: 'Agents'};
+const SECTION_COURTE = {ventes: 'Ventes et publicités', cj: 'Produits CJ (vente sans stock)', besoins: 'Ce que les gens cherchent', aides: 'Aides demandées', assistance: 'Assistance : questions des membres', confiance: 'Confiance des comptes', entreprises: 'Entreprises à vérifier', revenus: 'Centre des revenus (sans stock)', tvmembres: 'Vidéos MAXIS TV à valider', signalements: 'Signalements', videos: 'Vidéos et affiches de l’IA', materiel: 'Matériel confié : trouver l’acheteur', prospection: 'Prospection : commerces et livraison', boutiques: 'Boutiques partenaires (vente sans stock)', negociateur: 'Affaires du Négociateur', argent: 'Argent', identites: 'Identités à contrôler', produits: 'Produits à valider', agents: 'Agents'};
 const idSection = t => 'sect-' + t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
 // ---------- Vidéos et affiches fabriquées par l'IA : le fondateur publie en un toucher ----------
@@ -4051,6 +4051,60 @@ function blocCJ() {
         catch (x) { cle.focus(); m.replaceChildren(alerte('Votre téléphone bloque ce bouton : appuyez longtemps dans la case, puis touchez Coller.')); }
       }}, iconePro('liste'), 'Coller'),
       cle, m, h('button', {type: 'submit', class: 'bouton bouton-petit'}, iconePro('cle'), 'Donner la clé à l’agent'), h('p', {class: 'aide'}, 'La clé est gardée chiffrée et ne s’affiche plus jamais. Ne l’envoyez à personne, même pas dans un message à Claude. L’agent cherche seulement : il n’achète rien et ne paie rien.'));
+  }
+  charger(); return z;
+}
+// Ventes sans compte, publicités du jour, catalogue pour les plateformes, et ce que chaque canal rapporte
+const CANAUX = {whatsapp: ['bulle', 'WhatsApp'], facebook: ['pouce', 'Facebook'], instagram: ['photo', 'Instagram'], tiktok: ['musique', 'TikTok'], annonces: ['liste', 'Petites annonces'], google: ['loupe', 'Google'], pinterest: ['image', 'Pinterest'], site: ['globe', 'Site direct']};
+function blocVentes() {
+  const z = h('div', {class: 'pile'}, h('p', {class: 'meta'}, 'Chargement…')), FLUX = 'https://enwpmycfpbuavyvihiov.supabase.co/functions/v1/flux';
+  const copier = async (t, m) => { try { await navigator.clipboard.writeText(t); toast(m); } catch (e) { toast('Copie impossible sur ce téléphone'); } };
+  async function charger() {
+    const {data: d, error} = await sb.rpc('ventes_fondateur'); if (error) return z.replaceChildren(alerte(erreurLisible(error)));
+    const actives = d.reservations.filter(x => !['livree', 'refusee', 'annulee'].includes(x.statut));
+    z.replaceChildren(...[identite(d.identite, d.reservations.length),
+      h('div', {class: 'bloc-tete'}, h('h3', {}, iconePro('chariot'), 'Réservations'), h('span', {class: 'pastille-resume'}, actives.length + ' en cours')),
+      ...(d.reservations.length ? d.reservations.map(reservation) : [vide('Aucune réservation pour l’instant', 'Partagez une publicité ci-dessous : le client réserve sans créer de compte.')]),
+      h('div', {class: 'bloc-tete'}, h('h3', {}, iconePro('porte-voix'), 'Publicités du jour'), h('span', {class: 'pastille-resume'}, d.annonces.length + ' prête(s)')),
+      ...(d.annonces.length ? d.annonces.map(publicite) : [h('p', {class: 'meta'}, d.en_vente ? 'L’Agent Publicitaire en prépare d’autres (toutes les 3 heures).' : 'Mettez d’abord un produit en vente.')]),
+      plateformes(d.en_vente), canaux(d.canaux || []),
+      h('details', {class: 'carte'}, h('summary', {}, 'Les agents de vente'), ...(d.agents || []).map(a => h('p', {}, h('strong', {}, a.nom), h('span', {class: 'meta'}, ' · ' + a.resultat)))) ].filter(Boolean));
+  }
+  function identite(i, n) {
+    const m = h('div'), f = h('form', {class: 'form', onsubmit: async e => { e.preventDefault(); const v = new FormData(f), {error} = await sb.rpc('enregistrer_vendeur_identite', {p_nom: v.get('nom'), p_adresse: v.get('adresse'), p_nif: v.get('nif')}); if (error) return m.replaceChildren(alerte(erreurLisible(error))); toast('Enregistré'); charger(); }},
+      h('label', {}, 'Votre nom complet ou celui de l’entreprise', h('input', {name: 'nom', required: true, minlength: 3, maxlength: 120, value: i ? i.nom : ''})), h('label', {}, 'Adresse complète', h('input', {name: 'adresse', required: true, minlength: 10, maxlength: 250, value: i ? i.adresse : ''})), h('label', {}, 'Numéro fiscal (NIF), si vous l’avez', h('input', {name: 'nif', maxlength: 40, value: i && i.nif || ''})), m,
+      h('button', {type: 'submit', class: 'bouton bouton-petit bouton-plein'}, iconePro('disquette'), 'Enregistrer'), h('p', {class: 'aide'}, 'Montré seulement au client dont vous acceptez la réservation. La loi demande de dire qui vend avant le paiement.'));
+    return h('details', {class: 'carte', open: !i && n > 0 ? true : null}, h('summary', {}, i ? 'Qui vend : ' + i.nom : 'À remplir : qui vend ?'), f);
+  }
+  function reservation(r) {
+    const E = {nouvelle: 'Nouvelle', acceptee: 'Attend le paiement', paiement_declare: 'Dit avoir payé', payee: 'Payée : à commander', commandee: 'Colis en route', livree: 'Livrée', refusee: 'Refusée', annulee: 'Annulée'};
+    const m = h('div'), suivi = h('input', {maxlength: 80, value: r.suivi || '', placeholder: 'Numéro de suivi', 'aria-label': 'Numéro de suivi'}), tel = (r.telephone || '').replace(/\D/g, ''), lien = location.origin + '/reservation.html#' + r.jeton;
+    const dire = async (a, q) => { if (q && !confirm(q)) return; const {error} = await sb.rpc('decider_reservation', {p_id: r.id, p_action: a, p_suivi: suivi.value || null}); if (error) return m.replaceChildren(alerte(erreurLisible(error))); toast('Enregistré'); charger(); };
+    const mots = {nouvelle: 'j’ai bien reçu votre réservation : ' + r.titre + '.', acceptee: 'votre produit est disponible : ' + r.titre + '. Voici comment payer :', commandee: 'votre colis est en route.'}[r.statut] || 'à propos de votre réservation : ' + r.titre + '.';
+    const b = (a, ico, t, plein, q) => h('button', {type: 'button', class: 'bouton bouton-petit' + (plein ? ' bouton-plein' : ''), onclick: () => dire(a, q)}, iconePro(ico), t);
+    const adresse = [r.nom, r.adresse, r.pays, r.telephone].filter(Boolean).join('\n');
+    return h('article', {class: 'carte pile'}, h('div', {class: 'bloc-tete'}, h('strong', {}, 'n° ' + r.numero + ' · ' + r.titre), h('span', {class: 'pastille-resume'}, E[r.statut])),
+      h('p', {class: 'meta'}, r.quantite + ' × · ' + argent(r.total, r.devise) + (r.cout ? ' · coût CJ ' + argent(r.cout, 'EUR') : '') + ' · venu de ' + (CANAUX[r.canal] || CANAUX.site)[1]), r.nom ? h('p', {style: 'white-space:pre-line;overflow-wrap:anywhere'}, adresse) : null, r.note ? h('p', {}, '« ' + r.note + ' »') : null, r.sku && r.statut === 'payee' ? h('p', {}, h('strong', {}, 'À commander chez CJ : ' + r.sku), r.variante ? ' · ' + r.variante : '') : null, ['payee', 'commandee'].includes(r.statut) ? suivi : null, m,
+      h('div', {class: 'actions'}, tel && !['refusee', 'annulee'].includes(r.statut) ? h('a', {class: 'bouton bouton-petit', href: 'https://wa.me/' + tel + '?text=' + encodeURIComponent('Bonjour ' + r.nom + ', c’est MAKCISS CAPITAL, ' + mots + ' ' + lien), target: '_blank', rel: 'noopener'}, iconePro('bulle'), 'Lui écrire') : null,
+        ...(r.statut === 'nouvelle' ? [b('accepter', 'ok', 'Accepter', 1), b('refuser', 'croix', 'Refuser', 0, 'Refuser cette réservation ?')] : r.statut === 'acceptee' ? [b('payee', 'billet', 'Argent reçu', 1, 'L’argent est vraiment sur votre compte ?'), b('refuser', 'croix', 'Annuler', 0, 'Annuler ?')] : r.statut === 'paiement_declare' ? [b('payee', 'billet', 'Argent reçu', 1, 'L’argent est vraiment sur votre compte ?'), b('non_recu', 'alerte', 'Rien reçu')] :
+          r.statut === 'payee' ? [h('button', {type: 'button', class: 'bouton bouton-petit', onclick: () => copier(adresse, 'Adresse copiée')}, iconePro('liste'), 'Copier l’adresse'), r.sku ? h('button', {type: 'button', class: 'bouton bouton-petit', onclick: () => { copier(r.sku, 'Référence copiée : collez-la dans la recherche CJ'); window.open('https://www.cjdropshipping.com/', '_blank', 'noopener'); }}, iconePro('loupe'), 'Trouver chez CJ') : null, b('commandee', 'camion', 'C’est commandé', 1, 'Avez-vous commandé et payé le produit ?')] : r.statut === 'commandee' ? [b('commandee', 'camion', 'Enregistrer le suivi'), b('livree', 'ok', 'Colis reçu', 1, 'Le client a bien reçu son colis ?')] : [])));
+  }
+  function publicite(a) {
+    const c = CANAUX[a.canal] || CANAUX.site, lien = location.origin + '/produit.html?id=' + a.produit + '&s=' + a.canal, t = h('textarea', {rows: 5, maxlength: 1500, 'aria-label': 'Texte de la publicité'}, a.texte), photo = (a.photos || [])[0];
+    let fichier = null; if (photo && navigator.canShare) fetch(photoPublique(photo)).then(r => r.blob()).then(b => { const f = new File([b], 'produit.' + (b.type.split('/')[1] || 'jpg').replace('jpeg', 'jpg'), {type: b.type}); if (navigator.canShare({files: [f]})) fichier = f; }).catch(() => {});
+    const fini = async e => { const {error} = await sb.rpc('annonce_partagee', {p_id: a.id, p_etat: e}); if (error) return toast(erreurLisible(error)); charger(); };
+    return h('article', {class: 'carte pile pub-jour'}, h('div', {class: 'bloc-tete'}, h('strong', {}, iconePro(c[0]), c[1]), h('span', {class: 'meta'}, a.titre)), h('div', {class: 'pub-corps'}, photo ? h('img', {src: photoPublique(photo), alt: '', loading: 'lazy'}) : null, t),
+      h('div', {class: 'actions'}, h('button', {type: 'button', class: 'bouton bouton-petit bouton-plein', onclick: async () => { const tout = t.value.trim() + ' ' + lien; try { if (navigator.share) await navigator.share(fichier ? {files: [fichier], text: tout} : {text: tout}); else await copier(tout, 'Publicité copiée : collez-la'); fini('partagee'); } catch (e) {} }}, iconePro('partage'), 'Partager'), h('button', {type: 'button', class: 'bouton bouton-petit', onclick: () => copier(t.value.trim() + ' ' + lien, 'Texte copié')}, iconePro('liste'), 'Copier'), h('button', {type: 'button', class: 'bouton bouton-petit', onclick: () => fini('ecartee')}, iconePro('croix'), 'Une autre')));
+  }
+  function plateformes(n) {
+    const P = [['loupe', 'Google', 'google', 'https://merchants.google.com/'], ['pouce', 'Facebook et Instagram', 'facebook', 'https://business.facebook.com/commerce/'], ['image', 'Pinterest', 'pinterest', 'https://www.pinterest.com/business/catalogs/']];
+    return h('details', {class: 'carte'}, h('summary', {}, 'Ouvrir ma boutique sur Google, Facebook, Instagram, Pinterest'), h('p', {}, 'Votre catalogue (' + n + ' produits) est prêt dans un lien. Vous le donnez une seule fois à chaque plateforme ; elle revient ensuite le lire toute seule : produits, prix, stock.'),
+      h('ol', {class: 'cj-etapes'}, h('li', {}, h('span', {class: 'chemin-num'}, '1'), h('span', {}, 'Touchez « Copier le lien ».')), h('li', {}, h('span', {class: 'chemin-num'}, '2'), h('span', {}, 'Touchez « Ouvrir » et connectez-vous (compte gratuit).')), h('li', {}, h('span', {class: 'chemin-num'}, '3'), h('span', {}, 'Dans « Catalogue » ou « Flux de données », choisissez l’ajout par lien, puis collez.'))),
+      ...P.map(([i, t, c, u]) => h('div', {class: 'chemin-etape'}, h('span', {class: 'chemin-num'}, iconePro(i)), h('strong', {}, t), h('div', {class: 'actions'}, h('button', {type: 'button', class: 'bouton bouton-petit', onclick: () => copier(FLUX + '?pour=' + c, 'Lien du catalogue copié')}, 'Copier le lien'), h('a', {class: 'bouton bouton-petit bouton-plein', href: u, target: '_blank', rel: 'noopener'}, 'Ouvrir')))),
+      h('p', {class: 'aide'}, 'Ces plateformes vérifient qui vend. Elles demandent une adresse et peuvent refuser tant que l’activité n’est pas déclarée.'));
+  }
+  function canaux(l) {
+    return h('details', {class: 'carte'}, h('summary', {}, 'Ce que chaque canal rapporte'), h('table', {class: 'table-recettes'}, h('thead', {}, h('tr', {}, ...['Canal', 'Partagé', 'Visites', 'Réservés', 'Vendus'].map(t => h('th', {scope: 'col'}, t)))), h('tbody', {}, l.map(c => h('tr', {}, h('th', {scope: 'row'}, (CANAUX[c.canal] || CANAUX.site)[1]), h('td', {}, String(c.partages)), h('td', {}, String(c.visites)), h('td', {}, String(c.reservations)), h('td', {}, String(c.ventes)))))));
   }
   charger(); return z;
 }
@@ -4228,7 +4282,7 @@ async function vuePrive(cible) {
     if (el) setTimeout(() => { el.scrollIntoView({behavior: 'smooth', block: 'start'}); el.classList.add('sect-eclair'); setTimeout(() => el.classList.remove('sect-eclair'), 1800); }, 60);
   };
   // Raccourcis en grandes icônes : on comprend sans lire
-  const RACCOURCIS = [['💰', 'Plateformes', 'Centre des revenus (sans stock)'], ['🔎', 'Demandes', 'Ce que les gens cherchent'], ['🎬', 'Vidéos IA', 'Vidéos et affiches de l’IA'], ['🤝', 'Entreprises', 'Prospection : commerces et livraison'], ['🏪', 'Boutiques partenaires', 'Boutiques partenaires (vente sans stock)'],
+  const RACCOURCIS = [['📣', 'Ventes et pub', 'Ventes et publicités'], ['💰', 'Plateformes', 'Centre des revenus (sans stock)'], ['🔎', 'Demandes', 'Ce que les gens cherchent'], ['🎬', 'Vidéos IA', 'Vidéos et affiches de l’IA'], ['🤝', 'Entreprises', 'Prospection : commerces et livraison'], ['🏪', 'Boutiques partenaires', 'Boutiques partenaires (vente sans stock)'],
     ['💬', 'Négociateur', 'Affaires du Négociateur'], ['🛡️', 'Identités', 'Identités à contrôler'], ['📦', 'Produits', 'Produits à valider'], ['💶', 'Argent', 'Argent'], ['🤖', 'Agents', 'Agents'], ['📚', 'Académie', 'Académie'], ['🆘', 'Assistance', 'Assistance : questions des membres']];
   const raccourcis = h('div', {class: 'raccourcis-prive'}, ...RACCOURCIS.map(([ico, nom, titre]) => h('button', {type: 'button', class: 'tuile-prive', onclick: () => allerSection(titre)}, h('span', {class: 'tuile-prive-ico', 'aria-hidden': 'true'}, ico), h('span', {}, nom))),
     h('a', {class: 'tuile-prive', href: '#vendeur/' + moi.id}, h('span', {class: 'tuile-prive-ico', 'aria-hidden': 'true'}, '🏪'), h('span', {}, 'Ma boutique')),
@@ -4331,6 +4385,7 @@ async function vuePrive(cible) {
         document.body.append(a); a.click(); a.remove();
       }}, 'Télécharger ma sauvegarde'))),
     ...section('Alertes des agents', 'alerte', alertes),
+    ...section('Ventes et publicités', 'argent', blocVentes()),
     ...section('Produits CJ (vente sans stock)', 'argent', blocCJ()),
     ...section('Centre des revenus (sans stock)', 'argent', blocRevenus()),
     ...section('Argent', 'argent', argentBloc),

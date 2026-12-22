@@ -202,6 +202,46 @@ try { var codeInv = new URLSearchParams(location.search).get('invite'); if (code
     c.addEventListener('click', function () { if (navigator.share) navigator.share({title: texte, url: lien}).catch(function () {}); else if (navigator.clipboard) navigator.clipboard.writeText(lien).then(function () { c.textContent = 'Lien copié'; }); });
     z.appendChild(c); return z;
   }
+  function champR(lib, nom, type, plus) { var l = el('label', null, lib), i = el(type === 'zone' ? 'textarea' : 'input'); i.name = nom; if (type !== 'zone') i.type = type; else i.rows = 3; Object.keys(plus || {}).forEach(function (k) { i.setAttribute(k, plus[k]); }); l.appendChild(i); return l; }
+  function formReservation(sb, p, canal, place) {
+    var f = el('form', 'outil materiel-form'), m = el('p'), b = el('button', 'bouton bouton-plein', 'Réserver, sans payer maintenant'); b.type = 'submit'; m.setAttribute('role', 'alert'); f.id = 'reserver';
+    f.appendChild(el('h2', null, 'Réserver sans compte')); f.appendChild(el('p', 'meta', 'Vous ne payez rien maintenant. Nous confirmons d’abord que le produit est disponible.'));
+    var max = Math.min(p.stock_disponible || 20, 20);
+    f.appendChild(champR('Quantité', 'quantite', 'number', {min: 1, max: max, value: 1, required: ''}));
+    f.appendChild(champR('Votre nom', 'nom', 'text', {required: '', maxlength: 80, autocomplete: 'name'}));
+    f.appendChild(champR('Téléphone (WhatsApp)', 'telephone', 'tel', {required: '', maxlength: 30, autocomplete: 'tel', placeholder: p.pays_livraison[0] === 'France' ? '+33 …' : '+34 …'}));
+    f.appendChild(champR('Email (facultatif)', 'email', 'email', {maxlength: 160, autocomplete: 'email'}));
+    f.appendChild(champR('Adresse, code postal et ville', 'adresse', 'zone', {required: '', minlength: 10, maxlength: 300, autocomplete: 'street-address'}));
+    var lp = el('label', null, 'Pays'), sel = el('select'); sel.name = 'pays'; p.pays_livraison.forEach(function (x) { var o = el('option', null, x); o.value = x; sel.appendChild(o); }); lp.appendChild(sel); f.appendChild(lp);
+    var c = el('label', 'materiel-case'), k = el('input'); k.type = 'checkbox'; k.required = true; k.name = 'accord'; c.appendChild(k); c.appendChild(el('span', null, 'MAKCISS peut utiliser ces informations pour me répondre et me livrer.')); f.appendChild(c);
+    var piege = champR('Site', 'site', 'text', {tabindex: -1, autocomplete: 'off'}); piege.className = 'materiel-piege'; piege.setAttribute('aria-hidden', 'true'); f.appendChild(piege);
+    var tot = el('p', 'fiche-prix'); var calc = function () { tot.textContent = 'Total : ' + (Math.max(1, +f.quantite.value || 1) * p.prix).toLocaleString(LOC, {minimumFractionDigits: 2}) + ' ' + p.devise + ', livraison comprise'; }; f.quantite.addEventListener('input', calc); f.appendChild(tot); calc(); f.appendChild(b); f.appendChild(m);
+    f.addEventListener('submit', function (e) {
+      e.preventDefault(); var d = {}; new FormData(f).forEach(function (v, n) { d[n] = v; }); d.accord = k.checked; d.produit = p.id; d.canal = canal; b.disabled = true; m.textContent = '';
+      sb.rpc('reserver_produit', {p: d}).then(function (r) { if (r.error) { b.disabled = false; m.textContent = r.error.message; return; } location.href = 'reservation.html#' + r.data; });
+    });
+    place.replaceWith(f);
+  }
+  // Suivi d'une réservation : le jeton reste après le #, jamais envoyé au serveur du site
+  var boiteR = document.getElementById('reservation');
+  if (boiteR && window.supabase && window.MAKCISS_CONFIG) {
+    var jr = location.hash.slice(1), sbR = sbPublic();
+    var montrerR = function () {
+      if (!/^[0-9a-f-]{36}$/.test(jr)) { boiteR.textContent = 'Réservation introuvable. Ouvrez le lien complet que vous avez reçu.'; return; }
+      sbR.rpc('lire_reservation', {p_jeton: jr}).then(function (r) {
+        var d = r.data; boiteR.textContent = ''; if (r.error || !d) { boiteR.appendChild(el('p', null, r.error ? 'Connexion impossible. Rechargez la page.' : 'Réservation introuvable.')); return; }
+        var T = {nouvelle: ['Réservation reçue', 'Nous vérifions que le produit est disponible, puis nous vous répondons. Vous ne payez rien maintenant.'], acceptee: ['C’est disponible !', 'Payez le vendeur avec une des façons ci-dessous. Votre colis part ensuite.'], paiement_declare: ['Paiement annoncé', 'Le vendeur vérifie qu’il a bien reçu l’argent.'], payee: ['Paiement reçu', 'Votre commande est en préparation.'], commandee: ['En route', 'Votre colis a été commandé et part vers vous.'], livree: ['Livré', 'Merci ! Vous avez 14 jours après réception pour changer d’avis.'], refusee: ['Non disponible', 'Désolé, nous ne pouvons pas vous livrer ce produit. Vous n’avez rien à payer.'], annulee: ['Réservation annulée', 'Vous n’avez rien à payer.']}[d.statut];
+        boiteR.appendChild(el('h1', null, T[0])); boiteR.appendChild(el('p', null, T[1])); boiteR.appendChild(el('p', 'meta', 'Réservation n° ' + d.numero)); boiteR.appendChild(el('p', null, d.quantite + ' × ' + d.titre)); boiteR.appendChild(el('p', 'fiche-prix', Number(d.total).toLocaleString(LOC, {minimumFractionDigits: 2}) + ' ' + d.devise + ', livraison comprise'));
+        if (d.suivi) boiteR.appendChild(el('p', null, 'Numéro de suivi : ' + d.suivi));
+        var agir = function (a, info) { sbR.rpc('repondre_reservation', {p_jeton: jr, p_action: a, p_info: info || null}).then(function (x) { if (x.error) alert(x.error.message); montrerR(); }); };
+        if (d.payer && d.statut === 'acceptee') { d.payer.forEach(function (x) { var z = el('div', 'carte-paiement'); z.appendChild(el('strong', null, x.nom)); var t = el('p', null, x.instructions); t.style.whiteSpace = 'pre-line'; z.appendChild(t); boiteR.appendChild(z); }); boiteR.appendChild(el('p', 'meta', 'Écrivez « Réservation ' + d.numero + ' » avec votre paiement.')); var pa = el('button', 'bouton bouton-plein', 'J’ai payé'); pa.type = 'button'; pa.onclick = function () { agir('paye'); }; boiteR.appendChild(pa); }
+        if (d.vendeur) boiteR.appendChild(el('p', 'source', 'Vendeur : ' + d.vendeur.nom + ', ' + d.vendeur.adresse + (d.vendeur.nif ? ', ' + d.vendeur.nif : '') + ', contact@makcisscapital.com. Vous avez 14 jours après réception pour changer d’avis.'));
+        var ac = el('div', 'boutons'), g = el('button', 'bouton', navigator.share ? 'Garder ce lien' : 'Copier ce lien'); g.type = 'button'; g.onclick = function () { if (navigator.share) navigator.share({title: 'Ma réservation ' + d.numero, url: location.href}).catch(function () {}); else navigator.clipboard.writeText(location.href).then(function () { g.textContent = 'Lien copié'; }); }; ac.appendChild(g);
+        if (d.statut === 'nouvelle' || d.statut === 'acceptee') { var an = el('button', 'bouton', 'Annuler'); an.type = 'button'; an.onclick = function () { if (confirm('Annuler cette réservation ?')) agir('annuler'); }; ac.appendChild(an); }
+        boiteR.appendChild(ac); if (['nouvelle', 'acceptee', 'paiement_declare', 'payee', 'commandee'].indexOf(d.statut) >= 0) boiteR.appendChild(el('p', 'meta', 'Gardez ce lien : il montre où en est votre commande.'));
+      });
+    }; montrerR();
+  }
   var fiche = document.getElementById('fiche-produit');
   if (fiche && window.supabase && window.MAKCISS_CONFIG) {
     var sbf = sbPublic(), idp = new URLSearchParams(location.search).get('id');
@@ -231,7 +271,10 @@ try { var codeInv = new URLSearchParams(location.search).get('invite'); if (code
       var moyens = el('p', 'meta'); info.appendChild(moyens);
       sbf.rpc('moyens_vendeur', {p_vendeur: p.vendeur_id}).then(function (r) { if (r.data && r.data.length) moyens.textContent = 'Paiement accepté : ' + r.data.join(', ') + ' (directement au vendeur)'; });
       if (p.description) info.appendChild(el('p', 'fiche-description', p.description));
+      var canal = new URLSearchParams(location.search).get('s') || 'site'; if (canal !== 'site') sbf.rpc('visite_canal', {p_produit: p.id, p_canal: canal}).then(function () {});
       var actions = el('div', 'boutons');
+      // Produit vendu par MAKCISS : réservation sans compte, rien à payer avant l'accord
+      sbf.rpc('vente_directe', {p_produit: p.id}).then(function (r) { if (r.data === true) formReservation(sbf, p, canal, actions); });
       var cmd = el('a', 'bouton bouton-plein', 'Commander'); cmd.href = 'app.html#produit/' + p.id; actions.appendChild(cmd);
       var ecr = el('a', 'bouton bouton-indigo', 'Écrire au vendeur'); ecr.href = 'app.html#produit/' + p.id; actions.appendChild(ecr);
       info.appendChild(actions);
