@@ -496,3 +496,4 @@ body{background:var(--fond);color:var(--encre);-webkit-font-smoothing:antialiase
 
 .fil-assistance{display:grid}
 .msg-assist .meta{font-size:.75rem}
+.ligne-assistance > div{min-width:0}.ligne-assistance .meta{white-space:normal}

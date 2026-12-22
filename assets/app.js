@@ -1068,7 +1068,7 @@ async function vueMessages() {
   nonLus = 0;
   const zone = h('div', {class: 'pile conversations'});
   const aide = h('a', {class: 'ligne-conv ligne-assistance', href: '#assistance'},
-    h('span', {class: 'avatar-conv avatar-makciss', 'aria-hidden': 'true'}, '🆘'), h('div', {}, h('strong', {}, 'Assistance MAKCISS'), h('p', {class: 'meta'}, 'Une question ? Réponse tout de suite, à toute heure')), h('span', {class: 'chevron', 'aria-hidden': 'true'}, '›'));
+    h('span', {class: 'avatar-conv avatar-makciss', 'aria-hidden': 'true'}, '🆘'), h('div', {}, h('strong', {}, 'Assistance MAKCISS'), h('p', {class: 'meta'}, 'Réponse tout de suite, 24 h/24')), h('span', {class: 'chevron', 'aria-hidden': 'true'}, '›'));
   coque('messages', [h('div', {class: 'titre-vue'}, h('h1', {}, '💬 Messages')), zone, aide]);
   const {data, error} = await sb.from('conversations').select('id, dernier_message_le, produit:produits(titre), commande:commandes(numero), participants(profil:profils(id, nom, entreprise, photo))').order('dernier_message_le', {ascending: false});
   if (error) return zone.replaceChildren(alerte(error.message));
