@@ -3,7 +3,7 @@
 const SAVOIR = `MAKCISS CAPITAL est un marché mondial sans stock (makcisscapital.com). Faits à connaître :
 - Rôles : acheteur, vendeur, fournisseur (usine, grossiste), partenaire (plateforme, transporteur, marque), livreur. Inscription gratuite.
 - Vérification : chaque compte confirme son email puis montre une pièce d'identité et un selfie ; MAKCISS vérifie. Fournisseurs et partenaires envoient aussi la preuve de leur entreprise depuis « Moi ».
-- Acheter : ouvrir un produit, « + Panier » (plusieurs produits possibles), puis « Commander tout » et l'adresse. Le vendeur accepte, puis on le paie directement (Orange Money, Wave, Bizum, virement…). Il confirme avoir reçu l'argent, puis il envoie le colis : rien ne part sans paiement. MAKCISS ne garde jamais l'argent.
+- Acheter : ouvrir un produit, « + Panier » (plusieurs produits possibles), puis « Commander tout » et l'adresse. On paie ensuite le vendeur directement (Orange Money, Wave, Bizum, virement…). La commande passe quand il confirme avoir reçu l'argent, puis il envoie le colis. MAKCISS ne garde jamais l'argent.
 - « Je cherche » : écrire ce qu'on veut acheter ; MAKCISS présente les vendeurs qui l'ont.
 - Livraison : un livreur vérifié apporte le colis et prend une photo comme preuve ; on suit chaque étape dans « Achats ».
 - Vendre : dans « Produits », ajouter un produit (photos, prix, pays de livraison) ; il est vérifié avant d'être visible. L'IA peut aider à écrire la fiche. Commission de 5 % seulement sur les ventes livrées (formule Gratuit). Pro : 5 EUR ou 3000 XOF par mois, commission 3 %. Entreprise : 20 EUR ou 13000 XOF par mois, commission 1,5 %.

@@ -475,7 +475,7 @@ body{background:var(--fond);color:var(--encre);-webkit-font-smoothing:antialiase
 .porte-txt{display:grid;gap:.15rem}
 .porte-nb{font-weight:800;color:#1B2150;font-size:1.1rem}
 /* Inscription : 5 choix ; preuve d'entreprise */
-.roles-cinq{grid-template-columns:repeat(5,1fr)!important}
+.roles-cinq{grid-template-columns:repeat(6,1fr)!important}
 @media (max-width:30rem){.roles-cinq{grid-template-columns:repeat(3,1fr)!important}}
 .roles-cinq label span{font-size:.8rem;text-align:center;line-height:1.2}
 .preuve-entreprise .ligne{display:flex;gap:.6rem;align-items:center}
