@@ -119,14 +119,11 @@ def A(nom):
     return _M.get(nom, "assets/" + nom)
 
 NAV = [
-    ("index.html", "Accueil"),
-    ("catalogue.html", "Catalogue"),
-    ("tv.html", "MAXIS TV"),
-    ("comment-faire.html", "Comment faire"),
     ("acheter.html", "Acheter"),
     ("vendre.html", "Vendre"),
     ("livrer.html", "Livrer"),
-    ("partenaires.html", "Collaborer"),
+    ("partenaires.html", "Partenaires"),
+    ("comment-faire.html", "Comment ça marche"),
 ]
 
 def bloc_guide():
@@ -181,8 +178,8 @@ def page(fichier, titre, description, corps):
     <button class="menu-bouton" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
     <nav class="nav" id="nav" aria-label="Navigation principale">
 {liens}
-      <a href="app.html">Espace membres</a>
-      <a class="nav-action" href="app.html">Se connecter</a>
+      <a class="nav-connexion" href="app.html">Se connecter</a>
+      <a class="nav-action" href="app.html#inscription">Créer un compte</a>
     </nav>
   </div>
 </header>
@@ -300,121 +297,89 @@ FONCTIONS_ACCUEIL = [
 def fonctions_accueil():
     return "\n      ".join(f'<li>{pro(ic, 26)}<strong>{t}</strong><span>{x}</span></li>' for ic, t, x in FONCTIONS_ACCUEIL)
 
+ESPACES_ACCUEIL = [
+    ("sac", "Acheteur", "Trouvez un produit ou dites ce que vous cherchez.", ["Vendeurs dont l’identité est vérifiée", "Un panier pour plusieurs vendeurs", "Vous payez le vendeur directement"], "client", "Créer un compte acheteur"),
+    ("boutique", "Vendeur", "Vendez plus loin sans changer votre façon de travailler.", ["Votre boutique en ligne, gratuite", "Des acheteurs présentés par MAKCISS", "Commission seulement sur les ventes livrées"], "vendeur", "Créer un compte vendeur"),
+    ("usine", "Fournisseur", "Usine, grossiste : votre catalogue en gros, vu dans le monde.", ["Prix de gros et commande minimale", "Badge « Fournisseur vérifié »", "Mise en relation avec des vendeurs"], "fournisseur", "Créer un compte fournisseur"),
+    ("accord", "Partenaire", "Plateforme, transporteur, marque : travaillons ensemble.", ["Mises en relation proposées par MAKCISS", "Discussion directe avec les membres", "Entreprise vérifiée"], "partenaire", "Créer un compte partenaire"),
+    ("camion", "Livreur", "Recevez des livraisons près de chez vous.", ["Courses près de vous", "Preuve de livraison par photo", "Vous êtes payé directement"], "livreur", "Créer un compte livreur"),
+]
+
+def espaces_accueil():
+    def carte(ic, nom, phrase, points, role, bouton):
+        li = "".join(f"<li>{pro('ok', 16)}<span>{x}</span></li>" for x in points)
+        return f"""<article class="espace-carte">
+        <span class="espace-ico">{pro(ic, 28)}</span>
+        <h3>{nom}</h3>
+        <p>{phrase}</p>
+        <ul>{li}</ul>
+        <a class="bouton bouton-contour-fonce" href="app.html#inscription-{role}">{bouton}</a>
+      </article>"""
+    return "\n      ".join(carte(*e) for e in ESPACES_ACCUEIL)
+
 PAGES["index.html"] = ("MAKCISS CAPITAL — le marché mondial sans stock",
-"Achetez et vendez dans le monde entier : vendeurs vérifiés, messagerie, appels et livraison suivie. Inscription gratuite.",
-f"""<section class="heros heros-marche heros-sobre">
+"Achetez, vendez, fournissez et livrez dans le monde entier : membres vérifiés, discussion directe, paiement direct, livraison suivie. Inscription gratuite.",
+f"""<section class="heros heros-marche heros-sobre heros-pro">
   <div class="contenu">
     <div>
-      <p class="sur-titre">{pro("globe", 18)} Le marché est ouvert, partout dans le monde</p>
-      <h1>Le marché du monde, dans votre téléphone.</h1>
-      <p class="chapeau">Achetez, vendez, livrez. Vendeurs vérifiés, discussion directe, livraison suivie. Inscription gratuite.</p>
-      <div class="boutons boutons-geants">
-        <a class="bouton-geant" href="catalogue.html">{pro("sac", 30)}<span>J’achète</span></a>
-        <a class="bouton-geant" href="app.html#inscription-vendeur">{pro("boutique", 30)}<span>Je vends</span></a>
-        <a class="bouton-geant" href="livrer.html">{pro("camion", 30)}<span>Je livre</span></a>
-      </div>
+      <p class="sur-titre">{pro("globe", 18)} Un marché mondial, sans stock</p>
+      <h1>Achetez, vendez et livrez partout dans le monde.</h1>
+      <p class="chapeau">MAKCISS CAPITAL met en relation acheteurs, vendeurs, fournisseurs, partenaires et livreurs vérifiés. Vous discutez directement, vous payez directement, la livraison est suivie.</p>
       <div class="boutons boutons-heros">
-        <a class="bouton bouton-blanc" href="app.html#inscription">{pro("personne", 20)} Inscription gratuite</a>
-        <a class="bouton bouton-contour" href="app.html">{pro("sortie", 20)} J’ai déjà un compte</a>
+        <a class="bouton bouton-blanc" href="app.html#inscription">{pro("personne", 20)} Créer mon compte gratuit</a>
+        <a class="bouton bouton-contour" href="app.html">{pro("sortie", 20)} Se connecter</a>
       </div>
+      <ul class="heros-faits">
+        <li>{pro("bouclier", 18)} Identités vérifiées</li>
+        <li>{pro("billet", 18)} MAKCISS ne garde jamais votre argent</li>
+        <li>{pro("globe", 18)} Français, español, English</li>
+      </ul>
     </div>
   </div>
 </section>
 
 <section class="section">
-  <div class="contenu cherche-accueil">
-    <div class="cherche-ico">{pro("loupe", 34)}</div>
-    <div>
-      <h2>Acheteur : dites-nous ce que vous cherchez</h2>
-      <p>Un produit, une quantité, un pays de livraison. MAKCISS cherche et vous présente les vendeurs qui l’ont. C’est gratuit.</p>
+  <div class="contenu">
+    <h2 class="titre-centre">Choisissez votre espace</h2>
+    <p class="sous-centre">Chaque membre a son propre espace, avec ses outils. Vous pourrez en changer plus tard.</p>
+    <div class="espaces-grille">
+      {espaces_accueil()}
     </div>
-    <a class="bouton bouton-plein" href="acheter.html">{pro("stylo", 20)} Écrire ma demande</a>
   </div>
 </section>
 
 <section class="section section-claire">
   <div class="contenu">
-    <h2 class="titre-section-picto">Que cherchez-vous ?</h2>
-    <nav class="tuiles" aria-label="Catégories">
-      {tuiles_categories()}
-    </nav>
+    <h2 class="titre-centre">Comment ça marche</h2>
+    <ol class="etapes-pro">
+      <li><span class="etape-num">1</span>{pro("personne", 30)}<strong>Créez votre compte</strong><span>Gratuit. Vous confirmez votre email puis votre identité : tout le monde sait à qui il parle.</span></li>
+      <li><span class="etape-num">2</span>{pro("loupe", 30)}<strong>Publiez ou cherchez</strong><span>Les vendeurs publient leurs produits, les acheteurs cherchent ou disent ce qu’ils veulent. MAKCISS fait les présentations.</span></li>
+      <li><span class="etape-num">3</span>{pro("accord", 30)}<strong>Concluez directement</strong><span>Vous discutez, vous commandez, vous payez le vendeur directement. La livraison est suivie jusqu’à la photo de remise.</span></li>
+    </ol>
   </div>
 </section>
 
 <section class="section">
   <div class="contenu">
-    <div class="ligne-titre"><h2>Dans l’application</h2><a class="lien-fort" href="app.html#inscription">S’inscrire</a></div>
+    <h2 class="titre-centre">Dans l’application</h2>
     <ul class="fonctions-accueil">
       {fonctions_accueil()}
     </ul>
   </div>
 </section>
 
-<section class="section section-tv-accueil">
-  <div class="contenu tv-accueil">
-    <div>
-      <p class="sur-titre">{pro("ecran", 18)} MAXIS TV</p>
-      <h2>Le marché en vidéo</h2>
-      <p>Des vidéos courtes : comment acheter, comment vendre, comment livrer, et les produits du monde entier.</p>
-      <div class="boutons"><a class="bouton bouton-blanc" href="tv.html">{pro("ecran", 20)} Regarder MAXIS TV</a></div>
-    </div>
-  </div>
-</section>
-
-<section class="section section-direct" id="marche-direct" aria-busy="true">
-  <div class="contenu">
-    <p class="direct-pastille"><span class="point-direct"></span> En direct</p>
-    <h2 class="direct-titre"><span class="ligne-squelette"></span></h2>
-    <p class="direct-sous">Des administrations et des projets achètent ces marchandises en ce moment. Vous les vendez ? Inscrivez-vous : MAKCISS vous présente aux acheteurs.</p>
-    <div class="direct-grille"><div class="direct-carte direct-squelette" aria-hidden="true"><span></span><span></span><span></span></div><div class="direct-carte direct-squelette" aria-hidden="true"><span></span><span></span><span></span></div><div class="direct-carte direct-squelette" aria-hidden="true"><span></span><span></span><span></span></div><div class="direct-carte direct-squelette" aria-hidden="true"><span></span><span></span><span></span></div><div class="direct-carte direct-squelette" aria-hidden="true"><span></span><span></span><span></span></div><div class="direct-carte direct-squelette" aria-hidden="true"><span></span><span></span><span></span></div></div>
-    <a class="bouton bouton-plein" href="app.html#inscription-vendeur">Devenir vendeur</a>
-  </div>
-</section>
-<section class="section section-pubs" id="pubs" hidden>
-  <div class="contenu">
-    <div class="ligne-titre"><h2>À la une</h2><a class="lien-fort" href="app.html#inscription-vendeur">Faire ma publicité</a></div>
-    <div class="pubs-piste" id="pubs-piste"></div>
-  </div>
-</section>
-
-<section class="section section-claire">
-  <div class="contenu">
-    <div class="ligne-titre"><h2>Nouveautés du marché</h2><a class="lien-fort" href="catalogue.html">Tout voir</a></div>
-    <div class="grille-publique" id="cat-grille" data-max="8"><div class="carte-squelette" aria-hidden="true"><div></div><span></span><span></span></div><div class="carte-squelette" aria-hidden="true"><div></div><span></span><span></span></div><div class="carte-squelette" aria-hidden="true"><div></div><span></span><span></span></div><div class="carte-squelette" aria-hidden="true"><div></div><span></span><span></span></div></div>
-    <p class="radar-etat" id="cat-etat" aria-live="polite"></p>
-  </div>
-</section>
-<section class="section section-galerie" data-galerie data-n="8">
-  <div class="contenu">
-    <p class="galerie-pastille"><span aria-hidden="true">✦</span> Exemples dessinés par l’IA MAKCISS</p>
-    <h2>Tout se vend sur MAKCISS, partout dans le monde</h2>
-    <p class="galerie-sous">Ces images sont des exemples : elles montrent ce que l’on peut vendre et acheter sur MAKCISS. Elles ne sont pas à vendre. <span class="galerie-compte"></span></p>
-    
-    <div class="galerie-grille"><div class="carte-squelette" aria-hidden="true"><div></div><span></span><span></span></div><div class="carte-squelette" aria-hidden="true"><div></div><span></span><span></span></div><div class="carte-squelette" aria-hidden="true"><div></div><span></span><span></span></div><div class="carte-squelette" aria-hidden="true"><div></div><span></span><span></span></div><div class="carte-squelette" aria-hidden="true"><div></div><span></span><span></span></div><div class="carte-squelette" aria-hidden="true"><div></div><span></span><span></span></div><div class="carte-squelette" aria-hidden="true"><div></div><span></span><span></span></div><div class="carte-squelette" aria-hidden="true"><div></div><span></span><span></span></div></div>
-    <div class="galerie-bas"><button class="bouton bouton-plein galerie-plus" type="button" hidden>Voir plus d’exemples</button><a class="lien-fort" href="catalogue.html#galerie">Toute la galerie</a></div>
-  </div>
-</section>
-
-<section class="section" id="comment">
-  <div class="contenu">
-    <div class="ligne-titre"><h2>Comment faire</h2><a class="lien-fort" href="comment-faire.html">Plein écran</a></div>
-    <p class="intro-guide">Choisissez : acheter, vendre ou livrer. Les images défilent toutes seules.</p>
-    {bloc_guide()}
-  </div>
-</section>
-
 <section class="section section-claire">
   <div class="contenu">
     <ul class="garanties">
-      <li>{pro("bouclier", 34)}<strong>Vendeurs vérifiés</strong><span>Identité contrôlée avant toute vente.</span></li>
+      <li>{pro("bouclier", 34)}<strong>Membres vérifiés</strong><span>Identité contrôlée avant toute vente.</span></li>
       <li>{pro("billet", 34)}<strong>Argent protégé</strong><span>Nous ne gardons jamais votre argent.</span></li>
-      <li>{pro("bulle", 34)}<strong>Discussion directe</strong><span>Messages, photos, vocaux et appels.</span></li>
+      <li>{pro("recu", 34)}<strong>Tout est tracé</strong><span>Paiements et factures ne peuvent être ni effacés ni modifiés.</span></li>
       <li>{pro("camion", 34)}<strong>Livraison suivie</strong><span>Confirmée par une photo du livreur.</span></li>
     </ul>
   </div>
 </section>
 
-{appel("Rejoignez le marché", "Inscription gratuite pour acheter, vendre ou livrer.")}""")
+{appel("Prêt à commencer ?", "Créez votre compte en une minute. C’est gratuit pour tout le monde.")}""")
 
 def puces_categories():
     tout = f'<button class="cat-puce" type="button" data-cat="" aria-pressed="true"><span class="cat-puce-icone" aria-hidden="true">{pro_grille(22)}</span><span>Tout</span></button>'
