@@ -86,10 +86,12 @@ Deno.serve(async (req) => {
     const reste = () => 118000 - (Date.now() - debut), deposer = async (l: O[]) => { if (!l.length) return; const { error } = await sb.rpc("cj_deposer", { p_lignes: l }); if (error) throw new Error(error.message); };
     await deposer(lignes);
     const tour = Math.floor(Date.now() / 216e5), vus = new Set<string>(); const nouveaux: O[] = [];
+    // Déjà connus (en vente, proposés ou refusés) : on ne les relit pas, on avance vers d'autres pages
+    const { data: connus } = await sb.from("cj_produits").select("pid").limit(5000); for (const c of connus ?? []) vus.add(String(c.pid)); const saut = Math.floor((connus?.length ?? 0) / 8);
     // D'abord ce que de vraies personnes ont demandé, traduit pour CJ ; ensuite nos idées
     const { data: voulu } = await sb.rpc("cj_idees", { p_max: 2 }); const enAnglais = voulu?.length ? await traduire(voulu, s.valeur, "en") : [];
     // Deux façons de chercher : un mot demandé par quelqu'un, ou le parcours page par page des stocks allemand et espagnol (les plus fournis), du plus vendu au moins vendu
-    const plan: { mot?: string; entrepot: string; page: number }[] = [...enAnglais.flatMap((mot) => [{ mot, entrepot: "ES", page: 1 }, { mot, entrepot: "DE", page: 1 }]), { entrepot: "DE", page: 1 + (tour % 20) }, { entrepot: "ES", page: 1 + (tour % 15) }, { entrepot: "FR", page: 1 }, { entrepot: "DE", page: 1 + ((tour + 7) % 20) }];
+    const plan: { mot?: string; entrepot: string; page: number }[] = [...enAnglais.flatMap((mot) => [{ mot, entrepot: "ES", page: 1 }, { mot, entrepot: "DE", page: 1 }]), { entrepot: "DE", page: 1 + ((tour + saut) % 20) }, { entrepot: "ES", page: 1 + ((tour + saut) % 15) }, { entrepot: "FR", page: 1 }, { entrepot: "DE", page: 1 + ((tour + saut + 7) % 20) }];
     const pertes = { lus: 0, interdits: 0, sans_stock: 0, sans_transport: 0, trop_chers: 0 };
     for (const { mot, entrepot, page } of plan) {
       if (Date.now() - debut > 60000 || nouveaux.length >= 8) break; let l: O[] = [];
