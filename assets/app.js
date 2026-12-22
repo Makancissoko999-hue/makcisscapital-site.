@@ -1034,7 +1034,7 @@ async function vueAssistance() {
     h('span', {class: 'assist-avatar grand', 'aria-hidden': 'true'}, iconePro('etincelle')),
     h('h2', {}, 'Comment puis-je vous aider ?'),
     h('p', {class: 'meta'}, 'Je réponds tout de suite à vos questions sur MAKCISS : acheter, vendre, livrer, payer, votre compte. Je me souviens de ce que vous me dites pour mieux vous aider.'),
-    h('div', {class: 'assist-suggestions'}, SUGGESTIONS_ASSIST.map(([i, t]) => h('button', {type: 'button', class: 'assist-suggestion', onclick: () => { texte.value = t; formulaire.requestSubmit(); }}, iconePro(i), h('span', {}, t)))));
+    h('div', {class: 'assist-suggestions'}, SUGGESTIONS_ASSIST.map(([i, t]) => h('button', {type: 'button', class: 'assist-suggestion', onclick: e => { texte.value = e.currentTarget.textContent.trim() || t; formulaire.requestSubmit(); }}, iconePro(i), h('span', {}, t)))));
   const enTrain = () => h('div', {class: 'assist-ligne de-ia assist-ecrit'}, avatar(), h('div', {class: 'assist-bulle'}, h('span', {class: 'assist-points', 'aria-label': 'L’assistant écrit'}, h('i'), h('i'), h('i'))));
   async function charger(defiler = true) {
     if (!conv) { fil.replaceChildren(accueil()); titreConv.textContent = 'En ligne · répond tout de suite'; return; }
