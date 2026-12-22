@@ -3727,12 +3727,14 @@ function blocChemin(aller) {
 function blocEquipe() {
   const z = h('div', {class: 'carte pile'}, h('p', {class: 'meta'}, 'Chargement…'));
   const charger = async () => {
-    const {data: d, error} = await sb.rpc('equipe_fondateur');
+    const [{data: d, error}, {data: q}] = await Promise.all([sb.rpc('equipe_fondateur'), sb.rpc('equipe_salon')]);
     if (error) return z.replaceChildren(alerte(erreurLisible(error)));
     const e = d.etapes || {}, min = d.dernier ? Math.max(0, Math.round((Date.now() - new Date(d.dernier)) / 60000)) : null;
     const C = [['boussole', 'Radars', d.achats, 'achats lus'], ['loupe', 'Sélectionneur', e.selectionnee || 0, 'en tri'], ['stylo', 'Rédacteur', e.redigee || 0, 'en écriture'], ['bouclier', 'Vérificateur', e.verifiee || 0, 'vérifiées'], ['personne', 'Chef d’équipe', e.a_partager || 0, 'prêtes'], ['partage', 'Vous', e.partagee || 0, 'partagées'], ['billet', 'Résultat', d.depots, 'dépôts']];
     z.replaceChildren(h('div', {class: 'bloc-tete'}, h('h2', {}, iconePro('robot'), 'L’équipe au travail'), h('span', {class: 'pastille-resume'}, d.agents + ' agents · ' + (min === null ? '—' : min < 1 ? 'à l’instant' : 'il y a ' + min + ' min'))),
       h('ol', {class: 'equipe-chaine'}, C.map(([i, n, v, t]) => h('li', {}, h('span', {class: 'chemin-num'}, iconePro(i)), h('strong', {}, String(v)), h('span', {}, n), h('small', {}, t)))),
+      q ? h('ol', {class: 'equipe-chaine'}, [['loupe', q.etudies, 'Acheteurs', 'étudiés'], ['boutique', q.vendeurs, 'Vendeurs', 'trouvés'], ['stylo', q.proposes, 'Propositions', 'écrites'], ['bulle', q.ecrits, 'Vendeurs', 'contactés'], ['ok', q.reponses, 'Réponses', 'notées']].map(([i, v, n, t]) => h('li', {}, h('span', {class: 'chemin-num'}, iconePro(i)), h('strong', {}, String(v)), h('span', {}, n), h('small', {}, t)))) : null,
+      q ? h('details', {class: 'equipe-salon', open: ''}, h('summary', {}, 'Ce que les agents se disent · ' + q.aujourdhui + ' messages en 24 h'), h('div', {class: 'equipe-fil'}, q.messages.length ? q.messages.map(m => h('p', {class: 'equipe-bulle'}, h('strong', {}, m.de + ' → ' + m.pour), h('span', {}, m.texte), h('small', {}, new Date(m.cree_le).toLocaleTimeString('fr-FR', {hour: '2-digit', minute: '2-digit'})))) : h('p', {class: 'meta'}, 'Pas encore de message.'))) : null,
       d.taches.length ? h('p', {}, 'Partagez une annonce. Si un propriétaire dépose son matériel grâce à elle, vous le verrez ici.') : h('p', {class: 'meta'}, 'L’équipe prépare les prochaines annonces.'),
       ...d.taches.map(t => {
         const entier = t.texte + ' ' + t.lien;
@@ -3745,7 +3747,8 @@ function blocEquipe() {
           h('details', {}, h('summary', {}, 'Lire l’annonce et le travail de l’équipe'), h('p', {style: 'white-space:pre-line;overflow-wrap:anywhere'}, entier), h('ul', {class: 'meta'}, t.journal.slice(-5).map(j => h('li', {}, j.agent + ' : ' + j.fait)))));
       }));
   };
-  charger(); return z;
+  charger(); const minuteur = setInterval(() => { if (z.dataset.vu && !z.isConnected) return clearInterval(minuteur); if (z.isConnected) z.dataset.vu = '1'; if (!document.hidden && z.isConnected && !z.querySelector('.equipe-tache details[open]')) { const f = z.querySelector('.equipe-fil'); if (!f || f.scrollTop < 5) charger(); } }, 60000);
+  return z;
 }
 function blocAides() {
   const z = h('div', {class: 'pile'});

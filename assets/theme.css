@@ -697,3 +697,6 @@ main:has(.assist){padding-bottom:0}
 /* L'équipe au travail */
 .equipe-chaine{list-style:none;margin:0;padding:0 0 .4rem;display:flex;gap:.5rem;overflow-x:auto}.equipe-chaine li{flex:1 0 6.4rem;display:grid;justify-items:center;text-align:center;gap:.15rem;padding:.7rem .3rem;border:1px solid #E3E6EF;border-radius:.9rem}
 .equipe-chaine strong{font-size:1.3rem;color:#1B2150}.equipe-chaine span{font-size:.85rem;font-weight:700}.equipe-chaine small{color:#5B6186}.equipe-tache{border-top:1px solid #E3E6EF;padding-top:.8rem;display:grid;gap:.5rem}.equipe-tache p{margin:0}
+
+.equipe-salon summary{cursor:pointer;font-weight:700}.equipe-fil{max-height:20rem;overflow-y:auto;display:grid;gap:.5rem;margin-top:.6rem}
+.equipe-bulle{margin:0;display:grid;gap:.15rem;background:#F4F5F9;border-radius:.9rem;padding:.7rem .85rem;overflow-wrap:anywhere}.equipe-bulle small{color:#5B6186}
