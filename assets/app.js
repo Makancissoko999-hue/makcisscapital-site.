@@ -2691,7 +2691,7 @@ function blocAffairesFondateur() {
     return h('div', {class: 'bloc-appel'},
       h('p', {class: 'meta'}, [a.fournisseur_nom, c.ville].filter(Boolean).join(' · ') + ' — ' + (c.sur === 'sûr' ? 'contact vérifié sur son site' : 'contact probable : demandez d’abord si c’est la bonne entreprise')),
       h('div', {class: 'boutons'},
-        c.telephone ? h('a', {class: 'bouton bouton-petit bouton-plein', href: 'tel:' + c.telephone}, iconePro('telephone'), 'Appeler ' + c.telephone) : null,
+        c.telephone ? h('a', {class: 'bouton bouton-petit bouton-plein', href: 'tel:' + c.telephone}, iconePro('appel'), 'Appeler ' + c.telephone) : null,
         c.site && /^https?:/.test(c.site) ? h('a', {class: 'bouton bouton-petit', href: c.site, target: '_blank', rel: 'noopener'}, iconePro('boutique'), 'Son site') : null),
       h('details', {}, h('summary', {}, 'Quoi dire au téléphone'), h('p', {}, mots), fin ? h('p', {class: 'meta'}, fin) : null));
   }
