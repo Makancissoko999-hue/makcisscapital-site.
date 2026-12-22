@@ -71,7 +71,7 @@ try { var codeInv = new URLSearchParams(location.search).get('invite'); if (code
         if (res.error) { etat.textContent = 'Le catalogue n’a pas pu être chargé. Réessayez dans quelques minutes.'; return; }
         var data = res.data || [];
         etat.textContent = data.length ? data.length + ' produit' + (data.length > 1 ? 's' : '') + ' publié' + (data.length > 1 ? 's' : '') + '.' : '';
-        var exemples = (!texte.value.trim() && window.MakExemples) ? window.MakExemples.choisir(data.length, cat.value, Math.min(max, 12)) : [];
+        var exemples = []; // plus d’images d’exemple : seulement de vrais produits
         if (!data.length && !exemples.length) {
           var v = el('div', 'vide-public');
           v.appendChild(el('strong', null, texte.value || cat.value ? 'Aucun produit ne correspond.' : 'Les premiers produits arrivent bientôt.'));

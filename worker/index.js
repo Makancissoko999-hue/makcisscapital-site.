@@ -560,7 +560,7 @@ export default {
     const env = avecBudget(envBrut, true); // travaux de fond : arrêt à BUDGET_FOND
     // Un seul travail d'images par passage, à tour de rôle (vidéos, actualités, galerie) : chaque passage reste léger.
     const tour = Math.floor(Date.now() / 600000) % 3;
-    const travaux = [["videos", () => avancerUsine(env, ecrire)], ["actualites", () => enrichirActus(env, ecrire, SB, CLE_PUBLIQUE)], ["galerie", () => new Date().getUTCHours() < 12 ? "attend midi : actualités et vidéos d’abord" : dessinerLot(env, 3)]];
+    const travaux = [["videos", () => avancerUsine(env, ecrire)], ["actualites", () => enrichirActus(env, ecrire, SB, CLE_PUBLIQUE)], ["galerie", () => "arrêtée : les images d’exemple ne sont plus affichées (IA gardée pour les membres)"]];
     ctx.waitUntil((async () => {
       const rapport = JSON.parse((await env.EXEMPLES.get("cron:dernier")) || "{}");
       const noter = async (nom, val) => { rapport[nom] = {le: new Date().toISOString(), resultat: val}; await env.EXEMPLES.put("cron:dernier", JSON.stringify(rapport)); };
