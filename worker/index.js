@@ -42,6 +42,24 @@ async function rpc(jeton, nom, args) {
   return r.json();
 }
 
+// Budget du quota gratuit (10 000 neurones par jour, remis à zéro à 0 h UTC) : chaque appel à l'IA est compté (estimation).
+// Les travaux de fond (galerie, vidéos, actualités) s'arrêtent dès 6 000 : le reste est gardé pour les membres (assistant, traduction, aide à la vente).
+const BUDGET_FOND = 6000;
+function coutEstime(modele, entree) {
+  if (/flux/.test(modele)) return 10 + 8 * (entree?.steps || 4); // une image : ~42 à 58
+  const lu = JSON.stringify(entree?.messages || entree?.prompt || "").length / 4; // jetons lus (environ)
+  return Math.ceil(lu * 0.03 + (entree?.max_tokens || 600) * 0.2);
+}
+async function compterBudget(env, cout, fond) {
+  const cle = "budget:" + new Date().toISOString().slice(0, 10);
+  const deja = Number(await env.EXEMPLES.get(cle)) || 0;
+  if (fond && deja + cout > BUDGET_FOND) throw new Error("budget de fond atteint (" + deja + " neurones estimés) : le reste est gardé pour les membres");
+  await env.EXEMPLES.put(cle, String(deja + cout), { expirationTtl: 172800 });
+}
+function avecBudget(env, fond) {
+  return { ...env, AI: { run: async (m, e, o) => { await compterBudget(env, coutEstime(m, e), fond); return env.AI.run(m, e, o); } } };
+}
+
 async function ecrire(env, systeme, demande, max = 900) {
   let derniere;
   for (const modele of MODELES_TEXTE) {
@@ -511,13 +529,14 @@ async function sante(req, env) {
 }
 
 export default {
-  async fetch(req, env) {
+  async fetch(req, envBrut) {
+    const env = avecBudget(envBrut, false); // les membres passent toujours ; leur usage compte dans le budget du jour
     const u = new URL(req.url);
     if (u.pathname === "/api/ia") return ia(req, env);
     if (u.pathname === "/api/sante") return sante(req, env);
     if (u.pathname === "/api/exemples") return apiExemples(req, env);
     if (u.pathname === "/api/vitrine") return apiVitrine(req, env);
-    if (u.pathname === "/api/veille") return apiVeille(req, env);
+    if (u.pathname === "/api/veille") return apiVeille(req, avecBudget(envBrut, true));
     if (u.pathname === "/api/musique") return apiMusique(req, env);
     if (u.pathname === "/api/diag-son") return apiDiagSon(req, env);
     if (u.pathname === "/api/partenaire-import") return apiPartenaireImport(req, env);
@@ -525,7 +544,7 @@ export default {
     if (u.pathname === "/api/traduire-lot") return apiTraduireLot(req, env, SB, CLE_PUBLIQUE, ecrire);
     if (u.pathname === "/api/trad") return apiTraduirePublic(req, env, ecrire, cors(req));
     if (u.pathname === "/api/assistant") return apiAssistant(req, env, rpc, ecrire, cors(req));
-    if (u.pathname === "/api/usine-etat") return new Response((await env.EXEMPLES.get("cron:dernier")) || "{}", {headers: {"Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "Access-Control-Allow-Origin": "*"}});
+    if (u.pathname === "/api/usine-etat") return new Response(JSON.stringify({...JSON.parse((await env.EXEMPLES.get("cron:dernier")) || "{}"), budget: {jour: new Date().toISOString().slice(0, 10), utilise_estime: Number(await env.EXEMPLES.get("budget:" + new Date().toISOString().slice(0, 10))) || 0, limite_fond: BUDGET_FOND, total_gratuit: 10000}}), {headers: {"Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "Access-Control-Allow-Origin": "*"}});
     if (u.pathname === "/api/actus") return apiActus(req, env, SB, CLE_PUBLIQUE);
     const ac = u.pathname.match(/^\/img\/actu\/([0-9a-f-]{36})\.jpg$/);
     if (ac) return imageActu(env, ac[1]);
@@ -537,7 +556,8 @@ export default {
   },
   // Toutes les 10 minutes : chaque travail est indépendant (l'échec de l'un n'arrête pas les autres),
   // et le compte rendu du passage est gardé pour être lu dans /api/usine-etat.
-  async scheduled(event, env, ctx) {
+  async scheduled(event, envBrut, ctx) {
+    const env = avecBudget(envBrut, true); // travaux de fond : arrêt à BUDGET_FOND
     // Un seul travail d'images par passage, à tour de rôle (vidéos, actualités, galerie) : chaque passage reste léger.
     const tour = Math.floor(Date.now() / 600000) % 3;
     const travaux = [["videos", () => avancerUsine(env, ecrire)], ["actualites", () => enrichirActus(env, ecrire, SB, CLE_PUBLIQUE)], ["galerie", () => new Date().getUTCHours() < 12 ? "attend midi : actualités et vidéos d’abord" : dessinerLot(env, 3)]];
