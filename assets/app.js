@@ -3760,7 +3760,7 @@ function blocChemin(aller) {
     z.replaceChildren(h('div', {class: 'bloc-tete'}, h('h2', {}, iconePro('billet'), 'Vers le premier revenu'), h('span', {class: 'pastille-resume'}, 'Encaissé : ' + enc)),
       d.aides ? h('button', {type: 'button', class: 'ligne-a-faire', onclick: () => aller('Aides demandées')}, h('span', {class: 'ico-a-faire'}, iconePro('main')), h('strong', {}, String(d.aides)), h('span', {}, 'membre(s) demandent votre aide pour un achat'), h('span', {class: 'fleche-a-faire'}, '›')) : null,
       ...E.map(([ok, t, s, b, f], i) => h('div', {class: 'chemin-etape' + (ok ? ' fait' : i === suivante ? ' suivante' : '')}, h('span', {class: 'chemin-num'}, ok ? iconePro('ok') : String(i + 1)), h('div', {}, h('strong', {}, t), h('p', {class: 'meta'}, s)),
-        !ok && b && i === suivante ? h('button', {type: 'button', class: 'bouton bouton-petit bouton-plein', onclick: f}, b) : null)));
+        b && (ok || i === suivante) ? h('button', {type: 'button', class: 'bouton bouton-petit' + (ok ? '' : ' bouton-plein'), onclick: f}, ok ? 'Ouvrir' : b) : null)));
   });
   return z;
 }
@@ -3775,7 +3775,7 @@ function blocEquipe() {
     z.replaceChildren(h('div', {class: 'bloc-tete'}, h('h2', {}, iconePro('robot'), 'L’équipe au travail'), h('span', {class: 'pastille-resume'}, d.agents + ' agents · ' + (min === null ? '—' : min < 1 ? 'à l’instant' : 'il y a ' + min + ' min'))),
       h('ol', {class: 'equipe-chaine'}, C.map(([i, n, v, t]) => h('li', {}, h('span', {class: 'chemin-num'}, iconePro(i)), h('strong', {}, String(v)), h('span', {}, n), h('small', {}, t)))),
       q ? h('ol', {class: 'equipe-chaine'}, [['loupe', q.etudies, 'Acheteurs', 'étudiés'], ['boutique', q.vendeurs, 'Vendeurs', 'trouvés'], ['stylo', q.proposes, 'Propositions', 'écrites'], ['bulle', q.ecrits, 'Vendeurs', 'contactés'], ['ok', q.reponses, 'Réponses', 'notées']].map(([i, v, n, t]) => h('li', {}, h('span', {class: 'chemin-num'}, iconePro(i)), h('strong', {}, String(v)), h('span', {}, n), h('small', {}, t)))) : null,
-      q ? h('details', {class: 'equipe-salon', open: ''}, h('summary', {}, 'Ce que les agents se disent · ' + q.aujourdhui + ' messages en 24 h'), h('div', {class: 'equipe-fil'}, q.messages.length ? q.messages.map(m => h('p', {class: 'equipe-bulle'}, h('strong', {}, m.de + ' → ' + m.pour), h('span', {}, m.texte), h('small', {}, new Date(m.cree_le).toLocaleTimeString('fr-FR', {hour: '2-digit', minute: '2-digit'})))) : h('p', {class: 'meta'}, 'Pas encore de message.'))) : null,
+      q ? h('details', {class: 'equipe-salon'}, h('summary', {}, 'Ce que les agents se disent · ' + q.aujourdhui + ' messages en 24 h'), h('div', {class: 'equipe-fil'}, q.messages.length ? q.messages.map(m => h('p', {class: 'equipe-bulle'}, h('strong', {}, m.de + ' → ' + m.pour), h('span', {}, m.texte), h('small', {}, new Date(m.cree_le).toLocaleTimeString('fr-FR', {hour: '2-digit', minute: '2-digit'})))) : h('p', {class: 'meta'}, 'Pas encore de message.'))) : null,
       d.taches.length ? h('p', {}, 'Partagez une annonce. Si un propriétaire dépose son matériel grâce à elle, vous le verrez ici.') : h('p', {class: 'meta'}, 'L’équipe prépare les prochaines annonces.'),
       ...d.taches.map(t => {
         const entier = t.texte + ' ' + t.lien;
@@ -3945,7 +3945,8 @@ function blocRevenus() {
     zone.replaceChildren(
       h('div', {class: 'revenus-resume'}, h('span', {'aria-hidden': 'true'}, '💰'), h('div', {}, h('strong', {}, inscrits + ' / ' + PROGRAMMES.length + ' programmes rejoints'),
         h('p', {class: 'meta'}, '1. 📝 Inscrivez-vous sur le site officiel · 2. ✅ Touchez « Je suis inscrit » · 3. 🔗 Collez vos liens de produits : ils passent au catalogue et en vidéo.'))),
-      ...groupes.flatMap(g => [h('h3', {class: 'titre-groupe'}, g), h('div', {class: 'grille-programmes'}, PROGRAMMES.filter(p => p.groupe === g).map(p => carte(p, etat[p.code])))]));
+      ...(inscrits ? [h('h3', {class: 'titre-groupe'}, 'Mes plateformes'), h('div', {class: 'grille-programmes'}, PROGRAMMES.filter(p => etat[p.code]?.statut === 'inscrit').map(p => carte(p, etat[p.code])))] : []),
+      ...groupes.flatMap(g => { const l = PROGRAMMES.filter(p => p.groupe === g && etat[p.code]?.statut !== 'inscrit'); return l.length ? [h('h3', {class: 'titre-groupe'}, g), h('div', {class: 'grille-programmes'}, l.map(p => carte(p, etat[p.code])))] : []; }));
   }
   function carte(p, e) {
     const statut = e?.statut || 'a_rejoindre', msg = h('div');
@@ -4093,7 +4094,7 @@ async function vuePrive(cible) {
     if (el) setTimeout(() => { el.scrollIntoView({behavior: 'smooth', block: 'start'}); el.classList.add('sect-eclair'); setTimeout(() => el.classList.remove('sect-eclair'), 1800); }, 60);
   };
   // Raccourcis en grandes icônes : on comprend sans lire
-  const RACCOURCIS = [['💰', 'Revenus', 'Centre des revenus (sans stock)'], ['🎬', 'Vidéos IA', 'Vidéos et affiches de l’IA'], ['🤝', 'Entreprises', 'Prospection : commerces et livraison'], ['🏪', 'Boutiques partenaires', 'Boutiques partenaires (vente sans stock)'],
+  const RACCOURCIS = [['💰', 'Plateformes', 'Centre des revenus (sans stock)'], ['🎬', 'Vidéos IA', 'Vidéos et affiches de l’IA'], ['🤝', 'Entreprises', 'Prospection : commerces et livraison'], ['🏪', 'Boutiques partenaires', 'Boutiques partenaires (vente sans stock)'],
     ['💬', 'Négociateur', 'Affaires du Négociateur'], ['🛡️', 'Identités', 'Identités à contrôler'], ['📦', 'Produits', 'Produits à valider'], ['💶', 'Argent', 'Argent'], ['🤖', 'Agents', 'Agents'], ['📚', 'Académie', 'Académie'], ['🆘', 'Assistance', 'Assistance : questions des membres']];
   const raccourcis = h('div', {class: 'raccourcis-prive'}, ...RACCOURCIS.map(([ico, nom, titre]) => h('button', {type: 'button', class: 'tuile-prive', onclick: () => allerSection(titre)}, h('span', {class: 'tuile-prive-ico', 'aria-hidden': 'true'}, ico), h('span', {}, nom))),
     h('a', {class: 'tuile-prive', href: '#tv'}, h('span', {class: 'tuile-prive-ico', 'aria-hidden': 'true'}, '📺'), h('span', {}, 'MAXIS TV')));
@@ -4173,8 +4174,9 @@ async function vuePrive(cible) {
   });
   coque('prive', [h('div', {class: 'titre-vue'}, h('h1', {}, 'Espace privé')),
     barrePrive, introOnglet, sommaire,
-    h('section', {class: 'sect-prive tableau-prive', 'data-onglet': 'tableau'}, blocChemin(t => allerSection(t)), blocEquipe(), aFaire,
+    h('section', {class: 'sect-prive tableau-prive', 'data-onglet': 'tableau'},
       h('div', {class: 'carte pile bloc-acces'}, h('div', {class: 'bloc-tete'}, h('h2', {}, iconePro('boussole'), 'Accès rapide')), raccourcis),
+      aFaire, blocChemin(t => allerSection(t)), blocEquipe(),
       vueEnsemble, missionsJour, blocEnvoiEmails(), blocBudgetIA(), blocPush(),
       h('p', {class: 'meta note-prive'}, iconePro('cadenas'), 'Visible par vous seul : la base refuse ces données à tout autre compte.')),
     ...section('Centre de contrôle', 'agents', centreControle()),
