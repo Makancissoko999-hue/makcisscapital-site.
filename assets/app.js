@@ -503,6 +503,7 @@ async function vueCatalogue() {
     let reqP = sb.from('produits_partenaires').select('id,titre,prix,devise,image,categorie,partenaire_nom').eq('statut', 'publie').order('maj_le', {ascending: false}).limit(60);
     if (q.value.trim()) reqP = reqP.ilike('titre', '%' + q.value.trim() + '%');
     const partenairesP = (await reqP).data || [];
+    clearTimeout(charger.note); if (q.value.trim().length > 2 && moi.role !== 'fondateur') { const motR = q.value.trim(), nR = data.length + partenairesP.length; charger.note = setTimeout(() => sb.rpc('noter_recherche', {p_mot: motR, p_trouves: nR}).then(() => {}), 2500); }
     const exemples = !q.value.trim() && window.MakExemples ? window.MakExemples.choisir(data.length, cat.value, 24) : [];
     // La galerie mondiale (les mêmes produits que sur MAXIS TV), avec la recherche et la catégorie choisies
     let galerie = [];
@@ -511,7 +512,7 @@ async function vueCatalogue() {
       const dejaLa = new Set(exemples.map(e => e.ia).filter(Boolean));
       galerie = (g.items || []).filter(x => !dejaLa.has(x.id));
     } catch (e) {}
-    if (!data.length && !partenairesP.length && !exemples.length && !galerie.length) return liste.replaceChildren(vide('Aucun produit pour le moment', 'Les produits apparaissent ici dès qu’un vendeur vérifié les publie.'));
+    if (!data.length && !partenairesP.length && !exemples.length && !galerie.length) return liste.replaceChildren(q.value.trim() ? vide('Nous ne l’avons pas encore', 'Dites-nous ce que vous cherchez : nos agents cherchent pour vous.', h('a', {class: 'bouton bouton-plein', href: 'je-cherche.html#' + encodeURIComponent(q.value.trim())}, iconePro('loupe'), 'Je le cherche')) : vide('Aucun produit pour le moment', 'Les produits apparaissent ici dès qu’un vendeur vérifié les publie.'));
     noteEx.hidden = !exemples.length && !galerie.length;
     liste.replaceChildren(...data.map(p => h('a', {class: 'produit', href: '#produit/' + p.id},
       h('div', {class: 'produit-image'}, p.photos[0] ? h('img', {src: photoPublique(p.photos[0]), alt: '', loading: 'lazy', decoding: 'async'}) : 'Pas de photo', p.photos[0] && /\/ia-/.test(p.photos[0]) ? h('span', {class: 'marque-ia'}, 'Illustration IA') : null, remise(p) ? h('span', {class: 'badge-promo'}, '-' + remise(p) + ' %') : null,
@@ -3809,6 +3810,28 @@ function blocEquipe() {
   charger(); const minuteur = setInterval(() => { if (z.dataset.vu && !z.isConnected) return clearInterval(minuteur); if (z.isConnected) z.dataset.vu = '1'; if (!document.hidden && z.isConnected && !z.querySelector('.equipe-tache details[open]')) { const f = z.querySelector('.equipe-fil'); if (!f || f.scrollTop < 5) charger(); } }, 60000);
   return z;
 }
+// Ce que les gens cherchent : demandes reçues, recherches sans réponse, produits les plus voulus
+function blocBesoins() {
+  const z = h('div', {class: 'pile'});
+  const charger = async () => {
+    const {data: d, error} = await sb.rpc('besoins_fondateur'); if (error) return z.replaceChildren(alerte(erreurLisible(error)));
+    const LIEN = 'https://makcisscapital.com/je-cherche.html';
+    z.replaceChildren(h('div', {class: 'carte pile'}, h('strong', {}, 'Faites venir des demandes'), h('p', {class: 'meta'}, 'Partagez ce lien dans vos groupes : chacun écrit ce qu’il cherche, sans compte.'),
+        h('div', {class: 'actions'}, h('button', {type: 'button', class: 'bouton bouton-petit bouton-plein', onclick: async () => { const t = 'Vous cherchez un produit et vous ne le trouvez pas ? Dites-le ici, on cherche pour vous. Gratuit : ' + LIEN; try { if (navigator.share) await navigator.share({text: t}); else { await navigator.clipboard.writeText(t); toast('Texte copié'); } } catch (e) {} }}, iconePro('partage'), 'Partager'), h('a', {class: 'bouton bouton-petit', href: 'je-cherche.html', target: '_blank', rel: 'noopener'}, iconePro('oeil'), 'Voir la page'))),
+      ...(d.besoins.length ? d.besoins.map(b => {
+        const tel = (b.telephone || '').replace(/\D/g, ''), p = b.produits[0], url = l => /^https?:/.test(l) ? l : 'https://makcisscapital.com/' + l;
+        const texte = 'Bonjour ' + b.nom + ', c’est MAKCISS CAPITAL. Vous cherchez : ' + b.mot + '. ' + (p ? 'Voici ce que nous avons : ' + p.titre + ' ' + url(p.lien) : 'Nous cherchons pour vous. Pouvez-vous me donner plus de détails ?');
+        const dire = async s => { const {error: e} = await sb.rpc('decider_besoin', {p_id: b.id, p_statut: s}); if (e) return toast(erreurLisible(e)); charger(); };
+        return h('article', {class: 'carte pile'}, h('div', {class: 'ligne'}, h('strong', {}, b.mot), h('span', {class: 'etat'}, {nouveau: 'Nouvelle', en_recherche: 'En recherche', propose: 'Répondu'}[b.statut])), h('p', {class: 'meta'}, [b.nom, b.pays, b.budget, date(b.cree_le)].filter(Boolean).join(' · ')), b.details ? h('p', {}, b.details) : null,
+          b.produits.length ? h('ul', {}, b.produits.map(x => h('li', {}, h('a', {href: url(x.lien), target: '_blank', rel: 'noopener'}, x.titre + (x.prix != null ? ' · ' + argent(x.prix, x.devise || 'EUR') : ''))))) : h('p', {class: 'meta'}, 'Rien chez nous pour l’instant : l’Agent CJ le cherche dès qu’il a sa clé.'),
+          h('div', {class: 'actions'}, tel ? h('a', {class: 'bouton bouton-petit bouton-plein', href: 'https://wa.me/' + tel + '?text=' + encodeURIComponent(texte), target: '_blank', rel: 'noopener', onclick: () => dire('propose')}, iconePro('bulle'), 'Répondre') : b.email ? h('a', {class: 'bouton bouton-petit bouton-plein', href: 'mailto:' + encodeURIComponent(b.email) + '?subject=' + encodeURIComponent('Votre demande : ' + b.mot) + '&body=' + encodeURIComponent(texte), onclick: () => dire('propose')}, iconePro('courrier'), 'Répondre') : null,
+            h('button', {type: 'button', class: 'bouton bouton-petit', onclick: () => dire('termine')}, iconePro('ok'), 'Terminé')));
+      }) : [vide('Aucune demande pour l’instant', 'Partagez le lien pour en recevoir.')]),
+      d.manques.length ? h('div', {class: 'carte pile'}, h('strong', {}, 'Cherché, mais pas chez nous'), h('ul', {}, d.manques.map(x => h('li', {}, x.mot + ' · ' + x.nb + ' fois')))) : null,
+      d.voulus.length ? h('div', {class: 'carte pile'}, h('strong', {}, 'Ce que les administrations achètent le plus'), h('ul', {}, d.voulus.map(x => h('li', {}, x.produit + ' · ' + x.nb + ' achats ouverts, ' + x.nb_pays + ' pays')))) : '');
+  };
+  charger(); return z;
+}
 function blocAides() {
   const z = h('div', {class: 'pile'});
   const charger = async () => {
@@ -3826,7 +3849,7 @@ function blocAides() {
   };
   charger(); return z;
 }
-const SECTION_COURTE = {aides: 'Aides demandées', assistance: 'Assistance : questions des membres', confiance: 'Confiance des comptes', entreprises: 'Entreprises à vérifier', revenus: 'Centre des revenus (sans stock)', tvmembres: 'Vidéos MAXIS TV à valider', signalements: 'Signalements', videos: 'Vidéos et affiches de l’IA', materiel: 'Matériel confié : trouver l’acheteur', prospection: 'Prospection : commerces et livraison', boutiques: 'Boutiques partenaires (vente sans stock)', negociateur: 'Affaires du Négociateur', argent: 'Argent', identites: 'Identités à contrôler', produits: 'Produits à valider', agents: 'Agents'};
+const SECTION_COURTE = {besoins: 'Ce que les gens cherchent', aides: 'Aides demandées', assistance: 'Assistance : questions des membres', confiance: 'Confiance des comptes', entreprises: 'Entreprises à vérifier', revenus: 'Centre des revenus (sans stock)', tvmembres: 'Vidéos MAXIS TV à valider', signalements: 'Signalements', videos: 'Vidéos et affiches de l’IA', materiel: 'Matériel confié : trouver l’acheteur', prospection: 'Prospection : commerces et livraison', boutiques: 'Boutiques partenaires (vente sans stock)', negociateur: 'Affaires du Négociateur', argent: 'Argent', identites: 'Identités à contrôler', produits: 'Produits à valider', agents: 'Agents'};
 const idSection = t => 'sect-' + t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
 // ---------- Vidéos et affiches fabriquées par l'IA : le fondateur publie en un toucher ----------
@@ -4098,9 +4121,9 @@ async function vuePrive(cible) {
     'Matériel confié : trouver l’acheteur': 'affaires', 'Affaires du Négociateur': 'affaires', 'Radar privé': 'affaires', 'Recherches des acheteurs': 'affaires',
     'Vidéos MAXIS TV à valider': 'valider', 'Vidéos et affiches de l’IA': 'contenus', 'Identités à contrôler': 'valider', 'Confiance des comptes': 'valider', 'Entreprises à vérifier': 'valider', 'Assistance : questions des membres': 'affaires', 'Signalements': 'valider', 'Produits à valider': 'valider', 'Publicités à valider': 'valider',
     'Textes prêts à poster': 'contenus', 'Académie': 'contenus', 'Actualités': 'contenus', 'Partenariats': 'contenus', 'Ambassadeurs (qui fait venir du monde)': 'contenus',
-    'Aides demandées': 'affaires', 'Argent': 'argent', 'Centre des revenus (sans stock)': 'argent', 'Boutiques partenaires (vente sans stock)': 'affaires', 'Prospection : commerces et livraison': 'affaires', 'Agents': 'systeme', 'Journal des actions sensibles': 'systeme', 'Sauvegarde de mon compte': 'systeme', 'IA générative': 'systeme', 'Atelier de construction': 'systeme'};
+    'Ce que les gens cherchent': 'affaires', 'Aides demandées': 'affaires', 'Argent': 'argent', 'Centre des revenus (sans stock)': 'argent', 'Boutiques partenaires (vente sans stock)': 'affaires', 'Prospection : commerces et livraison': 'affaires', 'Agents': 'systeme', 'Journal des actions sensibles': 'systeme', 'Sauvegarde de mon compte': 'systeme', 'IA générative': 'systeme', 'Atelier de construction': 'systeme'};
   // Chaque partie est une ligne repliée (icône + titre) : on l'ouvre d'un toucher, rien ne se mélange.
-  const ICO_SECTION = {'Aides demandées': 'main', 'Matériel confié : trouver l’acheteur': 'loupe', 'Prospection : commerces et livraison': 'courrier', 'Boutiques partenaires (vente sans stock)': 'boutique', 'Affaires du Négociateur': 'bulle', 'Recherches des acheteurs': 'loupe', 'Radar privé': 'boussole',
+  const ICO_SECTION = {'Ce que les gens cherchent': 'loupe', 'Aides demandées': 'main', 'Matériel confié : trouver l’acheteur': 'loupe', 'Prospection : commerces et livraison': 'courrier', 'Boutiques partenaires (vente sans stock)': 'boutique', 'Affaires du Négociateur': 'bulle', 'Recherches des acheteurs': 'loupe', 'Radar privé': 'boussole',
     'Centre de contrôle': 'personne', 'Sauvegarde de mon compte': 'disquette', 'Alertes des agents': 'alerte', 'Agents': 'robot', 'Journal des actions sensibles': 'liste', 'IA générative': 'etincelle', 'Atelier de construction': 'engrenage',
     'Vidéos et affiches de l’IA': 'film', 'Textes prêts à poster': 'stylo', 'Académie': 'livre', 'Partenariats': 'accord', 'Ambassadeurs (qui fait venir du monde)': 'porte-voix', 'Actualités': 'globe',
     'Centre des revenus (sans stock)': 'billet', 'Argent': 'carte', 'Identités à contrôler': 'bouclier', 'Confiance des comptes': 'bouclier', 'Entreprises à vérifier': 'usine', 'Assistance : questions des membres': 'bouee', 'Signalements': 'alerte', 'Produits à valider': 'colis', 'Publicités à valider': 'porte-voix', 'Vidéos MAXIS TV à valider': 'ecran'};
@@ -4131,9 +4154,10 @@ async function vuePrive(cible) {
     if (el) setTimeout(() => { el.scrollIntoView({behavior: 'smooth', block: 'start'}); el.classList.add('sect-eclair'); setTimeout(() => el.classList.remove('sect-eclair'), 1800); }, 60);
   };
   // Raccourcis en grandes icônes : on comprend sans lire
-  const RACCOURCIS = [['💰', 'Plateformes', 'Centre des revenus (sans stock)'], ['🎬', 'Vidéos IA', 'Vidéos et affiches de l’IA'], ['🤝', 'Entreprises', 'Prospection : commerces et livraison'], ['🏪', 'Boutiques partenaires', 'Boutiques partenaires (vente sans stock)'],
+  const RACCOURCIS = [['💰', 'Plateformes', 'Centre des revenus (sans stock)'], ['🔎', 'Demandes', 'Ce que les gens cherchent'], ['🎬', 'Vidéos IA', 'Vidéos et affiches de l’IA'], ['🤝', 'Entreprises', 'Prospection : commerces et livraison'], ['🏪', 'Boutiques partenaires', 'Boutiques partenaires (vente sans stock)'],
     ['💬', 'Négociateur', 'Affaires du Négociateur'], ['🛡️', 'Identités', 'Identités à contrôler'], ['📦', 'Produits', 'Produits à valider'], ['💶', 'Argent', 'Argent'], ['🤖', 'Agents', 'Agents'], ['📚', 'Académie', 'Académie'], ['🆘', 'Assistance', 'Assistance : questions des membres']];
   const raccourcis = h('div', {class: 'raccourcis-prive'}, ...RACCOURCIS.map(([ico, nom, titre]) => h('button', {type: 'button', class: 'tuile-prive', onclick: () => allerSection(titre)}, h('span', {class: 'tuile-prive-ico', 'aria-hidden': 'true'}, ico), h('span', {}, nom))),
+    h('a', {class: 'tuile-prive', href: '#vendeur/' + moi.id}, h('span', {class: 'tuile-prive-ico', 'aria-hidden': 'true'}, '🏪'), h('span', {}, 'Ma boutique')),
     h('a', {class: 'tuile-prive', href: '#tv'}, h('span', {class: 'tuile-prive-ico', 'aria-hidden': 'true'}, '📺'), h('span', {}, 'MAXIS TV')));
   // « À faire maintenant » : ce qui attend une décision, avec un bouton qui y mène directement.
   const aFaire = h('div', {class: 'carte pile a-faire', hidden: true});
@@ -4218,6 +4242,7 @@ async function vuePrive(cible) {
       h('p', {class: 'meta note-prive'}, iconePro('cadenas'), 'Visible par vous seul : la base refuse ces données à tout autre compte.')),
     ...section('Centre de contrôle', 'agents', centreControle()),
     ...section('Matériel confié : trouver l’acheteur', 'chercher', blocMateriel()),
+    ...section('Ce que les gens cherchent', 'chercher', blocBesoins()),
     ...section('Aides demandées', 'chercher', blocAides()),
     ...section('Prospection : commerces et livraison', 'chercher', blocProspection()),
     ...section('Boutiques partenaires (vente sans stock)', 'argent', blocBoutiquesPartenaires()),

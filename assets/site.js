@@ -58,7 +58,7 @@ try { var codeInv = new URLSearchParams(location.search).get('invite'); if (code
     var max = parseInt(grille.getAttribute('data-max') || '60', 10);
     var demande = new URLSearchParams(location.search).get('categorie');
     if (demande && cat.options) cat.value = demande;
-    var minuterie;
+    var minuterie, minuterieR;
     function photo(chemin) { return sb.storage.from('produits').getPublicUrl(chemin).data.publicUrl; }
     function charger() {
       var tri = document.getElementById('cat-tri'), paysF = document.getElementById('cat-pays'), promoF = document.getElementById('cat-promo');
@@ -72,6 +72,7 @@ try { var codeInv = new URLSearchParams(location.search).get('invite'); if (code
         grille.innerHTML = '';
         if (res.error) { etat.textContent = 'Le catalogue n’a pas pu être chargé. Réessayez dans quelques minutes.'; return; }
         var data = res.data || [];
+        clearTimeout(minuterieR); if (texte.value.trim().length > 2) { var motR = texte.value.trim(); minuterieR = setTimeout(function () { sb.rpc('noter_recherche', {p_mot: motR, p_trouves: data.length}).then(function () {}); }, 2500); }
         etat.textContent = data.length ? data.length + ' produit' + (data.length > 1 ? 's' : '') + ' publié' + (data.length > 1 ? 's' : '') + '.' : '';
         var exemples = (!texte.value.trim() && window.MakExemples) ? window.MakExemples.choisir(data.length, cat.value, Math.min(max, 12)) : [];
         if (!data.length && !exemples.length) {
@@ -79,6 +80,7 @@ try { var codeInv = new URLSearchParams(location.search).get('invite'); if (code
           v.appendChild(el('strong', null, texte.value || cat.value ? 'Aucun produit ne correspond.' : 'Les premiers produits arrivent bientôt.'));
           v.appendChild(el('p', null, 'Les vendeurs vérifiés publient ici leurs produits. Vous avez des produits à vendre ? Créez un compte vendeur.'));
           var a = el('a', 'bouton bouton-indigo', 'Devenir vendeur'); a.href = 'app.html#inscription-vendeur'; v.appendChild(a);
+          if (texte.value.trim()) { var jc = el('a', 'bouton bouton-plein', 'Dites-nous ce que vous cherchez'); jc.href = 'je-cherche.html#' + encodeURIComponent(texte.value.trim()); v.appendChild(jc); }
           grille.appendChild(v); return;
         }
         data.forEach(function (p) {
@@ -660,6 +662,18 @@ try { var codeInv = new URLSearchParams(location.search).get('invite'); if (code
     }
   }
 
+  // « Je cherche » : une demande simple, sans compte
+  var besF = document.getElementById('besoin-form');
+  if (besF && window.supabase && window.MAKCISS_CONFIG) {
+    try { if (location.hash.length > 1) besF.mot.value = decodeURIComponent(location.hash.slice(1)).slice(0, 80); } catch (e) {}
+    besF.addEventListener('submit', function (e) {
+      e.preventDefault(); var p = {}, m = document.getElementById('besoin-message'), b = besF.querySelector('button[type=submit]'); new FormData(besF).forEach(function (v, k) { p[k] = v; }); p.accord = besF.accord.checked;
+      if (!p.telephone.trim() && !p.email.trim()) { m.textContent = 'Laissez un téléphone ou un email.'; return; }
+      b.disabled = true; m.textContent = '';
+      sbPublic().rpc('deposer_besoin', {p: p}).then(function (r) { b.disabled = false; if (r.error) { m.textContent = r.error.message; return; }
+        var ok = el('div', 'outil'); ok.setAttribute('role', 'status'); ok.appendChild(el('h2', null, 'Demande reçue')); ok.appendChild(el('p', null, 'Nos agents cherchent. Nous vous répondons si nous trouvons quelque chose qui convient.')); besF.replaceWith(ok); });
+    });
+  }
   // Accord de commission : l'entreprise lit, signe, puis reçoit l'avis officiel. Le jeton reste après le # (jamais envoyé au serveur du site).
   var boiteA = document.getElementById('accord');
   if (boiteA && window.supabase && window.MAKCISS_CONFIG) {

@@ -200,6 +200,7 @@ def page(fichier, titre, description, corps):
           <li><a href="acheter.html">Acheter</a></li>
           <li><a href="vendre.html">Vendre</a></li>
           <li><a href="materiel.html">Trouver un acheteur</a></li>
+          <li><a href="je-cherche.html">Je cherche un produit</a></li>
           <li><a href="app.html">Espace membres</a></li>
           <li><a href="outils.html">Outils gratuits</a></li>
           <li><a href="livrer.html">Livrer</a></li>
@@ -226,7 +227,7 @@ def page(fichier, titre, description, corps):
     </div>
   </div>
 </footer>
-{'<script src="' + A("config.js") + '" defer></script><script src="assets/vendor/supabase-2.120.1.js" defer></script><script src="' + A("exemples.js") + '" defer></script>' if fichier in ("catalogue.html", "index.html", "partenaires.html", "produit.html", "boutique.html", "tv.html", "vendre.html", "desinscription.html", "materiel.html", "outils.html", "accord.html") else ""}
+{'<script src="' + A("config.js") + '" defer></script><script src="assets/vendor/supabase-2.120.1.js" defer></script><script src="' + A("exemples.js") + '" defer></script>' if fichier in ("catalogue.html", "index.html", "partenaires.html", "produit.html", "boutique.html", "tv.html", "vendre.html", "desinscription.html", "materiel.html", "outils.html", "accord.html", "je-cherche.html") else ""}
 <script src="{A("langues.js")}" defer></script>
 {'<script src="' + A("tvfil.js") + '" defer></script>' if fichier == "tv.html" else ""}
 {'<script src="' + A("outils.js") + '" defer></script>' if fichier == "outils.html" else ""}
@@ -641,6 +642,28 @@ f"""{tete("Vous vendez, nous cherchons l’acheteur", "Machines, véhicules, mob
     <li>{pro("billet", 26)}<strong>4. Vous vendez</strong><span>L’acheteur vous paie directement.</span></li>
   </ul>
   <p class="source" style="margin-top:1rem">Ces acheteurs sont surtout des administrations et des projets publics. Ils demandent souvent un dossier et des conditions précises, et choisissent librement : la vente n’est pas garantie. Si l’acheteur le demande, vous devez déclarer notre commission.</p>
+</div></section>""")
+
+PAGES["je-cherche.html"] = ("Je cherche un produit — MAKCISS CAPITAL",
+"Dites ce que vous cherchez : nos agents cherchent un vendeur ou un fournisseur et nous vous répondons. Gratuit, sans compte.",
+f"""{tete("Dites ce que vous cherchez", "Nos agents cherchent pour vous. Gratuit, sans compte.")}
+<section class="section"><div class="contenu etroit">
+  <form class="outil materiel-form" id="besoin-form">
+    <label>{pro("loupe", 22)} Que cherchez-vous ?<input name="mot" required minlength="3" maxlength="80" placeholder="Une armoire, 10 chaises, un sac…"></label>
+    <label>Détails (taille, couleur, quantité)<textarea name="details" rows="3" maxlength="300"></textarea></label>
+    <div class="materiel-deux">
+      <label>Votre budget<input name="budget" maxlength="40" placeholder="50 €"></label>
+      <label>Livré dans quel pays ?<input name="pays" required maxlength="60" autocomplete="country-name"></label>
+    </div>
+    <label>Votre nom<input name="nom" required maxlength="80" autocomplete="name"></label>
+    <label>Téléphone (WhatsApp)<input name="telephone" type="tel" maxlength="30" autocomplete="tel" placeholder="+34 600 000 000"></label>
+    <label>Ou email<input name="email" type="email" maxlength="160" autocomplete="email"></label>
+    <label class="materiel-case"><input name="accord" type="checkbox" required><span>MAKCISS peut me répondre au sujet de cette demande.</span></label>
+    <label class="materiel-piege" aria-hidden="true">Site<input name="site" tabindex="-1" autocomplete="off"></label>
+    <button class="bouton bouton-plein" type="submit">{pro("partage", 20)} Envoyer ma demande</button>
+    <p id="besoin-message" role="alert"></p>
+    <p class="source">Votre demande est vue seulement par MAKCISS et effacée après 180 jours. Nous ne pouvons pas promettre de trouver. <a href="confidentialite.html">Confidentialité</a></p>
+  </form>
 </div></section>""")
 
 PAGES["comment-faire.html"] = ("Comment faire — MAKCISS CAPITAL",

@@ -49,8 +49,8 @@ async function copierPhoto(pid: string, url: string | null): Promise<string | nu
     const chemin = "cj/" + pid.replace(/[^A-Za-z0-9-]/g, "") + "." + ext, { error } = await sb.storage.from("produits").upload(chemin, o, { contentType: type, upsert: true }); return error ? null : chemin;
   } catch { return null; }
 }
-async function traduire(textes: string[], secret: string): Promise<string[]> {
-  try { const r = await fetch("https://makcisscapital-site.makancissoko999.workers.dev/api/traduire-lot", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ secret, langue: "fr", textes }), signal: AbortSignal.timeout(30000) }); const d = await r.json(); return d.traductions?.length === textes.length ? d.traductions : textes; } catch { return textes; }
+async function traduire(textes: string[], secret: string, langue = "fr"): Promise<string[]> {
+  try { const r = await fetch("https://makcisscapital-site.makancissoko999.workers.dev/api/traduire-lot", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ secret, langue, textes }), signal: AbortSignal.timeout(30000) }); const d = await r.json(); return d.traductions?.length === textes.length ? d.traductions : textes; } catch { return textes; }
 }
 Deno.serve(async (req) => {
   if (req.method !== "POST") return new Response("Méthode refusée", { status: 405 });
@@ -63,8 +63,11 @@ Deno.serve(async (req) => {
     const { data: anciens } = await sb.rpc("cj_a_verifier");
     for (const a of anciens ?? []) { if (Date.now() - debut > 50000) break; try { const e = await etudier({ pid: a.pid, titre: a.titre_original, titreFr: a.titre, categorie: a.categorie, entrepot: a.entrepot, destination: a.destination, image: a.image, listes: a.listes }, usd); if (e) lignes.push(e); } catch { erreurs++; } }
     const tour = Math.floor(Date.now() / 216e5), vus = new Set<string>(); const nouveaux: O[] = [];
-    for (let k = 0; k < 3 && Date.now() - debut < 100000; k++) {
-      const [mot, categorie] = IDEES[(tour * 3 + k) % IDEES.length], entrepot = ["ES", "FR", "DE"][(tour + k) % 3];
+    // D'abord ce que de vraies personnes ont demandé, traduit pour CJ ; ensuite nos idées
+    const { data: voulu } = await sb.rpc("cj_idees", { p_max: 2 }); const enAnglais = voulu?.length ? await traduire(voulu, s.valeur, "en") : [];
+    const plan: [string, string][] = [...enAnglais.map((m): [string, string] => [m, "Autre"]), ...[0, 1, 2].map((k) => IDEES[(tour * 3 + k) % IDEES.length])];
+    for (let k = 0; k < Math.min(plan.length, 4) && Date.now() - debut < 100000; k++) {
+      const [mot, categorie] = plan[k], entrepot = ["ES", "FR", "DE"][(tour + k) % 3];
       let l: O[] = [];
       try { const d = await cj("product/listV2?size=30&orderBy=1&sort=desc&startSellPrice=2&endSellPrice=25&countryCode=" + entrepot + "&startWarehouseInventory=20&keyWord=" + encodeURIComponent(mot)); l = (d.content ?? []).flatMap((c: O) => c.productList ?? []); } catch { erreurs++; continue; }
       let pris = 0;

@@ -1,2 +1,3 @@
 -- 22/12/2026 : migrations « agent_cj_dropshipping » et « cj_retrait_si_non_verifie » : cj_produits, clé dans le coffre (vault),
 -- cj_enregistrer_cle, cj_fondateur, cj_publier, cj_ecarter, cj_deposer ; fonction edge « cj » toutes les 6 heures.
+-- « agent_besoins_des_gens » : recherches (anonymes), besoins, deposer_besoin, noter_recherche, agent_besoins (10 min), cj_idees donne ces besoins à l'Agent CJ.
