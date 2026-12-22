@@ -351,3 +351,10 @@ body{background:var(--fond);color:var(--encre);-webkit-font-smoothing:antialiase
 
 .valider-tout{display:grid;gap:.7rem;border:1.5px solid var(--accent)!important}
 .valider-tout p{margin:.2rem 0 0}
+
+/* Lecture à voix haute : petit haut-parleur discret, une lecture à la fois */
+.bouton-lire{display:inline-grid;place-items:center;width:2rem;height:2rem;border-radius:50%;border:1px solid var(--trait);background:#fff;color:var(--gris);cursor:pointer;flex:none;padding:0;vertical-align:middle}
+.bouton-lire .ico-e{width:1rem!important;height:1rem!important;margin:0!important}
+.bouton-lire.lit{background:var(--accent);color:#fff;border-color:var(--accent)}
+.bulle .bouton-lire,.bulle-affaire .bouton-lire{width:1.7rem;height:1.7rem;margin-top:.3rem}
+.ligne-lire{display:flex;align-items:center;gap:.6rem}

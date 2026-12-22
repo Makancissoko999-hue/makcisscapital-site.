@@ -107,6 +107,29 @@ const argent = (m, d) => Number(m).toLocaleString(LOC, {maximumFractionDigits: 2
 const date = iso => new Date(iso).toLocaleString(LOC, {dateStyle: 'medium', timeStyle: 'short'});
 const heure = iso => new Date(iso).toLocaleTimeString(LOC, {hour: '2-digit', minute: '2-digit'});
 function alerte(texte, type = 'erreur') { return h('div', {class: 'alerte alerte-' + type, role: type === 'erreur' ? 'alert' : 'status'}, texte); }
+// Lecture à voix haute d'UN texte (comme ChatGPT ou Claude) : un toucher lit ce texte seulement, un deuxième toucher arrête.
+// Voix du téléphone lui-même (gratuite, rien n'est envoyé ailleurs).
+let lectureEnCours = null;
+function boutonLire(texte) {
+  if (!('speechSynthesis' in window)) return null;
+  const b = h('button', {type: 'button', class: 'bouton-lire', 'aria-label': 'Lire à voix haute', title: 'Lire à voix haute'}, iconePro('son'));
+  const arreter = () => { speechSynthesis.cancel(); if (lectureEnCours) { lectureEnCours.classList.remove('lit'); lectureEnCours.replaceChildren(iconePro('son')); lectureEnCours.setAttribute('aria-label', 'Lire à voix haute'); } lectureEnCours = null; };
+  b.addEventListener('click', ev => {
+    ev.preventDefault(); ev.stopPropagation();
+    if (lectureEnCours === b) return arreter();
+    arreter();
+    const t = String(typeof texte === 'function' ? texte() : texte).replace(RE_EMOJI, ' ').replace(/\s+/g, ' ').trim();
+    if (!t) return;
+    const u = new SpeechSynthesisUtterance(t);
+    u.lang = LOC; const v = speechSynthesis.getVoices().find(x => x.lang && x.lang.toLowerCase().startsWith(LOC.slice(0, 2)));
+    if (v) u.voice = v;
+    u.rate = 1; u.onend = u.onerror = () => { if (lectureEnCours === b) arreter(); };
+    lectureEnCours = b; b.classList.add('lit'); b.replaceChildren(iconePro('muet')); b.setAttribute('aria-label', 'Arrêter la lecture');
+    speechSynthesis.speak(u);
+  });
+  return b;
+}
+window.addEventListener('hashchange', () => { if ('speechSynthesis' in window) speechSynthesis.cancel(); });
 function videIcones(ico, titre, etapes, action) {
   return h('div', {class: 'vide-icones carte'}, h('span', {class: 'vide-ico', 'aria-hidden': 'true'}, ico), h('strong', {}, titre),
     h('ol', {class: 'etapes-vide'}, etapes.map(([i, t], k) => h('li', {}, h('span', {class: 'etape-ico', 'aria-hidden': 'true'}, i), h('span', {}, (k + 1) + '. ' + t)))), action || null);
@@ -611,7 +634,7 @@ async function vueProduit(id) {
           p.stock_disponible != null ? h('span', {}, p.stock_disponible > 0 ? '📦 ' + p.stock_disponible + ' disponibles' : 'Rupture de stock') : null,
           p.pays_livraison.length ? h('span', {}, '🚚 ' + p.pays_livraison.join(', ')) : null,
           h('span', {}, '🔒 Paiement direct au vendeur')),
-        p.description ? h('p', {class: 'fiche-description'}, p.description) : null,
+        p.description ? h('div', {class: 'ligne-lire'}, h('p', {class: 'fiche-description'}, p.description), boutonLire(p.titre + '. ' + p.description)) : null,
         moyensAcceptes,
         h('a', {class: 'bouton bouton-petit bouton-whatsapp', href: partager.querySelector('a.bouton-whatsapp').href, target: '_blank', rel: 'noopener'}, 'Partager sur WhatsApp'),
         zone,
@@ -1034,7 +1057,7 @@ async function vueConversation(id) {
       else if (m.type === 'vocal') b.append(h('audio', {controls: true, src: url, preload: 'none'}));
       else b.append(h('a', {href: url, target: '_blank', rel: 'noopener'}, icone('fichier'), ' ' + (m.nom_fichier || 'Document')));
     }
-    if (m.contenu) b.append(h('div', {}, m.contenu));
+    if (m.contenu) b.append(h('div', {}, m.contenu), boutonLire(m.contenu));
     if (m.type === 'assistant' && conv.produit && /Commander/.test(m.contenu)) b.append(h('a', {class: 'bouton bouton-petit bouton-plein', href: '#produit/' + conv.produit.id}, 'Voir le produit et commander'));
     b.append(h('time', {datetime: m.envoye_le}, heure(m.envoye_le)));
     fil.append(b); fil.scrollTop = fil.scrollHeight;
@@ -2149,7 +2172,7 @@ async function vueAffaires() {
       h('div', {class: 'ligne'}, h('strong', {}, a.titre), h('span', {class: 'etat etat-' + (attendMoi ? 'attente' : ['conclue', 'gagnee'].includes(a.etape) ? 'ok' : '')}, ETAPES_MEMBRE[a.etape] || a.etape)),
       h('div', {class: 'fil-affaire'}, (a.messages || []).map(m => h('div', {class: 'bulle-affaire ' + (m.de === 'makciss' ? 'de-makciss' : 'de-moi')},
         h('span', {class: 'meta'}, (m.de === 'makciss' ? 'MAKCISS CAPITAL' : 'Vous') + ' · ' + (m.quand ? new Date(m.quand).toLocaleString(LOC, {dateStyle: 'short', timeStyle: 'short'}) : '')),
-        h('p', {}, m.texte)))),
+        h('p', {}, m.texte), boutonLire(m.texte)))),
       msg, zone);
   }));
 }
@@ -2174,7 +2197,7 @@ function blocAffairesFondateur() {
       : 'Acheteur public : ' + (a.acheteur_public || '—') + ' · ' + (a.vendeur ? 'Vendeur MAKCISS : ' + a.vendeur : 'Fournisseur à inviter : ' + a.fournisseur_nom);
     const fil = (a.messages || []).map(m => {
       if (m.statut !== 'brouillon') return h('div', {class: 'bulle-affaire ' + (m.de === 'makciss' ? 'de-makciss' : 'de-moi')},
-        h('span', {class: 'meta'}, (m.de === 'makciss' ? 'MAKCISS → ' + m.pour : m.de) + ' · ' + (m.statut === 'refuse' ? 'refusé' : new Date(m.quand).toLocaleString(LOC, {dateStyle: 'short', timeStyle: 'short'}))), h('p', {}, m.texte));
+        h('span', {class: 'meta'}, (m.de === 'makciss' ? 'MAKCISS → ' + m.pour : m.de) + ' · ' + (m.statut === 'refuse' ? 'refusé' : new Date(m.quand).toLocaleString(LOC, {dateStyle: 'short', timeStyle: 'short'}))), h('p', {}, m.texte), boutonLire(m.texte));
       const texte = h('textarea', {rows: 7, maxlength: 2000}, m.texte);
       const fournisseur = a.etape === 'brouillon_fournisseur';
       return h('div', {class: 'brouillon-affaire'},
@@ -2826,6 +2849,7 @@ function blocProspection() {
       msg.replaceChildren(alerte(ok, 'ok')); setTimeout(charger, 900);
     };
     const actions = [];
+    const lire = boutonLire(() => objet.value + '. ' + texte.value); if (lire) actions.push(lire);
     if (modifiable && p.canal === 'email') actions.push(h('button', {class: 'bouton bouton-petit bouton-plein', onclick: () => {
       if (!confirm('Envoyer cet email à ' + p.email + ' ?\nIl partira au prochain passage de l’Envoyeur (chaque heure), avec un lien de désinscription.')) return;
       maj({brouillon_objet: objet.value, brouillon_texte: texte.value, statut: 'valide'}, 'Validé : il part au prochain passage.');
@@ -3228,6 +3252,7 @@ async function vuePrive(cible) {
     if (error) return listeA.replaceChildren(alerte(error.message));
     listeA.replaceChildren(...(ls.length ? ls.map(l => h('details', {class: 'carte lecon'},
       h('summary', {}, h('strong', {}, l.titre), h('span', {class: 'meta'}, ' · ' + l.theme + (l.auteur === 'agent' ? ' · écrit par un agent' : ''))),
+      h('div', {class: 'ligne-lire'}, boutonLire(l.titre + '. ' + l.contenu), h('span', {class: 'meta'}, 'Écouter la leçon')),
       h('p', {style: 'white-space:pre-line;margin-top:.6rem'}, l.contenu),
       l.source ? h('p', {class: 'meta'}, 'Source : ' + l.source) : null,
       h('button', {class: 'bouton bouton-petit bouton-danger', onclick: async () => { if (!confirm('Supprimer cette leçon ?')) return; await sb.from('prive_academie').delete().eq('id', l.id); chargerAcademie(); }}, 'Supprimer'))) :
