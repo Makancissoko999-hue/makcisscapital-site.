@@ -1,0 +1,2 @@
+-- 22/12/2026 : migration « outils_carnet_alertes_aide » : carnet, alertes_opportunites, alertes_vues, demandes_aide ;
+-- mes_opportunites, suivre_opportunite, arreter_opportunite, demander_aide, aides_fondateur, decider_aide, chemin_revenus ; agent-guetteur (toutes les 30 min).

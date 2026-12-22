@@ -201,7 +201,7 @@ def page(fichier, titre, description, corps):
           <li><a href="vendre.html">Vendre</a></li>
           <li><a href="materiel.html">Trouver un acheteur</a></li>
           <li><a href="app.html">Espace membres</a></li>
-          <li><a href="outils.html">Convertisseur de devises</a></li>
+          <li><a href="outils.html">Outils gratuits</a></li>
           <li><a href="livrer.html">Livrer</a></li>
         </ul>
       </div>
@@ -226,9 +226,10 @@ def page(fichier, titre, description, corps):
     </div>
   </div>
 </footer>
-{'<script src="' + A("config.js") + '" defer></script><script src="assets/vendor/supabase-2.120.1.js" defer></script><script src="' + A("exemples.js") + '" defer></script>' if fichier in ("catalogue.html", "index.html", "partenaires.html", "produit.html", "boutique.html", "tv.html", "vendre.html", "desinscription.html", "materiel.html") else ""}
+{'<script src="' + A("config.js") + '" defer></script><script src="assets/vendor/supabase-2.120.1.js" defer></script><script src="' + A("exemples.js") + '" defer></script>' if fichier in ("catalogue.html", "index.html", "partenaires.html", "produit.html", "boutique.html", "tv.html", "vendre.html", "desinscription.html", "materiel.html", "outils.html") else ""}
 <script src="{A("langues.js")}" defer></script>
 {'<script src="' + A("tvfil.js") + '" defer></script>' if fichier == "tv.html" else ""}
+{'<script src="' + A("outils.js") + '" defer></script>' if fichier == "outils.html" else ""}
 <script src="{A("installer.js")}" defer></script>
 <script src="{A("guide.js")}" defer></script>
 <script src="{A("site.js")}" defer></script>
@@ -718,23 +719,10 @@ f"""{tete("Devenez livreur", "Recevez des livraisons près de chez vous. Chaque 
 </section>
 {appel("Prêt à livrer ?", "Créez votre compte livreur. Il est activé après vérification.")}""")
 
-PAGES["outils.html"] = ("Convertisseur de devises — MAKCISS CAPITAL",
-"Convertissez euros, francs CFA, dollars, yuans et plus de 30 devises avec les taux de référence de la Banque centrale européenne.",
-f"""{tete("Convertisseur de devises", "Pour comparer un prix d’achat et un prix de vente entre deux pays. Taux de référence de la Banque centrale européenne, mis à jour automatiquement, et franc CFA à sa parité fixe.")}
-<section class="section">
-  <div class="contenu">
-    <form class="outil" id="convertisseur">
-      <label style="margin-bottom:1rem">Montant<input id="conv-montant" type="text" inputmode="decimal" value="100"></label>
-      <div class="outil-ligne">
-        <label>De<select id="conv-de"></select></label>
-        <button class="inverser" type="button" id="conv-inverser" aria-label="Inverser les devises">⇄</button>
-        <label>Vers<select id="conv-vers"></select></label>
-      </div>
-      <p class="resultat" id="conv-resultat" aria-live="polite">Chargement des taux…</p>
-      <p class="source" id="conv-source"></p>
-    </form>
-  </div>
-</section>""")
+PAGES["outils.html"] = ("Outils gratuits pour vendre : convertisseur, bénéfice, reçu — MAKCISS CAPITAL",
+"Convertir euros et francs CFA, calculer son bénéfice, faire un reçu à envoyer au client, trouver qui achète. Outils gratuits pour commerçants.",
+f"""{tete("Vos outils de tous les jours", "Convertir, calculer, faire un reçu, trouver des acheteurs. Gratuit.")}
+<section class="section"><div class="contenu" id="boite-outils"></div></section>""")
 
 PAGES["a-propos.html"] = ("À propos — MAKCISS CAPITAL",
 "MAKCISS CAPITAL : un tronc commun, plusieurs branches. Notre vision, nos règles et nos projets.",

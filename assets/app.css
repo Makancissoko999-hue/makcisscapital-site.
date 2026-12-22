@@ -595,3 +595,12 @@ button.bouton{cursor:pointer;font:inherit;font-weight:700}
 .badge-programme{display:inline-block;margin-top:.2rem;font-size:.78rem;font-weight:800;padding:.15rem .55rem;border-radius:999px;background:#EEF0FF;color:#3B4BD8}
 .badge-programme.inscrit{background:#EEF0F6;color:#1B2150}
 .ajout-lien summary{font-weight:800;cursor:pointer;color:#3B4BD8}
+
+/* MAXIS TV : le change en images */
+.tv-carte-change .tv-taux{display:none}.tv-carte-change .tv-fond{background:#0E1638!important}
+.tv-change{position:absolute;inset:12% 8% 38%;display:grid;grid-template-rows:1fr auto 1fr;justify-items:center;align-items:center;color:#fff}
+.tv-billet{position:relative;width:min(100%,17rem);aspect-ratio:2/1;max-height:100%;border-radius:1rem;background:#fff;color:#1B2150;display:grid;place-content:center;justify-items:center;box-shadow:0 18px 40px rgba(0,0,0,.4),inset 0 0 0 .4rem #fff,inset 0 0 0 .5rem #C9CEDD}
+.tv-billet strong{font-size:clamp(1.8rem,9vw,2.8rem);line-height:1;color:#1B2150}.tv-billet span{font-weight:700;font-size:1.1rem}.tv-billet i{position:absolute;width:1.3rem;height:1.3rem;border-radius:50%;background:#E3E6EF;top:50%;margin-top:-.65rem;left:1.1rem}.tv-billet i:last-child{left:auto;right:1.1rem}
+.tv-billet-b{background:#DDE2F6}
+.va .tv-billet{animation:tv-arrive .6s cubic-bezier(.2,.8,.2,1) both}.va .tv-billet-b{animation-delay:.45s}.va .tv-change-fleche{animation:tv-fleche 1s ease .2s both}
+@keyframes tv-arrive{from{opacity:0;transform:translateY(-2rem) scale(.9)}to{opacity:1;transform:none}}@keyframes tv-fleche{from{opacity:0;transform:translateY(-1rem)}60%{opacity:1;transform:translateY(.4rem)}to{opacity:1;transform:none}}

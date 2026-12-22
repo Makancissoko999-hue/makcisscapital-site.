@@ -687,3 +687,13 @@ main:has(.assist){padding-bottom:0}
 .mdp-oeil{position:absolute;right:.4rem;top:50%;transform:translateY(-50%);width:36px;height:36px;display:grid;place-items:center;border:0;background:transparent;color:#5A6485;cursor:pointer;border-radius:50%}
 .mdp-oeil svg{width:18px;height:18px}
 .accueil-formulaire select{width:100%}
+
+/* Vers le premier revenu */
+.chemin-etape{display:grid;grid-template-columns:auto 1fr auto;gap:.8rem;align-items:center;padding:.7rem .2rem;border-top:1px solid #E3E6EF}.chemin-etape p{margin:.1rem 0 0}
+.chemin-num{display:grid;place-items:center;width:2rem;height:2rem;border-radius:50%;background:#EEF0F6;color:#1B2150;font-weight:700}.chemin-num svg{width:18px;height:18px}
+.chemin-etape.suivante .chemin-num{background:#1B2150;color:#fff}.chemin-etape:not(.suivante):not(.fait){opacity:.65}
+@media (max-width:30rem){.chemin-etape .bouton{grid-column:2/-1;justify-self:start}}
+
+/* L'équipe au travail */
+.equipe-chaine{list-style:none;margin:0;padding:0 0 .4rem;display:flex;gap:.5rem;overflow-x:auto}.equipe-chaine li{flex:1 0 6.4rem;display:grid;justify-items:center;text-align:center;gap:.15rem;padding:.7rem .3rem;border:1px solid #E3E6EF;border-radius:.9rem}
+.equipe-chaine strong{font-size:1.3rem;color:#1B2150}.equipe-chaine span{font-size:.85rem;font-weight:700}.equipe-chaine small{color:#5B6186}.equipe-tache{border-top:1px solid #E3E6EF;padding-top:.8rem;display:grid;gap:.5rem}.equipe-tache p{margin:0}

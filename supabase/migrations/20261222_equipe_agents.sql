@@ -1,0 +1,2 @@
+-- 22/12/2026 : migrations « equipe_agents_en_chaine » et « equipe_texte_exact ».
+-- equipe_taches ; agents selectionneur > redacteur > verificateur > chef_equipe (toutes les 10 min) ; equipe_fondateur, tache_equipe ; materiel_vente.ref mesure les dépôts par annonce.

@@ -21,6 +21,8 @@ try { var codeInv = new URLSearchParams(location.search).get('invite'); if (code
     return isNaN(d) ? iso : d.toLocaleDateString(LOC, {day: 'numeric', month: 'long', year: 'numeric'});
   }
 
+  var boiteO = document.getElementById('boite-outils');
+  if (boiteO && window.MakOutils && window.supabase) boiteO.appendChild(window.MakOutils({sb: sbPublic(), ouvrir: location.hash.slice(1)}));
   // Convertisseur de devises
   var conv = document.getElementById('convertisseur');
   if (conv) {
@@ -608,6 +610,9 @@ try { var codeInv = new URLSearchParams(location.search).get('invite'); if (code
       });
     };
     if (jm && /^[0-9a-f-]{36}$/.test(jm)) montrerSuivi(jm);
+    // Lien d'une annonce de l'équipe : le produit est déjà écrit et la recherche part toute seule
+    var hv = new URLSearchParams(location.hash.slice(1)), refAnnonce = /^[0-9a-f]{8}$/.test(hv.get('r') || '') ? hv.get('r') : null;
+    if (!jm && hv.get('v')) { document.getElementById('mat-mot').value = hv.get('v').slice(0, 80); setTimeout(function () { matR.requestSubmit ? matR.requestSubmit() : matR.querySelector('button').click(); }, 0); }
     matR.addEventListener('submit', function (e) {
       e.preventDefault(); var mot = document.getElementById('mat-mot').value.trim();
       if (mot.length < 3) { matN.textContent = 'Écrivez au moins 3 lettres'; return; }
@@ -622,7 +627,7 @@ try { var codeInv = new URLSearchParams(location.search).get('invite'); if (code
     });
     matF.addEventListener('submit', function (e) {
       e.preventDefault(); var f = new FormData(matF), p = {}, m = document.getElementById('mat-message'), b = matF.querySelector('button[type=submit]');
-      f.forEach(function (v, k) { p[k] = v; }); p.accord = matF.accord.checked; p.envoi_direct = matF.envoi_direct.checked;
+      f.forEach(function (v, k) { p[k] = v; }); p.accord = matF.accord.checked; p.envoi_direct = matF.envoi_direct.checked; if (refAnnonce) p.ref = refAnnonce;
       b.disabled = true; m.textContent = '';
       sbm.rpc('deposer_materiel', {p: p}).then(function (r) {
         b.disabled = false;

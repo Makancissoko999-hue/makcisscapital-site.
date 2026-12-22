@@ -68,7 +68,8 @@
       c.classList.add('tv-carte-video-ia');
       fond.appendChild(v);
       if (window.IntersectionObserver) new IntersectionObserver(function (e) { e.forEach(function (x) { if (x.isIntersecting) v.play().catch(function () {}); else v.pause(); }); }, {threshold: 0.6}).observe(c);
-    } else if (o.photo) fond.style.backgroundImage = 'url("' + o.photo + '")'; else fond.appendChild(el('span', 'tv-embleme', o.embleme || '🌍'));
+    } else if (o.change) { c.classList.add('tv-carte-change'); fond.appendChild(sceneChange(o.change)); }
+    else if (o.photo) fond.style.backgroundImage = 'url("' + o.photo + '")'; else fond.appendChild(el('span', 'tv-embleme', o.embleme || '🌍'));
     c.appendChild(fond);
     var info = el('div', 'tv-infos');
     info.appendChild(el('span', 'tv-etiquette', ETIQUETTE[o.genre] || 'MAXIS TV'));
@@ -95,7 +96,24 @@
     return c;
   }
 
-  function devises() {
+  // Scène animée : un billet de 100 traverse et devient une autre monnaie. On comprend sans lire.
+  function sceneChange(t) {
+    var L = ({fr: 'fr-FR', es: 'es-ES', en: 'en-GB'})[(window.MakLangue && window.MakLangue.langue) || 'fr'], S = {EUR: '€', XOF: 'F CFA', USD: '$', GBP: '£', CNY: '¥'};
+    var P = [['EUR', 'XOF', 100], ['XOF', 'EUR', 10000], ['USD', 'XOF', 100], ['EUR', 'USD', 100], ['CNY', 'XOF', 100]].filter(function (p) { return t[p[0]] && t[p[1]]; }), i = -1;
+    var s = el('div', 'tv-change'), a = el('div', 'tv-billet'), f = el('div', 'tv-change-fleche'), b = el('div', 'tv-billet tv-billet-b'); s.setAttribute('aria-hidden', 'true');
+    f.innerHTML = '<svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M6 14l6 6 6-6"/></svg>';
+    [a, b].forEach(function (x) { x.appendChild(el('i')); x.appendChild(el('strong')); x.appendChild(el('span')); x.appendChild(el('i')); }); s.appendChild(a); s.appendChild(f); s.appendChild(b);
+    function ecrire(x, n, d) { x.children[1].textContent = Math.round(n).toLocaleString(L); x.children[2].textContent = S[d] || d; }
+    function suivant() {
+      i = (i + 1) % P.length; var p = P[i], fin = p[2] / t[p[0]] * t[p[1]], deb = null; ecrire(a, p[2], p[0]); ecrire(b, 0, p[1]);
+      s.classList.remove('va'); void s.offsetWidth; s.classList.add('va');
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return ecrire(b, fin, p[1]);
+      requestAnimationFrame(function pas(q) { if (deb === null) deb = q; var k = Math.min(Math.max((q - deb - 500) / 1300, 0), 1); ecrire(b, fin * (1 - Math.pow(1 - k, 3)), p[1]); if (k < 1 && s.isConnected) requestAnimationFrame(pas); else ecrire(b, fin, p[1]); });
+    }
+    suivant(); var h = setInterval(function () { if (s._vu && !s.isConnected) return clearInterval(h); s._vu = s._vu || s.isConnected; if (!document.hidden) suivant(); }, 4200);
+    return s;
+  }
+  function devises(app) {
     return fetch('data/devises.json', {cache: 'no-store'}).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
       if (!d || !d.taux) return null;
       var t = d.taux, L = ({fr: 'fr-FR', es: 'es-ES', en: 'en-GB'})[(window.MakLangue && window.MakLangue.langue) || 'fr'];
@@ -103,7 +121,7 @@
       if (!paires.length) return null;
       return {genre: 'devises', titre: 'Les taux de change du jour', embleme: '💱', lignes: paires.map(function (p) {
         var v = t[p[1]] / t[p[0]]; return ['1 ' + p[0] + ' =', v.toLocaleString(L, {maximumFractionDigits: v < 10 ? 4 : 2}) + ' ' + p[1]]; }),
-        source: 'Banque centrale européenne', lien: 'outils.html', bouton: 'Convertir un montant'};
+        source: 'Banque centrale européenne', lien: app ? '#outils/convertir' : 'outils.html#convertir', bouton: 'Convertir un montant', change: t};
     }).catch(function () { return null; });
   }
 
@@ -117,7 +135,7 @@
       fetch(MOTEUR + '/api/actus').then(function (x) { if (!x.ok) throw 0; return x.json(); }).then(function (d) { return {data: d.actus || []}; })
         .catch(function () { return sur(function () { return sb.from('tv_actus').select('*').order('cree_le', {ascending: false}).limit(30); }); }),
       sur(function () { return sb.from('annonces').select('id,titre,texte,image,produit_id,vendeur_affiche').eq('statut', 'publie').gt('fin_le', maintenant).order('cree_le', {ascending: false}).limit(15); }),
-      devises(),
+      devises(app),
       fetch(MOTEUR + '/api/vitrine').then(function (x) { return x.ok ? x.json() : null; }).catch(function () { return null; }),
       sur(function () { return sb.from('videos').select('id,titre,legende,chemin').eq('statut', 'publie').like('chemin', '%/ia-%').order('cree_le', {ascending: false}).limit(20); })
     ]).then(function (r) {
