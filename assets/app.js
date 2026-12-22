@@ -4149,36 +4149,13 @@ const nomVideoIA = e => e.video.split('/').pop().replace(/\.mp4$/, '');
 async function videosIA() {
   try { const r = await fetch('data/videos-ia.json', {cache: 'no-store'}); return r.ok ? await r.json() : []; } catch (e) { return []; }
 }
-async function etatVideosIA() {
-  const {data} = await sb.from('videos').select('chemin, statut').eq('auteur_id', moi.id).like('chemin', '%/ia-%');
-  const m = {}; (data || []).forEach(v => { const n = String(v.chemin || '').split('/ia-')[1]; if (n) m[n.replace(/\.mp4$/, '')] = v.statut; });
-  return m;
-}
-async function publierVideoIA(e, legende, statut = 'publie') {
-  const nom = nomVideoIA(e), chemin = moi.id + '/ia-' + nom + '.mp4';
-  if (statut === 'publie') {
-    const fichier = await (await fetch(e.video)).blob();
-    const {error: eu} = await sb.storage.from('videos').upload(chemin, fichier, {contentType: 'video/mp4', upsert: true});
-    if (eu) throw eu;
-  }
-  const titre = (e.titre || 'MAKCISS CAPITAL').slice(0, 90).padEnd(3, '.');
-  const {error} = await sb.from('videos').insert({auteur_id: moi.id, titre, legende: String(legende || '').slice(0, 300), chemin, duree: e.duree || null, statut});
-  if (error) throw error;
-}
 function blocVideosIA() {
   const zone = h('div', {class: 'pile'}), etat = h('p', {class: 'meta'}, 'Chargement…');
   async function charger() {
-    const [liste, fait] = await Promise.all([videosIA(), etatVideosIA()]);
-    const attente = liste.filter(e => !fait[nomVideoIA(e)]);
-    etat.textContent = attente.length ? attente.length + ' vidéo(s) prête(s) · ' + Object.values(fait).filter(x => x === 'publie').length + ' déjà publiée(s)' : '';
-    if (!attente.length) return zone.replaceChildren(vide('🎬 Rien à publier pour l’instant', 'L’IA prépare 2 nouvelles vidéos par jour sur ce que fait l’application, plus une vidéo pour chaque produit publié. Elles arrivent ici toutes seules.'));
-    const tout = h('button', {class: 'bouton bouton-plein', type: 'button', onclick: async () => {
-      if (!confirm('Publier les ' + attente.length + ' vidéo(s) sur MAXIS TV ?')) return;
-      tout.disabled = true;
-      for (const e of attente) { tout.textContent = '⏳ ' + e.titre; try { await publierVideoIA(e, [e.legende, e.hashtags].filter(Boolean).join(' ')); } catch (x) { alert(e.titre + ' : ' + (x.message || x)); } }
-      charger();
-    }}, '✅ Tout publier sur MAXIS TV (' + attente.length + ')');
-    zone.replaceChildren(tout, ...attente.map(carteVideoIA));
+    const attente = (await videosIA()).filter(e => e.voix);
+    etat.textContent = attente.length ? attente.length + ' vidéo(s) avec voix à l’antenne' : '';
+    if (!attente.length) return zone.replaceChildren(vide('Pas encore de vidéo', 'La fabrique passe toutes les 2 heures.'));
+    zone.replaceChildren(...attente.map(carteVideoIA));
   }
   function carteVideoIA(e) {
     const msg = h('div');
@@ -4192,26 +4169,19 @@ function blocVideosIA() {
       } catch (x) { if (x.name !== 'AbortError') msg.replaceChildren(alerte(x.message || String(x))); }
     }}, '📤 Partager (TikTok, WhatsApp…)');
     return h('article', {class: 'carte pile carte-video-ia'},
-      h('div', {class: 'ligne'}, h('h3', {}, (e.icone || '🎬') + ' ' + e.titre), h('span', {class: 'etat etat-service'}, {fonction: '🧭 Fonction', produit: '🛍️ Produit', partenaire: '🤝 Partenaire'}[e.type] || '🎬')),
+      h('div', {class: 'ligne'}, h('h3', {}, e.titre), h('span', {class: 'etat etat-service'}, ({journal: 'Journal', produit: 'Produit', maison: 'MAKCISS'}[e.type] || '') + ' · ' + String(e.langue || '').toUpperCase())),
       h('video', {src: e.video, poster: e.image, controls: true, playsinline: true, preload: 'none', class: 'video-ia'}),
       h('div', {class: 'form'}, h('label', {}, '✍️ Texte de la publication', texte)),
       msg,
       h('div', {class: 'actions'},
-        h('button', {class: 'bouton bouton-petit bouton-plein', type: 'button', onclick: async ev => {
-          ev.target.disabled = true; ev.target.textContent = '⏳ Publication…';
-          try { await publierVideoIA(e, texte.value); fini('✅ En ligne sur MAXIS TV, avec la musique.'); } catch (x) { ev.target.disabled = false; ev.target.textContent = '✅ Publier sur MAXIS TV'; msg.replaceChildren(alerte(x.message || String(x))); }
-        }}, '✅ Publier sur MAXIS TV'),
         partager,
         h('a', {class: 'bouton bouton-petit', href: e.video, download: 'makciss-' + nomVideoIA(e) + '.mp4'}, '⬇️ Vidéo'),
         h('a', {class: 'bouton bouton-petit', href: e.image, download: 'makciss-' + nomVideoIA(e) + '.jpg'}, '🖼️ Affiche'),
-        h('button', {class: 'bouton bouton-petit', type: 'button', onclick: ev => { navigator.clipboard?.writeText(texte.value); ev.target.textContent = '✓ Copié'; }}, '📋 Copier le texte'),
-        h('button', {class: 'bouton bouton-petit bouton-danger', type: 'button', onclick: async () => {
-          try { await publierVideoIA(e, texte.value, 'retire'); fini('Écartée.'); } catch (x) { msg.replaceChildren(alerte(x.message || String(x))); }
-        }}, '✖ Écarter')));
+        h('button', {class: 'bouton bouton-petit', type: 'button', onclick: ev => { navigator.clipboard?.writeText(texte.value); ev.target.textContent = '✓ Copié'; }}, '📋 Copier le texte')));
   }
   charger();
   return h('div', {class: 'pile'}, h('details', {class: 'explication'}, h('summary', {}, 'Comment ça marche ?'),
-    h('p', {}, 'Chaque jour, l’IA dessine les images de 2 petites vidéos sur ce que fait vraiment l’application (acheter, vendre, suivre un colis, devenir livreur…). Les phrases à l’écran sont écrites à l’avance : jamais une promesse inventée. Chaque nouveau produit publié a aussi sa vidéo, avec ses vraies photos. Vous publiez sur MAXIS TV en un toucher (la musique y est ajoutée en direct), ou vous partagez sur TikTok et WhatsApp : là-bas, choisissez un son de leur bibliothèque.')), etat, zone);
+    h('p', {}, 'Toutes les 2 heures, la fabrique prépare le journal du jour, une publicité pour chaque produit réellement en vente et nos propres publicités, en français et en espagnol, avec une voix créée par IA. Elles passent seules sur MAXIS TV. Un produit retiré perd sa vidéo. Vous pouvez aussi les partager sur TikTok et WhatsApp.')), etat, zone);
 }
 
 // ---------- Centre des revenus : programmes de vente sans stock et d'affiliation ----------
@@ -4533,7 +4503,7 @@ async function vuePrive(cible) {
     sb.from('prospects_partenaires').select('id', {count: 'exact', head: true}).eq('statut', 'brouillon').neq('canal', 'email'),
     sb.from('prospects_partenaires').select('id', {count: 'exact', head: true}).eq('statut', 'repondu').eq('reponse_avis', 'oui'),
     sb.rpc('affaires_fondateur', {p_filtre: 'a_valider'}),
-    Promise.all([videosIA(), etatVideosIA()]).then(([l, f]) => l.filter(e => !f[nomVideoIA(e)]).length).catch(() => 0),
+    Promise.resolve(0),
     sb.rpc('assistance_fils').then(({data}) => (data || []).filter(f => f.a_traiter).length).catch(() => 0)
   ]).then(([pe, pm, pr, af, nVi, nAs]) => {
     const nPe = pe.count || 0, nPm = pm.count || 0, nPr = pr.count || 0, nAf = (af.data || []).filter(a => (a.analyse_ia || {}).decision !== 'bloquee').length;

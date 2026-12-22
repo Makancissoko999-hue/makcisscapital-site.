@@ -326,8 +326,7 @@ try { var codeInv = new URLSearchParams(location.search).get('invite'); if (code
     Promise.all([req, window.MakTV ? window.MakTV.autres(sbt, false).catch(function () { return []; }) : Promise.resolve([])]).then(function (rr) {
       var res = rr[0], autresCartes = rr[1], cartesV = [];
       var l = res.data || []; tvp.innerHTML = '';
-      // Nos vidéos n'ont pas de son dans le fichier : MakTV les affiche avec la musique (sinon elles seraient en double et muettes)
-      if (window.MakTV && autresCartes.length) l = l.filter(function (x) { return !/\/ia-/.test(x.chemin); });
+      l = l.filter(function (x) { return !/\/ia-/.test(x.chemin); });
       if (vSeule) { var i = l.findIndex(function (x) { return x.id === vSeule; }); if (i > 0) l.unshift(l.splice(i, 1)[0]); }
       if (!l.length && !autresCartes.length) {
         var v = el('div', 'vide-public'); v.appendChild(el('strong', null, 'Les premières vidéos arrivent.'));

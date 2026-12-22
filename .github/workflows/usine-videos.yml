@@ -1,7 +1,6 @@
 name: Usine à vidéos (IA)
 
-# Toutes les 2 heures : monte en vidéo les kits préparés par l'IA et les nouveaux produits publiés.
-# Les vidéos attendent ensuite le « Publier » du fondateur dans l'application (Privé > À valider).
+# Toutes les 2 heures : le journal du jour, les produits en vente et nos publicités, avec la voix. Elles passent directement sur MAXIS TV.
 on:
   schedule:
     - cron: "17 */2 * * *"
@@ -10,6 +9,7 @@ on:
     branches: [main]
     paths:
       - "scripts/usine_videos.py"
+      - "tv/ecrans/**"
       - ".github/workflows/usine-videos.yml"
 
 permissions:
@@ -22,7 +22,7 @@ concurrency:
 jobs:
   usine:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -31,8 +31,20 @@ jobs:
       - name: Outils de montage
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
-          pip install -q pillow
+          pip install -q pillow numpy soundfile kokoro-onnx==0.6.1
+      - uses: actions/cache@v4
+        id: voix
+        with:
+          path: voix-modele
+          key: kokoro-v1-int8
+      - name: Voix libre (Kokoro, Apache 2.0)
+        if: steps.voix.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p voix-modele
+          for f in kokoro-v1.0.int8.onnx voices-v1.0.bin; do curl -fsSL --retry 4 -o voix-modele/$f https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/$f; done
       - name: Monter les vidéos
+        env:
+          VOIX_DIR: voix-modele
         run: python scripts/usine_videos.py
       - name: Enregistrer
         run: |
@@ -40,6 +52,6 @@ jobs:
           git config user.email "agents@makcisscapital.com"
           git add -A tv/ia data/videos-ia.json
           git diff --cached --quiet && exit 0
-          git commit -m "Usine à vidéos : nouvelles vidéos à valider"
+          git commit -m "Usine à vidéos : MAXIS TV à jour"
           for i in 1 2 3; do git pull --rebase -q && git push && exit 0; sleep 5; done
           exit 1

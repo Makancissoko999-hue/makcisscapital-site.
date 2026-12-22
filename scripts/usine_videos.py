@@ -1,41 +1,49 @@
-"""Usine à vidéos MAKCISS : monte de vraies vidéos verticales (TikTok, Reels, MAXIS TV) et des affiches.
+"""Usine à vidéos de MAXIS TV : de vraies vidéos verticales, avec une voix qui parle.
 
-Sources :
-  1. Les « kits » préparés chaque jour par l'IA du moteur (images dessinées + textes écrits à la main
-     sur les fonctions qui marchent vraiment) : /api/kits.
-  2. Les produits publiés par les vendeurs vérifiés (leurs vraies photos), et les produits des boutiques
-     partenaires dont l'accord écrit est enregistré (publiés seulement dans ce cas par la base).
+  1. Le journal du marché, chaque jour (français et espagnol) : achats publics réels, taux de change réels, source affichée.
+  2. Une publicité par produit réellement en vente (ses photos, son prix). Produit retiré ou prix changé : la vidéo est refaite ou supprimée.
+  3. Nos publicités : de vrais écrans de l'application (tv/ecrans).
 
-Rien n'est publié ici : les fichiers attendent le « Publier » du fondateur dans l'application.
-Pas de voix de synthèse ni de musique dans le fichier : MAXIS TV ajoute sa musique en direct, et sur TikTok
-on choisit un son de la bibliothèque TikTok (sons autorisés).
+Voix : Kokoro-82M (libre, licence Apache 2.0), calculée ici : ni abonnement ni clé. La mention « voix créée par IA » est écrite à la fin.
+Pas de musique dans le fichier. Le son est aussi donné à part (.m4a) pour que MAXIS TV le joue sur iPhone.
 """
+import io
 import json
+import os
 import re
 import shutil
 import subprocess
 import sys
 import tempfile
 import urllib.parse
+import urllib.request
+from datetime import datetime, timedelta
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
-from PIL import Image, ImageDraw, ImageFilter, ImageFont
+import numpy as np
+import soundfile as sf
+from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageFont
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from commun import lire, maintenant  # noqa: E402
 
 RACINE = Path(__file__).resolve().parent.parent
 SORTIE = RACINE / "tv" / "ia"
+ECRANS = RACINE / "tv" / "ecrans"
 INDEX = RACINE / "data" / "videos-ia.json"
 MOTEUR = "https://makcisscapital-site.makancissoko999.workers.dev"
 SB = "https://enwpmycfpbuavyvihiov.supabase.co"
 POLICE = Path(__file__).resolve().parent / "polices" / "atkinson-hyperlegible-latin-700-normal.ttf"
 LOGO = RACINE / "assets" / "icone-512.png"
-L, H = 1080, 1920
-DUREE_SCENE, DUREE_FIN, FPS = 3.2, 3.0, 30
-MAX_PAR_PASSAGE = 3
-GARDER = 30
-INDIGO, VIOLET, OR = (59, 75, 216), (143, 124, 255), (245, 183, 0)
+VOIX_DIR = Path(os.environ.get("VOIX_DIR", "/tmp/voix"))
+L, H, FPS = 1080, 1920, 30
+MAX_PAR_PASSAGE = 8
+NUIT, OR = (14, 22, 56), (245, 183, 0)
+VOIX = {"fr": ("ff_siwis", "fr-fr", 1.0), "es": ("ef_dora", "es", 1.0)}
+VOIX_PUB = {"fr": ("ff_siwis", "fr-fr", 1.06), "es": ("em_alex", "es", 1.04)}
+MOTS = {"fr": {"fin": "Rendez-vous sur makciss capital point com.", "ia": "Voix créée par IA", "ill": "Image d’illustration", "source": "Source : "},
+        "es": {"fin": "Te esperamos en makciss capital punto com.", "ia": "Voz creada con IA", "ill": "Imagen ilustrativa", "source": "Fuente: "}}
 
 
 def cle_publique():
@@ -84,212 +92,320 @@ def degrade(w, h, debut, alpha_max=235):
     return noir
 
 
-def bandeau_marque(calque):
+def bandeau_marque(calque, droite=""):
     d = ImageDraw.Draw(calque)
-    logo = Image.open(LOGO).convert("RGBA").resize((86, 86), Image.LANCZOS)
-    d.rounded_rectangle((44, 64, 44 + 86 + 24 + int(police(40).getlength("MAKCISS CAPITAL")) + 30, 64 + 86 + 20), 30, fill=(12, 14, 40, 170))
+    logo = Image.open(LOGO).convert("RGBA").resize((76, 76), Image.LANCZOS)
+    d.rounded_rectangle((44, 64, 44 + 76 + 24 + int(police(38).getlength("MAXIS TV")) + 34, 160), 30, fill=(12, 14, 40, 200))
     calque.alpha_composite(logo, (54, 74))
-    d.text((54 + 86 + 20, 64 + 53), "MAKCISS CAPITAL", font=police(40), fill="white", anchor="lm")
+    d.text((150, 113), "MAXIS TV", font=police(38), fill="white", anchor="lm")
+    if droite:
+        w = int(police(32).getlength(droite))
+        d.rounded_rectangle((L - 44 - w - 48, 72, L - 44, 152), 30, fill=(12, 14, 40, 200))
+        d.text((L - 68, 113), droite, font=police(32), fill="white", anchor="rm")
 
 
-def calque_scene(texte, titre, numero, total):
+def fond_scene(image, genre):
+    """Produit et écran : l'image entière, nette, sur un fond calme. Illustration : plein cadre."""
+    if image is None:
+        return Image.new("RGB", (L, H), NUIT)
+    if genre == "plein":
+        return couvrir(image, L, H)
+    fond = ImageEnhance.Brightness(couvrir(image, L // 6, H // 6).filter(ImageFilter.GaussianBlur(14)).resize((L, H), Image.BICUBIC)).enhance(0.45) if genre == "photo" else Image.new("RGB", (L, H), NUIT)
+    wmax, hmax = (960, 1040) if genre == "photo" else (600, 1130)
+    r = min(wmax / image.width, hmax / image.height)
+    im = image.convert("RGB").resize((round(image.width * r), round(image.height * r)), Image.LANCZOS)
+    masque = Image.new("L", im.size, 0)
+    ImageDraw.Draw(masque).rounded_rectangle((0, 0, im.width - 1, im.height - 1), 44, fill=255)
+    fond.paste(im, ((L - im.width) // 2, 230 + (hmax - im.height) // 2), masque)
+    return fond
+
+
+def calque_scene(sc, numero, total, etiquette, langue):
     c = Image.new("RGBA", (L, H), (0, 0, 0, 0))
-    c.alpha_composite(degrade(L, H, int(H * 0.45)))
-    bandeau_marque(c)
+    c.alpha_composite(degrade(L, H, int(H * 0.5), 250))
+    bandeau_marque(c, etiquette)
     d = ImageDraw.Draw(c)
-    f = police(96)
-    lignes = couper(texte, f, L - 140)
-    while len(lignes) > 4:
-        f = police(f.size - 8)
-        lignes = couper(texte, f, L - 140)
-    y = H - 330 - len(lignes) * (f.size + 14)
-    d.text((70, y - 70), titre.upper() if len(titre) < 34 else titre, font=police(44), fill=OR)
+    f = police(84)
+    lignes = couper(sc["texte"], f, L - 140)
+    while len(lignes) > 4 and f.size > 48:
+        f = police(f.size - 6)
+        lignes = couper(sc["texte"], f, L - 140)
+    y = H - 270 - len(lignes) * (f.size + 14)
+    if sc.get("sur"):
+        d.text((70, y - 62), sc["sur"], font=police(42), fill=OR)
     for ligne in lignes:
-        d.text((70, y), ligne, font=f, fill="white", stroke_width=3, stroke_fill=(12, 14, 40))
+        d.text((70, y), ligne, font=f, fill="white", stroke_width=2, stroke_fill=NUIT)
         y += f.size + 14
-    # Points de progression (1/4, 2/4…) : on comprend sans lire
     for i in range(total):
         x = 70 + i * 46
-        d.rounded_rectangle((x, H - 240, x + 34, H - 228), 6, fill=OR if i <= numero else (255, 255, 255, 110))
-    d.text((70, H - 170), "makcisscapital.com", font=police(46), fill="white")
+        d.rounded_rectangle((x, H - 220, x + 34, H - 210), 5, fill="white" if i <= numero else (255, 255, 255, 90))
+    bas = (MOTS[langue]["source"] + sc["source"]) if sc.get("source") else "makcisscapital.com"
+    d.text((70, H - 160), couper(bas, police(36), L - 140)[0], font=police(36), fill=(225, 228, 245))
+    if sc.get("genre") == "plein" and sc.get("image") is not None:
+        d.text((L - 70, 200), MOTS[langue]["ill"], font=police(28), fill=(235, 238, 250), anchor="rm", stroke_width=2, stroke_fill=NUIT)
     return c
 
 
-def image_fin(titre, appel):
-    fond = Image.new("RGB", (L, H))
+def image_fin(titre, appel, langue):
+    fond = Image.new("RGBA", (L, H), NUIT + (255,))
+    logo = Image.open(LOGO).convert("RGBA").resize((300, 300), Image.LANCZOS)
+    fond.alpha_composite(logo, ((L - 300) // 2, 480))
     d = ImageDraw.Draw(fond)
-    for y in range(H):
-        t = y / H
-        d.line([(0, y), (L, y)], fill=tuple(int(INDIGO[i] * (1 - t) + VIOLET[i] * t) for i in range(3)))
-    fond = fond.convert("RGBA")
-    logo = Image.open(LOGO).convert("RGBA").resize((340, 340), Image.LANCZOS)
-    fond.alpha_composite(logo, ((L - 340) // 2, 430))
-    d = ImageDraw.Draw(fond)
-    y = 850
-    for ligne in couper(titre, police(76), L - 160):
-        d.text((L // 2, y), ligne, font=police(76), fill="white", anchor="mm")
-        y += 92
-    d.rounded_rectangle((140, y + 60, L - 140, y + 200), 70, fill=OR)
-    d.text((L // 2, y + 130), appel, font=police(58), fill=(12, 14, 40), anchor="mm")
-    d.text((L // 2, y + 300), "makcisscapital.com", font=police(56), fill="white", anchor="mm")
+    y = 900
+    for ligne in couper(titre, police(70), L - 160)[:3]:
+        d.text((L // 2, y), ligne, font=police(70), fill="white", anchor="mm")
+        y += 88
+    d.rounded_rectangle((140, y + 50, L - 140, y + 180), 65, fill="white")
+    d.text((L // 2, y + 115), appel, font=police(52), fill=NUIT, anchor="mm")
+    d.text((L // 2, y + 270), "makcisscapital.com", font=police(52), fill="white", anchor="mm")
+    d.text((L // 2, H - 150), MOTS[langue]["ia"], font=police(32), fill=(170, 176, 210), anchor="mm")
     return fond.convert("RGB")
 
 
-def affiche(img, titre, sous_titre, chemin):
-    """Image carrée-portrait 1080x1350 pour Instagram, Facebook, WhatsApp."""
-    w, h = 1080, 1350
-    base = couvrir(img, w, h).convert("RGBA")
-    base.alpha_composite(degrade(w, h, int(h * 0.42)))
-    bandeau_marque(base)
-    d = ImageDraw.Draw(base)
-    f = police(84)
-    lignes = couper(titre, f, w - 140)[:3]
-    y = h - 260 - len(lignes) * 98
-    for ligne in lignes:
-        d.text((70, y), ligne, font=f, fill="white", stroke_width=3, stroke_fill=(12, 14, 40))
-        y += 98
-    d.text((70, y + 10), sous_titre, font=police(46), fill=OR)
-    d.text((70, h - 110), "makcisscapital.com", font=police(46), fill="white")
-    base.convert("RGB").save(chemin, "JPEG", quality=86)
+_moteur_voix = None
 
 
-def monter(images, textes, titre, appel, video, poster, sous_titre):
+def parler(texte, voix):
+    global _moteur_voix
+    if _moteur_voix is None:
+        from kokoro_onnx import Kokoro
+        _moteur_voix = Kokoro(str(VOIX_DIR / "kokoro-v1.0.int8.onnx"), str(VOIX_DIR / "voices-v1.0.bin"))
+    nom, lg, vitesse = voix
+    son, hz = _moteur_voix.create(texte, voice=nom, speed=vitesse, lang=lg)
+    return son, hz
+
+
+def monter(s, video, audio, poster):
+    langue, voix = s["langue"], (VOIX if s["type"] == "journal" else VOIX_PUB)[s["langue"]]
     tmp = Path(tempfile.mkdtemp())
     try:
-        entrees, filtres = [], []
-        n = len(images)
-        for i, (img, texte) in enumerate(zip(images, textes)):
-            fond = couvrir(img, L * 2, H * 2)  # double taille : le zoom lent reste net
-            fond.save(tmp / f"fond{i}.jpg", quality=90)
-            calque_scene(texte, titre, i, n).save(tmp / f"calque{i}.png")
-            entrees += ["-loop", "1", "-t", str(DUREE_SCENE), "-i", str(tmp / f"fond{i}.jpg"), "-i", str(tmp / f"calque{i}.png")]
-            images_scene = int(DUREE_SCENE * FPS)
-            sens = "1+0.10*on/%d" % images_scene if i % 2 == 0 else "1.10-0.10*on/%d" % images_scene
-            filtres.append(f"[{2*i}:v]zoompan=z='{sens}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d={images_scene}:s={L}x{H}:fps={FPS}[z{i}];"
-                           f"[z{i}][{2*i+1}:v]overlay=0:0,format=yuv420p,fade=t=in:st=0:d=0.25,fade=t=out:st={DUREE_SCENE-0.25}:d=0.25,trim=duration={DUREE_SCENE},setpts=PTS-STARTPTS[s{i}]")
-        image_fin(titre, appel).save(tmp / "fin.jpg", quality=92)
-        k = 2 * n
-        entrees += ["-loop", "1", "-t", str(DUREE_FIN), "-i", str(tmp / "fin.jpg")]
-        filtres.append(f"[{k}:v]scale={L}:{H},fps={FPS},format=yuv420p,fade=t=in:st=0:d=0.3,trim=duration={DUREE_FIN},setpts=PTS-STARTPTS[s{n}]")
-        entrees += ["-f", "lavfi", "-t", str(n * DUREE_SCENE + DUREE_FIN), "-i", "anullsrc=r=44100:cl=stereo"]
-        filtres.append("".join(f"[s{i}]" for i in range(n + 1)) + f"concat=n={n+1}:v=1:a=0[v]")
-        cmd = ["ffmpeg", "-y", "-loglevel", "error", *entrees, "-filter_complex", ";".join(filtres),
-               "-map", "[v]", "-map", f"{k+1}:a", "-c:v", "libx264", "-preset", "veryfast", "-crf", "25", "-pix_fmt", "yuv420p",
-               "-c:a", "aac", "-b:a", "64k", "-shortest", "-movflags", "+faststart", str(video)]
-        subprocess.run(cmd, check=True, timeout=600)
-        affiche(images[0], titre, sous_titre, poster)
+        scenes = s["scenes"] + [{"dit": s.get("dit_fin", MOTS[langue]["fin"]), "fin": True}]
+        sons, durees, hz = [], [], 24000
+        for sc in scenes:
+            son, hz = parler(sc["dit"], voix)
+            n = int(np.ceil(max(len(son) / hz + 0.45, 2.2) * FPS))          # la scène dure exactement le temps de la phrase
+            sons.append(np.concatenate([np.zeros(int(0.12 * hz)), son, np.zeros(n * hz // FPS)])[: n * hz // FPS])
+            durees.append(n)
+        sf.write(tmp / "voix.wav", np.concatenate(sons), hz)
+        morceaux = []
+        for i, (sc, n) in enumerate(zip(scenes, durees)):
+            sortie = tmp / f"s{i}.mp4"
+            if sc.get("fin"):
+                image_fin(s["titre"], s["appel"], langue).save(tmp / "fin.png")
+                filtre, entrees = f"[0:v]fps={FPS},format=yuv420p,fade=t=in:st=0:d=0.25[v]", ["-loop", "1", "-i", str(tmp / "fin.png")]
+            else:
+                fond_scene(sc.get("image"), sc.get("genre", "photo")).resize((L * 2, H * 2), Image.LANCZOS).save(tmp / f"f{i}.jpg", quality=92)
+                calque_scene(sc, i, len(scenes) - 1, s["etiquette"], langue).save(tmp / f"c{i}.png")
+                z = f"1+0.05*on/{n}" if i % 2 == 0 else f"1.05-0.05*on/{n}"
+                filtre = (f"[0:v]zoompan=z='{z}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d={n}:s={L}x{H}:fps={FPS}[z];[z][1:v]overlay=0:0,format=yuv420p,fade=t=in:st=0:d=0.2[v]")
+                entrees = ["-i", str(tmp / f"f{i}.jpg"), "-i", str(tmp / f"c{i}.png")]
+            subprocess.run(["ffmpeg", "-y", "-loglevel", "error", *entrees, "-filter_complex", filtre, "-map", "[v]", "-frames:v", str(n), "-c:v", "libx264", "-preset", "veryfast", "-crf", "26", "-pix_fmt", "yuv420p", str(sortie)], check=True, timeout=400)
+            morceaux.append(f"file '{sortie}'")
+        (tmp / "liste.txt").write_text("\n".join(morceaux))
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(tmp / "voix.wav"), "-af", "highpass=f=70,acompressor=threshold=-20dB:ratio=3:attack=8:release=160,loudnorm=I=-15:TP=-1.5:LRA=7", "-ar", "44100", "-c:a", "aac", "-b:a", "96k", "-movflags", "+faststart", str(audio)], check=True, timeout=200)
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", str(tmp / "liste.txt"), "-i", str(audio), "-map", "0:v", "-map", "1:a", "-c", "copy", "-movflags", "+faststart", str(video)], check=True, timeout=200)
+        sc = s["scenes"][0]
+        fond = fond_scene(sc.get("image"), sc.get("genre", "photo")).convert("RGBA")
+        fond.alpha_composite(calque_scene({**sc, "texte": s["titre"]}, 0, 1, s["etiquette"], langue))
+        fond.convert("RGB").resize((720, 1280), Image.LANCZOS).save(poster, "JPEG", quality=82)
+        return round(sum(durees) / FPS, 1)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 
 
 def telecharger_image(url):
-    import io
     return Image.open(io.BytesIO(lire(url, timeout=60))).convert("RGB")
 
 
-def sujets_kits(deja):
-    try:
-        kits = json.loads(lire(MOTEUR + "/api/kits", accept="application/json")).get("kits", [])
-    except Exception as e:  # le moteur peut être indisponible : on réessaiera au prochain passage
-        print("kits indisponibles :", e)
-        return []
-    out = []
-    for k in kits:
-        if "kit-" + k["id"] in deja:
-            continue
-        out.append({"id": "kit-" + k["id"], "type": "fonction", "titre": k["titre"], "icone": k.get("icone", "✨"), "lien": k.get("lien", ""),
-                    "legende": k.get("legende", ""), "hashtags": k.get("hashtags", ""), "appel": "Inscription gratuite",
-                    "sous_titre": "Inscription gratuite", "textes": [s["texte"] for s in k["scenes"]],
-                    "images": [MOTEUR + s["image"] for s in k["scenes"]]})
-    return out
-
-
-def sujets_produits(deja):
+def lire_sb(chemin):
     cle = cle_publique()
-    if not cle:
+    req = urllib.request.Request(SB + "/rest/v1/" + chemin, headers={"apikey": cle, "Authorization": "Bearer " + cle, "Accept": "application/json", "User-Agent": "MAKCISS-usine"})
+    with urllib.request.urlopen(req, timeout=60) as r:
+        return json.loads(r.read())
+
+
+# ---------- 1. Le journal du marché ----------
+JOURS = {"fr": ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"], "es": ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"]}
+MOIS = {"fr": "janvier février mars avril mai juin juillet août septembre octobre novembre décembre".split(), "es": "enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre".split()}
+SECTEUR_ES = {"machines et équipements": "maquinaria y equipos", "agriculture et matières premières": "agricultura y materias primas", "maison et mobilier": "hogar y mobiliario", "agroalimentaire": "alimentación", "textile et mode": "textil y moda",
+              "cosmétiques et beauté": "cosmética y belleza", "électronique": "electrónica", "automobile et pièces": "automóvil y recambios", "matériaux de construction": "materiales de construcción"}
+ILL = {"une": 17, "achats": 21, "avis": 20, "change": 27, "omc": 16}
+INTERDIT = re.compile(r"arme|munition|militaire|blind|missile|explosi|défense|police", re.I)
+
+
+def ill(n):
+    try:
+        return telecharger_image(MOTEUR + "/img/ex/ex-%04d.jpg" % ILL[n])
+    except Exception:
+        return None
+
+
+def nombre(x, langue, d=2):
+    t = f"{x:,.{d}f}".replace(",", " ")
+    return t.replace(".", ",")
+
+
+def journaux(deja):
+    auj = datetime.now(ZoneInfo("Europe/Madrid"))
+    if auj.hour < 5:
         return []
-    h = {"apikey": cle, "Authorization": "Bearer " + cle}
-    out = []
-
-    def lire_sb(chemin):
-        import urllib.request
-        req = urllib.request.Request(SB + "/rest/v1/" + chemin, headers={**h, "Accept": "application/json", "User-Agent": "MAKCISS-usine"})
-        with urllib.request.urlopen(req, timeout=60) as r:
-            return json.loads(r.read())
-
-    try:
-        for p in lire_sb("produits?select=id,titre,prix,devise,unite,photos&statut=eq.publie&order=cree_le.desc&limit=12"):
-            if "produit-" + p["id"] in deja or not p.get("photos"):
+    a_faire = [g for g in ("fr", "es") if f"journal-{auj:%Y-%m-%d}-{g}" not in deja]
+    if not a_faire:
+        return []
+    actus = lire_sb("tv_actus?select=type,titre,texte,source,cree_le&order=cree_le.desc&limit=120")
+    taux = json.loads((RACINE / "data" / "devises.json").read_text(encoding="utf-8"))
+    opps = []
+    for a in actus:
+        m = re.match(r"(\d+) achats publics en (.+) cette semaine", a["titre"]) if a["type"] == "opportunites" else None
+        p = re.search(r"dans (\d+) pays", a["texte"] or "")
+        if m and p and not any(o[1] == m.group(2) for o in opps):
+            opps.append((int(m.group(1)), m.group(2), int(p.group(1))))
+    opps.sort(reverse=True)
+    k = auj.timetuple().tm_yday
+    opps = opps[k % max(1, len(opps)):] + opps[: k % max(1, len(opps))]
+    avis = []
+    for a in actus:
+        m = re.match(r"(.+?) : (.+?) achète — (.+)", a["titre"]) if a["type"] == "achat" else None
+        if m and not INTERDIT.search(a["titre"]) and len(m.group(3)) < 70 and len(m.group(2)) < 48 and not any(v[0] == m.group(1) for v in avis):
+            q = re.search(r"avant le (\d\d)/(\d\d)/(\d{4})", a["texte"] or "")
+            if q and datetime(int(q[3]), int(q[2]), int(q[1])) < datetime.now() + timedelta(days=5):
                 continue
-            photos = [SB + "/storage/v1/object/public/produits/" + urllib.parse.quote(x) for x in p["photos"][:4]]
-            prix = f"{float(p['prix']):,.0f} {p['devise']}".replace(",", " ") + (f" / {p['unite']}" if p.get("unite") else "")
-            textes = [p["titre"], prix, "Vendeur vérifié", "Commandez sur MAKCISS"]
-            out.append({"id": "produit-" + p["id"], "type": "produit", "produit_id": p["id"], "titre": p["titre"][:60], "icone": "🛍️",
-                        "lien": "produit.html?id=" + p["id"], "legende": f"{p['titre']} — {prix}. Vendeur vérifié, paiement direct au vendeur. Commandez sur makcisscapital.com",
-                        "hashtags": "#MAKCISS #MAXISTV #bonplan #shopping", "appel": "Commander", "sous_titre": prix,
-                        "textes": textes, "images": [photos[i % len(photos)] for i in range(4)]})
-    except Exception as e:
-        print("produits indisponibles :", e)
-    try:
-        for p in lire_sb("produits_partenaires?select=id,titre,prix,devise,image,partenaire_nom&statut=eq.publie&order=maj_le.desc&limit=12"):
-            if "partenaire-" + p["id"] in deja or not p.get("image"):
-                continue
-            prix = f"{float(p['prix']):,.2f} {p.get('devise') or 'EUR'}".replace(",", " ") if p.get("prix") is not None else "Voir le prix"
-            nom = p.get("partenaire_nom") or "notre partenaire"
-            out.append({"id": "partenaire-" + p["id"], "type": "partenaire", "titre": p["titre"][:60], "icone": "🤝", "lien": "catalogue.html",
-                        "legende": f"{p['titre']} — {prix}, chez {nom}, boutique partenaire de MAKCISS CAPITAL. makcisscapital.com",
-                        "hashtags": "#MAKCISS #partenaire #shopping", "appel": "Voir le produit", "sous_titre": prix,
-                        "textes": [p["titre"], prix, "Chez " + nom, "Sur makcisscapital.com"], "images": [p["image"]] * 4})
-    except Exception as e:
-        print("partenaires indisponibles :", e)
+            qui = re.sub(r"\b(De|Du|Des|La|Le|Les|Et|D|L)\b", lambda x: x.group(0).lower(), m.group(2).title()) if m.group(2).isupper() else m.group(2)
+            qui = qui[0].upper() + qui[1:]
+            avis.append((m.group(1), qui, m.group(3), f"{int(q[1])} {MOIS['fr'][int(q[2]) - 1]}" if q else ""))
+    t, out = taux["taux"], []
+    for g in a_faire:
+        d = f"{JOURS[g][auj.weekday()]} {auj.day} {'de ' if g == 'es' else ''}{MOIS[g][auj.month - 1]}"
+        fr, sc = g == "fr", []
+        sc.append({"texte": "Le journal du marché" if fr else "Las noticias del mercado", "sur": d.capitalize(), "genre": "plein", "image": ill("une"),
+                   "dit": f"Bienvenue sur Maxis TV. Voici le journal du marché du {d}." if fr else f"Bienvenido a Maxis TV. Estas son las noticias del mercado del {d}."})
+        for nb, sect, pays in opps[: 2 if fr else 3]:
+            s2 = sect if fr else SECTEUR_ES.get(sect.lower())
+            if s2:
+                sc.append({"texte": f"{nb} achats publics : {s2}" if fr else f"{nb} compras públicas: {s2}", "sur": f"{pays} pays" if fr else f"{pays} países", "genre": "plein", "image": ill("achats"), "source": "Journaux officiels, 7 jours" if fr else "Boletines oficiales, 7 días",
+                           "dit": f"Cette semaine, nos radars ont relevé {nb} achats publics en {s2}, dans {pays} pays." if fr else f"Esta semana, nuestros radares han encontrado {nb} compras públicas de {s2}, en {pays} países."})
+        if fr:
+            for pays, qui, quoi, fin in avis[:2]:
+                sc.append({"texte": quoi[0].upper() + quoi[1:], "sur": f"{pays} · {qui}"[:44], "genre": "plein", "image": ill("avis"), "source": "Avis officiel d’achat public",
+                           "dit": f"{pays}. {qui} veut acheter : {quoi}." + (f" Réponse avant le {fin}." if fin else "")})
+        usd, xof = t["USD"], t["XOF"]
+        sc.append({"texte": f"1 € = {nombre(usd, g, 3)} $  ·  {nombre(xof, g, 0)} F CFA", "sur": "Les devises du jour" if fr else "Las divisas del día", "genre": "plein", "image": ill("change"), "source": ("Banque centrale européenne, " if fr else "Banco Central Europeo, ") + taux.get("date_bce", ""),
+                   "dit": (f"Côté change : un euro vaut {int(usd)} dollar {round(usd % 1 * 100):02d}, et {int(round(xof))} francs CFA." if fr else f"En divisas: un euro vale {int(usd)} dólar con {round(usd % 1 * 100):02d}, y {int(round(xof))} francos CFA.")})
+        if len(sc) < 4:
+            continue
+        titre = f"Le journal du marché, {d}" if fr else f"Las noticias del mercado, {d}"
+        out.append({"id": f"journal-{auj:%Y-%m-%d}-{g}", "type": "journal", "langue": g, "titre": titre, "etiquette": "Actualités" if fr else "Noticias", "appel": "Vendre à ces acheteurs" if fr else "Vender a estos compradores", "lien": "radar-vip.html",
+                    "legende": titre + ". " + ("Achats publics et devises, sources officielles." if fr else "Compras públicas y divisas, fuentes oficiales."), "hashtags": "#MAXISTV #MAKCISS", "scenes": sc,
+                    "dit_fin": "Vous vendez ces produits ? " + MOTS[g]["fin"] if fr else "¿Vendes estos productos? " + MOTS[g]["fin"]})
     return out
 
 
-# Vidéos de départ : montées avec les images publicitaires déjà dessinées par l'IA (galerie MAKCISS),
-# pour que les premières vidéos existent sans attendre la ration d'IA du jour. Textes écrits à la main, vrais.
-def U(n):
-    return MOTEUR + "/img/ex/ex-%04d.jpg" % n
-DEPART = [
-    ("depart-acheter", "Acheter en 4 gestes", "🛒", "app.html#inscription", [19, 25, 27, 29], ["Cherchez votre produit", "Commandez en un toucher", "Payez le vendeur directement", "Recevez votre colis"]),
-    ("depart-vendre", "Votre boutique dans votre téléphone", "🏪", "app.html#inscription-vendeur", [18, 26, 28, 22], ["Photographiez votre produit", "Mettez votre prix", "Les acheteurs vous écrivent", "Inscription gratuite"]),
-    ("depart-livreur", "Devenez livreur MAKCISS", "🛵", "livrer.html", [15, 29, 28, 27], ["Inscrivez-vous gratuitement", "Livrez près de chez vous", "Confirmez par photo", "Chaque livraison est suivie"]),
-    ("depart-maxistv", "MAXIS TV : le marché en vidéo", "📺", "tv.html", [23, 24, 30, 28], ["Le marché du monde en vidéo", "Partout avec vous", "En famille", "Regardez, partagez, achetez"]),
-    ("depart-fournisseurs", "Fournisseurs : trouvez des acheteurs", "🏭", "app.html#inscription-vendeur", [21, 20, 16, 17], ["Nos radars lisent les achats publics", "On trouve ceux qui vous concernent", "On vous met en relation", "Vous vendez en grande quantité"]),
+# ---------- 2. Les produits réellement en vente ----------
+PAYS_ES = {"France": "Francia", "Espagne": "España", "Belgique": "Bélgica", "Allemagne": "Alemania", "Italie": "Italia", "Portugal": "Portugal"}
+SAUTER = re.compile(r"^(modèle|livraison|contenu|attention|mat|taille|delivery|material|atenci|longitud|ancho|largeur|longueur)", re.I)
+
+
+def phrases(desc):
+    out = []
+    for x in re.split(r"\n+", desc or ""):
+        x = re.sub(r"\s*:.*$", "", x).strip().rstrip(".") if len(x) > 80 and ":" in x else x.strip().rstrip(".")
+        if x and not SAUTER.match(x) and 12 < len(x) < 110:
+            out.append(x)
+    return out[:2]
+
+
+def cle_produit(p):
+    return f"{p['id']}-{round(float(p['prix']) * 100)}"
+
+
+def produits(deja, en_vente):
+    out = []
+    for p in en_vente:
+        photos, pays = p.get("photos") or [], (p.get("pays_livraison") or [""])[0]
+        if not photos or p["devise"] != "EUR":
+            continue
+        for g in ("fr", "es"):
+            ident = f"produit-{cle_produit(p)}-{g}"
+            if ident in deja:
+                continue
+            titre, desc = p["titre"], p["description"]
+            if g == "es":
+                req = urllib.request.Request(SB + "/rest/v1/rpc/produit_traduit", data=json.dumps({"p_id": p["id"], "p_langue": "es"}).encode(), headers={"apikey": cle_publique(), "Content-Type": "application/json", "User-Agent": "MAKCISS-usine"})
+                tr = json.loads(urllib.request.urlopen(req, timeout=60).read())
+                if not tr:
+                    continue
+                titre, desc = tr["titre"], tr["description"]
+            fr, prix = g == "fr", float(p["prix"])
+            e, c = int(prix), round(prix % 1 * 100)
+            dit = (f"{e} euros" + (f" {c:02d}" if c else "")) if fr else (f"{e} euros" + (f" con {c:02d}" if c else ""))
+            pp = pays if fr else PAYS_ES.get(pays, pays)
+            compris = p.get("vendeur_type") == "proprietaire"
+            im = [telecharger_image(SB + "/storage/v1/object/public/produits/" + urllib.parse.quote(x)) for x in photos[:5]]
+            sc = [{"texte": titre, "dit": titre + ".", "image": im[0]}]
+            for n, x in enumerate(phrases(desc)):
+                sc.append({"texte": x, "dit": x + ".", "image": im[(n + 1) % len(im)]})
+            sc.append({"texte": f"{e},{c:02d} €" if c else f"{e} €", "sur": ((f"Livraison comprise · {pp}" if fr else f"Envío incluido · {pp}") if compris else ("Livraison : " if fr else "Envío: ") + pp) if pp else "", "image": im[min(3, len(im) - 1)],
+                       "dit": dit + ((f", livraison comprise en {pp}." if fr else f", envío incluido a {pp}.") if compris and pp else ".")})
+            if compris:
+                sc.append({"texte": "Réservez sans rien payer maintenant" if fr else "Reserva sin pagar nada ahora", "dit": "Réservez en ligne, sans rien payer maintenant." if fr else "Reserva en línea, sin pagar nada ahora.", "image": im[-1]})
+            out.append({"id": ident, "type": "produit", "langue": g, "produit_id": p["id"], "titre": titre[:60], "etiquette": "Publicité" if fr else "Publicidad", "appel": "Voir le produit" if fr else "Ver el producto", "lien": "produit.html?id=" + p["id"],
+                        "legende": f"{titre} — {e},{c:02d} €. makcisscapital.com", "hashtags": "#MAXISTV #MAKCISS", "scenes": sc})
+    return out
+
+
+# ---------- 3. Nos publicités, avec de vrais écrans ----------
+MAISON = [
+    ("vendre", "app.html#inscription-vendeur", {"fr": ("Vendez avec MAKCISS", "Ouvrir ma boutique", [("accueil", "Votre espace vendeur", "Vous avez des produits, mais pas assez de clients ?"), ("ajouter", "Une photo, un prix", "Ajoutez une photo, un prix, et votre boutique est prête."), ("ventes", "Payé avant l’envoi", "Le client vous paie directement. Vous confirmez l’argent, puis vous envoyez."), ("accueil", "Gratuit pour commencer", "C’est gratuit pour commencer. La commission vient seulement quand la vente est livrée.")]),
+        "es": ("Vende con MAKCISS", "Abrir mi tienda", [("accueil", "Tu espacio de vendedor", "¿Tienes productos, pero te faltan clientes?"), ("ajouter", "Una foto, un precio", "Añade una foto, un precio, y tu tienda está lista."), ("ventes", "Cobras antes de enviar", "El cliente te paga directamente. Confirmas el dinero y luego envías."), ("accueil", "Gratis para empezar", "Empezar es gratis. La comisión llega solo cuando la venta está entregada.")])}),
+    ("commerce", "petit-commerce.html", {"fr": ("Votre commerce dans votre téléphone", "Essayer gratuitement", [("carnet", "Votre carnet de ventes", "Vous avez un petit commerce ? Notez vos ventes dans votre téléphone."), ("carnet", "Qui vous doit de l’argent", "Voyez tout de suite qui vous doit de l’argent, et depuis quand."), ("outils", "Reçus, bénéfice, change", "Faites un reçu, calculez votre bénéfice, convertissez une monnaie.")]),
+        "es": ("Tu comercio en tu móvil", "Probar gratis", [("carnet", "Tu cuaderno de ventas", "¿Tienes un pequeño comercio? Anota tus ventas en el móvil."), ("carnet", "Quién te debe dinero", "Mira al momento quién te debe dinero, y desde cuándo."), ("outils", "Recibos, ganancia, cambio", "Haz un recibo, calcula tu ganancia, convierte una moneda.")])}),
+    ("metiers", "app.html#inscription", {"fr": ("Chacun son espace", "Créer mon compte", [("espaces", "Acheteur, vendeur, livreur", "Sur MAKCISS CAPITAL, chaque métier a son espace."), ("usine", "Fournisseur, usine", "Le vendeur trouve des clients. Le fournisseur trouve des vendeurs. L’usine vend sa production."), ("espaces", "Tout le marché, ensemble", "Choisissez votre métier, et entrez dans le marché.")]),
+        "es": ("Cada uno, su espacio", "Crear mi cuenta", [("espaces", "Comprador, vendedor, repartidor", "En MAKCISS CAPITAL, cada oficio tiene su espacio."), ("usine", "Proveedor, fábrica", "El vendedor encuentra clientes. El proveedor encuentra vendedores. La fábrica vende su producción."), ("espaces", "Todo el mercado, unido", "Elige tu oficio y entra en el mercado.")])}),
 ]
 
 
-def sujets_depart(deja):
-    return [{"id": i, "type": "fonction", "titre": t, "icone": ic, "lien": l, "appel": "Inscription gratuite", "sous_titre": "Inscription gratuite",
-             "legende": t + " — " + " · ".join(tx) + ". makcisscapital.com", "hashtags": "#MAKCISS #MAXISTV #commerce #entrepreneur #afrique #vendre #acheter",
-             "textes": tx, "images": [U(n) for n in ims]} for i, t, ic, l, ims, tx in DEPART if i not in deja]
+def maison(deja):
+    out = []
+    for code, lien, langues in MAISON:
+        for g, (titre, appel, scenes) in langues.items():
+            ident = f"maison-{code}-v1-{g}"
+            if ident in deja:
+                continue
+            sc = [{"texte": t, "dit": dit, "genre": "ecran", "image": Image.open(ECRANS / f"{g}-{e}.jpg").convert("RGB")} for e, t, dit in scenes]
+            out.append({"id": ident, "type": "maison", "langue": g, "titre": titre, "etiquette": "MAKCISS CAPITAL", "appel": appel, "lien": lien, "legende": titre + ". makcisscapital.com", "hashtags": "#MAXISTV #MAKCISS", "scenes": sc})
+    return out
 
 
 def main():
     SORTIE.mkdir(parents=True, exist_ok=True)
     index = json.loads(INDEX.read_text(encoding="utf-8")) if INDEX.exists() else []
-    deja = {e["id"] for e in index}
-    a_faire = (sujets_produits(deja) + sujets_kits(deja) + sujets_depart(deja))[:MAX_PAR_PASSAGE]
-    faits = 0
-    for s in a_faire:
+    en_vente = lire_sb("produits?select=id,titre,description,prix,devise,photos,pays_livraison,vendeur_type&statut=eq.publie&order=cree_le.desc&limit=60")
+    # Ce qui n'est plus vrai s'en va : anciennes vidéos sans voix, produit retiré, ancien prix, journal de plus de 7 jours
+    vivants, limite = {cle_produit(p) for p in en_vente}, f"journal-{datetime.now(ZoneInfo('Europe/Madrid')) - timedelta(days=7):%Y-%m-%d}"
+    vrai = lambda e: bool(e.get("voix")) and (e["type"] == "maison" or (e["type"] == "journal" and e["id"] >= limite) or (e["type"] == "produit" and e["id"][8:-3] in vivants))
+    index = [e for e in index if vrai(e)]
+    deja, a_faire = {e["id"] for e in index}, []
+    for source in (lambda: journaux(deja), lambda: maison(deja), lambda: produits(deja, en_vente)):
         try:
-            images = [telecharger_image(u) for u in s["images"]]
-            nom = re.sub(r"[^a-z0-9-]", "", s["id"].lower())[:60]
-            monter(images, s["textes"], s["titre"], s["appel"], SORTIE / f"{nom}.mp4", SORTIE / f"{nom}.jpg", s["sous_titre"])
-            entree = {k: s[k] for k in ("id", "type", "titre", "icone", "lien", "legende", "hashtags") if k in s}
-            entree.update({"video": f"tv/ia/{nom}.mp4", "image": f"tv/ia/{nom}.jpg", "duree": round(len(images) * DUREE_SCENE + DUREE_FIN, 1),
-                           "produit_id": s.get("produit_id"), "cree": maintenant()})
-            index.insert(0, entree)
-            faits += 1
-            print("monté :", s["id"])
+            a_faire += source()
         except Exception as e:
-            print("échec", s["id"], ":", e)
-    # On garde les 30 dernières : les plus anciennes sont soit publiées (copie dans MAXIS TV), soit dépassées.
-    for vieux in index[GARDER:]:
-        for cle in ("video", "image"):
-            (RACINE / vieux[cle]).unlink(missing_ok=True)
-    index = index[:GARDER]
+            print("source en échec :", repr(e))
+    faits = 0
+    for s in a_faire[:MAX_PAR_PASSAGE]:
+        nom = re.sub(r"[^a-z0-9-]", "", s["id"].lower())[:80]
+        try:
+            duree = monter(s, SORTIE / f"{nom}.mp4", SORTIE / f"{nom}.m4a", SORTIE / f"{nom}.jpg")
+            index.insert(0, {**{k: s[k] for k in ("id", "type", "langue", "titre", "lien", "appel", "legende", "hashtags")}, "produit_id": s.get("produit_id"), "video": f"tv/ia/{nom}.mp4", "voix": f"tv/ia/{nom}.m4a", "image": f"tv/ia/{nom}.jpg", "duree": duree, "cree": maintenant()})
+            faits += 1
+            print("monté :", s["id"], duree, "s")
+        except Exception as e:
+            print("échec", s["id"], ":", repr(e))
+    gardes = {Path(e[k]).name for e in index for k in ("video", "voix", "image")}
+    for f in SORTIE.iterdir():
+        if f.name not in gardes:
+            f.unlink()
     INDEX.write_text(json.dumps(index, ensure_ascii=False, indent=1), encoding="utf-8")
-    print(f"{faits} vidéo(s) montée(s), {len(index)} prête(s)")
+    print(f"{faits} vidéo(s) montée(s), {len(index)} à l'antenne")
 
 
 if __name__ == "__main__":
