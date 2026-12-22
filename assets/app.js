@@ -349,11 +349,22 @@ async function vueAccueil() {
 }
 
 // ---------- Connexion / inscription ----------
+// Pays proposés à l'inscription (le nom est gardé tel quel dans le profil) et leur indicatif téléphonique
+const PAYS_INSCRIPTION = [['Espagne', '+34'], ['France', '+33'], ['Belgique', '+32'], ['Luxembourg', '+352'], ['Suisse', '+41'], ['Allemagne', '+49'], ['Italie', '+39'], ['Portugal', '+351'], ['Royaume-Uni', '+44'], ['États-Unis', '+1'], ['Canada', '+1'],
+  ['Mali', '+223'], ['Sénégal', '+221'], ['Côte d’Ivoire', '+225'], ['Burkina Faso', '+226'], ['Niger', '+227'], ['Guinée', '+224'], ['Mauritanie', '+222'], ['Togo', '+228'], ['Bénin', '+229'], ['Cameroun', '+237'], ['Gabon', '+241'], ['Congo', '+242'], ['RD Congo', '+243'],
+  ['Maroc', '+212'], ['Algérie', '+213'], ['Tunisie', '+216'], ['Nigeria', '+234'], ['Ghana', '+233'], ['Chine', '+86'], ['Inde', '+91'], ['Turquie', '+90'], ['Émirats arabes unis', '+971'], ['Brésil', '+55']];
+function champMotDePasse(nouveau) {
+  const inp = h('input', {name: 'motdepasse', type: 'password', required: true, minlength: 8, autocomplete: nouveau ? 'new-password' : 'current-password'});
+  const oeil = h('button', {type: 'button', class: 'mdp-oeil', 'aria-label': 'Afficher le mot de passe', onclick: () => {
+    const vu = inp.type === 'text'; inp.type = vu ? 'password' : 'text'; oeil.setAttribute('aria-label', vu ? 'Afficher le mot de passe' : 'Cacher le mot de passe'); oeil.replaceChildren(iconePro(vu ? 'oeil' : 'croix'));
+  }}, iconePro('oeil'));
+  return h('label', {}, 'Mot de passe', h('span', {class: 'mdp-champ'}, inp, oeil), nouveau ? h('span', {class: 'aide'}, 'Au moins 8 caractères.') : null);
+}
 function afficherConnexion(mode = 'connexion', message, rolePrevu) {
   const msg = h('div');
   if (message) msg.append(message);
   const champs = mode === 'inscription' ? [
-    h('fieldset', {style: 'border:0;padding:0;margin:0'}, h('legend', {style: 'font-weight:700;margin-bottom:.4rem'}, 'Je suis'),
+    h('fieldset', {style: 'border:0;padding:0;margin:0'}, h('legend', {class: 'etape-form'}, h('span', {}, '1'), 'Je suis'),
       h('div', {class: 'choix-roles roles-images roles-cinq'}, [['client', 'catalogue', 'J’achète'], ['vendeur', 'vendre', 'Je vends'], ['fournisseur', 'usine', 'Fournisseur, usine'], ['partenaire', 'accord', 'Partenaire'], ['livreur', 'livrer', 'Je livre']].map(([r, ic, l]) =>
         h('label', {}, h('input', {type: 'radio', name: 'role', value: r, checked: r === (rolePrevu || 'client'), onchange: () => {
           const c = form.querySelector('.champ-entreprise'), entreprise = ['fournisseur', 'partenaire'].includes(r);
@@ -364,10 +375,24 @@ function afficherConnexion(mode = 'connexion', message, rolePrevu) {
       h('p', {class: 'aide aide-entreprise', hidden: !['fournisseur', 'partenaire'].includes(rolePrevu)}, 'Fournisseurs et partenaires : après l’inscription, vous envoyez la preuve de votre entreprise (registre du commerce, licence ou facture à son nom). MAKCISS la vérifie.'),
       h('button', {type: 'button', class: 'bouton-exemple', onclick: () => ouvrirGuide(PARCOURS_ROLE[(form.querySelector('input[name=role]:checked') || {}).value || 'client'])},
         icone('aide'), 'Voir l’exemple en images')),
+    h('h3', {class: 'etape-form'}, h('span', {}, '2'), 'Mon compte'),
+    h('label', {}, 'Email', h('input', {name: 'email', type: 'email', required: true, autocomplete: 'email'})),
+    champMotDePasse(true),
+    h('h3', {class: 'etape-form'}, h('span', {}, '3'), 'Mes informations'),
     h('label', {}, 'Nom complet', h('input', {name: 'nom', required: true, autocomplete: 'name'})),
-    h('label', {}, 'Téléphone avec indicatif', h('input', {name: 'telephone', type: 'tel', placeholder: '+34 600 000 000', autocomplete: 'tel'})),
-    h('label', {}, 'Pays', h('input', {name: 'pays', required: true, autocomplete: 'country-name'})),
+    (() => {
+      const devine = (navigator.language || '').toLowerCase().startsWith('es') ? 'Espagne' : (navigator.language || '').toLowerCase() === 'fr-fr' ? 'France' : '';
+      const autre = h('input', {name: 'pays_autre', placeholder: 'Votre pays', hidden: true, 'aria-label': 'Votre pays'});
+      const sel = h('select', {name: 'pays', required: true, autocomplete: 'country-name', onchange: () => {
+        autre.hidden = sel.value !== 'autre'; autre.required = sel.value === 'autre';
+        const ind = (PAYS_INSCRIPTION.find(p => p[0] === sel.value) || [])[1]; const tel = form.querySelector('input[name=telephone]');
+        if (tel) { tel.placeholder = (ind || '+') + ' …'; if (ind && !tel.value.trim()) tel.value = ind + ' '; }
+      }}, h('option', {value: ''}, 'Choisissez votre pays'), PAYS_INSCRIPTION.map(([n]) => h('option', {value: n, selected: n === devine}, n)), h('option', {value: 'autre'}, 'Autre pays'));
+      if (devine) setTimeout(() => sel.dispatchEvent(new Event('change')), 0);
+      return h('label', {}, 'Pays', sel, autre);
+    })(),
     h('label', {}, 'Ville', h('input', {name: 'ville', autocomplete: 'address-level2'})),
+    h('label', {}, 'Téléphone', h('input', {name: 'telephone', type: 'tel', placeholder: '+34 …', autocomplete: 'tel'}), h('span', {class: 'aide'}, 'Avec l’indicatif du pays. Il sert au vendeur ou au livreur pour vous joindre.')),
     h('label', {class: 'champ-entreprise', hidden: !rolePrevu || rolePrevu === 'client'}, ['fournisseur', 'partenaire'].includes(rolePrevu) ? 'Nom de votre entreprise' : 'Nom de votre commerce (facultatif)', h('input', {name: 'entreprise', autocomplete: 'organization', required: ['fournisseur', 'partenaire'].includes(rolePrevu)}))
   ] : [];
   const form = h('form', {class: 'form', onsubmit: async (ev) => {
@@ -381,7 +406,7 @@ function afficherConnexion(mode = 'connexion', message, rolePrevu) {
       } else {
         const {data, error} = await sb.auth.signUp({email: f.get('email'), password: f.get('motdepasse'), options: {
           emailRedirectTo: location.origin + location.pathname,
-          data: {role: f.get('role'), nom: f.get('nom'), telephone: f.get('telephone'), pays: f.get('pays'), ville: f.get('ville'), entreprise: f.get('entreprise'), invite: codeInvite()}}});
+          data: {role: f.get('role'), nom: f.get('nom'), telephone: f.get('telephone'), pays: f.get('pays') === 'autre' ? String(f.get('pays_autre') || '').trim() : f.get('pays'), ville: f.get('ville'), entreprise: f.get('entreprise'), invite: codeInvite()}}});
         if (error) throw error;
         if (!data.session) afficherConnexion('connexion', alerte('Compte créé. Ouvrez le lien reçu par email pour confirmer, puis connectez-vous.', 'ok'));
       }
@@ -395,9 +420,8 @@ function afficherConnexion(mode = 'connexion', message, rolePrevu) {
     bouton.disabled = false;
   }},
     msg, ...champs,
-    h('label', {}, 'Email', h('input', {name: 'email', type: 'email', required: true, autocomplete: 'email'})),
-    h('label', {}, 'Mot de passe', h('input', {name: 'motdepasse', type: 'password', required: true, minlength: 8, autocomplete: mode === 'connexion' ? 'current-password' : 'new-password'}),
-      mode === 'inscription' ? h('span', {class: 'aide'}, 'Au moins 8 caractères.') : null),
+    mode === 'connexion' ? h('label', {}, 'Email', h('input', {name: 'email', type: 'email', required: true, autocomplete: 'email'})) : null,
+    mode === 'connexion' ? champMotDePasse(false) : null,
     h('button', {class: 'bouton bouton-indigo', type: 'submit'}, mode === 'connexion' ? 'Se connecter' : 'Créer mon compte'),
     mode === 'inscription' ? h('p', {class: 'aide'}, 'Avant toute action, chaque compte vérifie son identité : pièce officielle et selfie, contrôlés par MAKCISS CAPITAL. Vos données sont traitées selon notre ', h('a', {href: 'confidentialite.html'}, 'politique de confidentialité'), '.') : null,
     mode === 'connexion' ? h('p', {}, h('button', {type: 'button', class: 'bascule', onclick: async () => {
