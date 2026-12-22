@@ -3826,7 +3826,7 @@ function blocPlan(aller) {
   sb.rpc('plan_du_jour').then(({data: d, error}) => {
     if (error) return z.replaceChildren(alerte(erreurLisible(error)));
     const R = Object.fromEntries((d.recettes || []).map(r => [r.code, r]));
-    const G = [['appels', 'appel', 'Appeler des vendeurs', d.a_appeler + ' à appeler', () => aller('Affaires du Négociateur')], ['annonces', 'partage', 'Partager des annonces', d.a_partager + ' prête(s), plus bas', () => { const e = document.querySelector('.equipe-tache'); if (e) e.scrollIntoView({behavior: 'smooth', block: 'center'}); else toast('L’équipe prépare les prochaines annonces.'); }],
+    const G = [['appels', 'appel', 'Appeler des vendeurs', d.a_appeler + ' à appeler', () => aller('Affaires du Négociateur')], ['annonces', 'partage', 'Partager des annonces', 'Produits et matériel', () => aller('Ventes et publicités')],
       ['demandes', 'loupe', 'Partager « Je cherche »', 'But : 1 demande reçue', () => aller('Ce que les gens cherchent')], ['boutique', 'boutique', 'Mettre un produit en vente', d.cle_cj ? 'Choisir dans la liste CJ' : 'Il manque la clé CJ', () => aller('Produits CJ (vente sans stock)')]].filter(([c]) => R[c]);
     const faits = G.filter(([c]) => R[c].aujourdhui >= R[c].objectif).length;
     const tete = x => h('tr', {}, ...x.map(t => h('th', {scope: 'col'}, t)));
@@ -4062,7 +4062,7 @@ function blocVentes() {
   async function charger() {
     const {data: d, error} = await sb.rpc('ventes_fondateur'); if (error) return z.replaceChildren(alerte(erreurLisible(error)));
     const actives = d.reservations.filter(x => !['livree', 'refusee', 'annulee'].includes(x.statut));
-    z.replaceChildren(...[identite(d.identite, d.reservations.length),
+    z.replaceChildren(...[d.france_payable === false ? h('button', {type: 'button', class: 'ligne-a-faire', onclick: () => { location.hash = '#portefeuille'; }}, h('span', {class: 'ico-a-faire'}, iconePro('billet')), h('span', {}, 'Bizum ne marche qu’avec une banque espagnole. Ajoutez un IBAN ou PayPal pour vendre aussi en France.'), h('span', {class: 'fleche-a-faire'}, '›')) : null, identite(d.identite, d.reservations.length),
       h('div', {class: 'bloc-tete'}, h('h3', {}, iconePro('chariot'), 'Réservations'), h('span', {class: 'pastille-resume'}, actives.length + ' en cours')),
       ...(d.reservations.length ? d.reservations.map(reservation) : [vide('Aucune réservation pour l’instant', 'Partagez une publicité ci-dessous : le client réserve sans créer de compte.')]),
       h('div', {class: 'bloc-tete'}, h('h3', {}, iconePro('porte-voix'), 'Publicités du jour'), h('span', {class: 'pastille-resume'}, d.annonces.length + ' prête(s)')),
@@ -4090,7 +4090,7 @@ function blocVentes() {
           r.statut === 'payee' ? [h('button', {type: 'button', class: 'bouton bouton-petit', onclick: () => copier(adresse, 'Adresse copiée')}, iconePro('liste'), 'Copier l’adresse'), r.sku ? h('button', {type: 'button', class: 'bouton bouton-petit', onclick: () => { copier(r.sku, 'Référence copiée : collez-la dans la recherche CJ'); window.open('https://www.cjdropshipping.com/', '_blank', 'noopener'); }}, iconePro('loupe'), 'Trouver chez CJ') : null, b('commandee', 'camion', 'C’est commandé', 1, 'Avez-vous commandé et payé le produit ?')] : r.statut === 'commandee' ? [b('commandee', 'camion', 'Enregistrer le suivi'), b('livree', 'ok', 'Colis reçu', 1, 'Le client a bien reçu son colis ?')] : [])));
   }
   function publicite(a) {
-    const c = CANAUX[a.canal] || CANAUX.site, lien = location.origin + '/produit.html?id=' + a.produit + '&s=' + a.canal, t = h('textarea', {rows: 5, maxlength: 1500, 'aria-label': 'Texte de la publicité'}, a.texte), photo = (a.photos || [])[0];
+    const c = CANAUX[a.canal] || CANAUX.site, lien = location.origin + '/produit.html?id=' + a.produit + '&s=' + a.canal + (/envío incluido|con envío/.test(a.texte) ? '&l=es' : ''), t = h('textarea', {rows: 5, maxlength: 1500, 'aria-label': 'Texte de la publicité'}, a.texte), photo = (a.photos || [])[0];
     let fichier = null; if (photo && navigator.canShare) fetch(photoPublique(photo)).then(r => r.blob()).then(b => { const f = new File([b], 'produit.' + (b.type.split('/')[1] || 'jpg').replace('jpeg', 'jpg'), {type: b.type}); if (navigator.canShare({files: [f]})) fichier = f; }).catch(() => {});
     const fini = async e => { const {error} = await sb.rpc('annonce_partagee', {p_id: a.id, p_etat: e}); if (error) return toast(erreurLisible(error)); charger(); };
     return h('article', {class: 'carte pile pub-jour'}, h('div', {class: 'bloc-tete'}, h('strong', {}, iconePro(c[0]), c[1]), h('span', {class: 'meta'}, a.titre)), h('div', {class: 'pub-corps'}, photo ? h('img', {src: photoPublique(photo), alt: '', loading: 'lazy'}) : null, t),

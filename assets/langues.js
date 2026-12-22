@@ -2,6 +2,53 @@
 // La langue du téléphone est détectée ; le choix du visiteur est gardé. Les textes non traduits restent en français.
 (function () {
   var T = [
+    // Réservation sans compte
+    ["Réserver sans compte", "Reservar sin cuenta", "Reserve without an account"],
+    ["Vous ne payez rien maintenant. Nous confirmons d’abord que le produit est disponible.", "Ahora no pagas nada. Primero confirmamos que el producto está disponible.", "You pay nothing now. We first confirm that the product is available."],
+    ["Votre nom", "Tu nombre", "Your name"],
+    ["Téléphone (WhatsApp)", "Teléfono (WhatsApp)", "Phone (WhatsApp)"],
+    ["Email (facultatif)", "Email (opcional)", "Email (optional)"],
+    ["Adresse, code postal et ville", "Dirección, código postal y ciudad", "Address, postcode and city"],
+    ["MAKCISS peut utiliser ces informations pour me répondre et me livrer.", "MAKCISS puede usar estos datos para responderme y enviarme el pedido.", "MAKCISS may use this information to reply to me and deliver my order."],
+    ["Réserver, sans payer maintenant", "Reservar, sin pagar ahora", "Reserve, pay nothing now"],
+    ["Vendu par MAKCISS CAPITAL. Vous payez seulement après notre confirmation. Livré par transporteur ; vous avez 14 jours après réception pour changer d’avis.", "Vendido por MAKCISS CAPITAL. Pagas solo después de nuestra confirmación. Entrega por transportista; tienes 14 días desde la recepción para cambiar de opinión.", "Sold by MAKCISS CAPITAL. You pay only after we confirm. Delivered by courier; you have 14 days after delivery to change your mind."],
+    ["Réservation reçue", "Reserva recibida", "Reservation received"],
+    ["Nous vérifions que le produit est disponible, puis nous vous répondons. Vous ne payez rien maintenant.", "Comprobamos que el producto está disponible y te respondemos. Ahora no pagas nada.", "We check that the product is available, then reply to you. You pay nothing now."],
+    ["C’est disponible !", "¡Está disponible!", "It’s available!"],
+    ["Payez le vendeur avec une des façons ci-dessous. Votre colis part ensuite.", "Paga al vendedor de una de las formas siguientes. Después sale tu paquete.", "Pay the seller using one of the options below. Your parcel then ships."],
+    ["Paiement annoncé", "Pago comunicado", "Payment announced"],
+    ["Le vendeur vérifie qu’il a bien reçu l’argent.", "El vendedor comprueba que ha recibido el dinero.", "The seller is checking that the money arrived."],
+    ["Paiement reçu", "Pago recibido", "Payment received"],
+    ["Votre commande est en préparation.", "Tu pedido se está preparando.", "Your order is being prepared."],
+    ["En route", "En camino", "On its way"],
+    ["Votre colis a été commandé et part vers vous.", "Tu paquete está pedido y sale hacia ti.", "Your parcel has been ordered and is on its way."],
+    ["Merci ! Vous avez 14 jours après réception pour changer d’avis.", "¡Gracias! Tienes 14 días desde la recepción para cambiar de opinión.", "Thank you! You have 14 days after delivery to change your mind."],
+    ["Non disponible", "No disponible", "Not available"],
+    ["Désolé, nous ne pouvons pas vous livrer ce produit. Vous n’avez rien à payer.", "Lo sentimos, no podemos enviarte este producto. No tienes que pagar nada.", "Sorry, we cannot deliver this product. You have nothing to pay."],
+    ["Réservation annulée", "Reserva cancelada", "Reservation cancelled"],
+    ["Vous n’avez rien à payer.", "No tienes que pagar nada.", "You have nothing to pay."],
+    ["J’ai payé", "He pagado", "I have paid"],
+    ["Garder ce lien", "Guardar este enlace", "Keep this link"],
+    ["Copier ce lien", "Copiar este enlace", "Copy this link"],
+    ["Gardez ce lien : il montre où en est votre commande.", "Guarda este enlace: muestra cómo va tu pedido.", "Keep this link: it shows the progress of your order."],
+    ["Cochez la case pour continuer", "Marca la casilla para continuar", "Tick the box to continue"],
+    ["Ce produit n’est plus disponible", "Este producto ya no está disponible", "This product is no longer available"],
+    ["Écrivez votre numéro de téléphone", "Escribe tu número de teléfono", "Enter your phone number"],
+    ["Écrivez votre adresse complète, avec le code postal et la ville", "Escribe tu dirección completa, con código postal y ciudad", "Enter your full address, with postcode and city"],
+    ["Quantité non disponible", "Cantidad no disponible", "Quantity not available"],
+    // Je cherche un produit
+    ["Je cherche un produit", "Busco un producto", "I’m looking for a product"],
+    ["Nos agents cherchent pour vous. Gratuit, sans compte.", "Nuestros agentes buscan por ti. Gratis, sin cuenta.", "Our agents search for you. Free, no account."],
+    ["Une armoire, 10 chaises, un sac…", "Un armario, 10 sillas, un bolso…", "A wardrobe, 10 chairs, a bag…"],
+    ["Détails (taille, couleur, quantité)", "Detalles (tamaño, color, cantidad)", "Details (size, colour, quantity)"],
+    ["Votre budget", "Tu presupuesto", "Your budget"],
+    ["Ou email", "O email", "Or email"],
+    ["MAKCISS peut me répondre au sujet de cette demande.", "MAKCISS puede responderme sobre esta solicitud.", "MAKCISS may reply to me about this request."],
+    ["Envoyer ma demande", "Enviar mi solicitud", "Send my request"],
+    ["Laissez un téléphone ou un email.", "Deja un teléfono o un email.", "Leave a phone number or an email."],
+    ["Demande reçue", "Solicitud recibida", "Request received"],
+    ["Nos agents cherchent. Nous vous répondons si nous trouvons quelque chose qui convient.", "Nuestros agentes están buscando. Te respondemos si encontramos algo adecuado.", "Our agents are searching. We will reply if we find something suitable."],
+    ["Votre demande est vue seulement par MAKCISS et effacée après 180 jours. Nous ne pouvons pas promettre de trouver.", "Tu solicitud solo la ve MAKCISS y se borra después de 180 días. No podemos prometer que lo encontremos.", "Your request is seen only by MAKCISS and deleted after 180 days. We cannot promise to find it."],
     ["Vos outils de tous les jours", "Tus herramientas de cada día", "Your everyday tools"],
     ["Outils gratuits", "Herramientas gratis", "Free tools"],
     ["Mes outils", "Mis herramientas", "My tools"],
@@ -864,6 +911,9 @@
     [/^Commande (\S+) envoyée au vendeur\. Suivez-la dans « Commandes »\.$/, 'Pedido $1 enviado al vendedor. Síguelo en «Pedidos».', 'Order $1 sent to the seller. Track it in “Orders”.'],
     [/^Commande (\S+) acceptée tout de suite par le vendeur\. Un livreur va être désigné : suivez-la dans « Commandes »\.$/, 'Pedido $1 aceptado al momento por el vendedor. Se asignará un repartidor: síguelo en «Pedidos».', 'Order $1 accepted right away by the seller. A courier will be assigned: track it in “Orders”.'],
     [/^Quantité \((.+)\)$/, 'Cantidad ($1)', 'Quantity ($1)'],
+    [/^Total : (.+), livraison comprise$/, 'Total: $1, envío incluido', 'Total: $1, delivery included'], [/^([\d.,\s]+ EUR), livraison comprise$/, '$1, envío incluido', '$1, delivery included'],
+    [/^Réservation n° (\d+)$/, 'Reserva n.º $1', 'Reservation no. $1'], [/^Écrivez « Réservation (\d+) » avec votre paiement\.$/, 'Escribe «Reserva $1» con tu pago.', 'Write “Reservation $1” with your payment.'], [/^Numéro de suivi : (.+)$/, 'Número de seguimiento: $1', 'Tracking number: $1'],
+    [/^Vendeur : (.+)\. Vous avez 14 jours après réception pour changer d’avis\.$/, 'Vendedor: $1. Tienes 14 días desde la recepción para cambiar de opinión.', 'Seller: $1. You have 14 days after delivery to change your mind.'],
     [/^Client : (.+)$/, 'Cliente: $1', 'Customer: $1'], [/^Vendeur : (.+)$/, 'Vendedor: $1', 'Seller: $1'], [/^Livreur : (.+)$/, 'Repartidor: $1', 'Courier: $1'],
     [/^Note : (.+)$/, 'Nota: $1', 'Note: $1'], [/^Votre note : (.+)$/, 'Tu nota: $1', 'Your rating: $1'], [/^Avant le (.+)$/, 'Antes del $1', 'Before $1'],
     [/^Commission : (.+) % sur les ventes livrées$/, 'Comisión: $1 % sobre ventas entregadas', 'Commission: $1 % on delivered sales'],
@@ -892,13 +942,14 @@
   var PAYS = {'Espagne': ['España', 'Spain'], 'Sénégal': ['Senegal', 'Senegal'], 'Guinée': ['Guinea', 'Guinea'], 'Côte d’Ivoire': ['Costa de Marfil', 'Ivory Coast'], 'Maroc': ['Marruecos', 'Morocco'], 'Algérie': ['Argelia', 'Algeria'], 'Tunisie': ['Túnez', 'Tunisia'], 'Cameroun': ['Camerún', 'Cameroon'], 'Bénin': ['Benín', 'Benin'], 'Allemagne': ['Alemania', 'Germany'], 'Italie': ['Italia', 'Italy'], 'Belgique': ['Bélgica', 'Belgium'], 'Royaume-Uni': ['Reino Unido', 'United Kingdom'], 'États-Unis': ['Estados Unidos', 'United States'], 'Chine': ['China', 'China'], 'Mauritanie': ['Mauritania', 'Mauritania'], 'Gambie': ['Gambia', 'Gambia']};
   var CHOIX = {fr: 'Français', es: 'Español', en: 'English'};
   function langue() {
+    try { var u = new URLSearchParams(location.search).get('l'); if (u && CHOIX[u]) return u; } catch (e) {} // lien d’une publicité : la page s’ouvre dans la langue de l’annonce
     try { var l = localStorage.getItem('mk-langue'); if (CHOIX[l]) return l; } catch (e) {}
     var n = (navigator.language || 'fr').slice(0, 2);
     return n === 'es' ? 'es' : n === 'en' ? 'en' : 'fr';
   }
   var L = langue(), col = L === 'es' ? 1 : 2, D = {};
   document.documentElement.lang = L;
-  window.MakLangue = {langue: L, choisir: function (l) { try { localStorage.setItem('mk-langue', l); } catch (e) {} location.reload(); }};
+  window.MakLangue = {langue: L, choisir: function (l) { try { localStorage.setItem('mk-langue', l); } catch (e) {} var u = new URL(location.href); if (u.searchParams.has('l')) { u.searchParams.delete('l'); history.replaceState(null, '', u.href); } location.reload(); }};
   if (L !== 'fr') T.forEach(function (x) { D[x[0]] = x[col]; });
 
   function tr(txt) {
@@ -918,7 +969,7 @@
   try { MEMO = JSON.parse(localStorage.getItem(CLE_MEMO) || '{}') || {}; } catch (e) { MEMO = {}; }
   Object.keys(MEMO).forEach(function (k) { PRODUITS[MEMO[k]] = 1; });
   Object.keys(D).forEach(function (k) { PRODUITS[D[k]] = 1; });
-  var PRIVE = '.bulle,.bulle-affaire,.fil-affaire,.conversation,.messages-fil,[data-pas-traduire],input,textarea,select,code,pre,.studio-texte';
+  var PRIVE = '[data-langue-fixe], .carte-paiement, .bulle,.bulle-affaire,.fil-affaire,.conversation,.messages-fil,[data-pas-traduire],input,textarea,select,code,pre,.studio-texte';
   function aTraduire(s, el) {
     if (s.length < 2 || s.length > 240 || MEMO[s] || demandes[s]) return false;
     if (!/[a-zà-ÿ]{2}/i.test(s) || /@|https?:|\+\d{6,}|^[\d\s.,:%€$\/\-+()]+$/.test(s)) return false;
