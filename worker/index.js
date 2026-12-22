@@ -7,6 +7,7 @@
 
 import { avancerUsine, apiKits, imageKit } from "./usine.js";
 import { octets } from "./octets.js";
+import { apiTraduireLot } from "./traduire.js";
 import { enrichirActus, apiActus, imageActu } from "./actus.js";
 
 const SB = "https://enwpmycfpbuavyvihiov.supabase.co";
@@ -486,6 +487,7 @@ export default {
     if (u.pathname === "/api/diag-son") return apiDiagSon(req, env);
     if (u.pathname === "/api/partenaire-import") return apiPartenaireImport(req, env);
     if (u.pathname === "/api/kits") return apiKits(req, env);
+    if (u.pathname === "/api/traduire-lot") return apiTraduireLot(req, env, SB, CLE_PUBLIQUE, ecrire);
     if (u.pathname === "/api/usine-etat") return new Response((await env.EXEMPLES.get("cron:dernier")) || "{}", {headers: {"Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "Access-Control-Allow-Origin": "*"}});
     if (u.pathname === "/api/actus") return apiActus(req, env, SB, CLE_PUBLIQUE);
     const ac = u.pathname.match(/^\/img\/actu\/([0-9a-f-]{36})\.jpg$/);

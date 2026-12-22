@@ -362,6 +362,19 @@ Deno.serve(async (req) => {
     etats.push({ nom, statut: "echec", resultat: String(r.reason).slice(0, 200), dernier_passage: maintenant() });
     await sb.rpc("alerter_serveur", { p_titre: `${nom} en échec`, p_detail: String(r.reason).slice(0, 200), p_empreinte: `echec-${nom}-${maintenant().slice(0, 13)}` });
   }
+  // Traduction : les titres encore en anglais passent en français (30 à la fois, un seul appel groupé à l'IA du moteur)
+  try {
+    const { data: aTraduire } = await sb.from("prive_radar").select("id,titre").is("titre_original", null).not("id", "like", "ted-%")
+      .gte("releve_le", new Date(Date.now() - 20 * 864e5).toISOString()).limit(200);
+    const anglais = (aTraduire || []).filter((r) => /\b(the|of|and|for|supply|procurement|purchase|services|equipment|works)\b/i.test(r.titre)).slice(0, 30);
+    if (anglais.length) {
+      const rep = await fetch("https://makcisscapital-site.makancissoko999.workers.dev/api/traduire-lot", { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ secret: data.valeur, langue: "fr", textes: anglais.map((r) => r.titre) }) });
+      const j = await rep.json().catch(() => ({}));
+      const tr: string[] = j.traductions || [];
+      for (let i = 0; i < tr.length; i++) if (tr[i]) await sb.from("prive_radar").update({ titre: tr[i], titre_original: anglais[i].titre }).eq("id", anglais[i].id);
+    }
+  } catch (e) { console.log("traduction :", e); }
   for (const a of etats) {
     const ligne: Record<string, unknown> = { nom: a.nom, statut: a.statut, resultat: a.resultat, dernier_passage: a.dernier_passage };
     if (a.dernier_succes) ligne.dernier_succes = a.dernier_succes;
