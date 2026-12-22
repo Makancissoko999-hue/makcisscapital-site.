@@ -31,7 +31,7 @@ function h(tag, attrs, ...enfants) {
   return e;
 }
 // Icônes au trait, d'une seule couleur (comme les grandes applications) : chaque émoji de l'interface devient une icône sobre.
-const ICONES_PRO = {"ok": "M22 11.1V12a10 10 0 1 1-5.9-9.1M22 4 12 14l-3-3", "colis": "M16.5 9.4 7.5 4.2M21 16V8a2 2 0 0 0-1-1.7l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.7l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16zM3.3 7 12 12l8.7-5M12 22V12", "camion": "M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2M15 18H9M19 18h2a1 1 0 0 0 1-1v-3.6a1 1 0 0 0-.2-.6l-3.5-4.4A1 1 0 0 0 17.5 8H14M7 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM17 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4z", "chariot": "M3 4h3l2.5 11h10L21 8H7M10 20a1 1 0 1 0 0-2 1 1 0 0 0 0 2zM18 20a1 1 0 1 0 0-2 1 1 0 0 0 0 2z", "repere": "M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0zM12 13a3 3 0 1 0 0-6 3 3 0 0 0 0 6z", "bulle": "M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z", "sac": "M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4zM3 6h18M16 10a4 4 0 0 1-8 0", "billet": "M2 6h20v12H2zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM6 12h.01M18 12h.01", "etincelle": "M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2zM19 3v4M21 5h-4", "accord": "M8 13l3 3 5-5M2 11l4-4 4 2 4-3 4 2 4 3v4l-6 6-2-1-2 1-6-6z", "film": "M3 3h18v18H3zM7 3v18M17 3v18M3 7.5h4M3 12h18M3 16.5h4M17 7.5h4M17 16.5h4", "cadenas": "M5 11h14v10H5zM7 11V7a5 5 0 0 1 10 0v4", "coeur": "M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7z", "sablier": "M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9", "liste": "M8 2h8v4H8zM16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2M9 12h6M9 16h4", "carte": "M2 5h20v14H2zM2 10h20", "scooter": "M5 18a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19 18a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM8 15h7l2-6h3M14 9h-3", "appel": "M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z", "ecran": "M3 6h18v12H3zM8 21h8M10 9.5l5 2.5-5 2.5z", "recu": "M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1zM8 8h8M8 12h8M8 16h5", "lien": "M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7", "cloche": "M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0", "etiquette": "M12.6 2.6a2 2 0 0 0-1.4-.6H4a2 2 0 0 0-2 2v7.2a2 2 0 0 0 .6 1.4l8.7 8.7a2.4 2.4 0 0 0 3.4 0l6.6-6.6a2.4 2.4 0 0 0 0-3.4zM7.5 8h.01", "courrier": "M2 4h20v16H2zM22 7l-10 6L2 7", "rond": "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z", "boutique": "M4 10h16l-2-5H6zM6 10v9h12v-9M10 19v-5h4v5", "corbeille": "M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6", "stylo": "M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z", "image": "M3 3h18v18H3zM9 10a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM21 15l-5-5L5 21", "alerte": "M12 3l10 18H2zM12 10v5M12 18h.01", "plus": "M12 5v14M5 12h14", "robot": "M5 8h14v12H5zM12 8V4M9 13v2M15 13v2M2 14h3M19 14h3", "bouclier": "M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z", "main": "M18 11V6a2 2 0 0 0-4 0M14 10V4a2 2 0 0 0-4 0v2M10 10.5V6a2 2 0 0 0-4 0v8M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.9-6-2.4l-3.6-3.6a2 2 0 0 1 2.8-2.8L7 15", "point": "M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8z", "question": "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17h.01", "photo": "M4 8h4l2-3h4l2 3h4v11H4zM12 17a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z", "pouce": "M7 10v12M15 5.9 14 10h5.8a2 2 0 0 1 2 2.3l-1.4 8A2 2 0 0 1 18.4 22H7V10l4-8a3 3 0 0 1 4 3.9z", "croix": "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM15 9l-6 6M9 9l6 6", "fleche": "M5 12h14M13 6l6 6-6 6", "trophee": "M6 9H4a2 2 0 0 1 0-4h2M18 9h2a2 2 0 0 0 0-4h-2M6 3h12v6a6 6 0 0 1-12 0zM12 15v4M8 21h8", "son": "M4 9v6h4l5 4V5L8 9zM16 8a5 5 0 0 1 0 8M19 5a9 9 0 0 1 0 14", "muet": "M11 5 6 9H2v6h4l5 4zM22 9l-6 6M16 9l6 6", "disquette": "M5 3h11l5 5v13H5zM7 3v5h8M7 21v-7h10v7", "globe": "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18", "personne": "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0", "porte-voix": "M3 10v4h3l6 4V6L6 10zM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12", "loupe": "M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4", "plan": "M9 4 3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14", "oeil": "M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z", "bol": "M2 12h20a10 10 0 0 1-20 0zM7 12a5 5 0 0 1 10 0", "pousse": "M12 22V10M12 10c0-4 3-6 7-6 0 4-3 6-7 6zM12 14c0-3-2-5-6-5 0 3 2 5 6 5z", "vetement": "M20.4 6.6 16 4a4 4 0 0 1-8 0L3.6 6.6 5 11h2v9h10v-9h2z", "mobile": "M7 2h10v20H7zM11 18h2", "briques": "M3 4h18v16H3zM3 9h18M3 14h18M9 4v5M15 9v5M9 14v6", "engrenage": "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1", "voiture": "M5 17h14v-5l-2-5H7l-2 5zM5 12h14M7 20a1 1 0 1 0 0-2M17 20a1 1 0 1 0 0-2", "canape": "M4 10V7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v3M2 11a2 2 0 0 1 4 0v3h12v-3a2 2 0 0 1 4 0v6H2zM5 17v2M19 17v2", "flamme": "M12 22c4 0 7-3 7-7 0-4-3-6-4-9-1 2-2 3-4 4 0-2-1-4-2-5-1 4-4 6-4 10 0 4 3 7 7 7z", "palette": "M12 22a10 10 0 1 1 10-10c0 2.8-2.2 4-4 4h-2a2 2 0 0 0-1.5 3.3A2 2 0 0 1 12 22zM7.5 11.5h.01M10.5 7.5h.01M15.5 8.5h.01", "actualiser": "M21 12a9 9 0 0 1-15 6.7L3 16M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M3 21v-5h5", "dossier": "M3 5h6l2 3h10v11H3z", "partage": "M4 12v8h16v-8M12 3v13M7 8l5-5 5 5", "boussole": "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM16 8l-2 6-6 2 2-6z", "musique": "M9 18V5l12-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM21 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z", "fusee": "M5 15c-1.5 1.3-2 5-2 5s3.7-.5 5-2c.7-.8.7-2.1-.1-2.9a2.2 2.2 0 0 0-2.9-.1zM12 15l-3-3a22 22 0 0 1 2-4A12.9 12.9 0 0 1 22 2c0 2.7-.8 7.5-6 11a22 22 0 0 1-4 2z", "cle": "M15.5 7.5l3 3L22 7l-3-3M21 2l-9.6 9.6M7.5 21a5.5 5.5 0 1 0 0-11 5.5 5.5 0 0 0 0 11z", "livre": "M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5zM4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5", "immeuble": "M4 21V3h10v18M14 9h6v12M8 7h2M8 11h2M8 15h2M2 21h20", "couronne": "M2 18h20M3 7l4 5 5-7 5 7 4-5-2 11H5z", "diplome": "M22 10 12 5 2 10l10 5zM6 12v5c3 2 9 2 12 0v-5", "sortie": "M9 21H5V3h4M16 17l5-5-5-5M21 12H9", "bouee": "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM5.6 5.6l3.6 3.6M14.8 14.8l3.6 3.6M14.8 9.2l3.6-3.6M5.6 18.4l3.6-3.6", "usine": "M2 20V9l6 4V9l6 4V4h8v16zM17 16h1M12 16h1M7 16h1", "batiment": "M3 22h18M6 18v-7M10 18v-7M14 18v-7M18 18v-7M12 2l10 6H2z", "cadenas-ouvert": "M5 11h14v10H5zM7 11V7a5 5 0 0 1 9.9-1", "boite": "M3 8l9-5 9 5v8l-9 5-9-5zM3 8l9 5 9-5M12 13v8"};
+const ICONES_PRO = {"ok": "M22 11.1V12a10 10 0 1 1-5.9-9.1M22 4 12 14l-3-3", "colis": "M16.5 9.4 7.5 4.2M21 16V8a2 2 0 0 0-1-1.7l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.7l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16zM3.3 7 12 12l8.7-5M12 22V12", "camion": "M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2M15 18H9M19 18h2a1 1 0 0 0 1-1v-3.6a1 1 0 0 0-.2-.6l-3.5-4.4A1 1 0 0 0 17.5 8H14M7 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM17 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4z", "chariot": "M3 4h3l2.5 11h10L21 8H7M10 20a1 1 0 1 0 0-2 1 1 0 0 0 0 2zM18 20a1 1 0 1 0 0-2 1 1 0 0 0 0 2z", "repere": "M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0zM12 13a3 3 0 1 0 0-6 3 3 0 0 0 0 6z", "bulle": "M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z", "sac": "M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4zM3 6h18M16 10a4 4 0 0 1-8 0", "billet": "M2 6h20v12H2zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM6 12h.01M18 12h.01", "etincelle": "M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2zM19 3v4M21 5h-4", "accord": "M8 13l3 3 5-5M2 11l4-4 4 2 4-3 4 2 4 3v4l-6 6-2-1-2 1-6-6z", "film": "M3 3h18v18H3zM7 3v18M17 3v18M3 7.5h4M3 12h18M3 16.5h4M17 7.5h4M17 16.5h4", "cadenas": "M5 11h14v10H5zM7 11V7a5 5 0 0 1 10 0v4", "coeur": "M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7z", "sablier": "M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9", "liste": "M8 2h8v4H8zM16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2M9 12h6M9 16h4", "carte": "M2 5h20v14H2zM2 10h20", "scooter": "M5 18a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19 18a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM8 15h7l2-6h3M14 9h-3", "appel": "M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z", "ecran": "M3 6h18v12H3zM8 21h8M10 9.5l5 2.5-5 2.5z", "recu": "M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1zM8 8h8M8 12h8M8 16h5", "lien": "M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7", "cloche": "M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0", "etiquette": "M12.6 2.6a2 2 0 0 0-1.4-.6H4a2 2 0 0 0-2 2v7.2a2 2 0 0 0 .6 1.4l8.7 8.7a2.4 2.4 0 0 0 3.4 0l6.6-6.6a2.4 2.4 0 0 0 0-3.4zM7.5 8h.01", "courrier": "M2 4h20v16H2zM22 7l-10 6L2 7", "rond": "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z", "boutique": "M4 10h16l-2-5H6zM6 10v9h12v-9M10 19v-5h4v5", "corbeille": "M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6", "stylo": "M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z", "image": "M3 3h18v18H3zM9 10a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM21 15l-5-5L5 21", "alerte": "M12 3l10 18H2zM12 10v5M12 18h.01", "plus": "M12 5v14M5 12h14", "robot": "M5 8h14v12H5zM12 8V4M9 13v2M15 13v2M2 14h3M19 14h3", "bouclier": "M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z", "main": "M18 11V6a2 2 0 0 0-4 0M14 10V4a2 2 0 0 0-4 0v2M10 10.5V6a2 2 0 0 0-4 0v8M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.9-6-2.4l-3.6-3.6a2 2 0 0 1 2.8-2.8L7 15", "point": "M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8z", "question": "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17h.01", "photo": "M4 8h4l2-3h4l2 3h4v11H4zM12 17a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z", "pouce": "M7 10v12M15 5.9 14 10h5.8a2 2 0 0 1 2 2.3l-1.4 8A2 2 0 0 1 18.4 22H7V10l4-8a3 3 0 0 1 4 3.9z", "croix": "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM15 9l-6 6M9 9l6 6", "fleche": "M5 12h14M13 6l6 6-6 6", "retour": "M19 12H5M11 18l-6-6 6-6", "trophee": "M6 9H4a2 2 0 0 1 0-4h2M18 9h2a2 2 0 0 0 0-4h-2M6 3h12v6a6 6 0 0 1-12 0zM12 15v4M8 21h8", "son": "M4 9v6h4l5 4V5L8 9zM16 8a5 5 0 0 1 0 8M19 5a9 9 0 0 1 0 14", "muet": "M11 5 6 9H2v6h4l5 4zM22 9l-6 6M16 9l6 6", "disquette": "M5 3h11l5 5v13H5zM7 3v5h8M7 21v-7h10v7", "globe": "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18", "personne": "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0", "porte-voix": "M3 10v4h3l6 4V6L6 10zM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12", "loupe": "M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4", "plan": "M9 4 3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14", "oeil": "M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z", "bol": "M2 12h20a10 10 0 0 1-20 0zM7 12a5 5 0 0 1 10 0", "pousse": "M12 22V10M12 10c0-4 3-6 7-6 0 4-3 6-7 6zM12 14c0-3-2-5-6-5 0 3 2 5 6 5z", "vetement": "M20.4 6.6 16 4a4 4 0 0 1-8 0L3.6 6.6 5 11h2v9h10v-9h2z", "mobile": "M7 2h10v20H7zM11 18h2", "briques": "M3 4h18v16H3zM3 9h18M3 14h18M9 4v5M15 9v5M9 14v6", "engrenage": "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1", "voiture": "M5 17h14v-5l-2-5H7l-2 5zM5 12h14M7 20a1 1 0 1 0 0-2M17 20a1 1 0 1 0 0-2", "canape": "M4 10V7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v3M2 11a2 2 0 0 1 4 0v3h12v-3a2 2 0 0 1 4 0v6H2zM5 17v2M19 17v2", "flamme": "M12 22c4 0 7-3 7-7 0-4-3-6-4-9-1 2-2 3-4 4 0-2-1-4-2-5-1 4-4 6-4 10 0 4 3 7 7 7z", "palette": "M12 22a10 10 0 1 1 10-10c0 2.8-2.2 4-4 4h-2a2 2 0 0 0-1.5 3.3A2 2 0 0 1 12 22zM7.5 11.5h.01M10.5 7.5h.01M15.5 8.5h.01", "actualiser": "M21 12a9 9 0 0 1-15 6.7L3 16M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M3 21v-5h5", "dossier": "M3 5h6l2 3h10v11H3z", "partage": "M4 12v8h16v-8M12 3v13M7 8l5-5 5 5", "boussole": "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM16 8l-2 6-6 2 2-6z", "musique": "M9 18V5l12-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM21 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z", "fusee": "M5 15c-1.5 1.3-2 5-2 5s3.7-.5 5-2c.7-.8.7-2.1-.1-2.9a2.2 2.2 0 0 0-2.9-.1zM12 15l-3-3a22 22 0 0 1 2-4A12.9 12.9 0 0 1 22 2c0 2.7-.8 7.5-6 11a22 22 0 0 1-4 2z", "cle": "M15.5 7.5l3 3L22 7l-3-3M21 2l-9.6 9.6M7.5 21a5.5 5.5 0 1 0 0-11 5.5 5.5 0 0 0 0 11z", "livre": "M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5zM4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5", "immeuble": "M4 21V3h10v18M14 9h6v12M8 7h2M8 11h2M8 15h2M2 21h20", "couronne": "M2 18h20M3 7l4 5 5-7 5 7 4-5-2 11H5z", "diplome": "M22 10 12 5 2 10l10 5zM6 12v5c3 2 9 2 12 0v-5", "sortie": "M9 21H5V3h4M16 17l5-5-5-5M21 12H9", "bouee": "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM5.6 5.6l3.6 3.6M14.8 14.8l3.6 3.6M14.8 9.2l3.6-3.6M5.6 18.4l3.6-3.6", "usine": "M2 20V9l6 4V9l6 4V4h8v16zM17 16h1M12 16h1M7 16h1", "batiment": "M3 22h18M6 18v-7M10 18v-7M14 18v-7M18 18v-7M12 2l10 6H2z", "cadenas-ouvert": "M5 11h14v10H5zM7 11V7a5 5 0 0 1 9.9-1", "boite": "M3 8l9-5 9 5v8l-9 5-9-5zM3 8l9 5 9-5M12 13v8"};
 const EMOJI_ICONE = {"ℹ": "question", "🗓": "liste", "🔍": "loupe", "🛠": "engrenage", "📌": "repere", "💼": "boutique", "🏬": "boutique", "✅": "ok", "✔": "ok", "📦": "colis", "🚚": "camion", "🛒": "chariot", "📍": "repere", "💬": "bulle", "🛍": "sac", "💶": "billet", "💸": "billet", "💰": "billet", "✨": "etincelle", "🤝": "accord", "🎬": "film", "🔒": "cadenas", "🔓": "cadenas-ouvert", "❤": "coeur", "⏳": "sablier", "📋": "liste", "💳": "carte", "🛵": "scooter", "📞": "appel", "📺": "ecran", "🧾": "recu", "🔗": "lien", "🔔": "cloche", "🏷": "etiquette", "✉": "courrier", "📨": "courrier", "⚪": "rond", "🟢": "point", "🟠": "point", "🏪": "boutique", "🗑": "corbeille", "✍": "stylo", "📝": "stylo", "🖼": "image", "⚠": "alerte", "➕": "plus", "🤖": "robot", "🛡": "bouclier", "👋": "main", "❓": "question", "📸": "photo", "👍": "pouce", "✖": "croix", "❌": "croix", "⛔": "croix", "👉": "fleche", "🏆": "trophee", "🔊": "son", "🔇": "muet", "💾": "disquette", "🌐": "globe", "🌍": "globe", "🙋": "main", "👤": "personne", "📣": "porte-voix", "🔎": "loupe", "🗺": "plan", "👀": "oeil", "👁": "oeil", "🍚": "bol", "🌾": "pousse", "👗": "vetement", "📱": "mobile", "🧱": "briques", "⚙": "engrenage", "🚗": "voiture", "🛋": "canape", "🔥": "flamme", "🎨": "palette", "🔄": "actualiser", "📁": "dossier", "📤": "partage", "🧭": "boussole", "🎵": "musique", "🚀": "fusee", "🔑": "cle", "📚": "livre", "🏙": "immeuble", "👑": "couronne", "🎓": "diplome", "🚪": "sortie", "🆘": "bouee", "🏭": "usine", "🏛": "batiment", "📄": "liste", "📰": "liste", "📊": "liste", "👥": "personne", "📈": "fleche", "🔐": "cadenas", "📢": "porte-voix", "🎉": "etincelle", "💡": "etincelle", "📅": "liste", "⭐": "etincelle", "🌅": "etincelle", "🏠": "boutique", "✈": "fleche", "🌟": "etincelle", "🎁": "boite"};
 const TEXTE_BRUT = new Set(['textarea', 'option', 'title', 'pre', 'script', 'style', 'input']);
 const RE_EMOJI = new RegExp('(' + Object.keys(EMOJI_ICONE).sort((a, b) => b.length - a.length).map(k => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')\uFE0F?', 'gu');
@@ -1003,42 +1003,135 @@ function carteCommande(c, livreurs) {
     msg, h('div', {class: 'actions'}, actions), journal);
 }
 
-// ---------- Assistance MAKCISS : l'IA répond tout de suite ; une personne prend le relais quand il le faut ----------
+// ---------- Assistance MAKCISS : un vrai assistant, avec ses conversations et une mémoire que le membre contrôle ----------
+const SUGGESTIONS_ASSIST = [
+  ['colis', 'Où est mon colis ?'], ['boutique', 'Comment vendre mes produits ?'], ['billet', 'Comment se passe le paiement ?'],
+  ['usine', 'Trouver un fournisseur'], ['bouclier', 'Vérifier mon compte'], ['film', 'Publier une vidéo'],
+];
 async function vueAssistance() {
-  const fil = h('div', {class: 'pile fil-assistance'}), etat = h('div');
-  const texte = h('textarea', {rows: 2, maxlength: 2000, placeholder: 'Écrivez votre question…', 'aria-label': 'Votre question'});
-  const bulle = m => h('div', {class: 'msg-assist de-' + m.de},
-    h('span', {class: 'meta'}, m.de === 'membre' ? 'Vous' : m.de === 'fondateur' ? 'Équipe MAKCISS' : 'Assistance (IA)'),
-    h('p', {}, m.texte), m.de !== 'membre' ? boutonLire(m.texte) : null);
-  async function charger() {
-    const {data, error} = await sb.from('assistance_messages').select('de, texte, cree_le').eq('profil_id', moi.id).order('cree_le').limit(100);
+  let conv = sessionStorage.getItem('mk-assist-conv') || null, envoi = false;
+  const choisir = id => { conv = id; id ? sessionStorage.setItem('mk-assist-conv', id) : sessionStorage.removeItem('mk-assist-conv'); };
+  const fil = h('div', {class: 'assist-fil', 'aria-live': 'polite'}), etat = h('div', {class: 'assist-etat'}), panneau = h('div', {class: 'assist-panneau', hidden: true});
+  const titreConv = h('span', {class: 'assist-sous'}, 'En ligne · répond tout de suite');
+  const texte = h('textarea', {rows: 1, maxlength: 2000, placeholder: 'Écrivez votre message…', 'aria-label': 'Votre message', class: 'assist-saisie'});
+  const boutonEnvoyer = h('button', {class: 'assist-envoyer', type: 'submit', 'aria-label': 'Envoyer', title: 'Envoyer'}, iconePro('fleche'));
+  const ajuster = () => { texte.style.height = 'auto'; texte.style.height = Math.min(texte.scrollHeight, 160) + 'px'; };
+  texte.addEventListener('input', ajuster);
+  texte.addEventListener('keydown', ev => { if (ev.key === 'Enter' && !ev.shiftKey && matchMedia('(pointer:fine)').matches) { ev.preventDefault(); formulaire.requestSubmit(); } });
+  const avatar = () => h('span', {class: 'assist-avatar', 'aria-hidden': 'true'}, iconePro('etincelle'));
+  const bulle = m => {
+    const auteur = m.de === 'membre' ? null : m.de === 'fondateur' ? 'Équipe MAKCISS' : 'Assistant MAKCISS';
+    return h('div', {class: 'assist-ligne de-' + m.de},
+      m.de !== 'membre' ? avatar() : null,
+      h('div', {class: 'assist-bulle'},
+        auteur ? h('span', {class: 'assist-auteur'}, auteur) : null,
+        h('p', {}, m.texte),
+        h('div', {class: 'assist-pied'}, h('time', {}, heure(m.cree_le)),
+          m.escalade ? h('span', {class: 'assist-transmis'}, iconePro('personne'), 'Transmis à l’équipe') : null,
+          m.de !== 'membre' ? boutonLire(m.texte) : null)));
+  };
+  const accueil = () => h('div', {class: 'assist-accueil'},
+    h('span', {class: 'assist-avatar grand', 'aria-hidden': 'true'}, iconePro('etincelle')),
+    h('h2', {}, 'Comment puis-je vous aider ?'),
+    h('p', {class: 'meta'}, 'Je réponds tout de suite à vos questions sur MAKCISS : acheter, vendre, livrer, payer, votre compte. Je me souviens de ce que vous me dites pour mieux vous aider.'),
+    h('div', {class: 'assist-suggestions'}, SUGGESTIONS_ASSIST.map(([i, t]) => h('button', {type: 'button', class: 'assist-suggestion', onclick: () => { texte.value = t; formulaire.requestSubmit(); }}, iconePro(i), h('span', {}, t)))));
+  const enTrain = () => h('div', {class: 'assist-ligne de-ia assist-ecrit'}, avatar(), h('div', {class: 'assist-bulle'}, h('span', {class: 'assist-points', 'aria-label': 'L’assistant écrit'}, h('i'), h('i'), h('i'))));
+  async function charger(defiler = true) {
+    if (!conv) { fil.replaceChildren(accueil()); titreConv.textContent = 'En ligne · répond tout de suite'; return; }
+    const [{data, error}, {data: c}] = await Promise.all([
+      sb.from('assistance_messages').select('id, de, texte, escalade, cree_le').eq('conversation_id', conv).order('cree_le').order('id').limit(200),
+      sb.from('assistance_conversations').select('titre').eq('id', conv).maybeSingle()]);
     if (error) return fil.replaceChildren(alerte(erreurLisible(error)));
-    fil.replaceChildren(...(data.length ? data.map(bulle) : [h('div', {class: 'msg-assist de-ia'}, h('span', {class: 'meta'}, 'Assistance (IA)'),
-      h('p', {}, 'Bonjour ! Posez votre question : comment acheter, vendre, payer, livrer, publier une vidéo… Je réponds tout de suite. Pour un compte bloqué, un paiement ou une arnaque, une personne de MAKCISS prend le relais.'))]));
-    fil.lastChild?.scrollIntoView({block: 'end'});
+    if (!c) { choisir(null); return charger(); }
+    titreConv.textContent = c.titre;
+    const l = data || [];
+    fil.replaceChildren(...(l.length ? l.map(bulle) : [accueil()]));
+    if (envoi) fil.append(enTrain());
+    if (defiler) requestAnimationFrame(() => fil.scrollTo({top: fil.scrollHeight, behavior: 'smooth'}));
   }
   const envoyer = async ev => {
     ev.preventDefault();
-    const t = texte.value.trim(); if (!t) return;
-    const b = ev.target.querySelector('button[type=submit]'); b.disabled = true;
-    const {error} = await sb.rpc('assistance_ecrire', {p_texte: t});
-    if (error) { b.disabled = false; return etat.replaceChildren(alerte(erreurLisible(error))); }
-    texte.value = ''; await charger();
-    fil.append(h('div', {class: 'msg-assist de-ia en-attente'}, h('span', {class: 'meta'}, 'Assistance (IA)'), h('p', {}, 'Je lis votre question…')));
+    const t = texte.value.trim(); if (!t || envoi) return;
+    envoi = true; boutonEnvoyer.disabled = true; etat.replaceChildren();
+    const {data: r, error} = await sb.rpc('assistance_ecrire', {p_texte: t, p_conversation: conv});
+    if (error) { envoi = false; boutonEnvoyer.disabled = false; return etat.replaceChildren(alerte(erreurLisible(error))); }
+    choisir(r.conversation); texte.value = ''; ajuster(); fermerPanneau();
+    await charger();
     try {
       const {data: {session}} = await sb.auth.getSession();
-      const r = await fetch(MOTEUR_IA.replace('/api/ia', '/api/assistant'), {method: 'POST', headers: {Authorization: 'Bearer ' + session.access_token}});
-      if (!r.ok) throw new Error('moteur');
-    } catch (e) { await sb.rpc('assistance_secours'); } // le moteur ne répond pas : l'assistant de secours répond quand même
-    b.disabled = false; charger();
+      const rep = await fetch(MOTEUR_IA.replace('/api/ia', '/api/assistant'), {method: 'POST', headers: {Authorization: 'Bearer ' + session.access_token, 'Content-Type': 'application/json'}, body: JSON.stringify({conversation: conv})});
+      if (!rep.ok) throw new Error('moteur');
+    } catch (e) { await sb.rpc('assistance_secours', {p_conversation: conv}); } // le moteur ne répond pas : l'assistant de secours répond quand même
+    envoi = false; boutonEnvoyer.disabled = false; await charger(); texte.focus({preventScroll: true});
   };
-  coque('messages', [h('p', {}, h('a', {href: '#messages'}, '← Messages')),
-    h('div', {class: 'titre-vue'}, h('h1', {}, ...texteAvecIcones('🆘 Assistance MAKCISS'))),
-    fil, etat,
-    h('form', {class: 'form-assistance', onsubmit: envoyer}, texte, h('button', {class: 'bouton bouton-plein', type: 'submit', 'aria-label': 'Envoyer'}, ...texteAvecIcones('➤ Envoyer'))),
-    h('p', {class: 'meta'}, 'MAKCISS ne vous demandera jamais de mot de passe ni de code reçu par SMS.')]);
+  const formulaire = h('form', {class: 'assist-composer', onsubmit: envoyer}, texte, boutonEnvoyer);
+  function fermerPanneau() { panneau.hidden = true; panneau.replaceChildren(); }
+  const entetePanneau = (titre, ico) => h('div', {class: 'assist-panneau-tete'}, h('strong', {}, iconePro(ico), titre),
+    h('button', {type: 'button', class: 'assist-ico', 'aria-label': 'Fermer', onclick: fermerPanneau}, iconePro('croix')));
+  async function ouvrirHistorique() {
+    panneau.hidden = false; panneau.replaceChildren(entetePanneau('Vos conversations', 'liste'), h('p', {class: 'meta'}, 'Chargement…'));
+    const {data, error} = await sb.rpc('assistance_conversations_liste');
+    if (error) return panneau.replaceChildren(entetePanneau('Vos conversations', 'liste'), alerte(erreurLisible(error)));
+    const l = data || [];
+    panneau.replaceChildren(entetePanneau('Vos conversations', 'liste'),
+      h('button', {type: 'button', class: 'bouton bouton-plein assist-nouvelle', onclick: () => { choisir(null); fermerPanneau(); charger(); texte.focus(); }}, iconePro('plus'), 'Nouvelle conversation'),
+      l.length ? h('ul', {class: 'assist-liste'}, l.map(c => h('li', {class: c.id === conv ? 'actif' : null},
+        h('button', {type: 'button', class: 'assist-conv', onclick: () => { choisir(c.id); fermerPanneau(); charger(); }},
+          h('strong', {}, c.titre), h('span', {class: 'meta'}, (c.apercu || '') ), h('time', {class: 'meta'}, date(c.maj_le))),
+        h('button', {type: 'button', class: 'assist-ico', 'aria-label': 'Supprimer cette conversation', title: 'Supprimer', onclick: async () => {
+          if (!confirm('Supprimer définitivement la conversation « ' + c.titre + ' » ? Elle ne pourra pas être récupérée.')) return;
+          const {error: e2} = await sb.rpc('assistance_conversation_supprimer', {p_id: c.id});
+          if (e2) return etat.replaceChildren(alerte(erreurLisible(e2)));
+          if (c.id === conv) { choisir(null); charger(); }
+          ouvrirHistorique();
+        }}, iconePro('corbeille'))))) : h('p', {class: 'meta'}, 'Aucune conversation pour l’instant.'));
+  }
+  async function ouvrirMemoire() {
+    const tete = entetePanneau('Ce que l’assistant retient', 'livre');
+    panneau.hidden = false; panneau.replaceChildren(tete, h('p', {class: 'meta'}, 'Chargement…'));
+    const {data, error} = await sb.from('assistance_memoire').select('id, fait, source, maj_le').order('maj_le', {ascending: false});
+    if (error) return panneau.replaceChildren(tete, alerte(erreurLisible(error)));
+    const champ = h('input', {type: 'text', maxlength: 220, placeholder: 'Ex. : Je vends des tissus wax à Bamako', 'aria-label': 'Ajouter un souvenir'});
+    const msg = h('div');
+    const ajouter = async ev => {
+      ev.preventDefault(); const f = champ.value.trim(); if (!f) return;
+      const {error: e2} = await sb.rpc('assistance_memoire_ajouter', {p_fait: f});
+      if (e2) return msg.replaceChildren(alerte(erreurLisible(e2)));
+      ouvrirMemoire();
+    };
+    const l = data || [];
+    panneau.replaceChildren(tete,
+      h('p', {class: 'meta'}, 'L’assistant s’en sert pour mieux vous répondre, dans toutes vos conversations. Il ne retient jamais de mot de passe, de code, de numéro de carte ou de compte. Vous pouvez tout effacer.'),
+      l.length ? h('ul', {class: 'assist-memoire'}, l.map(m => h('li', {},
+        h('span', {}, m.fait, h('small', {class: 'meta'}, m.source === 'membre' ? ' · ajouté par vous' : ' · appris dans la conversation')),
+        h('button', {type: 'button', class: 'assist-ico', 'aria-label': 'Oublier', title: 'Oublier', onclick: async () => {
+          const {error: e2} = await sb.rpc('assistance_memoire_oublier', {p_id: m.id});
+          if (e2) return msg.replaceChildren(alerte(erreurLisible(e2)));
+          ouvrirMemoire();
+        }}, iconePro('corbeille'))))) : h('p', {class: 'meta'}, 'Rien pour l’instant. Écrivez par exemple « Retiens que je livre seulement à Dakar », ou ajoutez-le ci-dessous.'),
+      h('form', {class: 'assist-ajout', onsubmit: ajouter}, champ, h('button', {class: 'bouton', type: 'submit'}, iconePro('plus'), 'Ajouter')),
+      msg,
+      l.length ? h('button', {type: 'button', class: 'bouton bouton-discret', onclick: async () => {
+        if (!confirm('Effacer définitivement tout ce que l’assistant retient de vous ?')) return;
+        const {error: e2} = await sb.rpc('assistance_memoire_tout_oublier');
+        if (e2) return msg.replaceChildren(alerte(erreurLisible(e2)));
+        ouvrirMemoire();
+      }}, iconePro('corbeille'), 'Tout oublier') : null);
+  }
+  const outil = (ico, libelle, action) => h('button', {type: 'button', class: 'assist-outil', 'aria-label': libelle, title: libelle, onclick: action}, iconePro(ico), h('span', {}, libelle));
+  coque('messages', [h('section', {class: 'assist'},
+    h('header', {class: 'assist-tete'},
+      h('a', {href: '#messages', class: 'assist-ico', 'aria-label': 'Retour aux messages'}, iconePro('retour')),
+      avatar(),
+      h('div', {class: 'assist-titre'}, h('strong', {}, 'Assistant MAKCISS'), titreConv),
+      h('div', {class: 'assist-outils'},
+        outil('plus', 'Nouvelle', () => { choisir(null); fermerPanneau(); charger(); texte.focus(); }),
+        outil('liste', 'Historique', () => panneau.hidden ? ouvrirHistorique() : fermerPanneau()),
+        outil('livre', 'Mémoire', () => panneau.hidden ? ouvrirMemoire() : fermerPanneau()))),
+    panneau, fil, etat, formulaire,
+    h('p', {class: 'assist-note'}, iconePro('cadenas'), 'MAKCISS ne vous demandera jamais votre mot de passe ni un code reçu par SMS. Pour un compte bloqué, un paiement ou une arnaque, une personne de l’équipe prend le relais.'))]);
   charger();
-  const canal = sb.channel('assistance-' + moi.id).on('postgres_changes', {event: 'INSERT', schema: 'public', table: 'assistance_messages', filter: 'profil_id=eq.' + moi.id}, () => charger()).subscribe();
+  const canal = sb.channel('assistance-' + moi.id).on('postgres_changes', {event: 'INSERT', schema: 'public', table: 'assistance_messages', filter: 'profil_id=eq.' + moi.id}, p => { if (p.new && p.new.conversation_id === conv && !envoi) charger(); }).subscribe();
   window.addEventListener('hashchange', () => sb.removeChannel(canal), {once: true});
 }
 function blocAssistanceFondateur() {

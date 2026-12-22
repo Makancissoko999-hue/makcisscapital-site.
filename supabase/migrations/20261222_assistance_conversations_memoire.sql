@@ -1,0 +1,7 @@
+-- Appliqué en direct le 22/12/2026 (migrations Supabase : assistance_conversations_memoire, assistance_secours_memoire,
+-- assistance_ordre_sur, assistance_que_sais_tu).
+-- Tables : assistance_conversations (historique), assistance_memoire (40 souvenirs max par membre, visibles et effaçables par lui).
+-- Garde-fou : assistance_fait_sur refuse mots de passe, codes, numéros (8 chiffres et plus), emails.
+-- Fonctions : assistance_ecrire(texte, conversation), assistance_contexte(conversation), assistance_repondre_ia(…, memoire, titre, resume),
+-- assistance_secours(conversation), assistance_conversations_liste, assistance_conversation_supprimer,
+-- assistance_memoire_ajouter / _oublier / _tout_oublier.

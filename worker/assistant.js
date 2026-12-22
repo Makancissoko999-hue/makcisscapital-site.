@@ -19,11 +19,13 @@ export async function apiAssistant(req, env, rpc, ecrire, cors) {
   if (req.method !== "POST") return new Response("Méthode refusée", { status: 405, headers: cors });
   const jeton = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
   if (!jeton) return new Response(JSON.stringify({ erreur: "Connexion requise" }), { status: 401, headers: h });
-  const ctx = await rpc(jeton, "assistance_contexte", {});
+  let corps = {}; try { corps = await req.json(); } catch (e) { corps = {}; }
+  const conv = /^[0-9a-f-]{36}$/i.test(String(corps.conversation || "")) ? corps.conversation : null;
+  const ctx = await rpc(jeton, "assistance_contexte", { p_conversation: conv });
   if (!ctx || ctx.erreur || !Array.isArray(ctx.messages)) return new Response(JSON.stringify({ erreur: "Connexion requise" }), { status: 401, headers: h });
   const l = ctx.messages;
   if (!l.length || l[l.length - 1].de !== "membre") return new Response(JSON.stringify({ ok: true, rien: true }), { headers: h });
-  let reponse = "", escalade = false;
+  let reponse = "", escalade = false, memoire = [], titre = null, resume = null;
   try {
     const t = await ecrire(env,
       "Tu es l'assistance de MAKCISS CAPITAL. Tu parles à n'importe quel membre (acheteur, vendeur, fournisseur, partenaire, livreur) : tu ne l'appelles jamais par son prénom, tu restes poli et naturel, comme un vrai conseiller. " +
@@ -34,20 +36,27 @@ export async function apiAssistant(req, env, rpc, ecrire, cors) {
       "Pour « où est mon colis » : tu utilises la liste des commandes du membre (statut nouvelle = envoyée au vendeur, acceptee = acceptée, en_livraison = avec le livreur, livree = livrée) et tu cites le numéro.\n" +
       "Tu mets \"escalade\": true (une personne de MAKCISS doit regarder) seulement quand il s'agit : d'un compte bloqué ou d'une vérification refusée, d'un paiement contesté ou d'un argent non reçu, d'une arnaque ou d'un danger, d'une question juridique, d'une plainte, ou d'un problème sur le compte du membre que tu ne peux pas régler. " +
       "Dans ce cas tu dis honnêtement que tu transmets à l'équipe MAKCISS, qui répondra ici. Tu ne promets jamais d'argent, de remboursement ni de délai. " +
-      "Réponds uniquement en JSON : {\"reponse\": \"...\", \"escalade\": true|false}",
+      "Mémoire : tu connais ce que le membre t'a déjà dit (liste « Ce que tu sais de lui » et conversations précédentes). Sers-t'en naturellement pour mieux répondre, sans la réciter. S'il demande ce que tu sais de lui, tu la lui dis, et tu rappelles qu'il peut l'effacer avec le bouton « Mémoire ». " +
+      "Dans \"memoire\", ajoute 0 à 2 faits NOUVEAUX et durables que le membre a dits lui-même sur son activité (ce qu'il vend ou cherche, son pays ou sa ville de travail, sa langue, sa façon de travailler, ses préférences de réponse). Jamais : mot de passe, code, numéro de carte, de compte ou de pièce, email, téléphone, santé, religion, politique, ni ce que tu supposes. Phrase courte à la 3e personne, ex. « Vend des tissus wax au Mali ». " +
+      "Dans \"titre\", 2 à 6 mots qui résument la conversation ; dans \"resume\", une phrase sur ce que le membre voulait et où on en est.\n" +
+      "Réponds uniquement en JSON : {\"reponse\": \"...\", \"escalade\": true|false, \"memoire\": [\"...\"], \"titre\": \"...\", \"resume\": \"...\"}",
       `Membre : rôle ${ctx.role}${ctx.type_compte && ctx.type_compte !== "particulier" ? " (" + ctx.type_compte + ")" : ""}, compte ${ctx.statut}, pays ${ctx.pays || "?"}, vérification d'identité : ${ctx.verification || "pas envoyée"}.\n` +
+      "Ce que tu sais de lui : " + ((ctx.memoire || []).length ? ctx.memoire.map((f) => "- " + f).join("\n") : "rien encore") + "\n" +
+      "Ses conversations précédentes : " + ((ctx.avant || []).length ? ctx.avant.map((a) => "- " + a.quand + " « " + a.titre + " »" + (a.resume ? " : " + a.resume : "")).join("\n") : "aucune") + "\n" +
       "Ses commandes récentes : " + JSON.stringify(ctx.commandes || []).slice(0, 1500) + "\n" +
-      "Conversation :\n" + l.map((m) => (m.de === "membre" ? "Membre" : m.de === "fondateur" ? "Équipe MAKCISS" : "Assistance") + " : " + String(m.texte).slice(0, 600)).join("\n"), 700);
+      "Conversation :\n" + l.map((m) => (m.de === "membre" ? "Membre" : m.de === "fondateur" ? "Équipe MAKCISS" : "Assistance") + " : " + String(m.texte).slice(0, 600)).join("\n"), 900);
     const j = JSON.parse(t.slice(t.indexOf("{"), t.lastIndexOf("}") + 1));
     reponse = String(j.reponse || "").trim(); escalade = j.escalade === true;
+    memoire = Array.isArray(j.memoire) ? j.memoire.map((x) => String(x).trim()).filter((x) => x.length > 2).slice(0, 2) : [];
+    titre = j.titre ? String(j.titre).slice(0, 60) : null; resume = j.resume ? String(j.resume).slice(0, 300) : null;
   } catch (e) { reponse = ""; }
   // Sans IA disponible (ration du jour épuisée) : l'assistant de secours répond tout de suite, sur l'application et sur les commandes du membre
   if (!reponse) {
-    const r0 = await rpc(jeton, "assistance_secours", {});
+    const r0 = await rpc(jeton, "assistance_secours", { p_conversation: ctx.conversation });
     if (r0 && !r0.erreur) return new Response(JSON.stringify({ ok: true, secours: true }), { headers: h });
     reponse = "Je transmets votre question à l’équipe MAKCISS : une personne vous répond ici très bientôt."; escalade = true;
   }
-  const r = await rpc(jeton, "assistance_repondre_ia", { p_texte: reponse.slice(0, 2500), p_escalade: escalade });
+  const r = await rpc(jeton, "assistance_repondre_ia", { p_texte: reponse.slice(0, 2500), p_escalade: escalade, p_conversation: ctx.conversation, p_memoire: memoire, p_titre: titre, p_resume: resume });
   if (r && r.erreur) return new Response(JSON.stringify({ erreur: r.erreur }), { status: 502, headers: h });
   return new Response(JSON.stringify({ ok: true, escalade }), { headers: h });
 }
