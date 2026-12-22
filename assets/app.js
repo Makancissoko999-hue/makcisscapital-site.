@@ -1027,8 +1027,9 @@ async function vueAssistance() {
     fil.append(h('div', {class: 'msg-assist de-ia en-attente'}, h('span', {class: 'meta'}, 'Assistance (IA)'), h('p', {}, 'Je lis votre question…')));
     try {
       const {data: {session}} = await sb.auth.getSession();
-      await fetch(MOTEUR_IA.replace('/api/ia', '/api/assistant'), {method: 'POST', headers: {Authorization: 'Bearer ' + session.access_token}});
-    } catch (e) {}
+      const r = await fetch(MOTEUR_IA.replace('/api/ia', '/api/assistant'), {method: 'POST', headers: {Authorization: 'Bearer ' + session.access_token}});
+      if (!r.ok) throw new Error('moteur');
+    } catch (e) { await sb.rpc('assistance_secours'); } // le moteur ne répond pas : l'assistant de secours répond quand même
     b.disabled = false; charger();
   };
   coque('messages', [h('p', {}, h('a', {href: '#messages'}, '← Messages')),
