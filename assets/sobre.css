@@ -139,7 +139,7 @@
 .heros-faits li{display:inline-flex;align-items:center;gap:.4rem}
 .titre-centre{text-align:center;margin:0 0 .4rem}
 .sous-centre{text-align:center;color:#5A6485;max-width:38rem;margin:0 auto 1.6rem}
-.espaces-grille{display:grid;grid-template-columns:repeat(auto-fit,minmax(13.5rem,1fr));gap:1rem}
+.espaces-grille{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(18rem,100%),1fr));gap:1rem}
 .espace-carte{display:flex;flex-direction:column;gap:.5rem;padding:1.3rem;border:1px solid #E3E6EF;border-radius:18px;background:#fff}
 .espace-carte h3{margin:.2rem 0 0;font-size:1.15rem;color:#1B2150}
 .espace-carte p{margin:0;color:#5A6485;font-size:.95rem;line-height:1.5}

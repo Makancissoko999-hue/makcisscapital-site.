@@ -293,7 +293,7 @@ FONCTIONS_ACCUEIL = [
     ("loupe", "Dites ce que vous cherchez", "Écrivez votre besoin : MAKCISS vous présente les vendeurs qui l’ont."),
     ("ecran", "MAXIS TV", "Les vidéos du marché : produits, conseils, nouveautés. J’aime et commentaires."),
     ("bulle", "Messages et appels", "Photos, vocaux, appels. Chaque message peut être lu à voix haute."),
-    ("camion", "Livraison suivie", "Le livreur confirme la livraison par une photo, étape par étape."),
+    ("camion", "Livraison suivie", "Vous suivez le colis étape par étape, jusqu’à la remise."),
     ("boutique", "Boutiques notées", "Chaque vendeur a sa page, avec ses produits et les avis des clients."),
     ("billet", "Votre argent reste à vous", "MAKCISS ne garde jamais l’argent. Chaque paiement est tracé, sans retouche possible."),
     ("globe", "En trois langues", "Français, espagnol et anglais, avec les prix dans votre monnaie."),
@@ -303,10 +303,11 @@ def fonctions_accueil():
     return "\n      ".join(f'<li>{pro(ic, 26)}<strong>{t}</strong><span>{x}</span></li>' for ic, t, x in FONCTIONS_ACCUEIL)
 
 ESPACES_ACCUEIL = [
-    ("sac", "Acheteur", "Trouvez un produit ou dites ce que vous cherchez.", ["Vendeurs dont l’identité est vérifiée", "Un panier pour plusieurs vendeurs", "Vous payez le vendeur directement"], "client", "Créer un compte acheteur"),
-    ("boutique", "Vendeur", "Vendez plus loin sans changer votre façon de travailler.", ["Votre boutique en ligne, gratuite", "Des acheteurs présentés par MAKCISS", "Commission seulement sur les ventes livrées"], "vendeur", "Créer un compte vendeur"),
-    ("usine", "Fournisseur", "Usine, grossiste : votre catalogue en gros, vu dans le monde.", ["Prix de gros et commande minimale", "Badge « Fournisseur vérifié »", "Mise en relation avec des vendeurs"], "fournisseur", "Créer un compte fournisseur"),
-    ("accord", "Partenaire", "Plateforme, transporteur, marque : travaillons ensemble.", ["Mises en relation proposées par MAKCISS", "Discussion directe avec les membres", "Entreprise vérifiée"], "partenaire", "Créer un compte partenaire"),
+    ("sac", "Acheteur", "Trouvez un produit ou dites ce que vous cherchez.", ["Acheter chez tous les vendeurs", "Un panier pour plusieurs vendeurs", "Vous payez le vendeur directement"], "client", "Créer un compte acheteur"),
+    ("boutique", "Vendeur", "Vendez plus loin sans changer votre façon de travailler.", ["Votre boutique en ligne, gratuite", "Votre stock acheté aux fournisseurs et aux usines", "Commission seulement sur les ventes livrées"], "vendeur", "Créer un compte vendeur"),
+    ("boite", "Fournisseur", "Grossiste : votre catalogue en gros pour les vendeurs.", ["Prix de gros et commande minimale", "Des vendeurs qui cherchent du stock", "Achat direct aux usines"], "fournisseur", "Créer un compte fournisseur"),
+    ("usine", "Usine", "Vous fabriquez : vendez votre production en gros.", ["Votre production et vos prix d’usine", "Fournisseurs et vendeurs commandent chez vous", "Grands marchés publics à suivre"], "usine", "Créer un compte usine"),
+    ("accord", "Collaborateur", "Plateforme, transporteur, marque : travaillons ensemble.", ["Mises en relation proposées par MAKCISS", "Discussion directe avec les membres", "Entreprise vérifiée"], "partenaire", "Créer un compte collaborateur"),
     ("camion", "Livreur", "Recevez des livraisons près de chez vous.", ["Courses près de vous", "Preuve de livraison par photo", "Vous êtes payé directement"], "livreur", "Créer un compte livreur"),
 ]
 
@@ -329,7 +330,7 @@ f"""<section class="heros heros-marche heros-sobre heros-pro">
     <div>
       <p class="sur-titre">{pro("globe", 18)} Un marché mondial, sans stock</p>
       <h1>Achetez, vendez et livrez partout dans le monde.</h1>
-      <p class="chapeau">MAKCISS CAPITAL met en relation acheteurs, vendeurs, fournisseurs, partenaires et livreurs vérifiés. Vous discutez directement, vous payez directement, la livraison est suivie.</p>
+      <p class="chapeau">MAKCISS CAPITAL met en relation acheteurs, vendeurs, fournisseurs, usines, collaborateurs et livreurs vérifiés. Vous discutez directement, vous payez directement, la livraison est suivie.</p>
       <div class="boutons boutons-heros">
         <a class="bouton bouton-blanc" href="app.html#inscription">{pro("personne", 20)} Créer mon compte gratuit</a>
         <a class="bouton bouton-contour" href="app.html">{pro("sortie", 20)} Se connecter</a>
@@ -346,7 +347,7 @@ f"""<section class="heros heros-marche heros-sobre heros-pro">
 <section class="section">
   <div class="contenu">
     <h2 class="titre-centre">Choisissez votre espace</h2>
-    <p class="sous-centre">Chaque membre a son propre espace, avec ses outils. Vous pourrez en changer plus tard.</p>
+    <p class="sous-centre">Chaque métier a son espace, son menu et ses outils. Choisissez bien : un compte garde le même métier.</p>
     <div class="espaces-grille">
       {espaces_accueil()}
     </div>
@@ -359,7 +360,7 @@ f"""<section class="heros heros-marche heros-sobre heros-pro">
     <ol class="etapes-pro">
       <li><span class="etape-num">1</span>{pro("personne", 30)}<strong>Créez votre compte</strong><span>Gratuit. Vous confirmez votre email puis votre identité : tout le monde sait à qui il parle.</span></li>
       <li><span class="etape-num">2</span>{pro("loupe", 30)}<strong>Publiez ou cherchez</strong><span>Les vendeurs publient leurs produits, les acheteurs cherchent ou disent ce qu’ils veulent. MAKCISS fait les présentations.</span></li>
-      <li><span class="etape-num">3</span>{pro("accord", 30)}<strong>Concluez directement</strong><span>Vous discutez, vous commandez, vous payez le vendeur directement. La livraison est suivie jusqu’à la photo de remise.</span></li>
+      <li><span class="etape-num">3</span>{pro("accord", 30)}<strong>Concluez directement</strong><span>Vous commandez et vous payez le vendeur directement. Il confirme avoir reçu l’argent, puis il envoie le colis. Sans paiement, rien ne part.</span></li>
     </ol>
   </div>
 </section>
