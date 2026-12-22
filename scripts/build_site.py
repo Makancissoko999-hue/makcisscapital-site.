@@ -226,7 +226,7 @@ def page(fichier, titre, description, corps):
     </div>
   </div>
 </footer>
-{'<script src="' + A("config.js") + '" defer></script><script src="assets/vendor/supabase-2.120.1.js" defer></script><script src="' + A("exemples.js") + '" defer></script>' if fichier in ("catalogue.html", "index.html", "partenaires.html", "produit.html", "boutique.html", "tv.html", "vendre.html", "desinscription.html", "materiel.html", "outils.html") else ""}
+{'<script src="' + A("config.js") + '" defer></script><script src="assets/vendor/supabase-2.120.1.js" defer></script><script src="' + A("exemples.js") + '" defer></script>' if fichier in ("catalogue.html", "index.html", "partenaires.html", "produit.html", "boutique.html", "tv.html", "vendre.html", "desinscription.html", "materiel.html", "outils.html", "accord.html") else ""}
 <script src="{A("langues.js")}" defer></script>
 {'<script src="' + A("tvfil.js") + '" defer></script>' if fichier == "tv.html" else ""}
 {'<script src="' + A("outils.js") + '" defer></script>' if fichier == "outils.html" else ""}
@@ -443,6 +443,12 @@ PAGES["desinscription.html"] = ("Désinscription — MAKCISS CAPITAL",
     <h1>Ne plus recevoir de messages</h1>
     <div id="desinscription" class="carte"><p>Un instant…</p></div>
   </div>
+</section>""")
+
+PAGES["accord.html"] = ("Accord de commission — MAKCISS CAPITAL",
+"Lire et signer un accord de commission avec MAKCISS CAPITAL.",
+"""<section class="section section-claire">
+  <div class="contenu etroit"><div id="accord" class="carte accord-page" aria-live="polite"><p>Un instant…</p></div></div>
 </section>""")
 
 PAGES["tv.html"] = ("MAXIS TV — les vidéos du marché MAKCISS CAPITAL",
@@ -799,8 +805,10 @@ def main():
         if fichier == "404.html":
             html = html.replace('<meta name="robots" content="index, follow">', '<meta name="robots" content="noindex">')
             html = html.replace('<head>', '<head>\n<base href="/">', 1)
+        if fichier == "accord.html":  # page privée, ouverte seulement par son lien
+            html = html.replace('<meta name="robots" content="index, follow">', '<meta name="robots" content="noindex, nofollow">')
         (RACINE / fichier).write_text(html, encoding="utf-8")
-    pages_publiques = [f for f in PAGES if f != "404.html"]
+    pages_publiques = [f for f in PAGES if f not in ("404.html", "accord.html")]
     (RACINE / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(
         f'  <url><loc>{SITE}/{"" if f == "index.html" else f}</loc></url>\n' for f in pages_publiques) + '</urlset>\n', encoding="utf-8")
     (RACINE / "robots.txt").write_text(f"User-agent: *\nDisallow: /app.html\nDisallow: /data/\nDisallow: /agents/\nSitemap: {SITE}/sitemap.xml\n", encoding="utf-8")

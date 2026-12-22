@@ -737,3 +737,9 @@ body:not(.cat-mode-vitrine) #vitrine{display:none}
 .tv-billet-b{background:#DDE2F6}
 .va .tv-billet{animation:tv-arrive .6s cubic-bezier(.2,.8,.2,1) both}.va .tv-billet-b{animation-delay:.45s}.va .tv-change-fleche{animation:tv-fleche 1s ease .2s both}
 @keyframes tv-arrive{from{opacity:0;transform:translateY(-2rem) scale(.9)}to{opacity:1;transform:none}}@keyframes tv-fleche{from{opacity:0;transform:translateY(-1rem)}60%{opacity:1;transform:translateY(.4rem)}to{opacity:1;transform:none}}
+
+/* Accord de commission */
+.accord-page{padding:1.4rem;display:grid;gap:.8rem}.accord-page>*{min-width:0}.accord-page h1{font-size:1.6rem;margin:0}.accord-page p{margin:0;overflow-wrap:anywhere}.accord-num{color:#5B6186;font-size:.88rem}.accord-empreinte{font-size:.72rem}
+.accord-form,.accord-signe,.accord-resultat{display:grid;gap:.8rem;border-top:1px solid #E3E6EF;padding-top:1rem;margin-top:.4rem}.accord-form[hidden]{display:none}.accord-form label{display:grid;gap:.3rem;font-weight:700}.accord-form input:not([type=checkbox]){font:inherit;font-weight:400;padding:.8rem;border:1.5px solid #C9CEDD;border-radius:.8rem;width:100%;box-sizing:border-box}
+.accord-form .accord-case{display:grid;grid-template-columns:auto 1fr;gap:.7rem;align-items:start;font-weight:400}.accord-case input{width:1.5rem;height:1.5rem}.accord-erreur{color:#9A1F2B;font-weight:700}.accord-erreur:empty{display:none}.accord-page h2{margin:0;font-size:1.2rem}
+@media print{header,footer,.accord-resultat,.accord-signe .bouton,nav{display:none!important}}

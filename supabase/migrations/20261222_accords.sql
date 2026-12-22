@@ -1,0 +1,2 @@
+-- 22/12/2026 : migrations « accords_de_commission » et « accords_texte_messages » : table accords (texte figé, empreinte SHA-256),
+-- creer_accord (fondateur), lire_accord / signer_accord / resultat_accord (par jeton), agent_accords (toutes les heures).

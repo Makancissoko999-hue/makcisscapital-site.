@@ -2683,11 +2683,38 @@ function blocAffairesFondateur() {
     document.body.append(boite); montrer();
   }
   // Contact public trouvé par l'agent : on appelle, avec les mots déjà prêts
+  function blocAccord(a) {
+    const k = a.accord, z = h('div', {class: 'bloc-appel'});
+    if (a.genre !== 'radar' || !a.fournisseur_nom) return null;
+    const lienDe = j => 'https://makcisscapital.com/accord.html#' + j;
+    const envoyer = (j, l) => {
+      const T = {fr: 'Bonjour, comme convenu, voici l’accord à lire et à signer. Vous recevez l’avis officiel juste après : ', en: 'Hello, as agreed, here is the agreement to read and sign. You receive the official notice right after: ', es: 'Hola, como acordamos, aquí está el acuerdo para leer y firmar. Recibirá el anuncio oficial justo después: '}[l] + lienDe(j);
+      return h('div', {class: 'boutons'}, h('button', {type: 'button', class: 'bouton bouton-petit bouton-plein', onclick: async () => { try { if (navigator.share) await navigator.share({text: T}); else { await navigator.clipboard.writeText(T); toast('Message copié'); } } catch (e) {} }}, iconePro('partage'), 'Envoyer le lien'),
+        h('a', {class: 'bouton bouton-petit', href: 'https://wa.me/?text=' + encodeURIComponent(T), target: '_blank', rel: 'noopener'}, iconePro('bulle'), 'WhatsApp'), h('a', {class: 'bouton bouton-petit', href: lienDe(j), target: '_blank', rel: 'noopener'}, iconePro('oeil'), 'Voir'));
+    };
+    if (k && k.statut === 'signe') {
+      z.append(h('strong', {}, 'Accord n° ' + k.numero + ' signé · ' + String(k.pct).replace('.', ',') + ' %'), h('p', {class: 'meta'}, k.signataire + ', ' + k.fonction + ' · ' + k.email + ' · ' + new Date(k.signe_le).toLocaleDateString(LOC)),
+        k.resultat === 'gagne' ? h('p', {}, h('strong', {}, 'Commission annoncée : ' + argent(k.montant * k.pct / 100, k.devise))) : k.resultat === 'perdu' ? h('p', {class: 'meta'}, 'Marché non gagné : rien n’est dû.') : null,
+        h('a', {class: 'bouton bouton-petit', href: lienDe(k.jeton), target: '_blank', rel: 'noopener'}, iconePro('oeil'), 'Voir l’accord'));
+      return z;
+    }
+    if (['refusee', 'declinee', 'expiree', 'gagnee', 'conclue'].includes(a.etape)) return null;
+    if (k && k.statut === 'propose') { z.append(h('strong', {}, 'Accord n° ' + k.numero + ' : en attente de signature'), envoyer(k.jeton, k.langue)); return z; }
+    const pct = h('input', {type: 'number', min: 0.5, max: 15, step: 0.5, value: a.commission_pct, 'aria-label': 'Commission en pourcentage', style: 'max-width:5.5rem'}), langue = h('select', {'aria-label': 'Langue de l’accord'}, h('option', {value: 'fr'}, 'Français'), h('option', {value: 'es'}, 'Espagnol'), h('option', {value: 'en'}, 'Anglais')), er = h('div');
+    z.append(h('details', {}, h('summary', {}, 'Elle a dit oui : faire signer l’accord'), h('div', {class: 'ligne'}, pct, h('span', {}, '%'), langue),
+      h('button', {type: 'button', class: 'bouton bouton-petit bouton-plein', onclick: async e => {
+        e.currentTarget.disabled = true; const b = e.currentTarget;
+        const {data, error} = await sb.rpc('creer_accord', {p_affaire: a.id, p_pct: Number(pct.value), p_langue: langue.value});
+        b.disabled = false; if (error) return er.replaceChildren(alerte(erreurLisible(error)));
+        z.replaceChildren(h('strong', {}, 'Accord prêt. Envoyez-le :'), envoyer(data.jeton, data.langue));
+      }}, iconePro('stylo'), 'Préparer l’accord'), er));
+    return z;
+  }
   function blocAppel(a) {
     const c = a.contact;
     if (!c || c.statut !== 'trouve' || !['brouillon_fournisseur', 'invitation_envoyee', 'discussion', 'reponse_recue'].includes(a.etape)) return null;
     const produit = (a.titre || '').split(' – ')[1] || a.titre, fin = ((a.analyse_ia || {}).pour || []).find(x => /jours/.test(x));
-    const mots = 'Bonjour, je suis Mak, de MAKCISS CAPITAL. Je vous appelle car vous vendez : ' + produit.toLowerCase() + '. Un acheteur public en cherche en ce moment' + (a.acheteur_public ? ' : ' + a.acheteur_public.split(' · ')[0] : '') + '. Je peux vous aider à répondre. Vous ne payez rien maintenant ; ' + String(a.commission_pct).replace('.', ',') + ' % seulement si vous gagnez grâce à nous. À qui puis-je envoyer l’avis officiel ?';
+    const mots = 'Bonjour, je suis Mak, de MAKCISS CAPITAL. Je vous appelle car vous vendez : ' + produit.toLowerCase() + '. Un acheteur public en cherche en ce moment' + (a.titre.includes(' – ') ? ' (' + a.titre.split(' – ')[0] + ')' : '') + '. Je peux vous aider à répondre. Vous ne payez rien maintenant ; ' + String(a.commission_pct).replace('.', ',') + ' % seulement si vous gagnez. Si cela vous intéresse, je vous envoie un accord court à signer, et vous recevez l’avis officiel juste après. À quel numéro ou email puis-je l’envoyer ?';
     return h('div', {class: 'bloc-appel'},
       h('p', {class: 'meta'}, [a.fournisseur_nom, c.ville].filter(Boolean).join(' · ') + ' — ' + (c.sur === 'sûr' ? 'contact vérifié sur son site' : 'contact probable : demandez d’abord si c’est la bonne entreprise')),
       h('div', {class: 'boutons'},
@@ -2749,7 +2776,7 @@ function blocAffairesFondateur() {
         h('strong', {}, {envoyer: '✅ Analyse IA : sûre et bénéfique', a_verifier: '⚠️ Analyse IA : à vérifier par vous', bloquee: '⛔ Analyse IA : bloquée'}[a.analyse_ia.decision] + ' · bénéfice ' + a.analyse_ia.benefice + ' · risque ' + a.analyse_ia.risque),
         h('ul', {}, (a.analyse_ia.pour || []).map(t => h('li', {class: 'pour'}, '+ ' + t)), (a.analyse_ia.contre || []).map(t => h('li', {class: 'contre'}, '− ' + t)))) : null,
       a.email_envoye ? h('p', {class: 'meta'}, '📨 Envoyée automatiquement à ' + a.email_envoye + ' le ' + new Date(a.envoye_auto_le).toLocaleString(LOC, {dateStyle: 'short', timeStyle: 'short'})) : null,
-      blocAppel(a),
+      blocAppel(a), blocAccord(a),
       a.fournisseur_nom && !(a.contact && a.contact.statut === 'trouve' && !a.fournisseur_email) ? h('p', {class: 'meta'}, a.fournisseur_email ? '✉️ ' + a.fournisseur_email : 'Pas d’email public : cherchez l’entreprise sur LinkedIn ou son site.',
         a.fournisseur_site ? h('span', {}, ' · ', h('a', {href: /^https?:/.test(a.fournisseur_site) ? a.fournisseur_site : 'https://' + a.fournisseur_site, target: '_blank', rel: 'noopener'}, 'site de l’entreprise')) : null) : null,
       a.commission_proposee ? h('div', {class: 'brouillon-affaire'}, h('strong', {}, 'Le vendeur propose ' + a.commission_proposee + ' % (vous : ' + a.commission_pct + ' %)'),
