@@ -6,8 +6,12 @@ const API = "https://developers.cjdropshipping.com/api2.0/v1/";
 type O = Record<string, any>;
 const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const maintenant = () => new Date().toISOString();
-const IDEES: [string, string][] = [["kitchen organizer", "Maison et mobilier"], ["storage box", "Maison et mobilier"], ["backpack", "Textile et mode"], ["car organizer", "Automobile et pièces"], ["cleaning brush", "Maison et mobilier"], ["travel bag", "Textile et mode"], ["garden tool", "Machines et équipements"], ["desk shelf", "Maison et mobilier"], ["phone holder", "Automobile et pièces"], ["blanket", "Maison et mobilier"], ["shoe rack", "Maison et mobilier"], ["wallet", "Textile et mode"]];
-const INTERDIT = /\b(toy|toys|kid|kids|child|children|baby|infant|cosmetic|makeup|lipstick|serum|cream|lotion|perfume|supplement|vitamin|medical|therapy|massager|laser|knife|knives|gun|weapon|vape|cigarette|tobacco|cbd|battery|charger|heater|nike|adidas|gucci|chanel|dior|apple|iphone|samsung|disney|marvel|pokemon|lego|dyson|stanley|louis vuitton|drone|helmet|sexy|adult)\b/i;
+const INTERDIT = /\b(toy|toys|kid|kids|child|children|baby|infant|cosmetic|makeup|lipstick|serum|cream|lotion|perfume|supplement|vitamin|medical|therapy|massager|laser|knife|knives|gun|weapon|vape|cigarette|tobacco|cbd|battery|charger|heater|nike|adidas|gucci|chanel|dior|apple|iphone|samsung|disney|marvel|pokemon|lego|dyson|stanley|louis vuitton|drone|helmet|sexy|sex|adult|adults|erotic|vibrators?|dildos?|lingerie|condoms?|bdsm|panties|bra|lash|lashes|eyelash|nail|nails|skin|skincare|beauty|hair|face|facial|tattoo|teeth|dental|slimming|shapewear|essential oil|cleaning cream|cleaner|detergent|chemical|glue|spray|electric|electrical|electronic|usb|rechargeable|wireless|bluetooth|led|lamp|light|lights|lighting|solar|motor|camera|headphones?|earbuds?|speaker|watch|smart|plug|adapter|power|fan|refrigerator|gas|stove|fire|candle|car seat|brake|airbag|crib|stroller|food|snack|tea|coffee beans|pet food|christmas|halloween|gps|tracker|alarm|silicone ring|lubricant|durex|leather mask|bondage|bullet|plug)\b/i;
+// Le rayon CJ décide : seuls les rayons permis passent, et jamais les produits pour adultes, électroniques, de santé, de beauté, pour bébés ou à manger
+const RAYONS: [RegExp, string][] = [[/^Home, Garden/i, "Maison et mobilier"], [/^Home Improvement/i, "Machines et équipements"], [/^(Women's Clothing|Men's Clothing|Bags & Shoes)/i, "Textile et mode"], [/^Automobiles/i, "Automobile et pièces"], [/^(Sports & Outdoors|Pet Supplies|Computer & Office)/i, "Autre"]];
+const RAYON_NON = /adult|wellness|erotic|sex|underwear|lingerie|intimate|electr|gps|light|lamp|led|batter|charg|camera|phone|audio|video|food|snack|drink|beauty|health|medic|baby|kid|toy|knive|weapon|hunting|self defense|helmet|smok/i;
+const rayon = (c: string) => RAYON_NON.test(c) ? null : RAYONS.find(([m]) => m.test(c.trim()))?.[1] ?? null;
+const refuses = new Set<string>(["1697200256204677120"]);
 async function etat(resultat: string, statut = "ok") { await sb.from("prive_agents").upsert({ nom: "Agent CJ", statut, resultat, dernier_passage: maintenant(), ...(statut === "ok" ? { dernier_succes: maintenant() } : {}) }, { onConflict: "nom" }); }
 let jeton = "";
 async function cj(chemin: string, corps?: O): Promise<any> {
@@ -25,19 +29,21 @@ async function connecter() {
 const nombre = (x: unknown) => { const n = parseFloat(String(x ?? "").split(/[-–]/).pop() ?? ""); return isNaN(n) ? 0 : n; };
 async function etudier(p: { pid: string; titre: string; titreFr?: string; categorie: string; entrepot: string; destination?: string; image?: string; listes?: number }, usd: number) {
   const f = await cj("product/query?pid=" + encodeURIComponent(p.pid) + "&countryCode=" + p.entrepot);
-  const stockDe = (v: O) => (v.inventories ?? []).filter((i: O) => i.countryCode === p.entrepot).reduce((s: number, i: O) => s + (Number(i.totalInventory) || 0), 0);
+  const ray = rayon(String(f.categoryName ?? '')); if (!ray && !p.destination) return { refus: 'rayon', cat: f.categoryId } as O;
+  // CJ met le stock du pays demandé dans inventoryNum ; inventories est souvent vide
+  const stockDe = (v: O) => v.inventoryNum != null ? Number(v.inventoryNum) || 0 : (v.inventories ?? []).filter((i: O) => i.countryCode === p.entrepot).reduce((s: number, i: O) => s + (Number(i.totalInventory) || 0), 0);
   const v = (f.variants ?? []).map((x: O) => ({ x, s: stockDe(x), prix: nombre(x.variantSellPrice) })).filter((x: O) => x.prix > 0).sort((a: O, b: O) => b.s - a.s)[0];
-  if (!v) return null;
+  if (!v) return null; if (v.s < 10 && !p.destination) return { refus: 'stock' } as O; // produit déjà proposé : on veut connaître le stock même faible
   let mieux: O | null = null;
   for (const dest of p.destination ? [p.destination] : ["ES", "FR"]) {
     const ports = await cj("logistic/freightCalculate", { startCountryCode: p.entrepot, endCountryCode: dest, products: [{ quantity: 1, vid: v.x.vid }] }).catch(() => []);
     for (const t of ports ?? []) { const prix = Math.max(nombre(t.totalPostageFee), nombre(t.logisticPrice) + nombre(t.taxesFee) + nombre(t.clearanceOperationFee)); if (prix > 0 && (!mieux || prix < mieux.prix)) mieux = { prix, nom: t.logisticName, delai: String(t.logisticAging ?? ""), dest }; }
   }
-  if (!mieux) return null;
+  if (!mieux) return { refus: 'transport' } as O;
   // Prix client TVA 21 % comprise ; il doit rester 25 % du prix avant publicité, retours et impôts
   const cout = (v.prix + mieux.prix) / usd, conseille = Math.max(Math.ceil(cout / (1 / 1.21 - 0.25)) - 0.1, 9.9), reste = conseille / 1.21 - cout;
   const image = String(p.image ?? v.x.variantImage ?? "");
-  return { pid: p.pid, titre_original: p.titre, titre: p.titreFr ?? p.titre, image: /^https:\/\//.test(image) ? image : null, vid: v.x.vid, categorie: p.categorie, entrepot: p.entrepot, stock: Math.round(v.s), prix_usd: v.prix, port_usd: mieux.prix, transport: mieux.nom, delai: mieux.delai, destination: mieux.dest,
+  return { pid: p.pid, titre_original: p.titre, titre: p.titreFr ?? p.titre, image: /^https:\/\//.test(image) ? image : null, vid: v.x.vid, sku: v.x.variantSku ?? null, variante: (f.variants ?? []).length > 1 ? String(v.x.variantKey ?? '') || null : null, categorie: ray ?? p.categorie, entrepot: p.entrepot, stock: Math.round(v.s), prix_usd: v.prix, port_usd: mieux.prix, transport: mieux.nom, delai: mieux.delai, destination: mieux.dest,
     cout_eur: +cout.toFixed(2), prix_conseille: +conseille.toFixed(2), reste_eur: +reste.toFixed(2), listes: p.listes ?? null };
 }
 // La photo est copiée dans notre stockage : elle s'affiche partout comme celles des autres vendeurs
@@ -58,25 +64,36 @@ Deno.serve(async (req) => {
   if (!s?.valeur || req.headers.get("x-makciss-secret") !== s.valeur) return new Response("Refusé", { status: 401 });
   try {
     await connecter();
+    // Diagnostic (lecture seule) : combien de produits CJ rend pour chaque pays, et un exemple complet
+    const demande = await req.json().catch(() => ({}));
+    if (demande.essai) {
+      const out: O[] = [];
+      for (const t of demande.essai as { q: string; corps?: O; champ?: string }[]) { try { const d = await cj(t.q, t.corps); const l = Array.isArray(d?.content) ? d.content.flatMap((c: O) => c.productList ?? []) : t.champ ? d?.[t.champ] : d; out.push({ q: t.q, total: d?.totalRecords, ex: JSON.stringify(l ?? null).slice(0, Number(demande.long) || 700) }); } catch (e) { out.push({ q: t.q, erreur: String((e as Error).message) }); } }
+      return Response.json(out);
+    }
     const dv = await (await fetch("https://makcisscapital.com/data/devises.json", { signal: AbortSignal.timeout(10000) })).json(), usd = Number(dv.taux?.USD); if (!(usd > 0.5 && usd < 2)) throw new Error("taux du dollar indisponible");
     const debut = Date.now(), lignes: O[] = []; let erreurs = 0;
     const { data: anciens } = await sb.rpc("cj_a_verifier");
-    for (const a of anciens ?? []) { if (Date.now() - debut > 50000) break; try { const e = await etudier({ pid: a.pid, titre: a.titre_original, titreFr: a.titre, categorie: a.categorie, entrepot: a.entrepot, destination: a.destination, image: a.image, listes: a.listes }, usd); if (e) lignes.push(e); } catch { erreurs++; } }
+    for (const a of anciens ?? []) { if (Date.now() - debut > 50000) break; try { const e = await etudier({ pid: a.pid, titre: a.titre_original, titreFr: a.titre, categorie: a.categorie, entrepot: a.entrepot, destination: a.destination, image: a.image, listes: a.listes }, usd); if (e && !e.refus) lignes.push(e); } catch { erreurs++; } }
     const tour = Math.floor(Date.now() / 216e5), vus = new Set<string>(); const nouveaux: O[] = [];
     // D'abord ce que de vraies personnes ont demandé, traduit pour CJ ; ensuite nos idées
     const { data: voulu } = await sb.rpc("cj_idees", { p_max: 2 }); const enAnglais = voulu?.length ? await traduire(voulu, s.valeur, "en") : [];
-    const plan: [string, string][] = [...enAnglais.map((m): [string, string] => [m, "Autre"]), ...[0, 1, 2].map((k) => IDEES[(tour * 3 + k) % IDEES.length])];
-    for (let k = 0; k < Math.min(plan.length, 4) && Date.now() - debut < 100000; k++) {
-      const [mot, categorie] = plan[k], entrepot = ["ES", "FR", "DE"][(tour + k) % 3];
-      let l: O[] = [];
-      try { const d = await cj("product/listV2?size=30&orderBy=1&sort=desc&startSellPrice=2&endSellPrice=25&countryCode=" + entrepot + "&startWarehouseInventory=20&keyWord=" + encodeURIComponent(mot)); l = (d.content ?? []).flatMap((c: O) => c.productList ?? []); } catch { erreurs++; continue; }
-      let pris = 0;
-      for (const p of l) { const titre = String(p.nameEn ?? ""); if (pris >= 4 || Date.now() - debut > 105000) break; if (!titre || INTERDIT.test(titre) || vus.has(p.id)) continue; vus.add(p.id);
-        try { const e = await etudier({ pid: String(p.id), titre, categorie, entrepot, image: p.bigImage, listes: Number(p.listedNum) || 0 }, usd); if (e && e.stock >= 10 && e.prix_conseille <= 79) { nouveaux.push(e); pris++; } } catch { erreurs++; } }
+    // Deux façons de chercher : un mot demandé par quelqu'un, ou le parcours page par page des stocks allemand et espagnol (les plus fournis), du plus vendu au moins vendu
+    const plan: { mot?: string; entrepot: string; page: number }[] = [...enAnglais.flatMap((mot) => [{ mot, entrepot: "ES", page: 1 }, { mot, entrepot: "DE", page: 1 }]), { entrepot: "DE", page: 1 + (tour % 20) }, { entrepot: "ES", page: 1 + (tour % 15) }, { entrepot: "FR", page: 1 }, { entrepot: "DE", page: 1 + ((tour + 7) % 20) }];
+    const pertes = { lus: 0, interdits: 0, sans_stock: 0, sans_transport: 0, trop_chers: 0 };
+    for (const { mot, entrepot, page } of plan) {
+      if (Date.now() - debut > 95000 || nouveaux.length >= 12) break; let l: O[] = [];
+      try { const d = await cj("product/listV2?page=" + page + "&size=50&orderBy=1&sort=desc&startSellPrice=2&endSellPrice=25&countryCode=" + entrepot + "&startWarehouseInventory=20" + (mot ? "&keyWord=" + encodeURIComponent(mot) : "")); l = (d.content ?? []).flatMap((c: O) => c.productList ?? []); } catch { erreurs++; continue; }
+      let pris = 0, essais = 0;
+      for (const p of l) { const titre = String(p.nameEn ?? "").trim(); if (pris >= 4 || essais >= 9 || Date.now() - debut > 105000) break; pertes.lus++;
+        if (!titre || INTERDIT.test(titre) || refuses.has(String(p.categoryId)) || vus.has(String(p.id))) { pertes.interdits++; continue; } vus.add(String(p.id)); essais++;
+        try { const e = await etudier({ pid: String(p.id), titre, categorie: 'Autre', entrepot, image: p.bigImage, listes: Number(p.listedNum) || 0 }, usd); if (e?.refus === 'rayon') { pertes.interdits++; if (e.cat) refuses.add(String(e.cat)); essais--; } else if (e?.refus === 'transport') pertes.sans_transport++; else if (!e || e.refus || e.stock < 10) pertes.sans_stock++; else if (e.prix_conseille > 79) pertes.trop_chers++; else { nouveaux.push(e); pris++; } } catch { erreurs++; } }
     }
-    if (nouveaux.length) { const tr = await traduire(nouveaux.map((n) => n.titre_original), s.valeur); nouveaux.forEach((n, i) => (n.titre = tr[i].slice(0, 140))); await Promise.all(nouveaux.map(async (n) => { n.photo = await copierPhoto(n.pid, n.image); })); }
+    // Les noms restés en anglais (IA fatiguée ce jour-là) sont retraduits au passage suivant
+    const anglais = lignes.filter((l) => l.titre === String(l.titre_original).slice(0, 140)); if (anglais.length) { const t2 = await traduire(anglais.map((l) => l.titre_original), s.valeur); anglais.forEach((l, i) => (l.titre = t2[i].slice(0, 140))); }
+    if (nouveaux.length) { const tr = await traduire(nouveaux.map((n) => n.titre_original), s.valeur); nouveaux.forEach((n, i) => (n.titre = tr[i].slice(0, 140))); const av = nouveaux.filter((n) => n.variante); if (av.length) { const tv = await traduire(av.map((n) => n.variante), s.valeur); av.forEach((n, i) => (n.variante = tv[i].slice(0, 80))); } await Promise.all(nouveaux.map(async (n) => { n.photo = await copierPhoto(n.pid, n.image); })); }
     const { error } = await sb.rpc("cj_deposer", { p_lignes: [...lignes, ...nouveaux] }); if (error) throw new Error(error.message);
     await etat(nouveaux.length + " produit(s) trouvé(s) en Europe · " + lignes.length + " vérifié(s)" + (erreurs ? " · " + erreurs + " lecture(s) ratée(s)" : ""), nouveaux.length + lignes.length || !erreurs ? "ok" : "echec");
-    return Response.json({ nouveaux: nouveaux.length, verifies: lignes.length, erreurs });
+    return Response.json({ nouveaux: nouveaux.length, verifies: lignes.length, erreurs, pertes });
   } catch (e) { const m = String((e as Error).message ?? e).slice(0, 160); await etat("Arrêt : " + m, "echec"); return Response.json({ erreur: m }, { status: 500 }); }
 });

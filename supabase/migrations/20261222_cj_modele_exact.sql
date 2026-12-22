@@ -1,0 +1,2 @@
+-- Migration cj_modele_exact : colonnes sku et variante dans cj_produits, reprises par cj_deposer, cj_publier et cj_commandes_fondateur (appliquée dans Supabase le 22/12/2026)
+-- Migration cj_noms_francais_et_tri : cj_deposer remplace un nom resté en anglais dès qu'une traduction existe (22/12/2026)
