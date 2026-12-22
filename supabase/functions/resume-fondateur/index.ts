@@ -38,7 +38,7 @@ Deno.serve(async (req) => {
 
   const lignes = [
     [videos, "🎬", "vidéo(s) de l’IA prête(s) à publier", "videos"],
-    [r.prospects_email, "✉️", "message(s) à des entreprises, prêts à valider", "prospection"],
+    [r.prospects_email, "✉️", "message(s) à de nouvelles boutiques, prêts : un toucher sur « Tout valider » les envoie", "prospection"],
     [r.prospects_manuel, "📞", "entreprise(s) à contacter à la main", "prospection"],
     [r.prospects_repondu, "🙋", "entreprise(s) qui ont répondu", "boutiques"],
     [r.negociateur, "💬", "message(s) du Négociateur à valider", "negociateur"],

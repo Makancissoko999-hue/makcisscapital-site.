@@ -348,3 +348,6 @@ body{background:var(--fond);color:var(--encre);-webkit-font-smoothing:antialiase
 .ligne-notif.non-lue strong::before{content:'';display:inline-block;width:.5rem;height:.5rem;border-radius:50%;background:var(--accent);margin-right:.4rem;vertical-align:.1rem}
 .notif-texte{display:grid;gap:.15rem;min-width:0}
 .notif-texte .notif-corps{color:var(--gris);font-size:.88rem;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+
+.valider-tout{display:grid;gap:.7rem;border:1.5px solid var(--accent)!important}
+.valider-tout p{margin:.2rem 0 0}

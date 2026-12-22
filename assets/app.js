@@ -2802,7 +2802,18 @@ function blocProspection() {
     if (error) return zone.replaceChildren(alerte(error.message));
     if (!data.length) return zone.replaceChildren(vide('Rien ici', 'L’agent Prospecteur cherche de nouveaux commerces et livreurs toutes les 6 heures, ville après ville.'));
     data.sort((a, b) => (b.diagnostic?.score || 0) - (a.diagnostic?.score || 0));
-    zone.replaceChildren(h('p', {class: 'meta'}, data.length + ' prospect(s)'), ...data.map(carteProspect));
+    // Un seul « oui » : tous les emails prêts sont validés (l'Envoyeur en envoie 20 par jour au plus, avec désinscription)
+    const prets = filtre.value === 'brouillon' ? data.filter(p => p.canal === 'email') : [];
+    const tout = prets.length ? h('div', {class: 'carte valider-tout'}, h('div', {}, h('strong', {}, '✉️ ' + prets.length + ' email(s) prêts à partir'),
+        h('p', {class: 'meta'}, 'Lisez-en quelques-uns, puis validez tout d’un coup. L’Envoyeur en envoie 20 par jour au plus, chacun avec son lien de désinscription.')),
+      h('button', {class: 'bouton bouton-plein', type: 'button', onclick: async ev => {
+        if (!confirm('Valider les ' + prets.length + ' email(s) ? Ils partiront 20 par jour, à chaque passage de l’Envoyeur.')) return;
+        ev.target.disabled = true;
+        const {error} = await sb.from('prospects_partenaires').update({statut: 'valide'}).in('id', prets.map(p => p.id)).eq('statut', 'brouillon');
+        if (error) { ev.target.disabled = false; return toast(erreurLisible(error)); }
+        toast('✅ ' + prets.length + ' email(s) validés'); charger();
+      }}, '✅ Tout valider (' + prets.length + ')')) : null;
+    zone.replaceChildren(tout, h('p', {class: 'meta'}, data.length + ' prospect(s)'), ...data.map(carteProspect));
   }
   function carteProspect(p) {
     const msg = h('div'), d = p.diagnostic || {};
