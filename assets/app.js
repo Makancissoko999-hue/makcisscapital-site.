@@ -3664,6 +3664,30 @@ function blocRevenus() {
     h('p', {}, 'Vous rejoignez les programmes officiels des grandes boutiques. Vous ne gardez aucun stock : le client achète directement chez la boutique ou le fournisseur, par votre lien, et la boutique vous verse votre commission. Chaque produit que vous ajoutez est publié dans le catalogue MAKCISS (marqué du nom de la boutique) et l’usine en fait une vidéo publicitaire. Vos mots de passe restent chez chaque boutique : MAKCISS ne les demande jamais. Chaque programme a ses règles (pays acceptés, nombre d’abonnés) : elles sont sur son site.')), zone);
 }
 
+// Emails de prospection : montée progressive (30 → 45 → 60 par jour) et pause automatique si trop de désinscriptions
+function blocEnvoiEmails() {
+  const carte = h('div', {class: 'carte pile budget-ia'});
+  const ETATS = {monte: ['Montée normale', 'cours'], stable: ['Bloqué à 30 : désinscriptions un peu hautes', 'cours'], pause: ['En pause automatique', ''], arrete: ['Envoi automatique arrêté', '']};
+  async function charger() {
+    const {data: q, error} = await sb.rpc('quota_envoi_fondateur');
+    if (error || !q) return carte.replaceChildren(alerte(error ? erreurLisible(error) : 'Indisponible'));
+    const [lib, cl] = ETATS[q.etat] || [q.etat, ''];
+    carte.replaceChildren(
+      h('div', {class: 'bloc-tete'}, h('h2', {}, iconePro('courrier'), 'Emails de prospection'), h('span', {class: 'puce-etat ' + cl}, lib)),
+      h('p', {}, h('strong', {}, q.total + ' par jour'), ' aujourd’hui (' + q.invitations + ' invitations de fournisseurs, ' + q.partenaires + ' propositions aux boutiques). Palier prévu : ' + q.palier + ' par jour.'),
+      h('p', {class: 'meta'}, 'Sur les 14 derniers jours : ' + q.envoyes_14j + ' envoyé(s), ' + q.desinscriptions_14j + ' désinscription(s), soit ' + String(q.taux).replace('.', ',') + ' %. Au-dessus de 2 % on ne monte plus ; au-dessus de 5 % l’envoi se met en pause, pour protéger votre domaine.'),
+      q.etat === 'pause' ? h('div', {class: 'pile'},
+        h('p', {class: 'meta'}, 'Avant de reprendre : relisez et raccourcissez les messages, et visez des entreprises plus proches de ce que vous proposez. La reprise repart à 30 par jour, et la mesure recommence à zéro.'),
+        h('button', {class: 'bouton', type: 'button', onclick: async () => {
+          if (!confirm('Reprendre l’envoi automatique à 30 emails par jour ? Il se remettra en pause tout seul si plus de 5 % des entreprises se désinscrivent.')) return;
+          const {error: e2} = await sb.rpc('envoi_reprendre');
+          if (e2) return carte.append(alerte(erreurLisible(e2)));
+          toast('Envoi repris à 30 par jour'); charger();
+        }}, iconePro('actualiser'), 'Reprendre l’envoi')) : null);
+  }
+  charger();
+  return carte;
+}
 // IA gratuite du jour : budget estimé (10 000 neurones par jour) et état des travaux automatiques du moteur
 function blocBudgetIA() {
   const carte = h('div', {class: 'carte pile budget-ia', hidden: true});
@@ -3806,7 +3830,7 @@ async function vuePrive(cible) {
     barrePrive, introOnglet, sommaire,
     h('section', {class: 'sect-prive tableau-prive', 'data-onglet': 'tableau'}, aFaire,
       h('div', {class: 'carte pile bloc-acces'}, h('div', {class: 'bloc-tete'}, h('h2', {}, iconePro('boussole'), 'Accès rapide')), raccourcis),
-      vueEnsemble, missionsJour, blocBudgetIA(), blocPush(),
+      vueEnsemble, missionsJour, blocEnvoiEmails(), blocBudgetIA(), blocPush(),
       h('p', {class: 'meta note-prive'}, iconePro('cadenas'), 'Visible par vous seul : la base refuse ces données à tout autre compte.')),
     ...section('Centre de contrôle', 'agents', centreControle()),
     ...section('Prospection : commerces et livraison', 'chercher', blocProspection()),

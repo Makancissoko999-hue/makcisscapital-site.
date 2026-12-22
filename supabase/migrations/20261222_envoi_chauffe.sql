@@ -1,0 +1,4 @@
+-- 22/12/2026 (appliqué en direct : envoi_chauffe_progressive, relances_sous_quota)
+-- quota_envoi() : paliers 30 / 45 / 60 emails par jour (1re semaine, 2e, ensuite), 1/3 invitations + relances, 2/3 boutiques.
+-- Sur 14 jours (ou depuis la reprise) : > 2 % de désinscriptions = reste à 30 ; > 5 % = pause (0). envoi_reprendre() (fondateur) relance à 30.
+-- invitations_pretes, relances_pretes et prospects_a_envoyer lisent ce quota.
