@@ -394,7 +394,7 @@ def pro_grille(taille=22):
 
 
 PAGES["catalogue.html"] = ("Catalogue — MAKCISS CAPITAL",
-"Cherchez parmi les produits des vendeurs vérifiés de MAKCISS CAPITAL. Recherche à la voix et par catégorie.",
+"Cherchez parmi les produits des vendeurs vérifiés de MAKCISS CAPITAL et des milliers d’exemples du monde entier. Recherche à la voix, catégories en images.",
 f"""<section class="cat-tete">
   <div class="contenu">
     <h1>Que cherchez-vous ?</h1>
@@ -419,13 +419,32 @@ f"""<section class="cat-tete">
         <label class="filtre-promo"><input id="cat-promo" type="checkbox"> <span>En promotion</span></label>
       </div>
     </details>
+    <div id="vitrine" class="vitrine" aria-label="Vitrine">
+      <div class="une" aria-roledescription="carrousel" aria-label="À la une"><div class="une-piste"><div class="une-carte une-squelette" aria-hidden="true"></div></div><div class="une-points"></div></div>
+      <div class="histoires" aria-label="Catégories en images"></div>
+      <div class="rangees"></div>
+      <p class="vitrine-compte"></p>
+    </div>
     <div id="cat-resultats">
     <p class="radar-etat" id="cat-etat" aria-live="polite">Chargement du catalogue…</p>
     <div class="grille-publique" id="cat-grille"><div class="carte-squelette" aria-hidden="true"><div></div><span></span><span></span></div><div class="carte-squelette" aria-hidden="true"><div></div><span></span><span></span></div><div class="carte-squelette" aria-hidden="true"><div></div><span></span><span></span></div><div class="carte-squelette" aria-hidden="true"><div></div><span></span><span></span></div></div>
     </div>
   </div>
 </section>
-
+<div id="galerie"></div>
+<section class="section section-galerie" data-galerie data-n="24" data-lie="catalogue">
+  <div class="contenu">
+    <p class="galerie-pastille"><span aria-hidden="true">✦</span> Exemples dessinés par l’IA MAKCISS</p>
+    <h2>Tout se vend sur MAKCISS, partout dans le monde</h2>
+    <p class="galerie-sous">Ces images sont des exemples : elles montrent ce que l’on peut vendre et acheter sur MAKCISS. Elles ne sont pas à vendre. <span class="galerie-compte"></span></p>
+    <div class="galerie-filtres">
+      <select class="galerie-cat" aria-label="Catégorie"><option value="">Toutes les catégories</option>{"".join(f"<option>{c}</option>" for c in CATEGORIES)}</select>
+      <select class="galerie-pays" aria-label="Pays"><option value="">Tous les pays</option><option>Mali</option><option>Sénégal</option><option>Côte d'Ivoire</option><option>Maroc</option><option>Nigeria</option><option>France</option><option>Espagne</option><option>Chine</option><option>Inde</option><option>Brésil</option></select>
+    </div>
+    <div class="galerie-grille"><div class="carte-squelette" aria-hidden="true"><div></div><span></span><span></span></div><div class="carte-squelette" aria-hidden="true"><div></div><span></span><span></span></div><div class="carte-squelette" aria-hidden="true"><div></div><span></span><span></span></div><div class="carte-squelette" aria-hidden="true"><div></div><span></span><span></span></div><div class="carte-squelette" aria-hidden="true"><div></div><span></span><span></span></div><div class="carte-squelette" aria-hidden="true"><div></div><span></span><span></span></div><div class="carte-squelette" aria-hidden="true"><div></div><span></span><span></span></div><div class="carte-squelette" aria-hidden="true"><div></div><span></span><span></span></div></div>
+    <div class="galerie-bas"><button class="bouton bouton-plein galerie-plus" type="button" hidden>Voir plus d’exemples</button><a class="lien-fort" href="catalogue.html#galerie">Toute la galerie</a></div>
+  </div>
+</section>
 {appel("Vous avez des produits à vendre ?", "Créez un compte vendeur : après vérification, vos produits apparaissent ici.")}""")
 
 PAGES["desinscription.html"] = ("Désinscription — MAKCISS CAPITAL",

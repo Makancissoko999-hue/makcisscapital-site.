@@ -500,10 +500,15 @@ async function vueCatalogue() {
     let reqP = sb.from('produits_partenaires').select('id,titre,prix,devise,image,categorie,partenaire_nom').eq('statut', 'publie').order('maj_le', {ascending: false}).limit(60);
     if (q.value.trim()) reqP = reqP.ilike('titre', '%' + q.value.trim() + '%');
     const partenairesP = (await reqP).data || [];
-    // Plus d’images d’exemple dessinées par l’IA : le marché ne montre que de vrais produits.
-    const exemples = [], galerie = [];
-    if (!data.length && !partenairesP.length) return liste.replaceChildren(videIcones('🛍️', q.value.trim() || cat.value ? 'Rien pour cette recherche pour l’instant' : 'Les premiers produits arrivent',
-      [['🔍', 'Dites ce que vous cherchez : MAKCISS trouve le vendeur', '#demandes'], ['🏷️', 'Vous vendez ? Publiez votre premier produit', moi.role === 'vendeur' ? '#vendre' : null], ['🔔', 'Vous êtes prévenu dès qu’un produit correspond']]));
+    const exemples = !q.value.trim() && window.MakExemples ? window.MakExemples.choisir(data.length, cat.value, 12) : [];
+    // La galerie mondiale (les mêmes produits que sur MAXIS TV), avec la recherche et la catégorie choisies
+    let galerie = [];
+    try {
+      const g = await (await fetch(MOTEUR_BASE + '/api/exemples?n=60' + (cat.value ? '&categorie=' + encodeURIComponent(cat.value) : '') + (q.value.trim() ? '&q=' + encodeURIComponent(q.value.trim()) : ''))).json();
+      const dejaLa = new Set(exemples.map(e => e.ia).filter(Boolean));
+      galerie = (g.items || []).filter(x => !dejaLa.has(x.id));
+    } catch (e) {}
+    if (!data.length && !partenairesP.length && !exemples.length && !galerie.length) return liste.replaceChildren(vide('Aucun produit pour le moment', 'Les produits apparaissent ici dès qu’un vendeur vérifié les publie.'));
     noteEx.hidden = !exemples.length && !galerie.length;
     liste.replaceChildren(...data.map(p => h('a', {class: 'produit', href: '#produit/' + p.id},
       h('div', {class: 'produit-image'}, p.photos[0] ? h('img', {src: photoPublique(p.photos[0]), alt: '', loading: 'lazy', decoding: 'async'}) : 'Pas de photo', p.photos[0] && /\/ia-/.test(p.photos[0]) ? h('span', {class: 'marque-ia'}, 'Illustration IA') : null, remise(p) ? h('span', {class: 'badge-promo'}, '-' + remise(p) + ' %') : null,
