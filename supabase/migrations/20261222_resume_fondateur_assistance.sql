@@ -1,0 +1,1 @@
+-- 22/12/2026 : resume_fondateur ajoute assistance_attente, comptes_suspects, entreprises, missions_atteintes / missions_actives (veille).
