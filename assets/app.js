@@ -2633,7 +2633,7 @@ function blocAffairesFondateur() {
     const RANG = {reponse_recue: 0, brouillon_relance: 1};
     const bloquee = a => (a.analyse_ia || {}).decision === 'bloquee';
     const l = (data || []).slice().sort((x, y) => (bloquee(x) - bloquee(y)) || ((RANG[x.etape] ?? 2) - (RANG[y.etape] ?? 2)));
-    const actives = l.filter(a => !bloquee(a)), sansEmail = l.filter(bloquee);
+    const joignable = a => a.contact && a.contact.statut === 'trouve', actives = l.filter(a => !bloquee(a) || joignable(a)).sort((x, y) => (joignable(y) && y.contact.telephone ? 1 : 0) - (joignable(x) && x.contact.telephone ? 1 : 0)), sansEmail = l.filter(a => bloquee(a) && !joignable(a));
     etat.textContent = l.length ? actives.length + ' affaire(s) à décider' + (sansEmail.length ? ' · ' + sansEmail.length + ' sans email (à la main, si vous voulez)' : '') : '';
     const aRevoir = actives.filter(a => a.etape === 'brouillon_fournisseur');
     liste.replaceChildren(
@@ -2681,6 +2681,19 @@ function blocAffairesFondateur() {
           }}, iconePro('croix'), 'Refuser'))));
     }
     document.body.append(boite); montrer();
+  }
+  // Contact public trouvé par l'agent : on appelle, avec les mots déjà prêts
+  function blocAppel(a) {
+    const c = a.contact;
+    if (!c || c.statut !== 'trouve' || !['brouillon_fournisseur', 'invitation_envoyee', 'discussion', 'reponse_recue'].includes(a.etape)) return null;
+    const produit = (a.titre || '').split(' – ')[1] || a.titre, fin = ((a.analyse_ia || {}).pour || []).find(x => /jours/.test(x));
+    const mots = 'Bonjour, je suis Mak, de MAKCISS CAPITAL. Je vous appelle car vous vendez : ' + produit.toLowerCase() + '. Un acheteur public en cherche en ce moment' + (a.acheteur_public ? ' : ' + a.acheteur_public.split(' · ')[0] : '') + '. Je peux vous aider à répondre. Vous ne payez rien maintenant ; ' + String(a.commission_pct).replace('.', ',') + ' % seulement si vous gagnez grâce à nous. À qui puis-je envoyer l’avis officiel ?';
+    return h('div', {class: 'bloc-appel'},
+      h('p', {class: 'meta'}, [a.fournisseur_nom, c.ville].filter(Boolean).join(' · ') + ' — ' + (c.sur === 'sûr' ? 'contact vérifié sur son site' : 'contact probable : demandez d’abord si c’est la bonne entreprise')),
+      h('div', {class: 'boutons'},
+        c.telephone ? h('a', {class: 'bouton bouton-petit bouton-plein', href: 'tel:' + c.telephone}, iconePro('telephone'), 'Appeler ' + c.telephone) : null,
+        c.site && /^https?:/.test(c.site) ? h('a', {class: 'bouton bouton-petit', href: c.site, target: '_blank', rel: 'noopener'}, iconePro('boutique'), 'Son site') : null),
+      h('details', {}, h('summary', {}, 'Quoi dire au téléphone'), h('p', {}, mots), fin ? h('p', {class: 'meta'}, fin) : null));
   }
   function carteAffaire(a) {
     const msg = h('div');
@@ -2736,7 +2749,8 @@ function blocAffairesFondateur() {
         h('strong', {}, {envoyer: '✅ Analyse IA : sûre et bénéfique', a_verifier: '⚠️ Analyse IA : à vérifier par vous', bloquee: '⛔ Analyse IA : bloquée'}[a.analyse_ia.decision] + ' · bénéfice ' + a.analyse_ia.benefice + ' · risque ' + a.analyse_ia.risque),
         h('ul', {}, (a.analyse_ia.pour || []).map(t => h('li', {class: 'pour'}, '+ ' + t)), (a.analyse_ia.contre || []).map(t => h('li', {class: 'contre'}, '− ' + t)))) : null,
       a.email_envoye ? h('p', {class: 'meta'}, '📨 Envoyée automatiquement à ' + a.email_envoye + ' le ' + new Date(a.envoye_auto_le).toLocaleString(LOC, {dateStyle: 'short', timeStyle: 'short'})) : null,
-      a.fournisseur_nom ? h('p', {class: 'meta'}, a.fournisseur_email ? '✉️ ' + a.fournisseur_email : 'Pas d’email public : cherchez l’entreprise sur LinkedIn ou son site.',
+      blocAppel(a),
+      a.fournisseur_nom && !(a.contact && a.contact.statut === 'trouve' && !a.fournisseur_email) ? h('p', {class: 'meta'}, a.fournisseur_email ? '✉️ ' + a.fournisseur_email : 'Pas d’email public : cherchez l’entreprise sur LinkedIn ou son site.',
         a.fournisseur_site ? h('span', {}, ' · ', h('a', {href: /^https?:/.test(a.fournisseur_site) ? a.fournisseur_site : 'https://' + a.fournisseur_site, target: '_blank', rel: 'noopener'}, 'site de l’entreprise')) : null) : null,
       a.commission_proposee ? h('div', {class: 'brouillon-affaire'}, h('strong', {}, 'Le vendeur propose ' + a.commission_proposee + ' % (vous : ' + a.commission_pct + ' %)'),
         h('div', {class: 'boutons'},

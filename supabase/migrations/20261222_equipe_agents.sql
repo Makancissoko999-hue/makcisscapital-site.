@@ -2,3 +2,4 @@
 -- equipe_taches ; agents selectionneur > redacteur > verificateur > chef_equipe (toutes les 10 min) ; equipe_fondateur, tache_equipe ; materiel_vente.ref mesure les dépôts par annonce.
 -- « equipe_salon_et_chasseur_vendeurs » et « equipe_mise_en_route » : equipe_dossiers, equipe_messages ; equipe_tourner() chaque minute
 -- (Radar > Orchestrateur > Chasseur de vendeurs > Gouverneur > Stratège > Négociateur > Envoyeur) ; equipe_salon() pour le fondateur.
+-- « chercheur_de_contacts » : prive_contacts, contacts_a_chercher, contact_trouve, lancer_contacts (fonction edge « contacts »).
