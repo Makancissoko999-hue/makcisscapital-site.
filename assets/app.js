@@ -3537,8 +3537,9 @@ function blocMateriel() {
   const ETATS = {nouveau: 'À vérifier', actif: 'En recherche', refuse: 'Refusé', conclu: 'Conclu'};
   async function charger() {
     zone.replaceChildren(h('p', {class: 'meta'}, 'Chargement…'));
-    const {data, error} = await sb.rpc('materiel_fondateur');
+    const {data: brut, error} = await sb.rpc('materiel_fondateur');
     if (error) return zone.replaceChildren(alerte(erreurLisible(error)));
+    const data = Array.isArray(brut) ? brut.map(m => ({...m, acheteurs: m.acheteurs || []})) : [];
     if (!data.length) return zone.replaceChildren(vide('Aucun matériel confié pour l’instant', 'Partagez le lien : chaque propriétaire peut déposer son matériel sans compte.'));
     zone.replaceChildren(...data.map(carte));
   }
