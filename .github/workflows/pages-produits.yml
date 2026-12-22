@@ -1,0 +1,39 @@
+name: Agent Pages (une page par produit)
+
+on:
+  schedule:
+    - cron: "8,38 * * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/pages_produits.py"
+      - ".github/workflows/pages-produits.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pages-produits
+  cancel-in-progress: false
+
+jobs:
+  pages:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Écrire les pages
+        run: python scripts/pages_produits.py
+      - name: Enregistrer
+        run: |
+          git config user.name "Agents MAKCISS"
+          git config user.email "agents@makcisscapital.com"
+          git add -A p data/produits-pages.json sitemap-produits.xml
+          git diff --cached --quiet && exit 0
+          git commit -m "Agent Pages : pages produit à jour"
+          for i in 1 2 3; do git pull --rebase -q && git push && exit 0; sleep 5; done
+          exit 1

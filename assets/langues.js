@@ -942,6 +942,7 @@
   var PAYS = {'Espagne': ['España', 'Spain'], 'Sénégal': ['Senegal', 'Senegal'], 'Guinée': ['Guinea', 'Guinea'], 'Côte d’Ivoire': ['Costa de Marfil', 'Ivory Coast'], 'Maroc': ['Marruecos', 'Morocco'], 'Algérie': ['Argelia', 'Algeria'], 'Tunisie': ['Túnez', 'Tunisia'], 'Cameroun': ['Camerún', 'Cameroon'], 'Bénin': ['Benín', 'Benin'], 'Allemagne': ['Alemania', 'Germany'], 'Italie': ['Italia', 'Italy'], 'Belgique': ['Bélgica', 'Belgium'], 'Royaume-Uni': ['Reino Unido', 'United Kingdom'], 'États-Unis': ['Estados Unidos', 'United States'], 'Chine': ['China', 'China'], 'Mauritanie': ['Mauritania', 'Mauritania'], 'Gambie': ['Gambia', 'Gambia']};
   var CHOIX = {fr: 'Français', es: 'Español', en: 'English'};
   function langue() {
+    var fixe = document.documentElement.getAttribute('data-langue'); if (CHOIX[fixe]) return fixe; // page écrite dans une seule langue
     try { var u = new URLSearchParams(location.search).get('l'); if (u && CHOIX[u]) return u; } catch (e) {} // lien d’une publicité : la page s’ouvre dans la langue de l’annonce
     try { var l = localStorage.getItem('mk-langue'); if (CHOIX[l]) return l; } catch (e) {}
     var n = (navigator.language || 'fr').slice(0, 2);
@@ -949,7 +950,7 @@
   }
   var L = langue(), col = L === 'es' ? 1 : 2, D = {};
   document.documentElement.lang = L;
-  window.MakLangue = {langue: L, choisir: function (l) { try { localStorage.setItem('mk-langue', l); } catch (e) {} var u = new URL(location.href); if (u.searchParams.has('l')) { u.searchParams.delete('l'); history.replaceState(null, '', u.href); } location.reload(); }};
+  window.MakLangue = {langue: L, choisir: function (l) { try { localStorage.setItem('mk-langue', l); } catch (e) {} var u = new URL(location.href); if (u.searchParams.has('l')) { u.searchParams.delete('l'); history.replaceState(null, '', u.href); } if (/^\/p\/[0-9a-f-]{36}-es\.html$/.test(location.pathname) && l !== 'es') { location.href = location.pathname.replace('-es.html', '.html'); return; } location.reload(); }};
   if (L !== 'fr') T.forEach(function (x) { D[x[0]] = x[col]; });
 
   function tr(txt) {

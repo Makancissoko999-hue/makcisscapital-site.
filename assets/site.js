@@ -218,7 +218,7 @@ try { var codeInv = new URLSearchParams(location.search).get('invite'); if (code
     var tot = el('p', 'fiche-prix'); var calc = function () { tot.textContent = 'Total : ' + (Math.max(1, +f.quantite.value || 1) * p.prix).toLocaleString(LOC, {minimumFractionDigits: 2}) + ' ' + p.devise + ', livraison comprise'; }; f.quantite.addEventListener('input', calc); f.appendChild(tot); calc(); f.appendChild(b); f.appendChild(m);
     f.addEventListener('submit', function (e) {
       e.preventDefault(); var d = {}; new FormData(f).forEach(function (v, n) { d[n] = v; }); d.accord = k.checked; d.produit = p.id; d.canal = canal; b.disabled = true; m.textContent = '';
-      sb.rpc('reserver_produit', {p: d}).then(function (r) { if (r.error) { b.disabled = false; m.textContent = r.error.message; return; } var lu = new URLSearchParams(location.search).get('l'); location.href = 'reservation.html' + (lu ? '?l=' + encodeURIComponent(lu) : '') + '#' + r.data; });
+      sb.rpc('reserver_produit', {p: d}).then(function (r) { if (r.error) { b.disabled = false; m.textContent = r.error.message; return; } var lu = new URLSearchParams(location.search).get('l') || document.documentElement.getAttribute('data-langue'); location.href = 'reservation.html' + (lu ? '?l=' + encodeURIComponent(lu) : '') + '#' + r.data; });
     });
     place.replaceWith(f);
     var ga = document.getElementById('garantie'); if (ga) ga.textContent = 'Vendu par MAKCISS CAPITAL. Vous payez seulement après notre confirmation. Livré par transporteur ; vous avez 14 jours après réception pour changer d’avis.';
@@ -245,7 +245,7 @@ try { var codeInv = new URLSearchParams(location.search).get('invite'); if (code
   }
   var fiche = document.getElementById('fiche-produit');
   if (fiche && window.supabase && window.MAKCISS_CONFIG) {
-    var sbf = sbPublic(), idp = new URLSearchParams(location.search).get('id');
+    var sbf = sbPublic(), idp = fiche.getAttribute('data-id') || new URLSearchParams(location.search).get('id');
     var pasTrouve = function () { fiche.innerHTML = ''; var v = el('div', 'vide-public'); v.appendChild(el('strong', null, 'Ce produit n’est plus en vente.')); var a = el('a', 'bouton bouton-plein', 'Voir le marché'); a.href = 'catalogue.html'; v.appendChild(a); fiche.appendChild(v); };
     if (!idp || !/^[0-9a-f-]{36}$/.test(idp)) pasTrouve();
     else sbf.from('produits').select('id,titre,description,prix,prix_barre,promo_fin,devise,unite,photos,categorie,pays_livraison,vendeur_id,vendeur_affiche,vendeur_pays,vendeur_note,vendeur_nb_avis,stock_disponible').eq('id', idp).eq('statut', 'publie').maybeSingle().then(function (res) {
@@ -281,7 +281,7 @@ try { var codeInv = new URLSearchParams(location.search).get('invite'); if (code
       var ecr = el('a', 'bouton bouton-indigo', 'Écrire au vendeur'); ecr.href = 'app.html#produit/' + p.id; actions.appendChild(ecr);
       info.appendChild(actions);
       var garantie = el('p', 'aide-publique', 'Vous payez le vendeur directement. MAKCISS CAPITAL ne garde jamais votre argent. Livraison confirmée par une photo du livreur.'); garantie.id = 'garantie'; info.appendChild(garantie);
-      info.appendChild(boutonsPartage(location.origin + '/produit.html?id=' + p.id, p.titre + ' — ' + Number(p.prix).toLocaleString(LOC) + ' ' + p.devise + ' sur MAKCISS CAPITAL'));
+      info.appendChild(boutonsPartage(fiche.getAttribute('data-id') ? location.origin + location.pathname : location.origin + '/produit.html?id=' + p.id, p.titre + ' — ' + Number(p.prix).toLocaleString(LOC) + ' ' + p.devise + ' sur MAKCISS CAPITAL'));
       var bloc = el('div', 'fiche-grille'); bloc.appendChild(gal); bloc.appendChild(info); fiche.appendChild(bloc);
     });
   }
