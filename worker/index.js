@@ -45,7 +45,8 @@ async function rpc(jeton, nom, args) {
 
 // Budget du quota gratuit (10 000 neurones par jour, remis à zéro à 0 h UTC) : chaque appel à l'IA est compté (estimation).
 // Les travaux de fond (galerie, vidéos, actualités) s'arrêtent dès 6 000 : le reste est gardé pour les membres (assistant, traduction, aide à la vente).
-const BUDGET_FOND = 6000;
+// L'Analyste d'entreprises a sa propre réserve : comprendre un vendeur passe avant une vidéo de plus.
+const BUDGET_FOND = 5000, BUDGET_ANALYSTE = 2500, PLAFOND_JOUR = 9000;
 function coutEstime(modele, entree) {
   if (/flux/.test(modele)) return 10 + 8 * (entree?.steps || 4); // une image : ~42 à 58
   const lu = JSON.stringify(entree?.messages || entree?.prompt || "").length / 4; // jetons lus (environ)
@@ -54,7 +55,11 @@ function coutEstime(modele, entree) {
 async function compterBudget(env, cout, fond) {
   const cle = "budget:" + new Date().toISOString().slice(0, 10);
   const deja = Number(await env.EXEMPLES.get(cle)) || 0;
-  if (fond && deja + cout > BUDGET_FOND) throw new Error("budget de fond atteint (" + deja + " neurones estimés) : le reste est gardé pour les membres");
+  if (fond === "analyste") {
+    const ca = cle + ":analyste", pris = Number(await env.EXEMPLES.get(ca)) || 0;
+    if (pris + cout > BUDGET_ANALYSTE || deja + cout > PLAFOND_JOUR) throw new Error("ration de l’Analyste atteinte aujourd’hui (" + pris + " sur " + BUDGET_ANALYSTE + ", total " + deja + ")");
+    await env.EXEMPLES.put(ca, String(pris + cout), { expirationTtl: 172800 });
+  } else if (fond && deja + cout > BUDGET_FOND) throw new Error("budget de fond atteint (" + deja + " neurones estimés) : le reste est gardé pour les membres");
   await env.EXEMPLES.put(cle, String(deja + cout), { expirationTtl: 172800 });
 }
 function avecBudget(env, fond) {
@@ -542,7 +547,7 @@ export default {
     if (u.pathname === "/api/diag-son") return apiDiagSon(req, env);
     if (u.pathname === "/api/partenaire-import") return apiPartenaireImport(req, env);
     if (u.pathname === "/api/kits") return apiKits(req, env);
-    if (u.pathname === "/api/comprendre") return apiComprendre(req, avecBudget(envBrut, true), SB, CLE_PUBLIQUE, ecrire, lireJSON);
+    if (u.pathname === "/api/comprendre") return apiComprendre(req, avecBudget(envBrut, "analyste"), SB, CLE_PUBLIQUE, ecrire, lireJSON);
     if (u.pathname === "/api/traduire-lot") return apiTraduireLot(req, env, SB, CLE_PUBLIQUE, ecrire);
     if (u.pathname === "/api/trad") return apiTraduirePublic(req, env, ecrire, cors(req));
     if (u.pathname === "/api/assistant") return apiAssistant(req, env, rpc, ecrire, cors(req));

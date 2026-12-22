@@ -2633,7 +2633,7 @@ function blocAffairesFondateur() {
     const RANG = {reponse_recue: 0, brouillon_relance: 1};
     const bloquee = a => (a.analyse_ia || {}).decision === 'bloquee';
     const l = (data || []).slice().sort((x, y) => (bloquee(x) - bloquee(y)) || ((RANG[x.etape] ?? 2) - (RANG[y.etape] ?? 2)));
-    const joignable = a => a.contact && a.contact.statut === 'trouve', actives = l.filter(a => !bloquee(a) || joignable(a)).sort((x, y) => (joignable(y) && y.contact.telephone ? 1 : 0) - (joignable(x) && x.contact.telephone ? 1 : 0)), sansEmail = l.filter(a => bloquee(a) && !joignable(a));
+    const joignable = a => a.contact && a.contact.statut === 'trouve' && a.contact.sur !== 'douteux', actives = l.filter(a => !bloquee(a) || joignable(a)).sort((x, y) => ((joignable(y) && y.contact.telephone ? 1 : 0) + (y.fiche && y.fiche.verdict === 'oui' ? 2 : 0)) - ((joignable(x) && x.contact.telephone ? 1 : 0) + (x.fiche && x.fiche.verdict === 'oui' ? 2 : 0))), sansEmail = l.filter(a => bloquee(a) && !joignable(a));
     etat.textContent = l.length ? actives.length + ' affaire(s) à décider' + (sansEmail.length ? ' · ' + sansEmail.length + ' sans email (à la main, si vous voulez)' : '') : '';
     const aRevoir = actives.filter(a => a.etape === 'brouillon_fournisseur');
     liste.replaceChildren(
@@ -2721,6 +2721,8 @@ function blocAffairesFondateur() {
   function blocAppel(a) {
     const c = a.contact;
     if (!c || c.statut !== 'trouve' || !['brouillon_fournisseur', 'invitation_envoyee', 'discussion', 'reponse_recue'].includes(a.etape)) return null;
+    if (c.sur === 'douteux') return h('div', {class: 'bloc-appel'}, h('strong', {}, iconePro('alerte'), 'N’appelez pas : mauvaise entreprise ?'), h('p', {class: 'meta'}, 'Le site trouvé semble être celui d’une autre entreprise du même nom. Vérifiez d’abord avec l’avis officiel.'),
+      /^https?:/.test(c.site || '') ? h('a', {href: c.site, target: '_blank', rel: 'noopener'}, 'Voir le site trouvé') : null);
     const produit = (a.titre || '').split(' – ')[1] || a.titre, fin = ((a.analyse_ia || {}).pour || []).find(x => /jours/.test(x));
     const mots = 'Bonjour, je suis Mak, de MAKCISS CAPITAL. Je vous appelle car vous vendez : ' + produit.toLowerCase() + '. Un acheteur public en cherche en ce moment' + (a.titre.includes(' – ') ? ' (' + a.titre.split(' – ')[0] + ')' : '') + '. Je peux vous aider à répondre. Vous ne payez rien maintenant ; ' + String(a.commission_pct).replace('.', ',') + ' % seulement si vous gagnez. Si cela vous intéresse, je vous envoie un accord court à signer, et vous recevez l’avis officiel juste après. À quel numéro ou email puis-je l’envoyer ?';
     return h('div', {class: 'bloc-appel'},
@@ -4070,7 +4072,7 @@ function blocBudgetIA() {
   const carte = h('div', {class: 'carte pile budget-ia', hidden: true});
   const NOMS = {videos: 'Vidéos', actualites: 'Actualités', galerie: 'Galerie d’images', musique: 'Musiques'};
   fetch(MOTEUR_IA.replace('/api/ia', '/api/usine-etat'), {cache: 'no-store'}).then(r => r.json()).then(e => {
-    const b = e.budget || {}; const u = Number(b.utilise_estime) || 0, total = b.total_gratuit || 10000, fond = b.limite_fond || 6000;
+    const b = e.budget || {}; const u = Number(b.utilise_estime) || 0, total = b.total_gratuit || 10000, fond = b.limite_fond || 5000;
     const pctU = Math.min(100, Math.round(u / total * 100)), pctF = Math.round(fond / total * 100);
     const etat = n => { const x = e[n]; if (!x) return null; const err = /erreur/.test(x.resultat || ''); const pause = /budget de fond/.test(x.resultat || '');
       return h('li', {}, h('span', {}, NOMS[n] || n), h('span', {class: 'puce-etat' + (err && !pause ? '' : ' cours')}, pause ? 'En pause : IA gardée pour les membres' : err ? (/4006/.test(x.resultat) ? 'Quota du jour épuisé' : 'Erreur') : 'OK'),
