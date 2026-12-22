@@ -105,7 +105,13 @@ Deno.serve(async (req) => {
     const aDire = incomplets.filter((n) => n.texte); for (let i = 0; i < aDire.length; i += 4) { const g = aDire.slice(i, i + 4), t = await traduire(g.map((n) => n.texte), s.valeur); g.forEach((n, k) => { if (t[k] && t[k] !== n.texte) n.description = t[k]; }); }
     for (const l of [...lignes, ...nouveaux]) { delete l.images; delete l.texte; }
     const { error } = await sb.rpc("cj_deposer", { p_lignes: [...lignes, ...nouveaux] }); if (error) throw new Error(error.message);
+    // Produits en vente livrés en Espagne : fiche espagnole, une seule fois (sert aux publicités et à la page)
+    let espagnol = 0; try {
+      const { data: v } = await sb.from("cj_produits").select("produit_id,titre,description").eq("statut", "publie").eq("destination", "ES").not("produit_id", "is", null).not("description", "is", null).limit(60);
+      const { data: faits } = await sb.from("produits_langue").select("produit_id").eq("langue", "es"); const deja = new Set((faits ?? []).map((x) => x.produit_id)), aFaire = (v ?? []).filter((x) => !deja.has(x.produit_id)).slice(0, 4);
+      if (aFaire.length) { const src = aFaire.flatMap((x) => [x.titre, x.description]), t = await traduire(src, s.valeur, "es"); const lignesEs = aFaire.map((x, i) => ({ produit_id: x.produit_id, langue: "es", titre: t[2 * i], description: t[2 * i + 1] })).filter((l, i) => l.titre && l.description && l.description !== aFaire[i].description); if (lignesEs.length) { const { error: ee } = await sb.from("produits_langue").upsert(lignesEs, { onConflict: "produit_id,langue" }); if (!ee) espagnol = lignesEs.length; } }
+    } catch { /* prochaine fois */ }
     await etat(nouveaux.length + " produit(s) trouvé(s) en Europe · " + lignes.length + " vérifié(s)" + (erreurs ? " · " + erreurs + " lecture(s) ratée(s)" : ""), nouveaux.length + lignes.length || !erreurs ? "ok" : "echec");
-    return Response.json({ nouveaux: nouveaux.length, verifies: lignes.length, erreurs, pertes });
+    return Response.json({ nouveaux: nouveaux.length, verifies: lignes.length, erreurs, pertes, espagnol });
   } catch (e) { const m = String((e as Error).message ?? e).slice(0, 160); await etat("Arrêt : " + m, "echec"); return Response.json({ erreur: m }, { status: 500 }); }
 });
