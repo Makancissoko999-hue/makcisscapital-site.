@@ -448,3 +448,29 @@ body{background:var(--fond);color:var(--encre);-webkit-font-smoothing:antialiase
 .mission-barre{height:.4rem;border-radius:99px;background:#EEF0F6;overflow:hidden;margin:.3rem 0}
 .mission-barre span{display:block;height:100%;background:#1B2150;border-radius:99px}
 .mission.atteinte .mission-ico{background:#1B2150;color:#fff}
+/* Confiance des comptes */
+.badge-confiance{display:inline-flex;align-items:center;gap:.3rem;font-size:.78rem;font-weight:700;padding:.2rem .55rem;border-radius:99px;border:1px solid #D9DDEA;background:#fff;color:#1B2150;white-space:nowrap}
+.badge-confiance svg{width:14px;height:14px}
+.confiance-suspect{border-color:#C0392B;color:#C0392B}
+.confiance-a_confirmer{color:#5A6485}
+.ligne-confiance summary{display:flex;justify-content:space-between;align-items:center;gap:.6rem;cursor:pointer;list-style:none}
+.raisons-confiance{list-style:none;padding:0;margin:.6rem 0 0;display:grid;gap:.3rem;font-size:.9rem}
+.raisons-confiance li{display:flex;gap:.4rem;align-items:center}
+.raisons-confiance svg{width:16px;height:16px;flex:none}
+.raisons-confiance .contre{color:#8A2A20}
+/* Portes de revenus */
+.portes-revenus{display:grid;gap:.5rem}
+.porte-revenu{display:grid;grid-template-columns:2.6rem 1fr auto;gap:.7rem;align-items:center;text-align:left;width:100%;padding:.7rem .8rem;border:1px solid var(--trait,#E3E6EF);border-radius:14px;background:#fff;font:inherit;color:inherit;cursor:pointer}
+.porte-revenu:hover{border-color:#1B2150}
+.porte-ico{width:2.6rem;height:2.6rem;border-radius:12px;background:#EEF0F6;color:#1B2150;display:grid;place-items:center}
+.porte-ico svg{width:20px;height:20px}
+.porte-txt{display:grid;gap:.15rem}
+.porte-nb{font-weight:800;color:#1B2150;font-size:1.1rem}
+/* Portes de revenus */
+.portes-revenus{display:grid;gap:.5rem}
+.porte-revenu{display:grid;grid-template-columns:2.6rem 1fr auto;gap:.7rem;align-items:center;text-decoration:none;padding:.7rem .8rem;border:1px solid var(--trait,#E3E6EF);border-radius:14px;background:#fff;color:inherit}
+.porte-revenu:hover{border-color:#1B2150}
+.porte-ico{width:2.6rem;height:2.6rem;border-radius:12px;background:#EEF0F6;color:#1B2150;display:grid;place-items:center}
+.porte-ico svg{width:20px;height:20px}
+.porte-txt{display:grid;gap:.15rem}
+.porte-nb{font-weight:800;color:#1B2150;font-size:1.1rem}

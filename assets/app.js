@@ -1759,7 +1759,8 @@ async function vueVendeur(id) {
     h('section', {class: 'carte profil-entete boutique-entete'},
       h('span', {class: 'profil-avatar'}, v.photo ? h('img', {src: photoProfil(v.photo), alt: ''}) : v.nom.slice(0, 1).toUpperCase()),
       h('div', {}, h('h1', {}, v.nom), v.personne ? h('p', {class: 'meta'}, v.personne) : null,
-        h('div', {class: 'profil-badges'}, h('span', {class: 'badge-statut ok'}, '✅ Vendeur vérifié'), h('span', {class: 'badge-role'}, '📅 Depuis ' + depuis)),
+        (() => { const b = h('div', {class: 'profil-badges'}, h('span', {class: 'badge-statut ok'}, '✅ Vendeur vérifié'), h('span', {class: 'badge-role'}, '📅 Depuis ' + depuis));
+          sb.rpc('confiance_compte', {p_profil: v.id}).then(({data}) => { const c = badgeConfiance(data && {niveau: data.niveau}); if (c) b.append(c); }); return b; })(),
         v.ville || v.pays ? h('p', {class: 'meta'}, '📍 ' + [v.ville, v.pays].filter(Boolean).join(', ')) : null,
         v.bio ? h('p', {class: 'profil-bio'}, v.bio) : null)),
     h('div', {class: 'profil-stats'},
@@ -2014,6 +2015,31 @@ async function ia(action, corps) {
   }
   if (data && data.erreur) throw new Error(data.erreur);
   return data.resultat;
+}
+
+// ---------- Confiance des comptes : vrai, à confirmer ou suspect, d'après des faits vérifiables ----------
+const NIVEAU_CONFIANCE = {fiable: ['bouclier', 'Fiable'], a_confirmer: ['sablier', 'À confirmer'], suspect: ['alerte', 'Suspect']};
+function badgeConfiance(c) {
+  if (!c) return null;
+  const [ic, t] = NIVEAU_CONFIANCE[c.niveau] || NIVEAU_CONFIANCE.a_confirmer;
+  return h('span', {class: 'badge-confiance confiance-' + c.niveau}, icone(ic), h('span', {}, t + (c.score != null ? ' · ' + c.score + '/100' : '')));
+}
+function blocConfiance() {
+  const zone = h('div', {class: 'pile'}, h('p', {class: 'meta'}, 'Chargement…'));
+  sb.rpc('comptes_a_surveiller').then(({data, error}) => {
+    if (error) return zone.replaceChildren(alerte(error.message));
+    const l = data || [];
+    if (!l.length) return zone.replaceChildren(h('p', {class: 'meta'}, 'Aucun membre pour le moment.'));
+    const n = k => l.filter(x => x.confiance?.niveau === k).length;
+    zone.replaceChildren(
+      h('p', {class: 'aide'}, 'Chaque compte reçoit un score d’après des faits vérifiables : email confirmé, pièce d’identité vérifiée, téléphone unique, ancienneté, commandes menées au bout, notes des clients, signalements. Les plus faibles sont en haut.'),
+      h('div', {class: 'stats'}, h('div', {class: 'stat'}, h('strong', {}, String(n('fiable'))), h('span', {}, 'fiables')),
+        h('div', {class: 'stat'}, h('strong', {}, String(n('a_confirmer'))), h('span', {}, 'à confirmer')), h('div', {class: 'stat' + (n('suspect') ? ' stat-alerte' : '')}, h('strong', {}, String(n('suspect'))), h('span', {}, 'suspects'))),
+      ...l.map(x => h('details', {class: 'carte ligne-confiance'},
+        h('summary', {}, h('span', {}, h('strong', {}, x.nom || 'Sans nom'), h('span', {class: 'meta'}, ' · ' + x.role + (x.pays ? ' · ' + x.pays : '') + (x.statut !== 'actif' ? ' · ' + x.statut : ''))), badgeConfiance(x.confiance)),
+        h('ul', {class: 'raisons-confiance'}, ...(x.confiance?.pour || []).map(t => h('li', {class: 'pour'}, icone('ok'), t)), ...(x.confiance?.contre || []).map(t => h('li', {class: 'contre'}, icone('alerte'), t))))));
+  });
+  return zone;
 }
 
 // ---------- Studio IA de publication : textes, hashtags, prompts, images de pub ----------
@@ -3160,7 +3186,7 @@ function blocProspection() {
   return h('div', {class: 'pile'}, h('details', {class: 'explication'}, h('summary', {}, 'Comment ça marche ?'), h('p', {}, 'L’agent Prospecteur cherche, toutes les 6 heures, des commerces de tous genres (mode, électronique, alimentation, matériaux, artisanat, gros…) et des sociétés de livraison qui publient elles-mêmes leurs coordonnées professionnelles. Il visite leur site, note l’intérêt et les risques, et prépare un message dans leur langue. Rien ne part sans votre « Valider » : au plus 20 par jour, avec désinscription, jamais deux fois la même adresse. Dans les pays où la loi demande un accord préalable (Espagne, Afrique…), le contact se fait à la main : site, appel, WhatsApp.')),
     h('div', {class: 'ligne'}, filtre, typeF), zone);
 }
-const SECTION_COURTE = {revenus: 'Centre des revenus (sans stock)', tvmembres: 'Vidéos MAXIS TV à valider', signalements: 'Signalements', videos: 'Vidéos et affiches de l’IA', prospection: 'Prospection : commerces et livraison', boutiques: 'Boutiques partenaires (vente sans stock)', negociateur: 'Affaires du Négociateur', argent: 'Argent', identites: 'Identités à contrôler', produits: 'Produits à valider', agents: 'Agents'};
+const SECTION_COURTE = {confiance: 'Confiance des comptes', revenus: 'Centre des revenus (sans stock)', tvmembres: 'Vidéos MAXIS TV à valider', signalements: 'Signalements', videos: 'Vidéos et affiches de l’IA', prospection: 'Prospection : commerces et livraison', boutiques: 'Boutiques partenaires (vente sans stock)', negociateur: 'Affaires du Négociateur', argent: 'Argent', identites: 'Identités à contrôler', produits: 'Produits à valider', agents: 'Agents'};
 const idSection = t => 'sect-' + t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
 // ---------- Vidéos et affiches fabriquées par l'IA : le fondateur publie en un toucher ----------
@@ -3301,7 +3327,21 @@ function blocRevenus() {
       statut === 'inscrit' && e.partenaire_id ? h('details', {class: 'ajout-lien'}, h('summary', {}, '➕ Ajouter un produit à commission'), formLien()) : null);
   }
   charger();
-  return h('div', {class: 'pile'}, h('details', {class: 'explication'}, h('summary', {}, 'Comment ça marche ?'),
+  // Toutes les portes de revenus d'un coup d'œil : ce qui est dû et ce qui est encaissé, chaque monnaie à part
+  const portes = h('div', {class: 'portes-revenus'});
+  const montants = o => { const e = Object.entries(o || {}).filter(([, v]) => +v > 0); return e.length ? e.map(([d, v]) => argent(v, d)).join(' + ') : '—'; };
+  const ALLER = {ventes: 'argent', abonnements: 'argent', apport: 'negociateur', boutiques: 'boutiques', plateformes: 'revenus'};
+  sb.rpc('portes_revenus').then(({data}) => {
+    if (!data) return;
+    portes.replaceChildren(h('h3', {class: 'titre-groupe'}, 'Vos portes de revenus'),
+      ...data.map(p => h('a', {class: 'porte-revenu', href: '#prive/' + ALLER[p.code]},
+        h('span', {class: 'porte-ico'}, icone(p.ico)),
+        h('span', {class: 'porte-txt'}, h('strong', {}, p.titre), h('span', {class: 'meta'}, p.code === 'plateformes' ? 'Programme(s) rejoint(s) · les plateformes vous paient directement' :
+          'Dû : ' + montants(p.du) + ' · Encaissé : ' + montants(p.encaisse))),
+        h('span', {class: 'porte-nb'}, String(p.nombre)))),
+      h('p', {class: 'meta'}, 'Seulement des montants réels, tirés des factures et des ventes déclarées. Rien n’est estimé.'));
+  });
+  return h('div', {class: 'pile'}, portes, h('details', {class: 'explication'}, h('summary', {}, 'Comment ça marche ?'),
     h('p', {}, 'Vous rejoignez les programmes officiels des grandes boutiques. Vous ne gardez aucun stock : le client achète directement chez la boutique ou le fournisseur, par votre lien, et la boutique vous verse votre commission. Chaque produit que vous ajoutez est publié dans le catalogue MAKCISS (marqué du nom de la boutique) et l’usine en fait une vidéo publicitaire. Vos mots de passe restent chez chaque boutique : MAKCISS ne les demande jamais. Chaque programme a ses règles (pays acceptés, nombre d’abonnés) : elles sont sur son site.')), zone);
 }
 
@@ -3311,14 +3351,14 @@ async function vuePrive(cible) {
   // L'espace privé est rangé en onglets : une seule partie visible à la fois, tout reste chargé en arrière-plan.
   const ONGLET_DE = {'Centre de contrôle': 'systeme', 'Alertes des agents': 'systeme',
     'Affaires du Négociateur': 'affaires', 'Radar privé': 'affaires', 'Recherches des acheteurs': 'affaires',
-    'Vidéos MAXIS TV à valider': 'valider', 'Vidéos et affiches de l’IA': 'contenus', 'Identités à contrôler': 'valider', 'Signalements': 'valider', 'Produits à valider': 'valider', 'Publicités à valider': 'valider',
+    'Vidéos MAXIS TV à valider': 'valider', 'Vidéos et affiches de l’IA': 'contenus', 'Identités à contrôler': 'valider', 'Confiance des comptes': 'valider', 'Signalements': 'valider', 'Produits à valider': 'valider', 'Publicités à valider': 'valider',
     'Textes prêts à poster': 'contenus', 'Académie': 'contenus', 'Actualités': 'contenus', 'Partenariats': 'contenus', 'Ambassadeurs (qui fait venir du monde)': 'contenus',
     'Argent': 'argent', 'Centre des revenus (sans stock)': 'argent', 'Boutiques partenaires (vente sans stock)': 'affaires', 'Prospection : commerces et livraison': 'affaires', 'Agents': 'systeme', 'Journal des actions sensibles': 'systeme', 'Sauvegarde de mon compte': 'systeme', 'IA générative': 'systeme', 'Atelier de construction': 'systeme'};
   // Chaque partie est une ligne repliée (icône + titre) : on l'ouvre d'un toucher, rien ne se mélange.
   const ICO_SECTION = {'Prospection : commerces et livraison': 'courrier', 'Boutiques partenaires (vente sans stock)': 'boutique', 'Affaires du Négociateur': 'bulle', 'Recherches des acheteurs': 'loupe', 'Radar privé': 'boussole',
     'Centre de contrôle': 'personne', 'Sauvegarde de mon compte': 'disquette', 'Alertes des agents': 'alerte', 'Agents': 'robot', 'Journal des actions sensibles': 'liste', 'IA générative': 'etincelle', 'Atelier de construction': 'engrenage',
     'Vidéos et affiches de l’IA': 'film', 'Textes prêts à poster': 'stylo', 'Académie': 'livre', 'Partenariats': 'accord', 'Ambassadeurs (qui fait venir du monde)': 'porte-voix', 'Actualités': 'globe',
-    'Centre des revenus (sans stock)': 'billet', 'Argent': 'carte', 'Identités à contrôler': 'bouclier', 'Signalements': 'alerte', 'Produits à valider': 'colis', 'Publicités à valider': 'porte-voix', 'Vidéos MAXIS TV à valider': 'ecran'};
+    'Centre des revenus (sans stock)': 'billet', 'Argent': 'carte', 'Identités à contrôler': 'bouclier', 'Confiance des comptes': 'bouclier', 'Signalements': 'alerte', 'Produits à valider': 'colis', 'Publicités à valider': 'porte-voix', 'Vidéos MAXIS TV à valider': 'ecran'};
   const section = (titre, ic0, bloc, ic = ICO_SECTION[titre] || ic0) => [h('details', {class: 'sect-prive sect-repliable', id: idSection(titre), 'data-titre': titre, 'data-ic': ic, 'data-onglet': ONGLET_DE[titre] || 'tableau'},
     h('summary', {}, h('span', {class: 'sect-ico'}, icone(ic)), h('h2', {class: 'titre-section-prive'}, titre), h('span', {class: 'chevron', 'aria-hidden': 'true'}, '›')), h('div', {class: 'sect-corps'}, bloc))];
   const INTRO_ONGLET = {tableau: 'Ce qui vous attend et les chiffres du marché.', affaires: 'Trouver des clients, des partenaires et des affaires.', valider: 'Ce que les membres envoient : vous décidez.',
@@ -3434,6 +3474,7 @@ async function vuePrive(cible) {
     ...section('Vidéos et affiches de l’IA', 'tv', blocVideosIA()),
     ...section('Vidéos MAXIS TV à valider', 'tv', videosBloc),
     ...section('Identités à contrôler', 'verification', identites),
+    ...section('Confiance des comptes', 'verification', blocConfiance()),
     ...section('Signalements', 'alerte', signaux),
     ...section('Produits à valider', 'vendre', produits),
     ...section('Publicités à valider', 'pub', publicites),
