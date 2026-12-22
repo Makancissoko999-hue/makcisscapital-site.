@@ -405,7 +405,7 @@ async function vueCatalogue() {
     if (!data.length && !partenairesP.length && !exemples.length && !galerie.length) return liste.replaceChildren(vide('Aucun produit pour le moment', 'Les produits apparaissent ici dès qu’un vendeur vérifié les publie.'));
     noteEx.hidden = !exemples.length && !galerie.length;
     liste.replaceChildren(...data.map(p => h('a', {class: 'produit', href: '#produit/' + p.id},
-      h('div', {class: 'produit-image'}, p.photos[0] ? h('img', {src: photoPublique(p.photos[0]), alt: '', loading: 'lazy', decoding: 'async'}) : 'Pas de photo', remise(p) ? h('span', {class: 'badge-promo'}, '-' + remise(p) + ' %') : null,
+      h('div', {class: 'produit-image'}, p.photos[0] ? h('img', {src: photoPublique(p.photos[0]), alt: '', loading: 'lazy', decoding: 'async'}) : 'Pas de photo', p.photos[0] && /\/ia-/.test(p.photos[0]) ? h('span', {class: 'marque-ia'}, 'Illustration IA') : null, remise(p) ? h('span', {class: 'badge-promo'}, '-' + remise(p) + ' %') : null,
         moi.role !== 'fondateur' && p.vendeur_id !== moi.id ? boutonPanierRapide(() => ajouterAuPanier(p.id)) : null),
       h('div', {class: 'produit-corps'}, h('h3', {}, p.titre), h('span', {class: 'prix'}, argent(p.prix, p.devise), h('span', {class: 'meta'}, ' / ' + p.unite)), remise(p) ? h('s', {class: 'prix-barre'}, argent(p.prix_barre, p.devise)) : null,
         h('span', {class: 'meta'}, p.categorie + (p.pays_livraison.length ? ' · livre : ' + p.pays_livraison.join(', ') : ''))))),
@@ -605,7 +605,7 @@ async function vueProduit(id) {
   sb.rpc('moyens_vendeur', {p_vendeur: p.vendeur_id}).then(({data}) => data && data.length && moyensAcceptes.replaceChildren(h('p', {class: 'meta', style: 'margin-top:.6rem'}, 'Paiement accepté : ' + data.join(', '))));
   // Galerie à faire glisser, avec points et compteur
   const photos = p.photos.length ? p.photos : [null];
-  const piste = h('div', {class: 'galerie-piste'}, photos.map(c => c ? h('img', {src: photoPublique(c), alt: p.titre, loading: 'lazy', decoding: 'async'}) : h('div', {class: 'galerie-vide'}, icone('catalogue'), 'Pas de photo')));
+  const piste = h('div', {class: 'galerie-piste'}, photos.map(c => c ? (/\/ia-/.test(c) ? h('div', {class: 'photo-ia'}, h('img', {src: photoPublique(c), alt: p.titre, loading: 'lazy', decoding: 'async'}), h('span', {class: 'marque-ia'}, 'Illustration IA')) : h('img', {src: photoPublique(c), alt: p.titre, loading: 'lazy', decoding: 'async'})) : h('div', {class: 'galerie-vide'}, icone('catalogue'), 'Pas de photo')));
   const points = h('div', {class: 'galerie-points'}, photos.length > 1 ? photos.map((_, i) => h('span', {class: i ? '' : 'actif'})) : null);
   piste.addEventListener('scroll', () => { const i = Math.round(piste.scrollLeft / piste.clientWidth); [...points.children].forEach((x, k) => x.classList.toggle('actif', k === i)); }, {passive: true});
   const ecrire = async () => {
@@ -1444,6 +1444,7 @@ async function vueVendre() {
   const zone = h('div', {class: 'pile'}), msg = h('div');
   if (moi.statut !== 'actif') return coque('vendre', [h('div', {class: 'titre-vue'}, h('h1', {}, 'Mes produits')), alerte('Votre compte vendeur est en vérification. Vous pourrez publier dès qu’il sera activé.', 'info')]);
   const photos = h('input', {type: 'file', name: 'photos', accept: 'image/*', multiple: true});
+  const imagesIA = [], zoneIA = h('div', {class: 'aide-ia-produit'}), apercusIA = h('div', {class: 'apercus-ia'});
   const form = h('form', {class: 'form carte', onsubmit: async ev => {
     ev.preventDefault(); const f = new FormData(form), bouton = form.querySelector('button[type=submit]');
     bouton.disabled = true; msg.replaceChildren(alerte('Envoi en cours…', 'info'));
@@ -1455,12 +1456,13 @@ async function vueVendre() {
       if (error) { bouton.disabled = false; return msg.replaceChildren(alerte(error.message)); }
       chemins.push(chemin);
     }
+    chemins.push(...imagesIA.slice(0, Math.max(0, 6 - chemins.length)));
     const {error} = await sb.from('produits').insert({vendeur_id: moi.id, titre: f.get('titre'), description: f.get('description'), categorie: f.get('categorie'),
       prix: +f.get('prix'), devise: f.get('devise'), unite: f.get('unite'), stock_disponible: f.get('stock') ? +f.get('stock') : null,
       pays_livraison: String(f.get('pays')).split(',').map(s => s.trim()).filter(Boolean), photos: chemins});
     bouton.disabled = false;
     if (error) return msg.replaceChildren(alerte(error.message));
-    form.reset(); msg.replaceChildren(alerte('Produit envoyé. Il sera visible dans le catalogue après vérification.', 'ok')); charger();
+    form.reset(); imagesIA.length = 0; apercusIA.replaceChildren(); msg.replaceChildren(alerte('Produit envoyé. Il sera visible dans le catalogue après vérification.', 'ok')); charger();
   }},
     h('h2', {style: 'font-size:1.3rem'}, 'Ajouter un produit'), msg,
     h('label', {}, 'Titre', h('input', {name: 'titre', required: true, minlength: 3, maxlength: 140})),
@@ -1473,7 +1475,40 @@ async function vueVendre() {
     h('label', {}, 'Quantité disponible', h('input', {name: 'stock', type: 'number', min: 0})),
     h('label', {}, 'Pays de livraison', h('input', {name: 'pays', placeholder: 'Espagne, France, Mali'}), h('span', {class: 'aide'}, 'Séparés par des virgules.')),
     h('label', {}, 'Photos (6 maximum)', photos),
+    zoneIA, apercusIA,
     h('button', {class: 'bouton bouton-plein', type: 'submit'}, 'Envoyer pour vérification'));
+  // L'IA aide à écrire la fiche et peut créer une illustration (toujours marquée « Illustration IA » pour les acheteurs)
+  iaStatut().then(st => {
+    if (!st.texte && !st.image) return;
+    const retour = h('div');
+    zoneIA.replaceChildren(h('div', {class: 'carte-ia'}, h('strong', {}, ...texteAvecIcones('✨ L’IA vous aide')),
+      h('p', {class: 'meta'}, 'Écrivez le nom et quelques mots : l’IA propose un titre et une description. Elle n’invente rien : ce qui manque est écrit entre crochets, à compléter.'),
+      h('div', {class: 'boutons'},
+        st.texte ? h('button', {class: 'bouton bouton-petit bouton-ligne', type: 'button', onclick: async e => {
+          if (form.titre.value.trim().length < 3) return retour.replaceChildren(alerte('Écrivez d’abord le nom du produit.'));
+          e.target.disabled = true; retour.replaceChildren(alerte('L’IA écrit votre fiche…', 'info'));
+          try {
+            const r = await ia('fiche_produit', {titre: form.titre.value, categorie: form.categorie.value, notes: form.description.value, langue: window.MakLangue?.langue || 'fr'});
+            if (r.titre) form.titre.value = r.titre; if (r.description) form.description.value = r.description;
+            retour.replaceChildren(alerte('Proposition de l’IA : relisez-la et complétez ce qui est entre crochets.', 'ok'));
+          } catch (err) { retour.replaceChildren(alerte(err.message)); }
+          e.target.disabled = false;
+        }}, ...texteAvecIcones('✨ Écrire la fiche')) : null,
+        st.image ? h('button', {class: 'bouton bouton-petit bouton-ligne', type: 'button', onclick: async e => {
+          if (form.titre.value.trim().length < 3) return retour.replaceChildren(alerte('Écrivez d’abord le nom du produit.'));
+          if (imagesIA.length >= 3) return retour.replaceChildren(alerte('3 illustrations au plus par produit.'));
+          e.target.disabled = true; retour.replaceChildren(alerte('L’IA crée l’image (environ 20 secondes)…', 'info'));
+          try {
+            const r = await ia('image_produit', {titre: form.titre.value, description: form.description.value});
+            imagesIA.push(r.chemin);
+            apercusIA.append(h('figure', {class: 'apercu-ia'}, h('img', {src: r.url, alt: 'Illustration créée par l’IA'}), h('figcaption', {}, 'Illustration IA'),
+              h('button', {type: 'button', class: 'bouton bouton-petit bouton-ligne', onclick: ev => { imagesIA.splice(imagesIA.indexOf(r.chemin), 1); ev.target.closest('figure').remove(); }}, 'Retirer')));
+            retour.replaceChildren(alerte('Image ajoutée. Les acheteurs verront qu’il s’agit d’une illustration IA : ajoutez aussi une vraie photo si vous pouvez.', 'ok'));
+          } catch (err) { retour.replaceChildren(alerte(err.message)); }
+          e.target.disabled = false;
+        }}, ...texteAvecIcones('🎨 Créer une image IA')) : null),
+      retour));
+  });
   const pubs = h('div', {class: 'pile'}), acheteurs = h('div', {class: 'pile'}), opportunites = h('div', {class: 'pile'}), tableauBord = h('div');
   sb.rpc('stats_vendeur').then(({data}) => {
     const st = data && data[0]; if (!st) return;
@@ -2635,7 +2670,7 @@ function formVideo(msg) {
             const r = await ia('texte_pub', {produit_id: produitSel.value, langue: window.MakLangue?.langue || 'fr'});
             desc.value = String(r.tiktok || '').slice(0, 300);
           } else {
-            desc.value = String(await ia('message', {texte: 'Écris une description courte (2 phrases maximum, 250 caractères), vivante et honnête, pour une vidéo publiée sur MAXIS TV, la chaîne du marché MAKCISS CAPITAL, avec 4 hashtags à la fin. Titre de la vidéo : ' + (titre.value || 'vidéo du marché') + '. Texte déjà écrit : ' + desc.value})).slice(0, 300);
+            desc.value = String(await ia('description_video', {titre: titre.value || 'vidéo du marché', texte: desc.value, langue: window.MakLangue?.langue || 'fr'})).slice(0, 300);
           }
           desc.dispatchEvent(new Event('input')); msgIA.replaceChildren(alerte('Proposition de l’IA : relisez-la et changez ce que vous voulez.', 'ok'));
         } catch (err) { msgIA.replaceChildren(alerte(err.message)); }

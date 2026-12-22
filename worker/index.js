@@ -99,15 +99,49 @@ async function ia(req, env) {
       const r = await env.AI.run(MODELE_IMAGE, { prompt: consigne, steps: 6 });
       const b64 = String(r?.image || "");
       if (!b64) throw new Error("Image vide, réessayez");
-      const octets = octets(b64);
+      const donnees = octets(b64);
       const chemin = `${ok.uid}/ia-${p.id}-${Date.now()}.jpg`;
       const up = await fetch(`${SB}/storage/v1/object/publicites/${chemin}`, {
         method: "POST",
         headers: { apikey: CLE_PUBLIQUE, Authorization: "Bearer " + jeton, "Content-Type": "image/jpeg" },
-        body: octets,
+        body: donnees,
       });
       if (!up.ok) throw new Error("Rangement de l’image refusé (" + up.status + ")");
       return json(req, { resultat: { url: `${SB}/storage/v1/object/public/publicites/${chemin}`, chemin } });
+    }
+    // Aide aux membres : fiche produit, description de vidéo, image d'illustration (toujours marquée « IA »)
+    if (action === "fiche_produit") {
+      const langue = LANGUES[String(corps.langue || "fr")] || "français";
+      const infos = `Nom : ${String(corps.titre || "").slice(0, 140)}\nCatégorie : ${String(corps.categorie || "").slice(0, 80)}\nCe que le vendeur a écrit : ${String(corps.notes || "").slice(0, 800)}`;
+      const t = await ecrire(env,
+        "Tu aides un vendeur de MAKCISS CAPITAL à présenter son produit. Tu écris clair, simple et honnête. Tu n'inventes JAMAIS de caractéristique, de chiffre, de marque, de garantie ni d'origine " +
+        "qui ne soit pas dans les informations données : s'il manque une information utile, tu l'écris entre crochets, par exemple [poids à préciser]. Réponds uniquement en JSON valide.",
+        `En ${langue}, à partir de ces informations :\n${infos}\n\nRéponds en JSON : {"titre": "titre court et clair, 70 caractères au plus", "description": "4 à 6 phrases : ce que c'est, à quoi ça sert, pour qui, conditionnement si connu"}`,
+        700);
+      const r = lireJSON(t);
+      return json(req, { resultat: { titre: String(r.titre || "").slice(0, 140), description: String(r.description || "").slice(0, 1500) } });
+    }
+    if (action === "description_video") {
+      const langue = LANGUES[String(corps.langue || "fr")] || "français";
+      const t = await ecrire(env,
+        "Tu écris la description d'une courte vidéo publiée sur MAXIS TV, la chaîne du marché MAKCISS CAPITAL. Deux phrases au plus, vivantes et honnêtes, puis 4 hashtags. " +
+        "Tu n'inventes ni prix, ni promesse, ni avis. Réponds seulement avec le texte, 280 caractères au plus.",
+        `En ${langue}. Titre de la vidéo : ${String(corps.titre || "").slice(0, 100)}\nTexte déjà écrit : ${String(corps.texte || "").slice(0, 300)}`, 300);
+      if (!t) throw new Error("Réponse vide, réessayez");
+      return json(req, { resultat: t.trim().slice(0, 300) });
+    }
+    if (action === "image_produit") {
+      const sujet = `${String(corps.titre || "").slice(0, 140)}. ${String(corps.description || "").slice(0, 300)}`;
+      if (sujet.trim().length < 6) throw new Error("Écrivez d’abord le nom du produit");
+      const r = await env.AI.run(MODELE_IMAGE, { prompt: `Professional product photo of: ${sujet}. Realistic, soft studio light, plain light background, product centered and sharp, natural colors, no text, no logo, no watermark.`, steps: 6 });
+      const b64 = String(r?.image || "");
+      if (!b64) throw new Error("Image vide, réessayez");
+      const chemin = `${ok.uid}/ia-${Date.now()}.jpg`;
+      const up = await fetch(`${SB}/storage/v1/object/produits/${chemin}`, {
+        method: "POST", headers: { apikey: CLE_PUBLIQUE, Authorization: "Bearer " + jeton, "Content-Type": "image/jpeg" }, body: octets(b64),
+      });
+      if (!up.ok) throw new Error("Rangement de l’image refusé (" + up.status + ")");
+      return json(req, { resultat: { url: `${SB}/storage/v1/object/public/produits/${chemin}`, chemin } });
     }
     if (action === "message") {
       const texte = String(corps.texte || "").slice(0, 2000);
@@ -157,8 +191,8 @@ async function dessinerLot(env, combien) {
     const r = await env.AI.run(MODELE_IMAGE, { prompt: item.prompt, steps: item.id.startsWith("ex-") ? 6 : 4 });
     const b64 = String(r?.image || "");
     if (!b64) continue;
-    const octets = octets(b64);
-    await env.EXEMPLES.put(V + "img:" + item.id, octets, { metadata: { type: "image/jpeg" } });
+    const donnees = octets(b64);
+    await env.EXEMPLES.put(V + "img:" + item.id, donnees, { metadata: { type: "image/jpeg" } });
     deja.add(item.id); faits++; n++;
     await env.EXEMPLES.put(V + "prets", JSON.stringify([...deja]));
     await env.EXEMPLES.put(jour, String(faits), { expirationTtl: 3 * 86400 });
