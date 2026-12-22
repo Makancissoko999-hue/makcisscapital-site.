@@ -1,0 +1,54 @@
+// Comptes : inscription, confirmation et mot de passe oublié. L'email part de contact@makcisscapital.com (Resend), dans la langue du membre.
+// Pourquoi : le service d'email d'essai de Supabase refuse toute adresse hors de l'équipe du projet. Le mot de passe n'est ni gardé ni écrit dans un journal ici.
+import { createClient } from "npm:@supabase/supabase-js@2";
+const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
+const CLE = Deno.env.get("RESEND_API_KEY") ?? "", DE = Deno.env.get("MAKCISS_EXPEDITEUR") || "MAKCISS CAPITAL <contact@makcisscapital.com>";
+const SITES = new Set(["https://makcisscapital.com", "https://www.makcisscapital.com"]);
+type L = "fr" | "es" | "en";
+const T = {
+  signup: { fr: ["Confirmez votre compte MAKCISS CAPITAL", "Bienvenue. Touchez le bouton pour confirmer votre email et ouvrir votre compte.", "Confirmer mon compte", "Si vous n’avez pas créé de compte, ne faites rien."], es: ["Confirme su cuenta de MAKCISS CAPITAL", "Bienvenido. Pulse el botón para confirmar su email y abrir su cuenta.", "Confirmar mi cuenta", "Si no ha creado una cuenta, no haga nada."], en: ["Confirm your MAKCISS CAPITAL account", "Welcome. Tap the button to confirm your email and open your account.", "Confirm my account", "If you did not create an account, do nothing."] },
+  recovery: { fr: ["Nouveau mot de passe MAKCISS CAPITAL", "Touchez le bouton pour choisir un nouveau mot de passe.", "Choisir un mot de passe", "Si vous n’avez rien demandé, ne faites rien : votre mot de passe ne change pas."], es: ["Nueva contraseña de MAKCISS CAPITAL", "Pulse el botón para elegir una nueva contraseña.", "Elegir contraseña", "Si no lo ha pedido, no haga nada: su contraseña no cambia."], en: ["New MAKCISS CAPITAL password", "Tap the button to choose a new password.", "Choose a password", "If you did not ask for this, do nothing: your password stays the same."] },
+  existe: { fr: ["Vous avez déjà un compte MAKCISS CAPITAL", "Quelqu’un a voulu créer un compte avec cet email, mais il existe déjà. Connectez-vous, ou touchez « Mot de passe oublié » sur la page de connexion.", "Me connecter", "Si ce n’était pas vous, ne faites rien."], es: ["Ya tiene una cuenta de MAKCISS CAPITAL", "Alguien ha intentado crear una cuenta con este email, pero ya existe. Inicie sesión o pulse «Contraseña olvidada» en la página de acceso.", "Iniciar sesión", "Si no ha sido usted, no haga nada."], en: ["You already have a MAKCISS CAPITAL account", "Someone tried to create an account with this email, but it already exists. Sign in, or tap “Forgot password” on the sign-in page.", "Sign in", "If this was not you, do nothing."] },
+};
+async function envoyer(email: string, genre: keyof typeof T, l: L, jeton?: string) {
+  const [objet, texte, bouton, fin] = T[genre][l];
+  const url = "https://makcisscapital.com/app.html?l=" + l + (jeton ? "&confirmer=" + encodeURIComponent(jeton) + "&genre=" + genre : "");
+  const r = await fetch("https://api.resend.com/emails", { method: "POST", headers: { Authorization: "Bearer " + CLE, "Content-Type": "application/json" }, signal: AbortSignal.timeout(15000),
+    body: JSON.stringify({ from: DE, to: [email], subject: objet, text: texte + "\n\n" + bouton + " : " + url + "\n\n" + fin + "\n\nMAKCISS CAPITAL · makcisscapital.com",
+      html: `<div style="font-family:Arial,sans-serif;font-size:16px;line-height:1.5;color:#1B2150;max-width:560px"><p>${texte}</p><p><a href="${url.replace(/&/g, "&amp;")}" style="display:inline-block;background:#1B2150;color:#fff;padding:14px 26px;border-radius:999px;text-decoration:none;font-weight:bold">${bouton}</a></p><p style="font-size:13px;color:#666">${fin}<br>MAKCISS CAPITAL · makcisscapital.com</p></div>` }) });
+  if (!r.ok) throw new Error("email " + r.status);
+}
+const court = (v: unknown, n: number) => String(v ?? "").trim().slice(0, n);
+
+Deno.serve(async (req) => {
+  const o = req.headers.get("origin") ?? "", h = { "Access-Control-Allow-Origin": SITES.has(o) ? o : "https://makcisscapital.com", "Access-Control-Allow-Headers": "content-type, apikey, authorization", "Access-Control-Allow-Methods": "POST", Vary: "Origin" };
+  const dire = (x: unknown, status = 200) => Response.json(x, { status, headers: h });
+  if (req.method === "OPTIONS") return new Response(null, { headers: h });
+  if (req.method !== "POST") return dire({ erreur: "Méthode refusée" }, 405);
+  let b: Record<string, unknown>; try { b = await req.json(); } catch { return dire({ erreur: "Demande illisible" }, 400); }
+  const email = court(b.email, 160).toLowerCase(), l = (["fr", "es", "en"].includes(String(b.langue)) ? b.langue : "fr") as L, action = String(b.action);
+  if (!/^[a-z0-9._%+-]{1,64}@[a-z0-9.-]{1,120}\.[a-z]{2,20}$/.test(email)) return dire({ erreur: "Écrivez un email correct" }, 400);
+  if (!["inscrire", "renvoyer", "oublie"].includes(action)) return dire({ erreur: "Action inconnue" }, 400);
+  if (!CLE) return dire({ erreur: "L’envoi d’emails est en panne. Réessayez plus tard" }, 503);
+  const mdp = String(b.motdepasse ?? "");
+  if (action === "inscrire" && (mdp.length < 8 || mdp.length > 72)) return dire({ erreur: "Le mot de passe doit contenir au moins 8 caractères." }, 400);
+  const { data: place, error: ep } = await sb.rpc("compte_place", { p_email: email });
+  if (ep) return dire({ erreur: "Réessayez dans un instant" }, 500);
+  if (place !== "ok") return dire({ erreur: place === "email" ? "Un email vient déjà d’être envoyé. Regardez aussi dans les indésirables, ou attendez une heure." : "Trop de demandes aujourd’hui. Réessayez demain." }, 429);
+  try {
+    if (action === "inscrire") {
+      const d = (b.data ?? {}) as Record<string, unknown>, data = { role: court(d.role, 20), nom: court(d.nom, 120), telephone: court(d.telephone, 30), pays: court(d.pays, 60), ville: court(d.ville, 80), entreprise: court(d.entreprise, 120), invite: court(d.invite, 12) };
+      const { data: g, error } = await sb.auth.admin.generateLink({ type: "signup", email, password: mdp, options: { data } });
+      if (error) { if (/already|exist/i.test(error.message + " " + (error as { code?: string }).code)) { await envoyer(email, "existe", l); return dire({ ok: true }); } if (/password/i.test(error.message)) return dire({ erreur: "Choisissez un mot de passe plus difficile à deviner." }, 400); throw error; }
+      await envoyer(email, "signup", l, g.properties!.hashed_token);
+    } else if (action === "renvoyer") {
+      const { data: en } = await sb.rpc("compte_etat", { p_email: email });
+      // Compte jamais confirmé : un lien magique confirme aussi l'email, sans toucher au mot de passe
+      if (en === "a_confirmer") { const { data: g, error } = await sb.auth.admin.generateLink({ type: "magiclink", email }); if (error) throw error; await envoyer(email, "signup", l, "m." + g.properties!.hashed_token); }
+    } else {
+      const { data: en } = await sb.rpc("compte_etat", { p_email: email });
+      if (en) { const { data: g, error } = await sb.auth.admin.generateLink({ type: "recovery", email }); if (error) throw error; await envoyer(email, "recovery", l, g.properties!.hashed_token); }
+    }
+    return dire({ ok: true });
+  } catch (e) { console.error("compte", action, (e as Error).message?.slice(0, 120)); return dire({ erreur: "L’email n’est pas parti. Réessayez dans un instant." }, 502); }
+});

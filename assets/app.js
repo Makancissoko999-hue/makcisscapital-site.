@@ -56,6 +56,7 @@ function texteAvecIcones(t) {
   return out;
 }
 const ICONES = {
+  outils: 'M5 3h13a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H5zM9 3v18M12 8h4M12 12h4',
   panier: 'M3 4h3l2.5 11h10L21 8H7M10 20a1 1 0 1 0 0-2 1 1 0 0 0 0 2zM18 20a1 1 0 1 0 0-2 1 1 0 0 0 0 2z',
   catalogue: 'M4 7h16l-1.5 10h-13zM8 7V5a4 4 0 0 1 8 0v2',
   commandes: 'M5 4h14v16H5zM9 9h6M9 13h6M9 17h3',
@@ -226,7 +227,19 @@ function afficherNouveauMotDePasse() {
   racine.replaceChildren(h('main', {class: 'app-corps contenu', id: 'principal'}, h('div', {class: 'titre-vue'}, h('h1', {}, 'Nouveau mot de passe')), form));
 }
 window.addEventListener('hashchange', () => afficher());
-demarrer();
+// Emails de compte : ils partent de notre adresse, dans la langue du membre
+async function compte(action, champs) {
+  let r; try { r = await fetch(CFG.supabaseUrl + '/functions/v1/compte', {method: 'POST', headers: {'Content-Type': 'application/json', apikey: CFG.supabaseAnonKey}, body: JSON.stringify({action, langue: (window.MakLangue && window.MakLangue.langue) || 'fr', ...champs})}); } catch (e) { throw new Error('Connexion impossible. Vérifiez internet puis réessayez.'); }
+  const d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.erreur || 'Réessayez dans un instant.'); return d;
+}
+// Lien reçu par email : on confirme ici, puis on efface le jeton de l'adresse
+(async () => {
+  const q = new URLSearchParams(location.search), jeton = q.get('confirmer'), genre = q.get('genre');
+  if (!jeton) return demarrer();
+  history.replaceState(null, '', location.pathname);
+  const magique = jeton.startsWith('m.'), {error} = await sb.auth.verifyOtp({token_hash: magique ? jeton.slice(2) : jeton, type: genre === 'recovery' ? 'recovery' : magique ? 'magiclink' : 'signup'});
+  if (error) return afficherConnexion('connexion', alerte(genre === 'recovery' ? 'Ce lien ne marche plus. Touchez « Mot de passe oublié » pour en recevoir un autre.' : 'Ce lien a déjà servi ou est trop vieux. Essayez de vous connecter.', 'info'));
+})();
 
 async function demarrer() {
   const {data: {session}} = await sb.auth.getSession();
@@ -253,7 +266,7 @@ async function demarrer() {
   afficher();
   try {
     const cle = 'mk-guide-vu-' + moi.id;
-    if (moi.role !== 'fondateur' && !localStorage.getItem(cle)) { localStorage.setItem(cle, '1'); setTimeout(() => ouvrirGuide(PARCOURS_ROLE[moi.role]), 600); }
+    if (moi.role !== 'fondateur' && !location.hash.startsWith('#outils') && !(moi.role === 'vendeur' && moi.statut === 'a_verifier') && !localStorage.getItem(cle)) { localStorage.setItem(cle, '1'); setTimeout(() => ouvrirGuide(PARCOURS_ROLE[moi.role]), 600); }
   } catch (e) {}
 }
 
@@ -270,7 +283,7 @@ const ESPACES = {
 const espace = () => !moi ? 'visiteur' : moi.role === 'fondateur' ? 'proprietaire' : moi.type_compte === 'fournisseur' ? 'fournisseur'
   : moi.type_compte === 'partenaire' ? 'partenaire' : moi.role === 'vendeur' ? 'vendeur' : moi.role === 'livreur' ? 'livreur' : 'acheteur';
 function onglets() {
-  if (moi.role !== 'fondateur' && moi.statut !== 'actif') return [['verification', 'Identité'], ['profil', 'Profil']];
+  if (moi.role !== 'fondateur' && moi.statut !== 'actif') return [...(moi.statut === 'a_verifier' ? [['outils', 'Outils']] : []), ['verification', 'Identité'], ['profil', 'Profil']];
   return (ESPACES[espace()] || ESPACES.acheteur).onglets;
 }
 function coque(vue, contenu) {
@@ -296,17 +309,18 @@ function afficher() {
     return afficherConnexion();
   }
   let ancre = location.hash.slice(1);
-  const maison = (ESPACES[espace()] || ESPACES.acheteur).accueil;
+  // Le carnet et les calculs s'ouvrent avant la pièce d'identité ; tout ce qui touche d'autres membres la demande toujours
+  const maison = moi.role === 'vendeur' && moi.statut === 'a_verifier' && espace() === 'vendeur' ? 'outils/carnet' : (ESPACES[espace()] || ESPACES.acheteur).accueil;
   if (ancre.startsWith('inscription')) { ancre = maison; history.replaceState(null, '', '#' + maison); }
   const [vue, id] = (ancre || maison).split('/');
   if (vue === 'exemple') return vueExemple(id);
-  if (moi.role !== 'fondateur' && moi.statut !== 'actif' && !['profil', 'notifications'].includes(vue)) return vueVerification();
+  if (moi.role !== 'fondateur' && moi.statut !== 'actif' && !['profil', 'notifications'].includes(vue) && !(moi.statut === 'a_verifier' && vue === 'outils')) return vueVerification();
   const vues = {outils: vueOutils, accueil: vueAccueil, assistance: vueAssistance, vendeur: vueVendeur, panier: vuePanier, demandes: vueDemandes, notifications: vueNotifications, catalogue: vueCatalogue, produit: vueProduit, commandes: vueCommandes, messages: vueMessages, conversation: vueConversation, vendre: vueVendre, prive: vuePrive, profil: vueProfil, argent: vueArgent, portefeuille: vuePortefeuille, tv: vueTV, affaires: vueAffaires, studio: vueStudio};
   (vues[vue] || vueCatalogue)(id);
 }
 
 // ---------- Accueil de chaque espace : ce qui compte pour CE membre, avec de vrais chiffres ----------
-function vueOutils(cle) { coque('outils', [h('div', {class: 'titre-vue'}, h('h1', {}, 'Mes outils')), window.MakOutils ? window.MakOutils({sb, moi, ouvrir: cle}) : alerte('Les outils ne se chargent pas. Rouvrez l’application.')]); }
+function vueOutils(cle) { coque('outils', [h('div', {class: 'titre-vue'}, h('h1', {}, 'Mes outils')), moi.role !== 'fondateur' && moi.statut !== 'actif' ? h('p', {class: 'meta'}, 'Pour vendre ou envoyer un suivi à un client : ', h('a', {href: '#verification'}, 'vérifier mon identité')) : null, window.MakOutils ? window.MakOutils({sb, moi, ouvrir: cle, limite: moi.role !== 'fondateur' && moi.statut !== 'actif'}) : alerte('Les outils ne se chargent pas. Rouvrez l’application.')]); }
 async function vueAccueil() {
   const es = espace();
   if (!['vendeur', 'fournisseur', 'partenaire'].includes(es)) { location.hash = '#' + (ESPACES[es] || ESPACES.acheteur).accueil; return; }
@@ -364,7 +378,15 @@ function champMotDePasse(nouveau) {
 function afficherConnexion(mode = 'connexion', message, rolePrevu) {
   const msg = h('div');
   if (message) msg.append(message);
-  const champs = mode === 'inscription' ? [
+  const commerce = mode === 'inscription' && rolePrevu === 'commerce';
+  const champs = commerce ? [
+    h('input', {type: 'hidden', name: 'role', value: 'vendeur'}),
+    h('label', {}, 'Nom de votre commerce', h('input', {name: 'entreprise', required: true, maxlength: 120, autocomplete: 'organization'})),
+    h('label', {}, 'Votre nom', h('input', {name: 'nom', required: true, maxlength: 120, autocomplete: 'name'})),
+    h('label', {}, 'Email', h('input', {name: 'email', type: 'email', required: true, autocomplete: 'email'})),
+    champMotDePasse(true),
+    h('label', {}, 'Pays', h('select', {name: 'pays', required: true}, PAYS_INSCRIPTION.map(([n]) => h('option', {value: n}, n))))
+  ] : mode === 'inscription' ? [
     h('fieldset', {style: 'border:0;padding:0;margin:0'}, h('legend', {class: 'etape-form'}, h('span', {}, '1'), 'Je suis'),
       h('div', {class: 'choix-roles roles-images roles-cinq'}, [['client', 'catalogue', 'J’achète'], ['vendeur', 'vendre', 'Je vends'], ['fournisseur', 'usine', 'Fournisseur, usine'], ['partenaire', 'accord', 'Partenaire'], ['livreur', 'livrer', 'Je livre']].map(([r, ic, l]) =>
         h('label', {}, h('input', {type: 'radio', name: 'role', value: r, checked: r === (rolePrevu || 'client'), onchange: () => {
@@ -405,16 +427,14 @@ function afficherConnexion(mode = 'connexion', message, rolePrevu) {
         const {error} = await sb.auth.signInWithPassword({email: f.get('email'), password: f.get('motdepasse')});
         if (error) throw error;
       } else {
-        const {data, error} = await sb.auth.signUp({email: f.get('email'), password: f.get('motdepasse'), options: {
-          emailRedirectTo: location.origin + location.pathname,
-          data: {role: f.get('role'), nom: f.get('nom'), telephone: f.get('telephone'), pays: f.get('pays') === 'autre' ? String(f.get('pays_autre') || '').trim() : f.get('pays'), ville: f.get('ville'), entreprise: f.get('entreprise'), invite: codeInvite()}}});
-        if (error) throw error;
-        if (!data.session) afficherConnexion('connexion', alerte('Compte créé. Ouvrez le lien reçu par email pour confirmer, puis connectez-vous.', 'ok'));
+        await compte('inscrire', {email: f.get('email'), motdepasse: f.get('motdepasse'),
+          data: {role: f.get('role'), nom: f.get('nom'), telephone: f.get('telephone'), pays: f.get('pays') === 'autre' ? String(f.get('pays_autre') || '').trim() : f.get('pays'), ville: f.get('ville'), entreprise: f.get('entreprise'), invite: codeInvite()}});
+        afficherConnexion('connexion', alerte('Regardez vos emails : touchez « Confirmer mon compte » dans le message de MAKCISS CAPITAL. Regardez aussi dans les indésirables.', 'ok'));
       }
     } catch (e) {
       msg.replaceChildren(alerte(erreurLisible(e)));
       if (/Email not confirmed/i.test(e.message || '')) msg.append(h('button', {type: 'button', class: 'bascule', onclick: async () => {
-        const {error} = await sb.auth.resend({type: 'signup', email: f.get('email'), options: {emailRedirectTo: location.origin + location.pathname}});
+        const error = await compte('renvoyer', {email: f.get('email')}).then(() => null, e => e);
         msg.replaceChildren(error ? alerte(erreurLisible(error)) : alerte('Nouvel email de confirmation envoyé. Regardez aussi dans les spams.', 'ok'));
       }}, 'Renvoyer l’email de confirmation'));
     }
@@ -424,11 +444,11 @@ function afficherConnexion(mode = 'connexion', message, rolePrevu) {
     mode === 'connexion' ? h('label', {}, 'Email', h('input', {name: 'email', type: 'email', required: true, autocomplete: 'email'})) : null,
     mode === 'connexion' ? champMotDePasse(false) : null,
     h('button', {class: 'bouton bouton-indigo', type: 'submit'}, mode === 'connexion' ? 'Se connecter' : 'Créer mon compte'),
-    mode === 'inscription' ? h('p', {class: 'aide'}, 'Avant toute action, chaque compte vérifie son identité : pièce officielle et selfie, contrôlés par MAKCISS CAPITAL. Vos données sont traitées selon notre ', h('a', {href: 'confidentialite.html'}, 'politique de confidentialité'), '.') : null,
+    commerce ? h('p', {class: 'aide'}, 'Le carnet, les reçus et les calculs s’ouvrent tout de suite. Pour vendre ou envoyer un suivi à un client, une pièce d’identité sera demandée. Vos données sont traitées selon notre ', h('a', {href: 'confidentialite.html'}, 'politique de confidentialité'), '.') : mode === 'inscription' ? h('p', {class: 'aide'}, 'Avant toute action, chaque compte vérifie son identité : pièce officielle et selfie, contrôlés par MAKCISS CAPITAL. Vos données sont traitées selon notre ', h('a', {href: 'confidentialite.html'}, 'politique de confidentialité'), '.') : null,
     mode === 'connexion' ? h('p', {}, h('button', {type: 'button', class: 'bascule', onclick: async () => {
       const email = form.querySelector('input[name=email]').value.trim();
       if (!email) return msg.replaceChildren(alerte('Saisissez d’abord votre email, puis touchez « Mot de passe oublié ».', 'info'));
-      const {error} = await sb.auth.resetPasswordForEmail(email, {redirectTo: location.origin + location.pathname});
+      const error = await compte('oublie', {email}).then(() => null, e => e);
       msg.replaceChildren(error ? alerte(erreurLisible(error)) : alerte('Si un compte existe avec cet email, un lien pour choisir un nouveau mot de passe vient d’être envoyé.', 'ok'));
     }}, 'Mot de passe oublié ?')) : null,
     h('p', {}, mode === 'connexion' ? 'Pas encore de compte ? ' : 'Déjà inscrit ? ',
@@ -440,9 +460,9 @@ function afficherConnexion(mode = 'connexion', message, rolePrevu) {
     h('main', {class: 'app-corps', id: 'principal'}, h('div', {class: 'contenu accueil-connexion'},
       h('section', {class: 'accueil-vitrine'},
         h('p', {class: 'accueil-direct'}, h('span', {class: 'point-direct'}), direct),
-        h('h1', {}, 'Le marché du monde, dans votre téléphone.'),
+        h('h1', {}, commerce ? 'Votre commerce dans votre téléphone' : 'Le marché du monde, dans votre téléphone.'),
         h('ul', {class: 'accueil-garanties'}, h('li', {}, '✓ Vendeurs vérifiés'), h('li', {}, '🔒 Vous payez le vendeur directement'), h('li', {}, '🚚 Livraison confirmée par photo'))),
-      h('section', {class: 'accueil-formulaire carte'}, h('h2', {}, mode === 'connexion' ? 'Connexion' : 'Créer un compte'), form)))));
+      h('section', {class: 'accueil-formulaire carte'}, h('h2', {}, mode === 'connexion' ? 'Connexion' : commerce ? 'Ouvrir mon carnet' : 'Créer un compte'), form)))));
   sb.rpc('marche_en_direct').then(({data}) => { if (data && data.total) direct.textContent = Number(data.total).toLocaleString(LOC) + ' achats ouverts dans ' + data.pays + ' pays en ce moment'; }).catch(() => {});
 }
 
