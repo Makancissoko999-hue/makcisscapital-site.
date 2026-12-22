@@ -1,2 +1,3 @@
 -- 22/12/2026 : migrations « accords_de_commission » et « accords_texte_messages » : table accords (texte figé, empreinte SHA-256),
 -- creer_accord (fondateur), lire_accord / signer_accord / resultat_accord (par jeton), agent_accords (toutes les heures).
+-- « invitations_avec_accord_en_ligne » et « accords_langue_du_vendeur » : accord_auto (lien dans chaque invitation), accord_vu, texte dans la langue du vendeur.

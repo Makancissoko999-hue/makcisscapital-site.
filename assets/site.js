@@ -703,6 +703,9 @@ try { var codeInv = new URLSearchParams(location.search).get('invite'); if (code
         boiteA.appendChild(z);
       });
     };
-    afficherA(); window.addEventListener('hashchange', function () { ja = location.hash.slice(1); afficherA(); });
+    afficherA();
+    // On note l'ouverture après 6 secondes de lecture réelle (les robots des messageries ne restent pas) ; pas quand le fondateur regarde
+    if (/^[0-9a-f-]{36}$/.test(ja) && !/[?&]apercu/.test(location.search)) setTimeout(function () { if (!document.hidden) sbA.rpc('accord_vu', {p_jeton: ja}).then(function () {}); }, 6000);
+    window.addEventListener('hashchange', function () { ja = location.hash.slice(1); afficherA(); });
   }
 })();

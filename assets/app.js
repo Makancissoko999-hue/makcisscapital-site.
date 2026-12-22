@@ -2698,18 +2698,22 @@ function blocAffairesFondateur() {
     const envoyer = (j, l) => {
       const T = {fr: 'Bonjour, comme convenu, voici l’accord à lire et à signer. Vous recevez l’avis officiel juste après : ', en: 'Hello, as agreed, here is the agreement to read and sign. You receive the official notice right after: ', es: 'Hola, como acordamos, aquí está el acuerdo para leer y firmar. Recibirá el anuncio oficial justo después: '}[l] + lienDe(j);
       return h('div', {class: 'boutons'}, h('button', {type: 'button', class: 'bouton bouton-petit bouton-plein', onclick: async () => { try { if (navigator.share) await navigator.share({text: T}); else { await navigator.clipboard.writeText(T); toast('Message copié'); } } catch (e) {} }}, iconePro('partage'), 'Envoyer le lien'),
-        h('a', {class: 'bouton bouton-petit', href: 'https://wa.me/?text=' + encodeURIComponent(T), target: '_blank', rel: 'noopener'}, iconePro('bulle'), 'WhatsApp'), h('a', {class: 'bouton bouton-petit', href: lienDe(j), target: '_blank', rel: 'noopener'}, iconePro('oeil'), 'Voir'));
+        h('a', {class: 'bouton bouton-petit', href: 'https://wa.me/?text=' + encodeURIComponent(T), target: '_blank', rel: 'noopener'}, iconePro('bulle'), 'WhatsApp'), h('a', {class: 'bouton bouton-petit', href: lienDe(j).replace('#', '?apercu=1#'), target: '_blank', rel: 'noopener'}, iconePro('oeil'), 'Voir'));
     };
     if (k && k.statut === 'signe') {
       z.append(h('strong', {}, 'Accord n° ' + k.numero + ' signé · ' + String(k.pct).replace('.', ',') + ' %'), h('p', {class: 'meta'}, k.signataire + ', ' + k.fonction + ' · ' + k.email + ' · ' + new Date(k.signe_le).toLocaleDateString(LOC)),
         k.resultat === 'gagne' ? h('p', {}, h('strong', {}, 'Commission annoncée : ' + argent(k.montant * k.pct / 100, k.devise))) : k.resultat === 'perdu' ? h('p', {class: 'meta'}, 'Marché non gagné : rien n’est dû.') : null,
-        h('a', {class: 'bouton bouton-petit', href: lienDe(k.jeton), target: '_blank', rel: 'noopener'}, iconePro('oeil'), 'Voir l’accord'));
+        h('a', {class: 'bouton bouton-petit', href: lienDe(k.jeton).replace('#', '?apercu=1#'), target: '_blank', rel: 'noopener'}, iconePro('oeil'), 'Voir l’accord'));
       return z;
     }
     if (['refusee', 'declinee', 'expiree', 'gagnee', 'conclue'].includes(a.etape)) return null;
-    if (k && k.statut === 'propose') { z.append(h('strong', {}, 'Accord n° ' + k.numero + ' : en attente de signature'), envoyer(k.jeton, k.langue)); return z; }
+    if (k && k.statut === 'propose') {
+      z.append(h('strong', {}, k.vu_le ? iconePro('oeil') : null, k.vu_le ? 'Page ouverte le ' + new Date(k.vu_le).toLocaleDateString(LOC) + ' : appelez maintenant' : a.envoye_auto_le ? 'Lien envoyé par email, pas encore ouvert' : 'Accord n° ' + k.numero + ' prêt à envoyer'),
+        k.vu_le || !a.envoye_auto_le ? null : h('p', {class: 'meta'}, 'Vous serez prévenu dès que quelqu’un ouvre la page.'), envoyer(k.jeton, k.langue));
+      if (!k.auto) return z;
+    }
     const pct = h('input', {type: 'number', min: 0.5, max: 15, step: 0.5, value: a.commission_pct, 'aria-label': 'Commission en pourcentage', style: 'max-width:5.5rem'}), langue = h('select', {'aria-label': 'Langue de l’accord'}, h('option', {value: 'fr'}, 'Français'), h('option', {value: 'es'}, 'Espagnol'), h('option', {value: 'en'}, 'Anglais')), er = h('div');
-    z.append(h('details', {}, h('summary', {}, 'Elle a dit oui : faire signer l’accord'), h('div', {class: 'ligne'}, pct, h('span', {}, '%'), langue),
+    z.append(h('details', {}, h('summary', {}, k ? 'Changer la commission ou la langue' : 'Elle a dit oui : faire signer l’accord'), h('div', {class: 'ligne'}, pct, h('span', {}, '%'), langue),
       h('button', {type: 'button', class: 'bouton bouton-petit bouton-plein', onclick: async e => {
         e.currentTarget.disabled = true; const b = e.currentTarget;
         const {data, error} = await sb.rpc('creer_accord', {p_affaire: a.id, p_pct: Number(pct.value), p_langue: langue.value});
