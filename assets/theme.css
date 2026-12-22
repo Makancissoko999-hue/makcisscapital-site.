@@ -623,3 +623,9 @@ main:has(.assist){padding-bottom:0}
 .revue-actions .bouton{display:inline-flex;align-items:center;gap:.4rem}.revue-actions svg{width:16px;height:16px}
 .sans-email summary{cursor:pointer;font-weight:600;color:#3A4473}
 .revue-actions a.bouton{border:1px solid #D5D9E6;background:#fff;color:#1B2150;text-decoration:none}
+.budget-barre{position:relative;height:10px;border-radius:99px;background:#EEF0F6;overflow:visible}
+.budget-barre span{display:block;height:100%;border-radius:99px;background:#1B2150}
+.budget-barre i{position:absolute;top:-4px;bottom:-4px;width:2px;background:#6B7194;border-radius:2px}
+.budget-travaux{list-style:none;margin:0;padding:0;display:grid;gap:.35rem}
+.budget-travaux li{display:grid;grid-template-columns:1fr auto auto;gap:.6rem;align-items:center;font-size:.9rem;padding:.35rem 0;border-top:1px solid #EEF0F6}
+.budget-barre i{background:#fff!important;box-shadow:0 0 0 1.5px #6B7194;width:3px!important}

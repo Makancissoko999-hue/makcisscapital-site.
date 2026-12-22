@@ -3664,6 +3664,25 @@ function blocRevenus() {
     h('p', {}, 'Vous rejoignez les programmes officiels des grandes boutiques. Vous ne gardez aucun stock : le client achète directement chez la boutique ou le fournisseur, par votre lien, et la boutique vous verse votre commission. Chaque produit que vous ajoutez est publié dans le catalogue MAKCISS (marqué du nom de la boutique) et l’usine en fait une vidéo publicitaire. Vos mots de passe restent chez chaque boutique : MAKCISS ne les demande jamais. Chaque programme a ses règles (pays acceptés, nombre d’abonnés) : elles sont sur son site.')), zone);
 }
 
+// IA gratuite du jour : budget estimé (10 000 neurones par jour) et état des travaux automatiques du moteur
+function blocBudgetIA() {
+  const carte = h('div', {class: 'carte pile budget-ia', hidden: true});
+  const NOMS = {videos: 'Vidéos', actualites: 'Actualités', galerie: 'Galerie d’images', musique: 'Musiques'};
+  fetch(MOTEUR_IA.replace('/api/ia', '/api/usine-etat'), {cache: 'no-store'}).then(r => r.json()).then(e => {
+    const b = e.budget || {}; const u = Number(b.utilise_estime) || 0, total = b.total_gratuit || 10000, fond = b.limite_fond || 6000;
+    const pctU = Math.min(100, Math.round(u / total * 100)), pctF = Math.round(fond / total * 100);
+    const etat = n => { const x = e[n]; if (!x) return null; const err = /erreur/.test(x.resultat || ''); const pause = /budget de fond/.test(x.resultat || '');
+      return h('li', {}, h('span', {}, NOMS[n] || n), h('span', {class: 'puce-etat' + (err && !pause ? '' : ' cours')}, pause ? 'En pause : IA gardée pour les membres' : err ? (/4006/.test(x.resultat) ? 'Quota du jour épuisé' : 'Erreur') : 'OK'),
+        h('time', {class: 'meta'}, heure(x.le))); };
+    carte.hidden = false;
+    carte.replaceChildren(
+      h('div', {class: 'bloc-tete'}, h('h2', {}, iconePro('etincelle'), 'IA gratuite aujourd’hui'), h('span', {class: 'pastille-resume'}, u.toLocaleString(LOC) + ' / ' + total.toLocaleString(LOC))),
+      h('div', {class: 'budget-barre', role: 'img', 'aria-label': pctU + ' % utilisés'}, h('span', {style: 'width:' + pctU + '%'}), h('i', {style: 'left:' + pctF + '%'})),
+      h('p', {class: 'meta'}, 'Estimation. Les travaux automatiques s’arrêtent à ' + fond.toLocaleString(LOC) + ' (le trait) ; le reste est gardé pour les membres : assistant, traduction, aide à la vente. Remise à zéro chaque nuit à 1 h.'),
+      h('ul', {class: 'budget-travaux'}, ['videos', 'actualites', 'galerie', 'musique'].map(etat)));
+  }).catch(() => {});
+  return carte;
+}
 async function vuePrive(cible) {
   if (moi.role !== 'fondateur') return vueCatalogue();
   const identites = h('div', {class: 'pile'}), publicites = h('div', {class: 'pile'}), signaux = h('div', {class: 'pile'}), produits = h('div', {class: 'pile'}), academie = h('div', {class: 'pile'}), radar = h('div', {class: 'pile'}), agentsBloc = h('div', {class: 'pile'}), actus = h('div', {class: 'pile'}), alertes = h('div', {class: 'pile'}), brouillons = h('div', {class: 'pile'}), journal = h('div', {class: 'pile'}), rechercheBloc = h('div', {class: 'pile'}), partenaires = h('div', {class: 'pile'}), argentBloc = h('div', {class: 'pile'}), videosBloc = h('div', {class: 'pile'}), ambassadeurs = h('div', {class: 'pile'});
@@ -3787,7 +3806,7 @@ async function vuePrive(cible) {
     barrePrive, introOnglet, sommaire,
     h('section', {class: 'sect-prive tableau-prive', 'data-onglet': 'tableau'}, aFaire,
       h('div', {class: 'carte pile bloc-acces'}, h('div', {class: 'bloc-tete'}, h('h2', {}, iconePro('boussole'), 'Accès rapide')), raccourcis),
-      vueEnsemble, missionsJour, blocPush(),
+      vueEnsemble, missionsJour, blocBudgetIA(), blocPush(),
       h('p', {class: 'meta note-prive'}, iconePro('cadenas'), 'Visible par vous seul : la base refuse ces données à tout autre compte.')),
     ...section('Centre de contrôle', 'agents', centreControle()),
     ...section('Prospection : commerces et livraison', 'chercher', blocProspection()),
