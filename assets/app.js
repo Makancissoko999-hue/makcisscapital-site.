@@ -3412,7 +3412,47 @@ function blocProspection() {
         if (error) { ev.target.disabled = false; return toast(erreurLisible(error)); }
         toast('✅ ' + prets.length + ' email(s) validés'); charger();
       }}, '✅ Tout valider (' + prets.length + ')')) : null;
-    zone.replaceChildren(tout, h('p', {class: 'meta'}, data.length + ' prospect(s)'), ...data.map(carteProspect));
+    const aLaMain = filtre.value === 'brouillon' ? data.filter(p => p.canal !== 'email') : [];
+    const revue = aLaMain.length > 1 ? h('button', {type: 'button', class: 'bouton bouton-plein revue-lancer', onclick: () => revueManuelle(aLaMain)}, iconePro('fleche'), 'Revue rapide : ' + aLaMain.length + ' entreprise(s) à contacter à la main') : null;
+    zone.replaceChildren(tout, revue, h('p', {class: 'meta'}, data.length + ' prospect(s)'), ...data.map(carteProspect));
+  }
+  // Revue rapide des contacts à la main : une entreprise à la fois ; c'est vous qui appelez ou écrivez, l'application note le résultat
+  function revueManuelle(file) {
+    let i = 0;
+    const boite = h('div', {class: 'revue-fond', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Revue rapide des contacts'});
+    const clavier = e => { if (e.key === 'Escape') fermer(); };
+    const fermer = () => { boite.remove(); document.removeEventListener('keydown', clavier); charger(); };
+    document.addEventListener('keydown', clavier);
+    const suivant = () => { i++; montrer(); };
+    function montrer() {
+      if (i >= file.length) return boite.replaceChildren(h('div', {class: 'revue-carte'}, h('h2', {}, 'Revue terminée'), h('p', {class: 'meta'}, 'Toutes les entreprises ont été vues.'), h('button', {class: 'bouton bouton-plein', type: 'button', onclick: fermer}, 'Fermer')));
+      const p = file[i], d = p.diagnostic || {}, msg = h('div');
+      const texte = h('textarea', {rows: 7, 'aria-label': 'Message'}, p.brouillon_texte || '');
+      const noter = async (champs, ok) => {
+        const {error} = await sb.from('prospects_partenaires').update(champs).eq('id', p.id);
+        if (error) return msg.replaceChildren(alerte(erreurLisible(error)));
+        toast(ok); suivant();
+      };
+      const tel = p.telephone ? p.telephone.replace(/[^+\d]/g, '') : '';
+      boite.replaceChildren(h('div', {class: 'revue-carte'},
+        h('div', {class: 'revue-tete'}, h('span', {class: 'meta'}, (i + 1) + ' sur ' + file.length), h('button', {type: 'button', class: 'assist-ico', 'aria-label': 'Fermer', onclick: fermer}, iconePro('croix'))),
+        h('div', {class: 'revue-barre'}, h('span', {style: 'width:' + Math.round(i / file.length * 100) + '%'})),
+        h('h2', {}, p.nom),
+        h('p', {class: 'meta'}, [p.secteur, [p.ville, p.pays].filter(Boolean).join(', '), d.score != null ? d.score + '/100' : null].filter(Boolean).join(' · ')),
+        h('ul', {class: 'revue-analyse'}, (d.pour || []).map(t => h('li', {class: 'pour'}, '+ ' + t)), (d.contre || []).map(t => h('li', {class: 'contre'}, '− ' + t))),
+        texte, msg,
+        h('div', {class: 'revue-actions'},
+          p.site ? h('a', {class: 'bouton', href: /^https?:/.test(p.site) ? p.site : 'https://' + p.site, target: '_blank', rel: 'noopener'}, iconePro('globe'), 'Site') : null,
+          tel ? h('a', {class: 'bouton', href: 'tel:' + tel}, iconePro('appel'), 'Appeler') : null,
+          tel ? h('a', {class: 'bouton', href: '#', target: '_blank', rel: 'noopener', onclick: e => { e.currentTarget.href = 'https://wa.me/' + tel.replace(/\D/g, '') + '?text=' + encodeURIComponent(texte.value); }}, iconePro('bulle'), 'WhatsApp') : null,
+          h('button', {class: 'bouton', type: 'button', onclick: async () => { try { await navigator.clipboard.writeText(texte.value); msg.replaceChildren(alerte('Message copié.', 'ok')); } catch (e) {} }}, iconePro('liste'), 'Copier')),
+        h('div', {class: 'revue-actions'},
+          h('button', {class: 'bouton bouton-plein', type: 'button', onclick: () => noter({brouillon_texte: texte.value, statut: 'envoye'}, 'Noté : contactée')}, iconePro('ok'), 'Je l’ai contactée'),
+          h('button', {class: 'bouton', type: 'button', onclick: () => noter({statut: 'repondu'}, 'Noté : elle a répondu')}, iconePro('main'), 'A répondu'),
+          h('button', {class: 'bouton', type: 'button', onclick: suivant}, iconePro('sablier'), 'Plus tard'),
+          h('button', {class: 'bouton bouton-danger', type: 'button', onclick: () => noter({statut: 'ecarte'}, 'Écartée')}, iconePro('croix'), 'Écarter'))));
+    }
+    document.body.append(boite); montrer();
   }
   function carteProspect(p) {
     const msg = h('div'), d = p.diagnostic || {};

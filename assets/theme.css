@@ -621,3 +621,4 @@ main:has(.assist){padding-bottom:0}
 .revue-actions{display:flex;flex-wrap:wrap;gap:.5rem}
 .revue-actions .bouton{display:inline-flex;align-items:center;gap:.4rem}.revue-actions svg{width:16px;height:16px}
 .sans-email summary{cursor:pointer;font-weight:600;color:#3A4473}
+.revue-actions a.bouton{border:1px solid #D5D9E6;background:#fff;color:#1B2150;text-decoration:none}

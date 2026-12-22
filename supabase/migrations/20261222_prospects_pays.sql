@@ -1,0 +1,1 @@
+-- 22/12/2026 : prospects_a_envoyer filtre aussi pays_email_auto(pays) (FR/BE/LU/GB/US).
