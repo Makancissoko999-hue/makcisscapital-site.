@@ -551,6 +551,64 @@ try { var codeInv = new URLSearchParams(location.search).get('invite'); if (code
   } catch (e) { if (window.console) console.error(e); }
 
   // ---------- Désinscription : l'adresse n'est plus jamais contactée ----------
+  // Confier du matériel : combien d'acheteurs, dépôt sans compte, suivi par lien privé
+  var matR = document.getElementById('materiel-recherche');
+  if (matR && window.supabase && window.MAKCISS_CONFIG) {
+    var sbm = sbPublic(), matF = document.getElementById('materiel-form'), matN = document.getElementById('mat-nb'), matP = document.getElementById('mat-pays');
+    var nomPays = function (c) {
+      var A3 = {ALB: 'AL', AUT: 'AT', BEL: 'BE', BGR: 'BG', CAN: 'CA', CHE: 'CH', CYP: 'CY', CZE: 'CZ', DEU: 'DE', DNK: 'DK', ESP: 'ES', EST: 'EE', FIN: 'FI', FRA: 'FR', GHA: 'GH', GRC: 'GR', HRV: 'HR', HUN: 'HU', IRL: 'IE', ISL: 'IS', ITA: 'IT', JOR: 'JO', LTU: 'LT', LUX: 'LU', LVA: 'LV', MDA: 'MD', MKD: 'MK', MLT: 'MT', NLD: 'NL', NOR: 'NO', POL: 'PL', PRT: 'PT', ROU: 'RO', SVK: 'SK', SVN: 'SI', SWE: 'SE', TUR: 'TR', UKR: 'UA', GBR: 'GB'};
+      try { return A3[c] ? new Intl.DisplayNames([LOC], {type: 'region'}).of(A3[c]) : c; } catch (e) { return c; }
+    };
+    var suivi = document.getElementById('materiel-suivi'), jm = new URLSearchParams(location.hash.slice(1)).get('suivi');
+    var montrerSuivi = function (jeton) {
+      document.getElementById('materiel-depot').hidden = true; suivi.hidden = false; suivi.textContent = 'Un instant…';
+      sbm.rpc('suivre_materiel', {p_jeton: jeton}).then(function (r) {
+        suivi.textContent = ''; var d = r.data;
+        if (r.error || !d) { suivi.appendChild(el('p', null, 'Lien introuvable. Vérifiez l’adresse complète.')); return; }
+        suivi.appendChild(el('h2', null, d.produit));
+        suivi.appendChild(el('p', null, ({nouveau: 'Reçu : MAKCISS le vérifie.', actif: 'Vérifié : la recherche continue jour et nuit.', refuse: 'Refusé par MAKCISS.', retire: 'Retiré : vos coordonnées sont effacées.', conclu: 'Vente conclue.'})[d.statut]));
+        if (d.motif) suivi.appendChild(el('p', 'source', d.motif));
+        if (d.statut === 'nouveau' || d.statut === 'actif') {
+          suivi.appendChild(el('p', 'resultat', String(d.acheteurs.length)));
+          suivi.appendChild(el('p', null, d.acheteurs.length ? 'achats ouverts correspondent à votre matériel (30 affichés au plus)' : 'Aucun achat ouvert pour l’instant. L’agent continue de chercher.'));
+          var ul = el('ul', 'materiel-liste');
+          d.acheteurs.forEach(function (a) { ul.appendChild(el('li', null, [a.pays ? nomPays(a.pays) : null, a.secteur, a.fin ? '→ ' + jour(a.fin) : null].filter(Boolean).join(' · '))); });
+          suivi.appendChild(ul);
+        }
+        if (['nouveau', 'actif', 'refuse'].indexOf(d.statut) >= 0) {
+          var b = el('button', 'bouton', 'Retirer mon matériel'); b.type = 'button';
+          b.addEventListener('click', function () { if (!confirm('Retirer ce matériel et effacer vos coordonnées ?')) return; b.disabled = true; sbm.rpc('retirer_materiel', {p_jeton: jeton}).then(function () { montrerSuivi(jeton); }); });
+          suivi.appendChild(b);
+        }
+      });
+    };
+    if (jm && /^[0-9a-f-]{36}$/.test(jm)) montrerSuivi(jm);
+    matR.addEventListener('submit', function (e) {
+      e.preventDefault(); var mot = document.getElementById('mat-mot').value.trim();
+      if (mot.length < 3) { matN.textContent = 'Écrivez au moins 3 lettres'; return; }
+      matN.textContent = '…'; matP.textContent = '';
+      sbm.rpc('combien_acheteurs', {p_texte: mot}).then(function (r) {
+        if (r.error) { matN.textContent = 'Recherche impossible. Réessayez.'; return; }
+        var d = r.data; matN.textContent = '';
+        matN.appendChild(el('span', null, String(d.nb))); matN.appendChild(document.createTextNode(' ')); matN.appendChild(el('span', null, d.nb === 1 ? 'achat ouvert' : 'achats ouverts'));
+        matP.textContent = d.nb ? (d.pays || []).map(nomPays).join(' · ') : 'Rien aujourd’hui. Confiez votre matériel : l’agent cherche dans chaque nouvel achat.';
+        matF.hidden = false; matF.produit.value = mot;
+      });
+    });
+    matF.addEventListener('submit', function (e) {
+      e.preventDefault(); var f = new FormData(matF), p = {}, m = document.getElementById('mat-message'), b = matF.querySelector('button[type=submit]');
+      f.forEach(function (v, k) { p[k] = v; }); p.accord = matF.accord.checked; p.envoi_direct = matF.envoi_direct.checked;
+      b.disabled = true; m.textContent = '';
+      sbm.rpc('deposer_materiel', {p: p}).then(function (r) {
+        b.disabled = false;
+        if (r.error) { m.textContent = r.error.message; return; }
+        if (!r.data.jeton) return;
+        history.replaceState(null, '', '#suivi=' + r.data.jeton); montrerSuivi(r.data.jeton); window.scrollTo(0, 0);
+        var g = el('p', 'encadre', 'C’est déposé. Gardez l’adresse de cette page : c’est votre lien privé pour suivre ou retirer votre matériel.');
+        suivi.parentNode.insertBefore(g, suivi);
+      });
+    });
+  }
   var desin = document.getElementById('desinscription');
   if (desin && window.supabase && window.MAKCISS_CONFIG) {
     var jt = new URLSearchParams(location.search).get('j');

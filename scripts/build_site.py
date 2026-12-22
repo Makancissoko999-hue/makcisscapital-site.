@@ -201,6 +201,7 @@ def page(fichier, titre, description, corps):
         <ul>
           <li><a href="acheter.html">Acheter</a></li>
           <li><a href="vendre.html">Vendre</a></li>
+          <li><a href="materiel.html">Trouver un acheteur</a></li>
           <li><a href="app.html">Espace membres</a></li>
           <li><a href="outils.html">Convertisseur de devises</a></li>
           <li><a href="livrer.html">Livrer</a></li>
@@ -227,7 +228,7 @@ def page(fichier, titre, description, corps):
     </div>
   </div>
 </footer>
-{'<script src="' + A("config.js") + '" defer></script><script src="assets/vendor/supabase-2.120.1.js" defer></script><script src="' + A("exemples.js") + '" defer></script>' if fichier in ("catalogue.html", "index.html", "partenaires.html", "produit.html", "boutique.html", "tv.html", "vendre.html", "desinscription.html") else ""}
+{'<script src="' + A("config.js") + '" defer></script><script src="assets/vendor/supabase-2.120.1.js" defer></script><script src="' + A("exemples.js") + '" defer></script>' if fichier in ("catalogue.html", "index.html", "partenaires.html", "produit.html", "boutique.html", "tv.html", "vendre.html", "desinscription.html", "materiel.html") else ""}
 <script src="{A("langues.js")}" defer></script>
 {'<script src="' + A("tvfil.js") + '" defer></script>' if fichier == "tv.html" else ""}
 <script src="{A("installer.js")}" defer></script>
@@ -577,6 +578,11 @@ f"""{tete("Votre boutique, ouverte au monde entier", "Publiez vos produits, rece
       ])}
     </ul>
     <div class="cherche-accueil" style="margin-top:1rem">
+      <div class="cherche-ico">{pro("loupe", 34)}</div>
+      <div><h2>Vous avez du matériel à vendre ?</h2><p>Sans compte : écrivez votre produit et voyez combien d’acheteurs le cherchent.</p></div>
+      <a class="bouton bouton-plein" href="materiel.html">{pro("loupe", 20)} Trouver un acheteur</a>
+    </div>
+    <div class="cherche-accueil" style="margin-top:1rem">
       <div class="cherche-ico">{pro("usine", 34)}</div>
       <div><h2>Usine, grossiste, fabricant ?</h2><p>Ouvrez un compte fournisseur : vous vendez en gros, et votre entreprise est vérifiée par MAKCISS.</p></div>
       <a class="bouton bouton-plein" href="app.html#inscription-fournisseur">{pro("usine", 20)} Compte fournisseur</a>
@@ -630,6 +636,52 @@ f"""{tete("Votre boutique, ouverte au monde entier", "Publiez vos produits, rece
   </div>
 </section>
 {appel("Présentez vos produits", "Créez un compte « Vendeur ». Après vérification, vous publiez vos produits avec photos.")}""")
+
+PAGES["materiel.html"] = ("Vendre du matériel : trouver un acheteur — MAKCISS CAPITAL",
+"Écrivez ce que vous vendez et voyez combien d’achats ouverts le cherchent. Machines, véhicules, mobilier, matériaux : MAKCISS cherche l’acheteur pour vous.",
+f"""{tete("Vous vendez, nous cherchons l’acheteur", "Machines, véhicules, mobilier, matériaux, équipements. Gratuit : une commission seulement si vous vendez grâce à nous.")}
+<section class="section"><div class="contenu etroit">
+  <div id="materiel-suivi" class="outil" hidden></div>
+  <div id="materiel-depot">
+    <form class="outil" id="materiel-recherche">
+      <label>{pro("loupe", 22)} Que vendez-vous ?<input id="mat-mot" type="search" maxlength="80" autocomplete="off" placeholder="tracteur, pneus, mobilier de bureau…"></label>
+      <div class="boutons" style="margin-top:.9rem"><button class="bouton bouton-plein" type="submit">{pro("loupe", 20)} Voir les acheteurs</button></div>
+      <p class="resultat" id="mat-nb" aria-live="polite"></p>
+      <p class="source" id="mat-pays"></p>
+    </form>
+    <form class="outil materiel-form" id="materiel-form" hidden>
+      <h2>Confier mon matériel</h2>
+      <label>Produit (2 ou 3 mots)<input name="produit" required minlength="3" maxlength="80" placeholder="Tracteur agricole"></label>
+      <label>Marque, année, état<textarea name="details" rows="3" maxlength="1500"></textarea></label>
+      <div class="materiel-deux">
+        <label>État<select name="etat"><option value="neuf">Neuf</option><option value="occasion">Occasion</option></select></label>
+        <label>Quantité<input name="quantite" maxlength="60"></label>
+        <label>Prix<input name="prix" type="number" min="1" step="0.01" inputmode="decimal"></label>
+        <label>Monnaie<select name="devise"><option>EUR</option><option>XOF</option><option>USD</option><option>GBP</option><option>MAD</option></select></label>
+      </div>
+      <label>Pays où se trouve le matériel<input name="pays" required maxlength="60"></label>
+      <label>Votre nom ou entreprise<input name="nom" required maxlength="100" autocomplete="name"></label>
+      <label>Email<input name="email" type="email" required maxlength="150" autocomplete="email"></label>
+      <label>Téléphone avec l’indicatif<input name="telephone" type="tel" required maxlength="30" autocomplete="tel" placeholder="+34 600 000 000"></label>
+      <label>Commission proposée à MAKCISS (%)<input name="commission" type="number" min="1" max="40" step="0.5" value="7" required></label>
+      <label class="materiel-case"><input name="envoi_direct" type="checkbox"><span>Je peux envoyer directement au client</span></label>
+      <label class="materiel-case"><input name="accord" type="checkbox" required><span>Le matériel est à moi ou j’ai le droit de le vendre. J’accepte le principe de cette commission si la vente vient de MAKCISS ; un accord écrit sera signé avant toute mise en relation.</span></label>
+      <label class="materiel-piege" aria-hidden="true">Site<input name="site_web" tabindex="-1" autocomplete="off"></label>
+      <button class="bouton bouton-plein" type="submit">{pro("ok", 20)} Confier mon matériel</button>
+      <p id="mat-message" role="alert"></p>
+      <p class="source">Vos coordonnées sont vues seulement par MAKCISS. Vous pouvez tout retirer quand vous voulez. <a href="confidentialite.html">Confidentialité</a></p>
+    </form>
+  </div>
+</div></section>
+<section class="section section-claire"><div class="contenu">
+  <ul class="fonctions-accueil">
+    <li>{pro("colis", 26)}<strong>1. Vous déposez</strong><span>Votre matériel, sans créer de compte.</span></li>
+    <li>{pro("loupe", 26)}<strong>2. L’agent cherche</strong><span>Jour et nuit, il compare votre matériel aux nouveaux achats ouverts.</span></li>
+    <li>{pro("accord", 26)}<strong>3. Accord écrit</strong><span>Vous signez la commission avant de recevoir le nom de l’acheteur.</span></li>
+    <li>{pro("billet", 26)}<strong>4. Vous vendez</strong><span>L’acheteur vous paie directement.</span></li>
+  </ul>
+  <p class="source" style="margin-top:1rem">Ces acheteurs sont surtout des administrations et des projets publics. Ils demandent souvent un dossier et des conditions précises, et choisissent librement : la vente n’est pas garantie. Si l’acheteur le demande, vous devez déclarer notre commission.</p>
+</div></section>""")
 
 PAGES["comment-faire.html"] = ("Comment faire — MAKCISS CAPITAL",
 "Exemples en images et à écouter : acheter, vendre et livrer sur MAKCISS CAPITAL, étape par étape.",
@@ -783,6 +835,7 @@ f"""{tete("Confidentialité", "Ce que nous collectons, pourquoi, combien de temp
   <div class="contenu prose">
     <h2>Données collectées</h2>
     <p>À l’inscription : rôle (client, vendeur ou livreur), nom, email, téléphone, pays, ville et entreprise.</p>
+    <p>Quand vous confiez du matériel à vendre sans compte : nom, email, téléphone, pays et description du matériel. Si vous le retirez, votre nom, votre email et votre téléphone sont effacés tout de suite.</p>
     <p>Pour la vérification d’identité, obligatoire avant toute action : pays, type de pièce (passeport, carte d’identité, permis de conduire ou titre de séjour), nom écrit sur la pièce, photo du devant et du dos de la pièce, et un selfie avec la pièce.</p>
     <p>Pendant l’utilisation : produits publiés et leurs photos, commandes, adresses de livraison, messages, photos, documents et messages vocaux échangés, preuves de livraison. Les appels audio passent directement entre les deux appareils : ils ne sont ni enregistrés ni stockés ; seule leur durée est notée dans la conversation.</p>
     <h2>Pourquoi</h2>

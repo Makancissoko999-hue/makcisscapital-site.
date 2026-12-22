@@ -1,0 +1,4 @@
+-- 22/12/2026 : migration « materiel_a_vendre_et_chercheur_acheteurs ».
+-- Tables materiel_vente, materiel_acheteurs, prive_mots_proches ; colonne prive_radar.recherche.
+-- Public : combien_acheteurs, deposer_materiel, suivre_materiel, retirer_materiel. Fondateur : materiel_fondateur, decider_materiel.
+-- Agent : agent_acheteurs, cron agent-acheteurs (toutes les 15 minutes).
