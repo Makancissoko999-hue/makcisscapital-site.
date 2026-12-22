@@ -135,20 +135,20 @@ function videEspace(ecran) {
   const lien = (href, t) => h('a', {class: 'bouton bouton-plein', href}, t);
   const V = {
     commandes: {
-      acheteur: ['🛍️', 'Vos achats arrivent ici', [['🛍️', 'Choisissez un produit'], ['🛒', 'Commandez'], ['🚚', 'Suivez la livraison']], lien('#catalogue', '🛍️ Aller au marché')],
-      vendeur: ['📦', 'Vos ventes arrivent ici', [['📸', 'Publiez un produit'], ['🔔', 'Un client commande'], ['👍', 'Acceptez la commande']], lien('#vendre', '➕ Ajouter un produit')],
-      fournisseur: ['🏭', 'Vos commandes en gros arrivent ici', [['🏭', 'Ajoutez votre catalogue'], ['🔔', 'Un acheteur commande'], ['👍', 'Acceptez la commande']], lien('#vendre', '➕ Ajouter au catalogue')],
-      partenaire: ['🤝', 'Vos commandes arrivent ici', [['🤝', 'MAKCISS vous présente des affaires'], ['🛒', 'Vous commandez si besoin'], ['🚚', 'Suivez la livraison']], lien('#affaires', '🤝 Mes affaires')],
+      acheteur: ['🛍️', 'Vos achats arrivent ici', [['🛍️', 'Choisissez un produit', '#catalogue'], ['🛒', 'Commandez depuis le panier', '#panier'], ['🚚', 'Suivez la livraison ici']], lien('#catalogue', '🛍️ Aller au marché')],
+      vendeur: ['📦', 'Vos ventes arrivent ici', [['📸', 'Publiez un produit', '#vendre'], ['🔔', 'Un client commande'], ['👍', 'Vous acceptez la commande ici']], lien('#vendre', '➕ Ajouter un produit')],
+      fournisseur: ['🏭', 'Vos commandes en gros arrivent ici', [['🏭', 'Ajoutez votre catalogue', '#vendre'], ['🔔', 'Un acheteur commande'], ['👍', 'Vous acceptez la commande ici']], lien('#vendre', '➕ Ajouter au catalogue')],
+      partenaire: ['🤝', 'Vos commandes arrivent ici', [['🤝', 'MAKCISS vous présente des affaires', '#affaires'], ['🛒', 'Vous commandez si besoin', '#catalogue'], ['🚚', 'Suivez la livraison ici']], lien('#affaires', '🤝 Mes affaires')],
       livreur: ['🛵', 'Vos courses arrivent ici', [['📍', 'Une commande près de vous'], ['📦', 'Récupérez le colis'], ['📸', 'Livrez et prenez la photo']], null],
-      proprietaire: ['📦', 'Aucune commande sur le marché pour l’instant', [['🏷️', 'Les vendeurs publient'], ['🔔', 'Les clients commandent'], ['👁', 'Vous suivez tout ici']], lien('#prive', '🔒 Mon espace privé')],
+      proprietaire: ['📦', 'Aucune commande sur le marché pour l’instant', [['🏷️', 'Les vendeurs publient : produits à valider', '#prive/produits'], ['🔔', 'Les clients commandent'], ['👁', 'Vous suivez tout ici']], lien('#prive', '🔒 Mon espace privé')],
     },
     messages: {
-      acheteur: ['💬', 'Vos discussions arrivent ici', [['🛍️', 'Ouvrez un produit'], ['💬', 'Touchez « Écrire »'], ['🤝', 'Le vendeur vous répond']], lien('#catalogue', '🛍️ Aller au marché')],
-      vendeur: ['💬', 'Vos discussions arrivent ici', [['🏷️', 'Un client voit votre produit'], ['💬', 'Il vous écrit'], ['🔔', 'Vous répondez ici']], lien('#vendre', '🏷️ Mes produits')],
-      fournisseur: ['💬', 'Vos discussions arrivent ici', [['🏭', 'Un acheteur voit votre catalogue'], ['💬', 'Il vous écrit'], ['🔔', 'Vous répondez ici']], lien('#vendre', '🏭 Mon catalogue')],
-      partenaire: ['💬', 'Vos discussions arrivent ici', [['🤝', 'MAKCISS vous présente un membre'], ['💬', 'Vous discutez ici'], ['✍️', 'Vous décidez ensemble']], lien('#affaires', '🤝 Mes affaires')],
-      livreur: ['💬', 'Vos discussions arrivent ici', [['📦', 'Une course vous est confiée'], ['💬', 'Le client ou le vendeur vous écrit'], ['📍', 'Vous vous retrouvez']], lien('#commandes', '🛵 Mes courses')],
-      proprietaire: ['💬', 'Aucune discussion pour l’instant', [['💬', 'Les membres vous écrivent ici'], ['🆘', 'Les questions à l’Assistance sont dans Privé'], ['🔔', 'Vous êtes prévenu']], lien('#prive/assistance', '🆘 Questions des membres')],
+      acheteur: ['💬', 'Vos discussions arrivent ici', [['🛍️', 'Ouvrez un produit', '#catalogue'], ['💬', 'Touchez « Écrire » sur sa page'], ['🤝', 'Le vendeur vous répond ici']], lien('#catalogue', '🛍️ Aller au marché')],
+      vendeur: ['💬', 'Vos discussions arrivent ici', [['🏷️', 'Un client voit votre boutique', '#vendeur/' + moi.id], ['💬', 'Il vous écrit'], ['🔔', 'Vous répondez ici']], lien('#vendre', '🏷️ Mes produits')],
+      fournisseur: ['💬', 'Vos discussions arrivent ici', [['🏭', 'Un acheteur voit votre vitrine', '#vendeur/' + moi.id], ['💬', 'Il vous écrit'], ['🔔', 'Vous répondez ici']], lien('#vendre', '🏭 Mon catalogue')],
+      partenaire: ['💬', 'Vos discussions arrivent ici', [['🤝', 'MAKCISS vous présente un membre', '#affaires'], ['💬', 'Vous discutez ici'], ['✍️', 'Vous décidez ensemble']], lien('#affaires', '🤝 Mes affaires')],
+      livreur: ['💬', 'Vos discussions arrivent ici', [['📦', 'Une course vous est confiée', '#commandes'], ['💬', 'Le client ou le vendeur vous écrit'], ['📍', 'Vous vous retrouvez']], lien('#commandes', '🛵 Mes courses')],
+      proprietaire: ['💬', 'Aucune discussion pour l’instant', [['💬', 'Les membres vous écrivent ici'], ['🆘', 'Les questions à l’Assistance sont dans Privé', '#prive/assistance'], ['🔔', 'Vous êtes prévenu']], lien('#prive/assistance', '🆘 Questions des membres')],
     },
   };
   const [ico, titre, etapes, action] = (V[ecran] || {})[espace()] || V[ecran].acheteur;
@@ -156,7 +156,9 @@ function videEspace(ecran) {
 }
 function videIcones(ico, titre, etapes, action) {
   return h('div', {class: 'vide-icones carte'}, h('span', {class: 'vide-ico', 'aria-hidden': 'true'}, ico), h('strong', {}, titre),
-    h('ol', {class: 'etapes-vide'}, etapes.map(([i, t], k) => h('li', {}, h('span', {class: 'etape-ico', 'aria-hidden': 'true'}, i), h('span', {}, (k + 1) + '. ' + t)))), action || null);
+    h('ol', {class: 'etapes-vide'}, etapes.map(([i, t, lien], k) => h('li', {class: lien ? 'etape-lien' : 'etape-texte'},
+      lien ? h('a', {href: lien}, h('span', {class: 'etape-ico', 'aria-hidden': 'true'}, i), h('span', {}, (k + 1) + '. ' + t), h('span', {class: 'etape-fleche', 'aria-hidden': 'true'}, '›'))
+        : [h('span', {class: 'etape-ico', 'aria-hidden': 'true'}, i), h('span', {}, (k + 1) + '. ' + t)]))), action || null);
 }
 function vide(titre, texte, action) { return h('div', {class: 'vide carte'}, h('strong', {}, titre), h('p', {}, texte), action || null); }
 function erreurLisible(e) {
@@ -1511,7 +1513,7 @@ async function vueNotifications() {
   const dessiner = () => {
     filtres.replaceChildren(...FAMILLES.map(([k, t, f]) => { const n = data.filter(f).length; return n || k === 'tout' ? h('button', {type: 'button', class: 'cc-onglet' + (k === choix ? ' actif' : ''), onclick: () => { choix = k; dessiner(); }}, t, h('span', {class: 'cc-nb'}, String(n))) : null; }).filter(Boolean));
     const l = data.filter(FAMILLES.find(f => f[0] === choix)[2]);
-    if (!l.length) return zone.replaceChildren(videIcones('🔔', 'Rien ici pour le moment', [['📦', 'Vos commandes'], ['💬', 'Vos messages'], ['💶', 'Vos paiements']]));
+    if (!l.length) return zone.replaceChildren(videIcones('🔔', 'Rien ici pour le moment', [['📦', 'Vos commandes', '#commandes'], ['💬', 'Vos messages', '#messages'], ['💶', 'Vos paiements', '#portefeuille']]));
     const groupes = []; l.forEach(n => { const g = jour(n.cree_le); let G = groupes.find(x => x[0] === g); if (!G) groupes.push(G = [g, []]); G[1].push(n); });
     zone.replaceChildren(...groupes.flatMap(([g, ns]) => [h('h2', {class: 'titre-groupe'}, g), h('div', {class: 'groupe-menu'}, ns.map(n => h('a', {class: 'ligne-notif' + (nonLues.has(n.id) ? ' non-lue' : ''), href: n.lien || '#notifications'},
       h('span', {class: 'sect-ico'}, icone(ICONE_NOTIF[n.type] || 'cloche')),

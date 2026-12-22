@@ -665,3 +665,9 @@ main:has(.assist){padding-bottom:0}
 .accueil-tuile-ico svg{width:22px;height:22px}
 .accueil-etapes ol{margin:.4rem 0 0;padding-left:1.2rem;display:grid;gap:.3rem;color:#3A4473}
 .badge-gros{display:inline-block;margin-top:.2rem;font-size:.72rem;font-weight:700;color:#2F3542;background:#ECEDF0;border-radius:99px;padding:.15rem .5rem}
+/* Étapes des écrans vides : seules celles qui mènent quelque part ressemblent à des boutons */
+.etapes-vide li.etape-texte{background:transparent!important;font-weight:500;color:#5A6485;padding:.35rem .8rem}
+.etapes-vide li.etape-lien{padding:0!important;background:transparent!important}
+.etapes-vide li.etape-lien a{display:flex;align-items:center;gap:.7rem;width:100%;padding:.6rem .8rem;border-radius:14px;border:1px solid #D5D9E6;background:#fff;color:#1B2150;text-decoration:none;font-weight:600}
+.etapes-vide li.etape-lien a:hover,.etapes-vide li.etape-lien a:focus-visible{border-color:#1B2150;background:#F2F3F8}
+.etape-fleche{margin-left:auto;font-size:1.2rem;color:#6B7194}
