@@ -84,7 +84,7 @@ export async function avancerUsine(env, ecrire) {
     let faites = 0;
     for (let n = 0; n < enCours.scenes.length && faites < 4; n++) {
       if (enCours.scenes[n].ok) continue;
-      const r = await env.AI.run("@cf/black-forest-labs/flux-1-schnell", {prompt: enCours.scenes[n].prompt + STYLE, steps: 6, seed: Math.floor(Math.random() * 1e9)});
+      const r = await env.AI.run("@cf/black-forest-labs/flux-1-schnell", {prompt: enCours.scenes[n].prompt + STYLE, steps: 6});
       const b64 = String(r?.image || "");
       if (!b64) continue;
       await env.EXEMPLES.put(PREFIXE + "img:" + enCours.id + ":" + n, octets(b64), {metadata: {type: "image/jpeg"}});

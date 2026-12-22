@@ -505,9 +505,11 @@ export default {
     ctx.waitUntil((async () => {
       const rapport = JSON.parse((await env.EXEMPLES.get("cron:dernier")) || "{}");
       const noter = async (nom, val) => { rapport[nom] = {le: new Date().toISOString(), resultat: val}; await env.EXEMPLES.put("cron:dernier", JSON.stringify(rapport)); };
-      const [nom, f] = travaux[tour];
-      await noter(nom, "en cours");
-      await noter(nom, await Promise.resolve().then(f).then((r) => String(r ?? "ok"), (e) => "erreur : " + String(e?.message || e).slice(0, 200)));
+      // De 0 h à 3 h (UTC), juste après la remise à zéro de la ration gratuite : vidéos et actualités passent d'abord, à chaque passage.
+      const choix = new Date().getUTCHours() < 3 ? [travaux[0], travaux[1]] : [travaux[tour]];
+      for (const [nom, f] of choix) {
+        await noter(nom, await Promise.resolve().then(f).then((r) => String(r ?? "ok"), (e) => "erreur : " + String(e?.message || e).slice(0, 200)));
+      }
       await noter("musique", await entretenirMusique(env).then(() => "ok", (e) => "erreur : " + String(e?.message || e).slice(0, 120)));
     })());
   },

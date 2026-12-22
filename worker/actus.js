@@ -22,7 +22,7 @@ export async function enrichirActus(env, ecrire, sb, cle) {
     let titre = a.titre, prompt = "";
     try {
       const t = await ecrire(env, "Tu prépares des actualités pour une chaîne de télévision du commerce, lue par des commerçants francophones.",
-        `Actualité : ${a.titre}\nDétail : ${a.texte || ""}\nRéponds en JSON : {"titre": "le titre en français simple, 90 caractères au plus, sans rien inventer", "prompt": "one English sentence describing a realistic photo that illustrates this exact subject (the goods or activity concerned), without any text"}`, 300);
+        `Actualité : ${a.titre}\nDétail : ${a.texte || ""}\nRéponds en JSON : {"titre": "le titre en français simple, 90 caractères au plus, sans rien inventer", "prompt": "one English sentence describing a realistic photo that illustrates this exact subject (the goods or activity concerned), without any text"}`, 160);
       const j = JSON.parse(t.slice(t.indexOf("{"), t.lastIndexOf("}") + 1));
       if (j.titre && !francais(a.titre)) titre = String(j.titre).slice(0, 110);
       prompt = String(j.prompt || "").slice(0, 400);
