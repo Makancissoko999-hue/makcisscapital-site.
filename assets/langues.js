@@ -3,6 +3,7 @@
 (function () {
   var T = [
     // Petit commerce
+    ["Convertir, calculer, faire un reçu, trouver des acheteurs. Gratuit.", "Convertir, calcular, hacer un recibo, encontrar compradores. Gratis.", "Convert, calculate, make a receipt, find buyers. Free."],
     ["Belgique", "Bélgica", "Belgium"],
     ["Luxembourg", "Luxemburgo", "Luxembourg"],
     ["Suisse", "Suiza", "Switzerland"],
