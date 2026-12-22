@@ -166,3 +166,13 @@
 .vitrine-apercu .rangee-tete h2,.vitrine-apercu .rangee-tete{color:#1B2150!important}
 .vitrine-apercu .rangee-tete h2{font-size:1.3rem}
 @media (min-width:48rem){.vitrine-apercu .une-carte{aspect-ratio:21/8!important;height:auto!important;max-height:420px}.vitrine-apercu .une-carte img{object-fit:cover;width:100%;height:100%}}
+
+/* Catalogue public : à la une (publicités et MAXIS TV) */
+.section-une{padding-bottom:0}.section-apercu{padding-top:1.5rem}
+.cat-une{min-width:0}.cat-une-tete{display:flex;justify-content:space-between;align-items:center;margin:0 0 .8rem}.cat-une-tete h2{margin:0;font-size:1.5rem}
+.cat-une-tout{color:#1B2150;font-weight:700}
+.cat-une-piste{display:flex;gap:.8rem;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding-bottom:.4rem}.cat-une-piste::-webkit-scrollbar{display:none}
+.cat-une-carte{position:relative;flex:0 0 min(68%,16rem);aspect-ratio:9/16;border-radius:1.1rem;overflow:hidden;background:#0E1638;scroll-snap-align:start;text-decoration:none}
+.cat-une-carte video,.cat-une-carte img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cat-une-texte{position:absolute;inset:auto 0 0;padding:2.5rem .9rem .9rem;display:grid;gap:.15rem;color:#fff;background:linear-gradient(transparent,rgba(8,12,34,.88))}
+.cat-une-texte small{font-size:.75rem;opacity:.85}.cat-une-texte strong{color:#fff;line-height:1.25}

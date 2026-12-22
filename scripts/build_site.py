@@ -409,11 +409,10 @@ f"""<section class="heros heros-sobre heros-pro heros-catalogue">
     </div>
   </div>
 </section>
-<section class="section">
+<section class="section section-une"><div class="contenu" id="cat-une"></div></section>
+<section class="section section-apercu">
   <div class="contenu">
     <div id="vitrine" class="vitrine vitrine-apercu" data-apercu aria-label="Aperçu du marché">
-      <div class="ligne-titre"><h2>À la une</h2></div>
-      <div class="une" aria-roledescription="carrousel" aria-label="À la une"><div class="une-piste"><div class="une-carte une-squelette" aria-hidden="true"></div></div><div class="une-points"></div></div>
       <div class="rangees"></div>
       <p class="meta note-apercu">Images d’exemple : elles montrent ce que l’on trouve sur MAKCISS. Les vrais produits des vendeurs vérifiés sont dans le Marché, réservé aux membres.</p>
     </div>

@@ -469,6 +469,8 @@ try { var codeInv = new URLSearchParams(location.search).get('invite'); if (code
 
   // ---------- Vitrine façon application média : à la une, histoires, rangées par catégorie et par pays ----------
   try {
+  var uneCat = document.getElementById('cat-une');
+  if (uneCat && window.MakUne && window.supabase && window.MAKCISS_CONFIG) uneCat.appendChild(window.MakUne(sbPublic(), false));
   var vit = document.getElementById('vitrine');
   if (vit) {
     var MOT = 'https://makcisscapital-site.makancissoko999.workers.dev';
@@ -511,6 +513,12 @@ try { var codeInv = new URLSearchParams(location.search).get('invite'); if (code
     }
     fetch(MOT + '/api/vitrine').then(function (r) { if (!r.ok) throw new Error(); return r.json(); }).then(function (d) {
       if (!d.prets) { vit.hidden = true; if (vit.hasAttribute('data-apercu')) vit.closest('section').hidden = true; document.body.classList.remove('cat-mode-vitrine'); return; }
+      // Page d'accueil des visiteurs : une seule rangée d'exemples (tout le reste est dans le Marché des membres)
+      if (vit.hasAttribute('data-apercu')) {
+        var zA = vit.querySelector('.rangees'); zA.innerHTML = '';
+        var nA = rangee('Nouveautés', (d.nouveautes || []).slice(0, 10)); if (nA) zA.appendChild(nA);
+        return;
+      }
       // À la une : carrousel qui défile tout seul
       var piste = vit.querySelector('.une-piste'), points = vit.querySelector('.une-points');
       piste.innerHTML = '';
@@ -526,12 +534,6 @@ try { var codeInv = new URLSearchParams(location.search).get('invite'); if (code
       if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches && d.une.length > 1) {
         var touche = false; piste.addEventListener('pointerdown', function () { touche = true; });
         setInterval(function () { if (touche || document.hidden || !document.body.classList.contains('cat-mode-vitrine')) return; piste.scrollTo({left: piste.clientWidth * ((actif + 1) % d.une.length), behavior: 'smooth'}); }, 5000);
-      }
-      // Page d'accueil des visiteurs : seulement « À la une » et une rangée de nouveautés (tout le reste est dans le Marché des membres)
-      if (vit.hasAttribute('data-apercu')) {
-        var zA = vit.querySelector('.rangees'); zA.innerHTML = '';
-        var nA = rangee('Nouveautés', (d.nouveautes || []).slice(0, 10)); if (nA) zA.appendChild(nA);
-        return;
       }
       // Histoires : une bulle par catégorie
       var hist = vit.querySelector('.histoires'); hist.innerHTML = '';
