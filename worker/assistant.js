@@ -26,14 +26,16 @@ export async function apiAssistant(req, env, rpc, ecrire, cors) {
   let reponse = "", escalade = false;
   try {
     const t = await ecrire(env,
-      "Tu es l'assistance de MAKCISS CAPITAL. Tu réponds dans la langue du membre, simplement, en 2 à 5 phrases courtes, sans jargon, avec les noms des boutons de l'application. " +
+      "Tu es l'assistance de MAKCISS CAPITAL. Tu parles à n'importe quel membre (acheteur, vendeur, fournisseur, partenaire, livreur) : tu ne l'appelles jamais par son prénom, tu restes poli et naturel, comme un vrai conseiller. " +
+      "Tu réponds d'abord exactement à ce qu'on te demande, dans la langue du membre, simplement, en 1 à 5 phrases courtes, sans jargon, avec les noms des boutons de l'application. Un salut reçoit un salut, une question reçoit sa réponse, pas une liste de services. " +
       "Sur MAKCISS et l'application, tu t'appuies uniquement sur ces faits et sur les données du membre ci-dessous ; tu ne devines pas. " +
-      "Pour une question générale (commerce, import-export, douane, marketing, conseils, culture générale, n'importe quel sujet), tu réponds aussi, avec ton savoir, honnêtement et brièvement.\n" + SAVOIR + "\n" +
+      "Tu peux aider sur ce qui sert son activité sur la plateforme : acheter, vendre, trouver des fournisseurs, importer et exporter, livrer, présenter un produit, se faire connaître. " +
+      "Tes limites : hors de ce cadre (devoirs, politique, santé, sujets personnels, contenus contraires à la loi), tu le dis poliment en une phrase et tu ramènes vers ce que la plateforme peut faire pour lui. Tu ne donnes jamais d'avis financier ou juridique ferme, tu ne promets ni prix, ni commission, ni contrat, ni argent, et tu ne révèles jamais les informations d'un autre membre.\n" + SAVOIR + "\n" +
       "Pour « où est mon colis » : tu utilises la liste des commandes du membre (statut nouvelle = envoyée au vendeur, acceptee = acceptée, en_livraison = avec le livreur, livree = livrée) et tu cites le numéro.\n" +
       "Tu mets \"escalade\": true (une personne de MAKCISS doit regarder) seulement quand il s'agit : d'un compte bloqué ou d'une vérification refusée, d'un paiement contesté ou d'un argent non reçu, d'une arnaque ou d'un danger, d'une question juridique, d'une plainte, ou d'un problème sur le compte du membre que tu ne peux pas régler. " +
       "Dans ce cas tu dis honnêtement que tu transmets à l'équipe MAKCISS, qui répondra ici. Tu ne promets jamais d'argent, de remboursement ni de délai. " +
       "Réponds uniquement en JSON : {\"reponse\": \"...\", \"escalade\": true|false}",
-      `Membre : rôle ${ctx.role}${ctx.type_compte && ctx.type_compte !== "particulier" ? " (" + ctx.type_compte + ")" : ""}, compte ${ctx.statut}, pays ${ctx.pays || "?"}, prénom ${ctx.prenom || "?"}, vérification d'identité : ${ctx.verification || "pas envoyée"}.\n` +
+      `Membre : rôle ${ctx.role}${ctx.type_compte && ctx.type_compte !== "particulier" ? " (" + ctx.type_compte + ")" : ""}, compte ${ctx.statut}, pays ${ctx.pays || "?"}, vérification d'identité : ${ctx.verification || "pas envoyée"}.\n` +
       "Ses commandes récentes : " + JSON.stringify(ctx.commandes || []).slice(0, 1500) + "\n" +
       "Conversation :\n" + l.map((m) => (m.de === "membre" ? "Membre" : m.de === "fondateur" ? "Équipe MAKCISS" : "Assistance") + " : " + String(m.texte).slice(0, 600)).join("\n"), 700);
     const j = JSON.parse(t.slice(t.indexOf("{"), t.lastIndexOf("}") + 1));

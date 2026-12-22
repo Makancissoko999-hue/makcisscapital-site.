@@ -1,0 +1,3 @@
+-- Assistance : réponses naturelles (assistance_politesse) appliquées en direct le 22/12/2026.
+-- Sans prénom (l'assistant parle à tous les membres), « Bonjour »/« Bonsoir » repris tels quels,
+-- tirets et apostrophes ignorés (« qui es-tu »). Fonctions modifiées : assistance_politesse, assistance_secours.
