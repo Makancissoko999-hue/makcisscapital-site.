@@ -714,7 +714,7 @@ body:not(.cat-mode-vitrine) #vitrine{display:none}
 .tv-detail p{font-size:.9rem;color:#E8EAF5;margin:0}
 .tv-detail{display:grid;gap:.3rem;max-height:40vh;overflow:auto}
 .tv-detail[hidden]{display:none}
-.tv-bouton-ico{position:relative;background:rgba(10,14,35,.45);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.25);color:#fff;text-decoration:none}
+.tv-bouton-ico{position:relative;background:rgba(10,14,35,.55);border:1px solid rgba(255,255,255,.25);color:#fff;text-decoration:none}
 .tv-bouton-ico svg{display:block}
 .tv-bouton-ico .tv-libelle{position:absolute;top:100%;margin-top:.15rem;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:.68rem;font-weight:600;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.7)}
 .tv-actions{gap:1.35rem}

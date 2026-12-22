@@ -2468,25 +2468,294 @@ function ouvrirCommentairesVideo(v) {
     h('div', {class: 'feuille-comm-corps'}, h('button', {class: 'guide-fermer', type: 'button', 'aria-label': 'Fermer', onclick: fermer}, '✕'), h('p', {class: 'meta'}, '📺 ' + v.titre), blocCommentaires({video_id: v.id}))));
 }
 
+// ---------- Publier une vidéo, façon TikTok : galerie ou caméra → montage → publication ----------
+// Tout se fait dans le téléphone ou l'ordinateur (aucun service payant) : la vidéo finale est fabriquée par le navigateur.
+const FILTRES_VIDEO = [
+  ['normal', 'Normal', 'none'], ['lumineux', 'Lumineux', 'brightness(1.12) contrast(1.05) saturate(1.1)'],
+  ['chaud', 'Chaud', 'sepia(.25) saturate(1.25) brightness(1.04)'], ['froid', 'Froid', 'hue-rotate(-12deg) saturate(.95) brightness(1.03)'],
+  ['vif', 'Vif', 'contrast(1.18) saturate(1.45)'], ['doux', 'Doux', 'contrast(.92) brightness(1.06) saturate(.9)'],
+  ['nb', 'Noir et blanc', 'grayscale(1) contrast(1.1)'], ['vintage', 'Vintage', 'sepia(.45) contrast(.95) brightness(1.02) saturate(.85)']];
+const DUREE_MAX_VIDEO = 60;
+
 function formVideo(msg) {
-  const fichier = h('input', {type: 'file', accept: 'video/mp4,video/webm,video/quicktime,video/*', capture: 'environment'});
-  const produitSel = h('select', {}, h('option', {value: ''}, 'Aucun produit lié'));
-  if (moi.role === 'vendeur') sb.from('produits').select('id, titre').eq('vendeur_id', moi.id).eq('statut', 'publie').then(({data}) => (data || []).forEach(p => produitSel.append(h('option', {value: p.id}, p.titre))));
-  const titre = h('input', {required: true, minlength: 3, maxlength: 90, placeholder: 'Ex. : Arrivage de pagnes wax'}), legende = h('textarea', {rows: 2, maxlength: 300});
-  const etat = h('div');
-  const form = h('form', {class: 'form carte', onsubmit: async ev => {
-    ev.preventDefault();
-    const f = fichier.files[0];
-    if (!f) return etat.replaceChildren(alerte('Choisissez ou filmez une vidéo.'));
-    if (f.size > 60 * 1024 * 1024) return etat.replaceChildren(alerte('Vidéo trop lourde (60 Mo maximum). Filmez moins longtemps (30 à 60 secondes suffisent).'));
-    await envoyerVideo(f, titre.value, legende.value, produitSel.value || null, etat, form);
-  }}, h('h2', {style: 'font-size:1.2rem'}, 'Publier une vidéo'), etat,
-    h('label', {}, 'Vidéo (60 Mo maximum)', fichier), h('label', {}, 'Titre', titre), h('label', {}, 'Texte', legende),
-    moi.role === 'vendeur' ? h('label', {}, 'Produit présenté', produitSel) : null,
-    h('p', {class: 'aide'}, 'Chaque vidéo est vérifiée avant d’être visible par tous. Interdit : numéros de téléphone, liens pour vendre hors du marché, contenu choquant ou copié.'),
-    h('button', {class: 'bouton bouton-plein', type: 'submit'}, 'Envoyer pour vérification'));
-  const studio = moi.role === 'vendeur' ? studioPub(titre, legende, produitSel, etat, form) : null;
-  return h('div', {class: 'pile'}, form, studio);
+  const zone = h('div', {class: 'studio-video'});
+  const etat = {fichiers: [], genre: null, filtre: 'normal', texte: '', posTexte: 'bas', debut: 0, fin: null, vitesse: 1, son: true, parPhoto: 3, produit: null};
+  const fermerCamera = () => { if (etat.flux) { etat.flux.getTracks().forEach(t => t.stop()); etat.flux = null; } };
+  window.addEventListener('hashchange', fermerCamera, {once: true});
+
+  // 1. Choisir : galerie, caméra ou photos d'un produit
+  function choisir() {
+    fermerCamera();
+    const galerie = h('input', {type: 'file', accept: 'video/*,image/*', multiple: true, class: 'fichier-cache', onchange: () => {
+      const l = [...galerie.files];
+      if (!l.length) return;
+      const videos = l.filter(f => f.type.startsWith('video/')), photos = l.filter(f => f.type.startsWith('image/'));
+      if (videos.length) { etat.genre = 'video'; etat.fichiers = [videos[0]]; }
+      else { etat.genre = 'photos'; etat.fichiers = photos.slice(0, 12); }
+      etat.debut = 0; etat.fin = null; monter();
+    }});
+    const tuile = (ic, t, s, action) => h('button', {class: 'studio-tuile', type: 'button', onclick: action}, h('span', {class: 'studio-tuile-ico'}, icone(ic)), h('strong', {}, t), h('span', {class: 'meta'}, s));
+    zone.replaceChildren(
+      h('div', {class: 'ligne-titre-studio'}, h('h2', {}, 'Publier une vidéo'), h('button', {class: 'bouton bouton-petit bouton-ligne', type: 'button', onclick: () => zone.remove()}, 'Fermer')),
+      h('div', {class: 'studio-choix'},
+        h('label', {class: 'studio-tuile'}, galerie, h('span', {class: 'studio-tuile-ico'}, icone('image')), h('strong', {}, 'Galerie'), h('span', {class: 'meta'}, 'Une vidéo, ou plusieurs photos')),
+        tuile('ecran', 'Filmer', 'Avec la caméra, jusqu’à 60 s', camera),
+        moi.role === 'vendeur' ? tuile('boutique', 'Mes produits', 'Une vidéo avec leurs photos', mesProduits) : null),
+      h('p', {class: 'aide'}, 'Ensuite : filtres, texte, coupe, vitesse et son. Chaque vidéo est vérifiée avant d’être visible par tous.'));
+  }
+
+  // Caméra : filmer directement
+  async function camera() {
+    if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
+      // Appareil sans enregistreur : on passe par la caméra du téléphone
+      const i = h('input', {type: 'file', accept: 'video/*', capture: 'environment', class: 'fichier-cache', onchange: () => { if (i.files[0]) { etat.genre = 'video'; etat.fichiers = [i.files[0]]; monter(); } }});
+      zone.append(i); return i.click();
+    }
+    let face = 'user', enreg = null, morceaux = [], debutEnreg = 0, minuteur = null, max = 30;
+    const apercu = h('video', {autoplay: true, muted: true, playsinline: true, class: 'studio-camera'});
+    const temps = h('span', {class: 'studio-temps'}, '0 s');
+    const durees = h('div', {class: 'studio-puces'}, ...[15, 30, 60].map(d => h('button', {type: 'button', class: 'puce' + (d === max ? ' actif' : ''), onclick: e => { max = d; durees.querySelectorAll('.puce').forEach(b => b.classList.toggle('actif', b === e.currentTarget)); }}, d + ' s')));
+    const rond = h('button', {class: 'studio-rond', type: 'button', 'aria-label': 'Enregistrer', onclick: () => enreg ? arreter() : demarrer()});
+    async function ouvrir() {
+      fermerCamera();
+      try {
+        etat.flux = await navigator.mediaDevices.getUserMedia({video: {facingMode: face, width: {ideal: 720}, height: {ideal: 1280}}, audio: true});
+        apercu.srcObject = etat.flux; apercu.classList.toggle('miroir', face === 'user');
+      } catch (e) { zone.replaceChildren(alerte('La caméra n’est pas accessible : autorisez-la dans les réglages du navigateur, ou choisissez une vidéo dans la galerie.'), h('button', {class: 'bouton bouton-ligne', type: 'button', onclick: choisir}, 'Retour')); }
+    }
+    function demarrer() {
+      morceaux = []; const type = typeEnregistrement();
+      enreg = new MediaRecorder(etat.flux, type ? {mimeType: type, videoBitsPerSecond: 2500000} : undefined);
+      enreg.ondataavailable = e => e.data.size && morceaux.push(e.data);
+      enreg.onstop = () => {
+        clearInterval(minuteur); fermerCamera();
+        etat.genre = 'video'; etat.fichiers = [new Blob(morceaux, {type: enreg.mimeType || 'video/webm'})]; etat.debut = 0; etat.fin = null; enreg = null; monter();
+      };
+      enreg.start(250); debutEnreg = Date.now(); rond.classList.add('actif'); durees.hidden = true;
+      minuteur = setInterval(() => { const s = Math.floor((Date.now() - debutEnreg) / 1000); temps.textContent = s + ' s / ' + max + ' s'; if (s >= max) arreter(); }, 250);
+    }
+    function arreter() { if (enreg && enreg.state !== 'inactive') enreg.stop(); }
+    zone.replaceChildren(
+      h('div', {class: 'studio-cadre'}, apercu, h('div', {class: 'studio-haut'}, temps,
+        h('button', {class: 'studio-mini', type: 'button', 'aria-label': 'Changer de caméra', onclick: () => { if (!enreg) { face = face === 'user' ? 'environment' : 'user'; ouvrir(); } }}, icone('actualiser'))),
+        h('div', {class: 'studio-bas'}, durees, rond)),
+      h('button', {class: 'bouton bouton-ligne', type: 'button', onclick: () => { arreter(); fermerCamera(); choisir(); }}, 'Retour'));
+    ouvrir();
+  }
+
+  async function mesProduits() {
+    const {data} = await sb.from('produits').select('id, titre, photos, prix, devise, unite, categorie').eq('vendeur_id', moi.id).eq('statut', 'publie').order('cree_le', {ascending: false});
+    if (!data?.length) return zone.replaceChildren(vide('Aucun produit publié', 'Publiez d’abord un produit avec ses photos.', h('a', {class: 'bouton bouton-plein', href: '#vendre'}, 'Ajouter un produit')), h('button', {class: 'bouton bouton-ligne', type: 'button', onclick: choisir}, 'Retour'));
+    zone.replaceChildren(h('h2', {}, 'Quel produit ?'), h('div', {class: 'pile'}, ...data.filter(p => p.photos?.length).map(p => h('button', {class: 'ligne-produit-studio', type: 'button', onclick: () => {
+      etat.genre = 'photos'; etat.fichiers = p.photos.slice(0, 8).map(photoPublique); etat.produit = p.id; etat.texte = p.titre.slice(0, 60); monter();
+    }}, h('img', {src: photoPublique(p.photos[0]), alt: ''}), h('span', {}, h('strong', {}, p.titre), h('span', {class: 'meta'}, argent(p.prix, p.devise) + ' / ' + p.unite))))),
+      h('button', {class: 'bouton bouton-ligne', type: 'button', onclick: choisir}, 'Retour'));
+  }
+
+  // 2. Montage : filtres, texte, coupe, vitesse, son
+  async function monter() {
+    zone.replaceChildren(alerte('Préparation du montage…', 'info'));
+    let source;
+    try { source = await chargerSource(etat); } catch (e) { return zone.replaceChildren(alerte(e.message), h('button', {class: 'bouton bouton-ligne', type: 'button', onclick: choisir}, 'Retour')); }
+    if (etat.genre === 'video' && etat.fin == null) etat.fin = Math.min(source.video.duration || DUREE_MAX_VIDEO, DUREE_MAX_VIDEO);
+    const cv = h('canvas', {width: 360, height: 640, class: 'studio-toile'}), g = cv.getContext('2d');
+    let anime = true, t0 = performance.now();
+    if (source.video) { const v = source.video; v.muted = true; v.loop = false; v.currentTime = etat.debut; v.playbackRate = etat.vitesse; v.play().catch(() => {}); }
+    const boucle = () => {
+      if (!anime || !document.body.contains(cv)) { anime = false; source.video?.pause(); return; }
+      if (window.__studioSansApercu) return; // réservé aux tests automatiques
+      if (source.video) { const v = source.video; if (v.currentTime >= etat.fin || v.ended) { v.currentTime = etat.debut; v.play().catch(() => {}); } }
+      dessinerImage(g, 360, 640, source, etat, (performance.now() - t0) / 1000);
+      setTimeout(boucle, 40); // 25 images par seconde suffisent pour l'aperçu
+    };
+    const outils = h('div', {class: 'studio-outil'});
+    const onglets = [['filtres', 'palette', 'Filtres'], ['texte', 'stylo', 'Texte'], etat.genre === 'video' ? ['couper', 'sablier', 'Couper'] : ['duree', 'sablier', 'Durée'],
+      etat.genre === 'video' ? ['vitesse', 'fleche', 'Vitesse'] : null, etat.genre === 'video' ? ['son', 'son', 'Son'] : null].filter(Boolean);
+    const barre = h('div', {class: 'studio-onglets'});
+    const puces = (liste, actuel, choisirV) => h('div', {class: 'studio-puces'}, ...liste.map(([v, t]) => h('button', {type: 'button', class: 'puce' + (v === actuel ? ' actif' : ''), onclick: e => { choisirV(v); e.currentTarget.parentNode.querySelectorAll('.puce').forEach(b => b.classList.toggle('actif', b === e.currentTarget)); }}, t)));
+    function outil(nom) {
+      barre.querySelectorAll('button').forEach(b => b.classList.toggle('actif', b.dataset.o === nom));
+      if (nom === 'filtres') outils.replaceChildren(puces(FILTRES_VIDEO.map(f => [f[0], f[1]]), etat.filtre, v => etat.filtre = v));
+      if (nom === 'texte') {
+        const t = h('input', {maxlength: 80, value: etat.texte, placeholder: 'Votre texte sur la vidéo', oninput: () => etat.texte = t.value});
+        outils.replaceChildren(t, puces([['haut', 'En haut'], ['milieu', 'Au milieu'], ['bas', 'En bas']], etat.posTexte, v => etat.posTexte = v));
+      }
+      if (nom === 'couper') {
+        const d = source.video.duration || DUREE_MAX_VIDEO, lib = h('span', {class: 'meta'});
+        const maj = () => { lib.textContent = 'De ' + etat.debut.toFixed(1) + ' s à ' + etat.fin.toFixed(1) + ' s (' + (etat.fin - etat.debut).toFixed(1) + ' s)'; };
+        const a = h('input', {type: 'range', min: 0, max: d, step: .1, value: etat.debut, 'aria-label': 'Début', oninput: () => { etat.debut = Math.min(+a.value, etat.fin - 1); source.video.currentTime = etat.debut; maj(); }});
+        const b = h('input', {type: 'range', min: 0, max: d, step: .1, value: etat.fin, 'aria-label': 'Fin', oninput: () => { etat.fin = Math.max(+b.value, etat.debut + 1); if (etat.fin - etat.debut > DUREE_MAX_VIDEO) etat.fin = etat.debut + DUREE_MAX_VIDEO; maj(); }});
+        maj(); outils.replaceChildren(h('label', {}, 'Début', a), h('label', {}, 'Fin', b), lib);
+      }
+      if (nom === 'vitesse') outils.replaceChildren(puces([[0.5, 'Lent ×0,5'], [1, 'Normal'], [1.5, '×1,5'], [2, 'Rapide ×2']], etat.vitesse, v => { etat.vitesse = v; source.video.playbackRate = v; }));
+      if (nom === 'duree') outils.replaceChildren(puces([[2, '2 s par photo'], [3, '3 s'], [4, '4 s']], etat.parPhoto, v => etat.parPhoto = v));
+      if (nom === 'son') outils.replaceChildren(puces([[true, 'Garder le son'], [false, 'Sans son']], etat.son, v => etat.son = v),
+        h('p', {class: 'meta'}, 'Sur MAXIS TV, les vidéos sans son sont accompagnées par la musique de la chaîne.'));
+    }
+    barre.replaceChildren(...onglets.map(([n, ic, t]) => h('button', {type: 'button', 'data-o': n, onclick: () => outil(n)}, icone(ic), h('span', {}, t))));
+    outil('filtres');
+    setTimeout(boucle, 0);
+    zone.replaceChildren(
+      h('div', {class: 'studio-montage'}, cv, h('div', {class: 'studio-panneau'}, barre, outils,
+        h('div', {class: 'boutons'},
+          h('button', {class: 'bouton bouton-ligne', type: 'button', onclick: () => { anime = false; source.liberer(); choisir(); }}, 'Recommencer'),
+          h('button', {class: 'bouton bouton-plein', type: 'button', onclick: async e => {
+            anime = false; e.target.disabled = true;
+            const prog = h('progress', {max: 100, value: 0, class: 'studio-progression'}), info = h('p', {class: 'meta'}, 'Fabrication de votre vidéo… gardez l’écran allumé.');
+            zone.replaceChildren(h('div', {class: 'carte'}, info, prog));
+            try { const blob = await exporterVideo(source, etat, p => prog.value = p); source.liberer(); publier(blob); }
+            catch (err) { zone.replaceChildren(alerte('La vidéo n’a pas pu être fabriquée sur cet appareil : ' + err.message), h('button', {class: 'bouton bouton-ligne', type: 'button', onclick: choisir}, 'Retour')); }
+          }}, 'Suivant')))));
+  }
+
+  // 3. Publication : titre, description, hashtags, produit, aide de l'IA
+  function publier(blob) {
+    const titre = h('input', {required: true, minlength: 3, maxlength: 90, value: etat.texte || '', placeholder: 'Un titre court et clair'});
+    const desc = h('textarea', {rows: 4, maxlength: 300, placeholder: 'Décrivez votre vidéo. Ajoutez des #hashtags.'});
+    const compte = h('span', {class: 'meta'}, '0 / 300'); desc.addEventListener('input', () => compte.textContent = desc.value.length + ' / 300');
+    const produitSel = h('select', {}, h('option', {value: ''}, 'Aucun produit lié'));
+    if (moi.role === 'vendeur') sb.from('produits').select('id, titre, categorie').eq('vendeur_id', moi.id).eq('statut', 'publie').then(({data}) => {
+      (data || []).forEach(p => produitSel.append(h('option', {value: p.id, selected: p.id === etat.produit}, p.titre)));
+      majTags();
+    });
+    const tags = h('div', {class: 'studio-puces'});
+    function majTags() {
+      const cat = produitSel.selectedOptions[0]?.dataset?.cat;
+      const base = ['MAKCISS', 'MAXISTV', 'marche', 'bonplan', 'livraison', 'commerce', 'Afrique', 'monde'];
+      tags.replaceChildren(...base.map(t => h('button', {type: 'button', class: 'puce', onclick: () => { if (!desc.value.includes('#' + t)) { desc.value = (desc.value.trim() + ' #' + t).trim().slice(0, 300); desc.dispatchEvent(new Event('input')); } }}, '#' + t)));
+    }
+    majTags();
+    const msgIA = h('div'), boutonIA = h('span');
+    iaStatut().then(st => {
+      if (!st.texte) return;
+      boutonIA.append(h('button', {class: 'bouton bouton-petit bouton-ligne', type: 'button', onclick: async e => {
+        e.target.disabled = true; msgIA.replaceChildren(alerte('L’IA écrit votre description…', 'info'));
+        try {
+          if (produitSel.value) {
+            const r = await ia('texte_pub', {produit_id: produitSel.value, langue: window.MakLangue?.langue || 'fr'});
+            desc.value = String(r.tiktok || '').slice(0, 300);
+          } else {
+            desc.value = String(await ia('message', {texte: 'Écris une description courte (2 phrases maximum, 250 caractères), vivante et honnête, pour une vidéo publiée sur MAXIS TV, la chaîne du marché MAKCISS CAPITAL, avec 4 hashtags à la fin. Titre de la vidéo : ' + (titre.value || 'vidéo du marché') + '. Texte déjà écrit : ' + desc.value})).slice(0, 300);
+          }
+          desc.dispatchEvent(new Event('input')); msgIA.replaceChildren(alerte('Proposition de l’IA : relisez-la et changez ce que vous voulez.', 'ok'));
+        } catch (err) { msgIA.replaceChildren(alerte(err.message)); }
+        e.target.disabled = false;
+      }}, ...texteAvecIcones('✨ Écrire avec l’IA')));
+    });
+    const etatEnvoi = h('div');
+    const form = h('form', {class: 'studio-publier', onsubmit: async ev => {
+      ev.preventDefault();
+      if (blob.size > 60 * 1024 * 1024) return etatEnvoi.replaceChildren(alerte('Vidéo trop lourde (60 Mo maximum) : coupez-la un peu.'));
+      await envoyerVideo(blob, titre.value, desc.value, produitSel.value || null, etatEnvoi, form);
+    }},
+      h('div', {class: 'studio-publier-haut'}, h('video', {src: URL.createObjectURL(blob), controls: true, playsinline: true, loop: true, class: 'studio-couverture'}),
+        h('div', {class: 'pile'}, h('label', {}, 'Titre', titre), h('label', {}, h('span', {class: 'ligne'}, 'Description', compte), desc), boutonIA, msgIA)),
+      h('div', {}, h('p', {class: 'meta'}, 'Hashtags proposés : touchez pour ajouter'), tags),
+      moi.role === 'vendeur' ? h('label', {}, ...texteAvecIcones('🏷 Produit présenté'), produitSel) : null,
+      h('div', {class: 'studio-regles'}, icone('bouclier'), h('span', {}, 'Visible par tous après vérification. Interdit : numéros de téléphone, liens pour vendre hors du marché, contenu choquant ou copié.')),
+      etatEnvoi,
+      h('div', {class: 'boutons'},
+        h('button', {class: 'bouton bouton-ligne', type: 'button', onclick: monter}, 'Modifier le montage'),
+        h('a', {class: 'bouton bouton-ligne', href: URL.createObjectURL(blob), download: 'makciss-video.' + (blob.type.includes('mp4') ? 'mp4' : 'webm')}, ...texteAvecIcones('⬇ Enregistrer sur mon appareil')),
+        h('button', {class: 'bouton bouton-plein', type: 'submit'}, ...texteAvecIcones('📤 Publier'))));
+    zone.replaceChildren(h('h2', {}, 'Publier'), form);
+  }
+
+  choisir();
+  return zone;
+}
+
+function typeEnregistrement() {
+  if (!window.MediaRecorder) return '';
+  return ['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4;codecs=avc1,mp4a.40.2', 'video/mp4;codecs=avc1.42E01E', 'video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'].find(t => MediaRecorder.isTypeSupported(t)) || '';
+}
+
+async function chargerSource(etat) {
+  const urls = [];
+  const url = f => { if (typeof f === 'string') return f; const u = URL.createObjectURL(f); urls.push(u); return u; };
+  const liberer = () => urls.forEach(u => URL.revokeObjectURL(u));
+  if (etat.genre === 'video') {
+    const v = document.createElement('video'); v.playsInline = true; v.muted = true; v.preload = 'auto'; v.crossOrigin = 'anonymous'; v.src = url(etat.fichiers[0]);
+    await new Promise((ok, ko) => { v.onloadeddata = ok; v.onerror = () => ko(new Error('cette vidéo ne peut pas être lue ici')); setTimeout(ok, 8000); });
+    if (!isFinite(v.duration)) { v.currentTime = 1e9; await new Promise(r => { v.ondurationchange = r; setTimeout(r, 1500); }); v.currentTime = 0; }
+    return {video: v, liberer};
+  }
+  const images = [];
+  for (const f of etat.fichiers) {
+    try {
+      // Réduites une fois pour toutes (1280 px au plus) : l'aperçu reste fluide même sur un petit téléphone
+      const im = await chargerImage(url(f)), e = Math.min(1, 1280 / Math.max(im.naturalWidth, im.naturalHeight));
+      const c = document.createElement('canvas'); c.width = Math.round(im.naturalWidth * e); c.height = Math.round(im.naturalHeight * e);
+      c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); images.push(c);
+    } catch (e) {}
+  }
+  if (!images.length) throw new Error('aucune photo lisible');
+  return {images, liberer};
+}
+
+// Dessine une image du montage (aperçu ou export) : cadrage 9:16, filtre, photos animées, texte
+function dessinerImage(g, W, H, source, etat, t) {
+  g.save(); g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
+  g.filter = (FILTRES_VIDEO.find(f => f[0] === etat.filtre) || FILTRES_VIDEO[0])[2];
+  const couvrir = (el, iw, ih, zoom = 1, alpha = 1) => {
+    const e = Math.max(W / iw, H / ih) * zoom, w = iw * e, hh = ih * e;
+    g.globalAlpha = alpha; g.drawImage(el, (W - w) / 2, (H - hh) / 2, w, hh); g.globalAlpha = 1;
+  };
+  if (source.video) { if (source.video.videoWidth) couvrir(source.video, source.video.videoWidth, source.video.videoHeight); }
+  else {
+    const n = source.images.length, d = etat.parPhoto, total = n * d, tt = t % total, i = Math.floor(tt / d), f = (tt % d) / d;
+    const im = source.images[i]; couvrir(im, im.width, im.height, 1 + .08 * f);
+    if (f > .85 && n > 1) { const s = source.images[(i + 1) % n]; couvrir(s, s.width, s.height, 1, (f - .85) / .15); }
+  }
+  g.filter = 'none';
+  if (etat.texte) {
+    const taille = Math.round(W * .062); g.font = '700 ' + taille + 'px "Atkinson Hyperlegible", system-ui, sans-serif';
+    const mots = etat.texte.split(/\s+/), lignes = []; let l = '';
+    for (const m of mots) { const essai = l ? l + ' ' + m : m; if (g.measureText(essai).width > W * .8 && l) { lignes.push(l); l = m; } else l = essai; }
+    if (l) lignes.push(l);
+    const hl = taille * 1.3, hb = lignes.length * hl + taille * .8, y0 = etat.posTexte === 'haut' ? H * .1 : etat.posTexte === 'milieu' ? (H - hb) / 2 : H * .72;
+    const lb = Math.max(...lignes.map(x => g.measureText(x).width)) + taille * 1.2;
+    g.fillStyle = 'rgba(14,22,56,.72)'; g.beginPath(); (g.roundRect ? g.roundRect((W - lb) / 2, y0, lb, hb, taille * .5) : g.rect((W - lb) / 2, y0, lb, hb)); g.fill();
+    g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    lignes.forEach((x, k) => g.fillText(x, W / 2, y0 + taille * .4 + hl * (k + .5)));
+  }
+  g.restore();
+}
+
+// Fabrique la vidéo finale (720 × 1280) dans le navigateur
+async function exporterVideo(source, etat, progres) {
+  if (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) throw new Error('enregistrement vidéo non pris en charge par ce navigateur');
+  const W = 720, H = 1280, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const g = cv.getContext('2d'), flux = cv.captureStream(30);
+  let audio = null;
+  const v = source.video;
+  if (v && etat.son && window.AudioContext) {
+    try {
+      audio = new AudioContext(); const src = audio.createMediaElementSource(v), dest = audio.createMediaStreamDestination();
+      src.connect(dest); dest.stream.getAudioTracks().forEach(t => flux.addTrack(t)); v.muted = false;
+    } catch (e) { audio = null; }
+  }
+  const type = typeEnregistrement();
+  const rec = new MediaRecorder(flux, type ? {mimeType: type, videoBitsPerSecond: 2500000} : undefined), morceaux = [];
+  rec.ondataavailable = e => e.data.size && morceaux.push(e.data);
+  const fini = new Promise(ok => rec.onstop = ok);
+  const duree = v ? (etat.fin - etat.debut) / etat.vitesse : Math.min(source.images.length * etat.parPhoto, DUREE_MAX_VIDEO);
+  if (v) { v.pause(); v.currentTime = etat.debut; await new Promise(r => { v.onseeked = r; setTimeout(r, 1500); }); v.playbackRate = etat.vitesse; }
+  rec.start(500);
+  if (v) await v.play().catch(() => {});
+  const t0 = performance.now();
+  await new Promise(ok => {
+    (function image() {
+      const t = (performance.now() - t0) / 1000;
+      dessinerImage(g, W, H, source, etat, t);
+      progres(Math.min(99, Math.round(t / duree * 100)));
+      if ((v && (v.currentTime >= etat.fin || v.ended)) || t >= duree + .2) return ok();
+      requestAnimationFrame(image);
+    })();
+  });
+  v?.pause(); rec.stop(); await fini; audio?.close();
+  progres(100);
+  return new Blob(morceaux, {type: (rec.mimeType || type || 'video/webm').split(';')[0]});
 }
 
 async function envoyerVideo(blob, titre, legende, produitId, etat, form) {
@@ -2503,85 +2772,9 @@ async function envoyerVideo(blob, titre, legende, produitId, etat, form) {
   setTimeout(vueTV, 1500);
 }
 
-// Studio : fabrique une vraie vidéo publicitaire à partir des photos d'un produit (dans le téléphone, sans service payant)
-function studioPub(titre, legende, produitSel, etat, form) {
-  const zone = h('div'), musique = h('input', {type: 'checkbox', checked: true});
-  return h('div', {class: 'carte form studio'},
-    h('h2', {style: 'font-size:1.2rem'}, 'Studio : créer une pub vidéo avec mes photos'),
-    h('p', {class: 'aide'}, 'Choisissez un de vos produits publiés ci-dessus : le Studio fabrique une vidéo verticale de 12 secondes avec vos photos, le titre, le prix et une musique créée pour vous (libre de droits).'),
-    h('label', {class: 'interrupteur'}, musique, h('span', {}, 'Ajouter la musique')),
-    h('button', {class: 'bouton bouton-indigo', type: 'button', onclick: async e => {
-      if (!produitSel.value) return zone.replaceChildren(alerte('Choisissez d’abord le produit présenté.'));
-      e.target.disabled = true; zone.replaceChildren(alerte('Fabrication de la vidéo (12 secondes)…', 'info'));
-      try {
-        const {data: p} = await sb.from('produits').select('*').eq('id', produitSel.value).single();
-        const blob = await fabriquerPub(p, musique.checked);
-        const apercu = h('video', {src: URL.createObjectURL(blob), controls: true, playsinline: true, class: 'studio-apercu'});
-        zone.replaceChildren(apercu, h('button', {class: 'bouton bouton-plein', type: 'button', onclick: () => {
-          if (!titre.value.trim()) titre.value = p.titre.slice(0, 90);
-          if (!legende.value.trim()) legende.value = argent(p.prix, p.devise) + ' / ' + p.unite + (p.pays_livraison.length ? ' · Livraison : ' + p.pays_livraison.join(', ') : '');
-          envoyerVideo(blob, titre.value, legende.value, p.id, etat, form);
-        }}, 'Publier cette vidéo'));
-      } catch (err) { zone.replaceChildren(alerte('Le Studio n’a pas pu créer la vidéo sur cet appareil : ' + err.message)); }
-      e.target.disabled = false;
-    }}, 'Créer la vidéo'), zone);
-}
-
 function chargerImage(src) {
   return new Promise((ok, ko) => { const i = new Image(); i.crossOrigin = 'anonymous'; i.onload = () => ok(i); i.onerror = () => ko(new Error('photo illisible')); i.src = src; });
 }
-async function fabriquerPub(p, avecMusique) {
-  if (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) throw new Error('enregistrement vidéo non pris en charge');
-  const images = [];
-  for (const c of p.photos.slice(0, 5)) { try { images.push(await chargerImage(photoPublique(c))); } catch (e) {} }
-  if (!images.length) throw new Error('ce produit n’a pas de photo');
-  const W = 720, H = 1280, DUREE = 12000, cv = h('canvas', {width: W, height: H}), g = cv.getContext('2d');
-  const flux = cv.captureStream(30);
-  let audio = null;
-  if (avecMusique && window.AudioContext) {
-    audio = new AudioContext(); const sortie = audio.createMediaStreamDestination(), maitre = audio.createGain(); maitre.gain.value = .18; maitre.connect(sortie);
-    const notes = [261.6, 329.6, 392, 523.3, 392, 329.6, 293.7, 349.2, 440, 587.3, 440, 349.2], t0 = audio.currentTime + .05;
-    for (let i = 0; i < 48; i++) {
-      const o = audio.createOscillator(), env = audio.createGain(), t = t0 + i * .25;
-      o.type = i % 4 === 0 ? 'triangle' : 'sine'; o.frequency.value = notes[i % notes.length] / (i % 8 < 4 ? 1 : 2);
-      env.gain.setValueAtTime(0, t); env.gain.linearRampToValueAtTime(.9, t + .02); env.gain.exponentialRampToValueAtTime(.001, t + .24);
-      o.connect(env).connect(maitre); o.start(t); o.stop(t + .25);
-      if (i % 2 === 0) { const b = audio.createOscillator(), eb = audio.createGain(); b.frequency.value = 65.4 * (i % 16 < 8 ? 1 : 1.5); eb.gain.setValueAtTime(.8, t); eb.gain.exponentialRampToValueAtTime(.001, t + .2); b.connect(eb).connect(maitre); b.start(t); b.stop(t + .22); }
-    }
-    sortie.stream.getAudioTracks().forEach(t => flux.addTrack(t));
-  }
-  const type = ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm'].find(t => MediaRecorder.isTypeSupported(t)) || '';
-  const rec = new MediaRecorder(flux, type ? {mimeType: type, videoBitsPerSecond: 2500000} : {});
-  const morceaux = []; rec.ondataavailable = e => e.data.size && morceaux.push(e.data);
-  const fini = new Promise(ok => rec.onstop = ok);
-  const prix = argent(p.prix, p.devise) + ' / ' + p.unite, parImage = DUREE / images.length;
-  const debut = performance.now(); rec.start(250);
-  await new Promise(ok => {
-    (function dessiner() {
-      const t = performance.now() - debut; if (t >= DUREE) return ok();
-      const k = Math.min(images.length - 1, Math.floor(t / parImage)), x = (t % parImage) / parImage, img = images[k];
-      const zoom = 1.05 + .12 * x, ech = Math.max(W / img.width, H / img.height) * zoom;
-      g.fillStyle = '#15204B'; g.fillRect(0, 0, W, H);
-      g.globalAlpha = x < .12 ? x / .12 : 1;
-      g.drawImage(img, (W - img.width * ech) / 2 - 30 * x, (H - img.height * ech) / 2, img.width * ech, img.height * ech);
-      g.globalAlpha = 1;
-      const dg = g.createLinearGradient(0, H * .55, 0, H); dg.addColorStop(0, 'rgba(21,32,75,0)'); dg.addColorStop(1, 'rgba(21,32,75,.92)'); g.fillStyle = dg; g.fillRect(0, H * .55, W, H * .45);
-      g.fillStyle = '#fff'; g.font = '700 52px system-ui, sans-serif'; g.textBaseline = 'alphabetic';
-      const mots = p.titre.split(' '), lignes = []; let l = '';
-      for (const m of mots) { if (g.measureText(l + ' ' + m).width > W - 96 && l) { lignes.push(l); l = m; } else l = l ? l + ' ' + m : m; }
-      lignes.push(l);
-      lignes.slice(0, 3).forEach((li, i) => g.fillText(li, 48, H - 330 + i * 62));
-      g.font = '800 44px system-ui, sans-serif';
-      g.fillStyle = '#E0A100'; g.fillRect(48, H - 170, g.measureText(prix).width + 48, 76);
-      g.fillStyle = '#15204B'; g.fillText(prix, 72, H - 117);
-      g.fillStyle = 'rgba(255,255,255,.85)'; g.font = '600 30px system-ui, sans-serif'; g.fillText('MAKCISS CAPITAL · vendeur vérifié', 48, H - 50);
-      requestAnimationFrame(dessiner);
-    })();
-  });
-  rec.stop(); await fini; if (audio) audio.close();
-  return new Blob(morceaux, {type: (type || 'video/webm').split(';')[0]});
-}
-
 async function blocVideosFondateur(bloc) {
   const {data, error} = await sb.from('videos').select('*').eq('statut', 'en_verification').order('cree_le');
   if (error) return bloc.replaceChildren(alerte(error.message));

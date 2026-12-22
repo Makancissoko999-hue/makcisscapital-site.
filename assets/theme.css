@@ -371,3 +371,46 @@ body{background:var(--fond);color:var(--encre);-webkit-font-smoothing:antialiase
 .reponse-a-vous{border:1px solid var(--accent);background:var(--accent-doux)}
 .reponse-a-vous .boutons{flex-wrap:wrap}
 .bulle-affaire.de-moi{border-left:3px solid var(--accent)}
+/* Publier une vidéo (galerie, caméra, montage, publication) */
+.studio-video{background:#fff;border:1px solid var(--trait,#E3E6EF);border-radius:18px;padding:1rem;display:grid;gap:1rem}
+.studio-video h2{font-size:1.15rem;margin:0}
+.ligne-titre-studio{display:flex;justify-content:space-between;align-items:center;gap:.5rem}
+.studio-choix{display:grid;grid-template-columns:repeat(auto-fit,minmax(9rem,1fr));gap:.7rem}
+.studio-tuile{display:grid;justify-items:center;gap:.35rem;text-align:center;padding:1.1rem .6rem;border:1px solid var(--trait,#E3E6EF);border-radius:16px;background:#fff;font:inherit;color:var(--encre,#0E1638);cursor:pointer}
+.studio-tuile:hover{border-color:#1B2150}
+.studio-tuile-ico{width:3.2rem;height:3.2rem;border-radius:14px;background:#EEF0F6;display:grid;place-items:center;color:#1B2150}
+.studio-tuile-ico svg{width:26px;height:26px}
+.studio-cadre{position:relative;aspect-ratio:9/16;max-height:70vh;margin:0 auto;border-radius:18px;overflow:hidden;background:#000;width:100%;max-width:24rem}
+.studio-camera{width:100%;height:100%;object-fit:cover}
+.studio-camera.miroir{transform:scaleX(-1)}
+.studio-haut{position:absolute;top:.7rem;left:.7rem;right:.7rem;display:flex;justify-content:space-between;align-items:center}
+.studio-temps{background:rgba(0,0,0,.5);color:#fff;border-radius:99px;padding:.25rem .7rem;font-weight:700;font-size:.85rem}
+.studio-mini{width:2.6rem;height:2.6rem;border-radius:50%;border:0;background:rgba(0,0,0,.5);color:#fff;display:grid;place-items:center}
+.studio-bas{position:absolute;bottom:1rem;left:0;right:0;display:grid;justify-items:center;gap:.7rem}
+.studio-bas .puce{background:rgba(0,0,0,.45);color:#fff;border-color:transparent}
+.studio-bas .puce.actif{background:#fff;color:#1B2150}
+.studio-rond{width:4.6rem;height:4.6rem;border-radius:50%;border:5px solid #fff;background:#E5484D;box-shadow:0 2px 10px rgba(0,0,0,.4)}
+.studio-rond.actif{border-radius:16px;width:3.6rem;height:3.6rem;margin:.5rem}
+.studio-puces{display:flex;flex-wrap:wrap;gap:.4rem}
+.studio-montage{display:grid;grid-template-columns:minmax(0,15rem) 1fr;gap:1rem;align-items:start}
+@media (max-width:40rem){.studio-montage{grid-template-columns:1fr}}
+.studio-toile{width:100%;max-width:15rem;aspect-ratio:9/16;height:auto;border-radius:16px;background:#000;margin:0 auto;display:block}
+.studio-panneau{display:grid;gap:.8rem}
+.studio-onglets{display:flex;gap:.3rem;overflow-x:auto;border-bottom:1px solid var(--trait,#E3E6EF);padding-bottom:.4rem}
+.studio-onglets button{display:grid;justify-items:center;gap:.2rem;min-width:4.2rem;padding:.4rem .3rem;border:0;border-radius:12px;background:none;font:inherit;font-size:.78rem;color:#5A6485;cursor:pointer}
+.studio-onglets button svg{width:22px;height:22px}
+.studio-onglets button.actif{background:#EEF0F6;color:#1B2150;font-weight:700}
+.studio-outil{display:grid;gap:.6rem;min-height:4.5rem}
+.studio-outil input[type=range]{width:100%}
+.studio-progression{width:100%;height:.6rem}
+.studio-publier{display:grid;gap:1rem}
+.studio-publier-haut{display:grid;grid-template-columns:8rem 1fr;gap:1rem;align-items:start}
+@media (max-width:30rem){.studio-publier-haut{grid-template-columns:6.5rem 1fr}}
+.studio-couverture{width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:12px;background:#000}
+.studio-regles{display:flex;gap:.6rem;align-items:flex-start;background:#F6F7FB;border-radius:12px;padding:.7rem;font-size:.85rem;color:#5A6485}
+.studio-regles svg{flex:none;width:20px;height:20px;color:#1B2150}
+.ligne-produit-studio{display:flex;gap:.7rem;align-items:center;text-align:left;border:1px solid var(--trait,#E3E6EF);border-radius:14px;background:#fff;padding:.5rem;font:inherit;cursor:pointer}
+.ligne-produit-studio img{width:3.4rem;height:3.4rem;object-fit:cover;border-radius:10px}
+.ligne-produit-studio > span{display:grid}
+.fichier-cache{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;pointer-events:none}
+.studio-tuile{position:relative}
