@@ -23,14 +23,24 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
+      - name: Arrêt d'urgence ?
+        id: marche
+        run: |
+          r=$(curl -fsS --retry 3 -X POST -H "apikey: sb_publishable_SpeotWapYAw7NnPf1fwngw_2QrM_8Ei" -H "Content-Type: application/json" -d '{}' https://enwpmycfpbuavyvihiov.supabase.co/rest/v1/rpc/agents_autorises || echo inconnu)
+          echo "Agents autorisés : $r"
+          [ "$r" = "true" ] && echo "oui=1" >> "$GITHUB_OUTPUT" || true
       - uses: actions/checkout@v4
+        if: steps.marche.outputs.oui == '1'
       - uses: actions/setup-python@v5
+        if: steps.marche.outputs.oui == '1'
         with:
           python-version: "3.12"
       - name: Lire les appels d'achat publics (TED)
+        if: steps.marche.outputs.oui == '1'
         run: python scripts/radar_ted.py
       # Les résultats ne sont jamais publiés sur le site : ils vont dans l'espace privé.
       - name: Déposer dans l'espace privé
+        if: steps.marche.outputs.oui == '1'
         env:
           MAKCISS_CLE_AGENT: ${{ secrets.MAKCISS_CLE_AGENT }}
         run: python scripts/vers_supabase.py

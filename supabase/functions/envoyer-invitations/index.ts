@@ -19,7 +19,13 @@ async function etat(resultat: string, statut = "ok") {
 }
 
 // Un email au format MAKCISS : texte + HTML, pied avec la raison du contact et le lien de désinscription
-async function envoyer(email: string, objet: string, corps: string, jeton: string, raison: string): Promise<string | null> {
+// Chaque email est RÉSERVÉ dans la base avant de partir (reserver_envoi) : deux passages en même temps ne peuvent pas envoyer le même.
+// Réponse inconnue (coupure, erreur du service) : la réservation reste, et la même clé d'idempotence empêche Resend d'envoyer deux fois.
+async function envoyer(cle: string, genre: string, email: string, objet: string, corps: string, jeton: string, raison: string): Promise<{ ok?: true; saute?: true; stop?: true; err?: string }> {
+  const { data: place, error: er } = await sb.rpc("reserver_envoi", { p_cle: cle, p_genre: genre, p_email: email });
+  if (er) return { stop: true, err: "réservation : " + er.message.slice(0, 80) };
+  if (place === "arret" || place === "plafond") return { stop: true };
+  if (place !== "ok") return { saute: true };
   const lienStop = "https://makcisscapital.com/desinscription.html?j=" + jeton;
   const texte = corps + "\n\n—\nMAKCISS CAPITAL · makcisscapital.com\n" + raison + "\nNe plus recevoir de messages / Unsubscribe : " + lienStop;
   const html = "<div style=\"font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#1B2150\">" + echapper(corps).replace(/\n/g, "<br>")
@@ -27,13 +33,19 @@ async function envoyer(email: string, objet: string, corps: string, jeton: strin
     + echapper(raison) + "<br><a href=\"" + lienStop + "\">Ne plus recevoir de messages / Unsubscribe</a></p></div>";
   try {
     const r = await fetch("https://api.resend.com/emails", {
-      method: "POST", headers: { Authorization: "Bearer " + CLE, "Content-Type": "application/json" },
+      method: "POST", headers: { Authorization: "Bearer " + CLE, "Content-Type": "application/json", "Idempotency-Key": cle },
       body: JSON.stringify({ from: DE, to: [email], subject: objet, text: texte, html, headers: { "List-Unsubscribe": "<" + lienStop + ">" } }),
       signal: AbortSignal.timeout(20000),
     });
-    if (!r.ok) return r.status + " " + (await r.text()).slice(0, 80);
-    return null;
-  } catch (e) { return String(e).slice(0, 80); }
+    if (!r.ok) {
+      const err = r.status + " " + (await r.text()).slice(0, 80);
+      if ([401, 403, 429].includes(r.status)) { await sb.rpc("envoi_rate", { p_cle: cle, p_erreur: err, p_compte: false }); return { stop: true, err }; }
+      if (r.status < 500 && r.status !== 409) await sb.rpc("envoi_rate", { p_cle: cle, p_erreur: err });
+      return { err };
+    }
+    const { error: em } = await sb.rpc("envoi_parti", { p_cle: cle });
+    return em ? { ok: true, err: "email parti, mais pas noté : " + em.message.slice(0, 60) } : { ok: true };
+  } catch (e) { return { err: String(e).slice(0, 80) }; }
 }
 
 function decouper(t: string) {
@@ -61,37 +73,36 @@ Deno.serve(async (req) => {
   const { count: deja } = await sb.from("affaires").select("id", { count: "exact", head: true }).gt("envoye_auto_le", depuis);
   let reste = Math.max(0, QUOTA - (deja ?? 0));
 
-  let ok = 0; const erreurs: string[] = [];
+  let ok = 0, stop = false; const erreurs: string[] = [];
   for (const inv of liste) {
-    if (reste <= 0) break;
+    if (reste <= 0 || stop) break;
     const { objet, corps } = decouper(inv.texte);
-    const err = await envoyer(inv.email, objet, corps, inv.jeton, RAISON_MARCHE);
-    if (err) { erreurs.push(err); continue; }
-    await sb.rpc("marquer_invitation_envoyee", { p_affaire: inv.id, p_email: inv.email });
-    ok++; reste--;
+    const e = await envoyer("inv-" + inv.id, "invitation", inv.email, objet, corps, inv.jeton, RAISON_MARCHE);
+    if (e.err) erreurs.push(e.err); if (e.stop) stop = true;
+    if (e.ok) { ok++; reste--; }
   }
 
   // Relances : une seule par entreprise, validée par le fondateur, jamais à une adresse désinscrite
   let okR = 0;
-  const { data: rel } = reste ? await sb.rpc("relances_pretes", { p_max: reste }) : { data: [] };
+  const { data: rel } = reste && !stop ? await sb.rpc("relances_pretes", { p_max: reste }) : { data: [] };
   for (const r of (rel ?? []) as { id: string; jeton: string; email: string; texte: string }[]) {
+    if (stop) break;
     const { objet, corps } = decouper(r.texte);
-    const err = await envoyer(r.email, objet, corps, r.jeton, RAISON_MARCHE);
-    if (err) { erreurs.push(err); continue; }
-    await sb.rpc("marquer_relance_envoyee", { p_affaire: r.id });
-    okR++; reste--;
+    const e = await envoyer("rel-" + r.id, "relance", r.email, objet, corps, r.jeton, RAISON_MARCHE);
+    if (e.err) erreurs.push(e.err); if (e.stop) stop = true;
+    if (e.ok) { okR++; reste--; }
   }
 
   // Puis les propositions de partenariat validées par le fondateur. Quota À PART (20 par 24 h, tenu par prospects_a_envoyer) :
   // avant le 22/12/2026 il était commun avec les invitations, qui prenaient toutes les places du jour.
-  const { data: pros, error: errP } = await sb.rpc("prospects_a_envoyer", { p_max: PARTENAIRES_PASSAGE });
+  const { data: pros, error: errP } = stop ? { data: [], error: null } : await sb.rpc("prospects_a_envoyer", { p_max: PARTENAIRES_PASSAGE });
   if (errP) erreurs.push("partenaires : " + errP.message.slice(0, 80));
   let okP = 0;
   for (const pr of (pros ?? []) as { id: string; jeton: string; email: string; objet: string; texte: string }[]) {
-    const err = await envoyer(pr.email, pr.objet, pr.texte, pr.jeton, "Vous recevez ce message car votre entreprise publie cette adresse comme contact professionnel.");
-    if (err) { erreurs.push(err); continue; }
-    await sb.rpc("marquer_prospect_envoye", { p_id: pr.id });
-    okP++;
+    if (stop) break;
+    const e = await envoyer("par-" + pr.id, "partenaire", pr.email, pr.objet, pr.texte, pr.jeton, "Vous recevez ce message car votre entreprise publie cette adresse comme contact professionnel.");
+    if (e.err) erreurs.push(e.err); if (e.stop) stop = true;
+    if (e.ok) okP++;
   }
   ok += okR + okP;
   await etat(ok + " email(s) envoyé(s) (dont " + okR + " relance(s) et " + okP + " proposition(s) de partenariat)" + (erreurs.length ? " · " + erreurs.length + " échec(s) : " + erreurs[0] : ""), erreurs.length && !ok ? "echec" : "ok");

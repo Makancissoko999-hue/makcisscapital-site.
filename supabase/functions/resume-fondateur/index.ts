@@ -71,9 +71,11 @@ Deno.serve(async (req) => {
 
   let envoyes = 0;
   for (const a of r.emails_fondateurs as string[]) {
-    const rep = await fetch("https://api.resend.com/emails", { method: "POST", headers: { Authorization: "Bearer " + CLE, "Content-Type": "application/json" },
+    const cle = "res-" + maintenant().slice(0, 10) + "-" + a;
+    const { data: place } = await sb.rpc("reserver_envoi", { p_cle: cle, p_genre: "resume", p_email: a }); if (place !== "ok") continue; // déjà parti aujourd'hui, ou arrêt d'urgence
+    const rep = await fetch("https://api.resend.com/emails", { method: "POST", headers: { Authorization: "Bearer " + CLE, "Content-Type": "application/json", "Idempotency-Key": cle },
       body: JSON.stringify({ from: DE, to: [a], subject: objet, html, text: texte }) });
-    if (rep.ok) envoyes++; else await etat("Envoi refusé : " + (await rep.text()).slice(0, 150), "echec");
+    if (rep.ok) { envoyes++; await sb.rpc("envoi_parti", { p_cle: cle }); } else { const err = (await rep.text()).slice(0, 150); if (rep.status < 500 && rep.status !== 409) await sb.rpc("envoi_rate", { p_cle: cle, p_erreur: err }); await etat("Envoi refusé : " + err, "echec"); }
   }
   if (envoyes) await etat(`Résumé envoyé (${total} chose(s) à faire)`);
   return Response.json({ envoyes, total });

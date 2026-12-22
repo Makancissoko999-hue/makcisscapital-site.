@@ -6,8 +6,8 @@ et les envoie dans les tables privées, lisibles par le fondateur seul.
 Il faut une « clé agent », créée par le fondateur dans l'application (Privé > Agents).
 Elle se donne par la variable d'environnement MAKCISS_CLE_AGENT
 (secret GitHub du même nom, ou fichier agents/cle.txt sur l'ordinateur).
-Cette clé permet seulement de DÉPOSER dans le Radar, les Actualités, l'Académie
-et l'état des agents : elle ne peut rien lire ni rien effacer.
+Cette clé permet seulement de DÉPOSER, dans les missions cochées à sa création (Radar, Actualités, Académie),
+pendant 90 jours : elle ne peut rien lire ni rien effacer.
 """
 import json
 import os

@@ -4015,15 +4015,15 @@ function blocAgents(aller) {
   async function charger() {
     const {data: d, error} = await sb.rpc('organisation_fondateur'); if (error || !d) return z.replaceChildren(alerte(erreurLisible(error || {message: 'Réessayez dans un instant'})));
     const c = d.compte;
-    z.replaceChildren(h('div', {class: 'bloc-tete'}, h('h2', {}, iconePro('robot'), 'Mes 1000 agents'), h('span', {class: 'pastille-resume'}, nb(c.actif) + ' au travail')),
+    z.replaceChildren(h('div', {class: 'bloc-tete'}, h('h2', {}, iconePro('robot'), 'Mes 1000 agents'), h('span', {class: 'pastille-resume'}, d.arret ? 'À l’arrêt' : nb(c.actif) + ' au travail')),
+      ...(d.arret ? [alerte('Arrêt d’urgence actif. Tout est arrêté, sauf la sécurité, les paiements et le contrôle du site. Les chiffres ci-dessous datent d’avant l’arrêt.')] : []),
       h('div', {class: 'accueil-chiffres quatre'}, ...[[c.actif, 'au travail'], [c.alerte, 'en alerte'], [c.reserve, 'en réserve'], [c.suspendu, 'suspendus']].map(([v, t]) => h('div', {class: 'accueil-chiffre'}, h('strong', {}, nb(v)), h('span', {}, t)))),
       h('p', {class: 'aide'}, 'Au travail : une vraie tâche passe et donne un résultat. En réserve : pas encore de travail pour lui (il faut plus de clients, de produits ou de commandes). Chaque agent est un programme automatique avec sa mission ; aucun ne peut dépenser ni retirer d’argent.'),
-      ...(d.arret ? [alerte('Arrêt d’urgence actif : plus rien ne part vers l’extérieur.')] : []),
       h('details', {class: 'entreprise-service'}, h('summary', {}, iconePro('immeuble'), ' La direction · 10'), ...d.direction.map(ligne)),
       ...d.depts.map(x => ouvrir(h('details', {class: 'entreprise-service'}, h('summary', {}, iconePro(ICO[x.code] || 'robot'), ' ' + x.nom + ' · ' + nb(x.actif) + ' / ' + nb(x.quota)), h('p', {class: 'meta'}, x.mission), ...x.chefs.map(k => h('div', {class: 'entreprise-agent'}, h('strong', {}, k.nom.split(' · ')[0]), h('span', {}, k.resultat || '')))), () => recherche(x.code))),
       ouvrir(h('details', {}, h('summary', {}, 'Chercher un agent')), () => recherche('')),
       h('details', {}, h('summary', {}, 'Façons de gagner de l’argent · ' + d.moteur.length), h('p', {class: 'meta'}, 'Score sur 100 : ventes et demande mesurées, plus des estimations (concurrence, répétition). Rien ne se lance sans preuve.'), ...d.moteur.map(m => h('div', {class: 'entreprise-agent'}, h('strong', {}, m.nom + ' · ' + m.score), h('span', {class: 'meta'}, m.preuve + ' · ' + nb(m.ventes) + ' vente(s) · ' + m.decision), h('span', {}, 'Il manque : ' + m.blocage)))),
-      h('button', {type: 'button', class: 'bouton' + (d.arret ? ' bouton-plein' : ''), onclick: async () => { if (!confirm(d.arret ? 'Remettre les agents au travail ?' : 'Tout arrêter vers l’extérieur : emails, publicités, relances ? L’argent et la sécurité restent surveillés.')) return; const {error: er} = await sb.rpc('arret_urgence', {p_arret: !d.arret}); if (er) return toast(erreurLisible(er)); toast('Fait'); charger(); }}, iconePro('cadenas'), d.arret ? 'Remettre au travail' : 'Arrêt d’urgence'));
+      h('button', {type: 'button', class: 'bouton' + (d.arret ? ' bouton-plein' : ''), onclick: async () => { if (!confirm(d.arret ? 'Remettre les agents au travail ?' : 'Tout arrêter : recherches, emails, publicités, vidéos ? Seuls la sécurité, les paiements et le contrôle du site continuent.')) return; const {error: er} = await sb.rpc('arret_urgence', {p_arret: !d.arret}); if (er) return toast(erreurLisible(er)); toast('Fait'); charger(); }}, iconePro('cadenas'), d.arret ? 'Remettre au travail' : 'Arrêt d’urgence'));
   }
   charger(); return z;
 }
@@ -4034,9 +4034,9 @@ function blocFinances() {
     if (error || !d) return z.replaceChildren(alerte(erreurLisible(error || {message: 'Réessayez dans un instant'})));
     const barre = (t, v, but) => h('div', {}, h('p', {}, h('strong', {}, e(v)), ' sur ' + e(but) + ' · ' + t), h('div', {class: 'mission-barre', role: 'img', 'aria-label': v + ' / ' + but}, h('span', {style: 'width:' + Math.min(100, 100 * v / but) + '%'}))), li = (t, v) => h('div', {class: 'entreprise-ligne'}, h('span', {}, t), h('strong', {}, v)), brut = d.total - d.couts;
     z.replaceChildren(h('div', {class: 'bloc-tete'}, h('h2', {}, iconePro('billet'), 'Mes finances'), h('span', {class: 'pastille-resume'}, e(d.semaine))),
-      h('div', {class: 'entreprise-but'}, barre('cette semaine', d.semaine, d.buts.semaine), d.ventes_restantes ? h('p', {class: 'meta'}, 'Il manque environ ' + d.ventes_restantes + ' vente(s) de ' + e(d.panier) + ' en moyenne (marge ' + e(d.marge) + ' chacune, avant impôts).') : null),
+      h('div', {class: 'entreprise-but'}, barre('encaissé cette semaine', d.semaine, d.buts.semaine), li('Marge de la semaine (ce qui vous reste)', e(d.marge_semaine)), d.ventes_restantes ? h('p', {class: 'meta'}, 'Pour encaisser 1 020 € : encore ' + d.ventes_restantes + ' vente(s) à ' + e(d.panier) + ' en moyenne. Pour que 1 020 € vous restent : ' + d.ventes_marge + ' ventes par semaine, à ' + e(d.marge) + ' de marge chacune, avant impôts.') : null),
       h('details', {}, h('summary', {}, 'Mois et année'), barre('ce mois', d.mois, d.buts.mois), barre('cette année', d.annee, d.buts.annee)),
-      li('Argent reçu, depuis le début', e(d.total)), li('Coût des produits vendus', '− ' + e(d.couts)), li('Dépenses notées', '− ' + e(d.depenses)), li('Résultat', e(brut - d.depenses)), li('Factures pas encore payées', e(d.impayees)),
+      li('Argent reçu, depuis le début', e(d.total)), li('Coût des produits vendus', '− ' + e(d.couts)), li('Marge', e(brut)), li('Dépenses notées', '− ' + e(d.depenses)), li('Résultat', e(brut - d.depenses)), li('Paiements déclarés, à vérifier', e(d.a_verifier)), li('Factures pas encore payées', e(d.impayees)),
       h('details', {}, h('summary', {}, 'D’où vient l’argent'), ...(d.activites.length ? d.activites.map(x => li(x.a + ' · ' + x.n, e(x.m))) : [h('p', {class: 'meta'}, 'Aucun argent reçu pour l’instant.')]), ...d.produits.map(x => li('Produit : ' + x.a + ' · ' + x.n, e(x.m)))),
       h('details', {}, h('summary', {}, 'Les 6 dernières semaines'), ...d.semaines.map(x => li('Semaine du ' + new Date(x.le).toLocaleDateString(LOC), e(x.m))), h('p', {class: 'meta'}, d.rythme > 0 ? 'Prévision, si le rythme reste le même : ' + e(d.rythme) + ' par semaine.' : 'Pas de prévision : il faut d’abord des ventes réelles.')),
       h('p', {class: 'aide'}, 'Seulement l’argent confirmé reçu. Une commande non payée ne compte pas. Votre compte en banque n’est pas relié. Notez vos dépenses dans « Mon entreprise ».'));
@@ -4867,13 +4867,15 @@ async function vuePrive(cible) {
       sb.from('prive_cles_agents').select('*').order('cree_le', {ascending: false}),
       sb.from('prive_postes').select('*').order('ordre')]);
     const etat = Object.fromEntries((ags || []).map(a => [a.nom, a]));
-    const zoneCle = h('div');
+    const zoneCle = h('div'), MISSIONS = {radar: 'Radar des achats', actualites: 'Actualités', academie: 'Académie'};
+    const zoneMissions = h('div', {class: 'actions', role: 'group', 'aria-label': 'Missions permises à la clé'}, ...Object.entries(MISSIONS).map(([k, t]) => h('label', {}, h('input', {type: 'checkbox', value: k}), ' ' + t)));
     const creer = h('button', {class: 'bouton bouton-indigo', onclick: async () => {
       const nom = prompt('Nom de cette clé (où vont tourner les agents) :', 'Ordinateur du bureau'); if (!nom) return;
+      const missions = [...zoneMissions.querySelectorAll('input:checked')].map(i => i.value); if (!missions.length) return toast('Choisissez au moins une mission');
       const octets = crypto.getRandomValues(new Uint8Array(32));
       const cle = 'mk_agent_' + [...octets].map(b => b.toString(16).padStart(2, '0')).join('');
       const emp = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(cle)))].map(b => b.toString(16).padStart(2, '0')).join('');
-      const {error} = await sb.from('prive_cles_agents').insert({nom: nom.trim(), empreinte: emp});
+      const {error} = await sb.from('prive_cles_agents').insert({nom: nom.trim(), empreinte: emp, missions});
       if (error) return zoneCle.replaceChildren(alerte(error.message));
       const champ = h('input', {value: cle, readonly: true, onfocus: e => e.target.select()});
       zoneCle.replaceChildren(h('div', {class: 'carte cle-agent'},
@@ -4898,9 +4900,9 @@ async function vuePrive(cible) {
           a ? h('p', {class: 'meta'}, (a.resultat || '') + (a.dernier_passage ? ' · dernier passage ' + date(a.dernier_passage) : '')) : null);
       }),
       h('h3', {style: 'margin-top:1rem'}, 'Clés des agents de l’ordinateur'),
-      creer, zoneCle,
+      h('p', {class: 'meta'}, 'Une clé peut seulement déposer, dans les missions cochées, pendant 90 jours.'), zoneMissions, creer, zoneCle,
       ...(cles || []).map(k => h('div', {class: 'ligne carte'},
-        h('div', {}, h('strong', {}, k.nom + (k.revoquee ? ' (révoquée)' : '')), h('p', {class: 'meta'}, 'Créée le ' + date(k.cree_le) + (k.derniere_utilisation ? ' · utilisée le ' + date(k.derniere_utilisation) : ' · jamais utilisée'))),
+        h('div', {}, h('strong', {}, k.nom + (k.revoquee ? ' (révoquée)' : '')), h('p', {class: 'meta'}, 'Créée le ' + date(k.cree_le) + (k.derniere_utilisation ? ' · utilisée le ' + date(k.derniere_utilisation) : ' · jamais utilisée') + ' · ' + ((k.missions || []).map(m => MISSIONS[m]).join(', ') || 'aucun droit') + ' · finit le ' + date(k.expire_le))),
         k.revoquee ? null : h('button', {class: 'bouton bouton-petit bouton-danger', onclick: async () => {
           if (!confirm('Révoquer « ' + k.nom + ' » ? Les agents qui l’utilisent ne pourront plus rien déposer.')) return;
           await sb.from('prive_cles_agents').update({revoquee: true}).eq('id', k.id); chargerAgents();

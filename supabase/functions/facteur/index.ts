@@ -50,11 +50,18 @@ Deno.serve(async (req) => {
   for (const m of (data ?? []) as Lettre[]) {
     const l = ecrire(m);
     try {
-      const jour = new Date().toISOString().slice(0, 10);
-      const r = await fetch("https://api.resend.com/emails", { method: "POST", headers: { Authorization: "Bearer " + CLE, "Content-Type": "application/json", "Idempotency-Key": m.genre + "-" + m.id + "-" + jour },
+      // Réservé avant de partir : deux passages en même temps ne peuvent pas envoyer la même lettre
+      const cle = "fac-" + m.id + "-" + m.genre + (m.genre === "alerte" ? "-" + new Date().toISOString().slice(0, 10) : "");
+      const { data: place, error: er } = await sb.rpc("reserver_envoi", { p_cle: cle, p_genre: m.genre, p_email: m.email });
+      if (er) { faute = er.message.slice(0, 80); break; } if (place === "arret" || place === "plafond") break; if (place !== "ok") continue;
+      const r = await fetch("https://api.resend.com/emails", { method: "POST", headers: { Authorization: "Bearer " + CLE, "Content-Type": "application/json", "Idempotency-Key": cle },
         body: JSON.stringify({ from: DE, to: [m.email], subject: l.objet, text: l.texte, html: l.html, headers: { "List-Unsubscribe": "<" + l.stop + ">" } }), signal: AbortSignal.timeout(20000) });
-      if (!r.ok) { faute = r.status + " " + (await r.text()).slice(0, 80); if (r.status === 429 || r.status === 401) break; continue; }
-      await sb.rpc("radar_courrier_parti", { p_id: m.id, p_genre: m.genre, p_ids: m.achats.map((a) => a.id) }); n++;
+      if (!r.ok) {
+        faute = r.status + " " + (await r.text()).slice(0, 80); const panne = [401, 403, 429].includes(r.status);
+        if (r.status < 500 && r.status !== 409) await sb.rpc("envoi_rate", { p_cle: cle, p_erreur: faute, p_compte: !panne });
+        if (panne) break; continue;
+      }
+      await sb.rpc("envoi_parti", { p_cle: cle, p_ids: m.achats.map((a) => a.id) }); n++;
       await new Promise((ok) => setTimeout(ok, 600));
     } catch (x) { faute = String(x).slice(0, 80); }
   }
