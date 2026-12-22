@@ -119,6 +119,7 @@ def A(nom):
     return _M.get(nom, "assets/" + nom)
 
 NAV = [
+    ("catalogue.html", "Catalogue"),
     ("acheter.html", "Acheter"),
     ("vendre.html", "Vendre"),
     ("livrer.html", "Livrer"),
