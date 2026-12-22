@@ -1,0 +1,1 @@
+-- 22/12/2026 : assistance_secours — étapes du suivi en phrases (SUIVI) au lieu des codes internes ; commandes et noms d'écrans traduits en espagnol et anglais.
