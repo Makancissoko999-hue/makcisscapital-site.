@@ -3989,6 +3989,60 @@ function blocRadars() {
   charger(); return z;
 }
 // Mon entreprise : les agents sont les travailleurs ; but commun : regagner l'argent dépensé, puis grandir
+// Les 1000 agents : dix directeurs, quarante responsables, 950 agents. « Au travail » veut dire qu'un vrai traitement passe.
+const ETAT_AGENT = {actif: 'Au travail', alerte: 'En alerte', reserve: 'En réserve', suspendu: 'Suspendu'};
+function blocAgents(aller) {
+  const z = h('div', {class: 'carte pile', id: idSection('Mes 1000 agents')}, h('p', {class: 'meta'}, 'Chargement…')), nb = v => Number(v || 0).toLocaleString(LOC), quand = t => t ? new Date(t).toLocaleString(LOC, {dateStyle: 'short', timeStyle: 'short'}) : '';
+  const ICO = {marche: 'loupe', produits: 'colis', technique: 'engrenage', ecommerce: 'boutique', marketing: 'porte-voix', vente: 'accord', contenu: 'film', automatisation: 'actualiser', finance: 'billet', client: 'personne', securite: 'bouclier', innovation: 'boussole'};
+  async function fiche(id, zone) {
+    if (zone.childNodes.length) return zone.replaceChildren();
+    const {data: a, error} = await sb.rpc('agent_fiche', {p_id: id}); if (error || !a) return toast(erreurLisible(error || {message: 'Réessayez'}));
+    const agir = (quoi, question) => async e => { if (question && !confirm(question)) return; const b = e.currentTarget; b.disabled = true; const {error: er} = await sb.rpc('agent_commander', {p_id: id, p_action: quoi}); b.disabled = false; if (er) return toast(erreurLisible(er)); toast('Fait'); zone.replaceChildren(); fiche(id, zone); };
+    const l = (t, v) => v ? h('p', {}, h('span', {class: 'meta'}, t + ' : '), v) : null;
+    zone.replaceChildren(h('div', {class: 'entreprise-but'}, ...[l('État', ETAT_AGENT[a.statut]), l('Numéro', String(a.id)), l('Département', a.dept_nom || 'Direction'), l('Chef', a.chef_nom || 'Vous'), l('Spécialité', a.specialite), l('Mission', a.mission), l('Chaque jour', a.objectif_jour), l('Chaque semaine', a.objectif_semaine), l('Outils', (a.outils || []).join(', ')), l('Droits', a.autorisation), l('Budget', argent(a.budget, 'EUR')), l('Mesure', a.indicateur), l('Dernier résultat', a.resultat), l('Dernier passage', quand(a.passage)),
+      a.niveau === 3 && a.cle ? h('div', {class: 'actions'}, a.statut === 'suspendu' ? h('button', {type: 'button', class: 'bouton bouton-petit bouton-plein', onclick: agir('activer')}, 'Remettre au travail') : h('button', {type: 'button', class: 'bouton bouton-petit', onclick: agir('suspendre', 'Suspendre cet agent ?')}, 'Suspendre'), /^(poste|s):/.test(a.cle) ? null : h('button', {type: 'button', class: 'bouton bouton-petit', onclick: agir('reaffecter', 'Lui donner une autre mission ?')}, 'Changer sa mission')) : null,
+      h('details', {}, h('summary', {}, 'Historique'), ...(a.historique.length ? a.historique.map(x => h('p', {class: 'meta'}, quand(x.le) + ' · ' + x.fait + (x.detail ? ' · ' + x.detail : ''))) : [h('p', {class: 'meta'}, 'Rien encore.')]))].filter(Boolean)));
+  }
+  const ligne = a => { const s = h('div'); return h('div', {}, h('button', {type: 'button', class: 'ligne-agent ' + a.statut, onclick: () => fiche(a.id, s)}, h('span', {}, h('strong', {}, a.nom), h('small', {class: 'meta'}, a.resultat || 'Attend une mission')), h('span', {class: 'etat-agent'}, ETAT_AGENT[a.statut])), s); };
+  function recherche(dept) {
+    let page = 0, statut = '', q = ''; const l = h('div'), plus = h('button', {type: 'button', class: 'bouton', onclick: () => { page++; charger(true); }}, 'Voir plus'), barre = h('div', {class: 'cc-onglets'});
+    async function charger(suite) { if (!suite) page = 0; const {data, error} = await sb.rpc('agents_liste', {p_dept: dept, p_statut: statut, p_q: q, p_page: page}); if (error) return l.replaceChildren(alerte(erreurLisible(error))); const n = data.map(ligne); if (suite) l.append(...n); else l.replaceChildren(...(n.length ? n : [h('p', {class: 'meta'}, 'Aucun agent ici.')])); plus.hidden = data.length < 25; }
+    const dessiner = () => barre.replaceChildren(...[['', 'Tous'], ['actif', 'Au travail'], ['alerte', 'En alerte'], ['reserve', 'En réserve'], ['suspendu', 'Suspendus']].map(([k, t]) => h('button', {type: 'button', class: 'cc-onglet' + (k === statut ? ' actif' : ''), onclick: () => { statut = k; dessiner(); charger(); }}, t))); dessiner();
+    const champ = h('input', {type: 'search', placeholder: 'Nom ou numéro', maxlength: 60, 'aria-label': 'Chercher un agent', onchange: e => { q = e.target.value.trim(); charger(); }});
+    charger(); return h('div', {class: 'pile'}, dept ? null : champ, barre, l, plus);
+  }
+  const ouvrir = (det, f) => { det.addEventListener('toggle', () => { if (det.open && !det.dataset.plein) { det.dataset.plein = 1; det.append(f()); } }); return det; };
+  async function charger() {
+    const {data: d, error} = await sb.rpc('organisation_fondateur'); if (error || !d) return z.replaceChildren(alerte(erreurLisible(error || {message: 'Réessayez dans un instant'})));
+    const c = d.compte;
+    z.replaceChildren(h('div', {class: 'bloc-tete'}, h('h2', {}, iconePro('robot'), 'Mes 1000 agents'), h('span', {class: 'pastille-resume'}, nb(c.actif) + ' au travail')),
+      h('div', {class: 'accueil-chiffres quatre'}, ...[[c.actif, 'au travail'], [c.alerte, 'en alerte'], [c.reserve, 'en réserve'], [c.suspendu, 'suspendus']].map(([v, t]) => h('div', {class: 'accueil-chiffre'}, h('strong', {}, nb(v)), h('span', {}, t)))),
+      h('p', {class: 'aide'}, 'Au travail : une vraie tâche passe et donne un résultat. En réserve : pas encore de travail pour lui (il faut plus de clients, de produits ou de commandes). Chaque agent est un programme automatique avec sa mission ; aucun ne peut dépenser ni retirer d’argent.'),
+      ...(d.arret ? [alerte('Arrêt d’urgence actif : plus rien ne part vers l’extérieur.')] : []),
+      h('details', {class: 'entreprise-service'}, h('summary', {}, iconePro('immeuble'), ' La direction · 10'), ...d.direction.map(ligne)),
+      ...d.depts.map(x => ouvrir(h('details', {class: 'entreprise-service'}, h('summary', {}, iconePro(ICO[x.code] || 'robot'), ' ' + x.nom + ' · ' + nb(x.actif) + ' / ' + nb(x.quota)), h('p', {class: 'meta'}, x.mission), ...x.chefs.map(k => h('div', {class: 'entreprise-agent'}, h('strong', {}, k.nom.split(' · ')[0]), h('span', {}, k.resultat || '')))), () => recherche(x.code))),
+      ouvrir(h('details', {}, h('summary', {}, 'Chercher un agent')), () => recherche('')),
+      h('details', {}, h('summary', {}, 'Façons de gagner de l’argent · ' + d.moteur.length), h('p', {class: 'meta'}, 'Score sur 100 : ventes et demande mesurées, plus des estimations (concurrence, répétition). Rien ne se lance sans preuve.'), ...d.moteur.map(m => h('div', {class: 'entreprise-agent'}, h('strong', {}, m.nom + ' · ' + m.score), h('span', {class: 'meta'}, m.preuve + ' · ' + nb(m.ventes) + ' vente(s) · ' + m.decision), h('span', {}, 'Il manque : ' + m.blocage)))),
+      h('button', {type: 'button', class: 'bouton' + (d.arret ? ' bouton-plein' : ''), onclick: async () => { if (!confirm(d.arret ? 'Remettre les agents au travail ?' : 'Tout arrêter vers l’extérieur : emails, publicités, relances ? L’argent et la sécurité restent surveillés.')) return; const {error: er} = await sb.rpc('arret_urgence', {p_arret: !d.arret}); if (er) return toast(erreurLisible(er)); toast('Fait'); charger(); }}, iconePro('cadenas'), d.arret ? 'Remettre au travail' : 'Arrêt d’urgence'));
+  }
+  charger(); return z;
+}
+// Finances : l'argent reçu et vérifié, face au but de 1 020 € par semaine
+function blocFinances() {
+  const z = h('div', {class: 'carte pile', id: idSection('Mes finances')}, h('p', {class: 'meta'}, 'Chargement…')), e = v => argent(v, 'EUR');
+  sb.rpc('finances_fondateur').then(({data: d, error}) => {
+    if (error || !d) return z.replaceChildren(alerte(erreurLisible(error || {message: 'Réessayez dans un instant'})));
+    const barre = (t, v, but) => h('div', {}, h('p', {}, h('strong', {}, e(v)), ' sur ' + e(but) + ' · ' + t), h('div', {class: 'mission-barre', role: 'img', 'aria-label': v + ' / ' + but}, h('span', {style: 'width:' + Math.min(100, 100 * v / but) + '%'}))), li = (t, v) => h('div', {class: 'entreprise-ligne'}, h('span', {}, t), h('strong', {}, v)), brut = d.total - d.couts;
+    z.replaceChildren(h('div', {class: 'bloc-tete'}, h('h2', {}, iconePro('billet'), 'Mes finances'), h('span', {class: 'pastille-resume'}, e(d.semaine))),
+      h('div', {class: 'entreprise-but'}, barre('cette semaine', d.semaine, d.buts.semaine), d.ventes_restantes ? h('p', {class: 'meta'}, 'Il manque environ ' + d.ventes_restantes + ' vente(s) de ' + e(d.panier) + ' en moyenne (marge ' + e(d.marge) + ' chacune, avant impôts).') : null),
+      h('details', {}, h('summary', {}, 'Mois et année'), barre('ce mois', d.mois, d.buts.mois), barre('cette année', d.annee, d.buts.annee)),
+      li('Argent reçu, depuis le début', e(d.total)), li('Coût des produits vendus', '− ' + e(d.couts)), li('Dépenses notées', '− ' + e(d.depenses)), li('Résultat', e(brut - d.depenses)), li('Factures pas encore payées', e(d.impayees)),
+      h('details', {}, h('summary', {}, 'D’où vient l’argent'), ...(d.activites.length ? d.activites.map(x => li(x.a + ' · ' + x.n, e(x.m))) : [h('p', {class: 'meta'}, 'Aucun argent reçu pour l’instant.')]), ...d.produits.map(x => li('Produit : ' + x.a + ' · ' + x.n, e(x.m)))),
+      h('details', {}, h('summary', {}, 'Les 6 dernières semaines'), ...d.semaines.map(x => li('Semaine du ' + new Date(x.le).toLocaleDateString(LOC), e(x.m))), h('p', {class: 'meta'}, d.rythme > 0 ? 'Prévision, si le rythme reste le même : ' + e(d.rythme) + ' par semaine.' : 'Pas de prévision : il faut d’abord des ventes réelles.')),
+      h('p', {class: 'aide'}, 'Seulement l’argent confirmé reçu. Une commande non payée ne compte pas. Votre compte en banque n’est pas relié. Notez vos dépenses dans « Mon entreprise ».'));
+  });
+  return z;
+}
 // Mission : 1000 ventes par semaine. Seulement des chiffres vrais ; l'hypothèse est dite quand rien n'est encore mesuré.
 function blocMission(aller) {
   const z = h('div', {class: 'carte pile', id: idSection('Mission 1000 ventes')}, h('p', {class: 'meta'}, 'Chargement…')), nb = v => Number(v || 0).toLocaleString(LOC);
@@ -4141,7 +4195,7 @@ function blocAides() {
   };
   charger(); return z;
 }
-const SECTION_COURTE = {mission: 'Mission 1000 ventes', caisse: 'Caisse : tout ce qui passe', tournee: 'Ma tournée des commerces', radars: 'Radars VIP', entreprise: 'Mon entreprise', ventes: 'Ventes et publicités', cj: 'Produits CJ (vente sans stock)', besoins: 'Ce que les gens cherchent', aides: 'Aides demandées', assistance: 'Assistance : questions des membres', confiance: 'Confiance des comptes', entreprises: 'Entreprises à vérifier', revenus: 'Centre des revenus (sans stock)', tvmembres: 'Vidéos MAXIS TV à valider', signalements: 'Signalements', videos: 'Vidéos et affiches de l’IA', materiel: 'Matériel confié : trouver l’acheteur', prospection: 'Prospection : commerces et livraison', boutiques: 'Boutiques partenaires (vente sans stock)', negociateur: 'Affaires du Négociateur', argent: 'Argent', identites: 'Identités à contrôler', produits: 'Produits à valider', agents: 'Agents'};
+const SECTION_COURTE = {agents: 'Mes 1000 agents', finances: 'Mes finances', mission: 'Mission 1000 ventes', caisse: 'Caisse : tout ce qui passe', tournee: 'Ma tournée des commerces', radars: 'Radars VIP', entreprise: 'Mon entreprise', ventes: 'Ventes et publicités', cj: 'Produits CJ (vente sans stock)', besoins: 'Ce que les gens cherchent', aides: 'Aides demandées', assistance: 'Assistance : questions des membres', confiance: 'Confiance des comptes', entreprises: 'Entreprises à vérifier', revenus: 'Centre des revenus (sans stock)', tvmembres: 'Vidéos MAXIS TV à valider', signalements: 'Signalements', videos: 'Vidéos et affiches de l’IA', materiel: 'Matériel confié : trouver l’acheteur', prospection: 'Prospection : commerces et livraison', boutiques: 'Boutiques partenaires (vente sans stock)', negociateur: 'Affaires du Négociateur', argent: 'Argent', identites: 'Identités à contrôler', produits: 'Produits à valider', agents: 'Agents'};
 const idSection = t => 'sect-' + t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
 // ---------- Vidéos et affiches fabriquées par l'IA : le fondateur publie en un toucher ----------
@@ -4574,7 +4628,7 @@ async function vuePrive(cible) {
     barrePrive, introOnglet, sommaire,
     h('section', {class: 'sect-prive tableau-prive', 'data-onglet': 'tableau'},
       h('div', {class: 'carte pile bloc-acces'}, h('div', {class: 'bloc-tete'}, h('h2', {}, iconePro('boussole'), 'Accès rapide')), raccourcis),
-      blocMission(t => allerSection(t)), blocCaisse(), blocEntreprise(t => allerSection(t)), blocPlan(t => allerSection(t)), blocPlateformes(() => allerSection('Centre des revenus (sans stock)')), aFaire, blocChemin(t => allerSection(t)), blocEquipe(),
+      blocAgents(t => allerSection(t)), blocFinances(), blocMission(t => allerSection(t)), blocCaisse(), blocEntreprise(t => allerSection(t)), blocPlan(t => allerSection(t)), blocPlateformes(() => allerSection('Centre des revenus (sans stock)')), aFaire, blocChemin(t => allerSection(t)), blocEquipe(),
       vueEnsemble, missionsJour, blocEnvoiEmails(), blocBudgetIA(), blocPush(),
       h('p', {class: 'meta note-prive'}, iconePro('cadenas'), 'Visible par vous seul : la base refuse ces données à tout autre compte.')),
     ...section('Centre de contrôle', 'agents', centreControle()),
