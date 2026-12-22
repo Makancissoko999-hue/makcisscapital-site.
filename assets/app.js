@@ -2443,14 +2443,17 @@ function carteVideo(v, jaime, obs) {
     deja ? jaime.delete(v.id) : jaime.add(v.id); coeur.classList.toggle('aime', !deja); nb.textContent = Math.max(0, +nb.textContent + (deja ? -1 : 1));
   }}, '♥', nb);
   const son = h('button', {class: 'tv-bouton', 'aria-label': 'Son', onclick: () => { sonTV = !sonTV; document.querySelectorAll('.tv-flux video').forEach(x => x.muted = !sonTV); document.querySelectorAll('.tv-son').forEach(x => x.textContent = sonTV ? '🔊' : '🔇'); }}, h('span', {class: 'tv-son'}, sonTV ? '🔊' : '🔇'));
-  const partager = h('button', {class: 'tv-bouton', 'aria-label': 'Partager', onclick: async () => {
+  const partager = h('button', {class: 'tv-bouton tv-bouton-ico', 'aria-label': 'Partager', onclick: async () => {
     const lien = location.origin + location.pathname + '#tv';
-    try { if (navigator.share) await navigator.share({title: v.titre, text: v.titre + ' — sur MAXIS TV', url: lien}); else { await navigator.clipboard.writeText(lien); partager.textContent = '✓'; } } catch (e) {}
-  }}, '↗');
+    try { if (navigator.share) await navigator.share({title: v.titre, text: v.titre + ' — sur MAXIS TV', url: lien}); else { await navigator.clipboard.writeText(lien); toast('Lien copié'); } } catch (e) {}
+  }});
+  partager.innerHTML = (window.MakTV ? window.MakTV.ico('partager') : '') + '<span class="tv-libelle">Partager</span>';
+  const infos = h('div', {class: 'tv-infos'}, h('strong', {}, v.auteur_affiche || 'Membre MAKCISS'), h('h3', {}, v.titre));
+  if (window.MakTV) window.MakTV.detail(infos, v.legende); else if (v.legende) infos.append(h('p', {}, v.legende));
+  if (v.produit_id) infos.append(h('a', {class: 'bouton bouton-petit bouton-plein', href: '#produit/' + v.produit_id}, 'Voir le produit'));
   return h('article', {class: 'tv-carte'}, video,
     v.statut !== 'publie' ? h('span', {class: 'tv-etat'}, v.statut === 'retire' ? 'Non publiée' : 'En vérification : visible par vous seul') : null,
-    h('div', {class: 'tv-infos'}, h('strong', {}, v.auteur_affiche || 'Membre MAKCISS'), h('h3', {}, v.titre), v.legende ? h('p', {}, v.legende) : null,
-      v.produit_id ? h('a', {class: 'bouton bouton-petit bouton-plein', href: '#produit/' + v.produit_id}, 'Voir le produit') : null),
+    infos,
     h('div', {class: 'tv-actions'}, coeur, v.statut === 'publie' ? h('button', {class: 'tv-bouton', 'aria-label': 'Commentaires', onclick: () => ouvrirCommentairesVideo(v)}, '💬') : null, son, partager, h('span', {class: 'tv-vues'}, '👁 ' + v.nb_vues)),
     v.auteur_id === moi.id || moi.role === 'fondateur' ? h('button', {class: 'tv-supprimer', onclick: async () => {
       if (!confirm('Supprimer cette vidéo ?')) return;

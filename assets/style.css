@@ -709,3 +709,16 @@ body:not(.cat-mode-vitrine) #vitrine{display:none}
 .tv-fond-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .tv-carte-video-ia .tv-fond{animation:none}
 .tv-carte-video-ia .tv-infos{display:none}
+/* MAXIS TV : titre seul, « Plus » pour le reste ; actions en icônes au trait avec libellé */
+.tv-plus{justify-self:start;background:none!important;border:0;padding:0;color:#fff!important;font:inherit;font-size:.85rem;font-weight:700;opacity:.85;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.tv-detail p{font-size:.9rem;color:#E8EAF5;margin:0}
+.tv-detail{display:grid;gap:.3rem;max-height:40vh;overflow:auto}
+.tv-detail[hidden]{display:none}
+.tv-bouton-ico{position:relative;background:rgba(10,14,35,.45);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.25);color:#fff;text-decoration:none}
+.tv-bouton-ico svg{display:block}
+.tv-bouton-ico .tv-libelle{position:absolute;top:100%;margin-top:.15rem;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:.68rem;font-weight:600;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.7)}
+.tv-actions{gap:1.35rem}
+.tv-inscrire{background:#fff;color:#1B2150;border-color:#fff}
+.tv-musique:not(.actif){opacity:.75}
+.tv-antenne{display:none!important}
+.tv-infos h3{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}

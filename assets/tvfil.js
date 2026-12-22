@@ -27,6 +27,32 @@
 
   var ETIQUETTE = {commerce: 'Commerce mondial', opportunites: 'Le marché cette semaine', produit: 'Nouveau produit', pub: 'Publicité', maison: 'MAKCISS CAPITAL', devises: 'Devises du jour', achat: 'Achat public du jour', mission: 'MAKCISS recrute', vitrine: 'Le marché mondial · EXEMPLE'};
 
+  // Icônes au trait, sobres (même famille que l'application)
+  var SVG = {
+    partager: '<path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M12 3v12"/><path d="M7.5 7.5 12 3l4.5 4.5"/>',
+    inscrire: '<circle cx="9" cy="8" r="4"/><path d="M2 21c0-3.9 3.1-7 7-7s7 3.1 7 7"/><path d="M19 8v6M16 11h6"/>',
+    son: '<path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>',
+    muet: '<path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 9l5 6M22 9l-5 6"/>'
+  };
+  function ico(nom) { return '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + SVG[nom] + '</svg>'; }
+  function boutonAction(nom, libelle) { var b = el('button', 'tv-bouton tv-bouton-ico'); b.type = 'button'; b.innerHTML = ico(nom) + '<span class="tv-libelle"></span>'; b.lastChild.textContent = libelle; b.setAttribute('aria-label', libelle); return b; }
+  var cartesMusique = [];
+  // Texte et hashtags cachés : le titre et la vidéo d'abord, « Plus » montre le reste
+  function ajouterDetail(info, texteBrut, source) {
+    var texte = String(texteBrut || '').replace(/(^|\s)#[\p{L}\p{N}_]+/gu, '').replace(/\s{2,}/g, ' ').trim();
+    if (!texte && !source) return;
+    var detail = el('div', 'tv-detail'); detail.hidden = true;
+    if (texte) detail.appendChild(el('p', null, texte));
+    if (source) detail.appendChild(el('small', 'tv-source', source));
+    var plus = el('button', 'tv-plus', 'Plus'); plus.type = 'button'; plus.setAttribute('aria-expanded', 'false');
+    plus.addEventListener('click', function (e) { e.stopPropagation(); detail.hidden = !detail.hidden; plus.textContent = detail.hidden ? 'Plus' : 'Moins'; plus.setAttribute('aria-expanded', String(!detail.hidden)); });
+    info.appendChild(plus); info.appendChild(detail);
+  }
+  function partager(titre, url) {
+    if (navigator.share) navigator.share({title: titre, text: titre + ' — MAXIS TV', url: url}).catch(function () {});
+    else window.open('https://wa.me/?text=' + encodeURIComponent(titre + ' — MAXIS TV ' + url), '_blank', 'noopener');
+  }
+
   function carte(o, app) {
     var c = el('article', 'tv-carte tv-carte-image tv-' + o.genre);
     c.dataset.genre = o.genre;
@@ -47,15 +73,25 @@
     var info = el('div', 'tv-infos');
     info.appendChild(el('span', 'tv-etiquette', ETIQUETTE[o.genre] || 'MAXIS TV'));
     info.appendChild(el('h3', null, o.titre));
-    if (o.texte) info.appendChild(el('p', null, o.texte));
     if (o.lignes) { var t = el('div', 'tv-taux'); o.lignes.forEach(function (l) { var r = el('div'); r.appendChild(el('span', null, l[0])); r.appendChild(el('strong', null, l[1])); t.appendChild(r); }); info.appendChild(t); }
-    if (o.source) info.appendChild(el('small', 'tv-source', o.source));
+    // Le texte reste caché : seulement le titre et la vidéo. « Plus » affiche le reste.
+    ajouterDetail(info, o.texte, o.source);
     if (o.lien) { var a = el('a', 'bouton bouton-plein', o.bouton || 'Voir'); a.href = o.lien; if (/^https?:/.test(o.lien)) { a.target = '_blank'; a.rel = 'noopener'; } info.appendChild(a); }
     c.appendChild(info);
     var act = el('div', 'tv-actions');
     var lienPartage = /^https?:/.test(o.lien || '') ? o.lien : location.origin + '/tv.html';
-    var wa = el('a', 'tv-bouton', '↗'); wa.href = 'https://wa.me/?text=' + encodeURIComponent(o.titre + ' — MAXIS TV ' + lienPartage); wa.target = '_blank'; wa.rel = 'noopener'; wa.setAttribute('aria-label', 'Partager sur WhatsApp');
-    act.appendChild(wa); c.appendChild(act);
+    // Musique : une icône par carte (toucher pour couper ou remettre)
+    var mus = boutonAction(voulu ? 'son' : 'muet', 'Musique'); mus.classList.add('tv-musique'); cartesMusique.push(mus);
+    mus.addEventListener('click', function (e) { e.stopPropagation(); basculerMusique(); });
+    act.appendChild(mus);
+    var part = boutonAction('partager', 'Partager');
+    part.addEventListener('click', function (e) {
+      e.stopPropagation();
+      partager(o.titre, lienPartage);
+    });
+    act.appendChild(part);
+    if (!app) { var ins = el('a', 'tv-bouton tv-bouton-ico tv-inscrire'); ins.href = 'app.html#inscription'; ins.innerHTML = ico('inscrire') + '<span class="tv-libelle">Inscription gratuite</span>'; ins.setAttribute('aria-label', 'Inscription gratuite'); act.appendChild(ins); }
+    c.appendChild(act);
     return c;
   }
 
@@ -112,7 +148,7 @@
       var videosIA = (r[4].data || []).map(function (v) {
         return {genre: 'maison', cle: v.id, titre: v.titre, texte: (v.legende || '').split('#')[0].trim().slice(0, 160),
           video: sb.storage.from('videos').getPublicUrl(v.chemin).data.publicUrl,
-          lien: app ? '#catalogue' : 'app.html#inscription', bouton: app ? 'Voir le marché' : 'Rejoindre MAKCISS'};
+          lien: app ? '#catalogue' : 'app.html#inscription', bouton: app ? 'Voir le marché' : 'Inscription gratuite'};
       });
       MAISON.forEach(function (m) { if (!(app && /inscription/.test(m.lien))) pubs.push({genre: 'maison', titre: m.titre, texte: m.texte, photo: m.photo, lien: m.lien, bouton: m.bouton}); });
       // Mélange façon chaîne d'info : actualité, produit du marché, publicité (les nôtres et celles des membres), produit…
@@ -147,7 +183,7 @@
   // dès ce premier toucher (n'importe où), la musique démarre puis change toute seule à chaque carte.
   var MUSICALES = {vitrine: 1, produit: 1, pub: 1, maison: 1};
   var SILENCE = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
-  var casses = {}, essais = 0, dernier = null, voulu = true, debloque = false, lecteur = null, morceaux = {}, prets = {}, courante = null, visible = null, majBouton = function () {};
+  var casses = {}, essais = 0, dernier = null, voulu = true, debloque = false, lecteur = null, morceaux = {}, prets = {}, courante = null, visible = null, majBouton = function () {}, basculerMusique = function () {};
   try { voulu = localStorage.getItem('mk-tv-son') !== '0'; } catch (e) {}
   function hash(t) { var h = 0; for (var i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0; return Math.abs(h); }
   function listeMorceaux(code) {
@@ -230,9 +266,9 @@
     var bouton = el('button', 'tv-antenne'); bouton.type = 'button';
     majBouton = function () {
       var joue = voulu && debloque;
-      bouton.textContent = !voulu ? '🔇 Activer la musique' : joue ? '🎵 Musique (toucher pour couper)' : '▶️ Touchez pour le son';
-      bouton.classList.toggle('actif', joue);
+      cartesMusique.forEach(function (b) { if (!document.body.contains(b)) return; b.firstChild.outerHTML = ico(joue ? 'son' : 'muet'); b.classList.toggle('actif', joue); });
     };
+    basculerMusique = function () { bouton.click(); };
     majBouton();
     bouton.addEventListener('click', function (e) {
       e.stopPropagation();
@@ -241,7 +277,7 @@
       try { localStorage.setItem('mk-tv-son', voulu ? '1' : '0'); } catch (er) {}
       majBouton();
     });
-    document.body.appendChild(bouton);
+    bouton.hidden = true; // plus de bouton flottant : chaque carte a son icône de musique
     // Premier toucher n'importe où sur la page (même pour faire défiler) : la musique démarre.
     function premierGeste() { if (voulu && !debloque) debloquer(); }
     // Sur téléphone, seuls « touchend » (fin du toucher) et « click » autorisent le son — pas « pointerdown ».
@@ -256,10 +292,9 @@
     suivre(); new MutationObserver(suivre).observe(conteneur, {childList: true, subtree: true});
     var veille = setInterval(function () {
       var la = document.body.contains(conteneur) && conteneur.offsetParent !== null;
-      bouton.hidden = !la;
       if (!la) { courante = null; arreter(); if (!document.body.contains(conteneur)) { clearInterval(veille); bouton.remove(); } }
     }, 800);
     document.addEventListener('visibilitychange', function () { if (document.hidden) { courante = null; arreter(); } else if (visible) { courante = null; jouerCarte(visible); } });
   }
-  window.MakTV = {autres: autres, melanger: melanger, antenne: antenne};
+  window.MakTV = {autres: autres, melanger: melanger, antenne: antenne, detail: ajouterDetail, action: boutonAction, ico: ico, partager: partager};
 })();

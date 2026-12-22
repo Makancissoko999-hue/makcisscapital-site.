@@ -295,15 +295,18 @@ try { var codeInv = new URLSearchParams(location.search).get('invite'); if (code
         vid.addEventListener('click', function () { vid.paused ? vid.play() : vid.pause(); });
         carte.appendChild(vid); obs.observe(vid);
         var info = el('div', 'tv-infos'); info.appendChild(el('strong', null, x.auteur_affiche || 'Vendeur MAKCISS')); info.appendChild(el('h3', null, x.titre));
-        if (x.legende) info.appendChild(el('p', null, x.legende));
+        if (window.MakTV) window.MakTV.detail(info, x.legende); else if (x.legende) info.appendChild(el('p', null, x.legende));
         if (x.produit_id) { var vp = el('a', 'bouton bouton-plein', 'Voir le produit'); vp.href = 'produit.html?id=' + x.produit_id; info.appendChild(vp); }
         carte.appendChild(info);
         var act = el('div', 'tv-actions');
-        var son = el('button', 'tv-bouton', '🔇'); son.type = 'button'; son.setAttribute('aria-label', 'Son');
+        var son = el('button', 'tv-bouton', '🔇'); son.type = 'button'; son.setAttribute('aria-label', 'Son de la vidéo');
         son.addEventListener('click', function () { sonOn = !sonOn; tvp.querySelectorAll('video').forEach(function (v) { v.muted = !sonOn; }); tvp.querySelectorAll('.tv-son-public').forEach(function (b) { b.textContent = sonOn ? '🔊' : '🔇'; }); });
         son.classList.add('tv-son-public'); act.appendChild(son);
         var lien = location.origin + '/tv.html?v=' + x.id;
-        var wa = el('a', 'tv-bouton', '↗'); wa.href = 'https://wa.me/?text=' + encodeURIComponent(x.titre + ' — MAXIS TV ' + lien); wa.target = '_blank'; wa.rel = 'noopener'; wa.setAttribute('aria-label', 'Partager sur WhatsApp'); act.appendChild(wa);
+        if (window.MakTV) {
+          var pt = window.MakTV.action('partager', 'Partager'); pt.addEventListener('click', function () { window.MakTV.partager(x.titre, lien); }); act.appendChild(pt);
+          var ins = el('a', 'tv-bouton tv-bouton-ico tv-inscrire'); ins.href = 'app.html#inscription'; ins.innerHTML = window.MakTV.ico('inscrire') + '<span class="tv-libelle">Inscription gratuite</span>'; ins.setAttribute('aria-label', 'Inscription gratuite'); act.appendChild(ins);
+        }
         act.appendChild(el('span', 'tv-vues', '♥ ' + x.nb_jaime + ' · 👁 ' + x.nb_vues));
         carte.appendChild(act); cartesV.push(carte);
       });

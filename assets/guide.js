@@ -1,7 +1,7 @@
 // Guide illustré MAKCISS CAPITAL : chaque étape = une image de téléphone + une phrase lue à voix haute.
 // Utilisé par la page publique « Comment faire » et par l'application (bouton « ? »).
 (function () {
-  var C = {nuit: '#0E1638', indigo: '#15204B', safran: '#E0A100', clair: '#FFF7E0', papier: '#F5F6FA', baobab: '#2E6B4F', gris: '#9AA3BF', ligne: '#D9DDEA', blanc: '#FFFFFF', rouge: '#C0392B'};
+  var C = {nuit: '#0E1638', indigo: '#15204B', safran: '#1B2150', clair: '#EEF0F6', papier: '#F5F6FA', baobab: '#3A4473', gris: '#9AA3BF', ligne: '#D9DDEA', blanc: '#FFFFFF', rouge: '#C0392B'};
 
   // ---------- Petits dessins ----------
   function tel(contenu, titre) {
@@ -137,15 +137,17 @@
       ['roles', 'Touchez « J’achète ».', 0], ['compte', 'Écrivez votre nom, votre email et un mot de passe. Touchez « Créer mon compte ».'],
       ['email', 'Ouvrez votre email et touchez le bouton pour confirmer.'], ['identite', 'Prenez en photo votre pièce d’identité, puis un selfie avec la pièce.'],
       ['attente', 'MAKCISS vérifie votre pièce. Ensuite votre compte s’ouvre.'], ['categories', 'Touchez l’image de ce que vous cherchez.'],
-      ['produit', 'Regardez le produit, le prix et les étoiles du vendeur. Touchez « Commander ».'], ['commander', 'Écrivez la quantité et votre adresse. Vous payez à la livraison ou avec le vendeur.'],
-      ['discuter', 'Parlez au vendeur : écrivez, envoyez une photo ou un message vocal.'], ['appel', 'Vous pouvez aussi l’appeler, avec ou sans vidéo.'],
+      ['categories', 'Vous ne trouvez pas ? Touchez « Je cherche » et écrivez ce que vous voulez : MAKCISS vous présente les vendeurs.'],
+      ['produit', 'Regardez le produit, le prix et les avis du vendeur. Touchez « + Panier » : vous pouvez ajouter plusieurs produits.'], ['commander', 'Ouvrez le panier et touchez « Commander tout ». Écrivez votre adresse. Vous payez à la livraison ou avec le vendeur.'],
+      ['discuter', 'Parlez au vendeur : écrivez, envoyez une photo ou un message vocal. Chaque message peut être lu à voix haute.'], ['appel', 'Vous pouvez aussi l’appeler, avec ou sans vidéo.'],
       ['livraison', 'Le livreur apporte la commande. Il prend une photo comme preuve.'], ['noter', 'Donnez des étoiles au vendeur.'],
       ['signaler', 'Un problème ou une arnaque ? Touchez « Signaler ». MAKCISS s’en occupe.']]},
     vendre: {titre: 'Vendre', etapes: [
       ['roles', 'Touchez « Je vends ».', 1], ['compte', 'Créez votre compte avec votre nom, votre email et un mot de passe.'],
       ['identite', 'Montrez votre pièce d’identité et faites un selfie avec elle.'], ['attente', 'MAKCISS vérifie. Ensuite vous pouvez vendre.'],
       ['photoProduit', 'Prenez votre produit en photo, bien éclairé et en entier.'], ['prix', 'Écrivez le nom, le prix et les pays où vous livrez. Touchez « Envoyer pour vérification ».'],
-      ['valide', 'Quand MAKCISS valide, votre produit apparaît au marché. Vous pouvez aussi faire une publicité.'],
+      ['valide', 'Quand MAKCISS valide, votre produit apparaît au marché et sur votre page boutique. Publiez aussi une vidéo sur MAXIS TV.'],
+      ['nouvelleCommande', 'Quand un acheteur cherche ce que vous vendez, MAKCISS vous le présente : vous recevez une notification.'],
       ['nouvelleCommande', 'Une commande arrive : touchez « Accepter ».'], ['discuter', 'Parlez au client pour préparer la livraison.'],
       ['livraison', 'Le livreur emporte le colis et le livre au client.']]},
     livrer: {titre: 'Livrer', etapes: [

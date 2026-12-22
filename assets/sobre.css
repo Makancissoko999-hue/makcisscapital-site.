@@ -1,0 +1,89 @@
+/* Site public, version sobre (décembre 2026) : comme l'application.
+   Un seul accent bleu nuit, fonds blancs ou gris très clair, icônes au trait, pas de dégradés de couleur. */
+:root{
+  --safran:#1B2150;--safran-clair:#EEF0F6;--baobab:#1B2150;--violet:#1B2150;--corail:#1B2150;
+  --degrade-safran:#1B2150;--degrade-nuit:#0E1638;
+}
+.ico-pro{display:block;flex:none}
+.bouton-plein{background:#1B2150;color:#fff;box-shadow:none}
+.bouton-plein:hover{background:#0E1433;color:#fff}
+.bouton-blanc{background:#fff;color:#1B2150;border:1px solid #fff}
+.bouton-blanc:hover{background:#EEF0F6;color:#1B2150}
+.bouton-contour{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.45)}
+.bouton-contour:hover{background:rgba(255,255,255,.08);color:#fff}
+.bouton,.bouton-blanc,.bouton-contour{display:inline-flex;align-items:center;gap:.5rem}
+.nav .nav-action{background:#fff;color:#1B2150}
+:focus-visible{outline-color:#3341D1}
+
+/* En-tête */
+.heros-sobre,.heros-marche{background:#0E1638!important;background-image:none!important}
+.heros-sobre .contenu{display:block;max-width:44rem}
+.heros-sobre .sur-titre{display:inline-flex;align-items:center;gap:.45rem;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);color:#E8EAF5}
+.heros-sobre h1{color:#fff}
+.heros-sobre .chapeau{color:#C9CEE3}
+.bouton-geant,.bouton-geant.acheter,.bouton-geant.vendre,.bouton-geant.livrer{background:#fff!important;color:#1B2150;border:1px solid #fff;box-shadow:none;border-radius:1rem}
+.bouton-geant:hover{background:#EEF0F6!important;transform:none}
+.bouton-geant .ico-pro{color:#1B2150}
+.boutons-heros{margin-top:1rem;gap:.6rem}
+.point-vivant,.point-direct{background:#7C86B8!important;box-shadow:none!important;animation:none!important}
+
+/* Acheteur : dites-nous ce que vous cherchez */
+.cherche-accueil{display:grid;grid-template-columns:auto 1fr auto;gap:1.2rem;align-items:center;background:#fff;border:1px solid var(--filet);border-radius:1.2rem;padding:1.4rem}
+.cherche-accueil h2{font-size:1.35rem;margin:0 0 .3rem}
+.cherche-accueil p{margin:0;color:var(--gris)}
+.cherche-ico{width:3.6rem;height:3.6rem;border-radius:1rem;background:#EEF0F6;color:#1B2150;display:grid;place-items:center}
+@media (max-width:40rem){.cherche-accueil{grid-template-columns:1fr}.cherche-accueil .bouton{justify-self:start}}
+
+/* Catégories : icônes au trait dans un carré gris */
+.tuile{border:1px solid var(--filet);box-shadow:none}
+.tuile:hover{border-color:#1B2150;box-shadow:none}
+.tuile-ico{width:3.4rem;height:3.4rem;border-radius:.9rem;background:#EEF0F6;color:#1B2150;display:grid;place-items:center}
+.tuile .picto,.tuile .tuile-ico{border:0!important;outline:0!important}
+
+/* Dans l'application */
+.fonctions-accueil{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:.8rem}
+.fonctions-accueil li{background:#fff;border:1px solid var(--filet);border-radius:1rem;padding:1rem;display:grid;gap:.35rem;align-content:start}
+.fonctions-accueil .ico-pro{color:#1B2150;margin-bottom:.2rem}
+.fonctions-accueil strong{font-family:var(--titre);font-size:1.02rem;color:#0E1638}
+.fonctions-accueil span{color:var(--gris);font-size:.92rem;line-height:1.4}
+@media (max-width:60rem){.fonctions-accueil{grid-template-columns:repeat(2,1fr)}}
+
+/* MAXIS TV */
+.section-tv-accueil{background:#0E1638;color:#fff}
+.tv-accueil h2{color:#fff}
+.tv-accueil p{color:#C9CEE3;max-width:36rem}
+.tv-accueil .sur-titre{display:inline-flex;align-items:center;gap:.45rem;color:#E8EAF5}
+
+/* Garanties */
+.garanties .ico-pro{color:#1B2150}
+.garanties li{background:#fff;border:1px solid var(--filet);border-radius:1rem;padding:1.1rem}
+
+/* Couleurs vives restantes : passées en sobre */
+.picto svg [fill="#E0A100"],.picto svg [fill="#2E6B4F"],.picto svg [fill="#FFF3D1"]{fill:#C9CEE3}
+.picto svg [stroke="#E0A100"]{stroke:#7C86B8}
+.etat-construction{color:#1B2150;background:#EEF0F6}
+.direct-pastille,.galerie-pastille{background:#EEF0F6!important;color:#1B2150!important}
+.onglets-guide button[aria-pressed="true"]{background:#EEF0F6;border-color:#1B2150;color:#1B2150}
+.onglets-guide button .ico-pro{margin:0 auto .3rem}
+/* Catégories : plus d'anneaux de couleur */
+.tuile svg,.tuile .picto,.tuile:nth-child(n) svg{box-shadow:none!important;background:none;padding:0;width:28px;height:28px;border-radius:0}
+.tuile:hover svg{transform:none}
+.tuile{background:#fff;border:1px solid var(--filet);border-radius:1rem;padding:.8rem .3rem}
+.tuile:hover{border:1px solid #1B2150}
+.tuile-ico{width:3rem;height:3rem}
+@media (max-width:30rem){.tuiles{grid-template-columns:repeat(3,1fr);gap:.5rem}.tuile span{font-size:.8rem}}
+/* Comment faire : le guide passe en sobre */
+.guide-num{color:#5A6485}
+.guide-points span.actif{background:#1B2150}
+.guide-boutons button,.guide-boutons .guide-voix,.guide-boutons .guide-suiv,.guide-boutons .guide-lecture{background:#fff;color:#1B2150;border:1px solid #C9CEE3;font-size:1.6rem}
+.guide-boutons .guide-suiv{background:#1B2150;color:#fff;border-color:#1B2150}
+.onglets-guide button{border:1px solid #D9DDEA}
+.onglets-guide button[aria-pressed="true"]{border-color:#1B2150;background:#EEF0F6}
+.guide-image [fill="#E0A100"]{fill:#1B2150}
+.guide-image [stroke="#E0A100"]{stroke:#1B2150}
+.guide-image [fill="#FFF7E0"],.guide-image [fill="#FFF3D1"]{fill:#EEF0F6}
+.guide-image [fill="#2E6B4F"]{fill:#3A4473}
+.guide-image [fill="#E3F1EA"]{fill:#EEF0F6}
+.guide.en-lecture .guide-image{box-shadow:inset 0 0 0 2px #1B2150}
+.guide-boutons button:focus-visible{outline-color:#3341D1}
+.tv-tete h1,.heros h1,.tete-page h1{background:none!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;color:#fff!important}

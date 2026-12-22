@@ -8,6 +8,14 @@ FORM = "app.html#inscription"
 SITE = "https://makcisscapital.com"
 EMAIL = "makancissoko999@gmail.com"
 
+# ---------- Icônes au trait : la même famille que l'application ----------
+import re as _re, json as _json0
+_SRC_APP = (RACINE / "assets" / "app.js").read_text(encoding="utf-8")
+ICONES_PRO = _json0.loads(_re.search(r"const ICONES_PRO = (\{.*?\});", _SRC_APP).group(1))
+def pro(nom, taille=24):
+    return (f'<svg class="ico-pro" viewBox="0 0 24 24" width="{taille}" height="{taille}" fill="none" stroke="currentColor" '
+            f'stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{ICONES_PRO[nom]}"/></svg>')
+
 # ---------- Visuels (SVG originaux) ----------
 LOGO = """<svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="9" fill="#E0A100"/><path d="M20 33V13" stroke="#0E1638" stroke-width="3.4" stroke-linecap="round"/><path d="M20 21l-8-7M20 17l8-7M20 26l7-5" stroke="#0E1638" stroke-width="3" stroke-linecap="round"/><circle cx="12" cy="14" r="2.6" fill="#0E1638"/><circle cx="28" cy="10" r="2.6" fill="#0E1638"/><circle cx="27" cy="21" r="2.6" fill="#0E1638"/></svg>"""
 
@@ -83,8 +91,11 @@ def picto(svg, taille=52):
 
 def tuiles_categories():
     return "\n".join(
-        f'<a class="tuile" href="catalogue.html?categorie={nom.replace(" ", "+")}">{picto(svg, 56)}<span>{court}</span></a>'
+        f'<a class="tuile" href="catalogue.html?categorie={nom.replace(" ", "+")}"><span class="tuile-ico">{pro(ICO_CATEGORIE.get(court, "boite"), 28)}</span><span>{court}</span></a>'
         for nom, court, svg in CATEGORIES_PICTOS)
+
+ICO_CATEGORIE = {"Nourriture": "bol", "Agriculture": "pousse", "Vêtements": "vetement", "Téléphones": "mobile", "Construction": "briques",
+                 "Machines": "engrenage", "Beauté": "flamme", "Voitures": "voiture", "Maison": "canape", "Autres": "boite"}
 
 
 PICTO_ETAPES = [
@@ -121,9 +132,9 @@ NAV = [
 def bloc_guide():
     return f"""<div class="bloc-guide" data-guide>
       <div class="onglets-guide" role="group" aria-label="Choisir un exemple">
-        <button type="button" data-parcours="acheter" aria-pressed="true">{picto(PICTO_ETAPES[1][0], 32)}J’achète</button>
-        <button type="button" data-parcours="vendre" aria-pressed="false">{picto(CATEGORIES_PICTOS[9][2], 32)}Je vends</button>
-        <button type="button" data-parcours="livrer" aria-pressed="false">{picto(PICTO_ETAPES[3][0], 32)}Je livre</button>
+        <button type="button" data-parcours="acheter" aria-pressed="true">{pro("sac", 26)}J’achète</button>
+        <button type="button" data-parcours="vendre" aria-pressed="false">{pro("boutique", 26)}Je vends</button>
+        <button type="button" data-parcours="livrer" aria-pressed="false">{pro("camion", 26)}Je livre</button>
       </div>
       <div class="zone-guide"></div>
       <noscript><p>Activez JavaScript pour voir les exemples en images.</p></noscript>
@@ -160,6 +171,7 @@ def page(fichier, titre, description, corps):
 <link rel="preload" href="assets/polices/atkinson-hyperlegible-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{A("polices/polices.css")}">
 <link rel="stylesheet" href="{A("style.css")}">
+<link rel="stylesheet" href="{A("sobre.css")}">
 </head>
 <body>
 <a class="lien-evitement" href="#principal">Aller au contenu</a>
@@ -273,38 +285,78 @@ def cartes_branches():
 # ---------- Pages ----------
 PAGES = {}
 
+FONCTIONS_ACCUEIL = [
+    ("chariot", "Un panier, plusieurs produits", "Ajoutez plusieurs produits, de plusieurs vendeurs, et commandez en une fois."),
+    ("loupe", "Dites ce que vous cherchez", "Écrivez votre besoin : MAKCISS vous présente les vendeurs qui l’ont."),
+    ("ecran", "MAXIS TV", "Les vidéos du marché : produits, conseils, nouveautés. J’aime et commentaires."),
+    ("bulle", "Messages et appels", "Photos, vocaux, appels. Chaque message peut être lu à voix haute."),
+    ("camion", "Livraison suivie", "Le livreur confirme la livraison par une photo, étape par étape."),
+    ("boutique", "Boutiques notées", "Chaque vendeur a sa page, avec ses produits et les avis des clients."),
+    ("billet", "Votre argent reste à vous", "MAKCISS ne garde jamais l’argent. Chaque paiement est tracé, sans retouche possible."),
+    ("globe", "En trois langues", "Français, espagnol et anglais, avec les prix dans votre monnaie."),
+]
+
+def fonctions_accueil():
+    return "\n      ".join(f'<li>{pro(ic, 26)}<strong>{t}</strong><span>{x}</span></li>' for ic, t, x in FONCTIONS_ACCUEIL)
+
 PAGES["index.html"] = ("MAKCISS CAPITAL — le marché mondial sans stock",
 "Achetez et vendez dans le monde entier : vendeurs vérifiés, messagerie, appels et livraison suivie. Inscription gratuite.",
-f"""<section class="heros heros-marche">
+f"""<section class="heros heros-marche heros-sobre">
   <div class="contenu">
     <div>
-      <p class="sur-titre"><span class="point-vivant"></span> Le marché est ouvert, partout dans le monde</p>
+      <p class="sur-titre">{pro("globe", 18)} Le marché est ouvert, partout dans le monde</p>
       <h1>Le marché du monde, dans votre téléphone.</h1>
-      <p class="chapeau">Achetez, vendez, livrez. Vendeurs vérifiés, discussion directe et livraison suivie.</p>
+      <p class="chapeau">Achetez, vendez, livrez. Vendeurs vérifiés, discussion directe, livraison suivie. Inscription gratuite.</p>
       <div class="boutons boutons-geants">
-        <a class="bouton-geant acheter" href="catalogue.html">{picto(PICTO_ETAPES[1][0], 44)}<span>J’achète</span></a>
-        <a class="bouton-geant vendre" href="app.html#inscription-vendeur">{picto(CATEGORIES_PICTOS[9][2], 44)}<span>Je vends</span></a>
-        <a class="bouton-geant livrer" href="livrer.html">{picto(PICTO_ETAPES[3][0], 44)}<span>Je livre</span></a>
+        <a class="bouton-geant" href="catalogue.html">{pro("sac", 30)}<span>J’achète</span></a>
+        <a class="bouton-geant" href="app.html#inscription-vendeur">{pro("boutique", 30)}<span>Je vends</span></a>
+        <a class="bouton-geant" href="livrer.html">{pro("camion", 30)}<span>Je livre</span></a>
       </div>
-    </div>
-    <div class="collage" aria-hidden="true">
-      <figure class="c1"><img src="https://images.unsplash.com/photo-1644377949116-c4a6b529241c?w=700&amp;q=72&amp;fm=jpg&amp;fit=crop&amp;auto=format" alt="" width="700" height="510"></figure>
-      <figure class="c2"><img src="https://images.unsplash.com/photo-1634671494478-18ae96453241?w=500&amp;q=72&amp;fm=jpg&amp;fit=crop&amp;auto=format" alt="" width="500" height="750"></figure>
-      <figure class="c3"><img src="https://images.unsplash.com/photo-1756752945253-d82a638c2d51?w=600&amp;q=72&amp;fm=jpg&amp;fit=crop&amp;auto=format" alt="" width="600" height="400"></figure>
-      <figure class="c4"><img src="https://images.unsplash.com/photo-1757281096712-d0c9fb17d608?w=500&amp;q=72&amp;fm=jpg&amp;fit=crop&amp;auto=format" alt="" width="500" height="500"></figure>
-      <span class="bulle bulle-verif">✓ Vendeur vérifié</span>
-      <span class="bulle bulle-prix">18 500 XOF</span>
-      <span class="bulle bulle-livre">Livré · photo du livreur</span>
+      <div class="boutons boutons-heros">
+        <a class="bouton bouton-blanc" href="app.html#inscription">{pro("personne", 20)} Inscription gratuite</a>
+        <a class="bouton bouton-contour" href="app.html">{pro("sortie", 20)} J’ai déjà un compte</a>
+      </div>
     </div>
   </div>
 </section>
 
 <section class="section">
+  <div class="contenu cherche-accueil">
+    <div class="cherche-ico">{pro("loupe", 34)}</div>
+    <div>
+      <h2>Acheteur : dites-nous ce que vous cherchez</h2>
+      <p>Un produit, une quantité, un pays de livraison. MAKCISS cherche et vous présente les vendeurs qui l’ont. C’est gratuit.</p>
+    </div>
+    <a class="bouton bouton-plein" href="acheter.html">{pro("stylo", 20)} Écrire ma demande</a>
+  </div>
+</section>
+
+<section class="section section-claire">
   <div class="contenu">
     <h2 class="titre-section-picto">Que cherchez-vous ?</h2>
     <nav class="tuiles" aria-label="Catégories">
       {tuiles_categories()}
     </nav>
+  </div>
+</section>
+
+<section class="section">
+  <div class="contenu">
+    <div class="ligne-titre"><h2>Dans l’application</h2><a class="lien-fort" href="app.html#inscription">S’inscrire</a></div>
+    <ul class="fonctions-accueil">
+      {fonctions_accueil()}
+    </ul>
+  </div>
+</section>
+
+<section class="section section-tv-accueil">
+  <div class="contenu tv-accueil">
+    <div>
+      <p class="sur-titre">{pro("ecran", 18)} MAXIS TV</p>
+      <h2>Le marché en vidéo</h2>
+      <p>Des vidéos courtes : comment acheter, comment vendre, comment livrer, et les produits du monde entier.</p>
+      <div class="boutons"><a class="bouton bouton-blanc" href="tv.html">{pro("ecran", 20)} Regarder MAXIS TV</a></div>
+    </div>
   </div>
 </section>
 
@@ -344,8 +396,8 @@ f"""<section class="heros heros-marche">
 
 <section class="section" id="comment">
   <div class="contenu">
-    <div class="ligne-titre"><h2>Regardez comment faire</h2><a class="lien-fort" href="comment-faire.html">Plein écran</a></div>
-    <p class="intro-guide">Les images défilent toutes seules. Touchez ‹ ou › pour aller à votre rythme.</p>
+    <div class="ligne-titre"><h2>Comment faire</h2><a class="lien-fort" href="comment-faire.html">Plein écran</a></div>
+    <p class="intro-guide">Choisissez : acheter, vendre ou livrer. Les images défilent toutes seules.</p>
     {bloc_guide()}
   </div>
 </section>
@@ -353,10 +405,10 @@ f"""<section class="heros heros-marche">
 <section class="section section-claire">
   <div class="contenu">
     <ul class="garanties">
-      <li>{picto('<path d="M26 6l16 6v12c0 10-7 18-16 22-9-4-16-12-16-22V12z" fill="#2E6B4F"/><path d="M18 26l6 6 11-12" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>', 48)}<strong>Vendeurs vérifiés</strong><span>Identité contrôlée avant toute vente.</span></li>
-      <li>{picto('<rect x="8" y="14" width="36" height="24" rx="4" fill="#15204B"/><path d="M8 20h36" stroke="#E0A100" stroke-width="4"/><path d="M14 31h10" stroke="#E0A100" stroke-width="3" stroke-linecap="round"/>', 48)}<strong>Argent protégé</strong><span>Nous ne gardons jamais votre argent.</span></li>
-      <li>{picto(PICTO_ETAPES[2][0], 48)}<strong>Discussion directe</strong><span>Messages, photos, vocaux et appels.</span></li>
-      <li>{picto(PICTO_ETAPES[3][0], 48)}<strong>Livraison suivie</strong><span>Confirmée par une photo du livreur.</span></li>
+      <li>{pro("bouclier", 34)}<strong>Vendeurs vérifiés</strong><span>Identité contrôlée avant toute vente.</span></li>
+      <li>{pro("billet", 34)}<strong>Argent protégé</strong><span>Nous ne gardons jamais votre argent.</span></li>
+      <li>{pro("bulle", 34)}<strong>Discussion directe</strong><span>Messages, photos, vocaux et appels.</span></li>
+      <li>{pro("camion", 34)}<strong>Livraison suivie</strong><span>Confirmée par une photo du livreur.</span></li>
     </ul>
   </div>
 </section>
@@ -503,7 +555,24 @@ f"""{tete("Dites-nous ce que vous cherchez", "Un produit, une quantité, un budg
 
 PAGES["vendre.html"] = ("Vendre — MAKCISS CAPITAL",
 "Devenez vendeur partenaire : vous gardez votre stock, nous vous amenons des acheteurs du monde entier, contre une commission sur les ventes réelles.",
-f"""{tete("Vendez plus loin, sans changer votre façon de travailler", "Vous gardez votre stock, vos prix et votre livraison. Nous présentons vos produits aux acheteurs qui les cherchent.", BOUTONS_DEMANDE)}
+f"""{tete("Votre boutique, ouverte au monde entier", "Publiez vos produits, recevez les demandes des acheteurs et les achats publics de votre secteur. Vous gardez votre stock, vos prix et votre livraison.", BOUTONS_DEMANDE)}
+<section class="section">
+  <div class="contenu">
+    <div class="ligne-titre"><h2>Vos outils de vendeur</h2><a class="lien-fort" href="app.html#inscription-vendeur">Créer ma boutique</a></div>
+    <ul class="fonctions-accueil">
+      {"".join(f'<li>{pro(ic, 26)}<strong>{t}</strong><span>{x}</span></li>' for ic, t, x in [
+        ("boutique", "Votre page boutique", "Vos produits, votre note et les avis de vos clients, sur une page à vous."),
+        ("photo", "Produit publié en quelques gestes", "Photos, prix, quantités et pays de livraison. Vérifié avant d’être visible."),
+        ("loupe", "Les demandes des acheteurs", "Quand un acheteur écrit ce qu’il cherche et que vous l’avez, MAKCISS vous le présente."),
+        ("batiment", "Les achats publics de votre secteur", "Nos agents repèrent chaque jour des administrations qui achètent ce que vous vendez."),
+        ("ecran", "Vos vidéos sur MAXIS TV", "Publiez des vidéos de vos produits, liées à votre fiche produit."),
+        ("bulle", "Messages, vocaux et appels", "Discutez directement avec vos clients, dans l’application."),
+        ("chariot", "Commandes groupées", "Un client peut commander plusieurs de vos produits en une fois."),
+        ("billet", "Vous encaissez directement", "MAKCISS ne garde jamais l’argent ; la commission ne porte que sur les ventes réelles."),
+      ])}
+    </ul>
+  </div>
+</section>
 <section class="section section-direct" id="marche-direct" aria-busy="true">
   <div class="contenu">
     <p class="direct-pastille"><span class="point-direct"></span> En direct</p>

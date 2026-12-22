@@ -11,7 +11,7 @@ RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 A = os.path.join(RACINE, "assets")
 SORTIE = os.path.join(A, "min")
 FICHIERS = ["app.js", "site.js", "langues.js", "tvfil.js", "guide.js", "exemples.js", "installer.js", "categories.js", "config.js",
-            "app.css", "theme.css", "style.css", "polices/polices.css"]
+            "app.css", "theme.css", "style.css", "sobre.css", "polices/polices.css"]
 
 def esbuild(entree, sortie):
     module = entree.endswith("app.js")
