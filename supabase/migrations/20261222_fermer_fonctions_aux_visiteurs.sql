@@ -1,0 +1,3 @@
+-- 22/12/2026 (appliqué en direct, migration fermer_fonctions_aux_visiteurs) : 19 fonctions qui exigent une connexion ne sont plus
+-- appelables par un visiteur (anon) ; pays_fournisseur réservée au serveur ; search_path fixé sur 5 fonctions utilitaires.
+-- Restent ouvertes aux visiteurs, volontairement : est_fondateur et dans_conversation (règles d'accès), confiance_compte (badge vendeur).
