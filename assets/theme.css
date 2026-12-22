@@ -702,3 +702,9 @@ main:has(.assist){padding-bottom:0}
 .equipe-bulle{margin:0;display:grid;gap:.15rem;background:#F4F5F9;border-radius:.9rem;padding:.7rem .85rem;overflow-wrap:anywhere}.equipe-bulle small{color:#5B6186}
 
 .bloc-appel{background:#F4F5F9;border-radius:.9rem;padding:.8rem;display:grid;gap:.5rem;margin:.6rem 0}.bloc-appel p{margin:0;overflow-wrap:anywhere}.bloc-appel summary{cursor:pointer;font-weight:700}
+
+/* Agent CJ */
+.bloc-cj{border-top:1px solid #E3E6EF;padding-top:.9rem}.cj-etapes{list-style:none;margin:0;padding:0;display:grid;gap:.6rem}.cj-etapes li{display:grid;grid-template-columns:auto 1fr;gap:.7rem;align-items:center}
+.cj-liste{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr));gap:.8rem}.cj-produit{border:1px solid #E3E6EF;border-radius:1rem;overflow:hidden;display:grid;align-content:start}.cj-produit>img,.cj-vide{width:100%;aspect-ratio:4/3;object-fit:contain;background:#F4F5F9;display:grid;place-items:center}.cj-produit>div{padding:.9rem;min-width:0}
+.cj-compte{list-style:none;margin:0;padding:0;display:grid;gap:.4rem}.cj-compte li{display:grid;grid-template-columns:1fr auto;gap:.6rem;align-items:center}.cj-compte input{max-width:6.5rem}.grille-programmes .carte-programme:has(.bloc-cj){grid-column:1/-1}
+.cj-produit input{font:inherit;padding:.65rem .75rem;border:1.5px solid #C9CEDD;border-radius:.7rem;background:#fff;color:#1B2150;width:100%;box-sizing:border-box}

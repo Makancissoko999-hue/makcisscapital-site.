@@ -3885,7 +3885,7 @@ function blocVideosIA() {
 // Chaque programme : son icône, son lien d'inscription OFFICIEL, l'accès à son espace. Une fois inscrit, le fondateur colle
 // ses liens de produits à commission : ils sont publiés dans le catalogue, et l'usine en fait des vidéos publicitaires.
 const PROGRAMMES = [
-  {code: 'tiktok-shop', nom: 'TikTok Shop', ico: '🎵', fond: '#111', groupe: 'Réseaux sociaux qui vendent', plateforme: 'tiktok', quoi: 'Vendez les produits des marques dans vos vidéos TikTok : commission sur chaque vente.', note: 'Programme créateurs : un nombre minimum d’abonnés est demandé (souvent 1 000).', inscrire: 'https://business.tiktokshop.com/', espace: 'https://www.tiktok.com/'},
+  {code: 'tiktok-shop', nom: 'TikTok Shop', ico: '🎵', fond: '#111', groupe: 'Réseaux sociaux qui vendent', plateforme: 'tiktok', quoi: 'Vendez les produits des marques dans vos vidéos TikTok : commission sur chaque vente.', note: 'TikTok demande une pièce d’identité et des documents d’entreprise. À faire plus tard, quand vous serez déclaré.', inscrire: 'https://business.tiktokshop.com/', espace: 'https://www.tiktok.com/'},
   {code: 'amazon-fr', nom: 'Amazon Partenaires (France)', ico: '📦', fond: '#232F3E', groupe: 'Grands marchés', plateforme: 'autre', quoi: 'Partagez des liens de produits Amazon : commission sur les achats.', inscrire: 'https://partenaires.amazon.fr/', espace: 'https://partenaires.amazon.fr/home'},
   {code: 'amazon-es', nom: 'Amazon Afiliados (Espagne)', ico: '📦', fond: '#37475A', groupe: 'Grands marchés', plateforme: 'autre', quoi: 'Le même programme pour les clients d’Espagne.', inscrire: 'https://afiliados.amazon.es/', espace: 'https://afiliados.amazon.es/home'},
   {code: 'aliexpress', nom: 'AliExpress Portals', ico: '🛒', fond: '#E43225', groupe: 'Grands marchés', plateforme: 'autre', quoi: 'Des millions de produits livrés partout : liens à commission.', inscrire: 'https://portals.aliexpress.com/', espace: 'https://portals.aliexpress.com/'},
@@ -3895,6 +3895,45 @@ const PROGRAMMES = [
   {code: 'awin', nom: 'Awin (milliers de marques)', ico: '🌐', fond: '#3B4BD8', groupe: 'Réseaux de marques', plateforme: 'autre', quoi: 'Un seul compte pour rejoindre les programmes de milliers de marques.', inscrire: 'https://www.awin.com/', espace: 'https://ui.awin.com/'},
   {code: 'shopify', nom: 'Shopify Affiliés', ico: '🛍️', fond: '#5E8E3E', groupe: 'Réseaux de marques', plateforme: 'shopify', quoi: 'Commission quand un commerçant ouvre sa boutique Shopify grâce à vous.', inscrire: 'https://www.shopify.com/affiliates', espace: 'https://app.impact.com/'},
 ];
+// CJ Dropshipping en français : l'agent cherche et compte, vous décidez
+function blocCJ() {
+  const z = h('div', {class: 'bloc-cj pile'}, h('p', {class: 'meta'}, 'Chargement…'));
+  const eur = n => argent(n, 'EUR');
+  async function charger() {
+    const {data: d, error} = await sb.rpc('cj_fondateur');
+    if (error) return z.replaceChildren(alerte(erreurLisible(error)));
+    if (!d.cle) return z.replaceChildren(formCle());
+    const props = d.produits.filter(p => p.statut === 'propose'), pub = d.produits.filter(p => p.statut === 'publie');
+    z.replaceChildren(...[h('div', {class: 'bloc-tete'}, h('strong', {}, 'Agent CJ'), h('span', {class: 'pastille-resume'}, pub.length + ' en vente · ' + props.length + ' à choisir')),
+      h('p', {class: 'meta'}, (d.agent || {}).resultat || ''), d.agent && d.agent.statut !== 'ok' ? alerte(/1600001|clé|key/i.test(d.agent.resultat) ? 'CJ refuse la clé : recopiez-la en entier.' : 'L’agent n’a pas pu finir. Il réessaie tout seul dans quelques heures.') : null,
+      props.length ? h('p', {class: 'aide'}, 'Publiez seulement si vous êtes prêt à livrer : quand un client achète, vous êtes le vendeur. Vous payez CJ, CJ expédie. Commandez d’abord un exemplaire pour vérifier la qualité.') : h('p', {class: 'meta'}, 'Les produits arrivent ici après le premier passage de l’agent (environ 2 minutes).'),
+      h('div', {class: 'cj-liste'}, [...props, ...pub].map(carteCJ)),
+      h('div', {class: 'actions'}, h('button', {type: 'button', class: 'bouton bouton-petit', onclick: charger}, iconePro('actualiser'), 'Actualiser'),
+        h('button', {type: 'button', class: 'bouton bouton-petit', onclick: async () => { if (!confirm('Effacer la clé CJ ? L’agent s’arrêtera.')) return; const {error: e} = await sb.rpc('cj_oublier_cle'); if (e) return toast(erreurLisible(e)); charger(); }}, iconePro('corbeille'), 'Effacer la clé'))].filter(Boolean));
+  }
+  function carteCJ(p) {
+    const m = h('div'), titre = h('input', {maxlength: 140, value: p.titre, 'aria-label': 'Nom du produit'}), prix = h('input', {type: 'number', step: '0.01', min: 1, value: p.prix_conseille, 'aria-label': 'Prix de vente en euros'}), reste = h('strong', {});
+    const calc = () => { const v = Number(prix.value) / 1.21 - p.cout_eur; reste.textContent = eur(Math.round(v * 100) / 100); reste.style.color = v > 0 ? '' : '#9A1F2B'; }; prix.addEventListener('input', calc); calc();
+    const ecarter = async () => { if (p.statut === 'publie' && !confirm('Retirer ce produit de la vente ?')) return; const {error} = await sb.rpc('cj_ecarter', {p_pid: p.pid}); if (error) return m.replaceChildren(alerte(erreurLisible(error))); charger(); };
+    return h('article', {class: 'cj-produit'}, p.image ? h('img', {src: p.image, alt: '', loading: 'lazy'}) : h('span', {class: 'cj-vide'}, iconePro('image')),
+      h('div', {class: 'pile'}, p.statut === 'publie' ? h('strong', {}, p.titre) : titre,
+        h('ul', {class: 'cj-compte'}, h('li', {}, h('span', {}, 'Vous payez (produit + transport)'), h('strong', {}, eur(p.cout_eur))), p.statut === 'publie' ? null : h('li', {}, h('span', {}, 'Le client paie'), prix), p.statut === 'publie' ? null : h('li', {}, h('span', {}, 'Il reste, TVA enlevée'), reste)),
+        h('p', {class: 'meta'}, 'Stock ' + ({ES: 'Espagne', FR: 'France', DE: 'Allemagne'}[p.entrepot] || p.entrepot) + ' : ' + p.stock + ' · livré en ' + ({ES: 'Espagne', FR: 'France'}[p.destination] || p.destination) + (p.delai ? ' en ' + p.delai + ' jours' : '')), m,
+        h('div', {class: 'actions'}, p.statut === 'publie' ? h('a', {class: 'bouton bouton-petit', href: 'produit.html?id=' + p.produit_id, target: '_blank', rel: 'noopener'}, iconePro('oeil'), 'Voir') : h('button', {type: 'button', class: 'bouton bouton-petit bouton-plein', onclick: async () => {
+            if (!confirm('Mettre en vente à ' + eur(Number(prix.value)) + ' ?')) return;
+            const {error} = await sb.rpc('cj_publier', {p_pid: p.pid, p_titre: titre.value, p_prix: Number(prix.value)}); if (error) return m.replaceChildren(alerte(erreurLisible(error))); toast('Produit en vente'); charger();
+          }}, iconePro('ok'), 'Mettre en vente'), h('button', {type: 'button', class: 'bouton bouton-petit', onclick: ecarter}, iconePro('croix'), p.statut === 'publie' ? 'Retirer' : 'Non'))));
+  }
+  function formCle() {
+    const cle = h('input', {type: 'password', autocomplete: 'off', required: true, placeholder: 'Collez la clé ici', 'aria-label': 'Clé CJ'}), m = h('div');
+    const etape = (n, ...x) => h('li', {}, h('span', {class: 'chemin-num'}, String(n)), h('span', {}, ...x));
+    return h('form', {class: 'form', onsubmit: async e => { e.preventDefault(); const {error} = await sb.rpc('cj_enregistrer_cle', {p_cle: cle.value}); cle.value = ''; if (error) return m.replaceChildren(alerte(erreurLisible(error))); toast('Clé enregistrée : l’agent commence'); charger(); }},
+      h('strong', {}, 'Laissez l’agent travailler dans CJ à votre place'), h('p', {class: 'meta'}, 'Il lui faut une clé. Vous la copiez une seule fois. Le site CJ est en anglais : cherchez exactement les mots en gras.'),
+      h('ol', {class: 'cj-etapes'}, etape(1, h('a', {href: 'https://www.cjdropshipping.com/my.html#/authorize/API', target: '_blank', rel: 'noopener'}, 'Ouvrir la page des clés CJ'), ' et connectez-vous.'), etape(2, 'Touchez ', h('strong', {}, 'API Key'), ', puis ', h('strong', {}, 'Add API'), ' ou ', h('strong', {}, 'Generate'), '.'), etape(3, 'Touchez ', h('strong', {}, 'Copy'), '.'), etape(4, 'Revenez ici et collez.')),
+      cle, m, h('button', {type: 'submit', class: 'bouton bouton-plein'}, iconePro('cle'), 'Donner la clé à l’agent'), h('p', {class: 'aide'}, 'La clé est gardée chiffrée et ne s’affiche plus jamais. Ne l’envoyez à personne, même pas dans un message à Claude. L’agent cherche seulement : il n’achète rien et ne paie rien.'));
+  }
+  charger(); return z;
+}
 function blocRevenus() {
   const zone = h('div', {class: 'pile'});
   async function charger() {
@@ -3946,7 +3985,7 @@ function blocRevenus() {
         statut !== 'inscrit' ? h('a', {class: 'bouton bouton-petit bouton-plein', href: p.inscrire, target: '_blank', rel: 'noopener'}, '📝 S’inscrire') : null,
         h('a', {class: 'bouton bouton-petit bouton-indigo', href: p.espace, target: '_blank', rel: 'noopener'}, '🔑 Mon espace'),
         statut !== 'inscrit' ? h('button', {class: 'bouton bouton-petit', type: 'button', onclick: marquer}, '✅ Je suis inscrit') : null),
-      statut === 'inscrit' && e.partenaire_id ? h('details', {class: 'ajout-lien'}, h('summary', {}, '➕ Ajouter un produit à commission'), formLien()) : null);
+      p.code === 'cj-dropshipping' && statut === 'inscrit' ? blocCJ() : statut === 'inscrit' && e.partenaire_id ? h('details', {class: 'ajout-lien'}, h('summary', {}, '➕ Ajouter un produit à commission'), formLien()) : null);
   }
   charger();
   // Toutes les portes de revenus d'un coup d'œil : ce qui est dû et ce qui est encaissé, chaque monnaie à part
