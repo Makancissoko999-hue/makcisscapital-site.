@@ -1,0 +1,1 @@
+-- 22/12/2026 : produits.quantite_min (vente en gros) ; trigger quantite_minimale refuse une commande sous le minimum.

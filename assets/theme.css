@@ -664,3 +664,4 @@ main:has(.assist){padding-bottom:0}
 .accueil-tuile-ico{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--espace-clair);color:var(--espace);margin-bottom:.2rem}
 .accueil-tuile-ico svg{width:22px;height:22px}
 .accueil-etapes ol{margin:.4rem 0 0;padding-left:1.2rem;display:grid;gap:.3rem;color:#3A4473}
+.badge-gros{display:inline-block;margin-top:.2rem;font-size:.72rem;font-weight:700;color:#2F3542;background:#ECEDF0;border-radius:99px;padding:.15rem .5rem}

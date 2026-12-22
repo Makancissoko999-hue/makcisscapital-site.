@@ -130,6 +130,30 @@ function boutonLire(texte) {
   return b;
 }
 window.addEventListener('hashchange', () => { if ('speechSynthesis' in window) speechSynthesis.cancel(); });
+// Écrans vides : chaque espace a son propre message (un propriétaire ne voit jamais « Vos achats arrivent ici »)
+function videEspace(ecran) {
+  const lien = (href, t) => h('a', {class: 'bouton bouton-plein', href}, t);
+  const V = {
+    commandes: {
+      acheteur: ['🛍️', 'Vos achats arrivent ici', [['🛍️', 'Choisissez un produit'], ['🛒', 'Commandez'], ['🚚', 'Suivez la livraison']], lien('#catalogue', '🛍️ Aller au marché')],
+      vendeur: ['📦', 'Vos ventes arrivent ici', [['📸', 'Publiez un produit'], ['🔔', 'Un client commande'], ['👍', 'Acceptez la commande']], lien('#vendre', '➕ Ajouter un produit')],
+      fournisseur: ['🏭', 'Vos commandes en gros arrivent ici', [['🏭', 'Ajoutez votre catalogue'], ['🔔', 'Un acheteur commande'], ['👍', 'Acceptez la commande']], lien('#vendre', '➕ Ajouter au catalogue')],
+      partenaire: ['🤝', 'Vos commandes arrivent ici', [['🤝', 'MAKCISS vous présente des affaires'], ['🛒', 'Vous commandez si besoin'], ['🚚', 'Suivez la livraison']], lien('#affaires', '🤝 Mes affaires')],
+      livreur: ['🛵', 'Vos courses arrivent ici', [['📍', 'Une commande près de vous'], ['📦', 'Récupérez le colis'], ['📸', 'Livrez et prenez la photo']], null],
+      proprietaire: ['📦', 'Aucune commande sur le marché pour l’instant', [['🏷️', 'Les vendeurs publient'], ['🔔', 'Les clients commandent'], ['👁', 'Vous suivez tout ici']], lien('#prive', '🔒 Mon espace privé')],
+    },
+    messages: {
+      acheteur: ['💬', 'Vos discussions arrivent ici', [['🛍️', 'Ouvrez un produit'], ['💬', 'Touchez « Écrire »'], ['🤝', 'Le vendeur vous répond']], lien('#catalogue', '🛍️ Aller au marché')],
+      vendeur: ['💬', 'Vos discussions arrivent ici', [['🏷️', 'Un client voit votre produit'], ['💬', 'Il vous écrit'], ['🔔', 'Vous répondez ici']], lien('#vendre', '🏷️ Mes produits')],
+      fournisseur: ['💬', 'Vos discussions arrivent ici', [['🏭', 'Un acheteur voit votre catalogue'], ['💬', 'Il vous écrit'], ['🔔', 'Vous répondez ici']], lien('#vendre', '🏭 Mon catalogue')],
+      partenaire: ['💬', 'Vos discussions arrivent ici', [['🤝', 'MAKCISS vous présente un membre'], ['💬', 'Vous discutez ici'], ['✍️', 'Vous décidez ensemble']], lien('#affaires', '🤝 Mes affaires')],
+      livreur: ['💬', 'Vos discussions arrivent ici', [['📦', 'Une course vous est confiée'], ['💬', 'Le client ou le vendeur vous écrit'], ['📍', 'Vous vous retrouvez']], lien('#commandes', '🛵 Mes courses')],
+      proprietaire: ['💬', 'Aucune discussion pour l’instant', [['💬', 'Les membres vous écrivent ici'], ['🆘', 'Les questions à l’Assistance sont dans Privé'], ['🔔', 'Vous êtes prévenu']], lien('#prive/assistance', '🆘 Questions des membres')],
+    },
+  };
+  const [ico, titre, etapes, action] = (V[ecran] || {})[espace()] || V[ecran].acheteur;
+  return videIcones(ico, titre, etapes, action);
+}
 function videIcones(ico, titre, etapes, action) {
   return h('div', {class: 'vide-icones carte'}, h('span', {class: 'vide-ico', 'aria-hidden': 'true'}, ico), h('strong', {}, titre),
     h('ol', {class: 'etapes-vide'}, etapes.map(([i, t], k) => h('li', {}, h('span', {class: 'etape-ico', 'aria-hidden': 'true'}, i), h('span', {}, (k + 1) + '. ' + t)))), action || null);
@@ -439,7 +463,7 @@ async function vueCatalogue() {
     debutant.replaceChildren(h('button', {class: 'bandeau-debutant', type: 'button', onclick: () => ouvrirGuide(cle)}, h('span', {class: 'grand-picto petit'}, icone('aide')), h('span', {}, texte), h('strong', {}, '›')));
   })();
   async function charger() {
-    let req = sb.from('produits').select('id,titre,prix,prix_barre,devise,unite,photos,categorie,pays_livraison,vendeur_id').eq('statut', 'publie').limit(60);
+    let req = sb.from('produits').select('id,titre,prix,prix_barre,devise,unite,photos,categorie,pays_livraison,vendeur_id,quantite_min').eq('statut', 'publie').limit(60);
     req = tri.value === 'prix_asc' ? req.order('prix', {ascending: true}) : tri.value === 'prix_desc' ? req.order('prix', {ascending: false}) : req.order('cree_le', {ascending: false});
     if (paysF.value.trim()) req = req.contains('pays_livraison', [paysF.value.trim()]);
     if (promoF.firstChild.checked) req = req.not('prix_barre', 'is', null);
@@ -463,7 +487,7 @@ async function vueCatalogue() {
     liste.replaceChildren(...data.map(p => h('a', {class: 'produit', href: '#produit/' + p.id},
       h('div', {class: 'produit-image'}, p.photos[0] ? h('img', {src: photoPublique(p.photos[0]), alt: '', loading: 'lazy', decoding: 'async'}) : 'Pas de photo', p.photos[0] && /\/ia-/.test(p.photos[0]) ? h('span', {class: 'marque-ia'}, 'Illustration IA') : null, remise(p) ? h('span', {class: 'badge-promo'}, '-' + remise(p) + ' %') : null,
         moi.role !== 'fondateur' && p.vendeur_id !== moi.id ? boutonPanierRapide(() => ajouterAuPanier(p.id)) : null),
-      h('div', {class: 'produit-corps'}, h('h3', {}, p.titre), h('span', {class: 'prix'}, argent(p.prix, p.devise), h('span', {class: 'meta'}, ' / ' + p.unite)), remise(p) ? h('s', {class: 'prix-barre'}, argent(p.prix_barre, p.devise)) : null,
+      h('div', {class: 'produit-corps'}, h('h3', {}, p.titre), h('span', {class: 'prix'}, argent(p.prix, p.devise), h('span', {class: 'meta'}, ' / ' + p.unite)), (p.quantite_min || 1) > 1 ? h('span', {class: 'badge-gros'}, 'En gros · min. ' + p.quantite_min + ' ' + p.unite) : null, remise(p) ? h('s', {class: 'prix-barre'}, argent(p.prix_barre, p.devise)) : null,
         h('span', {class: 'meta'}, p.categorie + (p.pays_livraison.length ? ' · livre : ' + p.pays_livraison.join(', ') : ''))))),
       ...partenairesP.map(x => h('button', {class: 'produit produit-partenaire', type: 'button', 'aria-label': x.titre + ', vendu par ' + (x.partenaire_nom || 'un partenaire'), onclick: async () => {
         const fen = window.open('', '_blank');
@@ -518,6 +542,8 @@ function blocCommentaires(cible) {
     }}, champ, msg, h('button', {class: 'bouton bouton-petit bouton-indigo', type: 'submit'}, '📨 Publier')), liste);
 }
 async function ajouterAuPanier(produitId, quantite = 1) {
+  const {data: pr} = await sb.from('produits').select('quantite_min').eq('id', produitId).maybeSingle();
+  quantite = Math.max(quantite, (pr && pr.quantite_min) || 1);
   const {data: deja} = await sb.from('panier').select('quantite').eq('profil_id', moi.id).eq('produit_id', produitId).maybeSingle();
   const {error} = deja ? await sb.from('panier').update({quantite: deja.quantite + quantite}).eq('profil_id', moi.id).eq('produit_id', produitId)
     : await sb.from('panier').insert({profil_id: moi.id, produit_id: produitId, quantite});
@@ -534,7 +560,7 @@ function etapesAchat(actuelle) {
 async function vuePanier() {
   const zone = h('div', {class: 'pile'}), msg = h('div');
   coque('catalogue', [h('div', {class: 'titre-vue'}, h('h1', {}, '🛒 Mon panier'), h('a', {class: 'bouton bouton-petit bouton-indigo', href: '#catalogue'}, '← Continuer mes achats')), etapesAchat(0), msg, zone]);
-  const {data, error} = await sb.from('panier').select('quantite, produit:produits(id, titre, prix, devise, unite, photos, vendeur_id, statut, vendeur_affiche)').eq('profil_id', moi.id).order('ajoute_le', {ascending: false});
+  const {data, error} = await sb.from('panier').select('quantite, produit:produits(id, titre, prix, devise, unite, photos, vendeur_id, statut, vendeur_affiche, quantite_min)').eq('profil_id', moi.id).order('ajoute_le', {ascending: false});
   if (error) return zone.replaceChildren(alerte(erreurLisible(error)));
   const lignes = (data || []).filter(x => x.produit);
   const demo = lirePanierDemo();
@@ -548,7 +574,7 @@ async function vuePanier() {
   const carte = l => {
     const p = l.produit, qte = h('strong', {class: 'panier-qte'}, String(l.quantite));
     const changer = async d => {
-      const n = l.quantite + d; if (n < 1) return;
+      const n = l.quantite + d; if (n < Math.max(1, p.quantite_min || 1)) return msg.replaceChildren(alerte('Commande minimale : ' + (p.quantite_min || 1) + ' ' + p.unite + ' pour ce produit.', 'info'));
       const {error} = await sb.from('panier').update({quantite: n}).eq('profil_id', moi.id).eq('produit_id', p.id);
       if (error) return msg.replaceChildren(alerte(erreurLisible(error)));
       l.quantite = n; qte.textContent = n; calculer();
@@ -625,7 +651,8 @@ async function vueProduit(id) {
   }},
     etapesAchat(1),
     h('h2', {style: 'font-size:1.3rem'}, '📍 Commander'),
-    h('label', {}, 'Quantité (' + p.unite + ')', h('input', {name: 'quantite', type: 'number', min: 1, value: 1, required: true})),
+    h('label', {}, 'Quantité (' + p.unite + ')', h('input', {name: 'quantite', type: 'number', min: p.quantite_min || 1, value: p.quantite_min || 1, required: true})),
+    (p.quantite_min || 1) > 1 ? h('p', {class: 'meta'}, 'Vente en gros : commande minimale ' + p.quantite_min + ' ' + p.unite + '.') : null,
     blocAdresse(),
     h('label', {}, 'Note pour le vendeur', h('input', {name: 'note'})),
     h('p', {class: 'aide'}, 'Vous payez le vendeur directement (à la livraison ou selon ses instructions, visibles dès qu’il accepte). MAKCISS CAPITAL ne détient jamais votre argent.'),
@@ -920,14 +947,11 @@ async function recu(o) {
 // ---------- Commandes ----------
 async function vueCommandes() {
   const zone = h('div', {class: 'pile'});
-  coque('commandes', [h('div', {class: 'titre-vue'}, h('h1', {}, moi.role === 'livreur' ? '🛵 Mes courses' : moi.role === 'fondateur' ? '📦 Toutes les commandes' : moi.role === 'vendeur' ? '📦 Mes ventes' : '📦 Mes achats'),
+  coque('commandes', [h('div', {class: 'titre-vue'}, h('h1', {}, moi.role === 'livreur' ? '🛵 Mes courses' : moi.role === 'fondateur' ? '📦 Toutes les commandes' : espace() === 'fournisseur' ? '🏭 Mes commandes' : moi.role === 'vendeur' ? '📦 Mes ventes' : '📦 Mes achats'),
     moi.role === 'client' ? h('a', {class: 'bouton bouton-petit bouton-indigo', href: '#panier'}, '🛒 Panier') : null), zone]);
   const {data, error} = await sb.from('commandes').select('*, produit:produits(titre, unite), client:profils!commandes_client_id_fkey(nom), vendeur:profils!commandes_vendeur_id_fkey(nom, entreprise), livreur:profils!commandes_livreur_id_fkey(nom)').order('cree_le', {ascending: false});
   if (error) return zone.replaceChildren(alerte(error.message));
-  if (!data.length) return zone.replaceChildren(moi.role === 'livreur'
-    ? videIcones('🛵', 'Vos courses arrivent ici', [['📍', 'Une commande près de vous'], ['📦', 'Récupérez le colis'], ['📸', 'Livrez et prenez la photo']])
-    : moi.role === 'vendeur' ? videIcones('📦', 'Vos ventes arrivent ici', [['📸', 'Publiez un produit'], ['🔔', 'Un client commande'], ['👍', 'Acceptez la commande']], h('a', {class: 'bouton bouton-plein', href: '#vendre'}, '➕ Ajouter un produit'))
-    : videIcones('🛍️', 'Vos achats arrivent ici', [['🛍️', 'Choisissez un produit'], ['🛒', 'Commandez'], ['🚚', 'Suivez la livraison']], h('a', {class: 'bouton bouton-plein', href: '#catalogue'}, '🛍️ Aller au marché')));
+  if (!data.length) return zone.replaceChildren(videEspace('commandes'));
   let livreurs = [];
   if (moi.role === 'fondateur') livreurs = (await sb.from('profils').select('id, nom, entreprise').eq('role', 'livreur').eq('statut', 'actif')).data || [];
   const GROUPES = [['cours', '⏳ En cours', c => ['nouvelle', 'acceptee', 'en_livraison'].includes(c.statut)], ['livree', '✅ Livrées', c => c.statut === 'livree'], ['fin', '✖ Annulées', c => ['refusee', 'annulee'].includes(c.statut)], ['tout', '📋 Toutes', () => true]];
@@ -1218,7 +1242,7 @@ async function vueMessages() {
   coque('messages', [h('div', {class: 'titre-vue'}, h('h1', {}, '💬 Messages')), zone, aide]);
   const {data, error} = await sb.from('conversations').select('id, dernier_message_le, produit:produits(titre), commande:commandes(numero), participants(profil:profils(id, nom, entreprise, photo))').order('dernier_message_le', {ascending: false});
   if (error) return zone.replaceChildren(alerte(error.message));
-  if (!data.length) return zone.replaceChildren(videIcones('💬', 'Vos discussions arrivent ici', [['🛍️', 'Ouvrez un produit'], ['💬', 'Touchez « Écrire »'], ['🤝', 'Le vendeur vous répond']], h('a', {class: 'bouton bouton-plein', href: '#catalogue'}, '🛍️ Aller au marché')));
+  if (!data.length) return zone.replaceChildren(videEspace('messages'));
   const quand = d => { const x = new Date(d), j = new Date(); return x.toDateString() === j.toDateString() ? x.toLocaleTimeString(LOC, {hour: '2-digit', minute: '2-digit'}) : x.toLocaleDateString(LOC, {day: 'numeric', month: 'short'}); };
   zone.replaceChildren(...data.map(c => {
     const gens = c.participants.map(p => p.profil).filter(p => p && p.id !== moi.id);
@@ -1485,7 +1509,7 @@ async function vueNotifications() {
   const jour = d => { const x = new Date(d), a = new Date(); const diff = Math.floor((new Date(a.toDateString()) - new Date(x.toDateString())) / 864e5);
     return diff === 0 ? 'Aujourd’hui' : diff === 1 ? 'Hier' : diff < 7 ? 'Cette semaine' : 'Plus ancien'; };
   const dessiner = () => {
-    filtres.replaceChildren(...FAMILLES.map(([k, t, f]) => { const n = data.filter(f).length; return n || k === 'tout' ? h('button', {type: 'button', class: 'cc-onglet' + (k === choix ? ' actif' : ''), onclick: () => { choix = k; dessiner(); }}, t, h('span', {class: 'cc-nb'}, String(n))) : null; }));
+    filtres.replaceChildren(...FAMILLES.map(([k, t, f]) => { const n = data.filter(f).length; return n || k === 'tout' ? h('button', {type: 'button', class: 'cc-onglet' + (k === choix ? ' actif' : ''), onclick: () => { choix = k; dessiner(); }}, t, h('span', {class: 'cc-nb'}, String(n))) : null; }).filter(Boolean));
     const l = data.filter(FAMILLES.find(f => f[0] === choix)[2]);
     if (!l.length) return zone.replaceChildren(videIcones('🔔', 'Rien ici pour le moment', [['📦', 'Vos commandes'], ['💬', 'Vos messages'], ['💶', 'Vos paiements']]));
     const groupes = []; l.forEach(n => { const g = jour(n.cree_le); let G = groupes.find(x => x[0] === g); if (!G) groupes.push(G = [g, []]); G[1].push(n); });
@@ -1651,7 +1675,7 @@ async function terminer(message) {
 // ---------- Espace vendeur ----------
 async function vueVendre() {
   if (moi.role !== 'vendeur') return vueCatalogue();
-  const zone = h('div', {class: 'pile'}), msg = h('div');
+  const zone = h('div', {class: 'pile'}), msg = h('div'), gros = espace() === 'fournisseur';
   if (moi.statut !== 'actif') return coque('vendre', [h('div', {class: 'titre-vue'}, h('h1', {}, 'Mes produits')), alerte('Votre compte vendeur est en vérification. Vous pourrez publier dès qu’il sera activé.', 'info')]);
   const photos = h('input', {type: 'file', name: 'photos', accept: 'image/*', multiple: true});
   const imagesIA = [], zoneIA = h('div', {class: 'aide-ia-produit'}), apercusIA = h('div', {class: 'apercus-ia'});
@@ -1668,13 +1692,13 @@ async function vueVendre() {
     }
     chemins.push(...imagesIA.slice(0, Math.max(0, 6 - chemins.length)));
     const {error} = await sb.from('produits').insert({vendeur_id: moi.id, titre: f.get('titre'), description: f.get('description'), categorie: f.get('categorie'),
-      prix: +f.get('prix'), devise: f.get('devise'), unite: f.get('unite'), stock_disponible: f.get('stock') ? +f.get('stock') : null,
+      prix: +f.get('prix'), devise: f.get('devise'), unite: f.get('unite'), stock_disponible: f.get('stock') ? +f.get('stock') : null, quantite_min: Math.max(1, +f.get('quantite_min') || 1),
       pays_livraison: String(f.get('pays')).split(',').map(s => s.trim()).filter(Boolean), photos: chemins});
     bouton.disabled = false;
     if (error) return msg.replaceChildren(alerte(error.message));
     form.reset(); imagesIA.length = 0; apercusIA.replaceChildren(); msg.replaceChildren(alerte('Produit envoyé. Il sera visible dans le catalogue après vérification.', 'ok')); charger();
   }},
-    h('h2', {style: 'font-size:1.3rem'}, 'Ajouter un produit'), msg,
+    h('h2', {style: 'font-size:1.3rem'}, gros ? 'Ajouter au catalogue en gros' : 'Ajouter un produit'), msg,
     h('label', {}, 'Titre', h('input', {name: 'titre', required: true, minlength: 3, maxlength: 140})),
     h('label', {}, 'Description', h('textarea', {name: 'description', rows: 4})),
     h('label', {}, 'Catégorie', h('select', {name: 'categorie'}, CATEGORIES.map(c => h('option', {}, c)))),
@@ -1683,6 +1707,7 @@ async function vueVendre() {
       h('label', {}, 'Devise', h('select', {name: 'devise'}, DEVISES.map(d => h('option', {}, d)))),
       h('label', {}, 'Unité', h('input', {name: 'unite', value: 'pièce', required: true}))),
     h('label', {}, 'Quantité disponible', h('input', {name: 'stock', type: 'number', min: 0})),
+    gros ? h('label', {}, 'Commande minimale (en unités ci-dessus)', h('input', {name: 'quantite_min', type: 'number', min: 1, value: 10, required: true})) : null,
     h('label', {}, 'Pays de livraison', h('input', {name: 'pays', placeholder: 'Espagne, France, Mali'}), h('span', {class: 'aide'}, 'Séparés par des virgules.')),
     h('label', {}, 'Photos (6 maximum)', photos),
     zoneIA, apercusIA,
@@ -1731,7 +1756,7 @@ async function vueVendre() {
         h('a', {class: 'bouton bouton-petit bouton-indigo', href: lienBoutique, target: '_blank', rel: 'noopener'}, 'Voir ma boutique publique'),
         h('a', {class: 'bouton bouton-petit bouton-whatsapp', href: 'https://wa.me/?text=' + encodeURIComponent('Découvrez ma boutique sur MAKCISS CAPITAL : ' + lienBoutique), target: '_blank', rel: 'noopener'}, 'Partager ma boutique'))));
   });
-  coque('vendre', [h('div', {class: 'titre-vue'}, h('h1', {}, 'Mes produits')),
+  coque('vendre', [h('div', {class: 'titre-vue'}, h('h1', {}, gros ? 'Mon catalogue en gros' : 'Mes produits')),
     tableauBord,
     h('div', {class: 'raccourcis-vendeur'}, h('a', {class: 'carte raccourci', href: '#argent'}, h('span', {class: 'grand-picto petit'}, icone('argent')), h('span', {}, h('strong', {}, 'Mon argent'), h('span', {class: 'meta'}, 'Factures, formule, comment mes clients me paient'))),
       h('a', {class: 'carte raccourci raccourci-studio', href: '#studio'}, h('span', {class: 'grand-picto petit'}, icone('pub')), h('span', {}, h('strong', {}, 'Studio IA'), h('span', {class: 'meta'}, 'Textes, hashtags, prompts et images de pub'))),
@@ -4277,7 +4302,7 @@ function vueProfil() {
         h('span', {class: 'badge-statut ' + (verifie ? 'ok' : 'attente')}, verifie ? '✅ Vérifié' : moi.statut === 'a_verifier' ? '⏳ En vérification' : '⛔ Suspendu')),
       moi.ville || moi.pays ? h('p', {class: 'meta'}, '📍 ' + [moi.ville, moi.pays].filter(Boolean).join(', ')) : null));
   const stats = h('div', {class: 'profil-stats'},
-    h('a', {href: '#commandes'}, nbCmd, h('span', {}, moi.role === 'vendeur' ? '📦 Ventes' : moi.role === 'livreur' ? '🛵 Courses' : '📦 Achats')),
+    h('a', {href: '#commandes'}, nbCmd, h('span', {}, moi.role === 'fondateur' ? '📦 Commandes' : espace() === 'fournisseur' ? '🏭 Commandes' : moi.role === 'vendeur' ? '📦 Ventes' : moi.role === 'livreur' ? '🛵 Courses' : '📦 Achats')),
     h('a', {href: 'javascript:void 0', onclick: () => { const d = document.getElementById('menu-favoris'); if (d) { d.open = true; d.scrollIntoView({behavior: 'smooth'}); } }}, nbFavStat, h('span', {}, '❤️ Favoris')),
     h('a', {href: 'javascript:void 0', onclick: () => { const d = document.getElementById('menu-inviter'); if (d) { d.open = true; d.scrollIntoView({behavior: 'smooth'}); } }}, nbInv, h('span', {}, '📣 Invités')));
   const menu = (ico, titre, contenu, opts = {}) => h('details', {class: 'menu-moi', id: opts.id || null},
@@ -4292,7 +4317,7 @@ function vueProfil() {
       moi.role === 'vendeur' ? lien('🏷️', 'Mes produits', '#vendre') : null,
       moi.role === 'vendeur' ? lien('🏪', 'Ma boutique (ce que voient les clients)', '#vendeur/' + moi.id) : null,
       moi.role === 'vendeur' ? lien('✨', 'Studio IA : mes publicités', '#studio') : null,
-      lien('🤝', 'Mes affaires MAKCISS', '#affaires'),
+      moi.role === 'fondateur' ? lien('🤝', 'Affaires du Négociateur', '#prive/negociateur') : lien('🤝', 'Mes affaires MAKCISS', '#affaires'),
       moi.role === 'fondateur' ? lien('💰', 'Centre des revenus : boutiques et inscriptions', '#prive/revenus') : null),
     h('h2', {class: 'titre-groupe'}, 'Partager et rester informé'),
     h('div', {class: 'groupe-menu'},
@@ -4303,7 +4328,7 @@ function vueProfil() {
     h('div', {class: 'groupe-menu'},
       menu('🛡️', 'Sécurité du compte', secu),
       h('button', {type: 'button', class: 'menu-moi menu-lien', onclick: () => ouvrirGuide(PARCOURS_ROLE[moi.role])}, h('span', {class: 'menu-ico', 'aria-hidden': 'true'}, '🎓'), h('span', {class: 'menu-titre'}, 'Comment ça marche (en images)'), h('span', {class: 'chevron', 'aria-hidden': 'true'}, '›')),
-      lien('🆘', 'Écrire à l’assistance', 'mailto:contact@makcisscapital.com?subject=Aide%20MAKCISS'),
-      menu('🗑️', 'Supprimer mon compte', h('p', {class: 'meta'}, 'Écrivez à contact@makcisscapital.com depuis l’email de votre compte : votre compte et vos données seront supprimés.'))),
+      moi.role === 'fondateur' ? lien('🆘', 'Questions des membres à l’Assistance', '#prive/assistance') : lien('🆘', 'Assistance MAKCISS (réponse tout de suite)', '#assistance'),
+      moi.role === 'fondateur' ? null : menu('🗑️', 'Supprimer mon compte', h('p', {class: 'meta'}, 'Écrivez à contact@makcisscapital.com depuis l’email de votre compte : votre compte et vos données seront supprimés.'))),
     h('button', {class: 'bouton bouton-danger bouton-deconnexion', type: 'button', onclick: () => sb.auth.signOut()}, '🚪 Se déconnecter')]);
 }
