@@ -3605,7 +3605,7 @@ async function vuePrive(cible) {
   };
   // Raccourcis en grandes icônes : on comprend sans lire
   const RACCOURCIS = [['💰', 'Revenus', 'Centre des revenus (sans stock)'], ['🎬', 'Vidéos IA', 'Vidéos et affiches de l’IA'], ['🤝', 'Entreprises', 'Prospection : commerces et livraison'], ['🏪', 'Boutiques partenaires', 'Boutiques partenaires (vente sans stock)'],
-    ['💬', 'Négociateur', 'Affaires du Négociateur'], ['🛡️', 'Identités', 'Identités à contrôler'], ['📦', 'Produits', 'Produits à valider'], ['💶', 'Argent', 'Argent'], ['🤖', 'Agents', 'Agents'], ['📚', 'Académie', 'Académie']];
+    ['💬', 'Négociateur', 'Affaires du Négociateur'], ['🛡️', 'Identités', 'Identités à contrôler'], ['📦', 'Produits', 'Produits à valider'], ['💶', 'Argent', 'Argent'], ['🤖', 'Agents', 'Agents'], ['📚', 'Académie', 'Académie'], ['🆘', 'Assistance', 'Assistance : questions des membres']];
   const raccourcis = h('div', {class: 'raccourcis-prive'}, ...RACCOURCIS.map(([ico, nom, titre]) => h('button', {type: 'button', class: 'tuile-prive', onclick: () => allerSection(titre)}, h('span', {class: 'tuile-prive-ico', 'aria-hidden': 'true'}, ico), h('span', {}, nom))),
     h('a', {class: 'tuile-prive', href: '#tv'}, h('span', {class: 'tuile-prive-ico', 'aria-hidden': 'true'}, '📺'), h('span', {}, 'MAXIS TV')));
   // « À faire maintenant » : ce qui attend une décision, avec un bouton qui y mène directement.
@@ -3633,7 +3633,7 @@ async function vuePrive(cible) {
     if (pastille && total) { pastille.textContent = total > 99 ? '99+' : total; pastille.hidden = false; }
     if (!lignes.length) { aFaire.hidden = false; return aFaire.replaceChildren(h('p', {}, '✅ Rien n’attend votre décision. Les agents travaillent.')); }
     aFaire.hidden = false;
-    aFaire.replaceChildren(h('h2', {style: 'font-size:1.1rem'}, 'À faire maintenant'),
+    aFaire.replaceChildren(h('div', {class: 'bloc-tete'}, h('h2', {}, iconePro('cloche'), 'À faire maintenant'), h('span', {class: 'pastille-resume'}, lignes.reduce((t, l) => t + l[0], 0) + ' en attente')),
       ...lignes.map(([n, ico, txt, titre]) => h('button', {type: 'button', class: 'ligne-a-faire', onclick: () => allerSection(titre)}, h('span', {class: 'ico-a-faire', 'aria-hidden': 'true'}, ico), h('strong', {}, String(n)), h('span', {}, txt), h('span', {class: 'fleche-a-faire', 'aria-hidden': 'true'}, '›'))));
   });
   // Missions du jour : chaque agent a un objectif chiffré ; le Chef des missions relance ceux qui sont en retard
@@ -3642,17 +3642,27 @@ async function vuePrive(cible) {
     const l = data || []; if (!l.length) return;
     const ICO = {analyser: 'loupe', inviter: 'courrier', envoyer: 'partage', relier: 'accord', prospecter: 'boutique', relancer: 'actualiser', apprendre: 'livre'};
     missionsJour.hidden = false;
-    missionsJour.replaceChildren(h('div', {class: 'ligne'}, h('h2', {style: 'font-size:1.1rem'}, 'Missions des agents aujourd’hui'),
-        h('span', {class: 'meta'}, l.filter(m => m.objectif > 0 && m.fait >= m.objectif).length + ' / ' + l.filter(m => m.objectif > 0).length + ' atteintes')),
-      ...l.map(m => {
-        const pct = m.objectif > 0 ? Math.min(100, Math.round(m.fait / m.objectif * 100)) : 100;
-        return h('div', {class: 'mission' + (m.objectif > 0 && m.fait >= m.objectif ? ' atteinte' : '')},
+    const actives = l.filter(m => m.objectif > 0), atteintes = actives.filter(m => m.fait >= m.objectif).length;
+    const fmt = n => Number(n).toLocaleString(LOC);
+    missionsJour.replaceChildren(
+      h('div', {class: 'bloc-tete'}, h('h2', {}, iconePro('robot'), 'Missions des agents aujourd’hui'),
+        h('span', {class: 'pastille-resume' + (atteintes === actives.length ? ' ok' : '')}, atteintes + ' sur ' + actives.length + ' atteintes')),
+      h('div', {class: 'missions-grille'}, ...l.map(m => {
+        const etat = m.objectif <= 0 ? 'repos' : m.fait >= m.objectif ? 'atteinte' : 'cours';
+        const pct = m.objectif > 0 ? Math.min(100, Math.round(m.fait / m.objectif * 100)) : 0;
+        return h('div', {class: 'mission2 m-' + etat},
           h('span', {class: 'mission-ico'}, icone(ICO[m.code] || 'robot')),
-          h('div', {}, h('div', {class: 'ligne'}, h('strong', {}, m.titre), h('span', {class: 'meta'}, m.objectif > 0 ? m.fait + ' / ' + m.objectif : 'rien à faire')),
-            h('div', {class: 'mission-barre'}, h('span', {style: 'width:' + pct + '%'})),
-            h('span', {class: 'meta'}, m.agent + (m.relances ? ' · relancé ' + m.relances + ' fois aujourd’hui' : ''))));
-      }),
-      h('p', {class: 'meta'}, 'Les objectifs sont vérifiés toutes les heures. Les agents ne touchent jamais à l’argent et ne signent rien : les prix, les accords et les commissions restent votre décision.'));
+          h('div', {class: 'mission2-corps'},
+            h('strong', {}, m.titre),
+            h('span', {class: 'meta'}, m.agent + (m.relances ? ' · relancé ' + m.relances + ' fois' : '')),
+            etat === 'cours' ? h('div', {class: 'mission-barre'}, h('span', {style: 'width:' + pct + '%'})) : null),
+          h('div', {class: 'mission2-etat'},
+            etat === 'repos' ? h('span', {class: 'puce-etat'}, 'Rien à faire')
+              : etat === 'atteinte' ? h('span', {class: 'puce-etat ok'}, iconePro('ok'), 'Atteinte')
+              : h('span', {class: 'puce-etat cours'}, pct + ' %'),
+            m.objectif > 0 ? h('small', {}, fmt(m.fait) + ' / ' + fmt(m.objectif)) : null));
+      })),
+      h('p', {class: 'meta note-bas'}, 'Vérifié toutes les heures. Les agents ne touchent jamais à l’argent et ne signent rien : prix, accords et commissions restent votre décision.'));
   });
   barrePrive.replaceChildren(...ONGLETS_PRIVE.map(([k, t, ic]) => h('button', {type: 'button', 'data-k': k, onclick: () => { montrerOnglet(k); window.scrollTo({top: 0, behavior: 'smooth'}); }}, icone(ic), h('span', {}, t), h('b', {class: 'onglet-nb', hidden: true}))));
   const vueEnsemble = h('div');
@@ -3663,7 +3673,7 @@ async function vuePrive(cible) {
     if (pastille && aValider) { pastille.textContent = aValider; pastille.hidden = false; }
     const c = (chiffre, libelle, lien, alerteSi) => h(lien ? 'a' : 'div', {class: 'stat' + (alerteSi ? ' stat-alerte' : ''), href: lien || null}, h('strong', {}, String(chiffre ?? 0)), h('span', {}, libelle));
     vueEnsemble.replaceChildren(h('div', {class: 'carte tableau-bord tableau-fondateur'},
-      h('h2', {style: 'font-size:1.15rem'}, 'Vue d’ensemble du marché'),
+      h('div', {class: 'bloc-tete'}, h('h2', {}, iconePro('liste'), 'Vue d’ensemble du marché')),
       h('div', {class: 'stats'},
         c(t.membres, 'membres (+' + t.membres_7j + ' en 7 j)'), c(t.vendeurs, 'vendeurs'), c(t.clients, 'clients'), c(t.livreurs, 'livreurs'),
         c(t.a_verifier, 'identités à vérifier', null, t.a_verifier > 0), c(t.produits_attente, 'produits à valider', null, t.produits_attente > 0),
@@ -3674,7 +3684,10 @@ async function vuePrive(cible) {
   });
   coque('prive', [h('div', {class: 'titre-vue'}, h('h1', {}, 'Espace privé')),
     barrePrive, introOnglet, sommaire,
-    h('section', {class: 'sect-prive', 'data-onglet': 'tableau'}, aFaire, missionsJour, raccourcis, alerte('Visible par vous seul : la base refuse ces données à tout autre compte.', 'info'), vueEnsemble, blocPush()),
+    h('section', {class: 'sect-prive tableau-prive', 'data-onglet': 'tableau'}, aFaire,
+      h('div', {class: 'carte pile bloc-acces'}, h('div', {class: 'bloc-tete'}, h('h2', {}, iconePro('boussole'), 'Accès rapide')), raccourcis),
+      vueEnsemble, missionsJour, blocPush(),
+      h('p', {class: 'meta note-prive'}, iconePro('cadenas'), 'Visible par vous seul : la base refuse ces données à tout autre compte.')),
     ...section('Centre de contrôle', 'agents', centreControle()),
     ...section('Prospection : commerces et livraison', 'chercher', blocProspection()),
     ...section('Boutiques partenaires (vente sans stock)', 'argent', blocBoutiquesPartenaires()),
