@@ -576,6 +576,11 @@ f"""{tete("Votre boutique, ouverte au monde entier", "Publiez vos produits, rece
         ("billet", "Vous encaissez directement", "MAKCISS ne garde jamais l’argent ; la commission ne porte que sur les ventes réelles."),
       ])}
     </ul>
+    <div class="cherche-accueil" style="margin-top:1rem">
+      <div class="cherche-ico">{pro("usine", 34)}</div>
+      <div><h2>Usine, grossiste, fabricant ?</h2><p>Ouvrez un compte fournisseur : vous vendez en gros, et votre entreprise est vérifiée par MAKCISS.</p></div>
+      <a class="bouton bouton-plein" href="app.html#inscription-fournisseur">{pro("usine", 20)} Compte fournisseur</a>
+    </div>
   </div>
 </section>
 <section class="section section-direct" id="marche-direct" aria-busy="true">
@@ -652,6 +657,7 @@ f"""{tete("Collaborons", "Vous avez quelque chose à vendre, à transporter, à 
     </div>
     <div class="grille-deux">
       <div class="prose">
+        <p><a class="bouton bouton-plein" href="app.html#inscription-partenaire">{pro("accord", 20)} Créer un compte partenaire</a></p>
         <h2>Ce que nous apportons</h2>
         <ul>
           <li>Des vendeurs et des livreurs dont l’identité est contrôlée.</li>

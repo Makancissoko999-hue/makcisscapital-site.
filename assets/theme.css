@@ -474,3 +474,13 @@ body{background:var(--fond);color:var(--encre);-webkit-font-smoothing:antialiase
 .porte-ico svg{width:20px;height:20px}
 .porte-txt{display:grid;gap:.15rem}
 .porte-nb{font-weight:800;color:#1B2150;font-size:1.1rem}
+/* Inscription : 5 choix ; preuve d'entreprise */
+.roles-cinq{grid-template-columns:repeat(5,1fr)!important}
+@media (max-width:30rem){.roles-cinq{grid-template-columns:repeat(3,1fr)!important}}
+.roles-cinq label span{font-size:.8rem;text-align:center;line-height:1.2}
+.preuve-entreprise .ligne{display:flex;gap:.6rem;align-items:center}
+.preuve-image{max-width:100%;max-height:22rem;border-radius:12px;border:1px solid #E3E6EF}
+/* Écran de connexion : bleu nuit uni, sans dégradé coloré */
+.accueil-vitrine{background:#0E1638!important;background-image:none!important}
+.accueil-vitrine::before,.accueil-vitrine::after{display:none!important}
+.accueil-direct .point-direct{background:#7C86B8!important;box-shadow:none!important;animation:none!important}
