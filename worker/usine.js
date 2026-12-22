@@ -5,6 +5,16 @@ import { octets } from "./octets.js";
 // Le montage en vidéo est fait ensuite par GitHub (scripts/usine_videos.py). Rien n'est publié sans le fondateur.
 
 export const SUJETS = [
+  {id: "inscription", titre: "Inscription gratuite en 1 minute", lien: "app.html#inscription", icone: "📝",
+    scenes: [["Ouvrez makcisscapital.com", "a young man opening a website on his smartphone at a bus stop, morning light, city street"],
+      ["Choisissez : j’achète, je vends ou je livre", "close-up of a thumb tapping a big button on a smartphone screen, soft focus background"],
+      ["Votre nom, votre email, c’est tout", "hands typing on a smartphone keyboard at a cafe table, warm natural light"],
+      ["Bienvenue sur le marché du monde", "a smiling woman holding her phone in a busy colourful market, golden hour"]]},
+  {id: "panier", titre: "Plusieurs produits, une seule commande", lien: "app.html#catalogue", icone: "🛒",
+    scenes: [["Ajoutez un produit au panier", "close-up of a finger tapping an add to cart button on a smartphone, bright kitchen"],
+      ["Puis un autre, chez un autre vendeur", "assorted products laid out on a wooden table, fabrics spices and a phone, top view"],
+      ["Touchez « Commander tout »", "a young woman confirming an order on her smartphone sitting on a sofa, cosy light"],
+      ["Chaque vendeur prépare son colis", "two parcels being taped and labelled in a small shop, hands only, warm light"]]},
   {id: "acheter", titre: "Acheter en 4 gestes", lien: "app.html#inscription", icone: "🛒",
     scenes: [["Cherchez votre produit", "a smiling young african woman browsing products on her smartphone in a bright modern market"],
       ["Écrivez au vendeur", "close-up of hands typing a chat message on a smartphone, warm light, market stalls blurred behind"],
