@@ -725,9 +725,12 @@ try { var codeInv = new URLSearchParams(location.search).get('invite'); if (code
     var jd = location.hash.slice(1), sbD = sbPublic(), LD = document.documentElement.lang, i = LD === 'es' ? 1 : LD === 'en' ? 2 : 0, t = function (a, b, c) { return [a, b, c][i]; };
     var date = function (d) { return new Date(d.length === 10 ? d + 'T12:00:00' : d).toLocaleDateString(LD, {day: 'numeric', month: 'long', year: 'numeric'}); };
     var argent = function (n, d) { return Number(n).toLocaleString(LD, {maximumFractionDigits: d === 'XOF' ? 0 : 2}) + ' ' + (d === 'EUR' ? '€' : d === 'XOF' ? 'F CFA' : d); };
+    // Exemple pour la démonstration : les mêmes écrans, sans aucune vraie personne
+    var essai = jd === 'demo' ? {commerce: t('Ma boutique (exemple)', 'Mi tienda (ejemplo)', 'My shop (example)'), client: 'Carmen', montant: 45, verse: 15, reste: 30, devise: 'EUR', cree_le: new Date(Date.now() - 12 * 864e5).toISOString(), echeance: new Date(Date.now() + 5 * 864e5).toISOString().slice(0, 10), regle_le: null, reponse: null} : null;
+    var demander = function (p) { if (!essai) return sbD.rpc('dette_publique', p); if (p.p_action !== 'lire') essai.reponse = p.p_action; return Promise.resolve({data: essai, error: null}); };
     function montrer(action) {
-      if (!/^[0-9a-f-]{36}$/.test(jd)) { boiteD.textContent = t('Ce lien n’est pas complet.', 'Este enlace no está completo.', 'This link is not complete.'); return; }
-      sbD.rpc('dette_publique', {p_jeton: jd, p_action: action || 'lire'}).then(function (r) {
+      if (!essai && !/^[0-9a-f-]{36}$/.test(jd)) { boiteD.textContent = t('Ce lien n’est pas complet.', 'Este enlace no está completo.', 'This link is not complete.'); return; }
+      demander({p_jeton: jd, p_action: action || 'lire'}).then(function (r) {
         boiteD.textContent = ''; if (r.error) { boiteD.appendChild(el('p', null, t('Ce suivi n’existe plus.', 'Este seguimiento ya no existe.', 'This record no longer exists.'))); return; }
         var d = r.data, l = function (a, b) { var p = el('p', 'dette-ligne'); p.appendChild(el('span', null, a)); p.appendChild(el('strong', null, b)); boiteD.appendChild(p); };
         boiteD.appendChild(el('h1', null, d.commerce)); boiteD.appendChild(el('p', null, t('Compte de ', 'Cuenta de ', 'Account of ') + (d.client || '—')));
