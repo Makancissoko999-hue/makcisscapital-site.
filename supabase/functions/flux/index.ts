@@ -1,7 +1,7 @@
 // Catalogue pour les plateformes (format Google, lu aussi par Facebook, Instagram, Pinterest et TikTok). Public, lecture seule : uniquement les produits en vente du fondateur.
 import { createClient } from "npm:@supabase/supabase-js@2";
 const URL_SB = Deno.env.get("SUPABASE_URL")!, sb = createClient(URL_SB, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
-const x = (t: unknown) => String(t ?? "").replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const x = (t: unknown) => String(t ?? "").replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/[^\x00-\x7f]/gu, (c) => "&#" + c.codePointAt(0) + ";"); // accents en chiffres : lisibles quel que soit l'encodage annoncé
 const PAYS: Record<string, string> = { France: "FR", Espagne: "ES", Belgique: "BE", Allemagne: "DE", Italie: "IT", Portugal: "PT", Luxembourg: "LU" };
 const RAYON: Record<string, string> = { "Maison et mobilier": "Home & Garden", "Machines et équipements": "Hardware", "Textile et mode": "Apparel & Accessories", "Automobile et pièces": "Vehicles & Parts" };
 Deno.serve(async (req) => {
