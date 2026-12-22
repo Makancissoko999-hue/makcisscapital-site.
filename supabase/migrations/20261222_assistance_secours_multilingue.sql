@@ -1,0 +1,3 @@
+-- 22/12/2026 (appliqué en direct) : assistance_langue(texte) -> fr/es/en ; table assistance_traductions (fr, es, en) avec les
+-- 24 réponses de l'assistant de secours ; assistance_secours traduit sa réponse selon la langue du message.
+-- Mots espagnols ajoutés à la reconnaissance (vendo, producto, tienda, compro, carrito, suscripción) ; « pro » en mot entier.
