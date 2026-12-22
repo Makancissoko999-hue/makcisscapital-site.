@@ -3820,6 +3820,34 @@ function blocChemin(aller) {
   });
   return z;
 }
+// Mon entreprise : les agents sont les travailleurs ; but commun : regagner l'argent dépensé, puis grandir
+function blocEntreprise(aller) {
+  const z = h('div', {class: 'carte pile', id: idSection('Mon entreprise')}, h('p', {class: 'meta'}, 'Chargement…')), eur = v => argent(v, 'EUR');
+  const ICO = {Direction: 'boussole', Finances: 'billet', Ventes: 'accord', 'Publicité': 'porte-voix', Recherche: 'loupe', 'Académie': 'livre', 'Contrôle': 'bouclier'};
+  async function charger(ouvert) {
+    const {data: d, error} = await sb.rpc('entreprise_fondateur'); if (error || !d) return z.replaceChildren(alerte(erreurLisible(error || {message: 'Réessayez dans un instant'})));
+    const gens = d.services.flatMap(x => x.gens), actifs = gens.filter(g => g.actif).length, pct = d.depense ? Math.max(0, Math.min(100, Math.floor(100 * d.gagne / d.depense))) : 0, suivant = d.paliers.findIndex(p => !(p.but > 0 && p.fait >= p.but)), m = h('div');
+    const f = h('form', {class: 'form', onsubmit: async e => {
+        e.preventDefault(); const v = new FormData(f), n = Number(String(v.get('montant')).replace(/\s/g, '').replace(',', '.'));
+        if (!(n > 0)) return m.replaceChildren(alerte('Écrivez le montant en chiffres, par exemple 250'));
+        const {error: er} = await sb.rpc('livre_ajouter', {p_type: v.get('type'), p_libelle: v.get('libelle'), p_montant: n}); if (er) return m.replaceChildren(alerte(erreurLisible(er))); toast('Noté'); charger(true);
+      }}, h('label', {}, 'Quoi ?', h('select', {name: 'type'}, h('option', {value: 'depense'}, 'J’ai dépensé'), h('option', {value: 'gain'}, 'J’ai gagné (hors de l’application)'))),
+      h('label', {}, 'Pour quoi ?', h('input', {name: 'libelle', required: true, minlength: 2, maxlength: 120, placeholder: 'Ordinateur'})), h('label', {}, 'Combien, en euros ?', h('input', {name: 'montant', required: true, inputmode: 'decimal', maxlength: 12, placeholder: '250'})), m, h('button', {class: 'bouton bouton-plein'}, 'Noter'));
+    z.replaceChildren(...[h('div', {class: 'bloc-tete'}, h('h2', {}, iconePro('immeuble'), 'Mon entreprise'), h('span', {class: 'pastille-resume'}, actifs + ' / ' + gens.length + ' au travail')),
+      d.depense ? h('div', {class: 'entreprise-but'}, h('p', {}, h('strong', {}, eur(d.gagne)), ' regagnés sur ' + eur(d.depense)), h('div', {class: 'mission-barre', role: 'img', 'aria-label': pct + ' %'}, h('span', {style: 'width:' + pct + '%'})),
+          h('p', {class: 'meta'}, d.reste > 0 ? 'Il manque ' + eur(d.reste) + (d.ventes_a_faire ? ' : environ ' + d.ventes_a_faire + ' vente(s), à ' + eur(d.marge) + ' de marge chacune, avant impôts.' : '.') : 'Tout est regagné. Maintenant, on grandit.'))
+        : h('p', {}, 'Notez ce que vous avez dépensé (ordinateur, domaine…). Toute l’équipe travaille d’abord à le regagner.'),
+      d.cap ? h('div', {class: 'entreprise-cap'}, h('p', {class: 'meta'}, 'Le cap du Visionnaire'), h('p', {}, h('strong', {}, d.cap.constat)), h('button', {type: 'button', class: 'bouton bouton-plein', onclick: () => aller(d.cap.section)}, d.cap.action), d.cap.horizon ? h('p', {class: 'meta'}, d.cap.horizon) : null) : null,
+      h('details', {open: ouvert || !d.depense ? true : null}, h('summary', {}, 'Dépenses et gains'), f, ...d.livre.map(l => h('div', {class: 'entreprise-ligne'}, h('span', {}, l.libelle, h('small', {class: 'meta'}, ' · ' + new Date(l.le).toLocaleDateString(LOC))), h('strong', {}, (l.type === 'gain' ? '+ ' : '− ') + eur(l.montant)),
+          h('button', {type: 'button', class: 'bouton bouton-petit bouton-ligne', 'aria-label': 'Annuler ' + l.libelle, onclick: async () => { if (!confirm('Annuler « ' + l.libelle + ' » ?')) return; const {error: er} = await sb.rpc('livre_annuler', {p_id: l.id}); if (er) return toast(erreurLisible(er)); charger(true); }}, 'Annuler'))),
+        ...d.gains.map(g => h('div', {class: 'entreprise-ligne'}, h('span', {}, g.source + (g.libelle ? ' : ' + g.libelle : ''), h('small', {class: 'meta'}, ' · ' + new Date(g.le).toLocaleDateString(LOC))), h('strong', {}, '+ ' + eur(g.montant)))),
+        h('p', {class: 'meta'}, 'Les ventes payées et les commissions reçues dans l’application s’ajoutent seules : ne les notez pas ici.')),
+      h('details', {}, h('summary', {}, 'Les paliers pour grandir'), ...d.paliers.map((p, i) => { const ok = p.but > 0 && p.fait >= p.but; return h('div', {class: 'chemin-etape' + (ok ? ' fait' : i === suivant ? ' suivante' : '')}, h('span', {class: 'chemin-num'}, ok ? iconePro('ok') : String(i + 1)), h('div', {}, h('strong', {}, p.titre), h('p', {class: 'meta'}, p.but > 0 ? (p.code === 'vendeurs10' ? p.fait + ' / ' + p.but : eur(p.fait) + ' / ' + eur(p.but)) : 'Notez d’abord vos dépenses'))); })),
+      h('details', {}, h('summary', {}, 'Mes travailleurs, par service'), ...d.services.map(x => h('details', {class: 'entreprise-service'}, h('summary', {}, iconePro(ICO[x.nom] || 'robot'), ' ' + x.nom + ' · ' + x.gens.filter(g => g.actif).length + ' / ' + x.gens.length),
+        ...x.gens.map(g => h('div', {class: 'entreprise-agent'}, h('strong', {}, g.nom), h('span', {class: 'meta'}, g.poste), h('span', {}, g.resultat || 'Pas encore passé'), h('small', {class: 'meta'}, g.quand ? new Date(g.quand).toLocaleString('fr-FR', {dateStyle: 'short', timeStyle: 'short'}) : ''))))))].filter(Boolean));
+  }
+  charger(); return z;
+}
 // Aujourd'hui : les gestes qui peuvent rapporter, à refaire chaque jour, et ce que chacun donne vraiment
 function blocPlan(aller) {
   const z = h('div', {class: 'carte pile'}, h('p', {class: 'meta'}, 'Chargement…'));
@@ -3905,7 +3933,7 @@ function blocAides() {
   };
   charger(); return z;
 }
-const SECTION_COURTE = {ventes: 'Ventes et publicités', cj: 'Produits CJ (vente sans stock)', besoins: 'Ce que les gens cherchent', aides: 'Aides demandées', assistance: 'Assistance : questions des membres', confiance: 'Confiance des comptes', entreprises: 'Entreprises à vérifier', revenus: 'Centre des revenus (sans stock)', tvmembres: 'Vidéos MAXIS TV à valider', signalements: 'Signalements', videos: 'Vidéos et affiches de l’IA', materiel: 'Matériel confié : trouver l’acheteur', prospection: 'Prospection : commerces et livraison', boutiques: 'Boutiques partenaires (vente sans stock)', negociateur: 'Affaires du Négociateur', argent: 'Argent', identites: 'Identités à contrôler', produits: 'Produits à valider', agents: 'Agents'};
+const SECTION_COURTE = {entreprise: 'Mon entreprise', ventes: 'Ventes et publicités', cj: 'Produits CJ (vente sans stock)', besoins: 'Ce que les gens cherchent', aides: 'Aides demandées', assistance: 'Assistance : questions des membres', confiance: 'Confiance des comptes', entreprises: 'Entreprises à vérifier', revenus: 'Centre des revenus (sans stock)', tvmembres: 'Vidéos MAXIS TV à valider', signalements: 'Signalements', videos: 'Vidéos et affiches de l’IA', materiel: 'Matériel confié : trouver l’acheteur', prospection: 'Prospection : commerces et livraison', boutiques: 'Boutiques partenaires (vente sans stock)', negociateur: 'Affaires du Négociateur', argent: 'Argent', identites: 'Identités à contrôler', produits: 'Produits à valider', agents: 'Agents'};
 const idSection = t => 'sect-' + t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
 // ---------- Vidéos et affiches fabriquées par l'IA : le fondateur publie en un toucher ----------
@@ -4368,7 +4396,7 @@ async function vuePrive(cible) {
     barrePrive, introOnglet, sommaire,
     h('section', {class: 'sect-prive tableau-prive', 'data-onglet': 'tableau'},
       h('div', {class: 'carte pile bloc-acces'}, h('div', {class: 'bloc-tete'}, h('h2', {}, iconePro('boussole'), 'Accès rapide')), raccourcis),
-      blocPlan(t => allerSection(t)), blocPlateformes(() => allerSection('Centre des revenus (sans stock)')), aFaire, blocChemin(t => allerSection(t)), blocEquipe(),
+      blocEntreprise(t => allerSection(t)), blocPlan(t => allerSection(t)), blocPlateformes(() => allerSection('Centre des revenus (sans stock)')), aFaire, blocChemin(t => allerSection(t)), blocEquipe(),
       vueEnsemble, missionsJour, blocEnvoiEmails(), blocBudgetIA(), blocPush(),
       h('p', {class: 'meta note-prive'}, iconePro('cadenas'), 'Visible par vous seul : la base refuse ces données à tout autre compte.')),
     ...section('Centre de contrôle', 'agents', centreControle()),
