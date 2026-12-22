@@ -440,3 +440,11 @@ body{background:var(--fond);color:var(--encre);-webkit-font-smoothing:antialiase
 .puce .picto svg [fill="#E0A100"],.puce svg [fill="#E0A100"],.chip svg [fill="#E0A100"]{fill:#C9CEE3}
 .tuile-app[aria-pressed="true"] svg g{stroke:#fff}
 .cat-puce[aria-pressed="true"] .ico-pro{color:#fff}
+/* Missions des agents */
+.missions-jour .ligne{justify-content:space-between;align-items:baseline;gap:.5rem}
+.mission{display:grid;grid-template-columns:2.4rem 1fr;gap:.7rem;align-items:center;padding:.45rem 0;border-top:1px solid var(--trait,#E3E6EF)}
+.mission-ico{width:2.4rem;height:2.4rem;border-radius:10px;background:#EEF0F6;color:#1B2150;display:grid;place-items:center}
+.mission-ico svg{width:20px;height:20px}
+.mission-barre{height:.4rem;border-radius:99px;background:#EEF0F6;overflow:hidden;margin:.3rem 0}
+.mission-barre span{display:block;height:100%;background:#1B2150;border-radius:99px}
+.mission.atteinte .mission-ico{background:#1B2150;color:#fff}

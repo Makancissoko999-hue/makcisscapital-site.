@@ -3376,6 +3376,24 @@ async function vuePrive(cible) {
     aFaire.replaceChildren(h('h2', {style: 'font-size:1.1rem'}, 'À faire maintenant'),
       ...lignes.map(([n, ico, txt, titre]) => h('button', {type: 'button', class: 'ligne-a-faire', onclick: () => allerSection(titre)}, h('span', {class: 'ico-a-faire', 'aria-hidden': 'true'}, ico), h('strong', {}, String(n)), h('span', {}, txt), h('span', {class: 'fleche-a-faire', 'aria-hidden': 'true'}, '›'))));
   });
+  // Missions du jour : chaque agent a un objectif chiffré ; le Chef des missions relance ceux qui sont en retard
+  const missionsJour = h('div', {class: 'carte pile missions-jour', hidden: true});
+  sb.rpc('missions_du_jour').then(({data}) => {
+    const l = data || []; if (!l.length) return;
+    const ICO = {analyser: 'loupe', inviter: 'courrier', envoyer: 'partage', relier: 'accord', prospecter: 'boutique', relancer: 'actualiser', apprendre: 'livre'};
+    missionsJour.hidden = false;
+    missionsJour.replaceChildren(h('div', {class: 'ligne'}, h('h2', {style: 'font-size:1.1rem'}, 'Missions des agents aujourd’hui'),
+        h('span', {class: 'meta'}, l.filter(m => m.objectif > 0 && m.fait >= m.objectif).length + ' / ' + l.filter(m => m.objectif > 0).length + ' atteintes')),
+      ...l.map(m => {
+        const pct = m.objectif > 0 ? Math.min(100, Math.round(m.fait / m.objectif * 100)) : 100;
+        return h('div', {class: 'mission' + (m.objectif > 0 && m.fait >= m.objectif ? ' atteinte' : '')},
+          h('span', {class: 'mission-ico'}, icone(ICO[m.code] || 'robot')),
+          h('div', {}, h('div', {class: 'ligne'}, h('strong', {}, m.titre), h('span', {class: 'meta'}, m.objectif > 0 ? m.fait + ' / ' + m.objectif : 'rien à faire')),
+            h('div', {class: 'mission-barre'}, h('span', {style: 'width:' + pct + '%'})),
+            h('span', {class: 'meta'}, m.agent + (m.relances ? ' · relancé ' + m.relances + ' fois aujourd’hui' : ''))));
+      }),
+      h('p', {class: 'meta'}, 'Les objectifs sont vérifiés toutes les heures. Les agents ne touchent jamais à l’argent et ne signent rien : les prix, les accords et les commissions restent votre décision.'));
+  });
   barrePrive.replaceChildren(...ONGLETS_PRIVE.map(([k, t, ic]) => h('button', {type: 'button', 'data-k': k, onclick: () => { montrerOnglet(k); window.scrollTo({top: 0, behavior: 'smooth'}); }}, icone(ic), h('span', {}, t), h('b', {class: 'onglet-nb', hidden: true}))));
   const vueEnsemble = h('div');
   sb.rpc('tableau_fondateur').then(({data: t}) => {
@@ -3396,7 +3414,7 @@ async function vuePrive(cible) {
   });
   coque('prive', [h('div', {class: 'titre-vue'}, h('h1', {}, 'Espace privé')),
     barrePrive, introOnglet, sommaire,
-    h('section', {class: 'sect-prive', 'data-onglet': 'tableau'}, aFaire, raccourcis, alerte('Visible par vous seul : la base refuse ces données à tout autre compte.', 'info'), vueEnsemble, blocPush()),
+    h('section', {class: 'sect-prive', 'data-onglet': 'tableau'}, aFaire, missionsJour, raccourcis, alerte('Visible par vous seul : la base refuse ces données à tout autre compte.', 'info'), vueEnsemble, blocPush()),
     ...section('Centre de contrôle', 'agents', centreControle()),
     ...section('Prospection : commerces et livraison', 'chercher', blocProspection()),
     ...section('Boutiques partenaires (vente sans stock)', 'argent', blocBoutiquesPartenaires()),
