@@ -500,11 +500,11 @@ async function vueCatalogue() {
     let reqP = sb.from('produits_partenaires').select('id,titre,prix,devise,image,categorie,partenaire_nom').eq('statut', 'publie').order('maj_le', {ascending: false}).limit(60);
     if (q.value.trim()) reqP = reqP.ilike('titre', '%' + q.value.trim() + '%');
     const partenairesP = (await reqP).data || [];
-    const exemples = !q.value.trim() && window.MakExemples ? window.MakExemples.choisir(data.length, cat.value, 12) : [];
+    const exemples = !q.value.trim() && window.MakExemples ? window.MakExemples.choisir(data.length, cat.value, 24) : [];
     // La galerie mondiale (les mêmes produits que sur MAXIS TV), avec la recherche et la catégorie choisies
     let galerie = [];
     try {
-      const g = await (await fetch(MOTEUR_BASE + '/api/exemples?n=60' + (cat.value ? '&categorie=' + encodeURIComponent(cat.value) : '') + (q.value.trim() ? '&q=' + encodeURIComponent(q.value.trim()) : ''))).json();
+      const g = await (await fetch(MOTEUR_BASE + '/api/exemples?n=120' + (cat.value ? '&categorie=' + encodeURIComponent(cat.value) : '') + (q.value.trim() ? '&q=' + encodeURIComponent(q.value.trim()) : ''))).json();
       const dejaLa = new Set(exemples.map(e => e.ia).filter(Boolean));
       galerie = (g.items || []).filter(x => !dejaLa.has(x.id));
     } catch (e) {}

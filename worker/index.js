@@ -229,7 +229,7 @@ async function apiExemples(req, env) {
   let items = (await listeExemples(env)).filter((x) => ok.has(x.id) && (!seul || x.id === seul) && (!cat || x.categorie === cat) && (!pays || x.pays === pays)
     && (!mots.length || mots.every((m) => norm(x.titre + " " + x.categorie + " " + x.pays + " " + x.ville).includes(m))));
   const total = items.length;
-  const n = Math.min(parseInt(u.searchParams.get("n") || "24", 10) || 24, 60);
+  const n = Math.min(parseInt(u.searchParams.get("n") || "24", 10) || 24, 120);
   const page = Math.max(parseInt(u.searchParams.get("page") || "0", 10) || 0, 0);
   const v = await visiteur(req, env);
   items = items.map(({ prompt, ...x }) => pourVisiteur({ ...x, image: "/img/ex/" + x.id + ".jpg" }, v));

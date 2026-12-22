@@ -155,3 +155,14 @@
 .etape-num{position:absolute;top:1rem;right:1.2rem;font-weight:800;font-size:1.6rem;color:#C9CEE3}
 .nav-connexion{font-weight:600}
 .cat-puce,.cat-puce>span:last-child{color:#1B2150!important}.cat-puce[aria-pressed="true"],.cat-puce[aria-pressed="true"]>span:last-child{color:#fff!important}
+/* Catalogue public : vitrine d'accueil */
+.vitrine-apercu .une{margin-bottom:1.2rem}
+.note-apercu{margin-top:.8rem}
+.carte-membres{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1.2rem;padding:1.6rem;border-radius:20px;background:#fff;border:1px solid #E3E6EF}
+.carte-membres h2{margin:0 0 .6rem;color:#1B2150}
+.carte-membres ul{list-style:none;margin:0;padding:0;display:grid;gap:.5rem;color:#2B3160}
+.carte-membres li{display:flex;align-items:center;gap:.5rem}
+.carte-membres .boutons{display:flex;flex-direction:column;align-items:flex-start;gap:.6rem}
+.vitrine-apercu .rangee-tete h2,.vitrine-apercu .rangee-tete{color:#1B2150!important}
+.vitrine-apercu .rangee-tete h2{font-size:1.3rem}
+@media (min-width:48rem){.vitrine-apercu .une-carte{aspect-ratio:21/8!important;height:auto!important;max-height:420px}.vitrine-apercu .une-carte img{object-fit:cover;width:100%;height:100%}}

@@ -395,58 +395,46 @@ def pro_grille(taille=22):
 
 
 PAGES["catalogue.html"] = ("Catalogue — MAKCISS CAPITAL",
-"Cherchez parmi les produits des vendeurs vérifiés de MAKCISS CAPITAL et des milliers d’exemples du monde entier. Recherche à la voix, catégories en images.",
-f"""<section class="cat-tete">
+"Bienvenue sur MAKCISS CAPITAL : un aperçu du marché mondial. Créez votre compte gratuit pour voir tous les produits, chercher et commander.",
+f"""<section class="heros heros-sobre heros-pro heros-catalogue">
   <div class="contenu">
-    <h1>Que cherchez-vous ?</h1>
-    <p>Écrivez, ou touchez le micro et dites-le. Touchez une image pour choisir.</p>
-  </div>
-</section>
-<section class="section cat-app">
-  <div class="contenu">
-    <div class="cat-barre" role="search">
-      <svg class="cat-loupe" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
-      <input id="cat-texte" type="search" placeholder="Riz, téléphone, ciment, parfum…" aria-label="Rechercher un produit" autocomplete="off" enterkeyhint="search">
-      <button id="cat-effacer" class="cat-effacer" type="button" aria-label="Effacer" hidden>✕</button>
-      <button id="cat-micro" class="cat-micro" type="button" aria-label="Chercher en parlant" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4M8.5 21h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
-    </div>
-    <div class="cat-puces" aria-label="Catégories">{puces_categories()}</div>
-    <select id="cat-categorie" aria-label="Catégorie" hidden><option value="">Toutes les catégories</option>{"".join(f"<option>{c}</option>" for c in CATEGORIES)}</select>
-    <details class="cat-filtres">
-      <summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg> Trier et filtrer</summary>
-      <div class="filtres-publics">
-        <select id="cat-tri" aria-label="Trier"><option value="recent">Plus récents</option><option value="prix_asc">Prix : du moins cher</option><option value="prix_desc">Prix : du plus cher</option></select>
-        <input id="cat-pays" placeholder="Livré dans quel pays ?" aria-label="Pays de livraison">
-        <label class="filtre-promo"><input id="cat-promo" type="checkbox"> <span>En promotion</span></label>
+    <div>
+      <p class="sur-titre">{pro("globe", 18)} Bienvenue sur MAKCISS CAPITAL</p>
+      <h1>Un aperçu du marché mondial.</h1>
+      <p class="chapeau">Voici quelques produits du marché. Créez votre compte gratuit pour tout voir : tous les produits, la recherche, les vendeurs vérifiés, la commande et la livraison suivie.</p>
+      <div class="boutons boutons-heros">
+        <a class="bouton bouton-blanc" href="app.html#inscription">{pro("personne", 20)} Créer mon compte gratuit</a>
+        <a class="bouton bouton-contour" href="app.html">{pro("sortie", 20)} Se connecter</a>
       </div>
-    </details>
-    <div id="vitrine" class="vitrine" aria-label="Vitrine">
-      <div class="une" aria-roledescription="carrousel" aria-label="À la une"><div class="une-piste"><div class="une-carte une-squelette" aria-hidden="true"></div></div><div class="une-points"></div></div>
-      <div class="histoires" aria-label="Catégories en images"></div>
-      <div class="rangees"></div>
-      <p class="vitrine-compte"></p>
-    </div>
-    <div id="cat-resultats">
-    <p class="radar-etat" id="cat-etat" aria-live="polite">Chargement du catalogue…</p>
-    <div class="grille-publique" id="cat-grille"><div class="carte-squelette" aria-hidden="true"><div></div><span></span><span></span></div><div class="carte-squelette" aria-hidden="true"><div></div><span></span><span></span></div><div class="carte-squelette" aria-hidden="true"><div></div><span></span><span></span></div><div class="carte-squelette" aria-hidden="true"><div></div><span></span><span></span></div></div>
     </div>
   </div>
 </section>
-<div id="galerie"></div>
-<section class="section section-galerie" data-galerie data-n="24" data-lie="catalogue">
+<section class="section">
   <div class="contenu">
-    <p class="galerie-pastille"><span aria-hidden="true">✦</span> Exemples dessinés par l’IA MAKCISS</p>
-    <h2>Tout se vend sur MAKCISS, partout dans le monde</h2>
-    <p class="galerie-sous">Ces images sont des exemples : elles montrent ce que l’on peut vendre et acheter sur MAKCISS. Elles ne sont pas à vendre. <span class="galerie-compte"></span></p>
-    <div class="galerie-filtres">
-      <select class="galerie-cat" aria-label="Catégorie"><option value="">Toutes les catégories</option>{"".join(f"<option>{c}</option>" for c in CATEGORIES)}</select>
-      <select class="galerie-pays" aria-label="Pays"><option value="">Tous les pays</option><option>Mali</option><option>Sénégal</option><option>Côte d'Ivoire</option><option>Maroc</option><option>Nigeria</option><option>France</option><option>Espagne</option><option>Chine</option><option>Inde</option><option>Brésil</option></select>
+    <div id="vitrine" class="vitrine vitrine-apercu" data-apercu aria-label="Aperçu du marché">
+      <div class="ligne-titre"><h2>À la une</h2></div>
+      <div class="une" aria-roledescription="carrousel" aria-label="À la une"><div class="une-piste"><div class="une-carte une-squelette" aria-hidden="true"></div></div><div class="une-points"></div></div>
+      <div class="rangees"></div>
+      <p class="meta note-apercu">Images d’exemple : elles montrent ce que l’on trouve sur MAKCISS. Les vrais produits des vendeurs vérifiés sont dans le Marché, réservé aux membres.</p>
     </div>
-    <div class="galerie-grille"><div class="carte-squelette" aria-hidden="true"><div></div><span></span><span></span></div><div class="carte-squelette" aria-hidden="true"><div></div><span></span><span></span></div><div class="carte-squelette" aria-hidden="true"><div></div><span></span><span></span></div><div class="carte-squelette" aria-hidden="true"><div></div><span></span><span></span></div><div class="carte-squelette" aria-hidden="true"><div></div><span></span><span></span></div><div class="carte-squelette" aria-hidden="true"><div></div><span></span><span></span></div><div class="carte-squelette" aria-hidden="true"><div></div><span></span><span></span></div><div class="carte-squelette" aria-hidden="true"><div></div><span></span><span></span></div></div>
-    <div class="galerie-bas"><button class="bouton bouton-plein galerie-plus" type="button" hidden>Voir plus d’exemples</button><a class="lien-fort" href="catalogue.html#galerie">Toute la galerie</a></div>
   </div>
 </section>
-{appel("Vous avez des produits à vendre ?", "Créez un compte vendeur : après vérification, vos produits apparaissent ici.")}""")
+<section class="section section-claire">
+  <div class="contenu">
+    <div class="carte-membres">
+      <div>
+        <h2>Tout le marché vous attend</h2>
+        <ul>
+          <li>{pro("loupe", 20)} Chercher parmi tous les produits, par catégorie et par pays</li>
+          <li>{pro("bouclier", 20)} Acheter à des vendeurs dont l’identité est vérifiée</li>
+          <li>{pro("bulle", 20)} Discuter, commander et payer le vendeur directement</li>
+          <li>{pro("camion", 20)} Suivre la livraison jusqu’à la photo de remise</li>
+        </ul>
+      </div>
+      <div class="boutons"><a class="bouton bouton-plein" href="app.html#inscription">Créer mon compte gratuit</a><a class="lien-fort" href="app.html">J’ai déjà un compte</a></div>
+    </div>
+  </div>
+</section>""")
 
 PAGES["desinscription.html"] = ("Désinscription — MAKCISS CAPITAL",
 "Ne plus recevoir de messages de MAKCISS CAPITAL.",
