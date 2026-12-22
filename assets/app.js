@@ -3561,7 +3561,11 @@ function blocBoutiquesPartenaires() {
         const preuve = prompt('Collez ou résumez la preuve de son accord écrit (email, message WhatsApp, contrat) : date, qui, ce qui est accepté (publication + commission ' + p.commission_pct + ' %).');
         if (preuve && preuve.trim().length > 15) maj({statut: 'accord', accord_preuve: preuve.trim()}); else if (preuve !== null) alert('Preuve trop courte : écrivez la date, la personne et ce qu’elle a accepté.');
       }}, '✍️ J’ai son accord écrit'));
-      if (['accord', 'actif'].includes(p.statut)) actions.push(h('button', {class: 'bouton bouton-petit', style: 'background:#EEF0F7;color:var(--indigo)', onclick: () => importer(p, sortie)}, '⬇️ Importer son catalogue'));
+      if (['accord', 'actif'].includes(p.statut)) {
+        const programme = PROGRAMMES.find(x => x.nom === p.nom || x.inscrire === p.site);
+        actions.push(programme ? h('button', {class: 'bouton bouton-petit bouton-plein', type: 'button', onclick: () => { if (location.hash === '#prive/revenus') location.hash = '#prive'; location.hash = '#prive/revenus'; }}, iconePro('colis'), programme.code === 'cj-dropshipping' ? 'Choisir des produits CJ' : 'Ajouter un produit')
+          : h('button', {class: 'bouton bouton-petit', style: 'background:#EEF0F7;color:var(--indigo)', onclick: () => importer(p, sortie)}, '⬇️ Importer son catalogue'));
+      }
       if (p.statut === 'accord') actions.push(h('button', {class: 'bouton bouton-petit bouton-plein', onclick: () => maj({statut: 'actif'})}, '✅ Activer (produits visibles)'));
       if (p.statut === 'actif') actions.push(h('button', {class: 'bouton bouton-petit bouton-danger', onclick: () => confirm('Suspendre ce partenaire ? Tous ses produits disparaissent du catalogue.') && maj({statut: 'suspendu'})}, 'Suspendre'));
       if (p.statut === 'suspendu') actions.push(h('button', {class: 'bouton bouton-petit', onclick: () => maj({statut: 'actif'})}, 'Réactiver'));

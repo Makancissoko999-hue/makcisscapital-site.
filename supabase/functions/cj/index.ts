@@ -40,6 +40,15 @@ async function etudier(p: { pid: string; titre: string; titreFr?: string; catego
   return { pid: p.pid, titre_original: p.titre, titre: p.titreFr ?? p.titre, image: /^https:\/\//.test(image) ? image : null, vid: v.x.vid, categorie: p.categorie, entrepot: p.entrepot, stock: Math.round(v.s), prix_usd: v.prix, port_usd: mieux.prix, transport: mieux.nom, delai: mieux.delai, destination: mieux.dest,
     cout_eur: +cout.toFixed(2), prix_conseille: +conseille.toFixed(2), reste_eur: +reste.toFixed(2), listes: p.listes ?? null };
 }
+// La photo est copiée dans notre stockage : elle s'affiche partout comme celles des autres vendeurs
+async function copierPhoto(pid: string, url: string | null): Promise<string | null> {
+  if (!url) return null;
+  try {
+    const r = await fetch(url, { signal: AbortSignal.timeout(12000) }), type = (r.headers.get("content-type") ?? "").split(";")[0], ext = ({ "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" } as Record<string, string>)[type];
+    if (!r.ok || !ext) return null; const o = await r.arrayBuffer(); if (o.byteLength < 500 || o.byteLength > 5e6) return null;
+    const chemin = "cj/" + pid.replace(/[^A-Za-z0-9-]/g, "") + "." + ext, { error } = await sb.storage.from("produits").upload(chemin, o, { contentType: type, upsert: true }); return error ? null : chemin;
+  } catch { return null; }
+}
 async function traduire(textes: string[], secret: string): Promise<string[]> {
   try { const r = await fetch("https://makcisscapital-site.makancissoko999.workers.dev/api/traduire-lot", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ secret, langue: "fr", textes }), signal: AbortSignal.timeout(30000) }); const d = await r.json(); return d.traductions?.length === textes.length ? d.traductions : textes; } catch { return textes; }
 }
@@ -62,7 +71,7 @@ Deno.serve(async (req) => {
       for (const p of l) { const titre = String(p.nameEn ?? ""); if (pris >= 4 || Date.now() - debut > 105000) break; if (!titre || INTERDIT.test(titre) || vus.has(p.id)) continue; vus.add(p.id);
         try { const e = await etudier({ pid: String(p.id), titre, categorie, entrepot, image: p.bigImage, listes: Number(p.listedNum) || 0 }, usd); if (e && e.stock >= 10 && e.prix_conseille <= 79) { nouveaux.push(e); pris++; } } catch { erreurs++; } }
     }
-    if (nouveaux.length) { const tr = await traduire(nouveaux.map((n) => n.titre_original), s.valeur); nouveaux.forEach((n, i) => (n.titre = tr[i].slice(0, 140))); }
+    if (nouveaux.length) { const tr = await traduire(nouveaux.map((n) => n.titre_original), s.valeur); nouveaux.forEach((n, i) => (n.titre = tr[i].slice(0, 140))); await Promise.all(nouveaux.map(async (n) => { n.photo = await copierPhoto(n.pid, n.image); })); }
     const { error } = await sb.rpc("cj_deposer", { p_lignes: [...lignes, ...nouveaux] }); if (error) throw new Error(error.message);
     await etat(nouveaux.length + " produit(s) trouvé(s) en Europe · " + lignes.length + " vérifié(s)" + (erreurs ? " · " + erreurs + " lecture(s) ratée(s)" : ""), nouveaux.length + lignes.length || !erreurs ? "ok" : "echec");
     return Response.json({ nouveaux: nouveaux.length, verifies: lignes.length, erreurs });
