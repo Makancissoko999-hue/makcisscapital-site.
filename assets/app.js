@@ -778,7 +778,7 @@ async function vuePortefeuille() {
     const ouvrir = async () => {
       corps.replaceChildren(h('p', {class: 'meta'}, 'Chargement des moyens du vendeur…'));
       const {data: pv} = await sb.from('paiement_vendeur').select('moyens, instructions').eq('vendeur_id', c.vendeur_id).maybeSingle();
-      const moyens = pv && pv.moyens && pv.moyens.length ? pv.moyens : MOYENS;
+      const moyens = pv && pv.moyens && pv.moyens.length ? pv.moyens : moyensDuPays(moi.pays);
       const choix = h('select', {required: true}, h('option', {value: ''}, 'Comment avez-vous payé ?'), moyens.map(m => h('option', {value: m}, m)));
       const ref = h('input', {type: 'text', maxlength: 120, placeholder: 'Référence de la transaction (ex. code Orange Money, Bizum…)'});
       const photo = h('input', {type: 'file', accept: 'image/*'});
@@ -870,19 +870,38 @@ async function vuePortefeuille() {
       : (() => null)();
     const pv = estF ? null : (await sb.from('paiement_vendeur').select('moyens, instructions').eq('vendeur_id', moi.id).maybeSingle()).data;
     const relie = estF ? comptes.length > 0 : !!(pv && pv.instructions);
-    const type = h('select', {}, MOYENS.filter(m => !/Espèces|Carte/.test(m)).map(m => h('option', {value: m}, m)));
-    const numero = h('input', {type: 'text', maxlength: 60, placeholder: 'Numéro de téléphone ou IBAN'});
+    const paysChoix = h('select', {'aria-label': 'Pays du compte'}, [['espagne', 'Espagne'], ['europe', 'Europe (autres pays)'], ['uemoa', 'Afrique de l’Ouest (franc CFA)'], ['afrique', 'Afrique (autres pays)'], ['monde', 'Reste du monde']].map(([v, t]) => h('option', {value: v, selected: v === zonePaiement(moi.pays)}, t)));
+    const type = h('input', {type: 'hidden', value: ''});
+    const tuilesMoyens = h('div', {class: 'tuiles-moyens-pays'});
+    const numero = h('input', {type: 'text', maxlength: 200, placeholder: ''});
     const titulaire = h('input', {type: 'text', maxlength: 80, placeholder: 'Au nom de (titulaire du compte)'});
+    const libNumero = h('span', {}), aideMoyen = h('span', {class: 'aide'}), zoneChamps = h('div', {class: 'pile', hidden: true});
+    const choisirMoyen = m => {
+      type.value = m; const c = CHAMPS_MOYEN[m] || {};
+      [...tuilesMoyens.children].forEach(b => b.setAttribute('aria-pressed', b.dataset.m === m ? 'true' : 'false'));
+      zoneChamps.hidden = false; libNumero.textContent = c.champ || ''; numero.parentElement.hidden = !c.champ;
+      numero.placeholder = c.iban ? 'ES00 0000 0000 0000 0000 0000' : c.lien ? 'https://…' : ''; numero.value = ''; aideMoyen.textContent = c.aide || '';
+    };
+    const dessinerMoyens = () => { tuilesMoyens.replaceChildren(...ZONES_PAIEMENT[paysChoix.value].map(m => h('button', {type: 'button', class: 'tuile-moyen-pays', 'data-m': m, 'aria-pressed': 'false', onclick: () => choisirMoyen(m)}, iconePro((CHAMPS_MOYEN[m] || {}).ico || 'billet'), h('span', {}, m)))); zoneChamps.hidden = true; type.value = ''; };
+    paysChoix.addEventListener('change', dessinerMoyens); dessinerMoyens();
     const err = h('div');
     const liste = estF ? comptes.map(c => h('li', {}, h('strong', {}, c.nom), ' — ', c.instructions)) : pv && pv.instructions ? [h('li', {style: 'white-space:pre-line'}, pv.instructions)] : [];
+    zoneChamps.replaceChildren(h('label', {}, libNumero, numero), h('label', {}, 'Titulaire', titulaire), aideMoyen);
     return h('section', {class: 'carte compte-reception' + (relie ? ' relie' : ' a-relier')},
       h('h2', {class: 'titre-section-prive'}, relie ? '✅ Mon compte de réception est relié' : '⚠️ Reliez votre compte de réception'),
       h('p', {class: 'meta'}, estF ? 'C’est le compte où les vendeurs paient les commissions et abonnements MAKCISS. L’argent arrive directement chez vous.' : 'C’est le compte où vos clients vous paient. L’argent arrive directement chez vous, MAKCISS n’y touche jamais.'),
       liste.length ? h('ul', {class: 'liste-comptes'}, liste) : null,
       h('details', {open: !relie}, h('summary', {}, relie ? 'Ajouter un autre compte' : 'Relier mon compte maintenant'),
-        h('div', {class: 'form'}, h('label', {}, 'Type de compte', type), h('label', {}, 'Numéro', numero), h('label', {}, 'Titulaire', titulaire), err,
+        h('div', {class: 'form'}, h('label', {}, 'Pays de ce compte', paysChoix), h('p', {class: 'meta'}, 'Choisissez comment vous voulez être payé :'), tuilesMoyens,
+          zoneChamps, err,
           h('button', {class: 'bouton bouton-plein', type: 'button', onclick: async e => {
-            if (numero.value.trim().length < 6 || titulaire.value.trim().length < 3) return err.replaceChildren(alerte('Indiquez le numéro et le nom du titulaire.'));
+            const c = CHAMPS_MOYEN[type.value];
+            if (!c) return err.replaceChildren(alerte('Choisissez d’abord un moyen de paiement.'));
+            if (c.champ && numero.value.trim().length < 5) return err.replaceChildren(alerte('Indiquez : ' + c.champ.toLowerCase() + '.'));
+            if (c.iban && !ibanValide(numero.value)) return err.replaceChildren(alerte('Cet IBAN n’est pas valide : vérifiez les lettres et les chiffres.'));
+            if (c.lien && !/^https:\/\/[^\s]+\.[^\s]+/.test(numero.value.trim())) return err.replaceChildren(alerte('Collez un lien qui commence par https://'));
+            if (c.champ && titulaire.value.trim().length < 3) return err.replaceChildren(alerte('Indiquez le nom du titulaire du compte.'));
+            if (!c.champ) { numero.value = 'paiement à la remise du colis'; titulaire.value = moi.nom || 'le vendeur'; }
             e.target.disabled = true;
             const ligne = type.value + ' : ' + numero.value.trim() + ' (' + titulaire.value.trim() + ')';
             const {error} = estF ? await sb.from('moyens_makciss').insert({nom: type.value, instructions: numero.value.trim() + ' — au nom de ' + titulaire.value.trim()})
@@ -893,9 +912,9 @@ async function vuePortefeuille() {
           }}, '🔗 Relier ce compte'))));
   })();
   const blocArgent = h('section', {class: 'carte'}, h('h2', {class: 'titre-section-prive'}, '💶 Mettre ou retirer de l’argent'),
-    h('p', {}, h('strong', {}, 'Votre argent est déjà sur votre propre compte'), ' (Orange Money, Wave, Bizum ou banque) : c’est là que les paiements arrivent.'),
+    h('p', {}, h('strong', {}, 'Votre argent est déjà sur votre propre compte'), ' (' + moyensDuPays(moi.pays).filter(m => !/Espèces/.test(m)).slice(0, 4).join(', ') + '…) : c’est là que les paiements arrivent.'),
     h('ul', {class: 'aide'}, h('li', {}, 'Recevoir : vos clients paient directement sur le compte relié ci-dessus, puis vous confirmez ici « J’ai bien reçu ».'),
-      h('li', {}, 'Retirer : l’argent est déjà chez vous. Retirez-le comme d’habitude, dans votre application Orange Money, Wave ou bancaire.'),
+      h('li', {}, 'Retirer : l’argent est déjà chez vous. Retirez-le comme d’habitude, dans votre application ' + (zonePaiement(moi.pays) === 'uemoa' ? 'Orange Money, Wave' : 'bancaire, PayPal') + ' ou bancaire.'),
       h('li', {}, 'Payer : touchez « 💳 Payer » sur une commande, payez le vendeur, puis déclarez le paiement.')),
     h('p', {class: 'meta'}, 'Pourquoi MAKCISS ne garde pas d’argent dans l’application : garder l’argent des gens exige une licence de monnaie électronique (Banque d’Espagne, BCEAO). Sans cette licence, ce serait illégal et risqué pour vous. Le paiement par carte automatique arrivera avec un prestataire agréé.'));
   const ancre = (id, ico, t, n) => h('a', {class: 'action-argent', href: 'javascript:void 0', onclick: () => document.getElementById(id)?.scrollIntoView({behavior: 'smooth', block: 'start'})},
@@ -2061,7 +2080,45 @@ function boutonSignaler(cible, zone) {
 // ---------- Argent : MAKCISS ne garde jamais l'argent de personne ----------
 // Le client paie le vendeur directement. MAKCISS facture seulement sa part au vendeur :
 // une commission sur chaque vente livrée, et un abonnement s'il en choisit un. Le fondateur confirme chaque paiement reçu.
-const MOYENS = ['Espèces à la livraison', 'Orange Money', 'Wave', 'Moov Money', 'MTN Mobile Money', 'Virement bancaire', 'Carte bancaire', 'Bizum', 'PayPal'];
+const MOYENS = ['Espèces à la livraison', 'Orange Money', 'Wave', 'Moov Money', 'MTN Mobile Money', 'Virement bancaire', 'Carte bancaire', 'Apple Pay', 'Google Pay', 'Bizum', 'PayPal'];
+// Chaque pays a ses moyens de paiement : l'Espagne n'affiche pas Orange Money, le Mali n'affiche pas Bizum.
+const ZONES_PAIEMENT = {
+  espagne: ['Virement bancaire', 'Bizum', 'Carte bancaire', 'Apple Pay', 'Google Pay', 'PayPal', 'Espèces à la livraison'],
+  europe: ['Virement bancaire', 'Carte bancaire', 'Apple Pay', 'Google Pay', 'PayPal', 'Espèces à la livraison'],
+  uemoa: ['Orange Money', 'Wave', 'Moov Money', 'MTN Mobile Money', 'Virement bancaire', 'Carte bancaire', 'Espèces à la livraison'],
+  afrique: ['Orange Money', 'MTN Mobile Money', 'Virement bancaire', 'Carte bancaire', 'PayPal', 'Espèces à la livraison'],
+  monde: ['Virement bancaire', 'Carte bancaire', 'Apple Pay', 'Google Pay', 'PayPal', 'Espèces à la livraison'],
+};
+function zonePaiement(pays) {
+  const p = String(pays || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  if (/espagne|espana|spain/.test(p)) return 'espagne';
+  if (/mali|senegal|cote d.?ivoire|burkina|niger|togo|benin|guinee.?bissau/.test(p)) return 'uemoa';
+  if (/guinee|cameroun|gabon|congo|maroc|nigeria|ghana|tchad|mauritanie|afrique/.test(p)) return 'afrique';
+  if (/france|belgique|luxembourg|allemagne|italie|portugal|pays.?bas|suisse|irlande|autriche|royaume|europe/.test(p)) return 'europe';
+  return 'monde';
+}
+const moyensDuPays = pays => ZONES_PAIEMENT[zonePaiement(pays)];
+// Ce qu'il faut écrire pour chaque moyen (le membre l'écrit lui-même ; MAKCISS l'affiche seulement à ses clients)
+const CHAMPS_MOYEN = {
+  'Virement bancaire': {ico: 'batiment', champ: 'IBAN', aide: 'Votre IBAN (ex. ES.., FR..) et le nom du titulaire.', iban: true},
+  'Bizum': {ico: 'mobile', champ: 'Téléphone Bizum', aide: 'Le numéro relié à Bizum (+34…).'},
+  'PayPal': {ico: 'lien', champ: 'Email PayPal ou lien paypal.me', aide: 'Vos clients paient par PayPal, carte ou compte PayPal.'},
+  'Carte bancaire': {ico: 'carte', champ: 'Lien de paiement', lien: true, aide: 'Votre lien de paiement (PayPal, Stripe, Revolut, SumUp…). Vos clients y paient par carte, Apple Pay ou Google Pay ; l’argent va directement chez vous.'},
+  'Apple Pay': {ico: 'mobile', champ: 'Lien de paiement', lien: true, aide: 'Apple Pay passe par votre lien de paiement (Stripe, PayPal, Revolut, SumUp…) : collez-le ici.'},
+  'Google Pay': {ico: 'mobile', champ: 'Lien de paiement', lien: true, aide: 'Google Pay passe par votre lien de paiement (Stripe, PayPal, Revolut, SumUp…) : collez-le ici.'},
+  'Orange Money': {ico: 'mobile', champ: 'Numéro Orange Money', aide: 'Le numéro et le nom affichés dans Orange Money.'},
+  'Wave': {ico: 'mobile', champ: 'Numéro Wave', aide: 'Le numéro Wave et le nom du compte.'},
+  'Moov Money': {ico: 'mobile', champ: 'Numéro Moov Money', aide: 'Le numéro et le nom du compte.'},
+  'MTN Mobile Money': {ico: 'mobile', champ: 'Numéro MTN MoMo', aide: 'Le numéro et le nom du compte.'},
+  'Espèces à la livraison': {ico: 'billet', champ: null, aide: 'Le client paie le livreur ou vous-même à la remise du colis.'},
+};
+function ibanValide(v) {
+  const x = String(v || '').replace(/\s+/g, '').toUpperCase();
+  if (!/^[A-Z]{2}\d{2}[A-Z0-9]{10,30}$/.test(x)) return false;
+  const r = (x.slice(4) + x.slice(0, 4)).replace(/[A-Z]/g, c => String(c.charCodeAt(0) - 55));
+  let m = 0; for (const ch of r) m = (m * 10 + Number(ch)) % 97;
+  return m === 1;
+}
 const ETATS_FACT = {a_payer: 'À payer', declaree: 'Paiement en vérification', payee: 'Payée', annulee: 'Annulée'};
 const totaux = lignes => Object.entries(lignes.reduce((t, f) => (t[f.devise] = (t[f.devise] || 0) + Number(f.montant), t), {})).map(([d, m]) => argent(m, d)).join(' + ');
 
@@ -2087,9 +2144,9 @@ async function vueArgent() {
 
   // Moyens de paiement du vendeur
   const choisis = new Set(pv ? pv.moyens : []);
-  const consignes = h('textarea', {rows: 3, maxlength: 500, placeholder: 'Exemple : Orange Money au +223 … au nom de Boutique Fatou. Ou : paiement en espèces au livreur.'}, pv ? pv.instructions : '');
+  const consignes = h('textarea', {rows: 3, maxlength: 500, placeholder: zonePaiement(moi.pays) === 'uemoa' ? 'Exemple : Orange Money au +223 … au nom de Boutique Fatou. Ou : paiement en espèces au livreur.' : 'Exemple : Bizum au +34 … ou virement sur l’IBAN ES… au nom de Mi Tienda. Ou : lien de paiement https://…'}, pv ? pv.instructions : '');
   moyensBloc.replaceChildren(h('div', {class: 'carte form'},
-    h('div', {class: 'tuiles-moyens'}, MOYENS.map(m => h('label', {class: 'tuile-moyen'}, h('input', {type: 'checkbox', checked: choisis.has(m), onchange: e => e.target.checked ? choisis.add(m) : choisis.delete(m)}), h('span', {}, m)))),
+    h('div', {class: 'tuiles-moyens'}, [...new Set([...moyensDuPays(moi.pays), ...choisis])].map(m => h('label', {class: 'tuile-moyen'}, h('input', {type: 'checkbox', checked: choisis.has(m), onchange: e => e.target.checked ? choisis.add(m) : choisis.delete(m)}), h('span', {}, m)))),
     h('label', {}, 'Instructions de paiement', consignes,
       h('span', {class: 'aide'}, 'Montrées seulement aux clients dont vous avez accepté la commande. Les visiteurs voient uniquement les moyens cochés.')),
     h('button', {class: 'bouton bouton-indigo', onclick: async e => {
