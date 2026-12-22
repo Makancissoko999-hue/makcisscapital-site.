@@ -6,7 +6,7 @@ const API = "https://developers.cjdropshipping.com/api2.0/v1/";
 type O = Record<string, any>;
 const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const maintenant = () => new Date().toISOString();
-const INTERDIT = /\b(toy|toys|kid|kids|child|children|baby|infant|cosmetic|makeup|lipstick|serum|cream|lotion|perfume|supplement|vitamin|medical|therapy|massager|laser|knife|knives|gun|weapon|vape|cigarette|tobacco|cbd|battery|charger|heater|nike|adidas|gucci|chanel|dior|apple|iphone|samsung|disney|marvel|pokemon|lego|dyson|stanley|louis vuitton|drone|helmet|sexy|sex|adult|adults|erotic|vibrators?|dildos?|lingerie|condoms?|bdsm|panties|bra|lash|lashes|eyelash|nail|nails|skin|skincare|beauty|hair|face|facial|tattoo|teeth|dental|slimming|shapewear|essential oil|cleaning cream|cleaner|detergent|chemical|glue|spray|electric|electrical|electronic|usb|rechargeable|wireless|bluetooth|led|lamp|light|lights|lighting|solar|motor|camera|headphones?|earbuds?|speaker|watch|smart|plug|adapter|power|fan|refrigerator|gas|stove|fire|candle|car seat|brake|airbag|crib|stroller|food|snack|tea|coffee beans|pet food|christmas|halloween|gps|tracker|alarm|silicone ring|lubricant|durex|leather mask|bondage|bullet|plug)\b/i;
+const INTERDIT = /\b(toy|toys|kid|kids|child|children|baby|infant|cosmetic|makeup|lipstick|serum|cream|lotion|perfume|supplement|vitamin|medical|therapy|massager|laser|knife|knives|gun|weapon|vape|cigarette|tobacco|cbd|battery|batteries|cordless|\d+ ?v|\d+ ?w|lithium|chainsaw|trimmer|chargers?|heater|nike|adidas|gucci|chanel|dior|apple|iphone|samsung|disney|marvel|pokemon|lego|dyson|stanley|louis vuitton|drone|helmet|sexy|sex|adult|adults|erotic|vibrators?|dildos?|lingerie|condoms?|bdsm|panties|bra|lash|lashes|eyelash|nail|nails|skin|skincare|beauty|hair|face|facial|tattoo|teeth|dental|slimming|shapewear|essential oil|cleaning cream|cleaner|detergent|chemical|glue|spray|electric|electrical|electronic|usb|rechargeable|wireless|bluetooth|led|lamp|light|lights|lighting|solar|motor|camera|headphones?|earbuds?|speaker|watch|smart|plug|adapter|power|fan|refrigerator|gas|stove|fire|candle|car seat|brake|airbag|crib|stroller|food|snack|tea|coffee beans|pet food|christmas|halloween|gps|tracker|alarm|silicone ring|lubricant|durex|leather mask|bondage|bullet|plug)\b/i;
 // Le rayon CJ décide : seuls les rayons permis passent, et jamais les produits pour adultes, électroniques, de santé, de beauté, pour bébés ou à manger
 const RAYONS: [RegExp, string][] = [[/^Home, Garden/i, "Maison et mobilier"], [/^Home Improvement/i, "Machines et équipements"], [/^(Women's Clothing|Men's Clothing|Bags & Shoes)/i, "Textile et mode"], [/^Automobiles/i, "Automobile et pièces"], [/^(Sports & Outdoors|Pet Supplies|Computer & Office)/i, "Autre"]];
 const RAYON_NON = /adult|wellness|erotic|sex|underwear|lingerie|intimate|electr|gps|light|lamp|led|batter|charg|camera|phone|audio|video|food|snack|drink|beauty|health|medic|baby|kid|toy|knive|weapon|hunting|self defense|helmet|smok/i;
@@ -44,8 +44,15 @@ async function etudier(p: { pid: string; titre: string; titreFr?: string; catego
   const cout = (v.prix + mieux.prix) / usd, conseille = Math.max(Math.ceil(cout / (1 / 1.21 - 0.25)) - 0.1, 9.9), reste = conseille / 1.21 - cout;
   const image = String(p.image ?? v.x.variantImage ?? "");
   return { pid: p.pid, titre_original: p.titre, titre: p.titreFr ?? p.titre, image: /^https:\/\//.test(image) ? image : null, vid: v.x.vid, sku: v.x.variantSku ?? null, variante: (f.variants ?? []).length > 1 ? String(v.x.variantKey ?? '') || null : null, categorie: ray ?? p.categorie, entrepot: p.entrepot, stock: Math.round(v.s), prix_usd: v.prix, port_usd: mieux.prix, transport: mieux.nom, delai: mieux.delai, destination: mieux.dest,
-    cout_eur: +cout.toFixed(2), prix_conseille: +conseille.toFixed(2), reste_eur: +reste.toFixed(2), listes: p.listes ?? null };
+    cout_eur: +cout.toFixed(2), prix_conseille: +conseille.toFixed(2), reste_eur: +reste.toFixed(2), listes: p.listes ?? null,
+    images: [...new Set([image, ...(Array.isArray(f.productImageSet) ? f.productImageSet : [])].filter((u) => /^https:\/\//.test(String(u))))].slice(0, 5), texte: texteSimple(String(f.description ?? "")) };
 }
+// Description du fournisseur : sans code, sans promesse exagérée, courte
+function texteSimple(h: string) {
+  const t = h.replace(/<img[^>]*>/gi, " ").replace(/<\/(p|li|div|h\d)>|<br\s*\/?>/gi, ". ").replace(/<[^>]+>/g, " ").replace(/&nbsp;|&amp;|&[a-z]+;/g, " ").replace(/[\s\u200b]+/g, " ").replace(/(\s*[.:]\s*){2,}/g, ". ").trim();
+  let r = ""; for (const p of t.split(/(?<=[.!])\s+/)) { if (/(best|perfect|100%|guarantee|professional|gift|tested|premium|unique|warranty|satisf|contact us|refund|dhl|amazon|perfekt|garantie|geschenk)/i.test(p) || p.length < 12) continue; if (r.length + p.length > 520) break; r += (r ? " " : "") + p; } return r;
+}
+async function copierPhotos(pid: string, urls: string[]) { const l = await Promise.all(urls.map((u, i) => copierPhoto(i ? pid + "-" + i : pid, u))); return l.filter(Boolean) as string[]; }
 // La photo est copiée dans notre stockage : elle s'affiche partout comme celles des autres vendeurs
 async function copierPhoto(pid: string, url: string | null): Promise<string | null> {
   if (!url) return null;
@@ -83,7 +90,7 @@ Deno.serve(async (req) => {
     const pertes = { lus: 0, interdits: 0, sans_stock: 0, sans_transport: 0, trop_chers: 0 };
     for (const { mot, entrepot, page } of plan) {
       if (Date.now() - debut > 95000 || nouveaux.length >= 12) break; let l: O[] = [];
-      try { const d = await cj("product/listV2?page=" + page + "&size=50&orderBy=1&sort=desc&startSellPrice=2&endSellPrice=25&countryCode=" + entrepot + "&startWarehouseInventory=20" + (mot ? "&keyWord=" + encodeURIComponent(mot) : "")); l = (d.content ?? []).flatMap((c: O) => c.productList ?? []); } catch { erreurs++; continue; }
+      try { const d = await cj("product/listV2?page=" + page + "&size=50&orderBy=1&sort=desc&startSellPrice=2&endSellPrice=40&countryCode=" + entrepot + "&startWarehouseInventory=20" + (mot ? "&keyWord=" + encodeURIComponent(mot) : "")); l = (d.content ?? []).flatMap((c: O) => c.productList ?? []); } catch { erreurs++; continue; }
       let pris = 0, essais = 0;
       for (const p of l) { const titre = String(p.nameEn ?? "").trim(); if (pris >= 4 || essais >= 9 || Date.now() - debut > 105000) break; pertes.lus++;
         if (!titre || INTERDIT.test(titre) || refuses.has(String(p.categoryId)) || vus.has(String(p.id))) { pertes.interdits++; continue; } vus.add(String(p.id)); essais++;
@@ -91,7 +98,12 @@ Deno.serve(async (req) => {
     }
     // Les noms restés en anglais (IA fatiguée ce jour-là) sont retraduits au passage suivant
     const anglais = lignes.filter((l) => l.titre === String(l.titre_original).slice(0, 140)); if (anglais.length) { const t2 = await traduire(anglais.map((l) => l.titre_original), s.valeur); anglais.forEach((l, i) => (l.titre = t2[i].slice(0, 140))); }
-    if (nouveaux.length) { const tr = await traduire(nouveaux.map((n) => n.titre_original), s.valeur); nouveaux.forEach((n, i) => (n.titre = tr[i].slice(0, 140))); const av = nouveaux.filter((n) => n.variante); if (av.length) { const tv = await traduire(av.map((n) => n.variante), s.valeur); av.forEach((n, i) => (n.variante = tv[i].slice(0, 80))); } await Promise.all(nouveaux.map(async (n) => { n.photo = await copierPhoto(n.pid, n.image); })); }
+    if (nouveaux.length) { const tr = await traduire(nouveaux.map((n) => n.titre_original), s.valeur); nouveaux.forEach((n, i) => (n.titre = tr[i].slice(0, 140))); const av = nouveaux.filter((n) => n.variante); if (av.length) { const tv = await traduire(av.map((n) => n.variante), s.valeur); av.forEach((n, i) => (n.variante = tv[i].slice(0, 80))); } }
+    // Photos et description en français : une seule fois par produit, et tant qu'elles manquent
+    const incomplets = [...nouveaux, ...lignes.filter((l) => (anciens ?? []).find((a: O) => a.pid === l.pid)?.incomplet)].slice(0, 12);
+    for (let i = 0; i < incomplets.length; i += 3) await Promise.all(incomplets.slice(i, i + 3).map(async (n) => { n.photos = await copierPhotos(n.pid, n.images); n.photo = n.photos[0] ?? null; }));
+    const aDire = incomplets.filter((n) => n.texte); for (let i = 0; i < aDire.length; i += 4) { const g = aDire.slice(i, i + 4), t = await traduire(g.map((n) => n.texte), s.valeur); g.forEach((n, k) => { if (t[k] && t[k] !== n.texte) n.description = t[k]; }); }
+    for (const l of [...lignes, ...nouveaux]) { delete l.images; delete l.texte; }
     const { error } = await sb.rpc("cj_deposer", { p_lignes: [...lignes, ...nouveaux] }); if (error) throw new Error(error.message);
     await etat(nouveaux.length + " produit(s) trouvé(s) en Europe · " + lignes.length + " vérifié(s)" + (erreurs ? " · " + erreurs + " lecture(s) ratée(s)" : ""), nouveaux.length + lignes.length || !erreurs ? "ok" : "echec");
     return Response.json({ nouveaux: nouveaux.length, verifies: lignes.length, erreurs, pertes });
