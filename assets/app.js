@@ -3460,12 +3460,12 @@ function blocProspection() {
     if (error) return zone.replaceChildren(alerte(error.message));
     if (!data.length) return zone.replaceChildren(vide('Rien ici', 'L’agent Prospecteur cherche de nouveaux commerces et livreurs toutes les 6 heures, ville après ville.'));
     data.sort((a, b) => (b.diagnostic?.score || 0) - (a.diagnostic?.score || 0));
-    // Un seul « oui » : tous les emails prêts sont validés (10 emails par jour au total, invitations d'abord)
+    // Un seul « oui » : tous les emails prêts sont validés (rythme fixé par quota_envoi)
     const prets = filtre.value === 'brouillon' ? data.filter(p => p.canal === 'email') : [];
     const tout = prets.length ? h('div', {class: 'carte valider-tout'}, h('div', {}, h('strong', {}, '✉️ ' + prets.length + ' email(s) prêts à partir'),
-        h('p', {class: 'meta'}, 'Lisez-en quelques-uns, puis validez tout d’un coup. L’Envoyeur envoie 10 emails par jour au total, les invitations de fournisseurs d’abord : ces messages partent seulement s’il reste de la place.')),
+        h('p', {class: 'meta'}, 'Lisez-en quelques-uns, puis validez tout d’un coup. Ils partent peu à peu, selon la limite du jour, chacun avec son lien de désinscription.')),
       h('button', {class: 'bouton bouton-plein', type: 'button', onclick: async ev => {
-        if (!confirm('Valider les ' + prets.length + ' email(s) ? Ils partiront quand il reste de la place dans les 10 emails par jour.')) return;
+        if (!confirm('Valider les ' + prets.length + ' email(s) ? Ils partiront peu à peu, selon la limite du jour.')) return;
         ev.target.disabled = true;
         const {error} = await sb.from('prospects_partenaires').update({statut: 'valide'}).in('id', prets.map(p => p.id)).eq('statut', 'brouillon');
         if (error) { ev.target.disabled = false; return toast(erreurLisible(error)); }
@@ -3526,8 +3526,8 @@ function blocProspection() {
     const actions = [];
     const lire = boutonLire(() => objet.value + '. ' + texte.value); if (lire) actions.push(lire);
     if (modifiable && p.canal === 'email') actions.push(h('button', {class: 'bouton bouton-petit bouton-plein', onclick: () => {
-      if (!confirm('Envoyer cet email à ' + p.email + ' ?\nIl partira dès qu’il reste de la place dans les 10 emails du jour, avec un lien de désinscription.')) return;
-      maj({brouillon_objet: objet.value, brouillon_texte: texte.value, statut: 'valide'}, 'Validé : il partira dès qu’il reste de la place dans les 10 emails du jour.');
+      if (!confirm('Envoyer cet email à ' + p.email + ' ?\nIl partira selon la limite du jour, avec un lien de désinscription.')) return;
+      maj({brouillon_objet: objet.value, brouillon_texte: texte.value, statut: 'valide'}, 'Validé : il partira selon la limite du jour.');
     }}, '✅ Valider l’envoi'));
     if (modifiable) actions.push(h('button', {class: 'bouton bouton-petit', onclick: () => maj({brouillon_objet: objet.value, brouillon_texte: texte.value}, 'Texte enregistré.')}, '💾 Enregistrer le texte'));
     actions.push(h('button', {class: 'bouton bouton-petit', onclick: async () => { try { await navigator.clipboard.writeText(objet.value + '\n\n' + texte.value); msg.replaceChildren(alerte('Message copié.', 'ok')); } catch (e) { msg.replaceChildren(alerte('Copie impossible : sélectionnez le texte.')); } }}, '📋 Copier'));
@@ -3554,7 +3554,7 @@ function blocProspection() {
   }
   filtre.addEventListener('change', charger); typeF.addEventListener('change', charger);
   charger();
-  return h('div', {class: 'pile'}, h('details', {class: 'explication'}, h('summary', {}, 'Comment ça marche ?'), h('p', {}, 'L’agent Prospecteur cherche, toutes les 6 heures, des commerces de tous genres (mode, électronique, alimentation, matériaux, artisanat, gros…) et des sociétés de livraison qui publient elles-mêmes leurs coordonnées professionnelles. Il visite leur site, note l’intérêt et les risques, et prépare un message dans leur langue. Rien ne part sans votre « Valider » : dans la limite de 10 emails par jour au total, avec désinscription, jamais deux fois la même adresse. Dans les pays où la loi demande un accord préalable (Espagne, Afrique…), le contact se fait à la main : site, appel, WhatsApp.')),
+  return h('div', {class: 'pile'}, h('details', {class: 'explication'}, h('summary', {}, 'Comment ça marche ?'), h('p', {}, 'L’agent Prospecteur cherche, toutes les 6 heures, des commerces de tous genres (mode, électronique, alimentation, matériaux, artisanat, gros…) et des sociétés de livraison qui publient elles-mêmes leurs coordonnées professionnelles. Il visite leur site, note l’intérêt et les risques, et prépare un message dans leur langue. Rien ne part sans votre « Valider » : selon la limite du jour, avec désinscription, jamais deux fois la même adresse. Dans les pays où la loi demande un accord préalable (Espagne, Afrique…), le contact se fait à la main : site, appel, WhatsApp.')),
     h('div', {class: 'ligne'}, filtre, typeF), zone);
 }
 const SECTION_COURTE = {assistance: 'Assistance : questions des membres', confiance: 'Confiance des comptes', entreprises: 'Entreprises à vérifier', revenus: 'Centre des revenus (sans stock)', tvmembres: 'Vidéos MAXIS TV à valider', signalements: 'Signalements', videos: 'Vidéos et affiches de l’IA', prospection: 'Prospection : commerces et livraison', boutiques: 'Boutiques partenaires (vente sans stock)', negociateur: 'Affaires du Négociateur', argent: 'Argent', identites: 'Identités à contrôler', produits: 'Produits à valider', agents: 'Agents'};
