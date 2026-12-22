@@ -3896,6 +3896,11 @@ const PROGRAMMES = [
   {code: 'jumia', nom: 'Jumia KOL (Afrique)', ico: '🟠', fond: '#F68B1E', groupe: 'Grands marchés', plateforme: 'autre', quoi: 'Le grand marché africain : commission sur les ventes faites par vos liens.', inscrire: 'https://kol.jumia.com/register', espace: 'https://kol.jumia.com/'},
   {code: 'ebay', nom: 'eBay Partner Network', ico: '🏷️', fond: '#0064D2', groupe: 'Grands marchés', plateforme: 'autre', quoi: 'Liens à commission vers les produits eBay du monde entier.', inscrire: 'https://partnernetwork.ebay.com/', espace: 'https://partnernetwork.ebay.com/'},
   {code: 'cj-dropshipping', nom: 'CJ Dropshipping', ico: '🚚', fond: '#1F7A4D', groupe: 'Fournisseurs sans stock (dropshipping)', plateforme: 'autre', quoi: 'Le fournisseur stocke et livre : vous vendez sans stock et gardez la marge.', inscrire: 'https://cjdropshipping.com/', espace: 'https://cjdropshipping.com/'},
+  {code: 'temu', nom: 'Temu Affiliés', ico: '🛒', fond: '#E8590C', groupe: 'Grands marchés', plateforme: 'autre', quoi: 'Partagez des liens Temu dans vos groupes : commission quand un nouveau client achète.', inscrire: 'https://www.temu.com/fr/affiliate_recruit.html', espace: 'https://www.temu.com/fr/affiliate_recruit.html'},
+  {code: 'printful', nom: 'Printful (t-shirts à votre marque)', ico: '👗', fond: '#1B2150', groupe: 'Vos produits imprimés (sans stock)', plateforme: 'autre', quoi: 'Vous dessinez un t-shirt ou une tasse, ils l’impriment et l’envoient quand un client achète. Atelier à Barcelone.', note: 'Gratuit pour commencer : vous payez seulement quand un client commande.', inscrire: 'https://www.printful.com/', espace: 'https://www.printful.com/dashboard'},
+  {code: 'printify', nom: 'Printify (produits imprimés)', ico: '👗', fond: '#1B2150', groupe: 'Vos produits imprimés (sans stock)', plateforme: 'autre', quoi: 'Même idée, avec beaucoup d’imprimeurs en Europe : comparez les prix.', note: 'Formule gratuite, sans carte bancaire à l’inscription.', inscrire: 'https://printify.com/', espace: 'https://printify.com/app'},
+  {code: 'travelpayouts', nom: 'Travelpayouts (voyages)', ico: '✈️', fond: '#1B2150', groupe: 'Réseaux de marques', plateforme: 'autre', quoi: 'Billets d’avion, hôtels et activités : commission sur les réservations faites par votre lien.', inscrire: 'https://www.travelpayouts.com/', espace: 'https://app.travelpayouts.com/'},
+  {code: 'tradedoubler', nom: 'Tradedoubler (marques d’Europe)', ico: '🌐', fond: '#1B2150', groupe: 'Réseaux de marques', plateforme: 'autre', quoi: 'Un réseau de marques en Espagne et en France. Chaque marque accepte ou non votre demande.', note: 'Au début, choisissez « Publisher ».', inscrire: 'https://www.tradedoubler.com/register', espace: 'https://publishers.tradedoubler.com/'},
   {code: 'awin', nom: 'Awin (milliers de marques)', ico: '🌐', fond: '#3B4BD8', groupe: 'Réseaux de marques', plateforme: 'autre', quoi: 'Un seul compte pour rejoindre les programmes de milliers de marques.', inscrire: 'https://www.awin.com/', espace: 'https://ui.awin.com/'},
   {code: 'shopify', nom: 'Shopify Affiliés', ico: '🛍️', fond: '#5E8E3E', groupe: 'Réseaux de marques', plateforme: 'shopify', quoi: 'Commission quand un commerçant ouvre sa boutique Shopify grâce à vous.', inscrire: 'https://www.shopify.com/affiliates', espace: 'https://app.impact.com/'},
 ];
@@ -3937,6 +3942,20 @@ function blocCJ() {
       cle, m, h('button', {type: 'submit', class: 'bouton bouton-plein'}, iconePro('cle'), 'Donner la clé à l’agent'), h('p', {class: 'aide'}, 'La clé est gardée chiffrée et ne s’affiche plus jamais. Ne l’envoyez à personne, même pas dans un message à Claude. L’agent cherche seulement : il n’achète rien et ne paie rien.'));
   }
   charger(); return z;
+}
+// Toutes les plateformes en icônes : un toucher ouvre leur site officiel
+function blocPlateformes(aller) {
+  const z = h('div', {class: 'carte pile'}, h('p', {class: 'meta'}, 'Chargement…'));
+  sb.from('plateformes_revenus').select('code, statut').then(({data}) => {
+    const oui = new Set((data || []).filter(x => x.statut === 'inscrit').map(x => x.code));
+    const l = [...PROGRAMMES].sort((a, b) => oui.has(b.code) - oui.has(a.code));
+    z.replaceChildren(h('div', {class: 'bloc-tete'}, h('h2', {}, iconePro('globe'), 'Mes plateformes'), h('span', {class: 'pastille-resume'}, oui.size + ' / ' + l.length + ' rejointes')),
+      h('p', {class: 'meta'}, 'Touchez une icône : son site officiel s’ouvre.'),
+      h('div', {class: 'raccourcis-prive'}, l.map(p => h('a', {class: 'tuile-prive' + (oui.has(p.code) ? ' tuile-jointe' : ''), href: oui.has(p.code) ? p.espace : p.inscrire, target: '_blank', rel: 'noopener'},
+        h('span', {class: 'tuile-prive-ico', 'aria-hidden': 'true'}, p.ico), h('span', {}, p.nom.replace(/ \(.*\)$/, p.code === 'amazon-es' ? ' Espagne' : p.code === 'amazon-fr' ? ' France' : '').replace('Amazon Afiliados', 'Amazon').replace('Amazon Partenaires', 'Amazon')), oui.has(p.code) ? h('small', {}, 'Rejointe') : null))),
+      h('button', {type: 'button', class: 'bouton', onclick: aller}, iconePro('ok'), 'Je suis inscrit : ajouter des produits'));
+  });
+  return z;
 }
 function blocRevenus() {
   const zone = h('div', {class: 'pile'});
@@ -4180,7 +4199,7 @@ async function vuePrive(cible) {
     barrePrive, introOnglet, sommaire,
     h('section', {class: 'sect-prive tableau-prive', 'data-onglet': 'tableau'},
       h('div', {class: 'carte pile bloc-acces'}, h('div', {class: 'bloc-tete'}, h('h2', {}, iconePro('boussole'), 'Accès rapide')), raccourcis),
-      aFaire, blocChemin(t => allerSection(t)), blocEquipe(),
+      blocPlateformes(() => allerSection('Centre des revenus (sans stock)')), aFaire, blocChemin(t => allerSection(t)), blocEquipe(),
       vueEnsemble, missionsJour, blocEnvoiEmails(), blocBudgetIA(), blocPush(),
       h('p', {class: 'meta note-prive'}, iconePro('cadenas'), 'Visible par vous seul : la base refuse ces données à tout autre compte.')),
     ...section('Centre de contrôle', 'agents', centreControle()),
