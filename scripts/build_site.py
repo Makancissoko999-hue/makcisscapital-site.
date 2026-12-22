@@ -203,6 +203,7 @@ def page(fichier, titre, description, corps):
           <li><a href="je-cherche.html">Je cherche un produit</a></li>
           <li><a href="radar-vip.html">Radar des achats publics</a></li>
           <li><a href="app.html">Espace membres</a></li>
+          <li><a href="petit-commerce.html">Petit commerce</a></li>
           <li><a href="outils.html">Outils gratuits</a></li>
           <li><a href="livrer.html">Livrer</a></li>
         </ul>
@@ -228,7 +229,7 @@ def page(fichier, titre, description, corps):
     </div>
   </div>
 </footer>
-{'<script src="' + A("config.js") + '" defer></script><script src="assets/vendor/supabase-2.120.1.js" defer></script><script src="' + A("exemples.js") + '" defer></script>' if fichier in ("catalogue.html", "index.html", "partenaires.html", "produit.html", "reservation.html", "boutique.html", "tv.html", "vendre.html", "desinscription.html", "materiel.html", "outils.html", "accord.html", "je-cherche.html", "radar-vip.html") else ""}
+{'<script src="' + A("config.js") + '" defer></script><script src="assets/vendor/supabase-2.120.1.js" defer></script><script src="' + A("exemples.js") + '" defer></script>' if fichier in ("catalogue.html", "index.html", "partenaires.html", "produit.html", "reservation.html", "boutique.html", "tv.html", "vendre.html", "desinscription.html", "materiel.html", "outils.html", "accord.html", "je-cherche.html", "radar-vip.html", "dette.html") else ""}
 <script src="{A("langues.js")}" defer></script>
 {'<script src="' + A("tvfil.js") + '" defer></script>' if fichier == "tv.html" else ""}
 {'<script src="' + A("outils.js") + '" defer></script>' if fichier == "outils.html" else ""}
@@ -679,6 +680,27 @@ f"""{tete("Radar des achats publics", "Des administrations cherchent un fourniss
 <section class="section"><div class="contenu etroit"><div id="radar-vip" class="outil" data-pas-traduire aria-live="polite"><p>Chargement…</p></div>
 <p style="text-align:center"><a class="lien-fort" href="marches/">Voir tous les marchés</a></p></div></section>""")
 
+PAGES["dette.html"] = ("Suivi de compte — MAKCISS CAPITAL",
+"Le suivi d’une somme à régler chez un commerçant.",
+"""<section class="section section-fiche"><div class="contenu etroit"><div id="dette" class="outil" data-pas-traduire aria-live="polite"><p>…</p></div></div></section>""")
+
+PAGES["petit-commerce.html"] = ("Votre commerce dans votre téléphone — MAKCISS CAPITAL",
+"Carnet de ventes, reçus, dettes des clients, convertisseur, bénéfice et appels dans une seule application. Gratuit pour commencer.",
+f"""{tete("Votre commerce dans votre téléphone", "Un seul endroit pour vendre, noter et se faire payer. Gratuit pour commencer.", '<div class="boutons"><a class="bouton bouton-plein" href="app.html#inscription">Créer mon compte gratuit</a></div>')}
+<section class="section"><div class="contenu etroit">
+  <ul class="marche-liste commerce-liste">
+    <li>{pro("liste", 26)}<div><strong>Carnet</strong><span>Vos ventes, vos dépenses et votre bénéfice du mois.</span></div></li>
+    <li>{pro("sablier", 26)}<div><strong>Ce qu’on vous doit</strong><span>Le client reçoit un lien, voit ce qui reste et confirme. Vous êtes prévenu en cas de retard.</span></div></li>
+    <li>{pro("recu", 26)}<div><strong>Reçus</strong><span>Une image propre à envoyer au client, notée dans le carnet en un toucher.</span></div></li>
+    <li>{pro("billet", 26)}<div><strong>Convertisseur</strong><span>Euro, franc CFA, dollar : taux officiels.</span></div></li>
+    <li>{pro("bulle", 26)}<div><strong>Messages et appels</strong><span>Parler avec vos clients et vos fournisseurs dans l’application.</span></div></li>
+    <li>{pro("boutique", 26)}<div><strong>Boutique en ligne</strong><span>Vos produits en vente, avec une page à partager.</span></div></li>
+  </ul>
+  <div class="outil"><h2>Prix</h2><p><strong>Gratuit</strong></p><p>Tous les outils et 5 suivis de dettes en même temps.</p><p><strong>Pro : 5 € par mois</strong></p><p>Suivis sans limite, bilan chaque lundi et commission réduite à 3 % sur vos ventes.</p>
+  <a class="bouton bouton-plein" href="app.html#inscription">Créer mon compte gratuit</a> <a class="bouton" href="outils.html">Essayer les outils sans compte</a>
+  <p class="source">Le carnet ne remplace pas votre comptabilité officielle ni une facture légale. MAKCISS CAPITAL ne garde pas votre argent.</p></div>
+</div></section>""")
+
 PAGES["comment-faire.html"] = ("Comment faire — MAKCISS CAPITAL",
 "Exemples en images et à écouter : acheter, vendre et livrer sur MAKCISS CAPITAL, étape par étape.",
 f"""{tete("Comment faire", "Des exemples en images. Choisissez : acheter, vendre ou livrer.")}
@@ -820,6 +842,7 @@ f"""{tete("Confidentialité", "Ce que nous collectons, pourquoi, combien de temp
     <p>À l’inscription : rôle (client, vendeur ou livreur), nom, email, téléphone, pays, ville et entreprise.</p>
     <p>Quand vous confiez du matériel à vendre sans compte : nom, email, téléphone, pays et description du matériel. Si vous le retirez, votre nom, votre email et votre téléphone sont effacés tout de suite.</p>
     <p>Quand vous réservez un produit sans compte : nom, téléphone, email si vous le donnez, adresse de livraison. Ils servent à vous répondre et à livrer ; le fournisseur qui expédie et le transporteur reçoivent seulement ce qu’il faut pour la livraison. Si la réservation est refusée ou annulée, ils sont effacés après 60 jours.</p>
+    <p>Quand un commerçant note une dette dans son carnet : le nom ou le surnom du client, la somme et, s’il le veut, son téléphone. Le commerçant est responsable de ces informations. Le lien de suivi n’est connu que des personnes à qui il l’envoie et ne montre pas le téléphone. Le client peut signaler une erreur ou demander l’effacement au commerçant ou à nous.</p>
     <p>Quand vous vous inscrivez au radar des achats publics : votre email, le secteur et le pays choisis. Ils servent seulement à vous envoyer ces alertes, après votre confirmation. Chaque email contient un lien pour arrêter : votre email est alors effacé tout de suite. Sans confirmation, il est effacé après 7 jours.</p>
     <p>Quand vous arrivez depuis une publicité, nous comptons seulement une visite pour ce réseau, sans rien savoir de vous.</p>
     <p>Pour la vérification d’identité, obligatoire avant toute action : pays, type de pièce (passeport, carte d’identité, permis de conduire ou titre de séjour), nom écrit sur la pièce, photo du devant et du dos de la pièce, et un selfie avec la pièce.</p>
@@ -844,10 +867,10 @@ def main():
         if fichier == "404.html":
             html = html.replace('<meta name="robots" content="index, follow">', '<meta name="robots" content="noindex">')
             html = html.replace('<head>', '<head>\n<base href="/">', 1)
-        if fichier in ("accord.html", "reservation.html"):  # page privée, ouverte seulement par son lien
+        if fichier in ("accord.html", "reservation.html", "dette.html"):  # page privée, ouverte seulement par son lien
             html = html.replace('<meta name="robots" content="index, follow">', '<meta name="robots" content="noindex, nofollow">')
         (RACINE / fichier).write_text(html, encoding="utf-8")
-    pages_publiques = [f for f in PAGES if f not in ("404.html", "accord.html", "reservation.html")]
+    pages_publiques = [f for f in PAGES if f not in ("404.html", "accord.html", "reservation.html", "dette.html")]
     (RACINE / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(
         f'  <url><loc>{SITE}/{"" if f == "index.html" else f}</loc></url>\n' for f in pages_publiques) + '</urlset>\n', encoding="utf-8")
     (RACINE / "robots.txt").write_text(f"User-agent: *\nDisallow: /app.html\nDisallow: /data/\nDisallow: /agents/\nSitemap: {SITE}/sitemap.xml\nSitemap: {SITE}/sitemap-produits.xml\nSitemap: {SITE}/sitemap-marches.xml\n", encoding="utf-8")

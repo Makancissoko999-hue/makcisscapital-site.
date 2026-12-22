@@ -719,6 +719,28 @@ try { var codeInv = new URLSearchParams(location.search).get('invite'); if (code
         var ok = el('div', 'outil'); ok.setAttribute('role', 'status'); ok.appendChild(el('h2', null, 'Demande reçue')); ok.appendChild(el('p', null, 'Nos agents cherchent. Nous vous répondons si nous trouvons quelque chose qui convient.')); besF.replaceWith(ok); });
     });
   }
+  // Suivi d'une dette : le client voit ce qui reste et répond au commerçant. Le jeton reste après le #.
+  var boiteD = document.getElementById('dette');
+  if (boiteD && window.supabase && window.MAKCISS_CONFIG) (function () {
+    var jd = location.hash.slice(1), sbD = sbPublic(), LD = document.documentElement.lang, i = LD === 'es' ? 1 : LD === 'en' ? 2 : 0, t = function (a, b, c) { return [a, b, c][i]; };
+    var date = function (d) { return new Date(d.length === 10 ? d + 'T12:00:00' : d).toLocaleDateString(LD, {day: 'numeric', month: 'long', year: 'numeric'}); };
+    var argent = function (n, d) { return Number(n).toLocaleString(LD, {maximumFractionDigits: d === 'XOF' ? 0 : 2}) + ' ' + (d === 'EUR' ? '€' : d === 'XOF' ? 'F CFA' : d); };
+    function montrer(action) {
+      if (!/^[0-9a-f-]{36}$/.test(jd)) { boiteD.textContent = t('Ce lien n’est pas complet.', 'Este enlace no está completo.', 'This link is not complete.'); return; }
+      sbD.rpc('dette_publique', {p_jeton: jd, p_action: action || 'lire'}).then(function (r) {
+        boiteD.textContent = ''; if (r.error) { boiteD.appendChild(el('p', null, t('Ce suivi n’existe plus.', 'Este seguimiento ya no existe.', 'This record no longer exists.'))); return; }
+        var d = r.data, l = function (a, b) { var p = el('p', 'dette-ligne'); p.appendChild(el('span', null, a)); p.appendChild(el('strong', null, b)); boiteD.appendChild(p); };
+        boiteD.appendChild(el('h1', null, d.commerce)); boiteD.appendChild(el('p', null, t('Compte de ', 'Cuenta de ', 'Account of ') + (d.client || '—')));
+        boiteD.appendChild(el('p', 'marche-nombre', d.regle_le ? t('Tout est payé', 'Todo pagado', 'All paid') : argent(d.reste, d.devise))); if (!d.regle_le) boiteD.appendChild(el('p', null, t('reste à payer', 'queda por pagar', 'left to pay')));
+        l(t('Total', 'Total', 'Total'), argent(d.montant, d.devise)); if (+d.verse && !d.regle_le) l(t('Déjà versé', 'Ya entregado', 'Already paid'), argent(d.verse, d.devise)); l(t('Noté le', 'Anotado el', 'Recorded on'), date(d.cree_le)); if (d.echeance && !d.regle_le) l(t('À payer avant le', 'Pagar antes del', 'Due by'), date(d.echeance)); if (d.regle_le) { l(t('Payé le', 'Pagado el', 'Paid on'), date(d.regle_le)); return; }
+        var B = [['juste', t('C’est juste', 'Es correcto', 'This is correct')], ['paye', t('J’ai payé', 'Ya he pagado', 'I have paid')], ['erreur', t('Il y a une erreur', 'Hay un error', 'There is a mistake')]], z = el('div', 'boutons');
+        B.forEach(function (x) { var b = el('button', 'bouton' + (d.reponse === x[0] ? ' bouton-plein' : ''), x[1]); b.type = 'button'; b.setAttribute('aria-pressed', String(d.reponse === x[0])); b.addEventListener('click', function () { montrer(x[0]); }); z.appendChild(b); }); boiteD.appendChild(z);
+        if (d.reponse) boiteD.appendChild(el('p', null, t('Votre réponse est envoyée à ', 'Su respuesta se ha enviado a ', 'Your answer was sent to ') + d.commerce + '.'));
+        boiteD.appendChild(el('p', 'source', t('Payez toujours directement le commerçant que vous connaissez. MAKCISS CAPITAL ne reçoit pas cet argent.', 'Pague siempre directamente al comercio que conoce. MAKCISS CAPITAL no recibe este dinero.', 'Always pay the shop you know directly. MAKCISS CAPITAL does not receive this money.')));
+      });
+    }
+    montrer(); setTimeout(function () { if (!document.hidden && /^[0-9a-f-]{36}$/.test(jd)) sbD.rpc('dette_publique', {p_jeton: jd, p_action: 'vu'}).then(function () {}); }, 5000);
+  })();
   // Radar des achats publics : choisir un secteur et un pays, voir les achats ouverts, s'inscrire (confirmation par email). Le jeton reste après le #.
   var boiteR = document.getElementById('radar-vip');
   if (boiteR && window.supabase && window.MAKCISS_CONFIG) (function () {
