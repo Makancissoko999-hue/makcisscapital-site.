@@ -618,6 +618,7 @@ main:has(.assist){padding-bottom:0}
 .revue-analyse{margin:0;padding:0;list-style:none;display:grid;gap:.2rem;font-size:.88rem}
 .revue-analyse .pour{color:#1B2150}.revue-analyse .contre{color:#6B7194}
 .revue-carte textarea{width:100%;font:inherit;font-size:.9rem;border:1px solid #D5D9E6;border-radius:12px;padding:.6rem .7rem}
+.reponse-prospect{display:grid;gap:.5rem;border:1px solid #D5D9E6;border-radius:14px;padding:.8rem}.reponse-prospect textarea{width:100%;font:inherit;border:1px solid #D5D9E6;border-radius:12px;padding:.6rem .7rem}
 .revue-actions{display:flex;flex-wrap:wrap;gap:.5rem}
 .revue-actions .bouton{display:inline-flex;align-items:center;gap:.4rem}.revue-actions svg{width:16px;height:16px}
 .sans-email summary{cursor:pointer;font-weight:600;color:#3A4473}

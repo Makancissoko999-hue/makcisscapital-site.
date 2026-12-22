@@ -1,0 +1,3 @@
+-- 22/12/2026 : prospects_partenaires + reponse_avis (oui|plus_tard|non), reponse_note.
+-- prospect_controle : « Je l'ai contactée » accepté pour le canal manuel (fondateur), annulation d'une réponse notée par erreur.
+-- prospects_a_envoyer : le plafond compte seulement les emails. resume_fondateur : « ont répondu » = réponses « oui ».

@@ -3388,6 +3388,13 @@ function blocBoutiquesPartenaires() {
 }
 // Prospection : l'agent trouve des commerces de tous genres et des sociétés de livraison (fiches publiques),
 // les analyse et prépare un message. Rien ne part sans votre validation, email par email.
+const AVIS_REPONSE = {oui: ['ok', 'Intéressée'], plus_tard: ['sablier', 'À rappeler'], non: ['croix', 'Pas intéressée']};
+function formReponse(p, enregistrer) {
+  const note = h('textarea', {rows: 3, maxlength: 1000, 'aria-label': 'Sa réponse', placeholder: 'Ce qu’elle a dit (facultatif)'}, p.reponse_note || '');
+  return h('div', {class: 'reponse-prospect'}, h('strong', {}, 'Qu’a-t-elle répondu ?'), note,
+    h('div', {class: 'revue-actions'}, Object.entries(AVIS_REPONSE).map(([k, [ico, nom]]) => h('button', {type: 'button', class: 'bouton' + (k === 'oui' ? ' bouton-plein' : ''),
+      onclick: () => enregistrer({statut: 'repondu', reponse_avis: k, reponse_note: note.value.trim() || null}, 'Réponse notée : ' + nom.toLowerCase())}, iconePro(ico), nom))));
+}
 function blocProspection() {
   const zone = h('div', {class: 'pile'}), filtre = h('select', {class: 'choix-filtre', 'aria-label': 'Filtrer les prospects'},
     h('option', {value: 'brouillon'}, 'À examiner'), h('option', {value: 'valide'}, 'Validés (envoi en cours)'), h('option', {value: 'envoye'}, 'Envoyés'),
@@ -3401,12 +3408,12 @@ function blocProspection() {
     if (error) return zone.replaceChildren(alerte(error.message));
     if (!data.length) return zone.replaceChildren(vide('Rien ici', 'L’agent Prospecteur cherche de nouveaux commerces et livreurs toutes les 6 heures, ville après ville.'));
     data.sort((a, b) => (b.diagnostic?.score || 0) - (a.diagnostic?.score || 0));
-    // Un seul « oui » : tous les emails prêts sont validés (l'Envoyeur en envoie 20 par jour au plus, avec désinscription)
+    // Un seul « oui » : tous les emails prêts sont validés (10 emails par jour au total, invitations d'abord)
     const prets = filtre.value === 'brouillon' ? data.filter(p => p.canal === 'email') : [];
     const tout = prets.length ? h('div', {class: 'carte valider-tout'}, h('div', {}, h('strong', {}, '✉️ ' + prets.length + ' email(s) prêts à partir'),
-        h('p', {class: 'meta'}, 'Lisez-en quelques-uns, puis validez tout d’un coup. L’Envoyeur en envoie 20 par jour au plus, chacun avec son lien de désinscription.')),
+        h('p', {class: 'meta'}, 'Lisez-en quelques-uns, puis validez tout d’un coup. L’Envoyeur envoie 10 emails par jour au total, les invitations de fournisseurs d’abord : ces messages partent seulement s’il reste de la place.')),
       h('button', {class: 'bouton bouton-plein', type: 'button', onclick: async ev => {
-        if (!confirm('Valider les ' + prets.length + ' email(s) ? Ils partiront 20 par jour, à chaque passage de l’Envoyeur.')) return;
+        if (!confirm('Valider les ' + prets.length + ' email(s) ? Ils partiront quand il reste de la place dans les 10 emails par jour.')) return;
         ev.target.disabled = true;
         const {error} = await sb.from('prospects_partenaires').update({statut: 'valide'}).in('id', prets.map(p => p.id)).eq('statut', 'brouillon');
         if (error) { ev.target.disabled = false; return toast(erreurLisible(error)); }
@@ -3414,7 +3421,7 @@ function blocProspection() {
       }}, '✅ Tout valider (' + prets.length + ')')) : null;
     const aLaMain = filtre.value === 'brouillon' ? data.filter(p => p.canal !== 'email') : [];
     const revue = aLaMain.length > 1 ? h('button', {type: 'button', class: 'bouton bouton-plein revue-lancer', onclick: () => revueManuelle(aLaMain)}, iconePro('fleche'), 'Revue rapide : ' + aLaMain.length + ' entreprise(s) à contacter à la main') : null;
-    zone.replaceChildren(tout, revue, h('p', {class: 'meta'}, data.length + ' prospect(s)'), ...data.map(carteProspect));
+    zone.replaceChildren(...[tout, revue].filter(Boolean), h('p', {class: 'meta'}, data.length + ' prospect(s)'), ...data.map(carteProspect));
   }
   // Revue rapide des contacts à la main : une entreprise à la fois ; c'est vous qui appelez ou écrivez, l'application note le résultat
   function revueManuelle(file) {
@@ -3448,7 +3455,7 @@ function blocProspection() {
           h('button', {class: 'bouton', type: 'button', onclick: async () => { try { await navigator.clipboard.writeText(texte.value); msg.replaceChildren(alerte('Message copié.', 'ok')); } catch (e) {} }}, iconePro('liste'), 'Copier')),
         h('div', {class: 'revue-actions'},
           h('button', {class: 'bouton bouton-plein', type: 'button', onclick: () => noter({brouillon_texte: texte.value, statut: 'envoye'}, 'Noté : contactée')}, iconePro('ok'), 'Je l’ai contactée'),
-          h('button', {class: 'bouton', type: 'button', onclick: () => noter({statut: 'repondu'}, 'Noté : elle a répondu')}, iconePro('main'), 'A répondu'),
+          h('button', {class: 'bouton', type: 'button', onclick: () => msg.replaceChildren(formReponse(p, noter))}, iconePro('main'), 'A répondu'),
           h('button', {class: 'bouton', type: 'button', onclick: suivant}, iconePro('sablier'), 'Plus tard'),
           h('button', {class: 'bouton bouton-danger', type: 'button', onclick: () => noter({statut: 'ecarte'}, 'Écartée')}, iconePro('croix'), 'Écarter'))));
     }
@@ -3467,15 +3474,19 @@ function blocProspection() {
     const actions = [];
     const lire = boutonLire(() => objet.value + '. ' + texte.value); if (lire) actions.push(lire);
     if (modifiable && p.canal === 'email') actions.push(h('button', {class: 'bouton bouton-petit bouton-plein', onclick: () => {
-      if (!confirm('Envoyer cet email à ' + p.email + ' ?\nIl partira au prochain passage de l’Envoyeur (chaque heure), avec un lien de désinscription.')) return;
-      maj({brouillon_objet: objet.value, brouillon_texte: texte.value, statut: 'valide'}, 'Validé : il part au prochain passage.');
+      if (!confirm('Envoyer cet email à ' + p.email + ' ?\nIl partira dès qu’il reste de la place dans les 10 emails du jour, avec un lien de désinscription.')) return;
+      maj({brouillon_objet: objet.value, brouillon_texte: texte.value, statut: 'valide'}, 'Validé : il partira dès qu’il reste de la place dans les 10 emails du jour.');
     }}, '✅ Valider l’envoi'));
     if (modifiable) actions.push(h('button', {class: 'bouton bouton-petit', onclick: () => maj({brouillon_objet: objet.value, brouillon_texte: texte.value}, 'Texte enregistré.')}, '💾 Enregistrer le texte'));
     actions.push(h('button', {class: 'bouton bouton-petit', onclick: async () => { try { await navigator.clipboard.writeText(objet.value + '\n\n' + texte.value); msg.replaceChildren(alerte('Message copié.', 'ok')); } catch (e) { msg.replaceChildren(alerte('Copie impossible : sélectionnez le texte.')); } }}, '📋 Copier'));
     if (p.site) actions.push(h('a', {class: 'bouton bouton-petit', href: p.site, target: '_blank', rel: 'noopener'}, '🌐 Site'));
     if (p.telephone) actions.push(h('a', {class: 'bouton bouton-petit', href: 'tel:' + p.telephone.replace(/[^+\d]/g, '')}, '📞 Appeler'),
       h('a', {class: 'bouton bouton-petit', href: 'https://wa.me/' + p.telephone.replace(/[^\d]/g, ''), target: '_blank', rel: 'noopener'}, '💬 WhatsApp'));
-    if (['brouillon', 'envoye'].includes(p.statut)) actions.push(h('button', {class: 'bouton bouton-petit', style: 'background:#E3F1EA;color:var(--baobab)', onclick: () => maj({statut: 'repondu'}, 'Noté : il a répondu. Ajoutez-le dans « Boutiques partenaires » s’il accepte.')}, '🙋 Il a répondu'));
+    if (['brouillon', 'envoye'].includes(p.statut)) actions.push(h('button', {class: 'bouton bouton-petit', style: 'background:#E3F1EA;color:var(--baobab)', onclick: () => msg.replaceChildren(formReponse(p, maj))}, '🙋 Il a répondu'));
+    if (p.statut === 'brouillon' && p.canal !== 'email') actions.push(h('button', {class: 'bouton bouton-petit', onclick: () => maj({brouillon_objet: objet.value, brouillon_texte: texte.value, statut: 'envoye'}, 'Noté : contactée.')}, iconePro('ok'), 'Je l’ai contactée'));
+    if (p.statut === 'repondu') actions.push(h('button', {class: 'bouton bouton-petit', onclick: () => {
+      if (confirm('Annuler ? Cette entreprise n’a pas répondu : elle revient dans la liste.')) maj({statut: p.envoye_le ? 'envoye' : 'brouillon'}, 'Annulé.');
+    }}, iconePro('croix'), 'Elle n’a pas répondu'));
     if (p.statut === 'brouillon') actions.push(h('button', {class: 'bouton bouton-petit bouton-danger', onclick: () => maj({statut: 'ecarte'}, 'Écarté.')}, 'Écarter'));
     const couleur = d.score >= 60 ? 'etat-service' : d.score >= 40 ? 'etat-construction' : 'etat-reserve';
     return h('article', {class: 'carte'},
@@ -3485,11 +3496,13 @@ function blocProspection() {
       h('p', {class: 'meta'}, [p.email ? '✉️ ' + p.email : null, p.telephone ? '📞 ' + p.telephone : null, p.canal === 'email' ? 'Envoi par email possible après validation' : 'Contact à la main seulement'].filter(Boolean).join(' · ')),
       h('div', {class: 'form'}, h('label', {}, 'Objet', objet), h('label', {}, 'Message', texte)),
       p.envoye_le ? h('p', {class: 'meta'}, 'Envoyé le ' + date(p.envoye_le)) : null,
-      msg, h('div', {class: 'actions'}, actions));
+      p.statut === 'repondu' && p.reponse_avis ? h('p', {}, h('strong', {}, AVIS_REPONSE[p.reponse_avis][1]), p.reponse_note ? ' : ' + p.reponse_note : '') : null,
+      p.statut === 'repondu' && p.reponse_avis === 'oui' ? h('p', {class: 'meta'}, p.type === 'livraison' ? 'Prochaine étape : invitez-la à créer un compte « Je livre ».' : 'Prochaine étape : ajoutez-la dans « Boutiques partenaires » avec son accord écrit.') : null,
+      msg, p.statut === 'repondu' && p.reponse_avis !== 'oui' && p.reponse_avis !== 'non' ? formReponse(p, maj) : null, h('div', {class: 'actions'}, actions));
   }
   filtre.addEventListener('change', charger); typeF.addEventListener('change', charger);
   charger();
-  return h('div', {class: 'pile'}, h('details', {class: 'explication'}, h('summary', {}, 'Comment ça marche ?'), h('p', {}, 'L’agent Prospecteur cherche, toutes les 6 heures, des commerces de tous genres (mode, électronique, alimentation, matériaux, artisanat, gros…) et des sociétés de livraison qui publient elles-mêmes leurs coordonnées professionnelles. Il visite leur site, note l’intérêt et les risques, et prépare un message dans leur langue. Rien ne part sans votre « Valider » : au plus 20 par jour, avec désinscription, jamais deux fois la même adresse. Dans les pays où la loi demande un accord préalable (Espagne, Afrique…), le contact se fait à la main : site, appel, WhatsApp.')),
+  return h('div', {class: 'pile'}, h('details', {class: 'explication'}, h('summary', {}, 'Comment ça marche ?'), h('p', {}, 'L’agent Prospecteur cherche, toutes les 6 heures, des commerces de tous genres (mode, électronique, alimentation, matériaux, artisanat, gros…) et des sociétés de livraison qui publient elles-mêmes leurs coordonnées professionnelles. Il visite leur site, note l’intérêt et les risques, et prépare un message dans leur langue. Rien ne part sans votre « Valider » : dans la limite de 10 emails par jour au total, avec désinscription, jamais deux fois la même adresse. Dans les pays où la loi demande un accord préalable (Espagne, Afrique…), le contact se fait à la main : site, appel, WhatsApp.')),
     h('div', {class: 'ligne'}, filtre, typeF), zone);
 }
 const SECTION_COURTE = {assistance: 'Assistance : questions des membres', confiance: 'Confiance des comptes', entreprises: 'Entreprises à vérifier', revenus: 'Centre des revenus (sans stock)', tvmembres: 'Vidéos MAXIS TV à valider', signalements: 'Signalements', videos: 'Vidéos et affiches de l’IA', prospection: 'Prospection : commerces et livraison', boutiques: 'Boutiques partenaires (vente sans stock)', negociateur: 'Affaires du Négociateur', argent: 'Argent', identites: 'Identités à contrôler', produits: 'Produits à valider', agents: 'Agents'};
@@ -3701,7 +3714,7 @@ async function vuePrive(cible) {
   Promise.all([
     sb.from('prospects_partenaires').select('id', {count: 'exact', head: true}).eq('statut', 'brouillon').eq('canal', 'email'),
     sb.from('prospects_partenaires').select('id', {count: 'exact', head: true}).eq('statut', 'brouillon').neq('canal', 'email'),
-    sb.from('prospects_partenaires').select('id', {count: 'exact', head: true}).eq('statut', 'repondu'),
+    sb.from('prospects_partenaires').select('id', {count: 'exact', head: true}).eq('statut', 'repondu').eq('reponse_avis', 'oui'),
     sb.rpc('affaires_fondateur', {p_filtre: 'a_valider'}),
     Promise.all([videosIA(), etatVideosIA()]).then(([l, f]) => l.filter(e => !f[nomVideoIA(e)]).length).catch(() => 0),
     sb.rpc('assistance_fils').then(({data}) => (data || []).filter(f => f.a_traiter).length).catch(() => 0)
@@ -3711,7 +3724,7 @@ async function vuePrive(cible) {
       [nVi, '🎬', 'vidéo(s) de l’IA prête(s) à publier', 'Vidéos et affiches de l’IA'],
       [nPe, '✉️', 'message(s) à des entreprises, prêts à valider', 'Prospection : commerces et livraison'],
       [nPm, '📞', 'entreprise(s) à contacter à la main (site, appel, WhatsApp)', 'Prospection : commerces et livraison'],
-      [nPr, '🙋', 'entreprise(s) qui ont répondu : à ajouter comme partenaires', 'Boutiques partenaires (vente sans stock)'],
+      [nPr, '🙋', 'entreprise(s) intéressée(s) : prochaine étape à faire', 'Prospection : commerces et livraison'],
       [nAf, '💬', 'message(s) du Négociateur à valider', 'Affaires du Négociateur'],
       [nAs, '🆘', 'membre(s) attendent votre réponse à l’Assistance', 'Assistance : questions des membres']].filter(l => l[0] > 0);
     const pv = barrePrive.querySelector('[data-k="valider"] .onglet-nb');
