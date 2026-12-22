@@ -324,3 +324,19 @@ body{background:var(--fond);color:var(--encre);-webkit-font-smoothing:antialiase
 .bouton-modifier{background:var(--accent-doux);border:0;border-radius:10px;width:2rem;height:2rem;display:grid;place-items:center;color:var(--accent);cursor:pointer;flex:none}
 .bouton-modifier .ico-e{margin:0!important}
 .profil-bio{margin:.35rem 0 0;color:var(--gris);font-size:.92rem}
+
+/* Page vendeur */
+.lien-vendeur{text-decoration:none}
+.stat-boutique{display:grid;justify-items:center;gap:.15rem;background:#fff;border-radius:18px;padding:.7rem .3rem;border:1px solid var(--trait)}
+.stat-boutique strong{font-size:1.4rem;color:var(--encre)}
+.stat-boutique span{font-size:.78rem;font-weight:700;color:var(--gris)}
+.resume-avis{display:grid;grid-template-columns:auto 1fr;gap:1.2rem;align-items:center}
+.note-grande{display:grid;justify-items:center}
+.note-grande strong{font-size:2.4rem;color:var(--encre);line-height:1}
+.barres-avis{display:grid;gap:.25rem}
+.barre-avis{display:grid;grid-template-columns:2.2rem 1fr 1.6rem;gap:.4rem;align-items:center;font-size:.82rem}
+.barre{height:.45rem;background:var(--accent-doux);border-radius:99px;overflow:hidden}
+.barre span{display:block;height:100%;background:var(--accent)}
+.avis-client{border-top:1px solid var(--trait);padding-top:.7rem}
+.avis-client p{margin:.3rem 0 0}
+.etoiles{color:var(--accent);letter-spacing:.05em}

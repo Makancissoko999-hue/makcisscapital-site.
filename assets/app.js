@@ -243,7 +243,7 @@ function afficher() {
   const [vue, id] = (ancre || 'catalogue').split('/');
   if (vue === 'exemple') return vueExemple(id);
   if (moi.role !== 'fondateur' && moi.statut !== 'actif' && !['profil', 'notifications'].includes(vue)) return vueVerification();
-  const vues = {panier: vuePanier, demandes: vueDemandes, notifications: vueNotifications, catalogue: vueCatalogue, produit: vueProduit, commandes: vueCommandes, messages: vueMessages, conversation: vueConversation, vendre: vueVendre, prive: vuePrive, profil: vueProfil, argent: vueArgent, portefeuille: vuePortefeuille, tv: vueTV, affaires: vueAffaires, studio: vueStudio};
+  const vues = {vendeur: vueVendeur, panier: vuePanier, demandes: vueDemandes, notifications: vueNotifications, catalogue: vueCatalogue, produit: vueProduit, commandes: vueCommandes, messages: vueMessages, conversation: vueConversation, vendre: vueVendre, prive: vuePrive, profil: vueProfil, argent: vueArgent, portefeuille: vuePortefeuille, tv: vueTV, affaires: vueAffaires, studio: vueStudio};
   (vues[vue] || vueCatalogue)(id);
 }
 
@@ -605,7 +605,7 @@ async function vueProduit(id) {
         h('div', {class: 'fiche-prix'}, h('strong', {}, argent(p.prix, p.devise)), h('span', {}, ' / ' + p.unite), r ? h('s', {}, argent(p.prix_barre, p.devise)) : null),
         r && p.promo_fin ? h('p', {class: 'fiche-promo-fin'}, 'Promotion jusqu’au ' + new Date(p.promo_fin).toLocaleDateString(LOC)) : null,
         h('div', {class: 'fiche-confiance'},
-          h('span', {class: 'puce-ok'}, '✓ ' + (p.vendeur_affiche ? p.vendeur_affiche : 'Vendeur vérifié') + (p.vendeur_pays ? ' · ' + p.vendeur_pays : '')),
+          h('a', {class: 'puce-ok lien-vendeur', href: '#vendeur/' + p.vendeur_id}, '✓ ' + (p.vendeur_affiche ? p.vendeur_affiche : 'Vendeur vérifié') + (p.vendeur_pays ? ' · ' + p.vendeur_pays : '') + ' · Voir sa boutique ›'),
           h('span', {}, etoiles(p.vendeur_note, p.vendeur_nb_avis))),
         h('div', {class: 'fiche-puces'},
           p.stock_disponible != null ? h('span', {}, p.stock_disponible > 0 ? '📦 ' + p.stock_disponible + ' disponibles' : 'Rupture de stock') : null,
@@ -1675,6 +1675,39 @@ async function vosPublicites(bloc) {
 }
 
 // ---------- Avis et signalements ----------
+// ---------- Page d'un vendeur : sa boutique, ses produits et les avis après livraison ----------
+async function vueVendeur(id) {
+  coque('catalogue', [h('p', {class: 'meta'}, 'Chargement…')]);
+  const {data: v, error} = await sb.rpc('boutique_vendeur', {p_vendeur: id});
+  if (error || !v) return coque('catalogue', [h('div', {class: 'titre-vue'}, h('h1', {}, 'Boutique')), videIcones('🏪', 'Cette boutique n’est pas disponible', [['🛍️', 'Retournez au marché'], ['🔎', 'Cherchez un autre vendeur']], h('a', {class: 'bouton bouton-plein', href: '#catalogue'}, '🛍️ Aller au marché'))]);
+  const depuis = new Date(v.depuis).toLocaleDateString(LOC, {month: 'long', year: 'numeric'});
+  const repartition = [5, 4, 3, 2, 1].map(n => [n, v.avis.filter(a => a.note === n).length]);
+  coque('catalogue', [
+    h('p', {}, h('a', {href: 'javascript:history.back()'}, '← Retour')),
+    h('section', {class: 'carte profil-entete boutique-entete'},
+      h('span', {class: 'profil-avatar'}, v.photo ? h('img', {src: photoProfil(v.photo), alt: ''}) : v.nom.slice(0, 1).toUpperCase()),
+      h('div', {}, h('h1', {}, v.nom), v.personne ? h('p', {class: 'meta'}, v.personne) : null,
+        h('div', {class: 'profil-badges'}, h('span', {class: 'badge-statut ok'}, '✅ Vendeur vérifié'), h('span', {class: 'badge-role'}, '📅 Depuis ' + depuis)),
+        v.ville || v.pays ? h('p', {class: 'meta'}, '📍 ' + [v.ville, v.pays].filter(Boolean).join(', ')) : null,
+        v.bio ? h('p', {class: 'profil-bio'}, v.bio) : null)),
+    h('div', {class: 'profil-stats'},
+      h('div', {class: 'stat-boutique'}, h('strong', {}, v.note ? String(v.note).replace('.', ',') : '—'), h('span', {}, '★ Note')),
+      h('div', {class: 'stat-boutique'}, h('strong', {}, String(v.nb_avis)), h('span', {}, '💬 Avis')),
+      h('div', {class: 'stat-boutique'}, h('strong', {}, String(v.ventes)), h('span', {}, '📦 Livrées'))),
+    h('h2', {class: 'titre-groupe'}, 'Produits en vente (' + v.produits.length + ')'),
+    v.produits.length ? h('div', {class: 'grille-produits'}, v.produits.map(p => h('a', {class: 'produit', href: '#produit/' + p.id},
+      h('div', {class: 'produit-image'}, p.photos && p.photos[0] ? h('img', {src: photoPublique(p.photos[0]), alt: '', loading: 'lazy'}) : 'Pas de photo',
+        moi && moi.role !== 'fondateur' && moi.id !== v.id ? boutonPanierRapide(() => ajouterAuPanier(p.id)) : null),
+      h('div', {class: 'produit-corps'}, h('h3', {}, p.titre), h('span', {class: 'prix'}, argent(p.prix, p.devise), h('span', {class: 'meta'}, ' / ' + p.unite))))))
+      : h('p', {class: 'meta'}, 'Aucun produit en vente pour le moment.'),
+    h('h2', {class: 'titre-groupe'}, 'Avis des clients'),
+    v.nb_avis ? h('div', {class: 'carte pile'},
+      h('div', {class: 'resume-avis'}, h('div', {class: 'note-grande'}, h('strong', {}, String(v.note).replace('.', ',')), etoiles(v.note, v.nb_avis)),
+        h('div', {class: 'barres-avis'}, repartition.map(([n, k]) => h('div', {class: 'barre-avis'}, h('span', {}, n + ' ★'), h('span', {class: 'barre'}, h('span', {style: 'width:' + Math.round(100 * k / v.nb_avis) + '%'})), h('span', {class: 'meta'}, String(k)))))),
+      ...v.avis.map(a => h('div', {class: 'avis-client'}, h('div', {class: 'ligne'}, h('strong', {}, a.client), h('span', {class: 'meta'}, new Date(a.cree_le).toLocaleDateString(LOC))),
+        h('span', {class: 'etoiles'}, '★'.repeat(a.note) + '☆'.repeat(5 - a.note)), a.commentaire ? h('p', {}, a.commentaire) : null)))
+      : h('div', {class: 'carte'}, h('p', {class: 'meta'}, '★ Pas encore d’avis. Seuls les clients qui ont reçu leur commande peuvent noter ce vendeur : les avis sont donc vrais.'))]);
+}
 function etoiles(note, nb) {
   if (!nb) return h('span', {class: 'meta'}, 'Pas encore d’avis');
   return h('span', {class: 'etoiles', 'aria-label': note + ' sur 5, ' + nb + ' avis'}, '★'.repeat(Math.round(note)) + '☆'.repeat(5 - Math.round(note)), h('span', {class: 'meta'}, ' ' + Number(note).toLocaleString(LOC) + ' · ' + nb + ' avis'));
@@ -3395,6 +3428,7 @@ function vueProfil() {
       menu('❤️', 'Mes favoris', favs, {id: 'menu-favoris', nb: nbFav}),
       lien('💶', 'Mon argent et mes reçus', '#portefeuille'),
       moi.role === 'vendeur' ? lien('🏷️', 'Mes produits', '#vendre') : null,
+      moi.role === 'vendeur' ? lien('🏪', 'Ma boutique (ce que voient les clients)', '#vendeur/' + moi.id) : null,
       moi.role === 'vendeur' ? lien('✨', 'Studio IA : mes publicités', '#studio') : null,
       lien('🤝', 'Mes affaires MAKCISS', '#affaires'),
       moi.role === 'fondateur' ? lien('💰', 'Centre des revenus : boutiques et inscriptions', '#prive/revenus') : null),
