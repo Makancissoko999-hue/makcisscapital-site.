@@ -85,7 +85,7 @@ Deno.serve(async (req) => {
     // On enregistre à chaque étape : la fonction est coupée au bout de 150 secondes
     const reste = () => 118000 - (Date.now() - debut), deposer = async (l: O[]) => { if (!l.length) return; const { error } = await sb.rpc("cj_deposer", { p_lignes: l }); if (error) throw new Error(error.message); };
     await deposer(lignes);
-    const tour = Math.floor(Date.now() / 216e5), vus = new Set<string>(); const nouveaux: O[] = [];
+    const tour = Math.floor(Date.now() / 72e5), vus = new Set<string>(); const nouveaux: O[] = [];
     // Déjà connus (en vente, proposés ou refusés) : on ne les relit pas, on avance vers d'autres pages
     const { data: connus } = await sb.from("cj_produits").select("pid").limit(5000); for (const c of connus ?? []) vus.add(String(c.pid)); const saut = Math.floor((connus?.length ?? 0) / 8);
     // D'abord ce que de vraies personnes ont demandé, traduit pour CJ ; ensuite nos idées
