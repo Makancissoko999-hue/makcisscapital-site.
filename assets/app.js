@@ -836,7 +836,7 @@ async function vuePortefeuille() {
   coque('portefeuille', [h('div', {class: 'titre-vue'}, h('h1', {}, moi.role === 'fondateur' ? '💶 Argent de la plateforme' : '💶 Mon argent')), msg, zone]);
   zone.replaceChildren(h('p', {class: 'meta'}, 'Chargement…'));
   const [{data: cmds, error: e1}, {data: facts}, {data: pays, error: e2}] = await Promise.all([
-    sb.from('commandes').select('id, numero, client_id, vendeur_id, livreur_id, quantite, prix_unitaire, devise, statut, cree_le, modifie_le, produit:produits(titre, unite), client:profils!commandes_client_id_fkey(nom), vendeur:profils!commandes_vendeur_id_fkey(nom, entreprise)').order('cree_le', {ascending: false}).limit(1000),
+    sb.from('commandes').select('id, numero, client_id, vendeur_id, livreur_id, quantite, prix_unitaire, devise, statut, cree_le, modifie_le, produit:produits(titre, unite), client:contacts_profils!commandes_client_id_fkey(nom), vendeur:contacts_profils!commandes_vendeur_id_fkey(nom, entreprise)').order('cree_le', {ascending: false}).limit(1000),
     sb.from('factures').select('*').order('cree_le', {ascending: false}).limit(1000),
     sb.from('paiements').select('*').order('declare_le', {ascending: false}).limit(1000)]);
   if (e1 || e2) return zone.replaceChildren(alerte(erreurLisible(e1 || e2)));
@@ -1067,7 +1067,7 @@ async function vueCommandes() {
   const zone = h('div', {class: 'pile'});
   coque('commandes', [h('div', {class: 'titre-vue'}, h('h1', {}, moi.role === 'livreur' ? '🛵 Mes courses' : moi.role === 'fondateur' ? '📦 Toutes les commandes' : VEND_EN_GROS() ? '🏭 Mes commandes en gros' : moi.role === 'vendeur' ? '📦 Mes ventes' : '📦 Mes achats'),
     moi.role === 'client' ? h('a', {class: 'bouton bouton-petit bouton-indigo', href: '#panier'}, '🛒 Panier') : null), zone]);
-  const {data, error} = await sb.from('commandes').select('*, produit:produits(titre, unite), client:profils!commandes_client_id_fkey(nom), vendeur:profils!commandes_vendeur_id_fkey(nom, entreprise), livreur:profils!commandes_livreur_id_fkey(nom), paiements(statut)').order('cree_le', {ascending: false});
+  const {data, error} = await sb.from('commandes').select('*, produit:produits(titre, unite), client:contacts_profils!commandes_client_id_fkey(nom), vendeur:contacts_profils!commandes_vendeur_id_fkey(nom, entreprise), livreur:contacts_profils!commandes_livreur_id_fkey(nom), paiements(statut)').order('cree_le', {ascending: false});
   if (error) return zone.replaceChildren(alerte(error.message));
   if (!data.length) return zone.replaceChildren(videEspace('commandes'));
   let livreurs = [];
@@ -1369,7 +1369,7 @@ async function vueMessages() {
   const aide = h('a', {class: 'ligne-conv ligne-assistance', href: '#assistance'},
     h('span', {class: 'avatar-conv avatar-makciss', 'aria-hidden': 'true'}, '🆘'), h('div', {}, h('strong', {}, 'Assistance MAKCISS'), h('p', {class: 'meta'}, 'Réponse tout de suite, 24 h/24')), h('span', {class: 'chevron', 'aria-hidden': 'true'}, '›'));
   coque('messages', [h('div', {class: 'titre-vue'}, h('h1', {}, '💬 Messages')), zone, aide]);
-  const {data, error} = await sb.from('conversations').select('id, dernier_message_le, produit:produits(titre), commande:commandes(numero), participants(profil:profils(id, nom, entreprise, photo))').order('dernier_message_le', {ascending: false});
+  const {data, error} = await sb.from('conversations').select('id, dernier_message_le, produit:produits(titre), commande:commandes(numero), participants(profil:contacts_profils(id, nom, entreprise, photo))').order('dernier_message_le', {ascending: false});
   if (error) return zone.replaceChildren(alerte(error.message));
   if (!data.length) return zone.replaceChildren(videEspace('messages'));
   const quand = d => { const x = new Date(d), j = new Date(); return x.toDateString() === j.toDateString() ? x.toLocaleTimeString(LOC, {hour: '2-digit', minute: '2-digit'}) : x.toLocaleDateString(LOC, {day: 'numeric', month: 'short'}); };
@@ -1386,7 +1386,7 @@ async function vueMessages() {
 let canalConversation = null;
 async function vueConversation(id) {
   if (canalConversation) { sb.removeChannel(canalConversation); canalConversation = null; }
-  const {data: conv, error} = await sb.from('conversations').select('id, demande_id, produit:produits(id, titre), commande:commandes(numero), participants(profil:profils(id, nom, entreprise))').eq('id', id).single();
+  const {data: conv, error} = await sb.from('conversations').select('id, demande_id, produit:produits(id, titre), commande:commandes(numero), participants(profil:contacts_profils(id, nom, entreprise))').eq('id', id).single();
   if (error || !conv) return coque('messages', alerte('Conversation introuvable.'));
   const autres = conv.participants.map(p => p.profil).filter(p => p && p.id !== moi.id);
   const nomAutres = autres.map(p => p.entreprise || p.nom).join(', ') || 'Conversation';
@@ -4037,13 +4037,13 @@ function blocFinances() {
     z.replaceChildren(h('div', {class: 'bloc-tete'}, h('h2', {}, iconePro('billet'), 'Mes finances'), h('span', {class: 'pastille-resume'}, nb(V.semaine) + ' / ' + nb(d.buts.semaine))),
       h('div', {class: 'entreprise-but'}, barre('cette semaine', V.semaine, d.buts.semaine), barre('aujourd’hui', V.jour, d.buts.jour)),
       h('details', {}, h('summary', {}, 'Mois et année'), barre('ce mois', V.mois, d.buts.mois), barre('cette année', V.annee, d.buts.annee)),
-      h('h3', {}, 'Commandes'), li('Payées, argent confirmé', nb(C.payees)), li('En attente de paiement (pas des ventes)', nb(C.attente)), li('Livrées', nb(V.livrees)), C.essais ? li('Essais, non comptés', nb(C.essais)) : '',
+      h('h3', {}, 'Commandes'), li('Prouvées par un prestataire (comptées)', nb(V.total)), li('Dites payées par le vendeur, sans preuve (non comptées)', nb(C.sans_preuve)), li('En attente de paiement (pas des ventes)', nb(C.attente)), li('Livrées', nb(V.livrees)), C.essais ? li('Essais, non comptés', nb(C.essais)) : '',
       h('h3', {}, 'Argent, cette semaine'), li('Valeur des ventes', e(V.valeur)), li('Encaissé par MAKCISS', e(E.semaine)), li('Coût des produits', '− ' + e(E.cout_semaine)), li('Dépenses notées', '− ' + e(D.semaine)), li('Marge nette, avant impôts', e(E.semaine - E.cout_semaine - D.semaine)),
       h('h3', {}, 'Coût pour gagner un client'), li('Publicité payée ÷ clients', d.cac.cout == null ? 'Pas encore de client' : e(d.cac.cout)), li('Nouveaux clients cette semaine', nb(d.cac.clients_semaine)),
       h('details', {}, h('summary', {}, 'Depuis le début'), li('Encaissé', e(E.total)), li('Coût des produits', '− ' + e(E.cout)), li('Dépenses notées', '− ' + e(D.total)), li('Marge nette, avant impôts', e(E.total - E.cout - D.total)), li('Paiements déclarés, à vérifier', e(d.a_verifier)), li('Factures pas encore payées', e(d.impayees)), ...d.activites.map(x => li(x.a + ' · ' + nb(x.n), e(x.m))), ...d.produits.map(x => li('Produit : ' + x.a + ' · ' + nb(x.n), e(x.m)))),
       h('details', {}, h('summary', {}, 'Les 6 dernières semaines'), ...d.semaines.map(x => li('Semaine du ' + new Date(x.le).toLocaleDateString(LOC), nb(x.n) + ' · ' + e(x.m)))),
       d.panier ? h('details', {}, h('summary', {}, 'Si le but est atteint (estimation)'), h('p', {class: 'meta'}, nb(d.buts.semaine) + ' ventes de votre boutique à ' + e(d.panier) + ' en moyenne : ' + e(d.ca_but) + ' encaissés et ' + e(d.marge_but) + ' de marge par semaine, avant publicité et impôts. Sur la vente d’un autre vendeur, vous touchez seulement votre commission.')) : '',
-      h('p', {class: 'aide'}, 'Une vente = une commande payée, argent confirmé par le vendeur. Votre compte en banque n’est pas relié. Notez vos dépenses et votre publicité dans « Mon entreprise ».'));
+      h('p', {class: 'aide'}, (C.prestataire ? '' : 'Aucun prestataire de paiement n’est encore relié : le compteur reste à 0 tant que rien n’est prouvé. ') + 'Une vente compte seulement quand un prestataire de paiement prouve l’argent. Votre compte en banque n’est pas relié. Notez vos dépenses et votre publicité dans « Mon entreprise ».'));
   });
   return z;
 }
