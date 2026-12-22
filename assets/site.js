@@ -517,6 +517,19 @@ try { var codeInv = new URLSearchParams(location.search).get('invite'); if (code
       if (vit.hasAttribute('data-apercu')) {
         var zA = vit.querySelector('.rangees'); zA.innerHTML = '';
         var nA = rangee('Nouveautés', (d.nouveautes || []).slice(0, 10)); if (nA) zA.appendChild(nA);
+        // Les vrais produits des vendeurs passent devant les exemples dès qu'ils sont publiés
+        if (nA && window.supabase && window.MAKCISS_CONFIG) {
+          var sbN = sbPublic();
+          sbN.from('produits').select('id,titre,prix,devise,photos,vendeur_pays').eq('statut', 'publie').order('cree_le', {ascending: false}).limit(10).then(function (r) {
+            var pisteN = nA.querySelector('.rangee-piste');
+            (r.data || []).slice().reverse().forEach(function (p) {
+              var c = el('a', 'v-carte'); c.href = 'produit.html?id=' + p.id; c.style.textDecoration = 'none';
+              if (p.photos && p.photos[0]) { var im = document.createElement('img'); im.alt = ''; im.loading = 'lazy'; im.src = sbN.storage.from('produits').getPublicUrl(p.photos[0]).data.publicUrl; c.appendChild(im); }
+              var t = el('span', 'v-texte'); t.appendChild(el('strong', null, p.titre)); if (p.vendeur_pays) t.appendChild(el('span', 'v-lieu', p.vendeur_pays));
+              t.appendChild(el('span', 'v-prix', Number(p.prix).toLocaleString(LOC) + ' ' + p.devise)); c.appendChild(t); pisteN.insertBefore(c, pisteN.firstChild);
+            });
+          });
+        }
         return;
       }
       // À la une : carrousel qui défile tout seul

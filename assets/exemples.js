@@ -65,38 +65,67 @@
   }, choisir: choisir};
 })();
 
-// « À la une » du catalogue : quelques publicités des vendeurs et les vidéos MAKCISS CAPITAL (MAXIS TV)
+// « À la une » : une seule vidéo à la fois, puis la suivante, en boucle. La plus récente passe en premier.
+// La liste est relue toutes les 10 minutes : une vidéo ou une publicité publiée arrive ici toute seule.
 window.MakUne = function (sb, app) {
   function el(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
-  var bloc = el('section', 'cat-une'), tete = el('div', 'cat-une-tete'), piste = el('div', 'cat-une-piste');
+  var bloc = el('section', 'cat-une'), tete = el('div', 'cat-une-tete'), ecran = el('a', 'cat-une-ecran'), points = el('div', 'cat-une-points');
   bloc.hidden = true; tete.appendChild(el('h2', null, 'À la une'));
   var tout = el('a', 'cat-une-tout', 'MAXIS TV'); tout.href = app ? '#tv' : 'tv.html'; tete.appendChild(tout);
-  bloc.appendChild(tete); bloc.appendChild(piste);
+  bloc.appendChild(tete); bloc.appendChild(ecran); bloc.appendChild(points);
   var calme = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var oeil = !calme && window.IntersectionObserver ? new IntersectionObserver(function (l) {
-    l.forEach(function (x) { if (x.isIntersecting) { var p = x.target.play(); if (p && p.catch) p.catch(function () {}); } else x.target.pause(); });
-  }, {threshold: 0.75}) : null;
-  function carte(lien, marque, titre, media) {
-    var a = el('a', 'cat-une-carte'), t = el('span', 'cat-une-texte'); a.href = lien;
-    a.setAttribute('aria-label', marque + ' : ' + titre); a.appendChild(media);
-    // les vidéos portent déjà leur titre dans l'image
-    if (media.tagName !== 'VIDEO') { t.appendChild(el('small', null, marque)); t.appendChild(el('strong', null, titre)); a.appendChild(t); }
-    piste.appendChild(a);
+  var liste = [], rang = -1, minuteur = null, visible = true, essais = 0;
+  function programmer(ms) { clearTimeout(minuteur); minuteur = setTimeout(suivant, ms); }
+  function suivant() {
+    if (!liste.length) return;
+    if (!visible || document.hidden) { programmer(1500); return; } // personne ne regarde : on attend
+    montrer((rang + 1) % liste.length);
   }
-  Promise.all([
-    sb.from('annonces').select('id,titre,image,produit_id,vendeur_affiche').eq('statut', 'publie').gt('fin_le', new Date().toISOString()).order('cree_le', {ascending: false}).limit(4),
-    sb.from('videos').select('id,titre,chemin').eq('statut', 'publie').like('chemin', '%/ia-%').order('cree_le', {ascending: false}).limit(6)
-  ]).then(function (r) {
-    (r[0].data || []).forEach(function (a) {
-      var i = el('img'); i.alt = ''; i.loading = 'lazy'; i.src = sb.storage.from('publicites').getPublicUrl(a.image).data.publicUrl;
-      carte(a.produit_id ? (app ? '#produit/' + a.produit_id : 'produit.html?id=' + a.produit_id) : (app ? '#catalogue' : 'catalogue.html'), 'Publicité · ' + (a.vendeur_affiche || 'Vendeur'), a.titre, i);
-    });
-    (r[1].data || []).slice(0, Math.max(2, 6 - (r[0].data || []).length)).forEach(function (v) {
-      var m = el('video'); m.muted = true; m.loop = true; m.playsInline = true; m.setAttribute('playsinline', ''); m.preload = 'metadata'; m.setAttribute('aria-hidden', 'true');
-      m.src = sb.storage.from('videos').getPublicUrl(v.chemin).data.publicUrl + '#t=1'; if (oeil) oeil.observe(m);
-      carte(app ? '#tv' : 'tv.html?v=' + v.id, 'MAKCISS CAPITAL', v.titre, m);
-    });
-    bloc.hidden = !piste.children.length;
-  }).catch(function () {});
+  function montrer(n) {
+    rang = n; var x = liste[n], ancien = ecran.firstChild, media;
+    ecran.href = x.lien; ecran.setAttribute('aria-label', x.marque + ' : ' + x.titre);
+    if (x.video) {
+      media = el('video'); media.muted = true; media.playsInline = true; media.setAttribute('playsinline', ''); media.setAttribute('muted', ''); media.preload = 'auto';
+      media.loop = liste.length === 1;
+      media.addEventListener('ended', suivant);
+      media.addEventListener('loadedmetadata', function () { if (media.parentNode && !media.loop && isFinite(media.duration)) programmer(Math.min(media.duration, 60) * 1000 + 4000); });
+      media.addEventListener('playing', function () { essais = 0; });
+      media.addEventListener('error', function () { if (++essais < liste.length) programmer(300); });
+      media.src = x.video;
+    } else { media = el('img'); media.alt = ''; media.src = x.image; }
+    ecran.textContent = ''; ecran.appendChild(media);
+    if (ancien && ancien.pause) { ancien.pause(); ancien.removeAttribute('src'); ancien.load(); }
+    if (!x.video || x.membre) { var t = el('span', 'cat-une-texte'); t.appendChild(el('small', null, x.marque)); t.appendChild(el('strong', null, x.titre)); ecran.appendChild(t); }
+    points.textContent = ''; if (liste.length > 1) liste.forEach(function (_, i) { points.appendChild(el('i', i === n ? 'actif' : null)); });
+    if (calme) return; // mouvement réduit : l'image reste, sans enchaînement
+    programmer(x.video ? 25000 : 8000);
+    if (x.video) { var p = media.play(); if (p && p.catch) p.catch(function () {}); }
+  }
+  function charger() {
+    return Promise.all([
+      sb.from('annonces').select('id,titre,image,produit_id,vendeur_affiche,cree_le').eq('statut', 'publie').gt('fin_le', new Date().toISOString()).order('cree_le', {ascending: false}).limit(6),
+      sb.from('videos').select('id,titre,chemin,auteur_affiche,cree_le').eq('statut', 'publie').order('cree_le', {ascending: false}).limit(12)
+    ]).then(function (r) {
+      var pubs = (r[0].data || []).map(function (a) {
+        return {cle: 'a' + a.id, quand: a.cree_le, titre: a.titre, marque: 'Publicité · ' + (a.vendeur_affiche || 'Vendeur'), image: sb.storage.from('publicites').getPublicUrl(a.image).data.publicUrl,
+          lien: a.produit_id ? (app ? '#produit/' + a.produit_id : 'produit.html?id=' + a.produit_id) : (app ? '#tv' : 'tv.html')};
+      });
+      var vids = (r[1].data || []).map(function (v) {
+        var maison = /\/ia-/.test(v.chemin); // nos vidéos portent déjà leur titre dans l'image
+        return {cle: 'v' + v.id, quand: v.cree_le, titre: v.titre, membre: !maison, marque: maison ? 'MAKCISS CAPITAL' : (v.auteur_affiche || 'Membre'),
+          video: sb.storage.from('videos').getPublicUrl(v.chemin).data.publicUrl, lien: app ? '#tv' : 'tv.html?v=' + v.id};
+      });
+      var neuve = pubs.concat(vids).sort(function (a, b) { return a.quand < b.quand ? 1 : -1; });
+      if (!neuve.length || neuve.map(function (x) { return x.cle; }).join() === liste.map(function (x) { return x.cle; }).join()) return;
+      var premiere = !liste.length; liste = neuve; bloc.hidden = false;
+      if (premiere) montrer(0); else rang = -1; // du nouveau : il passe juste après la vidéo en cours
+    }).catch(function () {});
+  }
+  if (window.IntersectionObserver) new IntersectionObserver(function (l) {
+    visible = l[l.length - 1].isIntersecting; var m = ecran.querySelector('video'); if (!m || calme) return;
+    if (visible) { var p = m.play(); if (p && p.catch) p.catch(function () {}); } else m.pause();
+  }, {threshold: 0.3}).observe(ecran);
+  charger();
+  var relire = setInterval(function () { if (rang >= 0 && !bloc.isConnected) { clearInterval(relire); clearTimeout(minuteur); return; } if (!document.hidden) charger(); }, 600000);
   return bloc;
 };
