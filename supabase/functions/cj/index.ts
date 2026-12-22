@@ -91,16 +91,28 @@ Deno.serve(async (req) => {
     // D'abord ce que de vraies personnes ont demandé, traduit pour CJ ; ensuite nos idées
     const { data: voulu } = await sb.rpc("cj_idees", { p_max: 2 }); const enAnglais = voulu?.length ? await traduire(voulu, s.valeur, "en") : [];
     // Deux façons de chercher : un mot demandé par quelqu'un, ou le parcours page par page des stocks allemand et espagnol (les plus fournis), du plus vendu au moins vendu
-    const plan: { mot?: string; entrepot: string; page: number }[] = [...enAnglais.flatMap((mot) => [{ mot, entrepot: "ES", page: 1 }, { mot, entrepot: "DE", page: 1 }]), { entrepot: "DE", page: 1 + ((tour + saut) % 20) }, { entrepot: "ES", page: 1 + ((tour + saut) % 15) }, { entrepot: "FR", page: 1 }, { entrepot: "DE", page: 1 + ((tour + saut + 7) % 20) }];
-    const pertes = { lus: 0, interdits: 0, sans_stock: 0, sans_transport: 0, trop_chers: 0 };
+    const plan: { mot?: string; entrepot: string; page: number }[] = [...enAnglais.flatMap((mot) => [{ mot, entrepot: "ES", page: 1 }, { mot, entrepot: "DE", page: 1 }]), { entrepot: "FR", page: 1 }, { entrepot: "ES", page: 1 + ((tour + saut) % 40) }, { entrepot: "DE", page: 1 + ((tour + saut) % 55) }, { entrepot: "ES", page: 1 + ((tour + saut + 13) % 40) }, { entrepot: "DE", page: 1 + ((tour + saut + 19) % 55) }, { entrepot: "ES", page: 1 + ((tour + saut + 27) % 40) }, { entrepot: "DE", page: 1 + ((tour + saut + 38) % 55) }];
+    const pertes = { lus: 0, interdits: 0, sans_stock: 0, sans_transport: 0, trop_chers: 0 }, refusNotes: O[] = [];
+    const { data: rf } = await sb.from("cj_refuses").select("pid").gte("le", new Date(Date.now() - 30 * 864e5).toISOString()).limit(20000); for (const r of rf ?? []) vus.add(String(r.pid));
+    // 1. Lire vite plusieurs pages (une seconde chacune) et garder seulement les noms permis et jamais vus
+    const files: Record<string, { p: O; entrepot: string; mot: boolean }[]> = { mot: [], FR: [], ES: [], DE: [] };
     for (const { mot, entrepot, page } of plan) {
-      if (Date.now() - debut > 60000 || nouveaux.length >= 8) break; let l: O[] = [];
-      try { const d = await cj("product/listV2?page=" + page + "&size=50&orderBy=1&sort=desc&startSellPrice=2&endSellPrice=40&countryCode=" + entrepot + "&startWarehouseInventory=20" + (mot ? "&keyWord=" + encodeURIComponent(mot) : "")); l = (d.content ?? []).flatMap((c: O) => c.productList ?? []); } catch { erreurs++; continue; }
-      let pris = 0, essais = 0;
-      for (const p of l) { const titre = String(p.nameEn ?? "").trim(); if (pris >= 4 || essais >= 9 || Date.now() - debut > 68000) break; pertes.lus++;
-        if (!titre || INTERDIT.test(titre) || refuses.has(String(p.categoryId)) || vus.has(String(p.id))) { pertes.interdits++; continue; } vus.add(String(p.id)); essais++;
-        try { const e = await etudier({ pid: String(p.id), titre, categorie: 'Autre', entrepot, image: p.bigImage, listes: Number(p.listedNum) || 0 }, usd); if (e?.refus === 'rayon') { pertes.interdits++; if (e.cat) refuses.add(String(e.cat)); essais--; } else if (e?.refus === 'transport') pertes.sans_transport++; else if (!e || e.refus || e.stock < 10) pertes.sans_stock++; else if (e.prix_conseille > 79) pertes.trop_chers++; else { nouveaux.push(e); pris++; } } catch { erreurs++; } }
+      if (Date.now() - debut > 32000) break;
+      try { const d = await cj("product/listV2?page=" + page + "&size=100&orderBy=1&sort=desc&startSellPrice=2&endSellPrice=40&countryCode=" + entrepot + "&startWarehouseInventory=20" + (mot ? "&keyWord=" + encodeURIComponent(mot) : ""));
+        for (const p of (d.content ?? []).flatMap((c: O) => c.productList ?? []) as O[]) { pertes.lus++; const titre = String(p.nameEn ?? "").trim(), id = String(p.id); if (!titre || INTERDIT.test(titre) || refuses.has(String(p.categoryId)) || vus.has(id)) { pertes.interdits++; continue; } vus.add(id); files[mot ? "mot" : entrepot].push({ p, entrepot, mot: !!mot }); }
+      } catch { erreurs++; }
     }
+    // 2. Étudier à tour de rôle : demandes de clients, puis entrepôts français, espagnol et allemand
+    while (Date.now() - debut < 72000 && nouveaux.length < 8) {
+      const lot = ["mot", "FR", "ES", "DE"].map((k) => files[k].shift()).filter(Boolean) as { p: O; entrepot: string }[]; if (!lot.length) break;
+      for (const { p, entrepot } of lot) { if (Date.now() - debut > 74000) break; if (refuses.has(String(p.categoryId))) { pertes.interdits++; continue; }
+        try { const e = await etudier({ pid: String(p.id), titre: String(p.nameEn).trim(), categorie: "Autre", entrepot, image: p.bigImage, listes: Number(p.listedNum) || 0 }, usd);
+          const non = e?.refus ?? (!e || e.stock < 10 ? "stock" : e.prix_conseille > 79 ? "prix" : null);
+          if (!non) { nouveaux.push(e as O); continue; } if (non === "rayon") { pertes.interdits++; if (e?.cat) refuses.add(String(e.cat)); } else if (non === "transport") pertes.sans_transport++; else if (non === "prix") pertes.trop_chers++; else pertes.sans_stock++;
+          if (non !== "stock") refusNotes.push({ pid: String(p.id), raison: non, le: maintenant() });
+        } catch { erreurs++; } }
+    }
+    if (refusNotes.length) await sb.from("cj_refuses").upsert(refusNotes, { onConflict: "pid" });
     await deposer(nouveaux);
     // Les noms restés en anglais (IA fatiguée ce jour-là) sont retraduits au passage suivant
     const anglais = lignes.filter((l) => l.titre === String(l.titre_original).slice(0, 140)); if (anglais.length) { const t2 = await traduire(anglais.map((l) => l.titre_original), s.valeur); anglais.forEach((l, i) => (l.titre = t2[i].slice(0, 140))); }

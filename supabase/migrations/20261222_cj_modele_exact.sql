@@ -1,3 +1,4 @@
 -- Migration cj_modele_exact : colonnes sku et variante dans cj_produits, reprises par cj_deposer, cj_publier et cj_commandes_fondateur (appliquée dans Supabase le 22/12/2026)
 -- Migration cj_noms_francais_et_tri : cj_deposer remplace un nom resté en anglais dès qu'une traduction existe (22/12/2026)
 -- Migration cj_fiches_completes : photos et description en français dans cj_produits, reprises à la mise en vente (22/12/2026)
+-- Migration cj_memoire_des_refus : table cj_refuses, l'agent CJ ne relit pas pendant 30 jours un produit refusé (22/12/2026)
