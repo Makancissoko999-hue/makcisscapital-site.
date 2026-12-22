@@ -366,3 +366,8 @@ body{background:var(--fond);color:var(--encre);-webkit-font-smoothing:antialiase
 .maillon strong{font-size:1.25rem;color:var(--encre)}
 .maillon .meta{width:100%;font-size:.78rem}
 .fleche-maillon{position:absolute;left:1.55rem;bottom:-.85rem;color:var(--gris);font-size:.9rem;z-index:1}
+/* Réponses des entreprises */
+.reponse-affaire{margin-top:.5rem}
+.reponse-a-vous{border:1px solid var(--accent);background:var(--accent-doux)}
+.reponse-a-vous .boutons{flex-wrap:wrap}
+.bulle-affaire.de-moi{border-left:3px solid var(--accent)}

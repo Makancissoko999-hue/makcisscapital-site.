@@ -2114,7 +2114,8 @@ async function vueStudio() {
 // ---------- Affaires : MAKCISS fait le premier pas entre acheteurs et vendeurs ----------
 const ETAPES = {brouillon_acheteur: 'Message à l’acheteur à valider', attente_acheteur: 'On attend l’acheteur', brouillon_vendeur: 'Proposition au vendeur à valider',
   attente_vendeur: 'On attend le vendeur', brouillon_relation: 'Mise en relation à valider', conclue: 'En relation', gagnee: 'Marché gagné',
-  brouillon_fournisseur: 'Invitation fournisseur à valider', invitation_envoyee: 'Invitation envoyée', refusee: 'Refusée', declinee: 'Le vendeur a refusé', expiree: 'Sans réponse'};
+  brouillon_fournisseur: 'Invitation fournisseur à valider', invitation_envoyee: 'Invitation envoyée', refusee: 'Refusée', declinee: 'Le vendeur a refusé', expiree: 'Sans réponse',
+  brouillon_relance: 'Relance à valider', relance_prete: 'Relance validée, part bientôt', relance_envoyee: 'Relance envoyée', reponse_recue: 'Réponse reçue : à vous', discussion: 'En discussion'};
 const ETAPES_MEMBRE = {attente_acheteur: 'MAKCISS attend votre réponse', attente_vendeur: 'MAKCISS attend votre réponse', brouillon_relation: 'Mise en relation en préparation',
   conclue: 'En relation', gagnee: 'Marché gagné', declinee: 'Refusée', expiree: 'Terminée', brouillon_vendeur: 'Votre réponse est transmise'};
 
@@ -2197,11 +2198,11 @@ function blocAffairesFondateur() {
       : 'Acheteur public : ' + (a.acheteur_public || '—') + ' · ' + (a.vendeur ? 'Vendeur MAKCISS : ' + a.vendeur : 'Fournisseur à inviter : ' + a.fournisseur_nom);
     const fil = (a.messages || []).map(m => {
       if (m.statut !== 'brouillon') return h('div', {class: 'bulle-affaire ' + (m.de === 'makciss' ? 'de-makciss' : 'de-moi')},
-        h('span', {class: 'meta'}, (m.de === 'makciss' ? 'MAKCISS → ' + m.pour : m.de) + ' · ' + (m.statut === 'refuse' ? 'refusé' : new Date(m.quand).toLocaleString(LOC, {dateStyle: 'short', timeStyle: 'short'}))), h('p', {}, m.texte), boutonLire(m.texte));
+        h('span', {class: 'meta'}, (m.de === 'makciss' ? (m.statut === 'valide' ? 'Relance validée, part avec l’Envoyeur' : 'MAKCISS → ' + m.pour) : m.de === 'fournisseur' ? '💬 Réponse de l’entreprise' : m.de) + ' · ' + (m.statut === 'refuse' ? 'annulé' : new Date(m.quand).toLocaleString(LOC, {dateStyle: 'short', timeStyle: 'short'}))), h('p', {}, m.texte), boutonLire(m.texte));
       const texte = h('textarea', {rows: 7, maxlength: 2000}, m.texte);
-      const fournisseur = a.etape === 'brouillon_fournisseur';
+      const fournisseur = a.etape === 'brouillon_fournisseur', relance = a.etape === 'brouillon_relance';
       return h('div', {class: 'brouillon-affaire'},
-        h('span', {class: 'meta'}, fournisseur ? 'Invitation à envoyer vous-même (email ou LinkedIn de l’entreprise) — vous pouvez la corriger :' : 'Brouillon pour ' + (m.pour === 'les_deux' ? 'l’acheteur et le vendeur' : 'le ' + m.pour) + ' — vous pouvez le corriger :'),
+        h('span', {class: 'meta'}, relance ? 'Relance préparée par l’agent (une seule par entreprise). Après votre accord, l’Envoyeur l’envoie à ' + (a.email_envoye || 'l’entreprise') + ' avec le lien de désinscription. Vous pouvez la corriger :' : fournisseur ? 'Invitation à envoyer vous-même (email ou LinkedIn de l’entreprise) — vous pouvez la corriger :' : 'Brouillon pour ' + (m.pour === 'les_deux' ? 'l’acheteur et le vendeur' : 'le ' + m.pour) + ' — vous pouvez le corriger :'),
         texte,
         ['brouillon_vendeur', 'brouillon_fournisseur'].includes(a.etape) && a.genre === 'radar' ? (() => {
           const val = h('input', {type: 'number', min: 1, step: 'any', value: a.valeur_estimee || '', placeholder: 'Valeur estimée du marché', style: 'max-width:11rem'});
@@ -2229,10 +2230,10 @@ function blocAffairesFondateur() {
           })(), onclick: e => { e.currentTarget.href = 'mailto:' + encodeURIComponent(a.fournisseur_email) + '?subject=' + encodeURIComponent((texte.value.split('\n')[0] || '').replace(/^Objet\s*:\s*/, '')) + '&body=' + encodeURIComponent(texte.value.split('\n').slice(1).join('\n').trim()); }}, '✉️ Envoyer par email') : null,
           fournisseur ? h('button', {class: 'bouton bouton-petit bouton-ligne', onclick: async () => { try { await navigator.clipboard.writeText(texte.value); msg.replaceChildren(alerte('Texte copié.', 'ok')); } catch (e) {} }}, 'Copier le texte') : null,
           h('button', {class: 'bouton bouton-petit bouton-plein', onclick: async () => {
-            if (!fournisseur && !confirm('Envoyer ce message maintenant ?')) return;
-            const {error} = await sb.rpc('valider_message_affaire', {p_message: m.id, p_texte: texte.value});
-            if (error) return msg.replaceChildren(alerte(error.message)); charger();
-          }}, fournisseur ? 'Je l’ai envoyée' : 'Valider et envoyer'),
+            if (!fournisseur && !confirm(relance ? 'Valider cette relance ? Elle partira avec l’Envoyeur (10 emails au plus par 24 heures).' : 'Envoyer ce message maintenant ?')) return;
+            const {error} = relance ? await sb.rpc('valider_relance', {p_message: m.id, p_texte: texte.value}) : await sb.rpc('valider_message_affaire', {p_message: m.id, p_texte: texte.value});
+            if (error) return msg.replaceChildren(alerte(error.message)); toast(relance ? '✅ Relance validée' : '✅ Fait'); charger();
+          }}, ...texteAvecIcones(relance ? '✅ Valider la relance' : fournisseur ? 'Je l’ai envoyée' : 'Valider et envoyer')),
           h('button', {class: 'bouton bouton-petit bouton-danger', onclick: async () => {
             if (!confirm('Refuser et classer cette affaire ?')) return;
             const {error} = await sb.rpc('refuser_affaire', {p_affaire: a.id}); if (error) return msg.replaceChildren(alerte(error.message)); charger();
@@ -2252,7 +2253,47 @@ function blocAffairesFondateur() {
           h('button', {class: 'bouton bouton-petit bouton-plein', onclick: async () => { const {error} = await sb.rpc('decider_commission', {p_affaire: a.id, p_accepte: true}); if (error) return msg.replaceChildren(alerte(error.message)); charger(); }}, 'J’accepte ' + a.commission_proposee + ' %'),
           h('button', {class: 'bouton bouton-petit bouton-danger', onclick: async () => { const {error} = await sb.rpc('decider_commission', {p_affaire: a.id, p_accepte: false}); if (error) return msg.replaceChildren(alerte(error.message)); charger(); }}, 'Je maintiens ' + a.commission_pct + ' %'))) : null,
       a.gagne_montant ? h('p', {class: 'meta'}, '🏆 Marché gagné : ' + Number(a.gagne_montant).toLocaleString(LOC) + ' ' + a.gagne_devise + ' · commission ' + a.commission_pct + ' %') : null,
-      h('div', {class: 'fil-affaire'}, fil), msg);
+      h('div', {class: 'fil-affaire'}, fil), blocReponse(a, msg), msg);
+  }
+  // Les réponses : l'agent s'arrête, vous prévient, et vous rédigez ensemble
+  function blocReponse(a, msg) {
+    const email = a.email_envoye || a.fournisseur_email;
+    if (['invitation_envoyee', 'brouillon_relance', 'relance_prete', 'relance_envoyee', 'discussion'].includes(a.etape)) {
+      const zone = h('div');
+      return h('div', {class: 'reponse-affaire'}, h('button', {class: 'bouton bouton-petit bouton-ligne', type: 'button', onclick: () => {
+        const t = h('textarea', {rows: 5, maxlength: 2000, placeholder: 'Collez ici la réponse reçue dans votre boîte email'});
+        zone.replaceChildren(h('div', {class: 'brouillon-affaire'}, h('span', {class: 'meta'}, 'L’entreprise a répondu ? Collez sa réponse : l’agent arrête la relance et l’affaire passe en tête de « À valider ».'), t,
+          h('button', {class: 'bouton bouton-petit bouton-plein', type: 'button', onclick: async () => {
+            const {error} = await sb.rpc('reponse_fournisseur', {p_affaire: a.id, p_texte: t.value});
+            if (error) return msg.replaceChildren(alerte(error.message)); toast('💬 Réponse enregistrée'); charger();
+          }}, ...texteAvecIcones('💾 Enregistrer la réponse'))));
+      }}, ...texteAvecIcones('💬 L’entreprise a répondu')), zone);
+    }
+    if (a.etape !== 'reponse_recue') return null;
+    const derniere = (a.messages || []).filter(m => m.de === 'fournisseur').pop();
+    const t = h('textarea', {rows: 7, maxlength: 2000, placeholder: 'Votre réponse'});
+    const objet = 'Re: ' + ((a.messages || []).find(m => m.de === 'makciss')?.texte.split('\n')[0] || '').replace(/^Objet\s*:\s*/, '').replace(/^Relance — /, '');
+    return h('div', {class: 'brouillon-affaire reponse-a-vous'},
+      h('strong', {}, ...texteAvecIcones('🔔 À vous de décider : prix, accord ou contrat')),
+      h('p', {class: 'meta'}, 'L’agent ne répond pas seul quand il faut décider. Écrivez votre réponse, l’IA peut la proposer ou l’améliorer, puis envoyez-la depuis votre email.'), t,
+      h('div', {class: 'boutons'},
+        IA_STATUT && IA_STATUT.texte ? h('button', {class: 'bouton bouton-petit bouton-ligne', type: 'button', onclick: async e => {
+          e.target.disabled = true;
+          try {
+            t.value = await ia('message', {texte: t.value.trim() || ('Réponds poliment et brièvement, au nom de MAKCISS CAPITAL (mise en relation, commission d’apport ' + a.commission_pct + ' % seulement si le marché est gagné), à ce message reçu au sujet de l’achat public « ' + a.titre + ' » : ' + (derniere?.texte || ''))});
+            msg.replaceChildren(alerte('Proposition de l’IA : relisez-la et corrigez-la avant d’envoyer.', 'ok'));
+          } catch (err) { msg.replaceChildren(alerte(err.message)); }
+          e.target.disabled = false;
+        }}, ...texteAvecIcones('✨ Proposer une réponse avec l’IA')) : null,
+        email ? h('a', {class: 'bouton bouton-petit bouton-indigo', href: '#', onclick: e => { e.currentTarget.href = 'mailto:' + encodeURIComponent(email) + '?subject=' + encodeURIComponent(objet) + '&body=' + encodeURIComponent(t.value); }}, ...texteAvecIcones('✉ Ouvrir dans mon email')) : null,
+        h('button', {class: 'bouton bouton-petit bouton-plein', type: 'button', onclick: async () => {
+          const {error} = await sb.rpc('affaire_repondue', {p_affaire: a.id, p_texte: t.value});
+          if (error) return msg.replaceChildren(alerte(error.message)); toast('✅ Affaire en discussion'); charger();
+        }}, ...texteAvecIcones('✅ J’ai répondu')),
+        h('button', {class: 'bouton bouton-petit bouton-danger', type: 'button', onclick: async () => {
+          if (!confirm('Classer cette affaire (l’entreprise n’est pas intéressée) ?')) return;
+          const {error} = await sb.rpc('refuser_affaire', {p_affaire: a.id}); if (error) return msg.replaceChildren(alerte(error.message)); charger();
+        }}, 'Pas intéressée')));
   }
   // Règle : accepter automatiquement une contre-proposition à partir de X %
   const regle = h('input', {type: 'number', min: 0.5, max: 30, step: 0.5, placeholder: 'aucune', style: 'max-width:6rem'}), regleMsg = h('span', {class: 'meta'});
@@ -2285,25 +2326,11 @@ function blocAffairesFondateur() {
   sb.rpc('chaine_opportunites').then(({data: c}) => {
     if (!c) return;
     const E = [['🏛', c.achats, 'Achats publics ouverts', 'Radar'], ['📁', c.dossiers, 'Dossiers préparés', 'Chercheur'], ['🏭', c.fournisseurs, 'Fournisseurs connus', 'Chercheur'],
-      ['✉', c.pretes_sures + c.pretes_a_verifier, 'Invitations prêtes', 'Négociateur'], ['📤', c.envoyees, 'Envoyées', 'Envoyeur'], ['💬', c.reponses, 'Réponses', 'Vous'], ['🏆', c.gagnees, 'Affaires gagnées', 'Vous']];
+      ['✉', c.pretes_sures + c.pretes_a_verifier, 'Invitations prêtes', 'Négociateur'], ['📤', c.envoyees, 'Envoyées', 'Envoyeur'], ['🔁', c.relances || 0, 'Relances à valider', 'Relanceur'], ['💬', c.reponses, 'Réponses', 'Vous'], ['🔔', c.attente_vous || 0, 'Attendent votre décision', 'Vous'], ['🏆', c.gagnees, 'Affaires gagnées', 'Vous']];
     chaine.replaceChildren(...E.map(([i, n, t, qui], k) => h('div', {class: 'maillon'}, h('span', {class: 'sect-ico'}, ...texteAvecIcones(i)), h('div', {}, h('strong', {}, String(n)), h('span', {}, t), h('span', {class: 'meta'}, qui)), k < E.length - 1 ? h('span', {class: 'fleche-maillon', 'aria-hidden': 'true'}, '↓') : null)));
-    if (c.pretes_sures) toutValider.replaceChildren(h('div', {class: 'carte valider-tout'},
-      h('div', {}, h('strong', {}, ...texteAvecIcones('✅ ' + c.pretes_sures + ' invitation(s) jugée(s) sûres par l’analyse')),
-        h('p', {class: 'meta'}, 'Bon fournisseur, contrat déjà gagné qui ressemble, email vérifié, délai suffisant. ' + (c.pretes_a_verifier ? c.pretes_a_verifier + ' autre(s) restent « à vérifier » : vous les lisez une par une.' : ''))),
-      h('button', {class: 'bouton bouton-plein', type: 'button', onclick: async ev => {
-        if (!confirm('Valider les ' + c.pretes_sures + ' invitation(s) sûres ? Elles partiront avec le texte préparé, au rythme de l’Envoyeur.')) return;
-        ev.target.disabled = true;
-        const {data: l} = await sb.rpc('affaires_fondateur', {p_filtre: 'a_valider'});
-        let ok = 0, ko = 0;
-        for (const af of (l || []).filter(x => (x.analyse_ia?.decision || 'envoyer') === 'envoyer')) {
-          for (const m of (af.messages || []).filter(m => m.statut === 'brouillon' && m.de === 'makciss')) {
-            ev.target.textContent = 'Validation… ' + (ok + 1);
-            const {error} = await sb.rpc('valider_message_affaire', {p_message: m.id, p_texte: m.texte});
-            error ? ko++ : ok++;
-          }
-        }
-        toast('✅ ' + ok + ' validée(s)' + (ko ? ', ' + ko + ' refusée(s) par la base' : '')); charger(); toutValider.replaceChildren();
-      }}, ...texteAvecIcones('✅ Valider les invitations sûres'))));
+    if (c.pretes_sures || c.pretes_a_verifier) toutValider.replaceChildren(h('div', {class: 'carte valider-tout'},
+      h('strong', {}, ...texteAvecIcones('📤 ' + c.pretes_sures + ' invitation(s) jugée(s) sûres partent seules')),
+      h('p', {class: 'meta'}, 'L’Envoyeur les envoie lui-même, 10 au plus par 24 heures, avec le lien de désinscription. ' + (c.pretes_a_verifier ? c.pretes_a_verifier + ' autre(s) sont « à vérifier » : elles ne partent pas sans vous, lisez-les plus bas.' : ''))));
   });
   return h('div', {class: 'pile'}, h('h3', {class: 'titre-groupe'}, 'La chaîne des opportunités'), chaine, toutValider,
     h('p', {class: 'aide'}, 'Le Négociateur écrit et analyse chaque affaire trois fois ; vous décidez ce qui part.'), envoi, blocRegle, barre, etat, liste);
