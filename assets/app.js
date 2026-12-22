@@ -3522,15 +3522,17 @@ async function vuePrive(cible) {
     sb.from('prospects_partenaires').select('id', {count: 'exact', head: true}).eq('statut', 'brouillon').neq('canal', 'email'),
     sb.from('prospects_partenaires').select('id', {count: 'exact', head: true}).eq('statut', 'repondu'),
     sb.rpc('affaires_fondateur', {p_filtre: 'a_valider'}),
-    Promise.all([videosIA(), etatVideosIA()]).then(([l, f]) => l.filter(e => !f[nomVideoIA(e)]).length).catch(() => 0)
-  ]).then(([pe, pm, pr, af, nVi]) => {
+    Promise.all([videosIA(), etatVideosIA()]).then(([l, f]) => l.filter(e => !f[nomVideoIA(e)]).length).catch(() => 0),
+    sb.rpc('assistance_fils').then(({data}) => (data || []).filter(f => f.a_traiter).length).catch(() => 0)
+  ]).then(([pe, pm, pr, af, nVi, nAs]) => {
     const nPe = pe.count || 0, nPm = pm.count || 0, nPr = pr.count || 0, nAf = (af.data || []).length;
     const lignes = [
       [nVi, '🎬', 'vidéo(s) de l’IA prête(s) à publier', 'Vidéos et affiches de l’IA'],
       [nPe, '✉️', 'message(s) à des entreprises, prêts à valider', 'Prospection : commerces et livraison'],
       [nPm, '📞', 'entreprise(s) à contacter à la main (site, appel, WhatsApp)', 'Prospection : commerces et livraison'],
       [nPr, '🙋', 'entreprise(s) qui ont répondu : à ajouter comme partenaires', 'Boutiques partenaires (vente sans stock)'],
-      [nAf, '💬', 'message(s) du Négociateur à valider', 'Affaires du Négociateur']].filter(l => l[0] > 0);
+      [nAf, '💬', 'message(s) du Négociateur à valider', 'Affaires du Négociateur'],
+      [nAs, '🆘', 'membre(s) attendent votre réponse à l’Assistance', 'Assistance : questions des membres']].filter(l => l[0] > 0);
     const pv = barrePrive.querySelector('[data-k="valider"] .onglet-nb');
     if (pv && nVi) { pv.textContent = (+pv.textContent || 0) + nVi; pv.hidden = false; }
     const total = nPe + nPr + nAf;
