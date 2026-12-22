@@ -78,7 +78,10 @@ window.MakUne = function (sb, app) {
   }, {threshold: 0.75}) : null;
   function carte(lien, marque, titre, media) {
     var a = el('a', 'cat-une-carte'), t = el('span', 'cat-une-texte'); a.href = lien;
-    a.appendChild(media); t.appendChild(el('small', null, marque)); t.appendChild(el('strong', null, titre)); a.appendChild(t); piste.appendChild(a);
+    a.setAttribute('aria-label', marque + ' : ' + titre); a.appendChild(media);
+    // les vidéos portent déjà leur titre dans l'image
+    if (media.tagName !== 'VIDEO') { t.appendChild(el('small', null, marque)); t.appendChild(el('strong', null, titre)); a.appendChild(t); }
+    piste.appendChild(a);
   }
   Promise.all([
     sb.from('annonces').select('id,titre,image,produit_id,vendeur_affiche').eq('statut', 'publie').gt('fin_le', new Date().toISOString()).order('cree_le', {ascending: false}).limit(4),
