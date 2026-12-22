@@ -3,6 +3,9 @@
 (function () {
   var T = [
     // Petit commerce
+    ["Entrer sans mot de passe (lien par email)", "Entrar sin contraseña (enlace por email)", "Enter without a password (email link)"],
+    ["Regardez vos emails : si un compte existe, un lien pour entrer vient de partir. Rien reçu après 2 minutes ? Touchez « Créer un compte ».", "Mira tu email: si existe una cuenta, acabamos de enviar un enlace para entrar. ¿Nada en 2 minutos? Pulsa «Crear una cuenta».", "Check your email: if an account exists, a link to enter was just sent. Nothing after 2 minutes? Tap “Create an account”."],
+    ["Si un compte existe avec cet email, un lien pour choisir un nouveau mot de passe vient d’être envoyé. Rien reçu après 2 minutes ? Cet email n’a sans doute pas de compte : touchez « Créer un compte ».", "Si existe una cuenta con este email, acabamos de enviar un enlace para elegir otra contraseña. ¿Nada en 2 minutos? Seguramente este email no tiene cuenta: pulsa «Crear una cuenta».", "If an account exists with this email, a link to choose a new password was just sent. Nothing after 2 minutes? This email probably has no account: tap “Create an account”."],
     ["Convertir, calculer, faire un reçu, trouver des acheteurs. Gratuit.", "Convertir, calcular, hacer un recibo, encontrar compradores. Gratis.", "Convert, calculate, make a receipt, find buyers. Free."],
     ["Belgique", "Bélgica", "Belgium"],
     ["Luxembourg", "Luxemburgo", "Luxembourg"],

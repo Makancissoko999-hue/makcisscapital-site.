@@ -8,6 +8,7 @@ type L = "fr" | "es" | "en";
 const T = {
   signup: { fr: ["Confirmez votre compte MAKCISS CAPITAL", "Bienvenue. Touchez le bouton pour confirmer votre email et ouvrir votre compte.", "Confirmer mon compte", "Si vous n’avez pas créé de compte, ne faites rien."], es: ["Confirme su cuenta de MAKCISS CAPITAL", "Bienvenido. Pulse el botón para confirmar su email y abrir su cuenta.", "Confirmar mi cuenta", "Si no ha creado una cuenta, no haga nada."], en: ["Confirm your MAKCISS CAPITAL account", "Welcome. Tap the button to confirm your email and open your account.", "Confirm my account", "If you did not create an account, do nothing."] },
   recovery: { fr: ["Nouveau mot de passe MAKCISS CAPITAL", "Touchez le bouton pour choisir un nouveau mot de passe.", "Choisir un mot de passe", "Si vous n’avez rien demandé, ne faites rien : votre mot de passe ne change pas."], es: ["Nueva contraseña de MAKCISS CAPITAL", "Pulse el botón para elegir una nueva contraseña.", "Elegir contraseña", "Si no lo ha pedido, no haga nada: su contraseña no cambia."], en: ["New MAKCISS CAPITAL password", "Tap the button to choose a new password.", "Choose a password", "If you did not ask for this, do nothing: your password stays the same."] },
+  lien: { fr: ["Votre lien pour entrer sur MAKCISS CAPITAL", "Touchez le bouton pour entrer dans votre compte, sans mot de passe. Le lien marche une seule fois.", "Entrer", "Si vous n’avez rien demandé, ne faites rien et ne donnez ce lien à personne."], es: ["Su enlace para entrar en MAKCISS CAPITAL", "Pulse el botón para entrar en su cuenta sin contraseña. El enlace funciona una sola vez.", "Entrar", "Si no lo ha pedido, no haga nada y no dé este enlace a nadie."], en: ["Your link to enter MAKCISS CAPITAL", "Tap the button to enter your account without a password. The link works only once.", "Enter", "If you did not ask for this, do nothing and give this link to nobody."] },
   existe: { fr: ["Vous avez déjà un compte MAKCISS CAPITAL", "Quelqu’un a voulu créer un compte avec cet email, mais il existe déjà. Connectez-vous, ou touchez « Mot de passe oublié » sur la page de connexion.", "Me connecter", "Si ce n’était pas vous, ne faites rien."], es: ["Ya tiene una cuenta de MAKCISS CAPITAL", "Alguien ha intentado crear una cuenta con este email, pero ya existe. Inicie sesión o pulse «Contraseña olvidada» en la página de acceso.", "Iniciar sesión", "Si no ha sido usted, no haga nada."], en: ["You already have a MAKCISS CAPITAL account", "Someone tried to create an account with this email, but it already exists. Sign in, or tap “Forgot password” on the sign-in page.", "Sign in", "If this was not you, do nothing."] },
 };
 async function envoyer(email: string, genre: keyof typeof T, l: L, jeton?: string) {
@@ -28,7 +29,7 @@ Deno.serve(async (req) => {
   let b: Record<string, unknown>; try { b = await req.json(); } catch { return dire({ erreur: "Demande illisible" }, 400); }
   const email = court(b.email, 160).toLowerCase(), l = (["fr", "es", "en"].includes(String(b.langue)) ? b.langue : "fr") as L, action = String(b.action);
   if (!/^[a-z0-9._%+-]{1,64}@[a-z0-9.-]{1,120}\.[a-z]{2,20}$/.test(email)) return dire({ erreur: "Écrivez un email correct" }, 400);
-  if (!["inscrire", "renvoyer", "oublie"].includes(action)) return dire({ erreur: "Action inconnue" }, 400);
+  if (!["inscrire", "renvoyer", "oublie", "lien"].includes(action)) return dire({ erreur: "Action inconnue" }, 400);
   if (!CLE) return dire({ erreur: "L’envoi d’emails est en panne. Réessayez plus tard" }, 503);
   const mdp = String(b.motdepasse ?? "");
   if (action === "inscrire" && (mdp.length < 8 || mdp.length > 72)) return dire({ erreur: "Le mot de passe doit contenir au moins 8 caractères." }, 400);
@@ -45,6 +46,9 @@ Deno.serve(async (req) => {
       const { data: en } = await sb.rpc("compte_etat", { p_email: email });
       // Compte jamais confirmé : un lien magique confirme aussi l'email, sans toucher au mot de passe
       if (en === "a_confirmer") { const { data: g, error } = await sb.auth.admin.generateLink({ type: "magiclink", email }); if (error) throw error; await envoyer(email, "signup", l, "m." + g.properties!.hashed_token); }
+    } else if (action === "lien") {
+      const { data: en } = await sb.rpc("compte_etat", { p_email: email });
+      if (en) { const { data: g, error } = await sb.auth.admin.generateLink({ type: "magiclink", email }); if (error) throw error; await envoyer(email, "lien", l, "m." + g.properties!.hashed_token); }
     } else {
       const { data: en } = await sb.rpc("compte_etat", { p_email: email });
       if (en) { const { data: g, error } = await sb.auth.admin.generateLink({ type: "recovery", email }); if (error) throw error; await envoyer(email, "recovery", l, g.properties!.hashed_token); }

@@ -375,6 +375,8 @@ function champMotDePasse(nouveau) {
   }}, iconePro('oeil'));
   return h('label', {}, 'Mot de passe', h('span', {class: 'mdp-champ'}, inp, oeil), nouveau ? h('span', {class: 'aide'}, 'Au moins 8 caractères.') : null);
 }
+// Après un envoi, 30 secondes d'attente : évite d'épuiser les essais en touchant plusieurs fois
+function attendre(form) { const l = [...form.querySelectorAll('.bascule')].slice(0, 2); l.forEach(b => { b.disabled = true; }); setTimeout(() => l.forEach(b => { b.disabled = false; }), 30000); }
 function afficherConnexion(mode = 'connexion', message, rolePrevu) {
   const msg = h('div');
   if (message) msg.append(message);
@@ -448,9 +450,15 @@ function afficherConnexion(mode = 'connexion', message, rolePrevu) {
     mode === 'connexion' ? h('p', {}, h('button', {type: 'button', class: 'bascule', onclick: async () => {
       const email = form.querySelector('input[name=email]').value.trim();
       if (!email) return msg.replaceChildren(alerte('Saisissez d’abord votre email, puis touchez « Mot de passe oublié ».', 'info'));
-      const error = await compte('oublie', {email}).then(() => null, e => e);
-      msg.replaceChildren(error ? alerte(erreurLisible(error)) : alerte('Si un compte existe avec cet email, un lien pour choisir un nouveau mot de passe vient d’être envoyé.', 'ok'));
+      const error = await compte('oublie', {email}).then(() => null, e => e); attendre(form);
+      msg.replaceChildren(error ? alerte(erreurLisible(error)) : alerte('Si un compte existe avec cet email, un lien pour choisir un nouveau mot de passe vient d’être envoyé. Rien reçu après 2 minutes ? Cet email n’a sans doute pas de compte : touchez « Créer un compte ».', 'ok'));
     }}, 'Mot de passe oublié ?')) : null,
+    mode === 'connexion' ? h('p', {}, h('button', {type: 'button', class: 'bascule', onclick: async () => {
+      const email = form.querySelector('input[name=email]').value.trim();
+      if (!email) return msg.replaceChildren(alerte('Écrivez d’abord votre email, puis touchez « Entrer sans mot de passe ».', 'info'));
+      const error = await compte('lien', {email}).then(() => null, e => e); attendre(form);
+      msg.replaceChildren(error ? alerte(erreurLisible(error)) : alerte('Regardez vos emails : si un compte existe, un lien pour entrer vient de partir. Rien reçu après 2 minutes ? Touchez « Créer un compte ».', 'ok'));
+    }}, 'Entrer sans mot de passe (lien par email)')) : null,
     h('p', {}, mode === 'connexion' ? 'Pas encore de compte ? ' : 'Déjà inscrit ? ',
       h('button', {type: 'button', class: 'bascule', onclick: () => afficherConnexion(mode === 'connexion' ? 'inscription' : 'connexion')}, mode === 'connexion' ? 'Créer un compte' : 'Se connecter')));
   const direct = h('span', {}, 'Le marché est ouvert, partout dans le monde');
@@ -1337,6 +1345,30 @@ async function vueConversation(id) {
   const doc = h('input', {type: 'file', hidden: true, onchange: () => envoyerFichier(doc.files[0], 'document')});
   const micro = h('button', {class: 'icone-bouton', type: 'button', 'aria-label': 'Enregistrer un message vocal', onclick: () => basculerVocal()}, icone('micro'));
   const deja = new Set();
+  const JOUR = d => new Date(d).toLocaleDateString(LOC, {weekday: 'long', day: 'numeric', month: 'long'});
+  const enBas = () => { fil.scrollTop = fil.scrollHeight; };
+  // Chaque message prend sa place selon l'heure d'envoi, même si sa photo ou son vocal arrive plus tard ; un trait marque chaque jour
+  function placer(b, quand) {
+    b.dataset.quand = quand; const t = +new Date(quand), suivant = [...fil.querySelectorAll('.bulle')].find(x => +new Date(x.dataset.quand) > t);
+    fil.insertBefore(b, suivant || null); fil.querySelectorAll('.fil-jour').forEach(x => x.remove()); let avant = '';
+    fil.querySelectorAll('.bulle').forEach(x => { const j = JOUR(x.dataset.quand); if (j !== avant) { x.before(h('div', {class: 'fil-jour'}, j)); avant = j; } }); enBas();
+  }
+  // Lecteur de vocal : bouton, barre et durée (les vocaux enregistrés dans un navigateur n'indiquent pas toujours leur durée)
+  function lecteurVocal(url) {
+    const a = new Audio(); a.preload = 'metadata'; a.src = url; let duree = 0, mesure = false;
+    const mn = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0'), temps = h('span', {}, '–:––'), barre = h('input', {type: 'range', min: 0, max: 1000, value: 0, 'aria-label': 'Avancer dans le vocal'});
+    const LIRE = 'M7 5v14l12-7z', PAUSE = 'M8 5v14M16 5v14', dessin = d => { const s = icone('stop'); s.firstChild.setAttribute('d', d); return s; };
+    const b = h('button', {type: 'button', 'aria-label': 'Écouter le vocal', onclick: () => { if (a.paused) { document.querySelectorAll('.vocal').forEach(x => x.pause && x.pause()); a.play().catch(() => { temps.textContent = 'Illisible'; }); } else a.pause(); }}, dessin(LIRE));
+    a.addEventListener('loadedmetadata', () => { if (isFinite(a.duration)) { duree = a.duration; temps.textContent = mn(duree); } else { mesure = true; a.currentTime = 1e7; } });
+    a.addEventListener('durationchange', () => { if (mesure && isFinite(a.duration)) { mesure = false; duree = a.duration; a.currentTime = 0; temps.textContent = mn(duree); } });
+    a.addEventListener('timeupdate', () => { if (mesure) return; if (duree) barre.value = a.currentTime / duree * 1000; if (!a.paused) temps.textContent = mn(a.currentTime); });
+    a.addEventListener('play', () => { b.replaceChildren(dessin(PAUSE)); b.setAttribute('aria-label', 'Mettre en pause'); });
+    a.addEventListener('pause', () => { b.replaceChildren(dessin(LIRE)); b.setAttribute('aria-label', 'Écouter le vocal'); });
+    a.addEventListener('ended', () => { barre.value = 0; a.currentTime = 0; if (duree) temps.textContent = mn(duree); });
+    a.addEventListener('error', () => { temps.textContent = 'Illisible ici'; });
+    barre.addEventListener('input', () => { if (duree) a.currentTime = barre.value / 1000 * duree; });
+    const z = h('div', {class: 'vocal'}, b, barre, temps); z.pause = () => a.pause(); return z;
+  }
 
   async function ajouter(m) {
     if (deja.has(m.id)) return; deja.add(m.id);
@@ -1356,14 +1388,14 @@ async function vueConversation(id) {
     if (m.fichier) {
       const {data} = await sb.storage.from('messages').createSignedUrl(m.fichier, 3600);
       const url = data && data.signedUrl;
-      if (m.type === 'photo') b.append(h('a', {href: url, target: '_blank', rel: 'noopener'}, h('img', {src: url, alt: 'Photo envoyée'})));
-      else if (m.type === 'vocal') b.append(h('audio', {controls: true, src: url, preload: 'none'}));
+      if (m.type === 'photo') b.append(h('a', {href: url, target: '_blank', rel: 'noopener'}, h('img', {src: url, alt: 'Photo envoyée', onload: enBas})));
+      else if (m.type === 'vocal') b.append(lecteurVocal(url));
       else b.append(h('a', {href: url, target: '_blank', rel: 'noopener'}, icone('fichier'), ' ' + (m.nom_fichier || 'Document')));
     }
     if (m.contenu) b.append(h('div', {}, m.contenu), boutonLire(m.contenu));
     if (m.type === 'assistant' && conv.produit && /Commander/.test(m.contenu)) b.append(h('a', {class: 'bouton bouton-petit bouton-plein', href: '#produit/' + conv.produit.id}, 'Voir le produit et commander'));
     b.append(h('time', {datetime: m.envoye_le}, heure(m.envoye_le)));
-    fil.append(b); fil.scrollTop = fil.scrollHeight;
+    placer(b, m.envoye_le);
   }
   async function envoyer(champs) {
     const {data, error} = await sb.from('messages').insert({conversation_id: id, auteur_id: moi.id, ...champs}).select().single();
@@ -1386,7 +1418,10 @@ async function vueConversation(id) {
     if (!navigator.mediaDevices || !window.MediaRecorder) return info.replaceChildren(alerte('Ce navigateur ne permet pas d’enregistrer un message vocal.'));
     try {
       const flux = await navigator.mediaDevices.getUserMedia({audio: true});
-      morceaux = []; enregistreur = new MediaRecorder(flux);
+      morceaux = [];
+      // Un format lisible aussi sur iPhone, quand le navigateur sait l'enregistrer
+      const format = ['audio/mp4;codecs=mp4a.40.2', 'audio/webm;codecs=opus'].find(x => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(x));
+      enregistreur = new MediaRecorder(flux, format ? {mimeType: format} : undefined);
       enregistreur.ondataavailable = e => e.data.size && morceaux.push(e.data);
       enregistreur.onstop = () => {
         flux.getTracks().forEach(t => t.stop());
@@ -1413,7 +1448,7 @@ async function vueConversation(id) {
       h('button', {class: 'icone-bouton principal', type: 'submit', 'aria-label': 'Envoyer'}, icone('envoyer'))))]);
 
   const {data: msgs} = await sb.from('messages').select('*').eq('conversation_id', id).order('envoye_le').limit(300);
-  for (const m of msgs || []) await ajouter(m);
+  await Promise.all((msgs || []).map(ajouter));
   await sb.from('participants').update({lu_le: new Date().toISOString()}).eq('conversation_id', id).eq('profil_id', moi.id);
   canalConversation = sb.channel('conv-' + id).on('postgres_changes', {event: 'INSERT', schema: 'public', table: 'messages', filter: 'conversation_id=eq.' + id}, p => ajouter(p.new)).subscribe();
 }
