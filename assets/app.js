@@ -4355,6 +4355,19 @@ function blocCJ() {
   }
   charger(); return z;
 }
+// Ce que personne ne peut faire à la place du fondateur : son identité, ses mots de passe, sa signature. Tout le reste avance sans lui.
+function blocDossiers(aller) {
+  const z = h('div', {class: 'carte pile', id: idSection('À faire par vous')}, h('p', {class: 'meta'}, 'Chargement…')), ICO = {identite: 'personne', facebook: 'pouce', iban: 'billet', courrier: 'courrier', stripe: 'cadenas', mali: 'globe'};
+  async function charger() {
+    const {data: d, error} = await sb.rpc('dossiers_fondateur'); if (error) return z.replaceChildren(alerte(erreurLisible(error))); if (!d) return marquerVide(z);
+    z.replaceChildren(h('div', {class: 'bloc-tete'}, h('h2', {}, iconePro('personne'), 'À faire par vous'), h('span', {class: 'pastille-resume'}, d.length ? String(d.length) : 'Rien')),
+      h('p', {class: 'aide'}, d.length ? 'Il faut votre identité, votre mot de passe ou votre signature. Les agents continuent le reste. Commencez par le premier.' : 'Tout est fait. Les agents continuent seuls.'),
+      ...d.map((x, i) => h('details', {class: 'entreprise-service', open: i === 0}, h('summary', {}, iconePro(ICO[x.code] || 'liste'), ' ' + x.operation), h('p', {class: 'meta'}, x.plateforme), h('p', {}, x.raison), h('p', {}, h('strong', {}, 'Déjà prêt : '), x.pret), h('p', {}, h('strong', {}, 'Il manque : '), x.manque), h('p', {}, h('strong', {}, 'Après : '), x.apres),
+        h('div', {class: 'actions'}, x.section && SECTION_COURTE[x.section] ? h('button', {type: 'button', class: 'bouton bouton-petit bouton-plein', onclick: () => aller(SECTION_COURTE[x.section])}, iconePro('ok'), 'Ouvrir') : null, /^https:/.test(x.lien || '') ? h('a', {class: 'bouton bouton-petit', href: x.lien, target: '_blank', rel: 'noopener'}, iconePro('globe'), 'Site officiel') : null,
+          x.a_cocher ? h('button', {type: 'button', class: 'bouton bouton-petit', onclick: async e => { const b = e.currentTarget; b.disabled = true; const {error: er} = await sb.rpc('dossier_fait', {p_code: x.code}); b.disabled = false; if (er) return toast(erreurLisible(er)); toast('Fait'); charger(); }}, iconePro('ok'), 'C’est fait') : null))));
+  }
+  charger(); return z;
+}
 // Agent Diffuseur : relier la page Facebook une fois, puis il publie seul. La clé part chiffrée dans le coffre et ne revient jamais ici.
 const RETOUR_RESEAUX = {ok: ['Facebook est relié. L’agent peut publier.', 'ok'], sanspage: ['Aucune page trouvée. Créez d’abord votre page, puis touchez « Relier ma page » et cochez-la.'], expire: ['Le lien a expiré. Touchez encore « Relier ma page ».'], annule: ['Vous avez annulé. Rien n’a changé.'], cle: ['Donnez d’abord la clé de votre application.'], refuse: ['Demande refusée : elle ne vient pas de votre bouton.'], erreur: ['Facebook a refusé. La raison est écrite plus bas.']};
 function blocReseaux() {
@@ -4669,7 +4682,7 @@ async function vuePrive(cible) {
   const missionsJour = h('div', {class: 'carte pile missions-jour', hidden: true});
   sb.rpc('missions_du_jour').then(({data}) => {
     const l = data || []; if (!l.length) return;
-    const ICO = {analyser: 'loupe', inviter: 'courrier', envoyer: 'partage', relier: 'accord', prospecter: 'boutique', relancer: 'actualiser', apprendre: 'livre'};
+    const ICO = {analyser: 'loupe', inviter: 'courrier', envoyer: 'partage', relier: 'accord', prospecter: 'boutique', relancer: 'actualiser', apprendre: 'livre', vendre: 'billet', visiteurs: 'oeil', trouver: 'colis', juger: 'bouclier', publier: 'boutique', diffuser: 'porte-voix', stock: 'liste', pages: 'globe'};
     missionsJour.hidden = false;
     const actives = l.filter(m => m.objectif > 0), atteintes = actives.filter(m => m.fait >= m.objectif).length;
     const fmt = n => Number(n).toLocaleString(LOC);
@@ -4715,8 +4728,8 @@ async function vuePrive(cible) {
     barrePrive, introOnglet, sommaire,
     h('section', {class: 'sect-prive tableau-prive', 'data-onglet': 'tableau'},
       h('div', {class: 'carte pile bloc-acces'}, h('div', {class: 'bloc-tete'}, h('h2', {}, iconePro('boussole'), 'Accès rapide')), raccourcis),
-      blocChaine(t => allerSection(t)), blocFinances(), blocAgents(t => allerSection(t)), blocPerformances(), blocMission(t => allerSection(t)), blocCaisse(), blocEntreprise(t => allerSection(t)), blocPlan(t => allerSection(t)), blocPlateformes(() => allerSection('Centre des revenus (sans stock)')), aFaire, blocChemin(t => allerSection(t)), blocEquipe(),
-      vueEnsemble, missionsJour, blocEnvoiEmails(), blocBudgetIA(), blocPush(),
+      blocDossiers(t => allerSection(t)), blocChaine(t => allerSection(t)), missionsJour, blocFinances(), blocAgents(t => allerSection(t)), blocPerformances(), blocMission(t => allerSection(t)), blocCaisse(), blocEntreprise(t => allerSection(t)), blocPlan(t => allerSection(t)), blocPlateformes(() => allerSection('Centre des revenus (sans stock)')), aFaire, blocChemin(t => allerSection(t)), blocEquipe(),
+      vueEnsemble, blocEnvoiEmails(), blocBudgetIA(), blocPush(),
       h('p', {class: 'meta note-prive'}, iconePro('cadenas'), 'Visible par vous seul : la base refuse ces données à tout autre compte.')),
     ...section('Centre de contrôle', 'agents', centreControle()),
     ...section('Matériel confié : trouver l’acheteur', 'chercher', blocMateriel()),
