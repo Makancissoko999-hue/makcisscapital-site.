@@ -13,10 +13,10 @@ async function buffer(cle: string, query: string, variables: O = {}): Promise<O>
   return d.data;
 }
 async function canalTikTok(cle: string): Promise<O> {
-  const a = await buffer(cle, "query { account { organizations { id } } }");
+  const { data: mg } = await sb.rpc("buffer_mg"), a = await buffer(cle, "query { account { organizations { id } } }");
   for (const o of a.account?.organizations ?? []) {
     const c = await buffer(cle, "query($o: OrganizationId!) { channels(input: { organizationId: $o }) { id name displayName service isDisconnected isLocked } }", { o: o.id });
-    const t = (c.channels ?? []).find((x: O) => String(x.service).toLowerCase() === "tiktok" && [x.name, x.displayName].some((n) => String(n ?? "").toLowerCase().replace(/[^a-z0-9]/g, "") === "makcisscapital")); // les vidéos en espagnol ne partent que sur ce compte
+    const t = (c.channels ?? []).find((x: O) => String(x.service).toLowerCase() === "tiktok" && x.id !== mg?.canal_id && [x.name, x.displayName].some((n) => String(n ?? "").toLowerCase().replace(/[^a-z0-9]/g, "") === "makcisscapital")); // l'autre compte porte le même nom : on l'écarte par son numéro
     if (t) { if (t.isDisconnected || t.isLocked) throw new Refus("TikTok est déconnecté dans Buffer : reconnectez-le", true); return t; }
   }
   throw new Refus("le compte TikTok makcisscapital n’est pas relié dans Buffer", true);
