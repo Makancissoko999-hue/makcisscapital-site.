@@ -1,2 +1,3 @@
 -- Appliqué : juge_quota_ne_compte_pas, buffer_cle_longueur, hashtags_cuisine_avant_rangement.
 -- Appliqué : agent_surveillant_chaque_minute, cadence_des_publications.
+-- Appliqué : cadence_au_maximum_officiel, agent_eclaireur_nouvelles_plateformes, juge_en_equipe_et_messages_non_lus.

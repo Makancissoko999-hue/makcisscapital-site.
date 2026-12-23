@@ -21,6 +21,11 @@ jobs:
   juge:
     runs-on: ubuntu-24.04
     timeout-minutes: 235
+    # Une équipe de Juges travaille en même temps, chacun sur ses propres produits
+    strategy:
+      fail-fast: false
+      matrix:
+        juge: [1, 2, 3, 4, 5, 6, 7, 8]
     steps:
       - name: Arrêt d'urgence ?
         id: marche
@@ -50,9 +55,10 @@ jobs:
           ls -la . ; find bin -name "llama-server"
       - name: Juger les produits
         if: steps.marche.outputs.oui == '1'
-        env: {MINUTES: "200"}
+        env: {MINUTES: "200", JUGE: "${{ matrix.juge }}"}
         run: |
           S=$(find ia/bin -name llama-server | head -1); chmod +x "$S"; export LD_LIBRARY_PATH=$(dirname "$S")
-          "$S" -m ia/m.gguf --mmproj ia/v.gguf -c 8192 -np 1 -t $(nproc) --host 127.0.0.1 --port 8080 > /tmp/ia.log 2>&1 &
+          "$S" -m ia/m.gguf --mmproj ia/v.gguf -c 8192 -np 1 --image-max-tokens 400 -t $(nproc) --host 127.0.0.1 --port 8080 > /tmp/ia.log 2>&1 &
           for i in $(seq 1 90); do curl -fs http://127.0.0.1:8080/health > /dev/null && break; sleep 2; done
+          sleep $(( (JUGE - 1) * 6 ))
           node scripts/cerveau.mjs || { tail -30 /tmp/ia.log; exit 1; }

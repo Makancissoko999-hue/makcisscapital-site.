@@ -1420,8 +1420,21 @@ function blocAssistanceFondateur() {
 }
 
 // ---------- Messagerie ----------
+// Nombre de messages non lus par personne, comme dans une messagerie : il s'efface quand on ouvre la conversation
+async function compterMessages() {
+  const {data} = await sb.rpc('mes_non_lus'); if (!data) return new Map();
+  nonLus = data.reduce((a, x) => a + Number(x.nombre), 0); majMessages();
+  return new Map(data.map(x => [x.conversation_id, x]));
+}
+function majMessages() {
+  document.querySelectorAll('.app-nav a[href="#messages"]').forEach(a => { a.querySelector('.pastille')?.remove(); if (nonLus) a.append(h('span', {class: 'pastille'}, nonLus > 99 ? '99+' : nonLus)); });
+  majIcone();
+}
+// Le nombre rouge sur l'icône de l'application (téléphone et ordinateur)
+function majIcone() {
+  try { const n = Math.max(nbNotifs, nonLus); if (navigator.setAppBadge) (n ? navigator.setAppBadge(n) : navigator.clearAppBadge()).catch(() => {}); } catch (e) {}
+}
 async function vueMessages() {
-  nonLus = 0;
   const zone = h('div', {class: 'pile conversations'});
   const aide = h('a', {class: 'ligne-conv ligne-assistance', href: '#assistance'},
     h('span', {class: 'avatar-conv avatar-makciss', 'aria-hidden': 'true'}, '🆘'), h('div', {}, h('strong', {}, 'Assistance MAKCISS'), h('p', {class: 'meta'}, 'Réponse tout de suite, 24 h/24')), h('span', {class: 'chevron', 'aria-hidden': 'true'}, '›'));
@@ -1429,14 +1442,16 @@ async function vueMessages() {
   const {data, error} = await sb.from('conversations').select('id, dernier_message_le, produit:produits(titre), commande:commandes(numero), participants(profil:contacts_profils(id, nom, entreprise, photo))').order('dernier_message_le', {ascending: false});
   if (error) return zone.replaceChildren(alerte(error.message));
   if (!data.length) return zone.replaceChildren(videEspace('messages'));
+  const lus = await compterMessages(), TYPE_MSG = {photo: '📷 Photo', document: '📄 Document', vocal: '🎤 Vocal', audio: '🎤 Vocal', video: '🎬 Vidéo'};
   const quand = d => { const x = new Date(d), j = new Date(); return x.toDateString() === j.toDateString() ? x.toLocaleTimeString(LOC, {hour: '2-digit', minute: '2-digit'}) : x.toLocaleDateString(LOC, {day: 'numeric', month: 'short'}); };
   zone.replaceChildren(...data.map(c => {
     const gens = c.participants.map(p => p.profil).filter(p => p && p.id !== moi.id);
     const autres = gens.map(p => p.entreprise || p.nom).join(', ') || 'Conversation', ph = gens.find(p => p.photo);
-    return h('a', {class: 'ligne-conv', href: '#conversation/' + c.id},
+    const x = lus.get(c.id), nb = Number(x?.nombre || 0), apercu = x && (TYPE_MSG[x.dernier_type] || x.dernier);
+    return h('a', {class: 'ligne-conv' + (nb ? ' non-lue' : ''), href: '#conversation/' + c.id},
       h('span', {class: 'avatar-conv', 'aria-hidden': 'true'}, ph ? h('img', {src: photoProfil(ph.photo), alt: ''}) : autres.slice(0, 1).toUpperCase()),
-      h('div', {}, h('strong', {}, autres), h('p', {class: 'meta'}, c.commande ? '📦 Commande ' + c.commande.numero : c.produit ? '🏷️ ' + c.produit.titre : '💬 Discussion')),
-      h('span', {class: 'meta heure-conv'}, quand(c.dernier_message_le)));
+      h('div', {}, h('strong', {}, autres), h('p', {class: 'meta'}, c.commande ? '📦 Commande ' + c.commande.numero : c.produit ? '🏷️ ' + c.produit.titre : '💬 Discussion'), apercu ? h('p', {class: 'apercu-conv'}, apercu) : null),
+      h('span', {class: 'fin-conv'}, h('span', {class: 'meta heure-conv'}, quand(c.dernier_message_le)), nb ? h('span', {class: 'nb-conv', 'aria-label': nb + ' message(s) non lu(s)'}, nb > 99 ? '99+' : nb) : null));
   }));
 }
 
@@ -1559,15 +1574,18 @@ async function vueConversation(id) {
   const {data: msgs} = await sb.from('messages').select('*').eq('conversation_id', id).order('envoye_le').limit(300);
   await Promise.all((msgs || []).map(ajouter));
   await sb.from('participants').update({lu_le: new Date().toISOString()}).eq('conversation_id', id).eq('profil_id', moi.id);
+  await sb.from('notifications').update({lu: true}).eq('lu', false).eq('lien', '#conversation/' + id);
+  compterMessages(); compterNotifs();
   canalConversation = sb.channel('conv-' + id).on('postgres_changes', {event: 'INSERT', schema: 'public', table: 'messages', filter: 'conversation_id=eq.' + id}, p => ajouter(p.new)).subscribe();
 }
 
 function ecouterMessages() {
   sb.channel('mes-messages').on('postgres_changes', {event: 'INSERT', schema: 'public', table: 'messages'}, p => {
     if (p.new.auteur_id === moi.id || location.hash === '#conversation/' + p.new.conversation_id) return;
-    nonLus++; const b = document.querySelector('.app-nav a[href="#messages"]');
-    if (b) { b.querySelector('.pastille')?.remove(); b.append(h('span', {class: 'pastille'}, nonLus)); }
+    if (location.hash === '#messages') return vueMessages();
+    compterMessages();
   }).subscribe();
+  compterMessages();
 }
 
 // ---------- Double protection (code à 6 chiffres) ----------
@@ -1655,6 +1673,7 @@ async function compterNotifs() {
 }
 function majCloche() {
   document.querySelectorAll('.cloche-nb').forEach(e => { e.textContent = nbNotifs > 99 ? '99+' : nbNotifs; e.hidden = !nbNotifs; });
+  majIcone();
 }
 function ecouterNotifs() {
   sb.channel('mes-notifs').on('postgres_changes', {event: 'INSERT', schema: 'public', table: 'notifications', filter: 'profil_id=eq.' + moi.id}, p => {
@@ -1722,7 +1741,7 @@ async function vueNotifications() {
   const jour = d => { const x = new Date(d), a = new Date(); const diff = Math.floor((new Date(a.toDateString()) - new Date(x.toDateString())) / 864e5);
     return diff === 0 ? 'Aujourd’hui' : diff === 1 ? 'Hier' : diff < 7 ? 'Cette semaine' : 'Plus ancien'; };
   const dessiner = () => {
-    filtres.replaceChildren(...FAMILLES.map(([k, t, f]) => { const n = data.filter(f).length; return n || k === 'tout' ? h('button', {type: 'button', class: 'cc-onglet' + (k === choix ? ' actif' : ''), onclick: () => { choix = k; dessiner(); }}, t, h('span', {class: 'cc-nb'}, String(n))) : null; }).filter(Boolean));
+    filtres.replaceChildren(...FAMILLES.map(([k, t, f]) => { const n = data.filter(f).length, neuf = data.filter(x => nonLues.has(x.id) && f(x)).length; return n || k === 'tout' ? h('button', {type: 'button', class: 'cc-onglet' + (k === choix ? ' actif' : ''), onclick: () => { choix = k; dessiner(); }}, t, neuf ? h('span', {class: 'nb-conv'}, String(neuf)) : null) : null; }).filter(Boolean));
     const l = data.filter(FAMILLES.find(f => f[0] === choix)[2]);
     if (!l.length) return zone.replaceChildren(videIcones('🔔', 'Rien ici pour le moment', [['📦', 'Vos commandes', '#commandes'], ['💬', 'Vos messages', '#messages'], ['💶', 'Vos paiements', '#portefeuille']]));
     const groupes = []; l.forEach(n => { const g = jour(n.cree_le); let G = groupes.find(x => x[0] === g); if (!G) groupes.push(G = [g, []]); G[1].push(n); });
@@ -4166,7 +4185,7 @@ function blocTikTokAuto() {
     const {data: d, error} = await sb.rpc('tiktok_auto'); if (error) return z.replaceChildren(alerte(erreurLisible(error))); if (!d) return marquerVide(z);
     const b = d.buffer, ETAT = {publiee: 'En ligne', refusee: 'Refusée', incertaine: 'À vérifier sur TikTok', en_envoi: 'En cours'}, ok = b && b.etat === 'ok';
     z.replaceChildren(...[h('div', {class: 'bloc-tete'}, h('strong', {}, iconePro('robot'), ' Agent TikTok'), h('span', {class: 'pastille-resume'}, !b ? 'Attend la clé' : !ok ? (b.etat === 'essai' ? 'Essai en cours' : 'À corriger') : b.auto ? 'Automatique' : 'En pause')),
-      h('p', {class: 'aide'}, 'De midi à 23 h, il publie jusqu’à 3 vidéos différentes par jour, avec le texte et les hashtags. Il ne répète pas un produit avant 10 jours.'),
+      h('p', {class: 'aide'}, 'Il publie chaque jour, avec le texte et les hashtags. TikTok accepte environ 15 vidéos par jour. Le nombre monte tout seul avec le nombre de vidéos différentes. La même vidéo ne revient pas avant 4 jours.'),
       ...(!b ? [formulaire()] : [ok ? h('p', {}, iconePro('ok'), ' Compte TikTok : ', h('strong', {}, b.canal || '')) : b.etat === 'echec' ? alerte('Buffer : ' + (b.erreur || 'liaison à vérifier')) : h('p', {class: 'meta'}, 'Touchez « Vérifier » dans un instant.'),
         h('div', {class: 'actions'}, ok ? bouton(b.auto ? 'cadenas' : 'ok', b.auto ? 'Mettre en pause' : 'Publier de nouveau', regler(b.auto ? 'pause' : 'marche')) : null, bouton('actualiser', 'Vérifier', regler('verifier'), !ok), bouton('corbeille', 'Effacer la clé', regler('oublier', 'Effacer la clé Buffer ? L’agent s’arrêtera.')))]),
       ...d.dernieres.map(x => h('div', {class: 'entreprise-agent'}, h('strong', {}, x.titre || 'Produit'), h('span', {}, ETAT[x.statut] + (x.erreur ? ' : ' + x.erreur : '')), h('span', {class: 'meta'}, new Date(x.le).toLocaleString(LOC, {dateStyle: 'short', timeStyle: 'short'})), x.lien ? lien(x.lien, 'oeil', 'Voir') : ''))].filter(Boolean));
@@ -4641,7 +4660,7 @@ function blocReseaux() {
     const {data: d, error} = await sb.rpc('diffuseur_fondateur'); if (error) return z.replaceChildren(alerte(erreurLisible(error))); if (!d) return marquerVide(z);
     const p = d.page, ret = RETOUR_RESEAUX[new URLSearchParams(location.search).get('reseaux')], NOM = {facebook: 'Facebook', instagram: 'Instagram'}, ETAT = {publiee: 'En ligne', refusee: 'Refusée', incertaine: 'À vérifier sur la page', en_envoi: 'En cours'}, GENRE = {vendeurs: 'Appel aux vendeurs', acheteurs: 'Appel aux acheteurs'};
     z.replaceChildren(...[h('div', {class: 'bloc-tete'}, h('strong', {}, iconePro('porte-voix'), ' Agent Diffuseur'), h('span', {class: 'pastille-resume'}, !p ? 'Attend votre page' : d.auto ? 'Automatique' : 'En pause')), ret ? alerte(ret[0], ret[1]) : null,
-      h('p', {class: 'aide'}, 'De 8 h à 23 h, il publie jusqu’à 8 vidéos par jour sur Facebook et Telegram, et 5 sur Instagram. Plus il y a de produits, plus il publie. Tous les 2 jours, il invite des vendeurs ou des acheteurs. Il n’écrit à personne et ne dépense rien.'),
+      h('p', {class: 'aide'}, 'Il publie chaque jour sur Facebook, Telegram et Instagram. Maximum accepté : 30 vidéos par jour sur Facebook, 100 sur Instagram. Le nombre monte tout seul avec le nombre de vidéos différentes. La même vidéo ne revient pas avant 2 jours. Tous les 2 jours, il invite des vendeurs ou des acheteurs. Il n’écrit à personne et ne dépense rien.'),
       d.agent && d.agent.resultat ? h('p', {class: 'meta'}, d.agent.resultat + ' · ' + quand(d.agent.quand)) : null,
       ...(!d.cle ? [formulaire()] : !p && d.pages.length > 1 ? [h('p', {}, 'Sur quelle page publier ?'), h('div', {class: 'actions'}, d.pages.map(x => h('button', {type: 'button', class: 'bouton', onclick: regler('page', null, x.id)}, iconePro('pouce'), x.nom)))] : !p ? [h('p', {}, 'La clé est enregistrée. Il reste un seul toucher.'), boutonsRelier()] : [
         h('p', {}, iconePro('ok'), ' Page : ', h('strong', {}, p.nom), p.ig_nom ? ' · Instagram : @' + p.ig_nom : ' · Instagram pas encore relié'),

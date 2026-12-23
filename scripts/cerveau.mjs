@@ -20,17 +20,16 @@ globalThis.fetch = (u, o) => String(u).includes("/rpc/secret_agents_valide") ? P
 const lireJSON = (t) => { const a = t.indexOf("{"), b = t.lastIndexOf("}"); if (a < 0 || b <= a) throw new Error("Réponse de l’IA illisible"); return JSON.parse(t.slice(a, b + 1)); };
 const ecrire = (env, systeme, demande, max) => penser([{ role: "system", content: systeme }, { role: "user", content: demande }], max || 900);
 const brut = { run: async (m, e) => ({ response: await penser(e.messages, e.max_tokens) }) };
-const compte = { oui: 0, non: 0, attente: 0 };
+const compte = { oui: 0, non: 0, attente: 0 }; let rates = 0;
 while (Date.now() - debut < LIMITE) {
-  const { produits } = await base({ prendre: 4 }); if (!produits?.length) break;
-  let avance = 0;
+  const { produits } = await base({ prendre: 1 }); if (!produits?.length) break;
   for (const p of produits) {
     if (Date.now() - debut > LIMITE) break;
     const t = Date.now(), req = { method: "POST", json: async () => ({ secret: "", titre: p.titre, variante: p.variante, texte: p.texte, photos: p.photos.slice(0, 3) }) };
     const avis = p.erreur ? { verdict: "attente", raison: p.erreur } : await (await apiJuger(req, {}, brut, async () => {}, "https://enwpmycfpbuavyvihiov.supabase.co", "x", ecrire, lireJSON)).json();
-    await base({ rendre: p.pid, avis }); compte[avis.verdict] = (compte[avis.verdict] || 0) + 1; if (avis.verdict !== "attente") avance++;
+    await base({ rendre: p.pid, avis }); compte[avis.verdict] = (compte[avis.verdict] || 0) + 1; if (avis.verdict === "attente") rates++;
     console.log(avis.verdict, "|", p.titre.slice(0, 60), "|", avis.raison || "", "|", Math.round((Date.now() - t) / 1000) + " s");
   }
-  if (!avance) break;
+  if (rates >= 4) break;
 }
 console.log("Bilan", JSON.stringify(compte));

@@ -606,3 +606,8 @@ button.bouton{cursor:pointer;font:inherit;font-weight:700}
 .tv-billet-b{background:#DDE2F6}
 .va .tv-billet{animation:tv-arrive .6s cubic-bezier(.2,.8,.2,1) both}.va .tv-billet-b{animation-delay:.45s}.va .tv-change-fleche{animation:tv-fleche 1s ease .2s both}
 @keyframes tv-arrive{from{opacity:0;transform:translateY(-2rem) scale(.9)}to{opacity:1;transform:none}}@keyframes tv-fleche{from{opacity:0;transform:translateY(-1rem)}60%{opacity:1;transform:translateY(.4rem)}to{opacity:1;transform:none}}
+
+.fin-conv{display:flex;flex-direction:column;align-items:flex-end;gap:.35rem}
+.nb-conv{display:inline-grid;place-items:center;min-width:1.35rem;height:1.35rem;padding:0 .4rem;border-radius:1rem;background:#D6423A;color:#fff;font-size:.75rem;font-weight:700;margin-left:.35rem}
+.ligne-conv .apercu-conv{color:#4B5270;font-size:.9rem}
+.ligne-conv.non-lue strong,.ligne-conv.non-lue .apercu-conv{font-weight:700;color:#0E1638}

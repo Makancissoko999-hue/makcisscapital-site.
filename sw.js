@@ -31,6 +31,7 @@ self.addEventListener('fetch', e => {
 self.addEventListener('push', e => {
   let d = {};
   try { d = e.data ? e.data.json() : {}; } catch (x) { d = {titre: 'MAKCISS CAPITAL', corps: e.data ? e.data.text() : ''}; }
+  if (d.nombre && self.navigator && self.navigator.setAppBadge) self.navigator.setAppBadge(d.nombre).catch(() => {});
   e.waitUntil(self.registration.showNotification(d.titre || 'MAKCISS CAPITAL', {
     body: d.corps || '', icon: '/assets/icone-192.png', badge: '/assets/icone-192.png',
     tag: d.id || undefined, data: {lien: d.lien || ''}, vibrate: [120, 60, 120]
