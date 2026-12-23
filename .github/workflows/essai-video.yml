@@ -41,7 +41,9 @@ jobs:
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg tesseract-ocr libgl1 libegl1 libgles2 > /dev/null
           pip install -q torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu
-          pip install -q "numpy<2" mediapipe==0.10.21 opencv-python-headless==4.10.0.84 onnxruntime==1.20.1 librosa imageio imageio-ffmpeg filetype cython setuptools tqdm scipy scikit-image einops pillow soundfile kokoro-onnx==0.4.9
+          pip install -q "numpy<2" mediapipe==0.10.21 opencv-python-headless==4.10.0.84 onnxruntime==1.20.1 librosa imageio imageio-ffmpeg filetype cython setuptools tqdm scipy scikit-image einops pillow soundfile espeakng-loader phonemizer-fork colorlog
+          pip install -q --no-deps kokoro-onnx==0.4.9
+          python -c "import kokoro_onnx, mediapipe, onnxruntime, cv2, numpy; print(numpy.__version__)"
       - name: Musique (Momentum, Beat Mekanik, CC BY 4.0)
         run: |
           mkdir -p presentateurs/musiques
@@ -54,7 +56,7 @@ jobs:
       - name: Attendre le visage
         run: |
           V=$(python3 -c "import json;print(json.load(open('presentateurs/essai.json'))['visage'])")
-          for i in $(seq 1 90); do [ -f "presentateurs/visages/$V" ] && exit 0; sleep 60; git pull -q --rebase || true; done; exit 1
+          for i in $(seq 1 90); do [ -f "presentateurs/visages/$V" ] && exit 0; R=$(ls presentateurs/visages/${V%%-*}-*.jpg 2>/dev/null | head -1); if [ -n "$R" ]; then cp "$R" "presentateurs/visages/$V"; exit 0; fi; sleep 60; git pull -q --rebase || true; done; exit 1
       - name: Fabriquer
         env: {VOIX_DIR: voix-modele}
         run: python presentateurs/essai.py

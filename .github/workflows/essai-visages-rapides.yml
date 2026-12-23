@@ -1,0 +1,44 @@
+name: Essai présentateurs - visages rapides
+# Branche d'essai seulement. Personnes inventées, créées par IA (Z-Image-Turbo, Apache 2.0). Rien n'est publié.
+on:
+  push:
+    branches: [essai-presentateur]
+    paths: [".github/workflows/essai-visages-rapides.yml"]
+permissions:
+  contents: write
+jobs:
+  visage:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 170
+    strategy:
+      fail-fast: false
+      matrix:
+        qui: [lucia, diego, aminata, malik]
+        graine: [7]
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: essai-presentateur}
+      - name: Modèles libres
+        run: |
+          sudo apt-get install -y -qq libgomp1 unzip > /dev/null
+          mkdir -p /tmp/m && cd /tmp/m
+          curl -fsSL --retry 4 -o sd.zip https://github.com/leejet/stable-diffusion.cpp/releases/download/master-586-c97702e/sd-master-c97702e-bin-Linux-Ubuntu-24.04-x86_64.zip
+          unzip -q sd.zip -d sd && find sd -type f | head
+          H=https://huggingface.co
+          curl -fsSL --retry 4 -o z.gguf $H/leejet/Z-Image-Turbo-GGUF/resolve/main/z_image_turbo-Q6_K.gguf
+          curl -fsSL --retry 4 -o q.gguf $H/unsloth/Qwen3-4B-Instruct-2507-GGUF/resolve/main/Qwen3-4B-Instruct-2507-Q4_K_M.gguf
+          curl -fsSL --retry 4 -o ae.safetensors $H/Comfy-Org/z_image_turbo/resolve/main/split_files/vae/ae.safetensors
+          ls -la; free -g; nproc
+      - name: Créer le visage
+        run: |
+          P=$(python3 -c "import json;print(next(x['invite'] for x in json.load(open('presentateurs/equipe.json')) if x['id']=='${{ matrix.qui }}'))")
+          B=$(find /tmp/m/sd -type f \( -name sd-cli -o -name sd \) | head -1); chmod +x "$B"
+          export LD_LIBRARY_PATH=$(dirname "$B")
+          mkdir -p presentateurs/visages
+          time "$B" --diffusion-model /tmp/m/z.gguf --vae /tmp/m/ae.safetensors --llm /tmp/m/q.gguf --cfg-scale 1.0 --steps 8 --diffusion-fa -W 576 -H 1024 --seed ${{ matrix.graine }} -t $(nproc) --vae-tiling -p "$P" -o /tmp/v.png
+          sudo apt-get install -y -qq imagemagick > /dev/null; convert /tmp/v.png -filter Lanczos -resize 832x1479 -unsharp 0x1+0.6+0.02 -quality 94 presentateurs/visages/${{ matrix.qui }}-${{ matrix.graine }}.jpg
+      - name: Ranger
+        run: |
+          git config user.name "Agents MAKCISS"; git config user.email "agents@makcisscapital.com"
+          git add presentateurs/visages && git commit -qm "Essai : ${{ matrix.qui }} ${{ matrix.graine }}"
+          for i in 1 2 3 4 5 6 7 8; do git pull --rebase -q && git push -q && exit 0; sleep $((RANDOM % 9 + 2)); done; exit 1
