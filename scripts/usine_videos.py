@@ -38,7 +38,7 @@ POLICE = Path(__file__).resolve().parent / "polices" / "atkinson-hyperlegible-la
 LOGO = RACINE / "assets" / "icone-512.png"
 VOIX_DIR = Path(os.environ.get("VOIX_DIR", "/tmp/voix"))
 L, H, FPS = 1080, 1920, 30
-MAX_PAR_PASSAGE = 8
+MAX_PAR_PASSAGE = 18
 NUIT, OR = (14, 22, 56), (245, 183, 0)
 VOIX = {"fr": ("ff_siwis", "fr-fr", 1.0), "es": ("ef_dora", "es", 1.0)}
 VOIX_PUB = {"fr": ("ff_siwis", "fr-fr", 1.06), "es": ("em_alex", "es", 1.04)}
@@ -152,7 +152,7 @@ def image_fin(titre, appel, langue):
     fond.alpha_composite(logo, ((L - 300) // 2, 480))
     d = ImageDraw.Draw(fond)
     y = 900
-    for ligne in couper(titre, police(70), L - 160)[:3]:
+    for ligne in equilibrer(titre, police(70), L - 160)[:3]:
         d.text((L // 2, y), ligne, font=police(70), fill="white", anchor="mm")
         y += 88
     d.rounded_rectangle((140, y + 50, L - 140, y + 180), 65, fill="white")
@@ -208,6 +208,134 @@ def monter(s, video, audio, poster):
         fond = fond_scene(sc.get("image"), sc.get("genre", "photo")).convert("RGBA")
         fond.alpha_composite(calque_scene({**sc, "texte": s["titre"]}, 0, 1, s["etiquette"], langue))
         fond.convert("RGB").resize((720, 1280), Image.LANCZOS).save(poster, "JPEG", quality=82)
+        return round(sum(durees) / FPS, 1)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+# ---------- Publicité d'un produit : photo pleine largeur, prix toujours visible, texte qui entre ----------
+def mots_ecrits(img):
+    """Combien de mots sont écrits sur la photo. Les photos du fournisseur portent souvent du texte anglais : on préfère les photos propres."""
+    if not shutil.which("tesseract"):
+        return 0
+    d = Path(tempfile.mkdtemp())
+    try:
+        img.convert("L").resize((1400, round(1400 * img.height / img.width)), Image.LANCZOS).save(d / "p.png")
+        t = subprocess.run(["tesseract", str(d / "p.png"), "-", "--psm", "11", "tsv"], capture_output=True, text=True, timeout=60).stdout
+        n = 0
+        for ligne in t.splitlines()[1:]:
+            c = ligne.split("\t")
+            if len(c) > 11 and float(c[10]) > 70 and re.fullmatch(r"[A-Za-zÀ-ÿ!.,:'’-]{3,}", c[11].strip()):
+                n += 1
+        return n
+    except Exception:
+        return 0
+    finally:
+        shutil.rmtree(d, ignore_errors=True)
+
+
+def photos_propres(images):
+    notes = [(mots_ecrits(i), k, i) for k, i in enumerate(images)]
+    bonnes = [i for n, k, i in notes if n <= 2]
+    return bonnes or [min(notes, key=lambda x: (x[0], x[1]))[2]]
+
+
+def carre(img, zoom=1.0, cx=0.5, cy=0.5):
+    """Photo carrée. Une photo très allongée reste entière sur fond blanc."""
+    img = img.convert("RGB")
+    if max(img.width, img.height) / min(img.width, img.height) > 1.4:
+        c = max(img.width, img.height)
+        f = Image.new("RGB", (c, c), "white")
+        f.paste(img, ((c - img.width) // 2, (c - img.height) // 2))
+        img = f
+    c = min(img.width, img.height) / zoom
+    x, y = (img.width - c) * cx, (img.height - c) * cy
+    return img.crop((round(x), round(y), round(x + c), round(y + c))).resize((L * 2, L * 2), Image.LANCZOS)
+
+
+HAUT_PHOTO, BAS_PHOTO = 150, 150 + L
+
+
+def cadre_pub(prix, etiquette):
+    c = Image.new("RGBA", (L, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(c)
+    d.rectangle((0, 0, L, HAUT_PHOTO), fill="white")
+    c.alpha_composite(Image.open(LOGO).convert("RGBA").resize((84, 84), Image.LANCZOS), (44, 33))
+    d.text((150, 76), "MAKCISS CAPITAL", font=police(42), fill=NUIT, anchor="lm")
+    d.text((L - 44, 76), etiquette, font=police(30), fill=(110, 116, 150), anchor="rm")
+    d.rectangle((0, BAS_PHOTO, L, H), fill=NUIT)
+    f = police(92)
+    w = int(f.getlength(prix))
+    d.rounded_rectangle((44, BAS_PHOTO - 84, 44 + w + 96, BAS_PHOTO + 64), 74, fill="white", outline=NUIT, width=6)
+    d.text((92, BAS_PHOTO - 10), prix, font=f, fill=NUIT, anchor="lm")
+    return c
+
+
+def equilibrer(texte, f, largeur):
+    """Même nombre de lignes, mais sans mot tout seul à la fin."""
+    lignes = couper(texte, f, largeur)
+    while len(lignes) > 1 and largeur > 300 and len(couper(texte, f, largeur - 20)) == len(lignes):
+        largeur -= 20
+    return couper(texte, f, largeur)
+
+
+def texte_pub(texte, numero, total):
+    c = Image.new("RGBA", (L, H), (0, 0, 0, 0))
+    d, f = ImageDraw.Draw(c), police(74)
+    lignes = couper(texte, f, L - 100)
+    while len(lignes) > 3 and f.size > 46:
+        f = police(f.size - 4)
+        lignes = couper(texte, f, L - 100)
+    lignes = equilibrer(texte, f, L - 100)
+    y = BAS_PHOTO + 104
+    for ligne in lignes[:4]:
+        d.text((50, y), ligne, font=f, fill="white")
+        y += f.size + 14
+    return c
+
+
+def monter_pub(s, video, audio, poster):
+    langue, voix = s["langue"], VOIX_PUB[s["langue"]]
+    tmp = Path(tempfile.mkdtemp())
+    try:
+        scenes = s["scenes"] + [{"dit": MOTS[langue]["fin"], "fin": True}]
+        photos, vues, sons, durees, hz = photos_propres(s["images"]), [], [], [], 24000
+        # Chaque scène montre une autre photo, ou un autre détail de la même
+        ANGLES = [(1.0, .5, .5), (1.35, .3, .4), (1.35, .7, .6), (1.18, .5, .3), (1.5, .5, .55)]
+        for i in range(len(s["scenes"])):
+            tour = i // len(photos)
+            vues.append(carre(photos[i % len(photos)], *ANGLES[tour % len(ANGLES)]))
+        for sc in scenes:
+            son, hz = parler(sc["dit"], voix)
+            n = int(np.ceil(max(len(son) / hz + 0.3, 1.9) * FPS))
+            sons.append(np.concatenate([np.zeros(int(0.08 * hz)), son, np.zeros(n * hz // FPS)])[: n * hz // FPS])
+            durees.append(n)
+        sf.write(tmp / "voix.wav", np.concatenate(sons), hz)
+        cadre_pub(s["prix"], s["etiquette"]).save(tmp / "cadre.png")
+        morceaux = []
+        for i, (sc, n) in enumerate(zip(scenes, durees)):
+            sortie = tmp / f"s{i}.mp4"
+            if sc.get("fin"):
+                image_fin(s["titre"], s["appel"], langue).save(tmp / "fin.png")
+                entrees, filtre = ["-loop", "1", "-i", str(tmp / "fin.png")], f"[0:v]fps={FPS},format=yuv420p,fade=t=in:st=0:d=0.25[v]"
+            else:
+                vues[i].save(tmp / f"f{i}.jpg", quality=92)
+                texte_pub(sc["texte"], i, len(scenes) - 1).save(tmp / f"t{i}.png")
+                # Un petit élan au début, puis un mouvement lent
+                z = f"1.16-0.10*min(1,on/9)+0.05*on/{n}" if i % 2 == 0 else f"1.02+0.10*min(1,on/9)-0.05*on/{n}"
+                entrees = ["-i", str(tmp / f"f{i}.jpg"), "-i", str(tmp / "cadre.png"), "-loop", "1", "-framerate", str(FPS), "-i", str(tmp / f"t{i}.png")]
+                filtre = (f"[0:v]zoompan=z='{z}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d={n}:s={L}x{L}:fps={FPS},pad={L}:{H}:0:{HAUT_PHOTO}:white[p];[p][1:v]overlay=0:0[a];"
+                          f"[2:v]format=rgba,fade=t=in:st=0:d=0.25:alpha=1[t];[a][t]overlay=0:'if(lt(t,0.3),46*(1-t/0.3),0)':shortest=0,format=yuv420p[v]")
+            subprocess.run(["ffmpeg", "-y", "-loglevel", "error", *entrees, "-filter_complex", filtre, "-map", "[v]", "-frames:v", str(n), "-c:v", "libx264", "-preset", "veryfast", "-crf", "23", "-pix_fmt", "yuv420p", str(sortie)], check=True, timeout=400)
+            morceaux.append(f"file '{sortie}'")
+        (tmp / "liste.txt").write_text("\n".join(morceaux))
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(tmp / "voix.wav"), "-af", "highpass=f=70,acompressor=threshold=-20dB:ratio=3:attack=8:release=160,loudnorm=I=-15:TP=-1.5:LRA=7", "-ar", "44100", "-c:a", "aac", "-b:a", "96k", "-movflags", "+faststart", str(audio)], check=True, timeout=200)
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", str(tmp / "liste.txt"), "-i", str(audio), "-map", "0:v", "-map", "1:a", "-c", "copy", "-movflags", "+faststart", str(video)], check=True, timeout=200)
+        une = Image.new("RGBA", (L, H), "white")
+        une.paste(vues[0].resize((L, L), Image.LANCZOS), (0, HAUT_PHOTO))
+        une.alpha_composite(cadre_pub(s["prix"], s["etiquette"]))
+        une.alpha_composite(texte_pub(s["titre"], 0, 1))
+        une.convert("RGB").resize((720, 1280), Image.LANCZOS).save(poster, "JPEG", quality=84)
         return round(sum(durees) / FPS, 1)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
@@ -315,7 +443,7 @@ def phrases(desc):
 
 
 def cle_produit(p):
-    return f"{p['id']}-{round(float(p['prix']) * 100)}"
+    return f"{p['id']}-{round(float(p['prix']) * 100)}-v2"
 
 
 def produits(deja, en_vente):
@@ -341,15 +469,16 @@ def produits(deja, en_vente):
             pp = pays if fr else PAYS_ES.get(pays, pays)
             compris = p.get("vendeur_type") == "proprietaire"
             im = [telecharger_image(SB + "/storage/v1/object/public/produits/" + urllib.parse.quote(x)) for x in photos[:5]]
-            sc = [{"texte": titre, "dit": titre + ".", "image": im[0]}]
-            for n, x in enumerate(phrases(desc)):
-                sc.append({"texte": x, "dit": x + ".", "image": im[(n + 1) % len(im)]})
-            sc.append({"texte": f"{e},{c:02d} €" if c else f"{e} €", "sur": ((f"Livraison comprise · {pp}" if fr else f"Envío incluido · {pp}") if compris else ("Livraison : " if fr else "Envío: ") + pp) if pp else "", "image": im[min(3, len(im) - 1)],
-                       "dit": dit + ((f", livraison comprise en {pp}." if fr else f", envío incluido a {pp}.") if compris and pp else ".")})
+            prix_ecrit = f"{e},{c:02d} €" if c else f"{e} €"
+            sc = [{"texte": titre, "dit": f"{titre}. {dit}."}]
+            for x in phrases(desc):
+                sc.append({"texte": x, "dit": x + "."})
+            if pp:
+                sc.append({"texte": (f"Livraison comprise en {pp}" if fr else f"Envío incluido a {pp}") if compris else (f"Livraison : {pp}" if fr else f"Envío: {pp}"), "dit": (f"Livraison comprise en {pp}." if fr else f"Envío incluido a {pp}.") if compris else (f"Livré en {pp}." if fr else f"Se entrega en {pp}.")})
             if compris:
-                sc.append({"texte": "Réservez sans rien payer maintenant" if fr else "Reserva sin pagar nada ahora", "dit": "Réservez en ligne, sans rien payer maintenant." if fr else "Reserva en línea, sin pagar nada ahora.", "image": im[-1]})
+                sc.append({"texte": "Réservez sans rien payer maintenant" if fr else "Reserva sin pagar nada ahora", "dit": "Réservez en ligne, sans rien payer maintenant." if fr else "Reserva en línea, sin pagar nada ahora."})
             out.append({"id": ident, "type": "produit", "langue": g, "produit_id": p["id"], "titre": titre[:60], "etiquette": "Publicité" if fr else "Publicidad", "appel": "Voir le produit" if fr else "Ver el producto", "lien": "produit.html?id=" + p["id"],
-                        "legende": f"{titre} — {e},{c:02d} €. makcisscapital.com", "hashtags": "#MAXISTV #MAKCISS", "scenes": sc})
+                        "legende": f"{titre} — {e},{c:02d} €. makcisscapital.com", "hashtags": "#MAXISTV #MAKCISS", "scenes": sc, "images": im, "prix": prix_ecrit})
     return out
 
 
@@ -394,7 +523,7 @@ def main():
     for s in a_faire[:MAX_PAR_PASSAGE]:
         nom = re.sub(r"[^a-z0-9-]", "", s["id"].lower())[:80]
         try:
-            duree = monter(s, SORTIE / f"{nom}.mp4", SORTIE / f"{nom}.m4a", SORTIE / f"{nom}.jpg")
+            duree = (monter_pub if s["type"] == "produit" else monter)(s, SORTIE / f"{nom}.mp4", SORTIE / f"{nom}.m4a", SORTIE / f"{nom}.jpg")
             index.insert(0, {**{k: s[k] for k in ("id", "type", "langue", "titre", "lien", "appel", "legende", "hashtags")}, "produit_id": s.get("produit_id"), "video": f"tv/ia/{nom}.mp4", "voix": f"tv/ia/{nom}.m4a", "image": f"tv/ia/{nom}.jpg", "duree": duree, "cree": maintenant()})
             faits += 1
             print("monté :", s["id"], duree, "s")

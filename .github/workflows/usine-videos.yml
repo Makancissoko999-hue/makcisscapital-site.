@@ -39,7 +39,7 @@ jobs:
       - name: Outils de montage
         if: steps.marche.outputs.oui == '1'
         run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg tesseract-ocr > /dev/null
           pip install -q pillow numpy soundfile kokoro-onnx==0.6.1
       - uses: actions/cache@v4
         if: steps.marche.outputs.oui == '1'

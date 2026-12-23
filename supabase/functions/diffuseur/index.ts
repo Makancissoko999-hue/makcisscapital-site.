@@ -10,7 +10,7 @@ const aller = (etat: string) => new Response(null, { status: 302, headers: { Loc
 class Refus extends Error { sur: boolean; constructor(m: string, sur: boolean) { super(m); this.sur = sur; } } // sur : Facebook a répondu non, rien n'a été publié
 async function graph(chemin: string, corps: O, methode = "GET"): Promise<O> {
   const p = new URLSearchParams(Object.entries(corps).filter(([, v]) => v != null).map(([k, v]) => [k, String(v)]));
-  const r = await fetch(G + chemin + (methode === "GET" ? "?" + p : ""), { method: methode, ...(methode === "POST" ? { body: p } : {}), signal: AbortSignal.timeout(30000) });
+  const r = await fetch(G + chemin + (methode === "GET" ? "?" + p : ""), { method: methode, ...(methode === "POST" ? { body: p } : {}), signal: AbortSignal.timeout(60000) });
   const d = await r.json().catch(() => null);
   if (!r.ok || !d || d.error) throw new Refus(String(d?.error?.message ?? "Facebook ne répond pas (" + r.status + ")").slice(0, 200) + (d?.error?.code ? " [" + d.error.code + "]" : ""), !!d?.error && r.status < 500);
   return d;
@@ -31,15 +31,32 @@ async function relier(u: URL) {
     const { error } = await sb.rpc("diffuseur_relier", { p_pages: pages }); return aller(error ? "erreur" : "ok");
   } catch (e) { await sb.rpc("diffuseur_note", { p_statut: "echec", p_texte: "Liaison refusée : " + String((e as Error).message) }); return aller("erreur"); }
 }
+// La vidéo du produit (usine à vidéos) : même langue et même prix que l'annonce, sinon la photo
+let videos: O[] | null = null;
+async function videoDe(d: O): Promise<O | null> {
+  const m = String(d.lien ?? "").match(/\/p\/([0-9a-f-]{36})(-es)?\.html/); if (!m) return null;
+  try {
+    if (!videos) videos = await (await fetch("https://makcisscapital.com/data/videos-ia.json", { signal: AbortSignal.timeout(12000) })).json();
+    const v = (videos ?? []).find((x) => x.type === "produit" && x.produit_id === m[1] && x.langue === (m[2] ? "es" : "fr") && /-v2-(es|fr)$/.test(x.id)); if (!v) return null;
+    const c = String(v.id).slice(45).split("-")[0], prix = c.slice(0, -2) + "," + c.slice(-2); if (!String(d.texte).includes(prix) && !(c.endsWith("00") && String(d.texte).includes(c.slice(0, -2) + " €"))) return null;
+    const url = "https://makcisscapital.com/" + v.video, t = await fetch(url, { method: "HEAD", signal: AbortSignal.timeout(12000) }); return t.ok ? { url, titre: v.titre } : null;
+  } catch { return null; }
+}
 async function publier(d: O, page: O): Promise<string> {
   if (d.lien) { const r = await fetch(d.lien, { signal: AbortSignal.timeout(12000) }); await r.body?.cancel(); if (!r.ok) throw new Refus("page du produit pas encore en ligne", true); }
   if (d.reseau === "facebook") {
+    const v = await videoDe(d);
+    if (v) {
+      try { return (await graph("/" + page.id + "/videos", { file_url: v.url, title: v.titre, description: d.texte, access_token: page.jeton }, "POST")).id; }
+      catch (e) { if ((e as Refus).sur !== true || !d.image) throw e; } // refus certain : la photo prend le relais ; réponse perdue : on ne republie pas
+    }
     if (d.image) { const r = await graph("/" + page.id + "/photos", { url: d.image, caption: d.texte, access_token: page.jeton }, "POST"); return r.post_id ?? r.id; }
     return (await graph("/" + page.id + "/feed", { message: d.texte, link: d.lien, access_token: page.jeton }, "POST")).id;
   }
   if (!page.ig) throw new Refus("aucun compte Instagram professionnel relié à cette page", true);
-  const c = await graph("/" + page.ig + "/media", { image_url: d.image, caption: d.texte, access_token: page.jeton }, "POST");
-  for (let i = 0; i < 10; i++) { const s = await graph("/" + c.id, { fields: "status_code", access_token: page.jeton }); if (s.status_code === "FINISHED") break; if (s.status_code === "ERROR" || i === 9) throw new Refus("Instagram n’a pas accepté la photo", true); await pause(3000); }
+  const vi = await videoDe(d);
+  const c = await graph("/" + page.ig + "/media", { ...(vi ? { media_type: "REELS", video_url: vi.url } : { image_url: d.image }), caption: d.texte, access_token: page.jeton }, "POST");
+  const essais = vi ? 30 : 10; for (let i = 0; i < essais; i++) { const s = await graph("/" + c.id, { fields: "status_code", access_token: page.jeton }); if (s.status_code === "FINISHED") break; if (s.status_code === "ERROR" || i === essais - 1) throw new Refus("Instagram n’a pas accepté la publication", true); await pause(3000); }
   return (await graph("/" + page.ig + "/media_publish", { creation_id: c.id, access_token: page.jeton }, "POST")).id;
 }
 Deno.serve(async (req) => {

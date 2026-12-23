@@ -119,11 +119,9 @@ def A(nom):
     return _M.get(nom, "assets/" + nom)
 
 NAV = [
-    ("catalogue.html", "Catalogue"),
-    ("acheter.html", "Acheter"),
+    ("catalogue.html", "Produits"),
     ("vendre.html", "Vendre"),
-    ("livrer.html", "Livrer"),
-    ("partenaires.html", "Partenaires"),
+    ("je-cherche.html", "Je cherche"),
     ("comment-faire.html", "Comment ça marche"),
 ]
 
@@ -192,7 +190,7 @@ def page(fichier, titre, description, corps):
     <div class="pied-grille">
       <div>
         <a class="logo" href="index.html">{LOGO}<span>MAKCISS CAPITAL</span></a>
-        <p>Un marché mondial sans stock. Nous réunissons ceux qui vendent et ceux qui cherchent, avec une vérification humaine à chaque étape.</p>
+        <p>Des produits et des vendeurs contrôlés, un prix clair, une livraison suivie.</p>
       </div>
       <div>
         <h2>Le marché</h2>
@@ -206,6 +204,7 @@ def page(fichier, titre, description, corps):
           <li><a href="petit-commerce.html">Petit commerce</a></li>
           <li><a href="outils.html">Outils gratuits</a></li>
           <li><a href="livrer.html">Livrer</a></li>
+          <li><a href="partenaires.html">Partenaires</a></li>
         </ul>
       </div>
       <div>
@@ -323,21 +322,21 @@ def espaces_accueil():
       </article>"""
     return "\n      ".join(carte(*e) for e in ESPACES_ACCUEIL)
 
-PAGES["index.html"] = ("MAKCISS CAPITAL — le marché mondial sans stock",
-"Achetez, vendez, fournissez et livrez dans le monde entier : membres vérifiés, discussion directe, paiement direct, livraison suivie. Inscription gratuite.",
+PAGES["index.html"] = ("MAKCISS CAPITAL — de vrais produits, livrés chez vous",
+"Des produits prêts dans des entrepôts en Europe, prix avec livraison. Réservez sans payer. Vendeurs : ouvrez votre boutique gratuite.",
 f"""<section class="heros heros-marche heros-sobre heros-pro">
   <div class="contenu">
     <div>
-      <p class="sur-titre">{pro("globe", 18)} Un marché mondial, sans stock</p>
-      <h1>Achetez, vendez et livrez partout dans le monde.</h1>
-      <p class="chapeau">MAKCISS CAPITAL met en relation acheteurs, vendeurs, fournisseurs, usines, collaborateurs et livreurs vérifiés. Vous discutez directement, vous payez directement, la livraison est suivie.</p>
+      <p class="sur-titre">{pro("bouclier", 18)} Produits et vendeurs contrôlés</p>
+      <h1>De vrais produits, livrés chez vous.</h1>
+      <p class="chapeau">Nos produits sont prêts dans des entrepôts en Europe. Vous réservez sans payer, nous confirmons, puis votre colis part avec un suivi.</p>
       <div class="boutons boutons-heros">
         <a class="bouton bouton-blanc" href="catalogue.html">{pro("chariot", 20)} Voir les produits</a>
         <a class="bouton bouton-contour" href="app.html#inscription">{pro("personne", 20)} Créer mon compte gratuit</a>
       </div>
       <ul class="heros-faits">
-        <li>{pro("bouclier", 18)} Identités vérifiées</li>
-        <li>{pro("billet", 18)} MAKCISS ne garde jamais votre argent</li>
+        <li>{pro("etiquette", 18)} Prix avec livraison</li>
+        <li>{pro("actualiser", 18)} 14 jours pour changer d’avis</li>
         <li>{pro("globe", 18)} Français, español, English</li>
       </ul>
     </div>
@@ -353,33 +352,28 @@ f"""<section class="heros heros-marche heros-sobre heros-pro">
   </div>
 </section>
 
-<section class="section">
-  <div class="contenu">
-    <h2 class="titre-centre">Choisissez votre espace</h2>
-    <p class="sous-centre">Chaque métier a son espace, son menu et ses outils. Choisissez bien : un compte garde le même métier.</p>
-    <div class="espaces-grille">
-      {espaces_accueil()}
-    </div>
-  </div>
-</section>
-
 <section class="section section-claire">
   <div class="contenu">
-    <h2 class="titre-centre">Comment ça marche</h2>
+    <h2 class="titre-centre">Comment acheter</h2>
     <ol class="etapes-pro">
-      <li><span class="etape-num">1</span>{pro("personne", 30)}<strong>Créez votre compte</strong><span>Gratuit. Vous confirmez votre email puis votre identité : tout le monde sait à qui il parle.</span></li>
-      <li><span class="etape-num">2</span>{pro("loupe", 30)}<strong>Publiez ou cherchez</strong><span>Les vendeurs publient leurs produits, les acheteurs cherchent ou disent ce qu’ils veulent. MAKCISS fait les présentations.</span></li>
-      <li><span class="etape-num">3</span>{pro("accord", 30)}<strong>Concluez directement</strong><span>Vous commandez et vous payez le vendeur directement. Il confirme avoir reçu l’argent, puis il envoie le colis. Sans paiement, rien ne part.</span></li>
+      <li><span class="etape-num">1</span>{pro("chariot", 30)}<strong>Réservez</strong><span>Choisissez un produit et donnez votre adresse. Vous ne payez rien.</span></li>
+      <li><span class="etape-num">2</span>{pro("bouclier", 30)}<strong>Nous confirmons</strong><span>Nous vérifions le stock, puis nous vous disons comment payer.</span></li>
+      <li><span class="etape-num">3</span>{pro("camion", 30)}<strong>Vous recevez</strong><span>Après votre paiement, le colis part. Vous avez 14 jours après réception pour changer d’avis.</span></li>
     </ol>
   </div>
 </section>
 
 <section class="section">
   <div class="contenu">
-    <h2 class="titre-centre">Dans l’application</h2>
-    <ul class="fonctions-accueil">
-      {fonctions_accueil()}
-    </ul>
+    <h2 class="titre-centre">Vous voulez vendre ?</h2>
+    <p class="sous-centre">Boutique, grossiste, usine ou marque : vos produits sur MAKCISS, avec la publicité. Une commission seulement quand vous vendez.</p>
+    <p class="boutons boutons-centre"><a class="bouton bouton-plein" href="app.html#inscription-vendeur">Ouvrir ma boutique gratuite</a></p>
+    <details class="autres-metiers">
+      <summary>Voir tous les métiers</summary>
+      <div class="espaces-grille">
+      {espaces_accueil()}
+      </div>
+    </details>
   </div>
 </section>
 
@@ -387,9 +381,9 @@ f"""<section class="heros heros-marche heros-sobre heros-pro">
   <div class="contenu">
     <ul class="garanties">
       <li>{pro("bouclier", 34)}<strong>Membres vérifiés</strong><span>Identité contrôlée avant toute vente.</span></li>
-      <li>{pro("billet", 34)}<strong>Argent protégé</strong><span>Nous ne gardons jamais votre argent.</span></li>
+      <li>{pro("billet", 34)}<strong>Rien à payer d’avance</strong><span>Vous payez seulement quand le produit est confirmé.</span></li>
       <li>{pro("recu", 34)}<strong>Tout est tracé</strong><span>Paiements et factures ne peuvent être ni effacés ni modifiés.</span></li>
-      <li>{pro("camion", 34)}<strong>Livraison suivie</strong><span>Confirmée par une photo du livreur.</span></li>
+      <li>{pro("camion", 34)}<strong>Livraison suivie</strong><span>Vous suivez votre colis jusqu’à vous.</span></li>
     </ul>
   </div>
 </section>
@@ -811,7 +805,7 @@ f"""{tete("Un tronc commun, plusieurs branches", "MAKCISS CAPITAL est né d’un
 <section class="section section-claire">
   <div class="contenu prose">
     <h2>Notre vision</h2>
-    <p>Un marché ouvert au monde entier, de l’Afrique à l’Europe, de l’Asie aux Amériques, où l’on peut vendre sans stock et acheter en confiance.</p>
+    <p>Un marché ouvert au monde entier, de l’Afrique à l’Europe, de l’Asie aux Amériques, où l’on peut vendre et acheter en confiance.</p>
     <p>Le marché est organisé comme un arbre : un tronc commun et solide, et des branches pour chaque type de produit et de service.</p>
     <h2>Nos règles</h2>
     <ul>

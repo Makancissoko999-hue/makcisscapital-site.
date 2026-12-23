@@ -201,3 +201,5 @@
 .boutons-centre{justify-content:center;margin-top:1.4rem}
 .heros.heros-catalogue .contenu{padding-block:1.8rem!important}
 .heros.heros-catalogue{padding-block:0!important}
+.autres-metiers{margin-top:1.2rem}.autres-metiers>summary{cursor:pointer;text-align:center;font-weight:700;min-height:3rem;display:grid;place-items:center;list-style:none;text-decoration:underline;text-underline-offset:.25em}
+.autres-metiers>summary::-webkit-details-marker{display:none}.autres-metiers[open]>summary{margin-bottom:1rem}
