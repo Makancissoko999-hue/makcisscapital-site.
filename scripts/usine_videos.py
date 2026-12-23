@@ -5,7 +5,7 @@
   3. Nos publicités : de vrais écrans de l'application (tv/ecrans).
 
 Voix : Kokoro-82M (libre, licence Apache 2.0), calculée ici : ni abonnement ni clé. La mention « voix créée par IA » est écrite à la fin.
-Pas de musique dans le fichier. Le son est aussi donné à part (.m4a) pour que MAKCISS TV le joue sur iPhone.
+Le son est aussi donné à part (.m4a) pour que MAKCISS TV le joue sur iPhone.
 """
 import io
 import json
@@ -39,6 +39,10 @@ LOGO = RACINE / "assets" / "icone-512.png"
 VOIX_DIR = Path(os.environ.get("VOIX_DIR", "/tmp/voix"))
 L, H, FPS = 1080, 1920, 30
 MAX_PAR_PASSAGE = 18
+MODELE = 3                                                                   # changer ce numéro refait toutes les vidéos de produits
+# Musique libre, usage commercial permis avec le nom de l'auteur
+MUSIQUE = Path(os.environ.get("MUSIQUE", "/tmp/musique.mp3"))
+CREDIT = "Momentum, Beat Mekanik (CC BY 4.0)"
 NUIT, OR = (14, 22, 56), (245, 183, 0)
 VOIX = {"fr": ("ff_siwis", "fr-fr", 1.0), "es": ("ef_dora", "es", 1.0)}
 VOIX_PUB = {"fr": ("ff_siwis", "fr-fr", 1.06), "es": ("em_alex", "es", 1.04)}
@@ -253,21 +257,38 @@ def carre(img, zoom=1.0, cx=0.5, cy=0.5):
     return img.crop((round(x), round(y), round(x + c), round(y + c))).resize((L * 2, L * 2), Image.LANCZOS)
 
 
-HAUT_PHOTO, BAS_PHOTO = 150, 150 + L
+# TikTok, Instagram et Facebook posent leurs boutons à droite et leur texte sur les 400 derniers points : rien d'important là-bas
+HAUT_PHOTO, BAS_PHOTO = 430, 430 + L
+ACCROCHES = [
+    (r"tournevis|outil|clou|pince|bricol|destorn|herramient|clavo|alicate|balai|jardin|jardín|escoba", {"fr": "Tout faire soi-même ?", "es": "¿Lo arreglas tú?"}),
+    (r"range|étag|etag|boîte|boite|sac|bocal|organis|rack|estante|caja|almacen|bolsa|tarro|frutero|support", {"fr": "Plus de place chez vous", "es": "Más orden en casa"}),
+    (r"découp|coupe|planche|poêle|cuisine|légume|cortar|cortador|tabla|sart|cocina|verdura|cuill", {"fr": "Cuisinez plus vite", "es": "Cocina más rápido"}),
+]
+
+
+def accroche(titre, langue):
+    for motif, t in ACCROCHES:
+        if re.search(motif, titre, re.I):
+            return t[langue]
+    return {"fr": "Pour votre maison", "es": "Para tu casa"}[langue]
+
+
+def fond_pub(image):
+    """La photo du produit remplit tout l'écran, floue et sombre, derrière la photo nette."""
+    f = couvrir(image.convert("RGB"), L // 6, H // 6).filter(ImageFilter.GaussianBlur(9)).resize((L, H), Image.BICUBIC)
+    return ImageEnhance.Brightness(f).enhance(0.42)
 
 
 def cadre_pub(prix, etiquette):
     c = Image.new("RGBA", (L, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(c)
-    d.rectangle((0, 0, L, HAUT_PHOTO), fill="white")
-    c.alpha_composite(Image.open(LOGO).convert("RGBA").resize((84, 84), Image.LANCZOS), (44, 33))
-    d.text((150, 76), "MAKCISS CAPITAL", font=police(42), fill=NUIT, anchor="lm")
-    d.text((L - 44, 76), etiquette, font=police(30), fill=(110, 116, 150), anchor="rm")
-    d.rectangle((0, BAS_PHOTO, L, H), fill=NUIT)
-    f = police(92)
+    c.alpha_composite(Image.open(LOGO).convert("RGBA").resize((60, 60), Image.LANCZOS), (50, 140))
+    d.text((126, 170), "MAKCISS CAPITAL", font=police(34), fill="white", anchor="lm")
+    d.text((L - 50, 170), etiquette, font=police(28), fill=(225, 229, 246), anchor="rm")
+    f = police(112)
     w = int(f.getlength(prix))
-    d.rounded_rectangle((44, BAS_PHOTO - 84, 44 + w + 96, BAS_PHOTO + 64), 74, fill="white", outline=NUIT, width=6)
-    d.text((92, BAS_PHOTO - 10), prix, font=f, fill=NUIT, anchor="lm")
+    d.rounded_rectangle((44, BAS_PHOTO - 190, 44 + w + 90, BAS_PHOTO - 36), 36, fill=OR)
+    d.text((89, BAS_PHOTO - 115), prix, font=f, fill=NUIT, anchor="lm")
     return c
 
 
@@ -280,18 +301,44 @@ def equilibrer(texte, f, largeur):
 
 
 def texte_pub(texte, numero, total):
+    """Le message, en grand, au-dessus de la photo."""
     c = Image.new("RGBA", (L, H), (0, 0, 0, 0))
-    d, f = ImageDraw.Draw(c), police(74)
-    lignes = couper(texte, f, L - 100)
-    while len(lignes) > 3 and f.size > 46:
+    d, f = ImageDraw.Draw(c), police(80)
+    while len(couper(texte, f, L - 100)) > 2 and f.size > 44:
         f = police(f.size - 4)
-        lignes = couper(texte, f, L - 100)
-    lignes = equilibrer(texte, f, L - 100)
-    y = BAS_PHOTO + 104
-    for ligne in lignes[:4]:
-        d.text((50, y), ligne, font=f, fill="white")
-        y += f.size + 14
+    lignes = equilibrer(texte, f, L - 100)[:3]
+    y = 312 - (len(lignes) * (f.size + 10)) // 2
+    for ligne in lignes:
+        d.text((50, y), ligne, font=f, fill="white", stroke_width=2, stroke_fill=NUIT)
+        y += f.size + 10
     return c
+
+
+def fin_pub(titre, langue, image, prix):
+    """Dernière image : où aller et quoi faire, en trois gestes."""
+    c = fond_pub(image).convert("RGBA")
+    d = ImageDraw.Draw(c)
+    p = image.convert("RGB").resize((420, 420), Image.LANCZOS)
+    m = Image.new("L", p.size, 0)
+    ImageDraw.Draw(m).rounded_rectangle((0, 0, 419, 419), 40, fill=255)
+    c.paste(p, ((L - 420) // 2, 230), m)
+    d.text((L // 2, 730), prix, font=police(100), fill=OR, anchor="mm")
+    d.rounded_rectangle((60, 820, L - 60, 980), 40, fill="white")
+    f = police(84)
+    while f.getlength("makcisscapital.com") > L - 200:
+        f = police(f.size - 2)
+    d.text((L // 2, 900), "makcisscapital.com", font=f, fill=NUIT, anchor="mm")
+    pas = {"es": ["Escribe esta dirección en tu navegador", "Elige tu producto", "Reserva sin pagar nada ahora"], "fr": ["Écrivez cette adresse dans votre navigateur", "Choisissez votre produit", "Réservez sans rien payer maintenant"]}[langue]
+    for k, t in enumerate(pas):
+        y = 1080 + k * 116
+        d.ellipse((70, y - 38, 146, y + 38), fill=OR)
+        d.text((108, y), str(k + 1), font=police(46), fill=NUIT, anchor="mm")
+        f = police(48)
+        while f.getlength(t) > L - 330:
+            f = police(f.size - 2)
+        d.text((176, y), t, font=f, fill="white", anchor="lm")
+    d.text((L // 2, 1430), MOTS[langue]["ia"] + (" · " + CREDIT if MUSIQUE.exists() else ""), font=police(26), fill=(205, 210, 235), anchor="mm")
+    return c.convert("RGB")
 
 
 def monter_pub(s, video, audio, poster):
@@ -305,6 +352,8 @@ def monter_pub(s, video, audio, poster):
         for i in range(len(s["scenes"])):
             tour = i // len(photos)
             vues.append(carre(photos[i % len(photos)], *ANGLES[tour % len(ANGLES)]))
+        for i, v in enumerate(vues):
+            fond_pub(v).save(tmp / f"g{i}.jpg", quality=90)
         for sc in scenes:
             son, hz = parler(sc["dit"], voix)
             n = int(np.ceil(max(len(son) / hz + 0.3, 1.9) * FPS))
@@ -316,22 +365,28 @@ def monter_pub(s, video, audio, poster):
         for i, (sc, n) in enumerate(zip(scenes, durees)):
             sortie = tmp / f"s{i}.mp4"
             if sc.get("fin"):
-                image_fin(s["titre"], s["appel"], langue).save(tmp / "fin.png")
+                fin_pub(s["titre"], langue, vues[0], s["prix"]).save(tmp / "fin.png")
                 entrees, filtre = ["-loop", "1", "-i", str(tmp / "fin.png")], f"[0:v]fps={FPS},format=yuv420p,fade=t=in:st=0:d=0.25[v]"
             else:
                 vues[i].save(tmp / f"f{i}.jpg", quality=92)
                 texte_pub(sc["texte"], i, len(scenes) - 1).save(tmp / f"t{i}.png")
                 # Un petit élan au début, puis un mouvement lent
                 z = f"1.16-0.10*min(1,on/9)+0.05*on/{n}" if i % 2 == 0 else f"1.02+0.10*min(1,on/9)-0.05*on/{n}"
-                entrees = ["-i", str(tmp / f"f{i}.jpg"), "-i", str(tmp / "cadre.png"), "-loop", "1", "-framerate", str(FPS), "-i", str(tmp / f"t{i}.png")]
-                filtre = (f"[0:v]zoompan=z='{z}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d={n}:s={L}x{L}:fps={FPS},pad={L}:{H}:0:{HAUT_PHOTO}:white[p];[p][1:v]overlay=0:0[a];"
+                entrees = ["-i", str(tmp / f"f{i}.jpg"), "-i", str(tmp / "cadre.png"), "-loop", "1", "-framerate", str(FPS), "-i", str(tmp / f"t{i}.png"), "-loop", "1", "-framerate", str(FPS), "-i", str(tmp / f"g{i}.jpg")]
+                filtre = (f"[0:v]zoompan=z='{z}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d={n}:s={L}x{L}:fps={FPS}[q];[3:v][q]overlay=0:{HAUT_PHOTO}:shortest=1[p];[p][1:v]overlay=0:0[a];"
                           f"[2:v]format=rgba,fade=t=in:st=0:d=0.25:alpha=1[t];[a][t]overlay=0:'if(lt(t,0.3),46*(1-t/0.3),0)':shortest=0,format=yuv420p[v]")
             subprocess.run(["ffmpeg", "-y", "-loglevel", "error", *entrees, "-filter_complex", filtre, "-map", "[v]", "-frames:v", str(n), "-c:v", "libx264", "-preset", "veryfast", "-crf", "23", "-pix_fmt", "yuv420p", str(sortie)], check=True, timeout=400)
             morceaux.append(f"file '{sortie}'")
         (tmp / "liste.txt").write_text("\n".join(morceaux))
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(tmp / "voix.wav"), "-af", "highpass=f=70,acompressor=threshold=-20dB:ratio=3:attack=8:release=160,loudnorm=I=-15:TP=-1.5:LRA=7", "-ar", "44100", "-c:a", "aac", "-b:a", "96k", "-movflags", "+faststart", str(audio)], check=True, timeout=200)
+        if MUSIQUE.exists():                                                 # la musique est forte et baisse toute seule quand la voix parle
+            long, depart = sum(durees) / FPS, (sum(map(ord, s["id"])) % 5) * 16
+            subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(audio), "-ss", str(depart), "-stream_loop", "-1", "-i", str(MUSIQUE), "-filter_complex",
+                            f"[0:a]asplit[v1][v2];[1:a]loudnorm=I=-15:TP=-2,afade=t=in:d=0.2,afade=t=out:st={long - 0.8:.2f}:d=0.8[m];[m][v1]sidechaincompress=threshold=0.04:ratio=5:attack=15:release=260[md];[v2][md]amix=inputs=2:normalize=0,alimiter=limit=0.9[o]",
+                            "-map", "[o]", "-t", f"{long:.2f}", "-ar", "44100", "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", str(tmp / "mix.m4a")], check=True, timeout=200)
+            shutil.copy(tmp / "mix.m4a", audio)
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", str(tmp / "liste.txt"), "-i", str(audio), "-map", "0:v", "-map", "1:a", "-c", "copy", "-movflags", "+faststart", str(video)], check=True, timeout=200)
-        une = Image.new("RGBA", (L, H), "white")
+        une = fond_pub(vues[0]).convert("RGBA")
         une.paste(vues[0].resize((L, L), Image.LANCZOS), (0, HAUT_PHOTO))
         une.alpha_composite(cadre_pub(s["prix"], s["etiquette"]))
         une.alpha_composite(texte_pub(s["titre"], 0, 1))
@@ -470,7 +525,8 @@ def produits(deja, en_vente):
             compris = p.get("vendeur_type") == "proprietaire"
             im = [telecharger_image(SB + "/storage/v1/object/public/produits/" + urllib.parse.quote(x)) for x in photos[:5]]
             prix_ecrit = f"{e},{c:02d} €" if c else f"{e} €"
-            sc = [{"texte": titre, "dit": f"{titre}. {dit}."}]
+            acc = accroche(titre + " " + p["titre"], g)
+            sc = [{"texte": acc, "dit": acc + "."}, {"texte": titre, "dit": f"{titre}. {dit}."}]
             for x in phrases(desc):
                 sc.append({"texte": x, "dit": x + "."})
             if pp:
@@ -478,7 +534,7 @@ def produits(deja, en_vente):
             if compris:
                 sc.append({"texte": "Réservez sans rien payer maintenant" if fr else "Reserva sin pagar nada ahora", "dit": "Réservez en ligne, sans rien payer maintenant." if fr else "Reserva en línea, sin pagar nada ahora."})
             out.append({"id": ident, "type": "produit", "langue": g, "produit_id": p["id"], "titre": titre[:60], "etiquette": "Publicité" if fr else "Publicidad", "appel": "Voir le produit" if fr else "Ver el producto", "lien": "produit.html?id=" + p["id"],
-                        "legende": f"{titre} — {e},{c:02d} €. makcisscapital.com", "hashtags": "#MAKCISSTV #MAKCISS", "scenes": sc, "images": im, "prix": prix_ecrit})
+                        "legende": f"{titre} — {e},{c:02d} €. makcisscapital.com", "hashtags": "#MAKCISSTV #MAKCISS", "scenes": sc[:6], "images": im, "prix": prix_ecrit})
     return out
 
 
@@ -511,7 +567,7 @@ def main():
     en_vente = lire_sb("produits?select=id,titre,description,prix,devise,photos,pays_livraison,vendeur_type&statut=eq.publie&order=cree_le.desc&limit=60")
     # Ce qui n'est plus vrai s'en va : anciennes vidéos sans voix, produit retiré, ancien prix, journal de plus de 7 jours
     vivants, limite = {cle_produit(p) for p in en_vente}, f"journal-{datetime.now(ZoneInfo('Europe/Madrid')) - timedelta(days=7):%Y-%m-%d}"
-    vrai = lambda e: bool(e.get("voix")) and "MAXIS" not in e.get("hashtags", "") and (e["type"] == "maison" or (e["type"] == "journal" and e["id"] >= limite) or (e["type"] == "produit" and e["id"][8:-3] in vivants))
+    vrai = lambda e: bool(e.get("voix")) and "MAXIS" not in e.get("hashtags", "") and (e["type"] == "maison" or (e["type"] == "journal" and e["id"] >= limite) or (e["type"] == "produit" and e.get("modele") == MODELE and e["id"][8:-3] in vivants))
     index = [e for e in index if vrai(e)]
     deja, a_faire = {e["id"] for e in index}, []
     for source in (lambda: journaux(deja), lambda: maison(deja), lambda: produits(deja, en_vente)):
@@ -521,10 +577,10 @@ def main():
             print("source en échec :", repr(e))
     faits = 0
     for s in a_faire[:MAX_PAR_PASSAGE]:
-        nom = re.sub(r"[^a-z0-9-]", "", s["id"].lower())[:80]
+        nom = re.sub(r"[^a-z0-9-]", "", s["id"].lower())[:80] + (f"-m{MODELE}" if s["type"] == "produit" else "")
         try:
             duree = (monter_pub if s["type"] == "produit" else monter)(s, SORTIE / f"{nom}.mp4", SORTIE / f"{nom}.m4a", SORTIE / f"{nom}.jpg")
-            index.insert(0, {**{k: s[k] for k in ("id", "type", "langue", "titre", "lien", "appel", "legende", "hashtags")}, "produit_id": s.get("produit_id"), "video": f"tv/ia/{nom}.mp4", "voix": f"tv/ia/{nom}.m4a", "image": f"tv/ia/{nom}.jpg", "duree": duree, "cree": maintenant()})
+            index.insert(0, {**{k: s[k] for k in ("id", "type", "langue", "titre", "lien", "appel", "legende", "hashtags")}, "produit_id": s.get("produit_id"), "modele": MODELE, "video": f"tv/ia/{nom}.mp4", "voix": f"tv/ia/{nom}.m4a", "image": f"tv/ia/{nom}.jpg", "duree": duree, "cree": maintenant()})
             faits += 1
             print("monté :", s["id"], duree, "s")
         except Exception as e:

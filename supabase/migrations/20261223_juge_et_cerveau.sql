@@ -8,3 +8,4 @@
 -- 23/12 : rayon_des_produits_partenaires (chaque produit partenaire dans son vrai rayon)
 -- 23/12 : agent_controleur_partenaires (complet = prix + photo ; contrôle chaque heure ; leçons « Méthode des plateformes »)
 -- 23/12 : partenaires_monde_entier (pays et monnaies du monde entier)
+-- 23/12 : texte_tiktok (prix, avantage, adresse, 5 hashtags)
