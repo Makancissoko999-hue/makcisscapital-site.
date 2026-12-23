@@ -578,7 +578,7 @@ async function vueCatalogue(mode) {
     try {
       const g = await (await fetch(MOTEUR_BASE + '/api/exemples?n=120' + (cat.value ? '&categorie=' + encodeURIComponent(cat.value) : '') + (q.value.trim() ? '&q=' + encodeURIComponent(q.value.trim()) : ''))).json();
       const dejaLa = new Set(exemples.map(e => e.ia).filter(Boolean));
-      galerie = (g.items || []).filter(x => !dejaLa.has(x.id));
+      galerie = (g.items || []).filter(x => !dejaLa.has(x.id)).slice(0, Math.max(0, 24 - exemples.length - data.length - partenairesP.length)); // chaque vrai produit prend la place d'un exemple
     } catch (e) {}
     if (!data.length && !partenairesP.length && !exemples.length && !galerie.length) return liste.replaceChildren(q.value.trim() ? vide('Nous ne l’avons pas encore', 'Dites-nous ce que vous cherchez : nos agents cherchent pour vous.', h('a', {class: 'bouton bouton-plein', href: 'je-cherche.html#' + encodeURIComponent(q.value.trim())}, iconePro('loupe'), 'Je le cherche')) : vide('Aucun produit pour le moment', 'Les produits apparaissent ici dès qu’un vendeur vérifié les publie.'));
     noteEx.hidden = !exemples.length && !galerie.length;
@@ -1063,10 +1063,42 @@ async function recu(o) {
 }
 
 // ---------- Commandes ----------
+// Vendeur : il autorise MAKCISS à faire sa publicité et à prendre des réservations. Il garde ses prix, son argent et sa livraison.
+function blocMandat() {
+  const z = h('div', {class: 'pile'});
+  async function charger() {
+    const {data: d, error} = await sb.rpc('mon_mandat'); if (error || !d) return z.replaceChildren();
+    const k = d.mandat, m = h('div');
+    if (k && k.actif) return z.replaceChildren(h('div', {class: 'carte pile'}, h('div', {class: 'bloc-tete'}, h('strong', {}, iconePro('porte-voix'), ' MAKCISS fait votre publicité'), h('span', {class: 'pastille-resume'}, d.ok ? 'Actif' : 'Compte à relier')),
+      h('p', {class: 'meta'}, d.ok ? 'Nos agents publient vos produits et prennent les réservations. Commission : ' + d.pct + ' % par vente livrée.' : 'Ajoutez votre compte de réception : sans lui, un client ne peut pas vous payer.'),
+      h('div', {class: 'actions'}, d.ok ? null : h('a', {class: 'bouton bouton-petit bouton-plein', href: '#portefeuille'}, iconePro('billet'), 'Relier mon compte'), h('button', {type: 'button', class: 'bouton bouton-petit', onclick: async () => { if (!confirm('Arrêter la publicité et les réservations ?')) return; const {error: e} = await sb.rpc('mandat_retirer'); if (e) return toast(erreurLisible(e)); toast('Autorisation retirée'); charger(); }}, iconePro('croix'), 'Arrêter'))));
+    const f = h('form', {class: 'form', onsubmit: async e => { e.preventDefault(); const v = new FormData(f), {error: er} = await sb.rpc('mandat_signer', {p_nom: v.get('nom'), p_adresse: v.get('adresse'), p_nif: v.get('nif'), p_accord: v.get('accord') === 'on'}); if (er) return m.replaceChildren(alerte(erreurLisible(er))); toast('Merci : nos agents commencent'); charger(); }},
+      h('label', {}, 'Votre nom ou celui de l’entreprise', h('input', {name: 'nom', required: true, minlength: 3, maxlength: 120, value: (k && k.nom) || moi.entreprise || moi.nom || ''})), h('label', {}, 'Adresse complète', h('input', {name: 'adresse', required: true, minlength: 10, maxlength: 250, value: (k && k.adresse) || ''})), h('label', {}, 'Numéro fiscal, si vous l’avez', h('input', {name: 'nif', maxlength: 40, value: (k && k.nif) || ''})),
+      h('label', {class: 'case-accord'}, h('input', {type: 'checkbox', name: 'accord', required: true}), h('span', {}, 'J’autorise MAKCISS CAPITAL à montrer mes produits, à faire leur publicité et à prendre des réservations. Mes prix comprennent la livraison. Je livre moi-même, le client me paie directement, et je paie ' + d.pct + ' % à MAKCISS par vente livrée. Je peux arrêter quand je veux.')), m,
+      h('button', {type: 'submit', class: 'bouton bouton-plein'}, iconePro('ok'), 'J’autorise MAKCISS'));
+    z.replaceChildren(h('details', {class: 'carte'}, h('summary', {}, iconePro('porte-voix'), ' Laissez MAKCISS trouver vos clients'), h('ol', {class: 'cj-etapes'}, ...['Nos agents font la publicité de vos produits.', 'Un client réserve. MAKCISS vérifie, puis vous confirmez.', 'Le client vous paie. Vous livrez.'].map((t, i) => h('li', {}, h('span', {class: 'chemin-num'}, String(i + 1)), h('span', {}, t)))), f));
+  }
+  charger(); return z;
+}
+function blocVentesMakciss() {
+  const z = h('div', {class: 'pile'}), E = {nouvelle: 'À confirmer', acceptee: 'Attend le paiement', paiement_declare: 'Dit avoir payé', payee: 'Payée : à envoyer', commandee: 'En route', livree: 'Livrée', refusee: 'Refusée', annulee: 'Annulée'};
+  async function charger() {
+    const {data: l, error} = await sb.rpc('mes_reservations'); if (error || !l || !l.length) return z.replaceChildren();
+    z.replaceChildren(h('h2', {class: 'titre-section-prive'}, iconePro('chariot'), ' Commandes trouvées par MAKCISS'), ...l.map(r => {
+      const m = h('div'), suivi = h('input', {maxlength: 80, value: r.suivi || '', placeholder: 'Numéro de suivi (si vous l’avez)', 'aria-label': 'Numéro de suivi'}), tel = (r.telephone || '').replace(/\D/g, '');
+      const b = (a, ico, t, plein, q) => h('button', {type: 'button', class: 'bouton bouton-petit' + (plein ? ' bouton-plein' : ''), onclick: async () => { if (q && !confirm(q)) return; const {error: e} = await sb.rpc('decider_vente', {p_id: r.id, p_action: a, p_suivi: suivi.value || null}); if (e) return m.replaceChildren(alerte(erreurLisible(e))); toast('Enregistré'); charger(); }}, iconePro(ico), t);
+      return h('article', {class: 'carte pile'}, h('div', {class: 'bloc-tete'}, h('strong', {}, 'n° ' + r.numero + ' · ' + r.titre), h('span', {class: 'pastille-resume'}, E[r.statut])),
+        h('p', {class: 'meta'}, r.quantite + ' × · ' + argent(r.total, r.devise) + ' · ' + r.pays + ' · commission ' + argent(r.commission, r.devise)),
+        r.adresse ? h('p', {style: 'white-space:pre-line;overflow-wrap:anywhere'}, [r.nom, r.adresse, r.pays, r.telephone].filter(Boolean).join('\n')) : r.statut === 'nouvelle' ? h('p', {class: 'aide'}, 'MAKCISS a vérifié cette commande. L’adresse du client s’affiche quand vous confirmez.') : null, r.note ? h('p', {}, '« ' + r.note + ' »') : null, ['payee', 'commandee'].includes(r.statut) ? suivi : null, m,
+        h('div', {class: 'actions'}, tel && !['refusee', 'annulee', 'livree'].includes(r.statut) ? h('a', {class: 'bouton bouton-petit', href: 'https://wa.me/' + tel, target: '_blank', rel: 'noopener'}, iconePro('bulle'), 'Lui écrire') : null,
+          ...(r.statut === 'nouvelle' ? [b('accepter', 'ok', 'Je confirme', 1), b('refuser', 'croix', 'Refuser', 0, 'Refuser cette commande ?')] : r.statut === 'acceptee' ? [b('payee', 'billet', 'Argent reçu', 1, 'L’argent est vraiment sur votre compte ?'), b('refuser', 'croix', 'Annuler', 0, 'Annuler ?')] : r.statut === 'paiement_declare' ? [b('payee', 'billet', 'Argent reçu', 1, 'L’argent est vraiment sur votre compte ?'), b('non_recu', 'alerte', 'Rien reçu')] : r.statut === 'payee' ? [b('commandee', 'camion', 'Colis envoyé', 1)] : r.statut === 'commandee' ? [b('commandee', 'camion', 'Enregistrer le suivi'), b('livree', 'ok', 'Client livré', 1, 'Le client a bien reçu son colis ?')] : []))); }));
+  }
+  charger(); return z;
+}
 async function vueCommandes() {
   const zone = h('div', {class: 'pile'});
   coque('commandes', [h('div', {class: 'titre-vue'}, h('h1', {}, moi.role === 'livreur' ? '🛵 Mes courses' : moi.role === 'fondateur' ? '📦 Toutes les commandes' : VEND_EN_GROS() ? '🏭 Mes commandes en gros' : moi.role === 'vendeur' ? '📦 Mes ventes' : '📦 Mes achats'),
-    moi.role === 'client' ? h('a', {class: 'bouton bouton-petit bouton-indigo', href: '#panier'}, '🛒 Panier') : null), zone]);
+    moi.role === 'client' ? h('a', {class: 'bouton bouton-petit bouton-indigo', href: '#panier'}, '🛒 Panier') : null), moi.role === 'vendeur' ? blocVentesMakciss() : null, zone]);
   const {data, error} = await sb.from('commandes').select('*, produit:produits(titre, unite), client:contacts_profils!commandes_client_id_fkey(nom), vendeur:contacts_profils!commandes_vendeur_id_fkey(nom, entreprise), livreur:contacts_profils!commandes_livreur_id_fkey(nom), paiements(statut)').order('cree_le', {ascending: false});
   if (error) return zone.replaceChildren(alerte(error.message));
   if (!data.length) return zone.replaceChildren(videEspace('commandes'));
@@ -1924,7 +1956,7 @@ async function vueVendre(onglet) {
   };
   ouvrir(choix);
   coque('vendre', [h('div', {class: 'titre-vue'}, h('h1', {}, espace() === 'usine' ? 'Ma production' : gros ? 'Mon catalogue en gros' : 'Mes produits')),
-    compteManquant, barre, info, ...Object.values(PARTIES)]);
+    compteManquant, moi.role === 'vendeur' ? blocMandat() : null, barre, info, ...Object.values(PARTIES)]);
   sb.from('paiement_vendeur').select('instructions').eq('vendeur_id', moi.id).maybeSingle().then(({data}) => { if (!data || String(data.instructions || '').trim().length < 5) compteManquant.replaceChildren(h('a', {class: 'carte raccourci', href: '#portefeuille'}, iconePro('alerte'),
     h('span', {}, h('strong', {}, 'Reliez votre compte de réception'), h('span', {class: 'meta'}, 'Sans lui, les clients ne peuvent pas commander.')))); });
   vosPublicites(pubs); blocAcheteurs(acheteurs);
@@ -4042,6 +4074,7 @@ function blocChaine(aller) {
       h('h3', {}, 'Vendre nos produits'), liste(d.vente),
       h('div', {class: 'actions'}, h('button', {type: 'button', class: 'bouton bouton-petit bouton-plein', onclick: () => aller('Mes réseaux : Facebook et Instagram')}, iconePro('porte-voix'), 'Publier sur mes réseaux'), h('button', {type: 'button', class: 'bouton bouton-petit', onclick: () => aller('Ventes et publicités')}, iconePro('bulle'), 'Partager moi-même'), h('button', {type: 'button', class: 'bouton bouton-petit', onclick: () => aller('Produits CJ (vente sans stock)')}, iconePro('colis'), 'Voir ou retirer un produit')),
       h('details', {}, h('summary', {}, 'Gagner une commission'), liste(d.commission)),
+      d.rayons ? h('details', {class: 'entreprise-service'}, h('summary', {}, iconePro('loupe'), ' Qui cherche quoi : ' + d.rayons.length + ' rayons'), h('p', {class: 'aide'}, 'Chaque rayon passe à son tour, le moins servi d’abord.'), ...d.rayons.map(x => h('div', {class: 'entreprise-agent'}, h('strong', {}, 'Chercheur · ' + x.rayon), h('span', {}, x.mots), h('span', {class: 'meta'}, x.dernier ? nb(x.passages) + ' recherche(s) · ' + quand(x.dernier) : 'Attend son tour')))) : '',
       h('details', {}, h('summary', {}, 'Ce que les agents se disent'), ...(d.journal.length ? d.journal.map(x => h('div', {class: 'entreprise-agent'}, h('strong', {}, x.de + ' → ' + x.vers), h('span', {}, x.fait), h('span', {class: 'meta'}, quand(x.le)))) : [h('p', {class: 'meta'}, 'Rien encore.')])),
       h('button', {type: 'button', class: 'bouton', onclick: async e => { if (!confirm(d.auto ? 'Arrêter la mise en vente automatique ? Les produits déjà en vente restent.' : 'Laisser les agents mettre des produits en vente tout seuls ?')) return; const b = e.currentTarget; b.disabled = true; const {error: er} = await sb.rpc('regler_publication_auto', {p_oui: !d.auto}); b.disabled = false; if (er) return toast(erreurLisible(er)); toast('Fait'); charger(); }}, iconePro(d.auto ? 'cadenas' : 'ok'), d.auto ? 'Mettre la publication en pause' : 'Relancer la publication automatique'));
   }
@@ -4392,6 +4425,13 @@ function blocReseaux() {
         etape(4, 'Dans « Paramètres », copiez l’identifiant et la clé secrète, puis collez-les ici.')),
       id, cle, compte, voir, m, h('button', {type: 'submit', class: 'bouton bouton-plein'}, iconePro('cadenas'), 'Enregistrer la clé'), h('p', {class: 'aide'}, 'N’envoyez jamais cette clé dans un message, même à Claude. Elle est gardée chiffrée et ne s’affiche plus.'));
   }
+  function telegram(t) {
+    if (t) return h('div', {class: 'chemin-etape' + (t.etat === 'ok' ? ' fait' : '')}, h('span', {class: 'chemin-num'}, iconePro(t.etat === 'ok' ? 'ok' : 'partage')), h('div', {}, h('strong', {}, 'Telegram ' + t.canal), h('p', {class: 'meta'}, t.etat === 'ok' ? 'Relié : chaque publication y part aussi.' : t.etat === 'echec' ? 'Refusé : ' + (t.erreur || 'vérifiez que le robot est administrateur du canal') : 'Essai en cours : rechargez dans un instant.')), h('button', {type: 'button', class: 'bouton bouton-petit', onclick: async () => { if (!confirm('Effacer la clé Telegram ?')) return; const {error} = await sb.rpc('telegram_oublier'); if (error) return toast(erreurLisible(error)); charger(); }}, iconePro('corbeille'), 'Effacer'));
+    const canal = h('input', {autocomplete: 'off', required: true, maxlength: 60, placeholder: '@nomducanal', 'aria-label': 'Nom public du canal'}), cle = h('input', {type: 'password', autocomplete: 'off', required: true, maxlength: 80, placeholder: 'Clé donnée par BotFather', 'aria-label': 'Clé du robot Telegram'}), m = h('div');
+    return h('details', {class: 'carte'}, h('summary', {}, iconePro('partage'), ' Ajouter Telegram (gratuit)'), h('ol', {class: 'cj-etapes'},
+      etape(1, 'Dans Telegram : Nouveau canal, « Makciss Capital », puis « Public » et choisissez un nom.'), etape(2, 'Ouvrez BotFather, écrivez /newbot, donnez un nom. Il vous donne une clé. ', lien('https://t.me/BotFather', 'robot', 'Ouvrir BotFather')), etape(3, 'Dans le canal : Administrateurs, ajoutez votre robot.'), etape(4, 'Collez ici le nom du canal et la clé.')),
+      h('form', {class: 'form', onsubmit: async e => { e.preventDefault(); const {error} = await sb.rpc('telegram_relier', {p_jeton: cle.value, p_canal: canal.value}); if (error) return m.replaceChildren(alerte(erreurLisible(error))); cle.value = ''; toast('Clé enregistrée, essai en cours'); setTimeout(charger, 5000); }}, canal, cle, m, h('button', {type: 'submit', class: 'bouton bouton-plein'}, iconePro('cadenas'), 'Relier Telegram'), h('p', {class: 'aide'}, 'N’envoyez jamais cette clé dans un message, même à Claude.')));
+  }
   async function charger() {
     const {data: d, error} = await sb.rpc('diffuseur_fondateur'); if (error) return z.replaceChildren(alerte(erreurLisible(error))); if (!d) return marquerVide(z);
     const p = d.page, ret = RETOUR_RESEAUX[new URLSearchParams(location.search).get('reseaux')], NOM = {facebook: 'Facebook', instagram: 'Instagram'}, ETAT = {publiee: 'En ligne', refusee: 'Refusée', incertaine: 'À vérifier sur la page', en_envoi: 'En cours'}, GENRE = {vendeurs: 'Appel aux vendeurs', acheteurs: 'Appel aux acheteurs'};
@@ -4401,13 +4441,14 @@ function blocReseaux() {
       ...(!d.cle ? [formulaire()] : !p && d.pages.length > 1 ? [h('p', {}, 'Sur quelle page publier ?'), h('div', {class: 'actions'}, d.pages.map(x => h('button', {type: 'button', class: 'bouton', onclick: regler('page', null, x.id)}, iconePro('pouce'), x.nom)))] : !p ? [h('p', {}, 'La clé est enregistrée. Il reste un seul toucher.'), boutonsRelier()] : [
         h('p', {}, iconePro('ok'), ' Page : ', h('strong', {}, p.nom), p.ig_nom ? ' · Instagram : @' + p.ig_nom : ' · Instagram pas encore relié'),
         h('div', {class: 'actions'}, h('button', {type: 'button', class: 'bouton bouton-petit bouton-plein', onclick: regler(d.auto ? 'pause' : 'marche')}, iconePro(d.auto ? 'cadenas' : 'ok'), d.auto ? 'Mettre en pause' : 'Publier de nouveau'), h('button', {type: 'button', class: 'bouton bouton-petit', onclick: relier(true)}, iconePro('actualiser'), 'Relier encore'))]),
+      telegram(d.telegram),
       d.dernieres.length ? h('details', {open: true}, h('summary', {}, 'Dernières publications'), ...d.dernieres.map(x => h('div', {class: 'entreprise-agent'}, h('strong', {}, (NOM[x.reseau] || x.reseau) + ' · ' + (x.titre || GENRE[x.genre] || '')), h('span', {}, ETAT[x.statut] + (x.erreur ? ' : ' + x.erreur : '')), h('span', {class: 'meta'}, quand(x.le)), x.statut === 'publiee' && x.reseau === 'facebook' && /^[\d_]+$/.test(x.post || '') ? lien('https://www.facebook.com/' + x.post, 'oeil', 'Voir') : ''))) : null,
       d.cle ? h('button', {type: 'button', class: 'bouton bouton-petit', onclick: regler('oublier', 'Effacer la clé Facebook ? L’agent s’arrêtera.')}, iconePro('corbeille'), 'Effacer la clé') : null].filter(Boolean));
   }
   charger(); return z;
 }
 // Ventes sans compte, publicités du jour, catalogue pour les plateformes, et ce que chaque canal rapporte
-const CANAUX = {whatsapp: ['bulle', 'WhatsApp'], facebook: ['pouce', 'Facebook'], instagram: ['photo', 'Instagram'], tiktok: ['musique', 'TikTok'], annonces: ['liste', 'Petites annonces'], google: ['loupe', 'Google'], pinterest: ['image', 'Pinterest'], site: ['globe', 'Site direct']};
+const CANAUX = {whatsapp: ['bulle', 'WhatsApp'], facebook: ['pouce', 'Facebook'], instagram: ['photo', 'Instagram'], tiktok: ['musique', 'TikTok'], telegram: ['partage', 'Telegram'], annonces: ['liste', 'Petites annonces'], google: ['loupe', 'Google'], pinterest: ['image', 'Pinterest'], site: ['globe', 'Site direct']};
 function blocVentes() {
   const z = h('div', {class: 'pile'}, h('p', {class: 'meta'}, 'Chargement…')), FLUX = 'https://enwpmycfpbuavyvihiov.supabase.co/functions/v1/flux';
   const copier = async (t, m) => { try { await navigator.clipboard.writeText(t); toast(m); } catch (e) { toast('Copie impossible sur ce téléphone'); } };
@@ -4435,10 +4476,11 @@ function blocVentes() {
     const mots = {nouvelle: 'j’ai bien reçu votre réservation : ' + r.titre + '.', acceptee: 'votre produit est disponible : ' + r.titre + '. Voici comment payer :', commandee: 'votre colis est en route.'}[r.statut] || 'à propos de votre réservation : ' + r.titre + '.';
     const b = (a, ico, t, plein, q) => h('button', {type: 'button', class: 'bouton bouton-petit' + (plein ? ' bouton-plein' : ''), onclick: () => dire(a, q)}, iconePro(ico), t);
     const adresse = [r.nom, r.adresse, r.pays, r.telephone].filter(Boolean).join('\n');
-    return h('article', {class: 'carte pile'}, h('div', {class: 'bloc-tete'}, h('strong', {}, 'n° ' + r.numero + ' · ' + r.titre), h('span', {class: 'pastille-resume'}, E[r.statut])),
+    return h('article', {class: 'carte pile'}, h('div', {class: 'bloc-tete'}, h('strong', {}, 'n° ' + r.numero + ' · ' + r.titre), h('span', {class: 'pastille-resume'}, r.vendeur && r.statut === 'nouvelle' && r.valide_makciss_le ? 'Chez le vendeur' : E[r.statut])),
+      r.vendeur ? h('p', {}, iconePro('boutique'), ' Vendeur : ', h('strong', {}, r.vendeur), h('span', {class: 'meta'}, r.valide_vendeur_le ? ' · confirmée totalement' : r.valide_makciss_le ? ' · vous avez confirmé, il doit confirmer' : ' · 1. vous confirmez, 2. il confirme')) : null,
       h('p', {class: 'meta'}, r.quantite + ' × · ' + argent(r.total, r.devise) + (r.cout ? ' · coût CJ ' + argent(r.cout, 'EUR') : '') + ' · venu de ' + (CANAUX[r.canal] || CANAUX.site)[1]), r.nom ? h('p', {style: 'white-space:pre-line;overflow-wrap:anywhere'}, adresse) : null, r.note ? h('p', {}, '« ' + r.note + ' »') : null, r.statut === 'payee' && r.cj_ordre ? h('div', {class: 'carte-paiement'}, h('p', {}, iconePro('ok'), h('strong', {}, ' Commande prête chez CJ')), h('p', {}, 'Numéro CJ : ' + r.cj_ordre + ' (MAK-' + r.numero + '). L’adresse est déjà remplie : il reste à la payer.'), h('a', {class: 'bouton bouton-petit bouton-plein', href: 'https://www.cjdropshipping.com/', target: '_blank', rel: 'noopener'}, iconePro('billet'), 'Payer chez CJ')) : r.sku && r.statut === 'payee' ? h('p', {}, h('strong', {}, (r.cj_etat === 'en_cours' ? 'L’agent prépare la commande chez CJ : ' : 'À commander chez CJ : ') + r.sku), r.variante ? ' · ' + r.variante : '') : null, ['payee', 'commandee'].includes(r.statut) ? suivi : null, m,
       h('div', {class: 'actions'}, tel && !['refusee', 'annulee'].includes(r.statut) ? h('a', {class: 'bouton bouton-petit', href: 'https://wa.me/' + tel + '?text=' + encodeURIComponent('Bonjour ' + r.nom + ', c’est MAKCISS CAPITAL, ' + mots + ' ' + lien), target: '_blank', rel: 'noopener'}, iconePro('bulle'), 'Lui écrire') : null,
-        ...(r.statut === 'nouvelle' ? [b('accepter', 'ok', 'Accepter', 1), b('refuser', 'croix', 'Refuser', 0, 'Refuser cette réservation ?')] : r.statut === 'acceptee' ? [b('payee', 'billet', 'Argent reçu', 1, 'L’argent est vraiment sur votre compte ?'), b('refuser', 'croix', 'Annuler', 0, 'Annuler ?')] : r.statut === 'paiement_declare' ? [b('payee', 'billet', 'Argent reçu', 1, 'L’argent est vraiment sur votre compte ?'), b('non_recu', 'alerte', 'Rien reçu')] :
+        ...(r.vendeur ? (r.statut !== 'nouvelle' ? [] : [r.valide_makciss_le ? null : b('accepter', 'ok', 'Je confirme ma part', 1), b('refuser', 'croix', 'Refuser', 0, 'Refuser cette réservation ?')]) : r.statut === 'nouvelle' ? [b('accepter', 'ok', 'Accepter', 1), b('refuser', 'croix', 'Refuser', 0, 'Refuser cette réservation ?')] : r.statut === 'acceptee' ? [b('payee', 'billet', 'Argent reçu', 1, 'L’argent est vraiment sur votre compte ?'), b('refuser', 'croix', 'Annuler', 0, 'Annuler ?')] : r.statut === 'paiement_declare' ? [b('payee', 'billet', 'Argent reçu', 1, 'L’argent est vraiment sur votre compte ?'), b('non_recu', 'alerte', 'Rien reçu')] :
           r.statut === 'payee' ? [h('button', {type: 'button', class: 'bouton bouton-petit', onclick: () => copier(adresse, 'Adresse copiée')}, iconePro('liste'), 'Copier l’adresse'), r.sku ? h('button', {type: 'button', class: 'bouton bouton-petit', onclick: () => { copier(r.sku, 'Référence copiée : collez-la dans la recherche CJ'); window.open('https://www.cjdropshipping.com/', '_blank', 'noopener'); }}, iconePro('loupe'), 'Trouver chez CJ') : null, b('commandee', 'camion', 'C’est commandé', 1, 'Avez-vous commandé et payé le produit ?')] : r.statut === 'commandee' ? [b('commandee', 'camion', 'Enregistrer le suivi'), b('livree', 'ok', 'Colis reçu', 1, 'Le client a bien reçu son colis ?')] : [])));
   }
   function publicite(a) {

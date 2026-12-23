@@ -750,3 +750,4 @@ main:has(.assist){padding-bottom:0}
 .rubrique svg{width:1.2rem;height:1.2rem;flex:none;color:var(--accent)}.rubrique span:nth-of-type(1){flex:1}
 .sect-prive{scroll-margin-top:8rem}
 .sect-corps>.carte{border:0;padding:0}.sect-corps>.carte>.bloc-tete:first-child>h2{display:none}
+.case-accord{display:flex!important;gap:.7rem;align-items:flex-start;font-weight:400!important}.case-accord input{width:1.4rem!important;height:1.4rem;flex:none;margin-top:.15rem}

@@ -541,7 +541,17 @@ f"""{tete("Dites-nous ce que vous cherchez", "Un produit, une quantité, un budg
 
 PAGES["vendre.html"] = ("Vendre — MAKCISS CAPITAL",
 "Devenez vendeur partenaire : vous gardez votre stock, nous vous amenons des acheteurs du monde entier, contre une commission sur les ventes réelles.",
-f"""{tete("Votre boutique, ouverte au monde entier", "Publiez vos produits, recevez les demandes des acheteurs et les achats publics de votre secteur. Vous gardez votre stock, vos prix et votre livraison.", BOUTONS_DEMANDE)}
+f"""{tete("Vos produits, nos clients", "Vous gardez vos produits, vos prix et votre livraison. Nos agents font la publicité et prennent les commandes. Vous payez une commission seulement quand le client est livré.", '<div class="boutons"><a class="bouton bouton-plein" href="app.html#inscription-vendeur">Ouvrir ma boutique gratuite</a></div>')}
+<section class="section section-claire">
+  <div class="contenu">
+    <h2 class="titre-centre">Comment ça se passe</h2>
+    <ol class="etapes-pro">
+      <li><span class="etape-num">1</span>{pro("photo", 30)}<strong>Vous publiez</strong><span>Une photo, un prix avec livraison, une quantité. Nous vérifions votre identité.</span></li>
+      <li><span class="etape-num">2</span>{pro("porte-voix", 30)}<strong>Vous nous autorisez</strong><span>Une case à cocher. Nos agents font alors des vidéos et des publications, sans rien vous demander à payer.</span></li>
+      <li><span class="etape-num">3</span>{pro("camion", 30)}<strong>Vous confirmez et livrez</strong><span>Vous recevez la commande sur votre téléphone. Le client vous paie, vous envoyez.</span></li>
+    </ol>
+  </div>
+</section>
 <section class="section">
   <div class="contenu">
     <div class="ligne-titre"><h2>Vos outils de vendeur</h2><a class="lien-fort" href="app.html#inscription-vendeur">Créer ma boutique</a></div>
@@ -602,16 +612,15 @@ f"""{tete("Votre boutique, ouverte au monde entier", "Publiez vos produits, rece
   <div class="contenu duo">
     <div class="prose">
       <h2>Notre commission</h2>
-      <p>Elle est fixée dans l’accord signé avec vous, avant la première mise en relation. Elle n’est due que sur les ventes réellement payées, après retours et remboursements.</p>
+      <p>5 % du prix d’une vente livrée, avec la formule gratuite. Rien à payer si vous ne vendez pas.</p>
       <p>Inscription gratuite. L’abonnement Pro est facultatif.</p>
-      <div class="encadre">Nous ne transmettons jamais vos coordonnées à un acheteur sans accord signé.</div>
     </div>
     <div class="questions">
       <h2 style="margin-bottom:1rem">Questions fréquentes</h2>
       <details><summary>Dois-je changer mes prix ?</summary><p>Non. Vous fixez vos prix. Nous vous signalons seulement s’ils sont éloignés de ce que les acheteurs proposent.</p></details>
       <details><summary>Qui livre ?</summary><p>Vous, ou votre transporteur habituel. Vous indiquez vos délais et vos coûts de livraison.</p></details>
       <details><summary>Quels produits sont refusés ?</summary><p>Les produits illégaux, contrefaits, dangereux ou dont l’origine ne peut pas être prouvée.</p></details>
-      <details><summary>Mes produits seront-ils publiés sur les réseaux ?</summary><p>Seulement si vous l’acceptez. Chaque publication est validée avant de sortir.</p></details>
+      <details><summary>Mes produits seront-ils publiés sur les réseaux ?</summary><p>Seulement si vous l’acceptez, en cochant la case dans votre espace. Vous pouvez arrêter quand vous voulez.</p></details>
     </div>
   </div>
 </section>

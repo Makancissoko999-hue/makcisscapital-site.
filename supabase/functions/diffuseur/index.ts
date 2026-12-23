@@ -59,17 +59,34 @@ async function publier(d: O, page: O): Promise<string> {
   const essais = vi ? 30 : 10; for (let i = 0; i < essais; i++) { const s = await graph("/" + c.id, { fields: "status_code", access_token: page.jeton }); if (s.status_code === "FINISHED") break; if (s.status_code === "ERROR" || i === essais - 1) throw new Refus("Instagram n’a pas accepté la publication", true); await pause(3000); }
   return (await graph("/" + page.ig + "/media_publish", { creation_id: c.id, access_token: page.jeton }, "POST")).id;
 }
+// Telegram : le même contenu part dans le canal du fondateur. Le robot n'écrit qu'à ce canal.
+async function telegram(methode: string, corps: O): Promise<O> {
+  const t = await secret("telegram"); if (!t) throw new Error("absent");
+  const r = await fetch("https://api.telegram.org/bot" + t.jeton + "/" + methode, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ chat_id: t.canal, ...corps }), signal: AbortSignal.timeout(40000) }).catch(() => null);
+  const d = await r?.json().catch(() => null); if (!d?.ok) throw new Error(String(d?.description ?? "Telegram ne répond pas").slice(0, 150)); return d.result;
+}
+async function versTelegram(d: O) {
+  if (!await secret("telegram")) return; const texte = String(d.texte).replaceAll("?s=facebook", "?s=telegram").slice(0, 1000), v = await videoDe(d); let maj: O;
+  try { const m = v ? await telegram("sendVideo", { video: v.url, caption: texte, supports_streaming: true }) : d.image ? await telegram("sendPhoto", { photo: d.image, caption: texte }) : await telegram("sendMessage", { text: texte }); maj = { telegram_post: String(m.message_id) }; }
+  catch (e) { maj = { telegram_erreur: (e as Error).message }; }
+  await sb.from("diffusions").update(maj).eq("id", d.id);
+}
 Deno.serve(async (req) => {
   if (req.method === "GET") return relier(new URL(req.url));
   if (req.method !== "POST") return new Response("Méthode refusée", { status: 405 });
   const { data: s } = await sb.from("prive_config").select("valeur").eq("cle", "push_secret").single();
   if (!s?.valeur || req.headers.get("x-makciss-secret") !== s.valeur) return new Response("Refusé", { status: 401 });
+  const demande = await req.json().catch(() => ({}));
+  if (demande.verifier === "telegram") {
+    try { await telegram("sendMessage", { text: "MAKCISS CAPITAL\n\nAquí llegan nuestros productos nuevos.\nVoici nos nouveaux produits.\n\nhttps://makcisscapital.com/catalogue.html?s=telegram" }); await sb.rpc("telegram_note", { p_etat: "ok" }); return Response.json({ ok: true }); }
+    catch (e) { const m = (e as Error).message; await sb.rpc("telegram_note", { p_etat: "echec", p_erreur: m }); return Response.json({ erreur: m }); }
+  }
   const page = await secret("meta_page"); if (!page?.jeton) return Response.json({ attente: "page non reliée" });
   const { data: file, error } = await sb.rpc("diffuseur_prendre"); if (error) return Response.json({ erreur: error.message }, { status: 500 });
   const out: O[] = [];
   for (const d of file ?? []) {
     let r: O; try { r = { statut: "publiee", post: await publier(d, page) }; } catch (e) { const f = e as Refus; r = { statut: f.sur === true ? "refusee" : "incertaine", erreur: String(f.message).slice(0, 220) }; }
-    await sb.rpc("diffuseur_rendre", { p_id: d.id, p_resultat: r }); out.push({ reseau: d.reseau, ...r });
+    await sb.rpc("diffuseur_rendre", { p_id: d.id, p_resultat: r }); if (r.statut === "publiee" && d.reseau === "facebook") await versTelegram(d); out.push({ reseau: d.reseau, ...r });
   }
   return Response.json({ publies: out });
 });
