@@ -759,6 +759,9 @@ f"""{tete("Collaborons", "Vous avez quelque chose à vendre, à transporter, à 
     <div class="grille-deux">
       <div class="prose">
         <p><a class="bouton bouton-plein" href="app.html#inscription-partenaire">{pro("accord", 20)} Créer un compte partenaire</a></p>
+        <h2>Vous faites des vidéos ?</h2>
+        <p>Choisissez un produit, filmez-le, publiez avec votre lien. Vous touchez la commission du vendeur sur chaque vente payée et livrée.</p>
+        <p><a class="bouton bouton-ligne" href="app.html#createurs">{pro("film", 20)} Devenir créateur</a></p>
         <h2>Ce que nous apportons</h2>
         <ul>
           <li>Des vendeurs et des livreurs dont l’identité est contrôlée.</li>

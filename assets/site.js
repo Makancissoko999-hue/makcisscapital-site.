@@ -1,5 +1,7 @@
 // Lien d'invitation venu d'une page publique : on le garde pour l'inscription
 try { var codeInv = new URLSearchParams(location.search).get('invite'); if (codeInv && /^[A-Za-z0-9]{5,12}$/.test(codeInv)) localStorage.setItem('mk-invite', codeInv.toUpperCase()); } catch (e) {}
+// Lien d'un créateur : gardé 30 jours sur ce téléphone, seulement pour ce produit
+var codeCreateur = null; try { var qc = new URLSearchParams(location.search), cc = qc.get('c'), pc = qc.get('id'); if (/^[0-9a-f]{10}$/.test(cc || '') && /^[0-9a-f-]{36}$/.test(pc || '')) { var mc = JSON.parse(localStorage.getItem('mk-createur') || '{}'); if (!mc[pc] || mc[pc].code !== cc) codeCreateur = cc; mc[pc] = {code: cc, le: Date.now()}; localStorage.setItem('mk-createur', JSON.stringify(mc)); } } catch (e) {}
 (function () {
   // Menu mobile
   var bouton = document.querySelector('.menu-bouton');
@@ -279,7 +281,7 @@ try { var codeInv = new URLSearchParams(location.search).get('invite'); if (code
     var tot = el('p', 'fiche-prix'); var fr = 0, calc = function () { tot.textContent = 'Total : ' + prixNet(Math.max(1, +f.quantite.value || 1) * p.prix + fr, p.devise) + ', livraison comprise'; }; if (p.livraison) p.livraison.then(function (d) { fr = p.vendeur_type === 'proprietaire' ? 0 : Number(d.prix) || 0; calc(); }); f.quantite.addEventListener('input', calc); f.appendChild(tot); calc(); f.appendChild(b); f.appendChild(m);
     f.addEventListener('submit', function (e) {
       e.preventDefault(); var d = {}; new FormData(f).forEach(function (v, n) { d[n] = v; }); d.accord = k.checked; d.produit = p.id; d.canal = canal; b.disabled = true; m.textContent = '';
-      sb.rpc('reserver_produit', {p: d}).then(function (r) { if (r.error) { b.disabled = false; m.textContent = r.error.message; return; } var lu = new URLSearchParams(location.search).get('l') || document.documentElement.getAttribute('data-langue'); location.href = 'reservation.html' + (lu ? '?l=' + encodeURIComponent(lu) : '') + '#' + r.data; });
+      sb.rpc('reserver_produit', {p: d}).then(function (r) { if (r.error) { b.disabled = false; m.textContent = r.error.message; return; } var lu = new URLSearchParams(location.search).get('l') || document.documentElement.getAttribute('data-langue'); var va = function () { location.href = 'reservation.html' + (lu ? '?l=' + encodeURIComponent(lu) : '') + '#' + r.data; }, cv = null; try { cv = JSON.parse(localStorage.getItem('mk-createur') || '{}')[p.id]; } catch (x) {} if (cv && Date.now() - cv.le < 2592e6) sb.rpc('createur_attribuer', {p_code: cv.code, p_reservation: r.data}).then(va, va); else va(); });
     });
     place.replaceWith(f);
     var ga = document.getElementById('garantie'); if (ga) ga.textContent = p.vendeur_type !== 'proprietaire' ? 'Vendu et livré par ce vendeur vérifié. MAKCISS CAPITAL confirme, puis le vendeur confirme. Vous payez seulement après ; vous avez 14 jours après réception pour changer d’avis.' : 'Vendu par MAKCISS CAPITAL. Vous payez seulement après notre confirmation. Livré par transporteur ; vous avez 14 jours après réception pour changer d’avis.';
@@ -356,7 +358,7 @@ try { var codeInv = new URLSearchParams(location.search).get('invite'); if (code
       var partage = boutonsPartage(fiche.getAttribute('data-id') ? location.origin + location.pathname : location.origin + '/produit.html?id=' + p.id, p.titre + ', ' + prixNet(p.prix, p.devise) + ' sur MAKCISS CAPITAL');
       var desc = el('p', 'fiche-description', p.description || ''); if (p.description) info.appendChild(desc);
       var lg = window.MakLangue && window.MakLangue.langue; if (lg === 'es') sbf.rpc('produit_traduit', {p_id: p.id, p_langue: lg}).then(function (r) { if (!r.data) return; partage.dire(r.data.titre + ', ' + prixNet(p.prix, p.devise) + ' en MAKCISS CAPITAL'); info.querySelector('h1').textContent = r.data.titre; document.title = r.data.titre + ' — MAKCISS CAPITAL'; desc.textContent = r.data.description + '\n\nEnvío incluido a España. Tienes 14 días desde la recepción para cambiar de opinión.'; });
-      var canal = new URLSearchParams(location.search).get('s') || 'site'; if (canal !== 'site') sbf.rpc('visite_canal', {p_produit: p.id, p_canal: canal}).then(function () {});
+      var canal = new URLSearchParams(location.search).get('s') || 'site'; if (codeCreateur) sbf.rpc('createur_clic', {p_code: codeCreateur}).then(function () {}); if (canal !== 'site') sbf.rpc('visite_canal', {p_produit: p.id, p_canal: canal}).then(function () {});
       var actions = el('div', 'boutons');
       // Produit vendu par MAKCISS : réservation avec un compte, rien à payer avant l'accord
       sbf.rpc('vente_directe', {p_produit: p.id}).then(function (r) { if (r.data !== true) return;
