@@ -21,6 +21,27 @@ async function canalTikTok(cle: string): Promise<O> {
   }
   throw new Refus("le compte TikTok makcisscapital n’est pas relié dans Buffer", true);
 }
+// Le deuxième compte (MG) : reconnu par son numéro Buffer, donc son nom peut changer sans rien casser
+async function canalMG(cle: string): Promise<O> {
+  const { data: m } = await sb.rpc("buffer_mg"), a = await buffer(cle, "query { account { organizations { id } } }");
+  for (const o of a.account?.organizations ?? []) {
+    const c = await buffer(cle, "query($o: OrganizationId!) { channels(input: { organizationId: $o }) { id name displayName service isDisconnected isLocked } }", { o: o.id });
+    const t = (c.channels ?? []).find((x: O) => String(x.service).toLowerCase() === "tiktok" && (m?.canal_id ? x.id === m.canal_id : x.name === m?.nom));
+    if (t) { if (t.isDisconnected || t.isLocked) throw new Refus("le compte TikTok MG est déconnecté dans Buffer : reconnectez-le", true); await sb.rpc("buffer_mg_note", { p: { canal_id: t.id, nom: t.name } }); return t; }
+  }
+  throw new Refus("le compte TikTok MG n’est pas relié dans Buffer", true);
+}
+async function publierMG(cle: string): Promise<O> {
+  const { data: x } = await sb.rpc("tiktok_mg_suivant"); if (!x) return { attente: true };
+  let canal: O; try { canal = await canalMG(cle); } catch (e) { const f = e as Refus; if (f.sur) await sb.rpc("buffer_mg_note", { p: { etat: "echec", erreur: f.message } }); return { erreur: f.message }; }
+  const films: O[] = await fetch("https://makcisscapital.com/data/videos-ia.json", { signal: AbortSignal.timeout(12000) }).then((r) => r.json()).catch(() => []);
+  const v = films.find((f) => f.type === "produit" && f.langue === x.langue && f.produit_id === x.produit && String(f.id).endsWith("-" + centimes(x.prix) + "-v2-" + x.langue)); if (!v) return { attente: "vidéo pas prête" };
+  const url = "https://makcisscapital.com/" + v.video, t = await fetch(url, { method: "HEAD", signal: AbortSignal.timeout(12000) }).catch(() => null); if (!t?.ok) return { attente: "vidéo pas en ligne" };
+  const { data: res } = await sb.rpc("tiktok_mg_reserver", { p_produit: x.produit, p_langue: x.langue }); if (!res?.id) return { attente: "déjà pris" };
+  const r = await envoyer(cle, canal.id, res.texte, url); await sb.rpc("tiktok_rendre", { p_id: res.id, p: r });
+  if (r.buffer_id) { await new Promise((k) => setTimeout(k, 20000)); return { envoi: r, suivi: await suivre(cle, { id: res.id, buffer_id: r.buffer_id }) }; }
+  return { envoi: r };
+}
 const centimes = (p: unknown) => String(Math.round(Number(p) * 100));
 Deno.serve(async (req) => {
   if (req.method !== "POST") return new Response("Méthode refusée", { status: 405 });
@@ -31,6 +52,7 @@ Deno.serve(async (req) => {
     try { const c = await canalTikTok(cle); await sb.rpc("buffer_note", { p: { etat: "ok", canal: c.displayName || c.name, erreur: null } }); await sb.rpc("tiktok_agent_note", { p_statut: "ok", p_texte: "TikTok relié. Une vidéo par jour, vers 18 h 41." }); return Response.json({ ok: true }); }
     catch (e) { const m = (e as Error).message; await sb.rpc("buffer_note", { p: { etat: "echec", erreur: m } }); return Response.json({ erreur: m }); }
   }
+  if (demande.compte === "mg") return Response.json(await publierMG(cle));
   // 1. Les vidéos déjà confiées à Buffer : TikTok les a-t-il vraiment publiées ?
   const out: O[] = [], { data: suivis } = await sb.from("tiktok_envois").select("id,buffer_id").eq("statut", "en_envoi").not("buffer_id", "is", null);
   for (const e of suivis ?? []) out.push(await suivre(cle, e));
@@ -42,17 +64,19 @@ Deno.serve(async (req) => {
     const url = "https://makcisscapital.com/" + v.video, t = await fetch(url, { method: "HEAD", signal: AbortSignal.timeout(12000) }).catch(() => null); if (!t?.ok) continue;
     let canal: O; try { canal = await canalTikTok(cle); } catch (e) { const f = e as Refus; if (f.sur) await sb.rpc("buffer_note", { p: { etat: "echec", erreur: f.message } }); return Response.json({ erreur: f.message }); }
     const { data: id } = await sb.rpc("tiktok_reserver", { p_produit: x.produit, p_texte: x.texte }); if (!id) break;
-    let r: O;
-    try {
-      const d = await buffer(cle, "mutation($t: String!, $c: ChannelId!, $u: String!) { createPost(input: { text: $t, channelId: $c, schedulingType: automatic, mode: shareNow, needsApproval: false, metadata: { tiktok: { isAiGenerated: true, isBrandOrganic: true } }, assets: [{ video: { url: $u } }] }) { __typename ... on PostActionSuccess { post { id } } ... on MutationError { message } } }", { t: x.texte, c: canal.id, u: url });
-      const p = d.createPost?.post; r = p?.id ? { buffer_id: p.id } : { statut: "refusee", erreur: String(d.createPost?.message ?? "refus de Buffer").slice(0, 200) };
-    } catch (e) { const f = e as Refus; r = { statut: f.sur ? "refusee" : "incertaine", erreur: f.message }; }
+    const r = await envoyer(cle, canal.id, x.texte, url);
     await sb.rpc("tiktok_rendre", { p_id: id, p: r }); out.push({ envoi: r });
     if (r.buffer_id) { await new Promise((k) => setTimeout(k, 20000)); out.push(await suivre(cle, { id, buffer_id: r.buffer_id })); }
     break;
   }
   return Response.json({ suivis: out });
 });
+async function envoyer(cle: string, canal: string, texte: string, url: string): Promise<O> {
+  try {
+    const d = await buffer(cle, "mutation($t: String!, $c: ChannelId!, $u: String!) { createPost(input: { text: $t, channelId: $c, schedulingType: automatic, mode: shareNow, needsApproval: false, metadata: { tiktok: { isAiGenerated: true, isBrandOrganic: true } }, assets: [{ video: { url: $u } }] }) { __typename ... on PostActionSuccess { post { id } } ... on MutationError { message } } }", { t: texte, c: canal, u: url });
+    const p = d.createPost?.post; return p?.id ? { buffer_id: p.id } : { statut: "refusee", erreur: String(d.createPost?.message ?? "refus de Buffer").slice(0, 200) };
+  } catch (e) { const f = e as Refus; return { statut: f.sur ? "refusee" : "incertaine", erreur: f.message }; }
+}
 async function suivre(cle: string, e: O): Promise<O> {
   try {
     const p = (await buffer(cle, "query($i: PostId!) { post(input: { id: $i }) { id status externalLink error { message } } }", { i: e.buffer_id })).post;
