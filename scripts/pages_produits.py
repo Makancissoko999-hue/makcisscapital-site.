@@ -19,6 +19,7 @@ RACINE = Path(__file__).resolve().parent.parent
 MEMOIRE, DOSSIER = RACINE / "data" / "produits-pages.json", RACINE / "p"
 URL = os.environ.get("SUPABASE_URL", "https://enwpmycfpbuavyvihiov.supabase.co").rstrip("/")
 CLE = os.environ.get("SUPABASE_CLE_PUBLIQUE", "sb_publishable_SpeotWapYAw7NnPf1fwngw_2QrM_8Ei")
+PAYS = {"Espagne": "ES", "France": "FR", "Belgique": "BE", "Italie": "IT", "Portugal": "PT", "Allemagne": "DE"}
 UUID = re.compile(r"^[0-9a-f-]{36}$")
 
 
@@ -57,6 +58,13 @@ def une_page(p, langue):
                "offers": {"@type": "Offer", "price": prix, "priceCurrency": p["devise"], "itemCondition": "https://schema.org/NewCondition",
                           "availability": "https://schema.org/" + ("InStock" if (p.get("stock_disponible") is None or p["stock_disponible"] > 0) else "OutOfStock"),
                           "url": f"{site.SITE}/{fichier}", "seller": {"@type": "Organization", "name": p.get("vendeur_affiche") or "MAKCISS CAPITAL"}}}
+    if "Livraison comprise" in (p.get("description") or "") and p.get("pays_livraison"):  # seulement ce que la fiche promet vraiment
+        codes = [PAYS[x] for x in p["pays_livraison"] if x in PAYS]
+        if codes:
+            donnees["offers"]["shippingDetails"] = {"@type": "OfferShippingDetails", "shippingRate": {"@type": "MonetaryAmount", "value": 0, "currency": p["devise"]},
+                                                    "shippingDestination": [{"@type": "DefinedRegion", "addressCountry": c} for c in codes]}
+            if "14 jours après réception" in p["description"]:
+                donnees["offers"]["hasMerchantReturnPolicy"] = {"@type": "MerchantReturnPolicy", "applicableCountry": codes, "returnPolicyCategory": "https://schema.org/MerchantReturnFiniteReturnWindow", "merchantReturnDays": 14}
     corps = f"""<section class="section section-fiche">
   <div class="contenu">
     <p><a class="lien-fort" href="catalogue.html">‹ Retour au marché</a></p>

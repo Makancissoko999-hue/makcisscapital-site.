@@ -52,6 +52,8 @@ def main():
     # les pages produit utilisent les mêmes fichiers : on les réécrit depuis la mémoire, sans réseau
     subprocess.run([sys.executable, os.path.join(RACINE, "scripts", "pages_produits.py"), "--hors-ligne"], check=True, cwd=RACINE)
     subprocess.run([sys.executable, os.path.join(RACINE, "scripts", "pages_marches.py"), "--hors-ligne"], check=True, cwd=RACINE)
+    # dates du plan du site : la vraie date du dernier changement de chaque page
+    subprocess.run([sys.executable, os.path.join(RACINE, "scripts", "dates_pages.py")], check=True, cwd=RACINE)
     total = sum(os.path.getsize(os.path.join(RACINE, v)) for v in manifeste.values())
     print(f"{len(manifeste)} fichiers compressés ({total // 1024} Ko au total)")
 

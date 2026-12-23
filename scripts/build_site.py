@@ -862,6 +862,9 @@ f"""{tete("Confidentialité", "Ce que nous collectons, pourquoi, combien de temp
 </section>""")
 
 
+VIDES = ("produit.html", "boutique.html", "desinscription.html")
+
+
 def main():
     for fichier, (titre, description, corps) in PAGES.items():
         html = page(fichier, titre, description, corps)
@@ -870,8 +873,10 @@ def main():
             html = html.replace('<head>', '<head>\n<base href="/">', 1)
         if fichier in ("accord.html", "reservation.html", "dette.html"):  # page privée, ouverte seulement par son lien
             html = html.replace('<meta name="robots" content="index, follow">', '<meta name="robots" content="noindex, nofollow">')
+        if fichier in VIDES:  # vide sans numéro de produit ou de boutique : Google ne doit pas la proposer
+            html = html.replace('<meta name="robots" content="index, follow">', '<meta name="robots" content="noindex, follow">')
         (RACINE / fichier).write_text(html, encoding="utf-8")
-    pages_publiques = [f for f in PAGES if f not in ("404.html", "accord.html", "reservation.html", "dette.html")]
+    pages_publiques = [f for f in PAGES if f not in ("404.html", "accord.html", "reservation.html", "dette.html", *VIDES)]
     (RACINE / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(
         f'  <url><loc>{SITE}/{"" if f == "index.html" else f}</loc></url>\n' for f in pages_publiques) + '</urlset>\n', encoding="utf-8")
     (RACINE / "robots.txt").write_text(f"User-agent: *\nDisallow: /app.html\nDisallow: /data/\nDisallow: /agents/\nSitemap: {SITE}/sitemap.xml\nSitemap: {SITE}/sitemap-produits.xml\nSitemap: {SITE}/sitemap-marches.xml\n", encoding="utf-8")
