@@ -3,7 +3,7 @@ name: Cerveau des agents (IA libre)
 # L'Agent Juge contrôle les produits trouvés, avec une IA libre qui tourne ici : aucun quota, aucun abonnement.
 on:
   schedule:
-    - cron: "35 2,6,10,14,18,22 * * *"
+    - cron: "13 1-23/2 * * *"
   workflow_dispatch:
   push:
     branches: [main]

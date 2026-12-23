@@ -608,7 +608,7 @@ async function vueCatalogue(mode) {
         h('span', {class: 'meta'}, p.categorie + (p.pays_livraison.length ? ' · livre : ' + p.pays_livraison.join(', ') : ''))))),
       ...partenairesP.map(x => h('button', {class: 'produit produit-partenaire', type: 'button', 'aria-label': x.titre + ', vendu par ' + (x.partenaire_nom || 'un partenaire'), onclick: () => ouvrirPartenaire(x)}, h('div', {class: 'produit-image'}, x.image ? h('img', {src: x.image, alt: '', loading: 'lazy', decoding: 'async', referrerpolicy: 'no-referrer', onerror: ev => ev.target.replaceWith(sansPhoto(x))}) : sansPhoto(x), h('span', {class: 'badge-partenaire'}, '🤝 ' + (x.partenaire_nom || 'Partenaire'))),
         h('div', {class: 'produit-corps'}, h('h3', {}, x.titre), /^Vendu par /.test(x.description || '') ? h('span', {class: 'meta'}, x.description) : null, x.prix != null ? h('span', {class: 'prix'}, argent(x.prix, x.devise || 'EUR')) : null,
-          h('span', {class: 'meta'}, 'Publicité · Commander chez ' + (x.partenaire_nom || 'le partenaire') + ' ↗'), x.pays && x.pays.length ? h('span', {class: 'meta'}, 'Vend en : ' + x.pays.join(', ')) : null))),
+          h('span', {class: 'meta'}, /sur TikTok$/.test(x.partenaire_nom || '') ? 'Publicité · Acheter sur TikTok ↗ Paiement et livraison par TikTok Shop' : 'Publicité · Commander chez ' + (x.partenaire_nom || 'le partenaire') + ' ↗'), x.pays && x.pays.length ? h('span', {class: 'meta'}, 'Vend en : ' + x.pays.join(', ')) : null))),
       ...galerie.map(x => {
         const e = depuisGalerie(x);
         const image = h('div', {class: 'produit-image image-exemple'}, h('span', {class: 'ruban-exemple'}, 'EXEMPLE'), x.livrable ? h('span', {class: 'badge-livrable'}, '🚚 Livrable chez vous') : null, boutonPanierRapide(() => ajouterPanierDemo(e)));
@@ -2923,6 +2923,42 @@ async function vueCreateurs(onglet) {
 }
 
 // Espace privé : le fondateur voit chaque produit calculé et décide. Ouvrir = promettre la commission.
+// ---------- Vitrine TikTok : chaque produit du site mène au même produit dans la vitrine ----------
+function blocVitrineTikTok() {
+  const z = h('div', {class: 'pile'}, h('p', {class: 'meta'}, 'Chargement…')), num = x => Number(String(x || '').replace(/[^\d.,]/g, '').replace(',', '.')) || 0; let ouvert = false;
+  const agir = async (f, a, dit) => { const {error} = await sb.rpc(f, a); if (error) { toast(erreurLisible(error)); return false; } toast(dit); lire(); return true; };
+  const etape = (n, t) => h('li', {}, h('span', {class: 'chemin-num'}, String(n)), h('span', {}, t));
+  const nb = (n, t) => h('div', {class: 'accueil-chiffre'}, h('strong', {}, String(n)), h('span', {}, t));
+  function carte(x) {
+    const lien = h('input', {type: 'text', required: true, maxlength: 1500, placeholder: 'Collez le lien du produit', 'aria-label': 'Lien TikTok de ' + x.titre});
+    const prix = h('input', {inputmode: 'decimal', required: true, value: String(x.prix || '').replace('.', ','), 'aria-label': 'Prix'}), com = h('input', {inputmode: 'decimal', value: x.commission == null ? '' : String(x.commission).replace('.', ','), 'aria-label': 'Commission'}), stock = h('input', {inputmode: 'numeric', required: true, value: x.stock ?? '', 'aria-label': 'Stock'});
+    return h('article', {class: 'carte offre-createur'}, h('div', {class: 'offre-tete'}, x.image ? h('img', {src: x.image, alt: '', loading: 'lazy'}) : null, h('div', {}, h('strong', {}, x.titre), h('p', {class: 'meta'}, argent(x.prix, x.devise) + (x.commission != null ? ' · commission annoncée ' + argent(x.commission, 'EUR') : '')), h('p', {}, h('span', {class: 'etat ' + (x.statut === 'publie' && x.direct ? 'etat-service' : 'etat-construction')}, x.statut !== 'publie' ? 'Retiré du site' : x.direct ? 'Lien direct' : 'Passe par votre profil')))),
+      x.statut === 'publie' ? h('form', {class: 'form', onsubmit: ev => { ev.preventDefault(); agir('vitrine_tiktok_lien', {p_id: x.id, p_lien: lien.value}, 'Lien direct en place'); }}, h('div', {class: 'actions'}, lien, h('button', {class: 'bouton bouton-petit bouton-plein', type: 'submit'}, iconePro('ok'), x.direct ? 'Changer' : 'Relier'))) : null,
+      h('details', {}, h('summary', {}, 'Revoir le prix ou retirer'), h('form', {class: 'form', onsubmit: ev => { ev.preventDefault(); agir('vitrine_tiktok_revoir', {p_id: x.id, p_prix: num(prix.value), p_commission: com.value.trim() ? num(com.value) : null, p_stock: Math.round(num(stock.value))}, 'Prix revu'); }}, h('label', {}, 'Prix vu sur TikTok', prix), h('label', {}, 'Commission', com), h('label', {}, 'Stock', stock),
+        h('div', {class: 'actions'}, h('button', {class: 'bouton bouton-petit bouton-plein', type: 'submit'}, 'C’est vérifié'), x.statut === 'publie' ? h('button', {class: 'bouton bouton-petit bouton-danger', type: 'button', onclick: () => confirm('Retirer ce produit du site ?') && agir('vitrine_tiktok_retirer', {p_id: x.id}, 'Retiré')}, 'Retirer') : null))));
+  }
+  function ajouter() {
+    const c = (n, t, a = {}) => h('label', {}, t, h('input', {name: n, required: true, ...a})), m = h('div'), b = h('button', {class: 'bouton bouton-plein', type: 'submit'}, iconePro('plus'), 'Vérifier et publier');
+    return h('form', {class: 'form', onsubmit: async ev => { ev.preventDefault(); const f = new FormData(ev.target), photo = f.get('photo'); b.disabled = true; m.replaceChildren();
+      try {
+        if (!photo || !photo.size) throw new Error('Ajoutez la photo du produit');
+        const chemin = moi.id + '/partenaire-tiktok-' + Date.now() + '.jpg', {error: e1} = await sb.storage.from('produits').upload(chemin, await compresser(photo), {contentType: 'image/jpeg'}); if (e1) throw e1;
+        const {error} = await sb.rpc('vitrine_tiktok_ajouter', {p: {lien: f.get('lien'), titre: f.get('titre'), vendeur: f.get('vendeur'), prix: String(num(f.get('prix'))), commission: String(num(f.get('commission'))), stock: String(Math.round(num(f.get('stock')))), image: photoPublique(chemin)}}); if (error) { sb.storage.from('produits').remove([chemin]); throw error; }
+        toast('Publié sur le site'); ouvert = true; lire();
+      } catch (e) { b.disabled = false; m.replaceChildren(alerte(erreurLisible(e))); } }},
+      c('lien', 'Lien du produit', {maxlength: 1500, placeholder: 'https://…tiktok.com/…'}), c('titre', 'Nom du produit', {maxlength: 120}), c('vendeur', 'Vendeur', {maxlength: 60}), c('prix', 'Prix en euros', {inputmode: 'decimal'}), c('commission', 'Commission en euros', {inputmode: 'decimal'}), c('stock', 'Stock', {inputmode: 'numeric'}), c('photo', 'Photo du produit', {type: 'file', accept: 'image/*'}), m, b);
+  }
+  async function lire() {
+    const {data: d, error} = await sb.rpc('vitrine_tiktok_tableau'); if (error) return z.replaceChildren(alerte(erreurLisible(error))); if (!d) return z.replaceChildren();
+    const l = d.produits, en = l.filter(x => x.statut === 'publie'), sans = en.filter(x => !x.direct), avec = en.filter(x => x.direct), hors = l.filter(x => x.statut !== 'publie'), groupe = (t, g) => g.length ? [h('h3', {}, t + ' (' + g.length + ')'), ...g.map(carte)] : [];
+    z.replaceChildren(h('div', {class: 'accueil-chiffres'}, nb(en.length, 'sur le site'), nb(avec.length, 'lien direct'), nb(sans.length, 'à relier')), d.agent ? h('p', {class: 'meta'}, d.agent) : '',
+      h('div', {class: 'carte pile'}, h('strong', {}, iconePro('partage'), ' Relier un produit'), h('ol', {class: 'cj-etapes'}, etape(1, 'Dans TikTok, ouvrez votre vitrine, puis le produit.'), etape(2, 'Touchez Partager, puis Copier le lien.'), etape(3, 'Collez-le ici, sous le même produit.'))),
+      h('div', {class: 'carte pile'}, h('strong', {}, iconePro('portefeuille'), ' Comment vous êtes payé'), h('p', {}, 'Produits TikTok : le client paie chez TikTok, le vendeur livre, et TikTok verse votre commission sur votre compte TikTok.'), h('p', {}, 'Vos produits : le client paie sur votre site. L’argent arrive chez vous, puis vous payez le fournisseur.'), h('a', {class: 'bouton bouton-petit bouton-ligne', href: '#prive/carte'}, 'Ouvrir le paiement par carte')),
+      h('details', {open: ouvert || null}, h('summary', {}, 'Ajouter un nouveau produit de ma vitrine'), ajouter()), ...groupe('À relier', sans), ...groupe('Lien direct en place', avec), ...groupe('Retirés du site', hors));
+  }
+  lire(); return z;
+}
+
 async function blocCreateursFondateur(bloc) {
   const {data: d, error} = await sb.rpc('createurs_tableau'); if (error) return bloc.replaceChildren(alerte(erreurLisible(error)));
   const agir = async (id, a, pct) => { const {error: e} = await sb.rpc('createurs_offre_action', {p_id: id, p_action: a, p_pct: pct ?? null}); if (e) toast(erreurLisible(e)); return !e; };
@@ -4668,7 +4704,7 @@ function blocAides() {
   };
   charger(); return z;
 }
-const SECTION_COURTE = {createurs: 'Créateurs : produits et vidéos', reseaux: 'Mes réseaux : Facebook et Instagram', chaine: 'La chaîne des agents', marche: 'Tableau du marché', occasions: 'Radars, Académie, Exécution', gardien: 'Gardien : sécurité des commandes', tiktok: 'TikTok automatique', regles: 'Règles et monétisation', agents: 'Mes 1000 agents', finances: 'Mes finances', origine: 'D’où vient l’argent (pour la banque)', carte: 'Carte, Apple Pay et Google Pay', resultats: 'Résultats des agents', mission: 'Mission 1020 ventes', caisse: 'Caisse : tout ce qui passe', tournee: 'Ma tournée des commerces', radars: 'Radars VIP', entreprise: 'Mon entreprise', ventes: 'Ventes et publicités', cj: 'Produits CJ (vente sans stock)', besoins: 'Ce que les gens cherchent', aides: 'Aides demandées', assistance: 'Assistance : questions des membres', confiance: 'Confiance des comptes', entreprises: 'Entreprises à vérifier', revenus: 'Centre des revenus (sans stock)', tvmembres: 'Vidéos MAKCISS TV à valider', signalements: 'Signalements', videos: 'Vidéos et affiches de l’IA', materiel: 'Matériel confié : trouver l’acheteur', prospection: 'Prospection : commerces et livraison', boutiques: 'Boutiques partenaires (vente sans stock)', negociateur: 'Affaires du Négociateur', argent: 'Argent', identites: 'Identités à contrôler', produits: 'Produits à valider', reglages: 'Agents', missions: 'Missions des agents aujourd’hui', plan: 'À refaire chaque jour', plateformes: 'Mes plateformes', chemin: 'Vers le premier revenu'};
+const SECTION_COURTE = {vitrine: 'Ma vitrine TikTok sur le site', createurs: 'Créateurs : produits et vidéos', reseaux: 'Mes réseaux : Facebook et Instagram', chaine: 'La chaîne des agents', marche: 'Tableau du marché', occasions: 'Radars, Académie, Exécution', gardien: 'Gardien : sécurité des commandes', tiktok: 'TikTok automatique', regles: 'Règles et monétisation', agents: 'Mes 1000 agents', finances: 'Mes finances', origine: 'D’où vient l’argent (pour la banque)', carte: 'Carte, Apple Pay et Google Pay', resultats: 'Résultats des agents', mission: 'Mission 1020 ventes', caisse: 'Caisse : tout ce qui passe', tournee: 'Ma tournée des commerces', radars: 'Radars VIP', entreprise: 'Mon entreprise', ventes: 'Ventes et publicités', cj: 'Produits CJ (vente sans stock)', besoins: 'Ce que les gens cherchent', aides: 'Aides demandées', assistance: 'Assistance : questions des membres', confiance: 'Confiance des comptes', entreprises: 'Entreprises à vérifier', revenus: 'Centre des revenus (sans stock)', tvmembres: 'Vidéos MAKCISS TV à valider', signalements: 'Signalements', videos: 'Vidéos et affiches de l’IA', materiel: 'Matériel confié : trouver l’acheteur', prospection: 'Prospection : commerces et livraison', boutiques: 'Boutiques partenaires (vente sans stock)', negociateur: 'Affaires du Négociateur', argent: 'Argent', identites: 'Identités à contrôler', produits: 'Produits à valider', reglages: 'Agents', missions: 'Missions des agents aujourd’hui', plan: 'À refaire chaque jour', plateformes: 'Mes plateformes', chemin: 'Vers le premier revenu'};
 const idSection = t => 'sect-' + t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
 // ---------- Vidéos et affiches fabriquées par l'IA : le fondateur publie en un toucher ----------
@@ -5309,6 +5345,7 @@ async function vuePrive(cible) {
     ...section('Alertes des agents', 'alerte', alertes),
     ...section('Mes réseaux : Facebook et Instagram', 'argent', blocReseaux()),
     ...section('Ventes et publicités', 'argent', blocVentes()),
+    ...section('Ma vitrine TikTok sur le site', 'argent', blocVitrineTikTok()),
     ...section('Produits CJ (vente sans stock)', 'argent', blocCJ()),
     ...section('Centre des revenus (sans stock)', 'argent', blocRevenus()),
     ...section('Argent', 'argent', argentBloc),
