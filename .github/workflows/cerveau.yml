@@ -40,8 +40,10 @@ jobs:
         env: {GH_TOKEN: "${{ github.token }}"}
         run: |
           mkdir -p ia/bin && cd ia
-          gh release download --repo ggml-org/llama.cpp --pattern '*bin-ubuntu-x64.tar.gz' -O l.tgz || gh release download --repo ggml-org/llama.cpp --pattern '*bin-ubuntu-x64.zip' -O l.zip
-          [ -f l.tgz ] && tar xzf l.tgz -C bin || unzip -q l.zip -d bin; rm -f l.tgz l.zip
+          # dernière version qui contient bien le programme pour processeur Linux
+          U=$(gh api 'repos/ggml-org/llama.cpp/releases?per_page=15' --jq '[.[].assets[]|select(.name|test("ubuntu(-[0-9.]+)?-x64(-cpu)?\\.(tar\\.gz|zip)$|ubuntu-cpu-x64"))|.browser_download_url][0] // ""')
+          [ -n "$U" ] || { gh api 'repos/ggml-org/llama.cpp/releases?per_page=2' --jq '.[].assets[].name' | grep -i -E "ubuntu|linux"; exit 1; }
+          echo "$U"; curl -fsSL --retry 4 -o l "$U"; case "$U" in *.zip) unzip -q l -d bin;; *) tar xzf l -C bin;; esac; rm -f l
           H=https://huggingface.co/Qwen/Qwen3-VL-8B-Instruct-GGUF/resolve/main
           curl -fsSL --retry 4 -o m.gguf $H/Qwen3VL-8B-Instruct-Q4_K_M.gguf
           curl -fsSL --retry 4 -o v.gguf $H/mmproj-Qwen3VL-8B-Instruct-F16.gguf
