@@ -6,6 +6,8 @@ const FAMILLES = ["rangement", "cuisine", "sac", "linge", "decoration", "jardin"
 export const DANGER = /(?<![\p{L}\d])(electr[\p{L}\d]*|électr[\p{L}\d]*|eléctr[\p{L}\d]*|batter[\p{L}\d]*|pile|pilas?|volts?|\d+\s?v|\d+\s?w|\d+\s?mah|usb|led|charg(er|eur|ing|ador)[\p{L}\d]*|heating|heater|chauff[\p{L}\d]*|calefac[\p{L}\d]*|hair dryer|sèche-cheveux|lips?|lipstick|gloss|skin|cosmeti[\p{L}\d]*|cosmét[\p{L}\d]*|makeup|acne|lotion|baby|babies|bébés?|bebés?|kids?|child[\p{L}\d]*|enfants?|niñ[oa]s?|toys?|jouets?|juguetes?|knife|knives|couteaux?|cuchillos?|laser|weapon|medical|médical[\p{L}\d]*|supplement[\p{L}\d]*|vitamin[\p{L}\d]*|sexy?|erotic|helmet|casque|tobacco|vape|gas|gaz|lighter|briquet|candle|bougie|mask|respirator|ladder|échelle|escalera|climbing|taps?|faucets?|robinets?|grifos?|hot water|eau chaude|agua caliente|blower|souffleur|dryer|motor\p{L}*|moteurs?|appliance|duvets?|bedding|pillowcases?|housse de couette|funda nórdica)(?![\p{L}\d])/iu;
 // La fiche d'origine trahit un appareil électrique, même si le nom n'en parle pas
 export const ELECTRIQUE = /(?<![\p{L}\d])(electric(al|ity)?|volts?|voltage|watts?|wattage|\d+\s?(v|w|hz|mah)|batter(y|ies)|rechargeable|usb|plug[- ]in|power (cord|supply|plug)|heating element|instant(aneous)? hot)(?![\p{L}\d])/iu;
+const RANGE = /(storage|organi[sz]er|basket|hamper|rangement|bo[iî]te|panier|caja|cesta|cesto)/i, CONTENU = /(?<![\p{L}\d])(jouets?|juguetes?|toys?|duvets?|bedding|pillowcases?|housses? de couette|fundas? nórdicas?)(?![\p{L}\d])/giu;
+const CUIT = /(frying pan|\bpans?\b|cookware|poêle|casserole|sartén|sartenes|cazuela)/i, CHALEUR = /(?<![\p{L}\d])chauff(e|ent|er|age)(?![\p{L}\d])/giu;
 const PROMESSE = /(garanti|garantiz|certifi|meilleur|mejor (del|precio|calidad)|n°\s?1|écolog|ecológ|biodégrad|biodegrad|antibact|hypoallerg|hipoalerg|sans danger|100\s?%|gratuit|gratis|à vie|de por vida|indestruct|professionnel|profesional)/i;
 const MOTS = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, twelve: 12, fifteen: 15, twenty: 20, single: 1, double: 2, triple: 3, pair: 2 };
 const nombres = (t) => (String(t).replace(/(\d)[\s\u202f\u00a0](?=\d{3}\b)/g, "$1").match(/\d+(?:[.,]\d+)?/g) || []).map((n) => String(parseFloat(n.replace(",", "."))));
@@ -18,7 +20,9 @@ export function controler(f, source) {
   const tout = [f.titre_fr, f.titre_es, f.description_fr, f.description_es].join(" "), permis = nombresSource(source);
   const invente = nombres(tout).find((n) => !permis.has(n)); if (invente) return "chiffre absent de la fiche du fournisseur : " + invente;
   const p = tout.match(PROMESSE); if (p) return "promesse sans preuve : " + p[0];
-  const d = tout.match(DANGER); if (d) return "famille réservée : " + d[0];
+  // Le nom du produit reste strict. Dans la description, on accepte seulement ce qu'une boîte peut contenir et la chaleur d'une poêle
+  const noms = [f.titre_fr, f.titre_es, String(source).slice(0, 200)].join(" "), usage = RANGE.test(noms) ? CONTENU : CUIT.test(noms) ? CHALEUR : null;
+  const d = [f.titre_fr, f.titre_es].join(" ").match(DANGER) || (usage ? tout.replace(usage, " ") : tout).match(DANGER); if (d) return "famille réservée : " + d[0];
   if (/https?:|www\.|@|dropship|\bcj\b/i.test(tout)) return "adresse ou nom du fournisseur dans le texte";
   return null;
 }
