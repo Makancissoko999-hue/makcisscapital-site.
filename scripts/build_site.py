@@ -332,8 +332,8 @@ f"""<section class="heros heros-marche heros-sobre heros-pro">
       <h1>Achetez, vendez et livrez partout dans le monde.</h1>
       <p class="chapeau">MAKCISS CAPITAL met en relation acheteurs, vendeurs, fournisseurs, usines, collaborateurs et livreurs vérifiés. Vous discutez directement, vous payez directement, la livraison est suivie.</p>
       <div class="boutons boutons-heros">
-        <a class="bouton bouton-blanc" href="app.html#inscription">{pro("personne", 20)} Créer mon compte gratuit</a>
-        <a class="bouton bouton-contour" href="app.html">{pro("sortie", 20)} Se connecter</a>
+        <a class="bouton bouton-blanc" href="catalogue.html">{pro("chariot", 20)} Voir les produits</a>
+        <a class="bouton bouton-contour" href="app.html#inscription">{pro("personne", 20)} Créer mon compte gratuit</a>
       </div>
       <ul class="heros-faits">
         <li>{pro("bouclier", 18)} Identités vérifiées</li>
@@ -341,6 +341,15 @@ f"""<section class="heros heros-marche heros-sobre heros-pro">
         <li>{pro("globe", 18)} Français, español, English</li>
       </ul>
     </div>
+  </div>
+</section>
+
+<section class="section section-produits-accueil">
+  <div class="contenu">
+    <h2 class="titre-centre">Nos produits, livrés chez vous.</h2>
+    <p class="sous-centre">Prix avec livraison. Réservez sans compte et sans payer maintenant.</p>
+    <div id="vrais-produits" class="grille-publique" data-max="4" aria-live="polite"></div>
+    <p class="boutons boutons-centre"><a class="bouton bouton-plein" href="catalogue.html">Voir tous les produits</a></p>
   </div>
 </section>
 
@@ -400,21 +409,27 @@ def pro_grille(taille=22):
 
 
 PAGES["catalogue.html"] = ("Catalogue — MAKCISS CAPITAL",
-"Bienvenue sur MAKCISS CAPITAL : un aperçu du marché mondial. Créez votre compte gratuit pour voir tous les produits, chercher et commander.",
+"Bienvenue sur MAKCISS CAPITAL : des produits pour la maison, livraison comprise. Réservez sans compte et sans payer maintenant.",
 f"""<section class="heros heros-sobre heros-pro heros-catalogue">
   <div class="contenu">
     <div>
       <p class="sur-titre">{pro("globe", 18)} Bienvenue sur MAKCISS CAPITAL</p>
       <h1>Nos produits, livrés chez vous.</h1>
       <p class="chapeau">Le prix comprend la livraison. Réservez sans compte et sans payer maintenant : nous confirmons d’abord que le produit est disponible.</p>
-      <div class="boutons boutons-heros">
-        <a class="bouton bouton-blanc" href="app.html#inscription">{pro("personne", 20)} Créer mon compte gratuit</a>
-        <a class="bouton bouton-contour" href="app.html">{pro("sortie", 20)} Se connecter</a>
-      </div>
     </div>
   </div>
 </section>
 <section class="section"><div class="contenu"><div id="vrais-produits" class="grille-publique" aria-live="polite"></div></div></section>
+<section class="section section-claire">
+  <div class="contenu">
+    <h2 class="titre-centre">Comment acheter</h2>
+    <ol class="etapes-pro">
+      <li><span class="etape-num">1</span>{pro("chariot", 30)}<strong>Réservez</strong><span>Choisissez un produit et donnez votre adresse. Vous ne payez rien.</span></li>
+      <li><span class="etape-num">2</span>{pro("bouclier", 30)}<strong>Nous confirmons</strong><span>Nous vérifions le stock, puis nous vous disons comment payer.</span></li>
+      <li><span class="etape-num">3</span>{pro("camion", 30)}<strong>Vous recevez</strong><span>Après votre paiement, le colis part. Vous avez 14 jours après réception pour changer d’avis.</span></li>
+    </ol>
+  </div>
+</section>
 <section class="section section-une"><div class="contenu" id="cat-une"></div></section>
 <section class="section section-apercu" id="exemples" hidden>
   <div class="contenu">

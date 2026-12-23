@@ -539,7 +539,7 @@ try { var codeInv = new URLSearchParams(location.search).get('invite'); if (code
   if (vrais && window.supabase && window.MAKCISS_CONFIG) {
     var sbV = sbPublic(), montrer = function () { var x = document.getElementById('exemples'); if (x) x.hidden = false; };
     sbV.from('produits').select('id,titre,prix,devise,unite,photos,pays_livraison').eq('statut', 'publie').order('cree_le', {ascending: false}).limit(60).then(function (r) {
-      var l = chezMoiDabord(r.data || []); vrais.innerHTML = ''; l.forEach(function (p) { vrais.appendChild(carteVraie(sbV, p)); }); if (l.length < 6) montrer();
+      var l = chezMoiDabord(r.data || []); vrais.innerHTML = ''; var mx = +vrais.getAttribute('data-max') || 60; l.slice(0, mx).forEach(function (p) { vrais.appendChild(carteVraie(sbV, p)); }); if (!l.length && mx < 60) vrais.closest('section').hidden = true; if (l.length < 6) montrer();
     }, montrer);
   }
   if (vit) {

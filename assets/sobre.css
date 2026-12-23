@@ -197,3 +197,7 @@
 
 .marche-liste{list-style:none;margin:0;padding:0}.marche-liste li{padding:.7rem 0;border-top:1px solid #E3E6EF;overflow-wrap:anywhere}.marche-ligne{display:grid;gap:.2rem}.marche-nombre{font-size:2rem;color:#1B2150}
 .commerce-liste li{display:grid;grid-template-columns:auto 1fr;gap:.9rem;align-items:start}.commerce-liste div{display:grid;gap:.15rem}.commerce-liste{margin-bottom:1.5rem}.dette-ligne{display:flex;justify-content:space-between;gap:1rem;border-top:1px solid #E3E6EF;padding-top:.6rem;margin:.4rem 0}
+/* Parcours client : les produits d'abord, en-tête du catalogue court */
+.boutons-centre{justify-content:center;margin-top:1.4rem}
+.heros.heros-catalogue .contenu{padding-block:1.8rem!important}
+.heros.heros-catalogue{padding-block:0!important}
