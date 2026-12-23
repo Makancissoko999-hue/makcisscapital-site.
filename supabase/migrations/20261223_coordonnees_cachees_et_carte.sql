@@ -1,0 +1,3 @@
+-- Appliquée le 23/12/2026 (texte complet dans supabase_migrations.schema_migrations, nom coordonnees_cachees_et_carte).
+-- voir_paiement : coordonnées données seulement au client accepté, à sa demande, 3 jours. Stripe : essai obligatoire, clé réelle limitée (rk_live_),
+-- signature, montant, devise et référence contrôlés, une seule vente par événement (stripe_confirmer), aucun retrait ni remboursement possible.
