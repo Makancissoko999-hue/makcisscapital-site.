@@ -44,6 +44,10 @@ jobs:
           pip install -q "numpy<2" mediapipe==0.10.21 opencv-python-headless==4.10.0.84 onnxruntime==1.20.1 librosa imageio imageio-ffmpeg filetype cython setuptools tqdm scipy scikit-image einops pillow soundfile espeakng-loader phonemizer-fork colorlog
           pip install -q --no-deps kokoro-onnx==0.4.9
           python -c "import kokoro_onnx, mediapipe, onnxruntime, cv2, numpy; print(numpy.__version__)"
+      - name: Tout sur processeur simple
+        run: |
+          find ditto/core -name '*.py' -exec sed -i -E "s/device ?= ?[\"']cuda[\"']/device=\"cpu\"/; s/device: str = \"cuda\"/device: str = \"cpu\"/" {} +
+          grep -rnE "device ?(: str )?= ?[\"']cuda" ditto/core | grep -v "==" && exit 1 || true
       - name: Musique (Momentum, Beat Mekanik, CC BY 4.0)
         run: |
           mkdir -p presentateurs/musiques
