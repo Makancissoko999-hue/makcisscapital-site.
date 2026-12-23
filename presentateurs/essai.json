@@ -1,0 +1,40 @@
+{
+ "nom_fichier": "essai-1",
+ "qui": "lucia",
+ "nom": "Lucía",
+ "femme": true,
+ "langue": "es",
+ "visage": "lucia-11.jpg",
+ "produit": "4960d7e3-43db-4499-b550-b67e42640759",
+ "titre": "Cortador de verduras 16 en 1",
+ "prix": "34,90 €",
+ "musique": "momentum.mp3",
+ "credit": "Música: Momentum, Beat Mekanik (CC BY 4.0)",
+ "scenes": [
+  {
+   "plan": "face",
+   "dit": "¿Te cansa cortar verduras cada día? Mira esto."
+  },
+  {
+   "plan": "produit",
+   "photo": 0,
+   "dit": "Es un cortador dieciséis en uno. Corta, lamina y ralla.",
+   "ecrit": "Es un cortador 16 en 1. Corta, lamina y ralla."
+  },
+  {
+   "plan": "produit",
+   "photo": 1,
+   "dit": "Se usa a mano, sin electricidad."
+  },
+  {
+   "plan": "carte",
+   "dit": "Cuesta treinta y cuatro euros con noventa, con el envío incluido a España.",
+   "ecrit": "Cuesta 34,90 €, con el envío incluido a España."
+  },
+  {
+   "plan": "face",
+   "dit": "Resérvalo hoy en makciss capital punto com, sin pagar nada ahora.",
+   "ecrit": "Resérvalo hoy en makcisscapital.com, sin pagar nada ahora."
+  }
+ ]
+}

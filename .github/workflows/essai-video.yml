@@ -1,0 +1,64 @@
+name: Essai présentateurs - vidéo
+# Branche d'essai seulement. Ditto (Apache 2.0), MediaPipe (Apache 2.0), Kokoro (Apache 2.0). Rien n'est publié.
+on:
+  push:
+    branches: [essai-presentateur]
+    paths: ["presentateurs/essai.json", "presentateurs/*.py", ".github/workflows/essai-video.yml"]
+permissions:
+  contents: write
+concurrency: {group: essai-video, cancel-in-progress: true}
+jobs:
+  video:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: essai-presentateur}
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - uses: actions/cache@v4
+        id: m
+        with:
+          path: |
+            ditto
+            voix-modele
+          key: presentateur-modeles-2
+      - name: Modèles libres
+        if: steps.m.outputs.cache-hit != 'true'
+        run: |
+          git clone -q --depth 1 https://github.com/antgroup/ditto-talkinghead ditto && rm -rf ditto/.git
+          H=https://huggingface.co/digital-avatar/ditto-talkinghead/resolve/main
+          cd ditto && mkdir -p checkpoints/ditto_cfg checkpoints/ditto_pytorch/models checkpoints/ditto_pytorch/aux_models
+          curl -fsSL --retry 4 -o checkpoints/ditto_cfg/v0.4_hubert_cfg_pytorch.pkl $H/ditto_cfg/v0.4_hubert_cfg_pytorch.pkl
+          for f in appearance_extractor decoder lmdm_v0.4_hubert motion_extractor stitch_network warp_network; do curl -fsSL --retry 4 -o checkpoints/ditto_pytorch/models/$f.pth $H/ditto_pytorch/models/$f.pth; done
+          for f in face_landmarker.task hubert_streaming_fix_kv.onnx landmark203.onnx; do curl -fsSL --retry 4 -o checkpoints/ditto_pytorch/aux_models/$f $H/ditto_pytorch/aux_models/$f; done
+          # Processeur simple : calcul en précision normale
+          sed -i 's/dtype=torch.float16, enabled=True/dtype=torch.float16, enabled=self.device != "cpu"/' core/models/*.py
+          cd .. && mkdir -p voix-modele
+          for f in kokoro-v1.0.int8.onnx voices-v1.0.bin; do curl -fsSL --retry 4 -o voix-modele/$f https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/$f; done
+          du -sh ditto voix-modele
+      - name: Outils
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg tesseract-ocr libgl1 libegl1 libgles2 > /dev/null
+          pip install -q torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu
+          pip install -q "numpy<2" mediapipe==0.10.21 opencv-python-headless==4.10.0.84 onnxruntime==1.20.1 librosa imageio imageio-ffmpeg filetype cython setuptools tqdm scipy scikit-image einops pillow soundfile kokoro-onnx==0.4.9
+      - name: Musique (Momentum, Beat Mekanik, CC BY 4.0)
+        run: |
+          mkdir -p presentateurs/musiques
+          curl -fsSL -A "Mozilla/5.0" https://freemusicarchive.org/music/beat-mekanik/single/momentum-3 -o /tmp/p.html || true
+          U=$(python3 -c "
+          import re,html;t=html.unescape(open('/tmp/p.html').read()).replace('\\\\/','/').replace('\\/','/')
+          m=re.search(r'\"(?:fileUrl|playbackUrl)\":\"(https:[^\"]+)',t);print(m.group(1) if m else '')" || true)
+          echo "trouvé : $U"; [ -n "$U" ] && curl -fsSL -A "Mozilla/5.0" --retry 3 -o presentateurs/musiques/momentum.mp3 "$U" || true
+          ffprobe -v error -show_entries format=duration -of csv=p=0 presentateurs/musiques/momentum.mp3 || rm -f presentateurs/musiques/momentum.mp3
+      - name: Attendre le visage
+        run: |
+          V=$(python3 -c "import json;print(json.load(open('presentateurs/essai.json'))['visage'])")
+          for i in $(seq 1 90); do [ -f "presentateurs/visages/$V" ] && exit 0; sleep 60; git pull -q --rebase || true; done; exit 1
+      - name: Fabriquer
+        env: {VOIX_DIR: voix-modele}
+        run: python presentateurs/essai.py
+      - name: Ranger
+        run: |
+          git config user.name "Agents MAKCISS"; git config user.email "agents@makcisscapital.com"
+          git add presentateurs/resultats && git commit -qm "Essai : vidéo présentée" && for i in 1 2 3 4; do git pull --rebase -q && git push -q && exit 0; sleep 5; done
