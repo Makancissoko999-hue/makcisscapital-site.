@@ -1,6 +1,46 @@
 [
- {"id": "lucia", "nom": "Lucía", "langue": "es", "plateau": "cocina", "invite": "Photorealistic vertical television still, medium shot from the waist up, a fictional Spanish woman presenter aged 34, brown wavy shoulder-length hair, warm natural smile with lips closed, elegant navy blue blazer over a cream top, looking straight at the camera, holding a black handheld microphone at chest height well below her chin, her face fully visible and unobstructed, professional home shopping TV studio with a modern bright kitchen set, warm practical lights, soft key light, shallow depth of field, broadcast camera, natural skin texture, no text, no logo, empty space above the head"},
- {"id": "diego", "nom": "Diego", "langue": "es", "plateau": "taller", "invite": "Photorealistic vertical television still, medium shot from the waist up, a fictional Spanish man presenter aged 38, short dark hair, light trimmed beard, friendly confident smile with lips closed, dark blue shirt with rolled sleeves, looking straight at the camera, holding a black handheld microphone at chest height well below his chin, his face fully visible and unobstructed, professional TV studio set of a tidy modern workshop with wooden shelves and tools, warm lights, soft key light, shallow depth of field, broadcast camera, natural skin texture, no text, no logo, empty space above the head"},
- {"id": "aminata", "nom": "Aminata", "langue": "fr", "plateau": "plateau", "invite": "Photorealistic vertical television still, medium shot from the waist up, a fictional West African woman presenter aged 32, elegant braided hair tied back, warm natural smile with lips closed, tailored deep navy suit with a small gold brooch, looking straight at the camera, holding a black handheld microphone at chest height well below her chin, her face fully visible and unobstructed, modern television studio with navy blue panels, soft golden light lines and a large blurred dark screen behind, soft key light, shallow depth of field, broadcast camera, natural skin texture, no text, no logo, empty space above the head"},
- {"id": "malik", "nom": "Malik", "langue": "fr", "plateau": "salon", "invite": "Photorealistic vertical television still, medium shot from the waist up, a fictional French man presenter of African descent aged 36, short neat hair, clean shaven, friendly smile with lips closed, light grey blazer over a white t-shirt, looking straight at the camera, holding a black handheld microphone at chest height well below his chin, his face fully visible and unobstructed, professional TV studio set of a modern bright living room with sofa, plants and shelves, soft key light, shallow depth of field, broadcast camera, natural skin texture, no text, no logo, empty space above the head"}
+ {
+  "id": "lucia",
+  "nom": "Lucía",
+  "langue": "es",
+  "plateau": "cocina",
+  "invite": "Photorealistic vertical television still, medium shot from the waist up, a fictional Spanish woman presenter aged 34, brown wavy shoulder-length hair, warm natural smile with lips closed, elegant navy blue blazer over a cream top, looking straight at the camera, holding a black handheld microphone at chest height well below her chin, her face fully visible and unobstructed, professional home shopping TV studio with a modern bright kitchen set, warm practical lights, soft key light, shallow depth of field, broadcast camera, natural skin texture, no text, no logo, empty space above the head",
+  "visage": "lucia.jpg",
+  "empreinte": "83c229e7436888a7ad65e5a78a20712ca08caa3b1f9a7e46e9662921dab4f985",
+  "definitif": true,
+  "valide_par": "Mak, 23/12/2026"
+ },
+ {
+  "id": "diego",
+  "nom": "Diego",
+  "langue": "es",
+  "plateau": "taller",
+  "invite": "Photorealistic vertical television still, medium shot from the waist up, a fictional Spanish man presenter aged 38, short dark hair, light trimmed beard, friendly confident smile with lips closed, dark blue shirt with rolled sleeves, looking straight at the camera, holding a black handheld microphone at chest height well below his chin, his face fully visible and unobstructed, professional TV studio set of a tidy modern workshop with wooden shelves and tools, warm lights, soft key light, shallow depth of field, broadcast camera, natural skin texture, no text, no logo, empty space above the head",
+  "visage": "diego.jpg",
+  "empreinte": "f1c366e087eb9c292a7abbe6ae4d31b6e11646c14be51fcb9669a84f309c16ba",
+  "definitif": true,
+  "valide_par": "Mak, 23/12/2026"
+ },
+ {
+  "id": "aminata",
+  "nom": "Aminata",
+  "langue": "fr",
+  "plateau": "plateau",
+  "invite": "Photorealistic vertical television still, medium shot from the waist up, a fictional West African woman presenter aged 32, elegant braided hair tied back, warm natural smile with lips closed, tailored deep navy suit with a small gold brooch, looking straight at the camera, holding a black handheld microphone at chest height well below her chin, her face fully visible and unobstructed, modern television studio with navy blue panels, soft golden light lines and a large blurred dark screen behind, soft key light, shallow depth of field, broadcast camera, natural skin texture, no text, no logo, empty space above the head",
+  "visage": "aminata.jpg",
+  "empreinte": "b9fa8dfdf6b49599265bbcb4bc7de8987a00a8ce391a49fab702eadae24987b5",
+  "definitif": true,
+  "valide_par": "Mak, 23/12/2026"
+ },
+ {
+  "id": "malik",
+  "nom": "Malik",
+  "langue": "fr",
+  "plateau": "salon",
+  "invite": "Photorealistic vertical television still, medium shot from the waist up, a fictional French man presenter of African descent aged 36, short neat hair, clean shaven, friendly smile with lips closed, light grey blazer over a white t-shirt, looking straight at the camera, holding a black handheld microphone at chest height well below his chin, his face fully visible and unobstructed, professional TV studio set of a modern bright living room with sofa, plants and shelves, soft key light, shallow depth of field, broadcast camera, natural skin texture, no text, no logo, empty space above the head",
+  "visage": "malik.jpg",
+  "empreinte": "a93d3f40f86161b6979e051811b01ecbca08110571f0755a11f0b37325007510",
+  "definitif": true,
+  "valide_par": "Mak, 23/12/2026"
+ }
 ]
