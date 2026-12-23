@@ -3960,7 +3960,7 @@ function blocTournee() {
       i ? null : h('div', {class: 'actions'}, h('button', {type: 'button', class: 'bouton bouton-petit bouton-plein', onclick: () => noter(l, 'inscrit', true)}, iconePro('ok'), 'Inscrit'), h('button', {type: 'button', class: 'bouton bouton-petit', onclick: () => noter(l, 'interesse', true)}, iconePro('pouce'), 'Intéressé'), h('button', {type: 'button', class: 'bouton bouton-petit', onclick: () => noter(l, 'repasser', true)}, iconePro('actualiser'), 'Repasser'), h('button', {type: 'button', class: 'bouton bouton-petit', onclick: () => noter(l, 'non')}, iconePro('croix'), 'Non'), h('button', {type: 'button', class: 'bouton bouton-petit', onclick: () => noter(l, 'ferme')}, 'N’existe plus')));
   }
   async function charger() {
-    const {data: d, error} = await sb.rpc('tournee', ici ? {p_lat: ici[0], p_lon: ici[1]} : {}); if (error || !d) return z.replaceChildren(alerte(erreurLisible(error || {message: 'Réessayez dans un instant'})));
+    const {data: d, error} = await sb.rpc('tournee', ici ? {p_lat: ici[0], p_lon: ici[1]} : {}); if (error) return z.replaceChildren(alerte(erreurLisible(error))); if (!d) return z.replaceChildren(vide('Rien à afficher pour l’instant', 'Les données arrivent dès que l’agent a travaillé.'));
     z.replaceChildren(...[h('div', {class: 'stats'}, ...[[d.aujourdhui + ' / 3', 'visites aujourd’hui'], [d.vus, 'commerces vus'], [d.reste, 'encore à voir']].map(([n, t]) => h('div', {class: 'stat'}, h('strong', {}, String(n)), h('span', {}, t)))),
       h('button', {type: 'button', class: 'bouton', onclick: e => { if (!navigator.geolocation) return toast('Position indisponible'); e.currentTarget.disabled = true; const b = e.currentTarget; navigator.geolocation.getCurrentPosition(p => { ici = [p.coords.latitude, p.coords.longitude]; const J = ici[0] > 36.5 && ici[0] < 36.9 && ici[1] > -6.4 && ici[1] < -5.9; if (!J) { ici = null; b.disabled = false; return toast('Vous n’êtes pas à Jerez : la route part du centre'); } charger(); }, () => { b.disabled = false; toast('Autorisez la position dans le navigateur'); }, {timeout: 10000}); }}, iconePro('repere'), 'Partir d’où je suis'),
       ...(d.route.length ? d.route.slice(0, tout ? 8 : 3).map(etape) : [vide('La liste arrive', 'L’agent lit la carte de Jerez. Revenez dans quelques minutes.')]),
@@ -3975,7 +3975,7 @@ function blocRadars() {
   const z = h('div', {class: 'pile'}, h('p', {class: 'meta'}, 'Chargement…')), prixTxt = v => argent(v, 'EUR');
   const ES = {'Automobile et pièces': 'recambios o vehículos', 'Électronique': 'informática o material eléctrico', 'Maison et mobilier': 'mobiliario o artículos para el hogar', 'Machines et équipements': 'maquinaria o equipos', 'Matériaux de construction': 'materiales de construcción', 'Agroalimentaire': 'alimentación', 'Textile et mode': 'ropa de trabajo o textil', 'Agriculture et matières premières': 'productos agrícolas', 'Cosmétiques et beauté': 'productos de higiene'};
   async function charger() {
-    const {data: d, error} = await sb.rpc('radars_fondateur'); if (error || !d) return z.replaceChildren(alerte(erreurLisible(error || {message: 'Réessayez dans un instant'})));
+    const {data: d, error} = await sb.rpc('radars_fondateur'); if (error) return z.replaceChildren(alerte(erreurLisible(error))); if (!d) return z.replaceChildren(vide('Rien à afficher pour l’instant', 'Les données arrivent dès que l’agent a travaillé.'));
     const partage = r => { const es = r.p === 'ESP', lien = location.origin + '/radar-vip.html?s=' + encodeURIComponent(r.s) + '&p=' + r.p + '&c=whatsapp' + (es ? '&l=es' : ''), txt = es ? '¿Vende ' + (ES[r.s] || r.s) + '? Ahora mismo hay ' + r.n + ' compras públicas abiertas en España. Reciba gratis las nuevas en su email: ' + lien : 'Vous vendez dans ce secteur : ' + r.s + ' ? ' + r.n + ' achats publics sont ouverts en ce moment (' + r.fr + '). Recevez gratuitement les nouveaux par email : ' + lien;
       return h('div', {class: 'entreprise-ligne'}, h('span', {}, r.s + ' · ' + r.fr, h('small', {class: 'meta'}, ' · ' + r.n + ' ouverts' + (r.nv ? ', ' + r.nv + ' nouveau(x)' : ''))), h('button', {type: 'button', class: 'bouton bouton-petit bouton-plein', onclick: async () => { try { if (navigator.share) await navigator.share({text: txt}); else { await navigator.clipboard.writeText(txt); toast('Message copié : collez-le'); } } catch (e) {} }}, iconePro('partage'), 'Partager')); };
     const choisis = [...d.liste.filter(r => r.p === 'ESP'), ...d.liste.filter(r => r.p === 'FRA')], reste = d.liste.filter(r => r.p !== 'ESP' && r.p !== 'FRA'), m = h('div');
@@ -4014,7 +4014,7 @@ function blocAgents(aller) {
   }
   const ouvrir = (det, f) => { det.addEventListener('toggle', () => { if (det.open && !det.dataset.plein) { det.dataset.plein = 1; det.append(f()); } }); return det; };
   async function charger() {
-    const {data: d, error} = await sb.rpc('organisation_fondateur'); if (error || !d) return z.replaceChildren(alerte(erreurLisible(error || {message: 'Réessayez dans un instant'})));
+    const {data: d, error} = await sb.rpc('organisation_fondateur'); if (error) return z.replaceChildren(alerte(erreurLisible(error))); if (!d) return z.replaceChildren(vide('Rien à afficher pour l’instant', 'Les données arrivent dès que l’agent a travaillé.'));
     const c = d.compte;
     z.replaceChildren(h('div', {class: 'bloc-tete'}, h('h2', {}, iconePro('robot'), 'Mes 1000 agents'), h('span', {class: 'pastille-resume'}, d.arret ? 'À l’arrêt' : nb(c.actif) + ' au travail')),
       ...(d.arret ? [alerte('Arrêt d’urgence actif. Tout est arrêté, sauf la sécurité, les paiements et le contrôle du site. Les chiffres ci-dessous datent d’avant l’arrêt.')] : []),
@@ -4032,7 +4032,7 @@ function blocAgents(aller) {
 function blocFinances() {
   const z = h('div', {class: 'carte pile', id: idSection('Mes finances')}, h('p', {class: 'meta'}, 'Chargement…')), e = v => argent(v, 'EUR'), nb = v => Number(v || 0).toLocaleString(LOC);
   sb.rpc('finances_fondateur').then(({data: d, error}) => {
-    if (error || !d) return z.replaceChildren(alerte(erreurLisible(error || {message: 'Réessayez dans un instant'})));
+    if (error) return z.replaceChildren(alerte(erreurLisible(error))); if (!d) return z.replaceChildren(vide('Rien à afficher pour l’instant', 'Les données arrivent dès que l’agent a travaillé.'));
     const V = d.ventes, C = d.commandes, E = d.encaisse, D = d.depenses, li = (t, v) => h('div', {class: 'entreprise-ligne'}, h('span', {}, t), h('strong', {}, v));
     const barre = (t, v, but) => h('div', {}, h('p', {}, h('strong', {}, nb(v)), ' / ' + nb(but) + ' ventes · ' + t), h('div', {class: 'mission-barre', role: 'img', 'aria-label': v + ' / ' + but}, h('span', {style: 'width:' + Math.min(100, 100 * v / but) + '%'})));
     z.replaceChildren(h('div', {class: 'bloc-tete'}, h('h2', {}, iconePro('billet'), 'Mes finances'), h('span', {class: 'pastille-resume'}, nb(V.semaine) + ' / ' + nb(d.buts.semaine))),
@@ -4052,7 +4052,7 @@ function blocFinances() {
 function blocPerformances() {
   const z = h('div', {class: 'carte pile', id: idSection('Résultats des agents')}, h('p', {class: 'meta'}, 'Chargement…')), nb = v => Number(v || 0).toLocaleString(LOC);
   sb.rpc('performances_fondateur').then(({data: d, error}) => {
-    if (error || !d) return z.replaceChildren(alerte(erreurLisible(error || {message: 'Réessayez dans un instant'})));
+    if (error) return z.replaceChildren(alerte(erreurLisible(error))); if (!d) return z.replaceChildren(vide('Rien à afficher pour l’instant', 'Les données arrivent dès que l’agent a travaillé.'));
     const phrase = x => x.essais ? nb(x.essais) + ' essai(s) · ' + nb(x.signes) + ' réponse(s) ou visite(s) · ' + nb(x.gagnes) + ' gagné(s)' : nb(x.progres) + ' résultat(s) nouveau(x) en 7 jours';
     z.replaceChildren(h('div', {class: 'bloc-tete'}, h('h2', {}, iconePro('trophee'), 'Résultats des agents'), h('span', {class: 'pastille-resume'}, nb(d.depts.reduce((a, x) => a + Number(x.gagnes), 0)) + ' gagné(s)')),
       ...d.depts.map(x => h('div', {class: 'entreprise-agent'}, h('strong', {}, x.nom), h('span', {}, phrase(x)), h('span', {class: 'meta'}, nb(x.actifs) + ' au travail' + (x.alertes ? ' · ' + nb(x.alertes) + ' en alerte' : '')))),
@@ -4067,7 +4067,7 @@ function blocMission(aller) {
   const M = {intermediaire: ['accord', 'Intermédiaires', 'Un par marché : relient un acheteur et des vendeurs', 'Affaires du Négociateur'], recruteur: ['loupe', 'Chercheurs de vendeurs', 'Un par secteur et par pays', 'Affaires du Négociateur'], vendeur: ['porte-voix', 'Vendeurs de la boutique', 'Un par produit, par réseau et par façon de dire', 'Ventes et publicités']};
   const ANGLE = {question: 'une question', prix: 'le prix', confiance: 'la confiance', cadeau: 'le cadeau', neuf: 'le neuf', avis: 'demander l’avis', direct: 'le nom du produit'};
   sb.rpc('mission_fondateur').then(({data: d, error}) => {
-    if (error || !d) return z.replaceChildren(alerte(erreurLisible(error || {message: 'Réessayez dans un instant'})));
+    if (error) return z.replaceChildren(alerte(erreurLisible(error))); if (!d) return z.replaceChildren(vide('Rien à afficher pour l’instant', 'Les données arrivent dès que l’agent a travaillé.'));
     const B = d.brigade || {}, total = Object.values(B).reduce((a, x) => a + x.n, 0), max = Math.max(1, ...d.semaines.map(x => x.n));
     z.replaceChildren(h('div', {class: 'bloc-tete'}, h('h2', {}, iconePro('trophee'), 'Mission : 1 020 ventes par semaine'), h('span', {class: 'pastille-resume'}, nb(total) + ' agents de vente')),
       h('div', {class: 'entreprise-but'}, h('p', {}, h('strong', {}, nb(d.ventes)), ' vente(s) payée(s) cette semaine · prochain palier : ', h('strong', {}, nb(d.palier))), h('div', {class: 'mission-barre', role: 'img', 'aria-label': d.ventes + ' sur ' + d.palier}, h('span', {style: 'width:' + Math.min(100, 100 * d.ventes / d.palier) + '%'})),
@@ -4087,7 +4087,7 @@ function blocCaisse() {
   const z = h('div', {class: 'carte pile', id: idSection('Caisse : tout ce qui passe')}, h('p', {class: 'meta'}, 'Chargement…'));
   const G = {achat: 'chariot', reservation: 'etiquette', facture: 'recu', inscription: 'personne'}, F = [['', 'Tout'], ['achat', 'Achats'], ['facture', 'Commissions'], ['inscription', 'Inscriptions']]; let choix = '';
   sb.rpc('caisse_fondateur').then(({data: d, error}) => {
-    if (error || !d) return z.replaceChildren(alerte(erreurLisible(error || {message: 'Réessayez dans un instant'})));
+    if (error) return z.replaceChildren(alerte(erreurLisible(error))); if (!d) return z.replaceChildren(vide('Rien à afficher pour l’instant', 'Les données arrivent dès que l’agent a travaillé.'));
     const liste = h('div', {class: 'pile'}), barre = h('div', {class: 'cc-onglets'});
     const dessiner = () => { barre.replaceChildren(...F.map(([k, t]) => h('button', {type: 'button', class: 'cc-onglet' + (k === choix ? ' actif' : ''), onclick: () => { choix = k; dessiner(); }}, t)));
       const l = d.fil.filter(x => !choix || x.genre === choix || (choix === 'achat' && x.genre === 'reservation'));
@@ -4105,7 +4105,7 @@ function blocEntreprise(aller) {
   const z = h('div', {class: 'carte pile', id: idSection('Mon entreprise')}, h('p', {class: 'meta'}, 'Chargement…')), eur = v => argent(v, 'EUR');
   const ICO = {Direction: 'boussole', Finances: 'billet', Ventes: 'accord', 'Publicité': 'porte-voix', Recherche: 'loupe', 'Académie': 'livre', 'Contrôle': 'bouclier'};
   async function charger(ouvert) {
-    const {data: d, error} = await sb.rpc('entreprise_fondateur'); if (error || !d) return z.replaceChildren(alerte(erreurLisible(error || {message: 'Réessayez dans un instant'})));
+    const {data: d, error} = await sb.rpc('entreprise_fondateur'); if (error) return z.replaceChildren(alerte(erreurLisible(error))); if (!d) return z.replaceChildren(vide('Rien à afficher pour l’instant', 'Les données arrivent dès que l’agent a travaillé.'));
     const gens = d.services.flatMap(x => x.gens), actifs = gens.filter(g => g.actif).length, pct = d.depense ? Math.max(0, Math.min(100, Math.floor(100 * d.gagne / d.depense))) : 0, suivant = d.paliers.findIndex(p => !(p.but > 0 && p.fait >= p.but)), m = h('div');
     const f = h('form', {class: 'form', onsubmit: async e => {
         e.preventDefault(); const v = new FormData(f), n = Number(String(v.get('montant')).replace(/\s/g, '').replace(',', '.'));
