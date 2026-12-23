@@ -4847,6 +4847,24 @@ function blocRevenus() {
       if (error) return msg.replaceChildren(alerte(erreurLisible(error)));
       charger();
     };
+    // Awin : l'adresse du catalogue officiel, donnée une fois ; ensuite l'Agent Affiliation publie seul
+    const formAwin = () => {
+      const z = h('div', {class: 'pile'}, h('p', {class: 'meta'}, 'Chargement…')), etape = (n, ...x) => h('li', {}, h('span', {class: 'chemin-num'}, String(n)), h('span', {}, ...x));
+      const regler = (a, q) => async () => { if (q && !confirm(q)) return; const {error} = await sb.rpc('affiliation_regler', {p_action: a}); if (error) return toast(erreurLisible(error)); toast('Fait'); lire(); };
+      const bouton = (ic, t, f) => h('button', {type: 'button', class: 'bouton bouton-petit', onclick: f}, iconePro(ic), t);
+      async function lire() {
+        const {data: d, error} = await sb.rpc('affiliation_etat'); if (error) return z.replaceChildren(alerte(erreurLisible(error))); if (!d) return z.replaceChildren();
+        const f = d.flux, u = h('input', {type: 'password', autocomplete: 'off', required: true, maxlength: 3000, placeholder: 'https://productdata.awin.com/datafeed/…', 'aria-label': 'Adresse du catalogue Awin'}), m = h('div');
+        z.replaceChildren(...[h('div', {class: 'bloc-tete'}, h('strong', {}, iconePro('robot'), ' Agent Affiliation'), h('span', {class: 'pastille-resume'}, !f ? 'Attend le catalogue' : !f.auto ? 'En pause' : f.etat === 'ok' ? 'Automatique' : f.etat === 'echec' ? 'À corriger' : 'Premier passage bientôt')),
+          h('p', {class: 'aide'}, 'Toutes les 3 heures, il lit les catalogues des marques qui vous ont accepté. Il publie jusqu’à 40 nouveaux produits, met les prix à jour et retire ce qui n’existe plus.'),
+          f ? h('p', {}, d.enligne + ' produit(s) en ligne · ' + d.marques + ' marque(s)') : null, f && f.erreur ? alerte(f.erreur) : null,
+          f ? h('div', {class: 'actions'}, bouton(f.auto ? 'cadenas' : 'ok', f.auto ? 'Mettre en pause' : 'Relancer', regler(f.auto ? 'pause' : 'marche')), bouton('corbeille', 'Effacer l’adresse', regler('oublier', 'Effacer l’adresse du catalogue ? L’agent s’arrêtera.')))
+            : h('form', {class: 'form', onsubmit: async ev => { ev.preventDefault(); const {error: er} = await sb.rpc('affiliation_relier', {p_url: u.value}); if (er) return m.replaceChildren(alerte(erreurLisible(er))); u.value = ''; toast('Catalogue relié'); lire(); }},
+              h('ol', {class: 'cj-etapes'}, etape(1, 'Dans Awin, ouvrez « Toolbox », puis « Create-a-Feed ».'), etape(2, 'Choisissez vos marques et toutes les colonnes.'), etape(3, 'Choisissez CSV, virgule et gzip, puis copiez l’adresse.'), etape(4, 'Collez l’adresse ici. Elle contient une clé : ne l’envoyez dans aucun message.')),
+              u, m, h('button', {class: 'bouton bouton-plein', type: 'submit'}, iconePro('cadenas'), 'Relier le catalogue'))].filter(Boolean));
+      }
+      lire(); return z;
+    };
     // Temu : on colle un ou plusieurs textes de partage d'un coup, l'application retrouve les liens et les noms
     const formTemu = () => {
       const t = h('textarea', {rows: 6, placeholder: 'Collez ici le texte partagé par Temu. Vous pouvez en coller plusieurs à la suite.', 'aria-label': 'Textes partagés par Temu'}), l = h('div', {class: 'pile'}), m = h('div');
@@ -4891,7 +4909,7 @@ function blocRevenus() {
         statut !== 'inscrit' ? h('a', {class: 'bouton bouton-petit bouton-plein', href: p.inscrire, target: '_blank', rel: 'noopener'}, '📝 S’inscrire') : null,
         h('a', {class: 'bouton bouton-petit bouton-indigo', href: p.espace, target: '_blank', rel: 'noopener'}, '🔑 Mon espace'),
         statut !== 'inscrit' ? h('button', {class: 'bouton bouton-petit', type: 'button', onclick: marquer}, '✅ Je suis inscrit') : null),
-      p.code === 'cj-dropshipping' && statut === 'inscrit' ? h('a', {class: 'bouton bouton-plein', href: '#prive/cj'}, iconePro('boutique'), 'Choisir des produits CJ') : statut === 'inscrit' && e.partenaire_id ? h('details', {class: 'ajout-lien'}, h('summary', {}, '➕ Ajouter un produit à commission'), p.code === 'temu' ? formTemu() : formLien()) : null);
+      p.code === 'cj-dropshipping' && statut === 'inscrit' ? h('a', {class: 'bouton bouton-plein', href: '#prive/cj'}, iconePro('boutique'), 'Choisir des produits CJ') : statut === 'inscrit' && e.partenaire_id ? h('details', {class: 'ajout-lien'}, h('summary', {}, '➕ Ajouter un produit à commission'), p.code === 'temu' ? formTemu() : p.code === 'awin' ? h('div', {class: 'pile'}, formAwin(), h('details', {}, h('summary', {}, 'Ajouter un seul lien'), formLien())) : formLien()) : null);
   }
   charger();
   // Toutes les portes de revenus d'un coup d'œil : ce qui est dû et ce qui est encaissé, chaque monnaie à part

@@ -1,0 +1,26 @@
+name: Agent Affiliation (catalogues officiels)
+
+# Toutes les 3 heures : nouveaux produits des marques, prix à jour, produits disparus retirés.
+on:
+  schedule:
+    - cron: "17 */3 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["scripts/affiliation.mjs", ".github/workflows/affiliation.yml"]
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: affiliation
+  cancel-in-progress: false
+
+jobs:
+  affiliation:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - run: node scripts/affiliation.mjs
