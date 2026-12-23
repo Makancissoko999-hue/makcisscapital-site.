@@ -582,7 +582,7 @@ async function vueCatalogue(mode) {
     const {data, error} = await req;
     if (error) return liste.replaceChildren(alerte(error.message));
     if (gros) { noteEx.hidden = true; if (!data.length) return liste.replaceChildren(vide('Pas encore de produit en gros', 'Les produits des fournisseurs et des usines vérifiés apparaîtront ici.')); }
-    let reqP = sb.from('produits_partenaires').select('id,titre,prix,devise,image,categorie,partenaire_nom,pays').eq('statut', 'publie').eq('complet', true).order('maj_le', {ascending: false}).limit(60);
+    let reqP = sb.from('produits_partenaires').select('id,titre,description,prix,devise,image,categorie,partenaire_nom,pays').eq('statut', 'publie').eq('complet', true).order('maj_le', {ascending: false}).limit(60);
     // Les marques qui vendent dans le pays du membre ; il peut choisir un autre pays dans les filtres
     const paysP = paysF.value.trim() || moi.pays; if (paysP) reqP = reqP.or('pays.is.null,pays.cs.{"' + paysP.replace(/["\\{},()]/g, '') + '"}');
     if (cat.value) reqP = reqP.eq('rayon', cat.value);
@@ -607,7 +607,7 @@ async function vueCatalogue(mode) {
       h('div', {class: 'produit-corps'}, h('h3', {}, p.titre), h('span', {class: 'prix'}, argent(p.prix, p.devise), h('span', {class: 'meta'}, ' / ' + p.unite)), (p.quantite_min || 1) > 1 ? h('span', {class: 'badge-gros'}, 'En gros · min. ' + p.quantite_min + ' ' + p.unite) : null, remise(p) ? h('s', {class: 'prix-barre'}, argent(p.prix_barre, p.devise)) : null,
         h('span', {class: 'meta'}, p.categorie + (p.pays_livraison.length ? ' · livre : ' + p.pays_livraison.join(', ') : ''))))),
       ...partenairesP.map(x => h('button', {class: 'produit produit-partenaire', type: 'button', 'aria-label': x.titre + ', vendu par ' + (x.partenaire_nom || 'un partenaire'), onclick: () => ouvrirPartenaire(x)}, h('div', {class: 'produit-image'}, x.image ? h('img', {src: x.image, alt: '', loading: 'lazy', decoding: 'async', referrerpolicy: 'no-referrer', onerror: ev => ev.target.replaceWith(sansPhoto(x))}) : sansPhoto(x), h('span', {class: 'badge-partenaire'}, '🤝 ' + (x.partenaire_nom || 'Partenaire'))),
-        h('div', {class: 'produit-corps'}, h('h3', {}, x.titre), x.prix != null ? h('span', {class: 'prix'}, argent(x.prix, x.devise || 'EUR')) : null,
+        h('div', {class: 'produit-corps'}, h('h3', {}, x.titre), /^Vendu par /.test(x.description || '') ? h('span', {class: 'meta'}, x.description) : null, x.prix != null ? h('span', {class: 'prix'}, argent(x.prix, x.devise || 'EUR')) : null,
           h('span', {class: 'meta'}, 'Publicité · Commander chez ' + (x.partenaire_nom || 'le partenaire') + ' ↗'), x.pays && x.pays.length ? h('span', {class: 'meta'}, 'Vend en : ' + x.pays.join(', ')) : null))),
       ...galerie.map(x => {
         const e = depuisGalerie(x);

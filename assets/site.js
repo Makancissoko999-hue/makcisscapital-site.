@@ -233,11 +233,11 @@ var codeCreateur = null; try { var qc = new URLSearchParams(location.search), cc
       var a = el('a', 'carte-produit'); a.href = x.lien; a.target = '_blank'; a.rel = 'sponsored nofollow noopener';
       if (x.image && /^https:\/\//.test(x.image)) { var c = el('div', 'carte-produit-image'), i = el('img'); i.src = x.image; i.alt = ''; i.loading = 'lazy'; i.referrerPolicy = 'no-referrer'; i.onerror = function () { c.remove(); }; c.appendChild(i); a.appendChild(c); } else { var v = el('div', 'carte-produit-image carte-sans-photo'); v.appendChild(el('strong', null, x.partenaire_nom || 'Partenaire')); v.appendChild(el('span', null, 'Voir les photos chez ' + (x.partenaire_nom || 'le partenaire'))); a.appendChild(v); }
       var b = el('div', 'carte-produit-corps'); b.appendChild(el('p', 'meta', 'Publicité · ' + (x.partenaire_nom || 'Partenaire'))); b.appendChild(el('h3', null, x.titre));
-      if (x.prix != null) b.appendChild(el('p', 'prix', prixNet(x.prix, x.devise || 'EUR'))); if (x.pays && x.pays.length) b.appendChild(el('p', 'meta', 'Vend en : ' + x.pays.join(', '))); b.appendChild(el('p', 'lien-fort', 'Voir chez ' + (x.partenaire_nom || 'le partenaire'))); a.appendChild(b); return a;
+      if (x.prix != null) b.appendChild(el('p', 'prix', prixNet(x.prix, x.devise || 'EUR'))); if (x.pays && x.pays.length) b.appendChild(el('p', 'meta', 'Vend en : ' + x.pays.join(', '))); if (/^Vendu par /.test(x.description || '')) b.appendChild(el('p', 'meta', x.description)); b.appendChild(el('p', 'lien-fort', 'Voir chez ' + (x.partenaire_nom || 'le partenaire'))); a.appendChild(b); return a;
     }
     function lire(neuf) {
       var t = ++tour, mot = champ.value.trim().replace(/[%_,()*\\]/g, ' '); if (neuf) n = 0; plus.disabled = true;
-      var q = sb.from('produits_partenaires').select('id,titre,prix,devise,image,lien,partenaire_nom,pays').eq('statut', 'publie').eq('complet', true).order('maj_le', {ascending: false}).order('id').range(n, n + PAGE);
+      var q = sb.from('produits_partenaires').select('id,titre,description,prix,devise,image,lien,partenaire_nom,pays').eq('statut', 'publie').eq('complet', true).order('maj_le', {ascending: false}).order('id').range(n, n + PAGE);
       if (choix.value) q = q.or('pays.is.null,pays.cs.{"' + choix.value + '"}');
       if (mot.length > 1) q = q.ilike('titre', '%' + mot + '%');
       q.then(function (r) {
