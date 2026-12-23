@@ -388,7 +388,17 @@ f"""<section class="heros heros-marche heros-sobre heros-pro">
   </div>
 </section>
 
-{appel("Prêt à commencer ?", "Créez votre compte en une minute. C’est gratuit pour tout le monde.")}""")
+{appel("Prêt à commencer ?", "Créez votre compte en une minute. C’est gratuit pour tout le monde.")}
+
+<section class="section section-claire" id="temu" aria-labelledby="titre-temu">
+  <div class="contenu prose">
+    <p class="meta"><strong>Publicité</strong> · lien d’affilié</p>
+    <h2 id="titre-temu">Vous découvrez Temu ?</h2>
+    <p>Code Temu : <strong>rff529112</strong><br>À chercher dans l’application Temu : <strong>rfe818028</strong></p>
+    <p><a class="bouton" href="https://temu.to/k/epk5fgfll3b" target="_blank" rel="sponsored nofollow noopener">Ouvrir Temu</a></p>
+    <p class="meta">Si vous installez l’application ou commandez avec ce lien ou ce code, MAKCISS CAPITAL peut recevoir une commission. L’achat se fait chez Temu, avec ses prix, ses conditions et son service client.</p>
+  </div>
+</section>""")
 
 def puces_categories():
     tout = f'<button class="cat-puce" type="button" data-cat="" aria-pressed="true"><span class="cat-puce-icone" aria-hidden="true">{pro_grille(22)}</span><span>Tout</span></button>'
