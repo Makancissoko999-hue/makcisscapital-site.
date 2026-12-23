@@ -734,3 +734,19 @@ main:has(.assist){padding-bottom:0}
 
 .chaine{list-style:none;margin:0;padding:0;display:grid;gap:.25rem}.chaine-etape{display:grid;grid-template-columns:2rem 1fr auto;gap:.7rem;align-items:center;padding:.55rem 0;border-bottom:1px solid #E6E8F0}.chaine-etape small{display:block}
 .chaine-num{display:grid;place-items:center;width:2rem;height:2rem;border-radius:50%;background:#1B2150;color:#fff;font-weight:700}.chaine-num svg{width:16px;height:16px}.chaine-etape.zero .chaine-num{background:#EEF0F6;color:#1B2150}.chaine-etape.stop{background:#F5F6FA;border-radius:12px;padding-inline:.5rem;border-bottom:0;box-shadow:inset 0 0 0 1.5px #1B2150}.chaine-nb{font-size:1.1rem;font-variant-numeric:tabular-nums}
+/* Privé rangé : chiffres, rubriques et recherche */
+.chiffres-prive{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.6rem;margin-bottom:1rem}
+.chiffres-prive[hidden]{display:none}
+.chiffres-prive .stat{font:inherit;text-align:left;cursor:pointer;background:#fff;border:1px solid var(--trait);border-radius:16px;padding:.8rem;color:var(--encre)}
+.chiffres-prive .stat strong{display:block;font-size:1.6rem;line-height:1.1}
+.chiffres-prive .stat span{font-size:.85rem;color:#5B6186}
+@media (max-width:40rem){.chiffres-prive{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tout-trouver>summary{display:flex;align-items:center;gap:.6rem;min-height:3rem;cursor:pointer;font-weight:700}
+.tout-trouver>summary svg{width:1.2rem;height:1.2rem}
+.rubriques-cherche{width:100%;min-height:3rem;margin:.3rem 0 .6rem}
+.rubriques{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:.4rem 1.2rem;align-items:start}
+.rubriques h3{margin:.7rem 0 .2rem;font-size:.9rem;color:#5B6186}
+.rubrique{display:flex;align-items:center;gap:.7rem;width:100%;min-height:2.9rem;padding:.4rem .2rem;border:0;border-bottom:1px solid var(--trait);background:none;font:inherit;color:var(--encre);text-align:left;cursor:pointer}
+.rubrique svg{width:1.2rem;height:1.2rem;flex:none;color:var(--accent)}.rubrique span:nth-of-type(1){flex:1}
+.sect-prive{scroll-margin-top:8rem}
+.sect-corps>.carte{border:0;padding:0}.sect-corps>.carte>.bloc-tete:first-child>h2{display:none}

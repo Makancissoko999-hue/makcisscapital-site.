@@ -3926,7 +3926,7 @@ function blocChemin(aller) {
       [d.payants > 0, 'Premier abonnement Pro', d.payants + ' abonné(s)', null, null]];
     const suivante = E.findIndex(e => !e[0]);
     z.replaceChildren(h('div', {class: 'bloc-tete'}, h('h2', {}, iconePro('billet'), 'Vers le premier revenu'), h('span', {class: 'pastille-resume'}, 'Encaissé : ' + enc)),
-      d.aides ? h('button', {type: 'button', class: 'ligne-a-faire', onclick: () => aller('Aides demandées')}, h('span', {class: 'ico-a-faire'}, iconePro('main')), h('strong', {}, String(d.aides)), h('span', {}, 'membre(s) demandent votre aide pour un achat'), h('span', {class: 'fleche-a-faire'}, '›')) : null,
+      d.aides ? h('button', {type: 'button', class: 'ligne-a-faire', onclick: () => aller('Aides demandées')}, h('span', {class: 'ico-a-faire'}, iconePro('main')), h('strong', {}, String(d.aides)), h('span', {}, 'membre(s) demandent votre aide pour un achat'), h('span', {class: 'fleche-a-faire'}, '›')) : '',
       ...E.map(([ok, t, s, b, f], i) => h('div', {class: 'chemin-etape' + (ok ? ' fait' : i === suivante ? ' suivante' : '')}, h('span', {class: 'chemin-num'}, ok ? iconePro('ok') : String(i + 1)), h('div', {}, h('strong', {}, t), h('p', {class: 'meta'}, s)),
         b && (ok || i === suivante) ? h('button', {type: 'button', class: 'bouton bouton-petit' + (ok ? '' : ' bouton-plein'), onclick: f}, ok ? 'Ouvrir' : b) : null)));
   });
@@ -4235,7 +4235,7 @@ function blocAides() {
   };
   charger(); return z;
 }
-const SECTION_COURTE = {reseaux: 'Mes réseaux : Facebook et Instagram', chaine: 'La chaîne des agents', agents: 'Mes 1000 agents', finances: 'Mes finances', resultats: 'Résultats des agents', mission: 'Mission 1020 ventes', caisse: 'Caisse : tout ce qui passe', tournee: 'Ma tournée des commerces', radars: 'Radars VIP', entreprise: 'Mon entreprise', ventes: 'Ventes et publicités', cj: 'Produits CJ (vente sans stock)', besoins: 'Ce que les gens cherchent', aides: 'Aides demandées', assistance: 'Assistance : questions des membres', confiance: 'Confiance des comptes', entreprises: 'Entreprises à vérifier', revenus: 'Centre des revenus (sans stock)', tvmembres: 'Vidéos MAXIS TV à valider', signalements: 'Signalements', videos: 'Vidéos et affiches de l’IA', materiel: 'Matériel confié : trouver l’acheteur', prospection: 'Prospection : commerces et livraison', boutiques: 'Boutiques partenaires (vente sans stock)', negociateur: 'Affaires du Négociateur', argent: 'Argent', identites: 'Identités à contrôler', produits: 'Produits à valider', agents: 'Agents'};
+const SECTION_COURTE = {reseaux: 'Mes réseaux : Facebook et Instagram', chaine: 'La chaîne des agents', agents: 'Mes 1000 agents', finances: 'Mes finances', resultats: 'Résultats des agents', mission: 'Mission 1020 ventes', caisse: 'Caisse : tout ce qui passe', tournee: 'Ma tournée des commerces', radars: 'Radars VIP', entreprise: 'Mon entreprise', ventes: 'Ventes et publicités', cj: 'Produits CJ (vente sans stock)', besoins: 'Ce que les gens cherchent', aides: 'Aides demandées', assistance: 'Assistance : questions des membres', confiance: 'Confiance des comptes', entreprises: 'Entreprises à vérifier', revenus: 'Centre des revenus (sans stock)', tvmembres: 'Vidéos MAXIS TV à valider', signalements: 'Signalements', videos: 'Vidéos et affiches de l’IA', materiel: 'Matériel confié : trouver l’acheteur', prospection: 'Prospection : commerces et livraison', boutiques: 'Boutiques partenaires (vente sans stock)', negociateur: 'Affaires du Négociateur', argent: 'Argent', identites: 'Identités à contrôler', produits: 'Produits à valider', reglages: 'Agents', missions: 'Missions des agents aujourd’hui', plan: 'À refaire chaque jour', plateformes: 'Mes plateformes', chemin: 'Vers le premier revenu'};
 const idSection = t => 'sect-' + t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
 // ---------- Vidéos et affiches fabriquées par l'IA : le fondateur publie en un toucher ----------
@@ -4613,22 +4613,24 @@ async function vuePrive(cible) {
   if (moi.role !== 'fondateur') return vueCatalogue();
   const identites = h('div', {class: 'pile'}), publicites = h('div', {class: 'pile'}), signaux = h('div', {class: 'pile'}), produits = h('div', {class: 'pile'}), academie = h('div', {class: 'pile'}), radar = h('div', {class: 'pile'}), agentsBloc = h('div', {class: 'pile'}), actus = h('div', {class: 'pile'}), alertes = h('div', {class: 'pile'}), brouillons = h('div', {class: 'pile'}), journal = h('div', {class: 'pile'}), rechercheBloc = h('div', {class: 'pile'}), partenaires = h('div', {class: 'pile'}), argentBloc = h('div', {class: 'pile'}), videosBloc = h('div', {class: 'pile'}), ambassadeurs = h('div', {class: 'pile'});
   // L'espace privé est rangé en onglets : une seule partie visible à la fois, tout reste chargé en arrière-plan.
-  const ONGLET_DE = {'Centre de contrôle': 'systeme', 'Alertes des agents': 'systeme',
+  const ONGLET_DE = {'La chaîne des agents': 'systeme', 'Missions des agents aujourd’hui': 'systeme', 'Mes 1000 agents': 'systeme', 'Résultats des agents': 'systeme', 'Mission 1020 ventes': 'systeme', 'L’équipe au travail': 'systeme', 'Envois et budget de l’IA': 'systeme',
+    'Mes finances': 'argent', 'Caisse : tout ce qui passe': 'argent', 'Mon entreprise': 'argent', 'Vers le premier revenu': 'argent', 'Mes plateformes': 'argent', 'À refaire chaque jour': 'affaires', 'Mes réseaux : Facebook et Instagram': 'contenus',
+    'Centre de contrôle': 'systeme', 'Alertes des agents': 'systeme',
     'Matériel confié : trouver l’acheteur': 'affaires', 'Affaires du Négociateur': 'affaires', 'Radar privé': 'affaires', 'Recherches des acheteurs': 'affaires',
     'Vidéos MAXIS TV à valider': 'valider', 'Vidéos et affiches de l’IA': 'contenus', 'Identités à contrôler': 'valider', 'Confiance des comptes': 'valider', 'Entreprises à vérifier': 'valider', 'Assistance : questions des membres': 'affaires', 'Signalements': 'valider', 'Produits à valider': 'valider', 'Publicités à valider': 'valider',
     'Textes prêts à poster': 'contenus', 'Académie': 'contenus', 'Actualités': 'contenus', 'Partenariats': 'contenus', 'Ambassadeurs (qui fait venir du monde)': 'contenus',
     'Ma tournée des commerces': 'affaires', 'Ventes et publicités': 'affaires', 'Produits CJ (vente sans stock)': 'affaires', 'Radars VIP': 'affaires', 'Ce que les gens cherchent': 'affaires', 'Aides demandées': 'affaires', 'Argent': 'argent', 'Centre des revenus (sans stock)': 'argent', 'Boutiques partenaires (vente sans stock)': 'affaires', 'Prospection : commerces et livraison': 'affaires', 'Agents': 'systeme', 'Journal des actions sensibles': 'systeme', 'Sauvegarde de mon compte': 'systeme', 'IA générative': 'systeme', 'Atelier de construction': 'systeme'};
   // Chaque partie est une ligne repliée (icône + titre) : on l'ouvre d'un toucher, rien ne se mélange.
-  const ICO_SECTION = {'Mes réseaux : Facebook et Instagram': 'pouce', 'Ventes et publicités': 'porte-voix', 'Produits CJ (vente sans stock)': 'colis', 'Ma tournée des commerces': 'repere', 'Radars VIP': 'boussole', 'Ce que les gens cherchent': 'loupe', 'Aides demandées': 'main', 'Matériel confié : trouver l’acheteur': 'loupe', 'Prospection : commerces et livraison': 'courrier', 'Boutiques partenaires (vente sans stock)': 'boutique', 'Affaires du Négociateur': 'bulle', 'Recherches des acheteurs': 'loupe', 'Radar privé': 'boussole',
+  const ICO_SECTION = {'La chaîne des agents': 'actualiser', 'Missions des agents aujourd’hui': 'liste', 'Mes 1000 agents': 'robot', 'Résultats des agents': 'trophee', 'Mission 1020 ventes': 'trophee', 'L’équipe au travail': 'robot', 'Envois et budget de l’IA': 'courrier', 'Mes finances': 'billet', 'Caisse : tout ce qui passe': 'recu', 'Mon entreprise': 'usine', 'Vers le premier revenu': 'boussole', 'Mes plateformes': 'globe', 'À refaire chaque jour': 'actualiser', 'Vue d’ensemble du marché': 'liste', 'Mes réseaux : Facebook et Instagram': 'pouce', 'Ventes et publicités': 'porte-voix', 'Produits CJ (vente sans stock)': 'colis', 'Ma tournée des commerces': 'repere', 'Radars VIP': 'boussole', 'Ce que les gens cherchent': 'loupe', 'Aides demandées': 'main', 'Matériel confié : trouver l’acheteur': 'loupe', 'Prospection : commerces et livraison': 'courrier', 'Boutiques partenaires (vente sans stock)': 'boutique', 'Affaires du Négociateur': 'bulle', 'Recherches des acheteurs': 'loupe', 'Radar privé': 'boussole',
     'Centre de contrôle': 'personne', 'Sauvegarde de mon compte': 'disquette', 'Alertes des agents': 'alerte', 'Agents': 'robot', 'Journal des actions sensibles': 'liste', 'IA générative': 'etincelle', 'Atelier de construction': 'engrenage',
     'Vidéos et affiches de l’IA': 'film', 'Textes prêts à poster': 'stylo', 'Académie': 'livre', 'Partenariats': 'accord', 'Ambassadeurs (qui fait venir du monde)': 'porte-voix', 'Actualités': 'globe',
     'Centre des revenus (sans stock)': 'billet', 'Argent': 'carte', 'Identités à contrôler': 'bouclier', 'Confiance des comptes': 'bouclier', 'Entreprises à vérifier': 'usine', 'Assistance : questions des membres': 'bouee', 'Signalements': 'alerte', 'Produits à valider': 'colis', 'Publicités à valider': 'porte-voix', 'Vidéos MAXIS TV à valider': 'ecran'};
-  const section = (titre, ic0, bloc, ic = ICO_SECTION[titre] || ic0) => [h('details', {class: 'sect-prive sect-repliable', id: idSection(titre), 'data-titre': titre, 'data-ic': ic, 'data-onglet': ONGLET_DE[titre] || 'tableau'},
-    h('summary', {}, h('span', {class: 'sect-ico'}, icone(ic)), h('h2', {class: 'titre-section-prive'}, titre), h('span', {class: 'chevron', 'aria-hidden': 'true'}, '›')), h('div', {class: 'sect-corps'}, bloc))];
-  const INTRO_ONGLET = {tableau: 'Ce qui vous attend et les chiffres du marché.', affaires: 'Trouver des clients, des partenaires et des affaires.', valider: 'Ce que les membres envoient : vous décidez.',
-    contenus: 'Vidéos, publicités, actualités et savoir de l’Académie.', argent: 'Vos revenus, les commissions et les paiements.', systeme: 'Les membres, les agents, la sécurité et les réglages.'};
+  const section = (titre, ic0, bloc, ic = ICO_SECTION[titre] || ic0) => { if (bloc && bloc.id === idSection(titre)) bloc.removeAttribute('id'); return [h('details', {class: 'sect-prive sect-repliable', id: idSection(titre), 'data-titre': titre, 'data-ic': ic, 'data-onglet': ONGLET_DE[titre] || 'tableau'},
+    h('summary', {}, h('span', {class: 'sect-ico'}, icone(ic)), h('h2', {class: 'titre-section-prive'}, titre), h('span', {class: 'chevron', 'aria-hidden': 'true'}, '›')), h('div', {class: 'sect-corps'}, bloc))]; };
+  const INTRO_ONGLET = {tableau: 'Ce qui vous attend, puis vos rubriques.', affaires: 'Trouver des clients, des partenaires et des affaires.', valider: 'Ce que les membres envoient : vous décidez.',
+    contenus: 'Facebook, vidéos, publicités et savoir de l’Académie.', argent: 'Vos finances, les commissions et les paiements.', systeme: 'Le travail des agents, les membres, la sécurité et les réglages.'};
   const introOnglet = h('p', {class: 'intro-onglet'});
-  const ONGLETS_PRIVE = [['tableau', 'Tableau', 'agents'], ['affaires', 'Affaires', 'chercher'], ['valider', 'À valider', 'verification'], ['contenus', 'Contenus', 'pub'], ['argent', 'Argent', 'argent'], ['systeme', 'Système', 'journal']];
+  const ONGLETS_PRIVE = [['tableau', 'Accueil', 'journal'], ['affaires', 'Affaires', 'chercher'], ['valider', 'À valider', 'verification'], ['contenus', 'Contenus', 'pub'], ['argent', 'Argent', 'argent'], ['systeme', 'Agents', 'agents']];
   let ongletPrive = sessionStorage.getItem('mk-onglet-prive') || 'tableau';
   const barrePrive = h('nav', {class: 'onglets-prive', 'aria-label': 'Parties de l’espace privé'});
   const sommaire = h('nav', {class: 'sommaire-prive', 'aria-label': 'Aller directement à'});
@@ -4647,14 +4649,29 @@ async function vuePrive(cible) {
     montrerOnglet(ONGLET_DE[titre] || 'tableau');
     const el = document.getElementById(idSection(titre));
     if (el && el.tagName === 'DETAILS') el.open = true;
+    // Les blocs se remplissent après coup et poussent la page : on se replace, sauf si la personne a déjà bougé
+    let bouge = false; const stop = () => { bouge = true; }; ['touchstart', 'wheel', 'keydown', 'pointerdown'].forEach(n => addEventListener(n, stop, {once: true, passive: true}));
+    if (el) [700, 1600, 3200].forEach(t => setTimeout(() => { if (!bouge && el.isConnected && Math.abs(el.getBoundingClientRect().top - 130) > 60) el.scrollIntoView({block: 'start'}); }, t));
     if (el) setTimeout(() => { el.scrollIntoView({behavior: 'smooth', block: 'start'}); el.classList.add('sect-eclair'); setTimeout(() => el.classList.remove('sect-eclair'), 1800); }, 60);
   };
   // Raccourcis en grandes icônes : on comprend sans lire
-  const RACCOURCIS = [['pouce', 'Facebook', 'Mes réseaux : Facebook et Instagram'], ['repere', 'Ma tournée', 'Ma tournée des commerces'], ['boussole', 'Radars VIP', 'Radars VIP'], ['porte-voix', 'Ventes et pub', 'Ventes et publicités'], ['billet', 'Plateformes', 'Centre des revenus (sans stock)'], ['loupe', 'Demandes', 'Ce que les gens cherchent'], ['film', 'Vidéos IA', 'Vidéos et affiches de l’IA'], ['accord', 'Entreprises', 'Prospection : commerces et livraison'], ['boutique', 'Boutiques partenaires', 'Boutiques partenaires (vente sans stock)'],
-    ['bulle', 'Négociateur', 'Affaires du Négociateur'], ['bouclier', 'Identités', 'Identités à contrôler'], ['colis', 'Produits', 'Produits à valider'], ['carte', 'Argent', 'Argent'], ['robot', 'Agents', 'Agents'], ['livre', 'Académie', 'Académie'], ['bouee', 'Assistance', 'Assistance : questions des membres']];
+  const RACCOURCIS = [['pouce', 'Facebook', 'Mes réseaux : Facebook et Instagram'], ['porte-voix', 'Ventes et pub', 'Ventes et publicités'], ['colis', 'Produits CJ', 'Produits CJ (vente sans stock)'], ['accord', 'Entreprises', 'Prospection : commerces et livraison'], ['billet', 'Finances', 'Mes finances'], ['robot', 'Agents', 'Mes 1000 agents'], ['bouee', 'Assistance', 'Assistance : questions des membres']];
   const raccourcis = h('div', {class: 'raccourcis-prive'}, ...RACCOURCIS.map(([ico, nom, titre]) => h('button', {type: 'button', class: 'tuile-prive', onclick: () => allerSection(titre)}, h('span', {class: 'tuile-prive-ico', 'aria-hidden': 'true'}, iconePro(ico)), h('span', {}, nom))),
     h('a', {class: 'tuile-prive', href: '#vendeur/' + moi.id}, h('span', {class: 'tuile-prive-ico', 'aria-hidden': 'true'}, iconePro('boutique')), h('span', {}, 'Ma boutique')),
     h('a', {class: 'tuile-prive', href: '#tv'}, h('span', {class: 'tuile-prive-ico', 'aria-hidden': 'true'}, iconePro('ecran')), h('span', {}, 'MAXIS TV')));
+  // Toutes les rubriques, classées, avec une case pour chercher : rien n'est caché au bas d'une longue page
+  const plat = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const rubriques = h('div', {class: 'rubriques'}), chercheRub = h('input', {type: 'search', class: 'rubriques-cherche', placeholder: 'Chercher une rubrique', 'aria-label': 'Chercher une rubrique', autocomplete: 'off'});
+  const listerRubriques = () => { const q = plat(chercheRub.value.trim()), toutes = [...document.querySelectorAll('details.sect-prive[data-titre]')].filter(x => plat(x.dataset.titre).includes(q));
+    const groupes = ONGLETS_PRIVE.map(([k, nom]) => [nom, toutes.filter(x => x.dataset.onglet === k)]).filter(g => g[1].length);
+    rubriques.replaceChildren(...(groupes.length ? groupes.map(([nom, l]) => h('div', {}, h('h3', {}, nom), ...l.map(x => h('button', {type: 'button', class: 'rubrique', onclick: () => allerSection(x.dataset.titre)}, iconePro(x.dataset.ic), h('span', {}, x.dataset.titre), h('span', {class: 'chevron', 'aria-hidden': 'true'}, '›'))))) : [h('p', {class: 'meta'}, 'Aucune rubrique avec ce mot.')])); };
+  chercheRub.addEventListener('input', listerRubriques);
+  const toutTrouver = h('details', {class: 'tout-trouver', ontoggle: e => { if (e.currentTarget.open) listerRubriques(); }}, h('summary', {}, iconePro('loupe'), 'Toutes les rubriques'), chercheRub, rubriques);
+  // Quatre chiffres vrais, un toucher mène au détail
+  const chiffres = h('div', {class: 'chiffres-prive', hidden: true});
+  Promise.all([sb.rpc('finances_fondateur'), sb.rpc('tableau_fondateur')]).then(([{data: f}, {data: t}]) => { if (!f || !t) return;
+    const c = (n, nom, titre) => h('button', {type: 'button', class: 'stat', onclick: () => allerSection(titre)}, h('strong', {}, Number(n || 0).toLocaleString(LOC)), h('span', {}, nom));
+    chiffres.hidden = false; chiffres.replaceChildren(c(f.ventes.semaine, 'ventes payées cette semaine', 'Mes finances'), c(f.commandes.attente, 'commande(s) à payer', 'Caisse : tout ce qui passe'), c(t.vues_7j, 'visites de produits en 7 jours', 'Vue d’ensemble du marché'), c(t.produits_publies, 'produits en ligne', 'Vue d’ensemble du marché')); });
   // « À faire maintenant » : ce qui attend une décision, avec un bouton qui y mène directement.
   const aFaire = h('div', {class: 'carte pile a-faire', hidden: true});
   Promise.all([
@@ -4732,10 +4749,24 @@ async function vuePrive(cible) {
   coque('prive', [h('div', {class: 'titre-vue'}, h('h1', {}, 'Espace privé')),
     barrePrive, introOnglet, sommaire,
     h('section', {class: 'sect-prive tableau-prive', 'data-onglet': 'tableau'},
-      h('div', {class: 'carte pile bloc-acces'}, h('div', {class: 'bloc-tete'}, h('h2', {}, iconePro('boussole'), 'Accès rapide')), raccourcis),
-      blocDossiers(t => allerSection(t)), blocChaine(t => allerSection(t)), missionsJour, blocFinances(), blocAgents(t => allerSection(t)), blocPerformances(), blocMission(t => allerSection(t)), blocCaisse(), blocEntreprise(t => allerSection(t)), blocPlan(t => allerSection(t)), blocPlateformes(() => allerSection('Centre des revenus (sans stock)')), aFaire, blocChemin(t => allerSection(t)), blocEquipe(),
-      vueEnsemble, blocEnvoiEmails(), blocBudgetIA(), blocPush(),
+      chiffres, blocDossiers(t => allerSection(t)), aFaire,
+      h('div', {class: 'carte pile bloc-acces'}, h('div', {class: 'bloc-tete'}, h('h2', {}, iconePro('boussole'), 'Mes rubriques')), raccourcis, toutTrouver),
+      blocPush(),
       h('p', {class: 'meta note-prive'}, iconePro('cadenas'), 'Visible par vous seul : la base refuse ces données à tout autre compte.')),
+    ...section('Vue d’ensemble du marché', 'journal', vueEnsemble),
+    ...section('Mes 1000 agents', 'agents', blocAgents(t => allerSection(t))),
+    ...section('La chaîne des agents', 'agents', blocChaine(t => allerSection(t))),
+    ...section('Missions des agents aujourd’hui', 'agents', missionsJour),
+    ...section('Résultats des agents', 'agents', blocPerformances()),
+    ...section('Mission 1020 ventes', 'agents', blocMission(t => allerSection(t))),
+    ...section('L’équipe au travail', 'agents', blocEquipe()),
+    ...section('Envois et budget de l’IA', 'agents', h('div', {class: 'pile'}, blocEnvoiEmails(), blocBudgetIA())),
+    ...section('Mes finances', 'argent', blocFinances()),
+    ...section('Caisse : tout ce qui passe', 'argent', blocCaisse()),
+    ...section('Mon entreprise', 'argent', blocEntreprise(t => allerSection(t))),
+    ...section('Vers le premier revenu', 'argent', blocChemin(t => allerSection(t))),
+    ...section('Mes plateformes', 'argent', blocPlateformes(() => allerSection('Centre des revenus (sans stock)'))),
+    ...section('À refaire chaque jour', 'chercher', blocPlan(t => allerSection(t))),
     ...section('Centre de contrôle', 'agents', centreControle()),
     ...section('Matériel confié : trouver l’acheteur', 'chercher', blocMateriel()),
     ...section('Ma tournée des commerces', 'chercher', blocTournee()),
