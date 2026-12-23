@@ -831,6 +831,17 @@ async function vueProduit(id) {
 // Il fait le travail : le client PAIE (il voit les moyens du vendeur, paie, déclare avec la référence et une photo),
 // le vendeur CONFIRME la réception ou la CONTESTE, les soldes se calculent sur les paiements confirmés,
 // chaque opération a son reçu. Tout passe par le registre inaltérable. MAKCISS ne touche jamais l'argent.
+const retourPaiement = (() => { const e = new URLSearchParams(location.search).get('paiement'); if (!['fait', 'annule'].includes(e)) return null; history.replaceState(null, '', location.pathname + location.hash); return {etat: e, fin: Date.now() + 60000}; })();
+// « Carte ou Bizum » : visible seulement quand le serveur dit que cette commande peut se payer ainsi
+async function boutonCarte(question, demande, zone) {
+  const {data, error} = await sb.rpc('carte_possible', question); if (error || data !== true) return;
+  zone.prepend(h('button', {class: 'bouton bouton-petit bouton-plein', type: 'button', onclick: async e => {
+    const b = e.currentTarget; b.disabled = true;
+    const {data: r, error: er} = await sb.functions.invoke('payer', {body: {...demande, langue: document.documentElement.lang}});
+    if (er || !r || !/^https:\/\/checkout\.stripe\.com\//.test(r.url || '')) { b.disabled = false; let m = ''; try { m = (await er.context.json()).erreur; } catch {} return toast(m || 'Paiement impossible pour le moment. Réessayez.'); }
+    location.assign(r.url);
+  }}, iconePro('carte'), 'Carte ou Bizum'));
+}
 async function vuePortefeuille() {
   const zone = h('div', {class: 'pile'}), msg = h('div');
   coque('portefeuille', [h('div', {class: 'titre-vue'}, h('h1', {}, moi.role === 'fondateur' ? '💶 Argent de la plateforme' : '💶 Mon argent')), msg, zone]);
@@ -866,6 +877,10 @@ async function vuePortefeuille() {
       tuile('Payé, en attente du vendeur', lire(somme(verses.filter(p => p.statut === 'declare'), mt)), verses.filter(p => p.statut === 'declare').length + ' paiement(s)'));
   }
 
+  // Retour de la page de paiement : seul le message signé du prestataire fait foi, jamais ce retour
+  const etatRetour = () => !retourPaiement || Date.now() > retourPaiement.fin ? null : retourPaiement.etat;
+  if (etatRetour()) msg.replaceChildren(alerte(etatRetour() === 'fait' ? 'Paiement en cours de vérification. La commande se met à jour toute seule.' : 'Paiement non terminé. Vous n’avez rien payé.', 'info'));
+  if (etatRetour() === 'fait' && !retourPaiement.suivi) { retourPaiement.suivi = true; [5, 15, 40, 61].forEach(t => setTimeout(() => { if (location.hash.slice(1) === 'portefeuille') vuePortefeuille(); }, t * 1000)); }
   // 2. À payer (client) : commandes acceptées sans paiement déclaré
   const aPayer = C.filter(c => c.client_id === moi.id && ['nouvelle', 'acceptee', 'en_livraison', 'livree'].includes(c.statut) && !paieDe(c.id));
   const blocPayer = aPayer.map(c => {
@@ -904,7 +919,7 @@ async function vuePortefeuille() {
     };
     return h('article', {class: 'carte ligne-portefeuille'},
       h('div', {class: 'ligne'}, h('div', {}, h('h3', {}, (c.produit ? c.produit.titre : 'Commande')), h('p', {class: 'meta'}, c.numero + ' · ' + (c.vendeur ? (c.vendeur.entreprise || c.vendeur.nom) : ''))), h('strong', {}, argent(montant(c), c.devise))),
-      corps, h('div', {class: 'actions'}, h('button', {class: 'bouton bouton-petit bouton-plein', type: 'button', onclick: ouvrir}, '💳 Payer')));
+      corps, (() => { const z = h('div', {class: 'actions'}, h('button', {class: 'bouton bouton-petit bouton-plein', type: 'button', onclick: ouvrir}, iconePro('billet'), 'Payer le vendeur')); boutonCarte({p_commande: c.id}, {commande: c.id}, z); return z; })());
   });
 
   // 3. À confirmer (vendeur) : paiements déclarés par les clients

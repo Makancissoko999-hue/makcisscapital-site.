@@ -3,6 +3,13 @@
 (function () {
   var T = [
     // Petit commerce
+    ["Carte ou Bizum", "Tarjeta o Bizum", "Card or Bizum"],
+    ["Payer par carte ou Bizum", "Pagar con tarjeta o Bizum", "Pay by card or Bizum"],
+    ["Payer le vendeur", "Pagar al vendedor", "Pay the seller"],
+    ["Paiement en cours de vérification. La commande se met à jour toute seule.", "Pago en verificación. El pedido se actualiza solo.", "Payment being checked. The order updates by itself."],
+    ["Paiement en cours de vérification. Cette page se met à jour toute seule.", "Pago en verificación. Esta página se actualiza sola.", "Payment being checked. This page updates by itself."],
+    ["Paiement non terminé. Vous n’avez rien payé.", "Pago no terminado. No ha pagado nada.", "Payment not completed. You have paid nothing."],
+    ["Paiement impossible pour le moment. Réessayez.", "No se puede pagar por ahora. Inténtelo de nuevo.", "Payment is not possible right now. Try again."],
     ["Partenaires", "Socios", "Partners"],
     ["Un marché mondial, sans stock", "Un mercado mundial, sin stock", "A worldwide market, no stock"],
     ["Achetez, vendez et livrez partout dans le monde.", "Compra, vende y entrega en todo el mundo.", "Buy, sell and deliver worldwide."],
