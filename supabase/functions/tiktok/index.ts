@@ -1,0 +1,63 @@
+// Agent TikTok : une vidéo de produit par jour, publiée par Buffer (outil approuvé par TikTok). Appelé par la base seulement.
+// Il ne lit aucun message, n'écrit à personne et ne dépense rien.
+import { createClient } from "npm:@supabase/supabase-js@2";
+const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
+type O = Record<string, any>;
+class Refus extends Error { sur: boolean; constructor(m: string, sur: boolean) { super(m); this.sur = sur; } } // sur : réponse claire, rien n'est parti
+async function secret(): Promise<string | null> { const { data } = await sb.rpc("diffuseur_secret", { p_nom: "buffer" }); return data ? JSON.parse(data).cle : null; }
+async function buffer(cle: string, query: string, variables: O = {}): Promise<O> {
+  const r = await fetch("https://api.buffer.com", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + cle }, body: JSON.stringify({ query, variables }), signal: AbortSignal.timeout(45000) }).catch(() => null);
+  const d = await r?.json().catch(() => null);
+  if (!r || !d || r.status >= 500) throw new Refus("Buffer ne répond pas", false);
+  if (d.errors?.length) throw new Refus(r.status === 401 ? "la clé Buffer n’est pas acceptée" : String(d.errors[0].message).slice(0, 200), !d.data);
+  return d.data;
+}
+async function canalTikTok(cle: string): Promise<O> {
+  const a = await buffer(cle, "query { account { organizations { id } } }");
+  for (const o of a.account?.organizations ?? []) {
+    const c = await buffer(cle, "query($o: OrganizationId!) { channels(input: { organizationId: $o }) { id name displayName service isDisconnected isLocked } }", { o: o.id });
+    const t = (c.channels ?? []).find((x: O) => String(x.service).toLowerCase() === "tiktok");
+    if (t) { if (t.isDisconnected || t.isLocked) throw new Refus("TikTok est déconnecté dans Buffer : reconnectez-le", true); return t; }
+  }
+  throw new Refus("aucun compte TikTok relié dans Buffer", true);
+}
+const centimes = (p: unknown) => String(Math.round(Number(p) * 100));
+Deno.serve(async (req) => {
+  if (req.method !== "POST") return new Response("Méthode refusée", { status: 405 });
+  const { data: s } = await sb.from("prive_config").select("valeur").eq("cle", "push_secret").single();
+  if (!s?.valeur || req.headers.get("x-makciss-secret") !== s.valeur) return new Response("Refusé", { status: 401 });
+  const demande = await req.json().catch(() => ({})), cle = await secret(); if (!cle) return Response.json({ attente: "clé Buffer absente" });
+  if (demande.verifier) {
+    try { const c = await canalTikTok(cle); await sb.rpc("buffer_note", { p: { etat: "ok", canal: c.displayName || c.name, erreur: null } }); await sb.rpc("tiktok_agent_note", { p_statut: "ok", p_texte: "TikTok relié. Une vidéo par jour, vers 18 h 41." }); return Response.json({ ok: true }); }
+    catch (e) { const m = (e as Error).message; await sb.rpc("buffer_note", { p: { etat: "echec", erreur: m } }); return Response.json({ erreur: m }); }
+  }
+  // 1. Les vidéos déjà confiées à Buffer : TikTok les a-t-il vraiment publiées ?
+  const out: O[] = [], { data: suivis } = await sb.from("tiktok_envois").select("id,buffer_id").eq("statut", "en_envoi").not("buffer_id", "is", null);
+  for (const e of suivis ?? []) out.push(await suivre(cle, e));
+  // 2. La vidéo du jour : même produit, même langue et même prix que l'annonce
+  const { data: liste } = await sb.rpc("tiktok_candidats"); if (!liste?.length) return Response.json({ suivis: out });
+  const films: O[] = await fetch("https://makcisscapital.com/data/videos-ia.json", { signal: AbortSignal.timeout(12000) }).then((r) => r.json()).catch(() => []);
+  for (const x of liste) {
+    const v = films.find((f) => f.type === "produit" && f.langue === "es" && f.produit_id === x.produit && String(f.id).endsWith("-" + centimes(x.prix) + "-v2-es")); if (!v) continue;
+    const url = "https://makcisscapital.com/" + v.video, t = await fetch(url, { method: "HEAD", signal: AbortSignal.timeout(12000) }).catch(() => null); if (!t?.ok) continue;
+    let canal: O; try { canal = await canalTikTok(cle); } catch (e) { const f = e as Refus; if (f.sur) await sb.rpc("buffer_note", { p: { etat: "echec", erreur: f.message } }); return Response.json({ erreur: f.message }); }
+    const { data: id } = await sb.rpc("tiktok_reserver", { p_produit: x.produit, p_texte: x.texte }); if (!id) break;
+    let r: O;
+    try {
+      const d = await buffer(cle, "mutation($t: String!, $c: ChannelId!, $u: String!) { createPost(input: { text: $t, channelId: $c, schedulingType: automatic, mode: shareNow, needsApproval: false, metadata: { tiktok: { isAiGenerated: true, isBrandOrganic: true } }, assets: [{ video: { url: $u } }] }) { __typename ... on PostActionSuccess { post { id } } ... on MutationError { message } } }", { t: x.texte, c: canal.id, u: url });
+      const p = d.createPost?.post; r = p?.id ? { buffer_id: p.id } : { statut: "refusee", erreur: String(d.createPost?.message ?? "refus de Buffer").slice(0, 200) };
+    } catch (e) { const f = e as Refus; r = { statut: f.sur ? "refusee" : "incertaine", erreur: f.message }; }
+    await sb.rpc("tiktok_rendre", { p_id: id, p: r }); out.push({ envoi: r });
+    if (r.buffer_id) { await new Promise((k) => setTimeout(k, 20000)); out.push(await suivre(cle, { id, buffer_id: r.buffer_id })); }
+    break;
+  }
+  return Response.json({ suivis: out });
+});
+async function suivre(cle: string, e: O): Promise<O> {
+  try {
+    const p = (await buffer(cle, "query($i: PostId!) { post(input: { id: $i }) { id status externalLink error { message } } }", { i: e.buffer_id })).post;
+    if (p?.status === "sent") await sb.rpc("tiktok_rendre", { p_id: e.id, p: { statut: "publiee", lien: /^https:\/\/([a-z]+\.)?tiktok\.com\//.test(p.externalLink ?? "") ? p.externalLink : null } });
+    else if (p?.status === "error") await sb.rpc("tiktok_rendre", { p_id: e.id, p: { statut: "refusee", erreur: String(p.error?.message ?? "refus de TikTok") } });
+    return { etat: p?.status };
+  } catch (x) { return { etat: (x as Error).message }; }
+}

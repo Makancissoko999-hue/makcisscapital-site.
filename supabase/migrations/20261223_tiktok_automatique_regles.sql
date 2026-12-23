@@ -1,0 +1,1 @@
+-- Appliqué dans Supabase : tiktok_automatique_par_buffer (clé Buffer au coffre, tiktok_envois, cron 41), agent_regles_et_video_seulement (regles_refus, videos_produits, vidéo obligatoire).

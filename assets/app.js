@@ -4137,6 +4137,42 @@ function blocMarche(aller) {
 }
 // Radars, Académie, Exécution : chaque occasion avance étape par étape jusqu'à un résultat mesuré
 // Agent Gardien : la porte des commandes et les comptes bloqués
+// Règles publiques des plateformes, relues le 23/12/2026. L'Agent Règles applique le contrôle dans la base avant chaque envoi.
+function blocRegles() {
+  const P = [['TikTok', 'musique', 'Mention « IA » obligatoire si une personne ou une voix paraît réelle. Mention « Votre marque » pour nos produits.', '10 000 abonnés et 100 000 vues en 30 jours. Vidéos originales d’une minute ou plus, compte personnel. Une publicité ne compte pas.'],
+    ['Facebook', 'pouce', 'Vidéo originale, sans le logo d’une autre application, 10 secondes ou plus.', 'Sur invitation de Facebook. La page doit avoir au moins 30 jours.'],
+    ['Instagram', 'photo', 'Vidéo originale, 5 hashtags au plus.', 'Pas de paiement à la vue en Espagne aujourd’hui. Elle sert à amener des acheteurs.'],
+    ['YouTube', 'film', 'Pas de vidéos faites en série avec le même modèle.', '1 000 abonnés et 8 000 heures vues en un an, à partir du 1er février 2027.']];
+  return h('div', {class: 'pile'}, h('p', {class: 'aide'}, 'L’Agent Règles relit chaque publication avant l’envoi. Il bloque un mauvais prix, une fausse promesse, un faux témoignage, une fausse urgence, un numéro privé ou un produit interdit.'),
+    ...P.map(x => h('div', {class: 'carte pile'}, h('strong', {}, iconePro(x[1]), ' ' + x[0]), h('p', {}, h('b', {}, 'Règle : '), x[2]), h('p', {class: 'meta'}, h('b', {}, 'Pour être payé : '), x[3]))),
+    h('p', {class: 'aide'}, 'Une publicité rapporte par les ventes. Une vidéo payée par la plateforme doit apprendre ou montrer quelque chose d’utile.'));
+}
+// TikTok automatique : Buffer (approuvé par TikTok, gratuit) publie une vidéo par jour à la demande de l'Agent TikTok
+function blocTikTokAuto() {
+  const z = h('div', {class: 'pile'}, h('p', {class: 'meta'}, 'Chargement…'));
+  const lien = (url, ic, t) => h('a', {class: 'bouton bouton-petit', href: url, target: '_blank', rel: 'noopener'}, iconePro(ic), t), etape = (n, ...x) => h('li', {}, h('span', {class: 'chemin-num'}, String(n)), h('span', {}, ...x));
+  const regler = (a, q) => async () => { if (q && !confirm(q)) return; const {error} = await sb.rpc('buffer_regler', {p_action: a}); if (error) return toast(erreurLisible(error)); toast('Fait'); setTimeout(charger, a === 'verifier' ? 6000 : 0); };
+  const bouton = (ic, t, f, plein) => h('button', {type: 'button', class: 'bouton bouton-petit' + (plein ? ' bouton-plein' : ''), onclick: f}, iconePro(ic), t);
+  function formulaire() {
+    const cle = h('input', {type: 'password', autocomplete: 'off', required: true, maxlength: 400, placeholder: 'Clé donnée par Buffer', 'aria-label': 'Clé Buffer'}), m = h('div'); ['autocapitalize', 'autocorrect'].forEach(a => cle.setAttribute(a, 'off')); cle.spellcheck = false;
+    return h('div', {class: 'pile'}, h('ol', {class: 'cj-etapes'},
+      etape(1, 'Créez un compte Buffer gratuit, sans carte bancaire. ', lien('https://login.buffer.com/signup', 'compte', 'Créer le compte')),
+      etape(2, 'Reliez votre compte TikTok. ', lien('https://publish.buffer.com/settings/channels', 'musique', 'Relier TikTok')),
+      etape(3, 'Créez une clé et copiez-la. ', lien('https://publish.buffer.com/settings/api', 'cle', 'Créer la clé')),
+      etape(4, 'Collez la clé ici.')),
+    h('form', {class: 'form', onsubmit: async e => { e.preventDefault(); const {error} = await sb.rpc('buffer_relier', {p_cle: cle.value}); if (error) return m.replaceChildren(alerte(erreurLisible(error))); cle.value = ''; toast('Clé enregistrée, essai en cours'); setTimeout(charger, 6000); }}, cle, m, h('button', {type: 'submit', class: 'bouton bouton-plein'}, iconePro('cadenas'), 'Relier TikTok'), h('p', {class: 'aide'}, 'N’envoyez jamais cette clé dans un message, même à Claude.')));
+  }
+  async function charger() {
+    const {data: d, error} = await sb.rpc('tiktok_auto'); if (error) return z.replaceChildren(alerte(erreurLisible(error))); if (!d) return marquerVide(z);
+    const b = d.buffer, ETAT = {publiee: 'En ligne', refusee: 'Refusée', incertaine: 'À vérifier sur TikTok', en_envoi: 'En cours'}, ok = b && b.etat === 'ok';
+    z.replaceChildren(...[h('div', {class: 'bloc-tete'}, h('strong', {}, iconePro('robot'), ' Agent TikTok'), h('span', {class: 'pastille-resume'}, !b ? 'Attend la clé' : !ok ? (b.etat === 'essai' ? 'Essai en cours' : 'À corriger') : b.auto ? 'Automatique' : 'En pause')),
+      h('p', {class: 'aide'}, 'Chaque soir vers 18 h 41, il publie une vidéo avec son texte et ses hashtags, sans rien vous demander.'),
+      ...(!b ? [formulaire()] : [ok ? h('p', {}, iconePro('ok'), ' Compte TikTok : ', h('strong', {}, b.canal || '')) : b.etat === 'echec' ? alerte('Buffer : ' + (b.erreur || 'liaison à vérifier')) : h('p', {class: 'meta'}, 'Touchez « Vérifier » dans un instant.'),
+        h('div', {class: 'actions'}, ok ? bouton(b.auto ? 'cadenas' : 'ok', b.auto ? 'Mettre en pause' : 'Publier de nouveau', regler(b.auto ? 'pause' : 'marche')) : null, bouton('actualiser', 'Vérifier', regler('verifier'), !ok), bouton('corbeille', 'Effacer la clé', regler('oublier', 'Effacer la clé Buffer ? L’agent s’arrêtera.')))]),
+      ...d.dernieres.map(x => h('div', {class: 'entreprise-agent'}, h('strong', {}, x.titre || 'Produit'), h('span', {}, ETAT[x.statut] + (x.erreur ? ' : ' + x.erreur : '')), h('span', {class: 'meta'}, new Date(x.le).toLocaleString(LOC, {dateStyle: 'short', timeStyle: 'short'})), x.lien ? lien(x.lien, 'oeil', 'Voir') : ''))].filter(Boolean));
+  }
+  charger(); return h('div', {class: 'pile'}, h('div', {class: 'carte pile'}, z), h('details', {}, h('summary', {}, 'Publier à la main'), blocTikTok()));
+}
 // TikTok : ses règles refusent un robot pour un seul compte. Son outil gratuit programme les vidéos à l'avance.
 function blocTikTok() {
   const z = h('div', {class: 'pile'}, h('p', {class: 'meta'}, 'Chargement…'));
@@ -4160,7 +4196,7 @@ function blocTikTok() {
       h('a', {class: 'bouton bouton-plein', href: 'https://www.tiktok.com/tiktokstudio/upload', target: '_blank', rel: 'noopener'}, iconePro('musique'), 'Ouvrir TikTok Studio'),
       ...(reste.length ? reste.map(carte) : [h('p', {class: 'meta'}, 'Tout est programmé. Les prochaines vidéos arriveront ici.')]),
       ...(faits.length ? [h('details', {}, h('summary', {}, faits.length + ' déjà programmée(s)'), ...faits.map(x => h('div', {class: 'entreprise-agent'}, h('strong', {}, x.titre + (x.prevu ? ' · ' + new Date(x.prevu + 'T12:00:00').toLocaleDateString(LOC, {day: 'numeric', month: 'short'}) : '')), h('button', {type: 'button', class: 'bouton bouton-petit', onclick: () => marquer(x, false)}, 'Remettre'))))] : []),
-      h('p', {class: 'aide'}, 'TikTok publie ensuite tout seul. Ses règles refusent les robots faits pour un seul compte : c’est la façon permise.'));
+      h('p', {class: 'aide'}, 'TikTok publie ensuite tout seul.'));
   };
   charger(); return z;
 }
@@ -4437,7 +4473,7 @@ function blocAides() {
   };
   charger(); return z;
 }
-const SECTION_COURTE = {reseaux: 'Mes réseaux : Facebook et Instagram', chaine: 'La chaîne des agents', marche: 'Tableau du marché', occasions: 'Radars, Académie, Exécution', gardien: 'Gardien : sécurité des commandes', tiktok: 'TikTok : vidéos à programmer', agents: 'Mes 1000 agents', finances: 'Mes finances', origine: 'D’où vient l’argent (pour la banque)', carte: 'Carte, Apple Pay et Google Pay', resultats: 'Résultats des agents', mission: 'Mission 1020 ventes', caisse: 'Caisse : tout ce qui passe', tournee: 'Ma tournée des commerces', radars: 'Radars VIP', entreprise: 'Mon entreprise', ventes: 'Ventes et publicités', cj: 'Produits CJ (vente sans stock)', besoins: 'Ce que les gens cherchent', aides: 'Aides demandées', assistance: 'Assistance : questions des membres', confiance: 'Confiance des comptes', entreprises: 'Entreprises à vérifier', revenus: 'Centre des revenus (sans stock)', tvmembres: 'Vidéos MAKCISS TV à valider', signalements: 'Signalements', videos: 'Vidéos et affiches de l’IA', materiel: 'Matériel confié : trouver l’acheteur', prospection: 'Prospection : commerces et livraison', boutiques: 'Boutiques partenaires (vente sans stock)', negociateur: 'Affaires du Négociateur', argent: 'Argent', identites: 'Identités à contrôler', produits: 'Produits à valider', reglages: 'Agents', missions: 'Missions des agents aujourd’hui', plan: 'À refaire chaque jour', plateformes: 'Mes plateformes', chemin: 'Vers le premier revenu'};
+const SECTION_COURTE = {reseaux: 'Mes réseaux : Facebook et Instagram', chaine: 'La chaîne des agents', marche: 'Tableau du marché', occasions: 'Radars, Académie, Exécution', gardien: 'Gardien : sécurité des commandes', tiktok: 'TikTok automatique', regles: 'Règles et monétisation', agents: 'Mes 1000 agents', finances: 'Mes finances', origine: 'D’où vient l’argent (pour la banque)', carte: 'Carte, Apple Pay et Google Pay', resultats: 'Résultats des agents', mission: 'Mission 1020 ventes', caisse: 'Caisse : tout ce qui passe', tournee: 'Ma tournée des commerces', radars: 'Radars VIP', entreprise: 'Mon entreprise', ventes: 'Ventes et publicités', cj: 'Produits CJ (vente sans stock)', besoins: 'Ce que les gens cherchent', aides: 'Aides demandées', assistance: 'Assistance : questions des membres', confiance: 'Confiance des comptes', entreprises: 'Entreprises à vérifier', revenus: 'Centre des revenus (sans stock)', tvmembres: 'Vidéos MAKCISS TV à valider', signalements: 'Signalements', videos: 'Vidéos et affiches de l’IA', materiel: 'Matériel confié : trouver l’acheteur', prospection: 'Prospection : commerces et livraison', boutiques: 'Boutiques partenaires (vente sans stock)', negociateur: 'Affaires du Négociateur', argent: 'Argent', identites: 'Identités à contrôler', produits: 'Produits à valider', reglages: 'Agents', missions: 'Missions des agents aujourd’hui', plan: 'À refaire chaque jour', plateformes: 'Mes plateformes', chemin: 'Vers le premier revenu'};
 const idSection = t => 'sect-' + t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
 // ---------- Vidéos et affiches fabriquées par l'IA : le fondateur publie en un toucher ----------
@@ -4831,13 +4867,13 @@ async function vuePrive(cible) {
     'Mes finances': 'argent', 'Carte, Apple Pay et Google Pay': 'argent', 'D’où vient l’argent (pour la banque)': 'argent', 'Caisse : tout ce qui passe': 'argent', 'Mon entreprise': 'argent', 'Vers le premier revenu': 'argent', 'Mes plateformes': 'argent', 'À refaire chaque jour': 'affaires', 'Mes réseaux : Facebook et Instagram': 'contenus',
     'Centre de contrôle': 'systeme', 'Alertes des agents': 'systeme',
     'Matériel confié : trouver l’acheteur': 'affaires', 'Affaires du Négociateur': 'affaires', 'Radar privé': 'affaires', 'Recherches des acheteurs': 'affaires',
-    'Vidéos MAKCISS TV à valider': 'valider', 'TikTok : vidéos à programmer': 'contenus', 'Vidéos et affiches de l’IA': 'contenus', 'Identités à contrôler': 'valider', 'Confiance des comptes': 'valider', 'Entreprises à vérifier': 'valider', 'Assistance : questions des membres': 'affaires', 'Signalements': 'valider', 'Produits à valider': 'valider', 'Publicités à valider': 'valider',
+    'Vidéos MAKCISS TV à valider': 'valider', 'TikTok automatique': 'contenus', 'Règles et monétisation': 'contenus', 'Vidéos et affiches de l’IA': 'contenus', 'Identités à contrôler': 'valider', 'Confiance des comptes': 'valider', 'Entreprises à vérifier': 'valider', 'Assistance : questions des membres': 'affaires', 'Signalements': 'valider', 'Produits à valider': 'valider', 'Publicités à valider': 'valider',
     'Textes prêts à poster': 'contenus', 'Académie': 'contenus', 'Actualités': 'contenus', 'Partenariats': 'contenus', 'Ambassadeurs (qui fait venir du monde)': 'contenus',
     'Ma tournée des commerces': 'affaires', 'Ventes et publicités': 'affaires', 'Produits CJ (vente sans stock)': 'affaires', 'Radars VIP': 'affaires', 'Ce que les gens cherchent': 'affaires', 'Aides demandées': 'affaires', 'Argent': 'argent', 'Centre des revenus (sans stock)': 'argent', 'Boutiques partenaires (vente sans stock)': 'affaires', 'Prospection : commerces et livraison': 'affaires', 'Agents': 'systeme', 'Journal des actions sensibles': 'systeme', 'Sauvegarde de mon compte': 'systeme', 'IA générative': 'systeme', 'Atelier de construction': 'systeme'};
   // Chaque partie est une ligne repliée (icône + titre) : on l'ouvre d'un toucher, rien ne se mélange.
   const ICO_SECTION = {'Tableau du marché': 'trophee', 'Radars, Académie, Exécution': 'boussole', 'La chaîne des agents': 'actualiser', 'Missions des agents aujourd’hui': 'liste', 'Mes 1000 agents': 'robot', 'Résultats des agents': 'trophee', 'Mission 1020 ventes': 'trophee', 'L’équipe au travail': 'robot', 'Envois et budget de l’IA': 'courrier', 'Mes finances': 'billet', 'Carte, Apple Pay et Google Pay': 'carte', 'D’où vient l’argent (pour la banque)': 'bouclier', 'Caisse : tout ce qui passe': 'recu', 'Mon entreprise': 'usine', 'Vers le premier revenu': 'boussole', 'Mes plateformes': 'globe', 'À refaire chaque jour': 'actualiser', 'Vue d’ensemble du marché': 'liste', 'Mes réseaux : Facebook et Instagram': 'pouce', 'Ventes et publicités': 'porte-voix', 'Produits CJ (vente sans stock)': 'colis', 'Ma tournée des commerces': 'repere', 'Radars VIP': 'boussole', 'Ce que les gens cherchent': 'loupe', 'Aides demandées': 'main', 'Matériel confié : trouver l’acheteur': 'loupe', 'Prospection : commerces et livraison': 'courrier', 'Boutiques partenaires (vente sans stock)': 'boutique', 'Affaires du Négociateur': 'bulle', 'Recherches des acheteurs': 'loupe', 'Radar privé': 'boussole',
     'Centre de contrôle': 'personne', 'Sauvegarde de mon compte': 'disquette', 'Alertes des agents': 'alerte', 'Agents': 'robot', 'Journal des actions sensibles': 'liste', 'IA générative': 'etincelle', 'Atelier de construction': 'engrenage',
-    'TikTok : vidéos à programmer': 'musique', 'Vidéos et affiches de l’IA': 'film', 'Textes prêts à poster': 'stylo', 'Académie': 'livre', 'Partenariats': 'accord', 'Ambassadeurs (qui fait venir du monde)': 'porte-voix', 'Actualités': 'globe',
+    'TikTok automatique': 'musique', 'Règles et monétisation': 'bouclier', 'Vidéos et affiches de l’IA': 'film', 'Textes prêts à poster': 'stylo', 'Académie': 'livre', 'Partenariats': 'accord', 'Ambassadeurs (qui fait venir du monde)': 'porte-voix', 'Actualités': 'globe',
     'Centre des revenus (sans stock)': 'billet', 'Argent': 'carte', 'Identités à contrôler': 'bouclier', 'Confiance des comptes': 'bouclier', 'Entreprises à vérifier': 'usine', 'Assistance : questions des membres': 'bouee', 'Signalements': 'alerte', 'Produits à valider': 'colis', 'Publicités à valider': 'porte-voix', 'Vidéos MAKCISS TV à valider': 'ecran'};
   const section = (titre, ic0, bloc, ic = ICO_SECTION[titre] || ic0) => { if (bloc && bloc.id === idSection(titre)) bloc.removeAttribute('id'); return [h('details', {class: 'sect-prive sect-repliable', id: idSection(titre), 'data-titre': titre, 'data-ic': ic, 'data-onglet': ONGLET_DE[titre] || 'tableau'},
     h('summary', {}, h('span', {class: 'sect-ico'}, icone(ic)), h('h2', {class: 'titre-section-prive'}, titre), h('span', {class: 'chevron', 'aria-hidden': 'true'}, '›')), h('div', {class: 'sect-corps'}, bloc))]; };
@@ -4851,7 +4887,7 @@ async function vuePrive(cible) {
   // Chaque partie a ses groupes, toujours dans le même ordre
   const GROUPES = {affaires: [['Vendre nos produits', ['Ventes et publicités', 'Produits CJ (vente sans stock)', 'Boutiques partenaires (vente sans stock)', 'À refaire chaque jour']], ['Vendeurs, usines et livreurs', ['Prospection : commerces et livraison', 'Ma tournée des commerces', 'Matériel confié : trouver l’acheteur']], ['Acheteurs et commissions', ['Affaires du Négociateur', 'Radar privé', 'Radars VIP', 'Recherches des acheteurs', 'Ce que les gens cherchent']], ['Répondre aux gens', ['Assistance : questions des membres', 'Aides demandées']]],
     valider: [['Les personnes', ['Identités à contrôler', 'Entreprises à vérifier', 'Confiance des comptes']], ['Les contenus', ['Produits à valider', 'Publicités à valider', 'Vidéos MAKCISS TV à valider', 'Signalements']]],
-    contenus: [['Publier', ['Mes réseaux : Facebook et Instagram', 'TikTok : vidéos à programmer', 'Vidéos et affiches de l’IA', 'Textes prêts à poster', 'Actualités']], ['Faire connaître', ['Partenariats', 'Ambassadeurs (qui fait venir du monde)']], ['Apprendre', ['Académie']]],
+    contenus: [['Publier', ['Mes réseaux : Facebook et Instagram', 'TikTok automatique', 'Règles et monétisation', 'Vidéos et affiches de l’IA', 'Textes prêts à poster', 'Actualités']], ['Faire connaître', ['Partenariats', 'Ambassadeurs (qui fait venir du monde)']], ['Apprendre', ['Académie']]],
     argent: [['Recevoir l’argent', ['Carte, Apple Pay et Google Pay', 'Argent']], ['Suivre l’argent', ['Mes finances', 'Caisse : tout ce qui passe', 'D’où vient l’argent (pour la banque)', 'Mon entreprise']], ['Gagner plus', ['Vers le premier revenu', 'Centre des revenus (sans stock)', 'Mes plateformes']]],
     systeme: [['Résultats', ['Tableau du marché', 'Mission 1020 ventes', 'Résultats des agents']], ['Équipe', ['Radars, Académie, Exécution', 'La chaîne des agents', 'Mes 1000 agents', 'Missions des agents aujourd’hui', 'L’équipe au travail']], ['Sécurité et contrôle', ['Gardien : sécurité des commandes', 'Alertes des agents', 'Centre de contrôle', 'Journal des actions sensibles', 'Sauvegarde de mon compte']], ['Réglages', ['Envois et budget de l’IA', 'IA générative', 'Agents', 'Atelier de construction']]]};
   let range = false;
@@ -5021,7 +5057,8 @@ async function vuePrive(cible) {
     ...section('Produits CJ (vente sans stock)', 'argent', blocCJ()),
     ...section('Centre des revenus (sans stock)', 'argent', blocRevenus()),
     ...section('Argent', 'argent', argentBloc),
-    ...section('TikTok : vidéos à programmer', 'tv', blocTikTok()),
+    ...section('TikTok automatique', 'tv', blocTikTokAuto()),
+    ...section('Règles et monétisation', 'tv', blocRegles()),
     ...section('Vidéos et affiches de l’IA', 'tv', blocVideosIA()),
     ...section('Vidéos MAKCISS TV à valider', 'tv', videosBloc),
     ...section('Identités à contrôler', 'verification', identites),
