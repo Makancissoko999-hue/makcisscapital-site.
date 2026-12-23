@@ -1,0 +1,2 @@
+-- Appliqué dans Supabase : tiktok_a_programmer, tiktok_dates_et_hashtags.
+-- Table tiktok_programmees (produit, date prévue), fonctions tiktok_fondateur et tiktok_marquer réservées au fondateur.
