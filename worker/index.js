@@ -46,15 +46,20 @@ async function rpc(jeton, nom, args) {
 // Budget du quota gratuit (10 000 neurones par jour, remis à zéro à 0 h UTC) : chaque appel à l'IA est compté (estimation).
 // Les travaux de fond (galerie, vidéos, actualités) s'arrêtent dès 6 000 : le reste est gardé pour les membres (assistant, traduction, aide à la vente).
 // L'Analyste d'entreprises a sa propre réserve : comprendre un vendeur passe avant une vidéo de plus.
-const BUDGET_FOND = 5000, BUDGET_ANALYSTE = 2500, PLAFOND_JOUR = 9000;
+const BUDGET_FOND = 5000, BUDGET_ANALYSTE = 2500, PLAFOND_JOUR = 9000, BUDGET_TRAD = 1500;
+const USAGES = ['fond', 'analyste', 'veille', 'trad', 'assistant', 'ia', 'autre'];
 function coutEstime(modele, entree) {
   if (/flux/.test(modele)) return 10 + 8 * (entree?.steps || 4); // une image : ~42 à 58
   const lu = JSON.stringify(entree?.messages || entree?.prompt || "").length / 4; // jetons lus (environ)
   return Math.ceil(lu * 0.03 + (entree?.max_tokens || 600) * 0.2);
 }
-async function compterBudget(env, cout, fond) {
+async function compterBudget(env, cout, fond, quoi = 'autre') {
   const cle = "budget:" + new Date().toISOString().slice(0, 10);
   const deja = Number(await env.EXEMPLES.get(cle)) || 0;
+  // Compteur par usage : on sait toujours qui consomme la ration du jour
+  const cq = cle + ":u:" + quoi, parQuoi = Number(await env.EXEMPLES.get(cq)) || 0;
+  if (quoi === 'trad' && parQuoi + cout > BUDGET_TRAD) throw new Error("ration de traduction atteinte aujourd’hui (" + parQuoi + ") : le texte reste dans sa langue d’origine");
+  await env.EXEMPLES.put(cq, String(parQuoi + cout), { expirationTtl: 172800 });
   if (fond === "analyste") {
     const ca = cle + ":analyste", pris = Number(await env.EXEMPLES.get(ca)) || 0;
     if (pris + cout > BUDGET_ANALYSTE || deja + cout > PLAFOND_JOUR) throw new Error("ration de l’Analyste atteinte aujourd’hui (" + pris + " sur " + BUDGET_ANALYSTE + ", total " + deja + ")");
@@ -62,8 +67,9 @@ async function compterBudget(env, cout, fond) {
   } else if (fond && deja + cout > BUDGET_FOND) throw new Error("budget de fond atteint (" + deja + " neurones estimés) : le reste est gardé pour les membres");
   await env.EXEMPLES.put(cle, String(deja + cout), { expirationTtl: 172800 });
 }
-function avecBudget(env, fond) {
-  return { ...env, AI: { run: async (m, e, o) => { await compterBudget(env, coutEstime(m, e), fond); return env.AI.run(m, e, o); } } };
+function avecBudget(env, fond, quoi) {
+  quoi = quoi || (fond === 'analyste' ? 'analyste' : fond ? 'fond' : 'autre');
+  return { ...env, AI: { run: async (m, e, o) => { await compterBudget(env, coutEstime(m, e), fond, quoi); return env.AI.run(m, e, o); } } };
 }
 
 async function ecrire(env, systeme, demande, max = 900) {
@@ -536,13 +542,14 @@ async function sante(req, env) {
 
 export default {
   async fetch(req, envBrut) {
-    const env = avecBudget(envBrut, false); // les membres passent toujours ; leur usage compte dans le budget du jour
+    const chemin = new URL(req.url).pathname;
+    const env = avecBudget(envBrut, false, chemin === '/api/trad' ? 'trad' : chemin === '/api/assistant' ? 'assistant' : chemin === '/api/ia' ? 'ia' : 'autre'); // les membres passent toujours ; leur usage compte dans le budget du jour
     const u = new URL(req.url);
     if (u.pathname === "/api/ia") return ia(req, env);
     if (u.pathname === "/api/sante") return sante(req, env);
     if (u.pathname === "/api/exemples") return apiExemples(req, env);
     if (u.pathname === "/api/vitrine") return apiVitrine(req, env);
-    if (u.pathname === "/api/veille") return apiVeille(req, avecBudget(envBrut, true));
+    if (u.pathname === "/api/veille") return apiVeille(req, avecBudget(envBrut, true, "veille"));
     if (u.pathname === "/api/musique") return apiMusique(req, env);
     if (u.pathname === "/api/diag-son") return apiDiagSon(req, env);
     if (u.pathname === "/api/partenaire-import") return apiPartenaireImport(req, env);
@@ -551,7 +558,7 @@ export default {
     if (u.pathname === "/api/traduire-lot") return apiTraduireLot(req, env, SB, CLE_PUBLIQUE, ecrire);
     if (u.pathname === "/api/trad") return apiTraduirePublic(req, env, ecrire, cors(req));
     if (u.pathname === "/api/assistant") return apiAssistant(req, env, rpc, ecrire, cors(req));
-    if (u.pathname === "/api/usine-etat") return new Response(JSON.stringify({...JSON.parse((await env.EXEMPLES.get("cron:dernier")) || "{}"), budget: {jour: new Date().toISOString().slice(0, 10), utilise_estime: Number(await env.EXEMPLES.get("budget:" + new Date().toISOString().slice(0, 10))) || 0, limite_fond: BUDGET_FOND, total_gratuit: 10000}}), {headers: {"Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "Access-Control-Allow-Origin": "*"}});
+    if (u.pathname === "/api/usine-etat") return new Response(JSON.stringify({...JSON.parse((await env.EXEMPLES.get("cron:dernier")) || "{}"), budget: {jour: new Date().toISOString().slice(0, 10), utilise_estime: Number(await env.EXEMPLES.get("budget:" + new Date().toISOString().slice(0, 10))) || 0, limite_fond: BUDGET_FOND, total_gratuit: 10000, par_usage: Object.fromEntries(await Promise.all(USAGES.map(async q => [q, Number(await env.EXEMPLES.get("budget:" + new Date().toISOString().slice(0, 10) + ":u:" + q)) || 0])))}}), {headers: {"Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "Access-Control-Allow-Origin": "*"}});
     if (u.pathname === "/api/actus") return apiActus(req, env, SB, CLE_PUBLIQUE);
     const ac = u.pathname.match(/^\/img\/actu\/([0-9a-f-]{36})\.jpg$/);
     if (ac) return imageActu(env, ac[1]);
