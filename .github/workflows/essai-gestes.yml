@@ -1,0 +1,68 @@
+name: Essai présentateurs - vrais gestes
+# Branche d'essai. FastWan 2.2 5B, UMT5, VAE Wan 2.2 (Apache 2.0), TAEHV (MIT), stable-diffusion.cpp (MIT). Rien n'est publié.
+on:
+  push:
+    branches: [essai-presentateur]
+    paths: [".github/workflows/essai-gestes.yml", "presentateurs/gestes.dgl", "presentateurs/gestes.json"]
+permissions:
+  contents: read
+concurrency: {group: essai-gestes, cancel-in-progress: true}
+jobs:
+  modeles:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: essai-presentateur}
+      - name: Moteur
+        run: |
+          git init -q sdc && cd sdc && git remote add o https://github.com/leejet/stable-diffusion.cpp && git fetch -q --depth 1 o 43c763e8e1ea88b6fa50a0fa32d420c58ae027ff && git checkout -q FETCH_HEAD
+          git submodule update -q --init --depth 1 ggml thirdparty/libwebp thirdparty/libwebm
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=OFF -DGGML_AVX2=ON -DGGML_FMA=ON -DGGML_F16C=ON -DBUILD_SHARED_LIBS=OFF -DSD_BUILD_SERVER=OFF > /dev/null
+          cmake --build build -j$(nproc) --target sd-cli | tail -2
+          mkdir -p ../m && cp build/bin/sd-cli ../m/ && ldd ../m/sd-cli
+      - name: Le programme est-il juste ?
+        run: ./m/sd-cli -M dgl --check --script presentateurs/gestes.dgl
+      - name: Modèles libres
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL; df -h / | tail -1
+          H=https://huggingface.co; cd m
+          curl -fsSL --retry 4 -o fw.safetensors $H/FastVideo/FastWan2.2-TI2V-5B-FullAttn-Diffusers/resolve/main/transformer/diffusion_pytorch_model.safetensors
+          ./sd-cli -M convert --diffusion-model fw.safetensors --type q8_0 -o fastwan.gguf | tail -3 && rm fw.safetensors
+          curl -fsSL --retry 4 -o t5.gguf $H/city96/umt5-xxl-encoder-gguf/resolve/main/umt5-xxl-encoder-Q5_K_M.gguf
+          curl -fsSL --retry 4 -o vae.safetensors $H/Comfy-Org/Wan_2.2_ComfyUI_Repackaged/resolve/main/split_files/vae/wan2.2_vae.safetensors
+          curl -fsSL --retry 4 -o tae.safetensors https://raw.githubusercontent.com/madebyollin/taehv/main/safetensors/taew2_2.safetensors
+          ls -la
+      - uses: actions/upload-artifact@v4
+        with: {name: modeles-gestes, path: m, compression-level: 0, retention-days: 3}
+      - id: l
+        run: echo "g=$(python3 -c "import json;print(json.dumps([x['id'] for x in json.load(open('presentateurs/gestes.json'))]))")" >> $GITHUB_OUTPUT
+    outputs: {gestes: "${{ steps.l.outputs.g }}"}
+  geste:
+    needs: modeles
+    runs-on: ubuntu-24.04
+    timeout-minutes: 358
+    strategy:
+      fail-fast: false
+      matrix: {id: "${{ fromJson(needs.modeles.outputs.gestes) }}"}
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: essai-presentateur}
+      - uses: actions/download-artifact@v4
+        with: {name: modeles-gestes, path: m}
+      - name: Filmer
+        run: |
+          chmod +x m/sd-cli; mkdir -p s; free -g | head -2; nproc
+          python3 -m pip install -q --break-system-packages pillow
+          python3 - <<'P'
+          import json, subprocess, sys
+          from PIL import Image, ImageOps
+          g = next(x for x in json.load(open('presentateurs/gestes.json')) if x['id'] == '${{ matrix.id }}')
+          ImageOps.fit(Image.open(f"presentateurs/equipe/{g['qui']}.jpg").convert('RGB'), (g['l'], g['h']), Image.LANCZOS).save('visage.png')
+          a = ['timeout', '-s', 'INT', '340m', './m/sd-cli', '-M', 'dgl', '--script', 'presentateurs/gestes.dgl']
+          for k, v in dict(width=g['l'], height=g['h'], frames=g['n'], seed=g['graine'], fin=g.get('fin', 1), prompt=g['invite']).items(): a += ['--dgl-arg', f'{k}={v}']
+          sys.exit(subprocess.run(a).returncode)
+          P
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: "geste-${{ matrix.id }}", path: s, if-no-files-found: ignore}

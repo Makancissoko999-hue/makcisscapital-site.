@@ -1,0 +1,47 @@
+# version: 0.0.0
+# Une photo du présentateur -> un plan filmé avec de vrais gestes. FastWan 2.2 5B (Apache 2.0), trois étapes.
+var {
+    model_path = "m/fastwan.gguf"
+    text_path = "m/t5.gguf"
+    vae_path = "m/vae.safetensors"
+    tae_path = "m/tae.safetensors"
+    first_frame_path = "visage.png"
+    output_path = "s/rapide_%05d.avi"
+    output_fin = "s/fin_%05d.avi"
+    prompt = ""
+    fin = 1
+    seed = 7
+    width = 704
+    height = 1280
+    frames = 81
+    fps = 25
+}
+
+fn main() {
+    first_frame = image::load(first_frame_path)
+    model = load_dit(model_path, family = "wan2_2_ti2v", params_backend = "cpu", flash_attn_mode = "on")
+    text = load_text_encoder(text_path, family = "wan2_2_ti2v", params_backend = "cpu", t5_path = text_path, flash_attn_mode = "off")
+    vae = load_vae(vae_path, family = "wan2_2_ti2v", params_backend = "cpu", flash_attn_mode = "off")
+    tae = load_tae(tae_path, family = "wan2_2_ti2v")
+    rng = make_rng("cpu", seed = seed)
+    vae_tiling = tiling(tile_size_w = 256, tile_size_h = 256)
+    video_base = tensor::zeros(latent_shape(vae, width = width, height = height, frames = frames))
+    first_frame_pixels = tensor::unsqueeze(image::to_f32(first_frame, channels = 3), axis = 2)
+    first_latent = vae_to_dit_latents(vae, vae_encode(vae, first_frame_pixels, rng = rng, tiling = vae_tiling))
+    base = tensor::replace_slice(video_base, first_latent, axis = 2, start = 0)
+    video_shape = tensor::shape(video_base)
+    mask_blank = tensor::full([video_shape[0], video_shape[1], video_shape[2], 1, 1], 1)
+    video_mask = tensor::index_fill(mask_blank, axis = 2, indices = [0], value = 0)
+    positive = encode_prompt(text, prompt, width = width, height = height)
+    predict = predictor(model, positive)
+    sigmas = tensor::vector([1.0, 0.757, 0.522, 0.0])
+    start = add_noise(predict, base, tensor::randn_like(base, rng = rng), sigma = sigmas[0])
+    latent = sample(start, sigmas, predict = predict, method = "lcm", rng = rng, base = base, denoise_mask = video_mask, mask_input = true)
+    vite = vae_decode(tae, dit_to_vae_latents(tae, latent))
+    a = video::save(output_path, {frames = vite, fps_num = fps, fps_den = 1})
+    if fin > 0 {
+        beau = vae_decode(vae, dit_to_vae_latents(vae, latent), tiling = vae_tiling)
+        b = video::save(output_fin, {frames = beau, fps_num = fps, fps_den = 1})
+    }
+    return {output_path = a}
+}
