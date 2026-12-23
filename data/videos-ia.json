@@ -1,5 +1,37 @@
 [
  {
+  "id": "journal-2026-12-23-es",
+  "type": "journal",
+  "langue": "es",
+  "titre": "Las noticias del mercado, miércoles 23 de diciembre",
+  "lien": "radar-vip.html",
+  "appel": "Vender a estos compradores",
+  "legende": "Las noticias del mercado, miércoles 23 de diciembre. Compras públicas y divisas, fuentes oficiales.",
+  "hashtags": "#MAXISTV #MAKCISS",
+  "produit_id": null,
+  "video": "tv/ia/journal-2026-12-23-es.mp4",
+  "voix": "tv/ia/journal-2026-12-23-es.m4a",
+  "image": "tv/ia/journal-2026-12-23-es.jpg",
+  "duree": 37.9,
+  "cree": "2026-12-23T06:01:23Z"
+ },
+ {
+  "id": "journal-2026-12-23-fr",
+  "type": "journal",
+  "langue": "fr",
+  "titre": "Le journal du marché, mercredi 23 décembre",
+  "lien": "radar-vip.html",
+  "appel": "Vendre à ces acheteurs",
+  "legende": "Le journal du marché, mercredi 23 décembre. Achats publics et devises, sources officielles.",
+  "hashtags": "#MAXISTV #MAKCISS",
+  "produit_id": null,
+  "video": "tv/ia/journal-2026-12-23-fr.mp4",
+  "voix": "tv/ia/journal-2026-12-23-fr.m4a",
+  "image": "tv/ia/journal-2026-12-23-fr.jpg",
+  "duree": 40.8,
+  "cree": "2026-12-23T06:00:53Z"
+ },
+ {
   "id": "produit-1306b1d9-c5dc-4e0c-b0af-1d108420f9b3-4690-es",
   "type": "produit",
   "langue": "es",
