@@ -135,8 +135,8 @@
   var PARCOURS = {
     acheter: {titre: 'Acheter', etapes: [
       ['roles', 'Touchez « J’achète ».', 0], ['compte', 'Écrivez votre nom, votre email et un mot de passe. Touchez « Créer mon compte ».'],
-      ['email', 'Ouvrez votre email et touchez le bouton pour confirmer.'], ['identite', 'Prenez en photo votre pièce d’identité, puis un selfie avec la pièce.'],
-      ['attente', 'MAKCISS vérifie votre pièce. Ensuite votre compte s’ouvre.'], ['categories', 'Touchez l’image de ce que vous cherchez.'],
+      ['email', 'Ouvrez votre email et touchez le bouton pour confirmer.'], ['compte', 'Donnez votre date de naissance. Votre compte s’ouvre tout de suite, sans pièce d’identité.'],
+      ['categories', 'Touchez l’image de ce que vous cherchez.'],
       ['categories', 'Vous ne trouvez pas ? Touchez « Je cherche » et écrivez ce que vous voulez : MAKCISS vous présente les vendeurs.'],
       ['produit', 'Regardez le produit, le prix et les avis du vendeur. Touchez « + Panier » : vous pouvez ajouter plusieurs produits.'], ['commander', 'Ouvrez le panier et touchez « Commander tout ». Écrivez votre adresse, puis payez le vendeur. Il confirme l’argent et envoie le colis.'],
       ['discuter', 'Parlez au vendeur : écrivez, envoyez une photo ou un message vocal. Chaque message peut être lu à voix haute.'], ['appel', 'Vous pouvez aussi l’appeler, avec ou sans vidéo.'],

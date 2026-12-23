@@ -170,7 +170,7 @@ function erreurLisible(e) {
   if (/Invalid login credentials/i.test(m)) return 'Email ou mot de passe incorrect.';
   if (/already registered/i.test(m)) return 'Un compte existe déjà avec cet email. Connectez-vous.';
   if (/Email not confirmed/i.test(m)) return 'Confirmez d’abord votre email : ouvrez le lien reçu dans votre boîte.';
-  if (/row-level security/i.test(m) && moi && moi.statut !== 'actif') return 'Pour acheter, vendre ou écrire, montrez d’abord votre pièce d’identité (onglet « Identité »).';
+  if (/row-level security/i.test(m) && moi && moi.statut !== 'actif') return espace() === 'acheteur' ? 'Donnez d’abord votre date de naissance (onglet « Identité »).' : 'Montrez d’abord votre pièce d’identité (onglet « Identité »).';
   if (/Password should be/i.test(m)) return 'Le mot de passe doit contenir au moins 8 caractères.';
   return m;
 }
@@ -178,7 +178,7 @@ function erreurLisible(e) {
 // ---------- Aide : exemples en images et voix ----------
 const PARCOURS_ROLE = {client: 'acheter', vendeur: 'vendre', fournisseur: 'vendre', usine: 'vendre', partenaire: 'acheter', livreur: 'livrer', fondateur: 'acheter'};
 // Où commencer l'exemple : après l'inscription si le compte existe déjà, à la pièce d'identité s'il n'est pas vérifié.
-const DEBUT_ACTIF = {acheter: 5, vendre: 4, livrer: 4}, DEBUT_IDENTITE = {acheter: 3, vendre: 2, livrer: 2};
+const DEBUT_ACTIF = {acheter: 4, vendre: 4, livrer: 4}, DEBUT_IDENTITE = {acheter: 3, vendre: 2, livrer: 2};
 function debutGuide(cle) { return !moi ? 0 : moi.statut === 'actif' ? DEBUT_ACTIF[cle] : DEBUT_IDENTITE[cle]; }
 function ouvrirGuide(cle, debut) {
   if (debut == null) debut = cle === PARCOURS_ROLE[moi && moi.role] ? debutGuide(cle) : 0;
@@ -483,7 +483,7 @@ function afficherConnexion(mode = 'connexion', message, rolePrevu) {
     mode === 'connexion' ? h('label', {}, 'Email', h('input', {name: 'email', type: 'email', required: true, autocomplete: 'email'})) : null,
     mode === 'connexion' ? champMotDePasse(false) : null,
     h('button', {class: 'bouton bouton-indigo', type: 'submit'}, mode === 'connexion' ? 'Se connecter' : 'Créer mon compte'),
-    commerce ? h('p', {class: 'aide'}, 'Le carnet, les reçus et les calculs s’ouvrent tout de suite. Pour vendre ou envoyer un suivi à un client, une pièce d’identité sera demandée. Vos données sont traitées selon notre ', h('a', {href: 'confidentialite.html'}, 'politique de confidentialité'), '.') : mode === 'inscription' ? h('p', {class: 'aide'}, 'Avant toute action, chaque compte vérifie son identité : pièce officielle et selfie, contrôlés par MAKCISS CAPITAL. Vos données sont traitées selon notre ', h('a', {href: 'confidentialite.html'}, 'politique de confidentialité'), '.') : null,
+    commerce ? h('p', {class: 'aide'}, 'Le carnet, les reçus et les calculs s’ouvrent tout de suite. Pour vendre ou envoyer un suivi à un client, une pièce d’identité sera demandée. Vos données sont traitées selon notre ', h('a', {href: 'confidentialite.html'}, 'politique de confidentialité'), '.') : mode === 'inscription' ? h('p', {class: 'aide'}, 'Pour acheter, votre date de naissance suffit. Pour vendre, fournir ou livrer, une pièce d’identité est demandée. Vos données sont traitées selon notre ', h('a', {href: 'confidentialite.html'}, 'politique de confidentialité'), '.') : null,
     mode === 'connexion' ? h('p', {}, h('button', {type: 'button', class: 'bascule', onclick: async () => {
       const email = form.querySelector('input[name=email]').value.trim();
       if (!email) return msg.replaceChildren(alerte('Saisissez d’abord votre email, puis touchez « Mot de passe oublié ».', 'info'));
@@ -641,7 +641,7 @@ function blocCommentaires(cible) {
     }}, champ, msg, h('button', {class: 'bouton bouton-petit bouton-indigo', type: 'submit'}, '📨 Publier')), liste);
 }
 // On regarde librement ; toute opération demande la pièce d'identité (la base applique la même règle)
-const identiteOk = () => { if (moi.role === 'fondateur' || moi.statut === 'actif') return true; toast('Montrez d’abord votre pièce d’identité'); location.hash = 'verification'; return false; };
+const identiteOk = () => { if (moi.role === 'fondateur' || moi.statut === 'actif') return true; toast(espace() === 'acheteur' ? 'Donnez d’abord votre date de naissance' : 'Montrez d’abord votre pièce d’identité'); location.hash = 'verification'; return false; };
 async function ajouterAuPanier(produitId, quantite = 1) {
   if (!identiteOk()) return;
   const {data: pr} = await sb.from('produits').select('quantite_min').eq('id', produitId).maybeSingle();
@@ -833,7 +833,7 @@ async function vueProduit(id) {
         moyensAcceptes,
         h('a', {class: 'bouton bouton-petit bouton-whatsapp', href: partager.querySelector('a.bouton-whatsapp').href, target: '_blank', rel: 'noopener'}, 'Partager sur WhatsApp'),
         zone,
-        proprietaire ? alerte('C’est votre produit.', 'info') : moi.role !== 'fondateur' && moi.statut !== 'actif' ? h('a', {class: 'carte raccourci', href: '#verification'}, iconePro('bouclier'), h('span', {}, h('strong', {}, 'Pour commander, montrez votre pièce d’identité'), h('span', {class: 'meta'}, 'Une seule fois. Vous pouvez regarder librement.'))) : peutAcheter(p) ? tiroir : h('p', {class: 'meta'}, 'Votre compte ne sert pas à acheter ce produit. Pour acheter pour vous, créez un compte acheteur avec un autre email.'),
+        proprietaire ? alerte('C’est votre produit.', 'info') : moi.role !== 'fondateur' && moi.statut !== 'actif' ? h('a', {class: 'carte raccourci', href: '#verification'}, iconePro('bouclier'), h('span', {}, h('strong', {}, espace() === 'acheteur' ? 'Pour commander, donnez votre date de naissance' : 'Pour commander, montrez votre pièce d’identité'), h('span', {class: 'meta'}, 'Une seule fois. Vous pouvez regarder librement.'))) : peutAcheter(p) ? tiroir : h('p', {class: 'meta'}, 'Votre compte ne sert pas à acheter ce produit. Pour acheter pour vous, créez un compte acheteur avec un autre email.'),
         blocCommentaires({produit_id: p.id}),
         proprietaire ? null : h('div', {class: 'fiche-signaler'}, boutonSignaler({cible_produit: p.id}, zoneSignal), zoneSignal))),
     proprietaire ? null : h('div', {class: 'barre-achat'},
@@ -3656,12 +3656,12 @@ function champPhoto(nom, titre, aide, iconeNom, camera, requis) {
 // La date de naissance vient avant la pièce : 18 ans pour acheter ou vendre. Elle reste privée.
 function vueNaissance() {
   const m = h('div'), le = h('input', {type: 'date', name: 'le', required: true, autocomplete: 'bday', max: new Date().toISOString().slice(0, 10), min: '1916-01-01'});
-  coque('verification', [h('div', {class: 'titre-vue'}, h('h1', {}, 'Votre identité')), h('form', {class: 'form carte', onsubmit: async e => { e.preventDefault(); const {error} = await sb.rpc('donner_naissance', {p_le: le.value}); if (error) return m.replaceChildren(alerte(erreurLisible(error))); vueVerification(); }},
-    h('p', {}, 'Vous pouvez regarder le marché librement. Pour acheter ou vendre, il faut votre date de naissance, puis votre pièce d’identité.'), h('label', {}, 'Date de naissance', le), h('p', {class: 'aide'}, 'Seul le contrôleur de MAKCISS la voit. Elle doit être la même que sur votre pièce.'), m,
+  coque('verification', [h('div', {class: 'titre-vue'}, h('h1', {}, 'Votre identité')), h('form', {class: 'form carte', onsubmit: async e => { e.preventDefault(); const {error} = await sb.rpc('donner_naissance', {p_le: le.value}); if (error) return m.replaceChildren(alerte(erreurLisible(error))); if (espace() === 'acheteur') { moi.statut = 'actif'; toast('Votre compte est ouvert'); location.hash = 'catalogue'; return; } vueVerification(); }},
+    h('p', {}, espace() === 'acheteur' ? 'Il faut avoir 18 ans pour acheter. On ne vous demande pas de pièce d’identité.' : 'Pour vendre, fournir ou livrer, il faut votre date de naissance, puis votre pièce d’identité.'), h('label', {}, 'Date de naissance', le), h('p', {class: 'aide'}, espace() === 'acheteur' ? 'Elle reste privée.' : 'Seul le contrôleur de MAKCISS la voit. Elle doit être la même que sur votre pièce.'), m,
     h('button', {type: 'submit', class: 'bouton bouton-plein'}, iconePro('ok'), 'Continuer'), h('a', {class: 'bouton bouton-ligne', href: '#catalogue'}, iconePro('oeil'), 'Regarder le marché'))]);
 }
 async function vueVerification() {
-  if (moi.statut === 'a_verifier') { const {data: ok} = await sb.rpc('ma_naissance'); if (ok === false) return vueNaissance(); }
+  if (moi.statut === 'a_verifier') { const {data: ok} = await sb.rpc('ma_naissance'); if (ok === false || espace() === 'acheteur') return vueNaissance(); }
   if (moi.statut === 'suspendu') return coque('verification', [h('div', {class: 'titre-vue'}, h('h1', {}, 'Compte suspendu')),
     alerte('Ce compte est suspendu. Écrivez à contact@makcisscapital.com pour en connaître la raison.')]);
   coque('verification', h('p', {class: 'meta'}, 'Chargement…'));
@@ -5305,7 +5305,7 @@ function vueProfil() {
         h('button', {type: 'button', class: 'bouton-modifier', 'aria-label': 'Modifier mes informations', onclick: () => { const d = document.getElementById('menu-infos'); if (d) { d.open = true; d.scrollIntoView({behavior: 'smooth', block: 'start'}); } }}, iconePro('stylo'))),
       moi.entreprise && moi.nom ? h('p', {class: 'meta'}, moi.nom) : null, moi.bio ? h('p', {class: 'profil-bio'}, moi.bio) : null,
       h('div', {class: 'profil-badges'}, h('span', {class: 'badge-role'}, TYPE_COMPTE[moi.type_compte] ? h('span', {}, iconePro(TYPE_COMPTE[moi.type_compte][0]), ' ' + TYPE_COMPTE[moi.type_compte][1]) : ROLE_ICO[moi.role] + ' ' + ROLES[moi.role]),
-        h('span', {class: 'badge-statut ' + (verifie ? 'ok' : 'attente')}, verifie ? '✅ Vérifié' : moi.statut === 'a_verifier' ? '⏳ En vérification' : '⛔ Suspendu')),
+        h('span', {class: 'badge-statut ' + (verifie ? 'ok' : 'attente')}, verifie ? (espace() === 'acheteur' ? '✅ Compte ouvert' : '✅ Vérifié') : moi.statut === 'a_verifier' ? '⏳ En vérification' : '⛔ Suspendu')),
       moi.ville || moi.pays ? h('p', {class: 'meta'}, '📍 ' + [moi.ville, moi.pays].filter(Boolean).join(', ')) : null));
   const stats = h('div', {class: 'profil-stats'},
     h('a', {href: '#commandes'}, nbCmd, h('span', {}, moi.role === 'fondateur' ? '📦 Commandes' : espace() === 'partenaire' ? '📦 Commandes' : VEND_EN_GROS() ? '🏭 Commandes' : moi.role === 'vendeur' ? '📦 Ventes' : moi.role === 'livreur' ? '🛵 Courses' : '📦 Achats')),

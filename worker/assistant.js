@@ -2,7 +2,7 @@
 // Elle ne voit que la conversation d'assistance du membre et son rôle ; jamais ses paiements, ses messages privés ni ses documents.
 const SAVOIR = `MAKCISS CAPITAL est un marché en ligne (makcisscapital.com) : ses propres produits partent d’entrepôts de fournisseurs en Europe, et des vendeurs vérifiés ajoutent les leurs. Faits à connaître :
 - Rôles : acheteur, vendeur, fournisseur (usine, grossiste), partenaire (plateforme, transporteur, marque), livreur. Inscription gratuite.
-- Vérification : chaque compte confirme son email puis montre une pièce d'identité et un selfie ; MAKCISS vérifie. Fournisseurs et partenaires envoient aussi la preuve de leur entreprise depuis « Moi ».
+- Vérification : un acheteur confirme son email et donne sa date de naissance (18 ans), sans pièce d'identité. Vendeur, fournisseur, usine, partenaire et livreur montrent une pièce d'identité et un selfie ; MAKCISS vérifie. Fournisseurs et partenaires envoient aussi la preuve de leur entreprise depuis « Moi ».
 - Acheter : ouvrir un produit, « + Panier » (plusieurs produits possibles), puis « Commander tout » et l'adresse. On paie ensuite le vendeur directement (Orange Money, Wave, Bizum, virement…). La commande passe quand il confirme avoir reçu l'argent, puis il envoie le colis. MAKCISS ne garde jamais l'argent.
 - « Je cherche » : écrire ce qu'on veut acheter ; MAKCISS présente les vendeurs qui l'ont.
 - Livraison : un livreur vérifié apporte le colis et prend une photo comme preuve ; on suit chaque étape dans « Achats ».
