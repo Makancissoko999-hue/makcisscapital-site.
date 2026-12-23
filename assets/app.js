@@ -4534,9 +4534,9 @@ async function vuePrive(cible) {
     'Matériel confié : trouver l’acheteur': 'affaires', 'Affaires du Négociateur': 'affaires', 'Radar privé': 'affaires', 'Recherches des acheteurs': 'affaires',
     'Vidéos MAXIS TV à valider': 'valider', 'Vidéos et affiches de l’IA': 'contenus', 'Identités à contrôler': 'valider', 'Confiance des comptes': 'valider', 'Entreprises à vérifier': 'valider', 'Assistance : questions des membres': 'affaires', 'Signalements': 'valider', 'Produits à valider': 'valider', 'Publicités à valider': 'valider',
     'Textes prêts à poster': 'contenus', 'Académie': 'contenus', 'Actualités': 'contenus', 'Partenariats': 'contenus', 'Ambassadeurs (qui fait venir du monde)': 'contenus',
-    'Ma tournée des commerces': 'affaires', 'Radars VIP': 'affaires', 'Ce que les gens cherchent': 'affaires', 'Aides demandées': 'affaires', 'Argent': 'argent', 'Centre des revenus (sans stock)': 'argent', 'Boutiques partenaires (vente sans stock)': 'affaires', 'Prospection : commerces et livraison': 'affaires', 'Agents': 'systeme', 'Journal des actions sensibles': 'systeme', 'Sauvegarde de mon compte': 'systeme', 'IA générative': 'systeme', 'Atelier de construction': 'systeme'};
+    'Ma tournée des commerces': 'affaires', 'Ventes et publicités': 'affaires', 'Produits CJ (vente sans stock)': 'affaires', 'Radars VIP': 'affaires', 'Ce que les gens cherchent': 'affaires', 'Aides demandées': 'affaires', 'Argent': 'argent', 'Centre des revenus (sans stock)': 'argent', 'Boutiques partenaires (vente sans stock)': 'affaires', 'Prospection : commerces et livraison': 'affaires', 'Agents': 'systeme', 'Journal des actions sensibles': 'systeme', 'Sauvegarde de mon compte': 'systeme', 'IA générative': 'systeme', 'Atelier de construction': 'systeme'};
   // Chaque partie est une ligne repliée (icône + titre) : on l'ouvre d'un toucher, rien ne se mélange.
-  const ICO_SECTION = {'Ma tournée des commerces': 'repere', 'Radars VIP': 'boussole', 'Ce que les gens cherchent': 'loupe', 'Aides demandées': 'main', 'Matériel confié : trouver l’acheteur': 'loupe', 'Prospection : commerces et livraison': 'courrier', 'Boutiques partenaires (vente sans stock)': 'boutique', 'Affaires du Négociateur': 'bulle', 'Recherches des acheteurs': 'loupe', 'Radar privé': 'boussole',
+  const ICO_SECTION = {'Ventes et publicités': 'porte-voix', 'Produits CJ (vente sans stock)': 'colis', 'Ma tournée des commerces': 'repere', 'Radars VIP': 'boussole', 'Ce que les gens cherchent': 'loupe', 'Aides demandées': 'main', 'Matériel confié : trouver l’acheteur': 'loupe', 'Prospection : commerces et livraison': 'courrier', 'Boutiques partenaires (vente sans stock)': 'boutique', 'Affaires du Négociateur': 'bulle', 'Recherches des acheteurs': 'loupe', 'Radar privé': 'boussole',
     'Centre de contrôle': 'personne', 'Sauvegarde de mon compte': 'disquette', 'Alertes des agents': 'alerte', 'Agents': 'robot', 'Journal des actions sensibles': 'liste', 'IA générative': 'etincelle', 'Atelier de construction': 'engrenage',
     'Vidéos et affiches de l’IA': 'film', 'Textes prêts à poster': 'stylo', 'Académie': 'livre', 'Partenariats': 'accord', 'Ambassadeurs (qui fait venir du monde)': 'porte-voix', 'Actualités': 'globe',
     'Centre des revenus (sans stock)': 'billet', 'Argent': 'carte', 'Identités à contrôler': 'bouclier', 'Confiance des comptes': 'bouclier', 'Entreprises à vérifier': 'usine', 'Assistance : questions des membres': 'bouee', 'Signalements': 'alerte', 'Produits à valider': 'colis', 'Publicités à valider': 'porte-voix', 'Vidéos MAXIS TV à valider': 'ecran'};
@@ -4567,11 +4567,11 @@ async function vuePrive(cible) {
     if (el) setTimeout(() => { el.scrollIntoView({behavior: 'smooth', block: 'start'}); el.classList.add('sect-eclair'); setTimeout(() => el.classList.remove('sect-eclair'), 1800); }, 60);
   };
   // Raccourcis en grandes icônes : on comprend sans lire
-  const RACCOURCIS = [['📍', 'Ma tournée', 'Ma tournée des commerces'], ['📡', 'Radars VIP', 'Radars VIP'], ['📣', 'Ventes et pub', 'Ventes et publicités'], ['💰', 'Plateformes', 'Centre des revenus (sans stock)'], ['🔎', 'Demandes', 'Ce que les gens cherchent'], ['🎬', 'Vidéos IA', 'Vidéos et affiches de l’IA'], ['🤝', 'Entreprises', 'Prospection : commerces et livraison'], ['🏪', 'Boutiques partenaires', 'Boutiques partenaires (vente sans stock)'],
-    ['💬', 'Négociateur', 'Affaires du Négociateur'], ['🛡️', 'Identités', 'Identités à contrôler'], ['📦', 'Produits', 'Produits à valider'], ['💶', 'Argent', 'Argent'], ['🤖', 'Agents', 'Agents'], ['📚', 'Académie', 'Académie'], ['🆘', 'Assistance', 'Assistance : questions des membres']];
-  const raccourcis = h('div', {class: 'raccourcis-prive'}, ...RACCOURCIS.map(([ico, nom, titre]) => h('button', {type: 'button', class: 'tuile-prive', onclick: () => allerSection(titre)}, h('span', {class: 'tuile-prive-ico', 'aria-hidden': 'true'}, ico), h('span', {}, nom))),
-    h('a', {class: 'tuile-prive', href: '#vendeur/' + moi.id}, h('span', {class: 'tuile-prive-ico', 'aria-hidden': 'true'}, '🏪'), h('span', {}, 'Ma boutique')),
-    h('a', {class: 'tuile-prive', href: '#tv'}, h('span', {class: 'tuile-prive-ico', 'aria-hidden': 'true'}, '📺'), h('span', {}, 'MAXIS TV')));
+  const RACCOURCIS = [['repere', 'Ma tournée', 'Ma tournée des commerces'], ['boussole', 'Radars VIP', 'Radars VIP'], ['porte-voix', 'Ventes et pub', 'Ventes et publicités'], ['billet', 'Plateformes', 'Centre des revenus (sans stock)'], ['loupe', 'Demandes', 'Ce que les gens cherchent'], ['film', 'Vidéos IA', 'Vidéos et affiches de l’IA'], ['accord', 'Entreprises', 'Prospection : commerces et livraison'], ['boutique', 'Boutiques partenaires', 'Boutiques partenaires (vente sans stock)'],
+    ['bulle', 'Négociateur', 'Affaires du Négociateur'], ['bouclier', 'Identités', 'Identités à contrôler'], ['colis', 'Produits', 'Produits à valider'], ['carte', 'Argent', 'Argent'], ['robot', 'Agents', 'Agents'], ['livre', 'Académie', 'Académie'], ['bouee', 'Assistance', 'Assistance : questions des membres']];
+  const raccourcis = h('div', {class: 'raccourcis-prive'}, ...RACCOURCIS.map(([ico, nom, titre]) => h('button', {type: 'button', class: 'tuile-prive', onclick: () => allerSection(titre)}, h('span', {class: 'tuile-prive-ico', 'aria-hidden': 'true'}, iconePro(ico)), h('span', {}, nom))),
+    h('a', {class: 'tuile-prive', href: '#vendeur/' + moi.id}, h('span', {class: 'tuile-prive-ico', 'aria-hidden': 'true'}, iconePro('boutique')), h('span', {}, 'Ma boutique')),
+    h('a', {class: 'tuile-prive', href: '#tv'}, h('span', {class: 'tuile-prive-ico', 'aria-hidden': 'true'}, iconePro('ecran')), h('span', {}, 'MAXIS TV')));
   // « À faire maintenant » : ce qui attend une décision, avec un bouton qui y mène directement.
   const aFaire = h('div', {class: 'carte pile a-faire', hidden: true});
   Promise.all([
@@ -4584,21 +4584,21 @@ async function vuePrive(cible) {
   ]).then(([pe, pm, pr, af, nVi, nAs]) => {
     const nPe = pe.count || 0, nPm = pm.count || 0, nPr = pr.count || 0, nAf = (af.data || []).filter(a => (a.analyse_ia || {}).decision !== 'bloquee').length;
     const lignes = [
-      [nVi, '🎬', 'vidéo(s) de l’IA prête(s) à publier', 'Vidéos et affiches de l’IA'],
-      [nPe, '✉️', 'message(s) à des entreprises, prêts à valider', 'Prospection : commerces et livraison'],
-      [nPm, '📞', 'entreprise(s) à contacter à la main (site, appel, WhatsApp)', 'Prospection : commerces et livraison'],
-      [nPr, '🙋', 'entreprise(s) intéressée(s) : prochaine étape à faire', 'Prospection : commerces et livraison'],
-      [nAf, '💬', 'message(s) du Négociateur à valider', 'Affaires du Négociateur'],
-      [nAs, '🆘', 'membre(s) attendent votre réponse à l’Assistance', 'Assistance : questions des membres']].filter(l => l[0] > 0);
+      [nVi, 'film', 'vidéo(s) de l’IA prête(s) à publier', 'Vidéos et affiches de l’IA'],
+      [nPe, 'courrier', 'message(s) à des entreprises, prêts à valider', 'Prospection : commerces et livraison'],
+      [nPm, 'appel', 'entreprise(s) à contacter à la main (site, appel, WhatsApp)', 'Prospection : commerces et livraison'],
+      [nPr, 'main', 'entreprise(s) intéressée(s) : prochaine étape à faire', 'Prospection : commerces et livraison'],
+      [nAf, 'bulle', 'message(s) du Négociateur à valider', 'Affaires du Négociateur'],
+      [nAs, 'bouee', 'membre(s) attendent votre réponse à l’Assistance', 'Assistance : questions des membres']].filter(l => l[0] > 0);
     const pv = barrePrive.querySelector('[data-k="valider"] .onglet-nb');
     if (pv && nVi) { pv.textContent = (+pv.textContent || 0) + nVi; pv.hidden = false; }
     const total = nPe + nPr + nAf;
     const pastille = barrePrive.querySelector('[data-k="affaires"] .onglet-nb');
     if (pastille && total) { pastille.textContent = total > 99 ? '99+' : total; pastille.hidden = false; }
-    if (!lignes.length) { aFaire.hidden = false; return aFaire.replaceChildren(h('p', {}, '✅ Rien n’attend votre décision. Les agents travaillent.')); }
+    if (!lignes.length) { aFaire.hidden = false; return aFaire.replaceChildren(h('p', {class: 'rien-a-faire'}, iconePro('ok'), 'Rien n’attend votre décision. Les agents travaillent.')); }
     aFaire.hidden = false;
     aFaire.replaceChildren(h('div', {class: 'bloc-tete'}, h('h2', {}, iconePro('cloche'), 'À faire maintenant'), h('span', {class: 'pastille-resume'}, lignes.reduce((t, l) => t + l[0], 0) + ' en attente')),
-      ...lignes.map(([n, ico, txt, titre]) => h('button', {type: 'button', class: 'ligne-a-faire', onclick: () => allerSection(titre)}, h('span', {class: 'ico-a-faire', 'aria-hidden': 'true'}, ico), h('strong', {}, String(n)), h('span', {}, txt), h('span', {class: 'fleche-a-faire', 'aria-hidden': 'true'}, '›'))));
+      ...lignes.map(([n, ico, txt, titre]) => h('button', {type: 'button', class: 'ligne-a-faire', onclick: () => allerSection(titre)}, h('span', {class: 'ico-a-faire', 'aria-hidden': 'true'}, iconePro(ico)), h('strong', {}, String(n)), h('span', {}, txt), h('span', {class: 'fleche-a-faire', 'aria-hidden': 'true'}, '›'))));
   });
   // Missions du jour : chaque agent a un objectif chiffré ; le Chef des missions relance ceux qui sont en retard
   const missionsJour = h('div', {class: 'carte pile missions-jour', hidden: true});

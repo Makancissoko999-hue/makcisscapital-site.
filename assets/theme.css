@@ -726,3 +726,6 @@ main:has(.assist){padding-bottom:0}
 .ligne-agent>span:first-child{min-width:0;overflow-wrap:anywhere}.ligne-agent small{display:block}
 .etat-agent{flex:none;font-size:.75rem;padding:.15rem .5rem;border-radius:99px;border:1px solid #C9CEDD;color:#4A5072}
 .ligne-agent.alerte .etat-agent,.ligne-agent.suspendu .etat-agent{background:#1B2140;color:#fff;border-color:#1B2140}
+.ico-a-faire{width:2rem;height:2rem;border-radius:8px;background:color-mix(in srgb,var(--accent) 10%,transparent);color:var(--accent);font-size:1.05rem}
+.rien-a-faire{display:flex;align-items:center;gap:.5rem;margin:0}
+.rien-a-faire svg{width:1.2rem;height:1.2rem;color:var(--accent)}
