@@ -1442,12 +1442,12 @@ async function vueMessages() {
   const {data, error} = await sb.from('conversations').select('id, dernier_message_le, produit:produits(titre), commande:commandes(numero), participants(profil:contacts_profils(id, nom, entreprise, photo))').order('dernier_message_le', {ascending: false});
   if (error) return zone.replaceChildren(alerte(error.message));
   if (!data.length) return zone.replaceChildren(videEspace('messages'));
-  const lus = await compterMessages(), TYPE_MSG = {photo: '📷 Photo', document: '📄 Document', vocal: '🎤 Vocal', audio: '🎤 Vocal', video: '🎬 Vidéo'};
+  const lus = await compterMessages(), TYPE_MSG = {appel: null, photo: '📷 Photo', document: '📄 Document', vocal: '🎤 Vocal', audio: '🎤 Vocal', video: '🎬 Vidéo'};
   const quand = d => { const x = new Date(d), j = new Date(); return x.toDateString() === j.toDateString() ? x.toLocaleTimeString(LOC, {hour: '2-digit', minute: '2-digit'}) : x.toLocaleDateString(LOC, {day: 'numeric', month: 'short'}); };
   zone.replaceChildren(...data.map(c => {
     const gens = c.participants.map(p => p.profil).filter(p => p && p.id !== moi.id);
     const autres = gens.map(p => p.entreprise || p.nom).join(', ') || 'Conversation', ph = gens.find(p => p.photo);
-    const x = lus.get(c.id), nb = Number(x?.nombre || 0), apercu = x && (TYPE_MSG[x.dernier_type] || x.dernier);
+    const x = lus.get(c.id), nb = Number(x?.nombre || 0), apercu = x && (TYPE_MSG[x.dernier_type] || (x.dernier_type === 'appel' ? '📞 ' : '') + (x.dernier || ''));
     return h('a', {class: 'ligne-conv' + (nb ? ' non-lue' : ''), href: '#conversation/' + c.id},
       h('span', {class: 'avatar-conv', 'aria-hidden': 'true'}, ph ? h('img', {src: photoProfil(ph.photo), alt: ''}) : autres.slice(0, 1).toUpperCase()),
       h('div', {}, h('strong', {}, autres), h('p', {class: 'meta'}, c.commande ? '📦 Commande ' + c.commande.numero : c.produit ? '🏷️ ' + c.produit.titre : '💬 Discussion'), apercu ? h('p', {class: 'apercu-conv'}, apercu) : null),
@@ -1497,7 +1497,7 @@ async function vueConversation(id) {
   async function ajouter(m) {
     if (deja.has(m.id)) return; deja.add(m.id);
     if ((m.masque_pour || []).includes(moi.id)) return;
-    const b = h('div', {class: 'bulle' + (m.auteur_id === moi.id ? ' moi' : '') + (m.type === 'appel' ? ' systeme' : '') + (m.type === 'assistant' ? ' assistant' : '')});
+    const b = h('div', {class: 'bulle' + (m.auteur_id === moi.id ? ' moi' : '') + (m.type === 'appel' ? ' bulle-appel' : '') + (m.type === 'assistant' ? ' assistant' : '')});
     // « Supprimer chez moi » : le message disparaît seulement chez moi ; il reste chez l'autre et au registre inaltérable.
     b.addEventListener('contextmenu', e => { e.preventDefault(); masquer(); });
     let appui; b.addEventListener('touchstart', () => { appui = setTimeout(masquer, 650); }, {passive: true});
@@ -1516,9 +1516,14 @@ async function vueConversation(id) {
       else if (m.type === 'vocal') b.append(lecteurVocal(url));
       else b.append(h('a', {href: url, target: '_blank', rel: 'noopener'}, icone('fichier'), ' ' + (m.nom_fichier || 'Document')));
     }
-    if (m.contenu) b.append(h('div', {}, m.contenu), boutonLire(m.contenu));
+    if (m.type === 'appel') {
+      const video = /vidéo/.test(m.contenu), manque = /sans réponse/.test(m.contenu), recu = m.auteur_id !== moi.id;
+      b.classList.toggle('manque', manque && recu);
+      b.append(h('div', {class: 'appel-ligne'}, h('span', {class: 'appel-rond'}, icone(video ? 'video' : 'telephone')), h('strong', {}, manque && recu ? (video ? 'Appel vidéo manqué' : 'Appel manqué') : m.contenu)));
+      if (autres.length === 1) b.append(h('button', {type: 'button', class: 'bouton bouton-petit', onclick: () => appeler(autres[0], id, video)}, icone(video ? 'video' : 'telephone'), recu ? 'Rappeler' : 'Appeler encore'));
+    } else if (m.contenu) b.append(h('div', {}, m.contenu), boutonLire(m.contenu));
     if (m.type === 'assistant' && conv.produit && /Commander/.test(m.contenu)) b.append(h('a', {class: 'bouton bouton-petit bouton-plein', href: '#produit/' + conv.produit.id}, 'Voir le produit et commander'));
-    b.append(h('time', {datetime: m.envoye_le}, heure(m.envoye_le)));
+    b.append(h('time', {datetime: m.envoye_le}, heure(m.envoye_le), m.auteur_id === moi.id && m.type !== 'appel' ? h('span', {class: 'coches', 'data-le': m.envoye_le}, '✓') : null));
     placer(b, m.envoye_le);
   }
   async function envoyer(champs) {
@@ -1573,10 +1578,17 @@ async function vueConversation(id) {
 
   const {data: msgs} = await sb.from('messages').select('*').eq('conversation_id', id).order('envoye_le').limit(300);
   await Promise.all((msgs || []).map(ajouter));
-  await sb.from('participants').update({lu_le: new Date().toISOString()}).eq('conversation_id', id).eq('profil_id', moi.id);
+  const lire = () => sb.from('participants').update({lu_le: new Date().toISOString()}).eq('conversation_id', id).eq('profil_id', moi.id);
+  await lire();
+  // ✓ envoyé, ✓✓ lu
+  async function cocher() {
+    const {data} = await sb.from('participants').select('lu_le').eq('conversation_id', id).neq('profil_id', moi.id); const vu = Math.min(...(data || []).map(x => x.lu_le ? +new Date(x.lu_le) : 0));
+    fil.querySelectorAll('.coches').forEach(c => { const lu = isFinite(vu) && +new Date(c.dataset.le) <= vu; c.textContent = lu ? '✓✓' : '✓'; c.classList.toggle('lu', lu); c.setAttribute('aria-label', lu ? 'lu' : 'envoyé'); });
+  }
+  cocher(); const minuteur = setInterval(() => fil.isConnected ? document.hidden || cocher() : clearInterval(minuteur), 10000);
   await sb.from('notifications').update({lu: true}).eq('lu', false).eq('lien', '#conversation/' + id);
   compterMessages(); compterNotifs();
-  canalConversation = sb.channel('conv-' + id).on('postgres_changes', {event: 'INSERT', schema: 'public', table: 'messages', filter: 'conversation_id=eq.' + id}, p => ajouter(p.new)).subscribe();
+  canalConversation = sb.channel('conv-' + id).on('postgres_changes', {event: 'INSERT', schema: 'public', table: 'messages', filter: 'conversation_id=eq.' + id}, async p => { await ajouter(p.new); if (p.new.auteur_id !== moi.id && !document.hidden) { await lire(); sb.from('notifications').update({lu: true}).eq('lu', false).eq('lien', '#conversation/' + id).then(compterNotifs); } }).subscribe();
 }
 
 function ecouterMessages() {
@@ -1727,15 +1739,15 @@ function boutonPanier() {
 function boutonCloche() {
   return h('a', {class: 'aide-rond cloche', href: '#notifications', 'aria-label': 'Notifications'}, icone('cloche'), h('span', {class: 'cloche-nb', hidden: !nbNotifs}, nbNotifs));
 }
-const ICONE_NOTIF = {message: 'messages', commande: 'commandes', livraison: 'livrer', produit: 'vendre', publicite: 'pub', identite: 'verification', validation: 'prive', signalement: 'alerte', alerte: 'alerte', argent: 'argent', invitation: 'profil', opportunite: 'catalogue'};
+const ICONE_NOTIF = {appel: 'telephone', message: 'messages', commande: 'commandes', livraison: 'livrer', produit: 'vendre', publicite: 'pub', identite: 'verification', validation: 'prive', signalement: 'alerte', alerte: 'alerte', argent: 'argent', invitation: 'profil', opportunite: 'catalogue'};
 async function vueNotifications() {
   const zone = h('div', {class: 'pile'}), filtres = h('div', {class: 'cc-onglets'});
   coque('notifications', [h('div', {class: 'titre-vue'}, h('h1', {}, '🔔 Notifications')), filtres, zone, h('details', {class: 'carte explication'}, h('summary', {}, '🔔 Recevoir les notifications sur le téléphone'), blocPush())]);
   const {data, error} = await sb.from('notifications').select('*').order('cree_le', {ascending: false}).limit(100);
   if (error) return zone.replaceChildren(alerte(erreurLisible(error)));
   // Familles de notifications, chacune avec son icône
-  const FAMILLES = [['tout', '📋 Tout', () => true], ['achats', '📦 Commandes', n => ['commande', 'livraison', 'produit'].includes(n.type)], ['messages', '💬 Messages', n => n.type === 'message'],
-    ['argent', '💶 Argent', n => n.type === 'argent'], ['autres', '🔔 Autres', n => !['commande', 'livraison', 'produit', 'message', 'argent'].includes(n.type)]];
+  const FAMILLES = [['tout', '📋 Tout', () => true], ['achats', '📦 Commandes', n => ['commande', 'livraison', 'produit'].includes(n.type)], ['messages', '💬 Messages', n => ['message', 'appel'].includes(n.type)],
+    ['argent', '💶 Argent', n => n.type === 'argent'], ['autres', '🔔 Autres', n => !['commande', 'livraison', 'produit', 'message', 'appel', 'argent'].includes(n.type)]];
   const nonLues = new Set(data.filter(n => !n.lu).map(n => n.id));
   let choix = 'tout';
   const jour = d => { const x = new Date(d), a = new Date(); const diff = Math.floor((new Date(a.toDateString()) - new Date(x.toDateString())) / 864e5);
@@ -1787,120 +1799,180 @@ function blocPush() {
     h('button', {class: 'bouton bouton-petit bouton-plein', onclick: () => activerPush(msg)}, icone('cloche'), 'Activer')), msg);
 }
 
-// ---------- Appels audio (WebRTC, signalisation par Supabase Realtime) ----------
+// ---------- Appels audio et vidéo (WebRTC). La base fait sonner, note la réponse et l'appel manqué ; le son et l'image passent d'un appareil à l'autre ----------
 const ICE = {iceServers: [{urls: 'stun:stun.l.google.com:19302'}, {urls: 'stun:stun1.l.google.com:19302'}]};
-let appel = null;
+let appel = null, sonne = null, sonnerie = null;
 function ecouterAppels() {
   if (canalPerso) sb.removeChannel(canalPerso);
-  canalPerso = sb.channel('u-' + moi.id).on('broadcast', {event: 'sonnerie'}, ({payload}) => {
-    if (appel) return; // déjà en appel
-    afficherEcranAppel(payload.nom + ' vous appelle', payload.video ? 'Appel vidéo MAKCISS' : 'Appel audio MAKCISS', [
-      h('button', {class: 'bouton decrocher', onclick: () => rejoindre(payload, true)}, 'Décrocher'),
-      h('button', {class: 'bouton raccrocher', onclick: () => { envoyerA(payload.de, 'refus', {}); fermerEcran(); }}, 'Refuser')]);
-  }).on('broadcast', {event: 'refus'}, () => { terminer('Appel refusé.'); }).subscribe();
+  canalPerso = sb.channel('appels-' + moi.id)
+    .on('postgres_changes', {event: 'INSERT', schema: 'public', table: 'appels_membres', filter: 'pour=eq.' + moi.id}, chercherAppel)
+    .on('postgres_changes', {event: 'UPDATE', schema: 'public', table: 'appels_membres'}, ({new: a}) => {
+      if (sonne && sonne.id === a.id && a.etat !== 'sonne') { sonne = null; arreterSonnerie(); if (a.etat === 'manque') messageAppel('Appel manqué'); else fermerEcran(); }
+      if (appel && appel.id === a.id && appel.appelant && a.etat === 'refuse') terminer('Appel refusé', 'refusé');
+    }).subscribe();
+  chercherAppel();
 }
-async function envoyerA(id, evenement, payload) {
-  const c = sb.channel('u-' + id);
-  await new Promise(r => c.subscribe(s => s === 'SUBSCRIBED' && r()));
-  await c.send({type: 'broadcast', event: evenement, payload});
-  sb.removeChannel(c);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && moi) chercherAppel(); });
+async function chercherAppel() {
+  const {data} = await sb.rpc('appel_en_cours'), a = data && data[0];
+  if (!a || appel || (sonne && sonne.id === a.id)) return;
+  sonne = a; sonner('arrivee');
+  const repondre = video => { if (sonne !== a) return; sonne = null; arreterSonnerie(); rejoindre({id: a.id, nom: a.nom, conversation: a.conversation_id, video}, true); };
+  afficherEcranAppel(a.nom, a.video ? 'Appel vidéo…' : 'Appel audio…', [
+    boutonAppel('telephone', 'Refuser', () => { sonne = null; arreterSonnerie(); sb.rpc('appel_etat', {p_id: a.id, p_etat: 'refuse'}).then(() => {}); fermerEcran(); }, 'rouge'),
+    a.video ? boutonAppel('telephone', 'Sans caméra', () => repondre(false)) : null,
+    boutonAppel(a.video ? 'video' : 'telephone', 'Accepter', () => repondre(a.video), 'accepter')]);
+  setTimeout(() => { if (sonne === a) { sonne = null; arreterSonnerie(); messageAppel('Appel manqué'); } }, 50000);
 }
-// L'écran d'appel reste le même pendant tout l'appel : seules les lignes de texte et les boutons changent,
-// pour ne jamais couper les vidéos en cours.
+// Sonnerie du téléphone, et tonalité d'attente chez celui qui appelle
+function sonner(genre) {
+  arreterSonnerie();
+  const s = sonnerie = {ctx: null, t: null};
+  try { s.ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {}
+  const bip = () => {
+    if (genre === 'arrivee' && navigator.vibrate) try { navigator.vibrate([400, 200, 400]); } catch (e) {}
+    if (!s.ctx) return; const d = s.ctx.currentTime;
+    (genre === 'arrivee' ? [[0, 660], [.22, 880], [.6, 660], [.82, 880]] : [[0, 425]]).forEach(([q, f]) => {
+      const o = s.ctx.createOscillator(), g = s.ctx.createGain(), l = genre === 'arrivee' ? .2 : 1; o.frequency.value = f; o.connect(g); g.connect(s.ctx.destination);
+      g.gain.setValueAtTime(0, d + q); g.gain.linearRampToValueAtTime(genre === 'arrivee' ? .25 : .08, d + q + .02); g.gain.setValueAtTime(genre === 'arrivee' ? .25 : .08, d + q + l - .03); g.gain.linearRampToValueAtTime(0, d + q + l); o.start(d + q); o.stop(d + q + l);
+    });
+  };
+  bip(); s.t = setInterval(bip, genre === 'arrivee' ? 2200 : 4000);
+}
+function arreterSonnerie() { if (!sonnerie) return; clearInterval(sonnerie.t); try { sonnerie.ctx && sonnerie.ctx.close(); } catch (e) {} try { navigator.vibrate && navigator.vibrate(0); } catch (e) {} sonnerie = null; }
+function boutonAppel(ico, texte, action, genre = '') {
+  return h('button', {type: 'button', class: 'rond-appel ' + genre, onclick: action}, h('span', {class: 'rond-ico'}, icone(ico)), h('span', {class: 'rond-texte'}, texte));
+}
+// L'écran reste le même pendant tout l'appel : seuls les textes et les boutons changent, pour ne jamais couper l'image
 function afficherEcranAppel(titre, texte, boutons) {
   let e = document.getElementById('ecran-appel');
   if (!e) {
     e = h('div', {class: 'ecran-appel', id: 'ecran-appel', role: 'dialog', 'aria-modal': 'true'},
-      h('div', {class: 'zone-video', id: 'zone-video'}), h('h2', {}), h('p', {id: 'appel-etat'}), h('div', {class: 'boutons'}));
+      h('div', {class: 'zone-video', id: 'zone-video'}), h('div', {class: 'appel-tete'}, h('span', {class: 'appel-avatar', 'aria-hidden': 'true'}), h('h2', {}), h('p', {id: 'appel-etat', role: 'status'})), h('div', {class: 'boutons'}));
     document.body.append(e);
   }
   e.setAttribute('aria-label', titre);
-  e.querySelector('h2').textContent = titre;
+  e.querySelector('h2').textContent = titre; e.querySelector('.appel-avatar').textContent = titre.slice(0, 1).toUpperCase();
   e.querySelector('#appel-etat').textContent = texte;
-  e.querySelector('.boutons').replaceChildren(...boutons);
-}
-function boutonsEnAppel() {
-  const b = [];
-  const micro = h('button', {class: 'bouton bouton-commande', 'aria-pressed': 'false', onclick: () => {
-    const t = appel && appel.flux.getAudioTracks()[0]; if (!t) return;
-    t.enabled = !t.enabled; micro.setAttribute('aria-pressed', String(!t.enabled)); micro.replaceChildren(icone('micro'), t.enabled ? 'Couper le micro' : 'Micro coupé');
-  }}, icone('micro'), 'Couper le micro');
-  b.push(micro);
-  if (appel && appel.video) {
-    const cam = h('button', {class: 'bouton bouton-commande', 'aria-pressed': 'false', onclick: () => {
-      const t = appel && appel.flux.getVideoTracks()[0]; if (!t) return;
-      t.enabled = !t.enabled; cam.setAttribute('aria-pressed', String(!t.enabled)); cam.replaceChildren(icone('video'), t.enabled ? 'Couper la caméra' : 'Caméra coupée');
-    }}, icone('video'), 'Couper la caméra');
-    b.push(cam);
-  }
-  b.push(h('button', {class: 'bouton raccrocher', onclick: () => terminer()}, 'Raccrocher'));
-  return b;
+  e.querySelector('.boutons').replaceChildren(...boutons.filter(Boolean));
 }
 function fermerEcran() { document.getElementById('ecran-appel')?.remove(); }
+function messageAppel(t) { afficherEcranAppel(t, '', [boutonAppel('stop', 'Fermer', fermerEcran)]); const e = document.getElementById('ecran-appel'); setTimeout(() => { if (!appel && !sonne && e.isConnected) fermerEcran(); }, 2500); }
+const HAUT_PARLEUR = 'M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11', RETOURNER = 'M4 7h11l-3-3M20 17H9l3 3M4 7v4M20 17v-4';
+const iconeTrait = d => { const s = icone('stop'); s.firstChild.setAttribute('d', d); return s; };
+async function boutonsEnAppel() {
+  const a = appel; if (!a) return;
+  const bascule = (ico, texte, inactif, coupe, agir) => { const b = boutonAppel(ico, coupe ? inactif : texte, async () => { await agir(); boutonsEnAppel(); }, coupe ? 'coupe' : ''); b.setAttribute('aria-pressed', String(coupe)); return b; };
+  // Haut-parleur : seulement si ce téléphone laisse l'application choisir la sortie du son
+  let sorties = [];
+  if (a.son.setSinkId) try { sorties = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'audiooutput'); } catch (e) {}
+  if (appel !== a) return;
+  const hp = sorties.length > 1 ? boutonAppel('stop', /speaker|haut/i.test(sorties[a.sortie || 0]?.label || '') ? 'Haut-parleur ✓' : 'Haut-parleur', async () => {
+    a.sortie = ((a.sortie || 0) + 1) % sorties.length; try { await a.son.setSinkId(sorties[a.sortie].deviceId); toast('Son : ' + (sorties[a.sortie].label || 'sortie ' + (a.sortie + 1))); } catch (e) { toast('Cette sortie ne répond pas'); } boutonsEnAppel(); }) : null;
+  if (hp) hp.querySelector('.rond-ico').replaceChildren(iconeTrait(HAUT_PARLEUR));
+  const tourner = a.camera ? boutonAppel('stop', 'Retourner', () => ouvrirCamera(a.face === 'user' ? 'environment' : 'user')) : null;
+  if (tourner) tourner.querySelector('.rond-ico').replaceChildren(iconeTrait(RETOURNER));
+  const b = [bascule('micro', 'Micro', 'Micro coupé', !a.micro.enabled, () => { a.micro.enabled = !a.micro.enabled; }), hp,
+    bascule('video', 'Caméra', 'Caméra', !a.camera, () => a.camera ? fermerCamera() : ouvrirCamera(a.face)), tourner, boutonAppel('telephone', 'Raccrocher', () => terminer(), 'rouge')];
+  document.querySelector('#ecran-appel .boutons')?.replaceChildren(...b.filter(Boolean));
+}
+// Passer de l'appel audio à l'appel vidéo, sans raccrocher
+async function ouvrirCamera(face) {
+  const a = appel; if (!a) return;
+  a.camera?.stop();
+  let t; try { t = (await navigator.mediaDevices.getUserMedia({video: {facingMode: face, width: {ideal: 1280}, height: {ideal: 720}}})).getVideoTracks()[0]; }
+  catch (e) { a.camera = null; toast('Caméra refusée : autorisez-la dans le navigateur'); montrerVideo(); return; }
+  if (appel !== a) return t.stop();
+  a.camera = t; a.face = face; if (a.envoiVideo) await a.envoiVideo.replaceTrack(t);
+  a.canal.send({type: 'broadcast', event: 'camera', payload: {on: true}}); montrerVideo();
+}
+async function fermerCamera() {
+  const a = appel; if (!a) return; a.camera?.stop(); a.camera = null; if (a.envoiVideo) await a.envoiVideo.replaceTrack(null);
+  a.canal.send({type: 'broadcast', event: 'camera', payload: {on: false}}); montrerVideo();
+}
+function montrerVideo() {
+  const a = appel, e = document.getElementById('ecran-appel'); if (!a || !e) return;
+  const locale = a.camera ? h('video', {autoplay: true, playsinline: true, class: 'video-locale' + (a.cameraDistante ? '' : ' seule') + (a.face === 'user' ? '' : ' dos')}) : null;
+  if (locale) { locale.muted = true; locale.srcObject = new MediaStream([a.camera]); }
+  e.classList.toggle('en-video', !!(a.camera || a.cameraDistante));
+  e.querySelector('#zone-video').replaceChildren(...[a.cameraDistante ? a.image : null, locale].filter(Boolean));
+  if (a.cameraDistante) a.image.play().catch(() => {});
+}
 async function appeler(autre, conversation, video = false) {
-  if (appel) return;
-  const salle = 'appel-' + conversation + '-' + Date.now();
-  afficherEcranAppel((video ? 'Appel vidéo : ' : 'Appel : ') + (autre.entreprise || autre.nom), 'Sonnerie…', [h('button', {class: 'bouton raccrocher', onclick: () => terminer()}, 'Raccrocher')]);
-  await rejoindre({salle, de: moi.id, nom: moi.nom, conversation, video}, false);
-  if (!appel) return;
-  envoyerA(autre.id, 'sonnerie', {salle, de: moi.id, nom: moi.nom, conversation, video});
-  appel.delai = setTimeout(() => appel && !appel.connecte && terminer('Pas de réponse.'), 45000);
+  if (appel || sonne) return;
+  const nom = autre.entreprise || autre.nom;
+  afficherEcranAppel(nom, 'Appel…', [boutonAppel('telephone', 'Raccrocher', () => appel ? terminer() : fermerEcran(), 'rouge')]);
+  await rejoindre({id: crypto.randomUUID(), nom, conversation, video}, false);
 }
 async function rejoindre(info, appele) {
-  let flux;
-  const video = !!info.video;
-  try { flux = await navigator.mediaDevices.getUserMedia({audio: true, video: video ? {facingMode: 'user', width: {ideal: 1280}, height: {ideal: 720}} : false}); }
+  let flux, camera = null;
+  try { flux = await navigator.mediaDevices.getUserMedia({audio: {echoCancellation: true, noiseSuppression: true}}); }
   catch (e) {
-    afficherEcranAppel(video ? 'Caméra ou micro indisponible' : 'Micro indisponible', video ? 'Autorisez la caméra et le micro dans votre navigateur pour un appel vidéo.' : 'Autorisez le micro dans votre navigateur pour appeler.', [h('button', {class: 'bouton bouton-plein', onclick: fermerEcran}, 'Fermer')]);
-    if (appele) envoyerA(info.de, 'refus', {});
-    return;
+    if (appele) sb.rpc('appel_etat', {p_id: info.id, p_etat: 'refuse'}).then(() => {});
+    return afficherEcranAppel('Micro indisponible', 'Autorisez le micro pour ce site dans les réglages du navigateur, puis rappelez.', [boutonAppel('stop', 'Fermer', fermerEcran)]);
   }
-  const pc = new RTCPeerConnection(ICE);
-  const son = video ? h('video', {autoplay: true, playsinline: true, class: 'video-distante'}) : h('audio', {autoplay: true});
-  if (video) {
-    if (!document.getElementById('zone-video')) afficherEcranAppel('Connexion…', '', []);
-    const apercu = h('video', {autoplay: true, playsinline: true, muted: true, class: 'video-locale'}); apercu.muted = true; apercu.srcObject = flux;
-    document.getElementById('zone-video').replaceChildren(son, apercu);
-    document.getElementById('ecran-appel').classList.add('en-video');
-  } else document.body.append(son);
-  flux.getTracks().forEach(t => pc.addTrack(t, flux));
-  pc.ontrack = e => { son.srcObject = e.streams[0]; };
-  const canal = sb.channel(info.salle, {config: {broadcast: {self: false}}});
-  appel = {pc, flux, son, canal, video, debut: null, connecte: false, conversation: info.conversation, appelant: !appele};
-  pc.onicecandidate = e => e.candidate && canal.send({type: 'broadcast', event: 'ice', payload: e.candidate.toJSON()});
+  if (info.video) try { camera = (await navigator.mediaDevices.getUserMedia({video: {facingMode: 'user', width: {ideal: 1280}, height: {ideal: 720}}})).getVideoTracks()[0]; } catch (e) { toast('Caméra refusée : appel audio'); }
+  if (!document.getElementById('ecran-appel')) { flux.getTracks().forEach(t => t.stop()); camera?.stop(); return; } // raccroché pendant l'autorisation
+  const pc = new RTCPeerConnection(ICE), micro = flux.getAudioTracks()[0], son = h('audio', {autoplay: true}), image = h('video', {autoplay: true, playsinline: true, class: 'video-distante'}), glaces = [];
+  image.muted = true; document.body.append(son); son.srcObject = new MediaStream(); image.srcObject = new MediaStream();
+  const canal = sb.channel('appel-' + info.id, {config: {broadcast: {self: false}}});
+  const a = appel = {id: info.id, nom: info.nom, pc, flux, micro, camera, face: 'user', son, image, canal, video: !!info.video, cameraDistante: false, debut: null, conversation: info.conversation, appelant: !appele, envoiVideo: null};
+  const dire = (event, payload) => canal.send({type: 'broadcast', event, payload});
+  if (!appele) { pc.addTransceiver(micro, {direction: 'sendrecv'}); a.envoiVideo = pc.addTransceiver('video', {direction: 'sendrecv'}).sender; if (camera) a.envoiVideo.replaceTrack(camera); }
+  pc.ontrack = e => { const el = e.track.kind === 'audio' ? son : image; el.srcObject.addTrack(e.track); el.play().catch(() => {}); };
+  pc.onicecandidate = e => e.candidate && dire('ice', e.candidate.toJSON());
   pc.onconnectionstatechange = () => {
-    if (pc.connectionState === 'connected' && appel) {
-      appel.connecte = true; appel.debut = Date.now();
-      afficherEcranAppel('En communication', appel.video ? 'Vidéo chiffrée de bout en bout.' : 'Appel audio chiffré de bout en bout.', boutonsEnAppel());
+    const s = pc.connectionState; if (appel !== a) return; clearTimeout(a.coupure);
+    if (s === 'connected') {
+      if (!a.debut) { a.debut = Date.now(); clearTimeout(a.delai); arreterSonnerie(); boutonsEnAppel(); dire('camera', {on: !!a.camera}); }
+      const mn = () => { const n = Math.floor((Date.now() - a.debut) / 1000), z = document.querySelector('#appel-etat'); if (z) z.textContent = Math.floor(n / 60) + ':' + String(n % 60).padStart(2, '0'); };
+      clearInterval(a.horloge); a.horloge = setInterval(mn, 1000); mn(); montrerVideo();
     }
-    if (['failed', 'disconnected'].includes(pc.connectionState)) terminer(pc.connectionState === 'failed' ? 'La connexion a échoué (réseau trop restrictif).' : 'Appel terminé.');
+    if (s === 'disconnected') { clearInterval(a.horloge); const z = document.querySelector('#appel-etat'); if (z) z.textContent = 'Réseau faible, nouvelle tentative…'; a.coupure = setTimeout(() => terminer('Connexion perdue'), 12000); }
+    if (s === 'failed') terminer(a.debut ? 'Connexion perdue' : 'Le réseau bloque l’appel. Essayez en Wi-Fi.');
   };
+  const poser = async d => { await pc.setRemoteDescription(d); for (const g of glaces.splice(0)) await pc.addIceCandidate(g).catch(() => {}); };
   canal.on('broadcast', {event: 'offre'}, async ({payload}) => {
-    await pc.setRemoteDescription(payload); const r = await pc.createAnswer(); await pc.setLocalDescription(r);
-    canal.send({type: 'broadcast', event: 'reponse', payload: pc.localDescription.toJSON()});
-  }).on('broadcast', {event: 'reponse'}, ({payload}) => pc.setRemoteDescription(payload))
-    .on('broadcast', {event: 'ice'}, ({payload}) => pc.addIceCandidate(payload).catch(() => {}))
+    if (!appele) return; await poser(payload);
+    for (const t of pc.getTransceivers()) { t.direction = 'sendrecv'; if (t.receiver.track.kind === 'audio') await t.sender.replaceTrack(micro); else { a.envoiVideo = t.sender; if (a.camera) await t.sender.replaceTrack(a.camera); } }
+    await pc.setLocalDescription(await pc.createAnswer()); dire('reponse', pc.localDescription.toJSON());
+  }).on('broadcast', {event: 'reponse'}, ({payload}) => { if (!appele) poser(payload); })
+    .on('broadcast', {event: 'ice'}, ({payload}) => { if (pc.remoteDescription) pc.addIceCandidate(payload).catch(() => {}); else glaces.push(payload); })
+    .on('broadcast', {event: 'camera'}, ({payload}) => { a.cameraDistante = !!payload.on; if (payload.on) a.video = true; montrerVideo(); })
     .on('broadcast', {event: 'pret'}, async () => {
-      if (!appele) { const o = await pc.createOffer(); await pc.setLocalDescription(o); canal.send({type: 'broadcast', event: 'offre', payload: pc.localDescription.toJSON()}); }
+      if (appele || a.offre) return; a.offre = true; arreterSonnerie(); const z = document.querySelector('#appel-etat'); if (z) z.textContent = 'Connexion…';
+      await pc.setLocalDescription(await pc.createOffer()); dire('offre', pc.localDescription.toJSON());
     })
-    .on('broadcast', {event: 'fin'}, () => terminer('Appel terminé.'));
+    .on('broadcast', {event: 'fin'}, () => { if (appel === a) terminer('Appel terminé'); });
   await new Promise(r => canal.subscribe(s => s === 'SUBSCRIBED' && r()));
-  if (appele) { afficherEcranAppel('Connexion…', video ? 'Mise en relation vidéo.' : 'Mise en relation audio.', [h('button', {class: 'bouton raccrocher', onclick: () => terminer()}, 'Raccrocher')]); canal.send({type: 'broadcast', event: 'pret', payload: {}}); }
-}
-async function terminer(message) {
-  if (!appel) { fermerEcran(); return; }
-  const a = appel; appel = null;
-  clearTimeout(a.delai);
-  try { a.canal.send({type: 'broadcast', event: 'fin', payload: {}}); } catch (e) {}
-  a.pc.close(); a.flux.getTracks().forEach(t => t.stop()); a.son.srcObject = null; a.son.remove(); sb.removeChannel(a.canal);
-  fermerEcran();
-  if (a.appelant) {
-    const duree = a.debut ? Math.round((Date.now() - a.debut) / 1000) : 0, genre = a.video ? 'Appel vidéo' : 'Appel audio';
-    await sb.from('messages').insert({conversation_id: a.conversation, auteur_id: moi.id, type: 'appel',
-      contenu: duree ? genre + ', ' + (duree >= 60 ? Math.floor(duree / 60) + ' min ' : '') + (duree % 60) + ' s' : genre + ' sans réponse'});
+  if (appel !== a) return;
+  if (appele) {
+    const {data: e} = await sb.rpc('appel_etat', {p_id: info.id, p_etat: 'accepte'});
+    if (e !== 'accepte') return terminer('Appel manqué');
+    afficherEcranAppel(info.nom, 'Connexion…', [boutonAppel('telephone', 'Raccrocher', () => terminer(), 'rouge')]); montrerVideo(); dire('pret', {});
+    a.delai = setTimeout(() => appel === a && !a.debut && terminer('Le réseau bloque l’appel. Essayez en Wi-Fi.'), 25000);
+  } else {
+    const {error} = await sb.rpc('appel_lancer', {p_id: info.id, p_conversation: info.conversation, p_video: a.video});
+    if (error) { a.sansTrace = true; return terminer(erreurLisible(error)); }
+    if (appel !== a) return sb.rpc('appel_etat', {p_id: info.id, p_etat: 'fini'}).then(() => {});
+    const z = document.querySelector('#appel-etat'); if (z) z.textContent = 'Ça sonne…'; montrerVideo(); sonner('attente');
+    a.delai = setTimeout(() => appel === a && !a.debut && terminer(a.offre ? 'Le réseau bloque l’appel. Essayez en Wi-Fi.' : 'Pas de réponse'), 45000);
   }
-  if (message) { afficherEcranAppel(message, '', [h('button', {class: 'bouton bouton-plein', onclick: fermerEcran}, 'Fermer')]); setTimeout(fermerEcran, 2500); }
-  else fermerEcran();
+}
+async function terminer(message, motif) {
+  if (!appel) { fermerEcran(); return; }
+  const a = appel; appel = null; arreterSonnerie();
+  clearTimeout(a.delai); clearTimeout(a.coupure); clearInterval(a.horloge);
+  try { await Promise.race([a.canal.send({type: 'broadcast', event: 'fin', payload: {}}), new Promise(r => setTimeout(r, 600))]); } catch (e) {}
+  a.pc.close(); a.flux.getTracks().forEach(t => t.stop()); a.camera?.stop(); a.son.srcObject = null; a.son.remove(); sb.removeChannel(a.canal);
+  if (message) messageAppel(message); else fermerEcran();
+  if (a.sansTrace) return;
+  await sb.rpc('appel_etat', {p_id: a.id, p_etat: 'fini'});
+  if (a.appelant) {
+    const duree = a.debut ? Math.max(1, Math.round((Date.now() - a.debut) / 1000)) : 0, genre = a.video ? 'Appel vidéo' : 'Appel audio';
+    await sb.from('messages').insert({conversation_id: a.conversation, auteur_id: moi.id, type: 'appel',
+      contenu: duree ? genre + ', ' + (duree >= 60 ? Math.floor(duree / 60) + ' min ' : '') + (duree % 60) + ' s' : genre + (motif === 'refusé' ? ' refusé' : a.offre ? ' : réseau bloqué' : ' sans réponse')});
+  }
 }
 
 // ---------- Espace vendeur ----------

@@ -612,3 +612,18 @@ button.bouton{cursor:pointer;font:inherit;font-weight:700}
 .ligne-conv .apercu-conv{color:#4B5270;font-size:.9rem}
 .ligne-conv.non-lue strong,.ligne-conv.non-lue .apercu-conv{font-weight:700;color:#0E1638}
 .ligne-conv>div{min-width:0}
+
+/* Appels et bulles d'appel */
+.ecran-appel{justify-content:space-between;padding:calc(3.5rem + env(safe-area-inset-top)) 1rem calc(2rem + env(safe-area-inset-bottom));background:#0E1638}
+.appel-tete{display:grid;justify-items:center;gap:.5rem;position:relative;z-index:2}
+.appel-avatar{width:7rem;height:7rem;border-radius:50%;background:#1B2150;border:2px solid rgba(255,255,255,.25);display:grid;place-items:center;font-size:3rem;font-weight:700}
+.ecran-appel .boutons{display:flex;flex-wrap:wrap;gap:1rem 1.1rem;justify-content:center;position:relative;z-index:2;width:100%}
+.rond-appel{background:none;border:0;color:#fff;display:grid;justify-items:center;gap:.4rem;width:4.6rem;padding:0;font:inherit;font-size:.8rem;cursor:pointer}
+.rond-ico{width:3.7rem;height:3.7rem;border-radius:50%;background:rgba(255,255,255,.16);display:grid;place-items:center}.rond-ico svg{width:1.6rem;height:1.6rem}
+.rond-appel.coupe .rond-ico{background:#fff;color:#0E1638}.rond-appel.rouge .rond-ico{background:#D6423A}.rond-appel.rouge .rond-ico svg{transform:rotate(135deg)}.rond-appel.accepter .rond-ico{background:#2F8F5B}
+.ecran-appel.en-video{justify-content:space-between;padding:calc(1.2rem + env(safe-area-inset-top)) 1rem calc(1.5rem + env(safe-area-inset-bottom))}
+.en-video .appel-avatar{display:none}.en-video .appel-tete,.en-video .boutons{text-shadow:0 1px 6px rgba(0,0,0,.6)}.en-video .rond-ico{background:rgba(14,22,56,.6)}
+.video-locale{top:calc(5.5rem + env(safe-area-inset-top))}.video-locale.dos{transform:none}.video-locale.seule{inset:0;width:100%;height:100%;max-width:none;aspect-ratio:auto;border:0;border-radius:0;z-index:1}
+.bulle-appel{display:grid;gap:.5rem;min-width:13rem}.appel-ligne{display:flex;align-items:center;gap:.6rem}.appel-rond{width:2.4rem;height:2.4rem;border-radius:50%;background:#EEF0F6;display:grid;place-items:center;flex:none}.appel-rond svg{width:1.1rem;height:1.1rem}
+.bulle-appel.manque .appel-ligne{color:#B3261E}.coches{margin-left:.3rem;letter-spacing:-.2em;padding-right:.2em}.coches.lu{color:#2B6CD9;font-weight:700}
+.ecran-appel .zone-video{position:absolute;inset:0}
