@@ -252,7 +252,9 @@ try { var codeInv = new URLSearchParams(location.search).get('invite'); if (code
     else sbf.from('produits').select('id,titre,description,prix,prix_barre,promo_fin,devise,unite,photos,categorie,pays_livraison,vendeur_id,vendeur_affiche,vendeur_pays,vendeur_note,vendeur_nb_avis,stock_disponible').eq('id', idp).eq('statut', 'publie').maybeSingle().then(function (res) {
       var p = res.data; if (!p) return pasTrouve();
       document.title = p.titre + ' — MAKCISS CAPITAL';
-      sbf.rpc('produit_vue', {p_id: p.id});
+      // Une vue par personne et par visite ; sans « then », l'appel ne part jamais
+      var dejaVu = false; try { dejaVu = sessionStorage.getItem('vu-' + p.id) === '1'; sessionStorage.setItem('vu-' + p.id, '1'); } catch (e) { /* mémoire fermée */ }
+      if (!dejaVu) sbf.rpc('produit_vue', {p_id: p.id}).then(function () {});
       fiche.innerHTML = '';
       var gal = el('div', 'fiche-photos');
       (p.photos && p.photos.length ? p.photos : [null]).forEach(function (c) {
@@ -278,7 +280,12 @@ try { var codeInv = new URLSearchParams(location.search).get('invite'); if (code
       var canal = new URLSearchParams(location.search).get('s') || 'site'; if (canal !== 'site') sbf.rpc('visite_canal', {p_produit: p.id, p_canal: canal}).then(function () {});
       var actions = el('div', 'boutons');
       // Produit vendu par MAKCISS : réservation sans compte, rien à payer avant l'accord
-      sbf.rpc('vente_directe', {p_produit: p.id}).then(function (r) { if (r.data === true) formReservation(sbf, p, canal, actions); });
+      sbf.rpc('vente_directe', {p_produit: p.id}).then(function (r) { if (r.data !== true) return;
+        sbf.rpc('paiement_ouvert', {p_produit: p.id}).then(function (o) {
+          if (o.data !== false) return formReservation(sbf, p, canal, actions);
+          var av = el('div', 'outil'); av.appendChild(el('h2', null, 'Bientôt disponible dans votre pays')); av.appendChild(el('p', 'meta', 'Le paiement n’est pas encore ouvert pour ce pays. Dites-nous que ce produit vous intéresse : nous vous écrirons.'));
+          var jv = el('a', 'bouton bouton-plein', 'Ce produit m’intéresse'); jv.href = 'je-cherche.html'; av.appendChild(jv); actions.replaceWith(av);
+        }); });
       var cmd = el('a', 'bouton bouton-plein', 'Commander'); cmd.href = 'app.html#produit/' + p.id; actions.appendChild(cmd);
       var ecr = el('a', 'bouton bouton-indigo', 'Écrire au vendeur'); ecr.href = 'app.html#produit/' + p.id; actions.appendChild(ecr);
       info.appendChild(actions);
@@ -337,7 +344,7 @@ try { var codeInv = new URLSearchParams(location.search).get('invite'); if (code
       }
       var obs = new IntersectionObserver(function (es) { es.forEach(function (e) {
         var vid = e.target;
-        if (e.isIntersecting && e.intersectionRatio > .6) { vid.muted = !sonOn; vid.play().catch(function () {}); if (!vues[vid.dataset.id]) { vues[vid.dataset.id] = 1; sbt.rpc('video_vue', {p_id: vid.dataset.id}); } }
+        if (e.isIntersecting && e.intersectionRatio > .6) { vid.muted = !sonOn; vid.play().catch(function () {}); if (!vues[vid.dataset.id]) { vues[vid.dataset.id] = 1; sbt.rpc('video_vue', {p_id: vid.dataset.id}).then(function () {}); } }
         else vid.pause();
       }); }, {threshold: [0, .6, 1]});
       l.forEach(function (x) {

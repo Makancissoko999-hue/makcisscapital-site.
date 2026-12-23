@@ -755,7 +755,7 @@ async function vueProduit(id) {
     h('p', {class: 'aide'}, '1. Vous commandez. 2. Vous payez le vendeur directement. 3. Il confirme avoir reçu l’argent et envoie le colis. Rien ne part sans paiement. MAKCISS CAPITAL ne détient jamais votre argent.'),
     h('button', {class: 'bouton bouton-plein', type: 'submit'}, 'Envoyer la commande'));
   const proprietaire = p.vendeur_id === moi.id, zoneSignal = h('div'), moyensAcceptes = h('div');
-  if (!proprietaire) sb.rpc('produit_vue', {p_id: p.id});
+  if (!proprietaire) sb.rpc('produit_vue', {p_id: p.id}).then(() => {}); // sans « then », l'appel ne part jamais
   const lienPublic = location.origin + '/produit.html?id=' + p.id;
   const coeur = h('button', {class: 'bouton bouton-petit bouton-favori', type: 'button', 'aria-pressed': 'false'}, '♡ Favori');
   sb.from('favoris').select('produit_id').eq('produit_id', p.id).eq('profil_id', moi.id).then(({data}) => { if (data && data.length) { coeur.setAttribute('aria-pressed', 'true'); coeur.textContent = '♥ Dans mes favoris'; } });
@@ -2435,7 +2435,7 @@ async function vueTV() {
   const vues = new Set();
   const obs = new IntersectionObserver(entrees => entrees.forEach(e => {
     const v = e.target;
-    if (e.isIntersecting && e.intersectionRatio > .6) { v.muted = !sonTV; v.play().catch(() => {}); if (!vues.has(v.dataset.id) && v.dataset.publie) { vues.add(v.dataset.id); sb.rpc('video_vue', {p_id: v.dataset.id}); } }
+    if (e.isIntersecting && e.intersectionRatio > .6) { v.muted = !sonTV; v.play().catch(() => {}); if (!vues.has(v.dataset.id) && v.dataset.publie) { vues.add(v.dataset.id); sb.rpc('video_vue', {p_id: v.dataset.id}).then(() => {}); } }
     else v.pause();
   }), {threshold: [0, .6, 1]});
   const cartesV = toutes.map(v => carteVideo(v, jaime, obs));
