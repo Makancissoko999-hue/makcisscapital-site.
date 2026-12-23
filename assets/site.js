@@ -235,7 +235,7 @@ try { var codeInv = new URLSearchParams(location.search).get('invite'); if (code
     }
     function lire(neuf) {
       var t = ++tour, mot = champ.value.trim().replace(/[%_,()*\\]/g, ' '); if (neuf) n = 0; plus.disabled = true;
-      var q = sb.from('produits_partenaires').select('id,titre,prix,devise,image,lien,partenaire_nom').eq('statut', 'publie').order('maj_le', {ascending: false}).order('id').range(n, n + PAGE);
+      var q = sb.from('produits_partenaires').select('id,titre,prix,devise,image,lien,partenaire_nom').eq('statut', 'publie').eq('complet', true).order('maj_le', {ascending: false}).order('id').range(n, n + PAGE);
       if (mot.length > 1) q = q.ilike('titre', '%' + mot + '%');
       q.then(function (r) {
         if (t !== tour) return; plus.disabled = false; if (r.error) return; var l = r.data || [], reste = l.length > PAGE; if (neuf) grille.textContent = '';
@@ -243,6 +243,9 @@ try { var codeInv = new URLSearchParams(location.search).get('invite'); if (code
         if (neuf && !l.length && mot) grille.appendChild(el('p', 'meta', 'Rien trouvé chez nos partenaires.')); if (l.length) z.hidden = false;
       });
     }
+    sb.from('produits_partenaires').select('titre,lien,partenaire_nom').eq('statut', 'publie').eq('complet', false).order('maj_le', {ascending: false}).limit(6).then(function (r) {
+      var b = z.querySelector('.boutiques-publiques'); (r.data || []).forEach(function (x) { if (!/^https:\/\//.test(x.lien)) return; var a = el('a', 'bouton', x.titre); a.href = x.lien; a.target = '_blank'; a.rel = 'sponsored nofollow noopener'; b.appendChild(a); z.hidden = false; });
+    });
     plus.addEventListener('click', function () { lire(false); }); champ.addEventListener('input', function () { clearTimeout(attente); attente = setTimeout(function () { lire(true); }, 350); }); lire(true);
   })();
   function champR(lib, nom, type, plus) { var l = el('label', null, lib), i = el(type === 'zone' ? 'textarea' : 'input'); i.name = nom; if (type !== 'zone') i.type = type; else i.rows = 3; Object.keys(plus || {}).forEach(function (k) { i.setAttribute(k, plus[k]); }); l.appendChild(i); return l; }

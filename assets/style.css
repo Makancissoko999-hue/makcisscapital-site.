@@ -751,3 +751,4 @@ body:not(.cat-mode-vitrine) #vitrine{display:none}
 
 #chez-partenaires .carte-sans-photo{display:grid;place-content:center;justify-items:center;gap:.3rem;padding:1rem;text-align:center;background:linear-gradient(150deg,#141B45,#27306B);color:#fff}
 .carte-sans-photo strong{font-size:1.25rem}.carte-sans-photo span{font-size:.78rem;color:#C9CEEC}
+.boutiques-publiques{display:flex;flex-wrap:wrap;gap:.6rem;margin:1rem 0}

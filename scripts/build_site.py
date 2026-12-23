@@ -424,7 +424,7 @@ f"""<section class="heros heros-sobre heros-pro heros-catalogue">
   </div>
 </section>
 <section class="section"><div class="contenu"><div id="vrais-produits" class="grille-publique" aria-live="polite"></div></div></section>
-<section class="section" id="chez-partenaires" hidden><div class="contenu"><p class="meta"><strong>Publicité</strong> · liens d’affilié</p><h2>Chez nos partenaires</h2><p class="meta">Ces produits sont vendus par le partenaire, sur son site. MAKCISS CAPITAL peut recevoir une commission.</p><label class="cherche-partenaires" hidden>Chercher chez nos partenaires<input type="search" maxlength="60" placeholder="Chaise, lampe, cuisine…"></label><div class="grille-publique" aria-live="polite"></div><p class="titre-centre"><button class="bouton" type="button" hidden>Voir plus</button></p></div></section>
+<section class="section" id="chez-partenaires" hidden><div class="contenu"><p class="meta"><strong>Publicité</strong> · liens d’affilié</p><h2>Chez nos partenaires</h2><p class="meta">Ces produits sont vendus par le partenaire, sur son site. MAKCISS CAPITAL peut recevoir une commission.</p><div class="boutiques-publiques"></div><label class="cherche-partenaires" hidden>Chercher chez nos partenaires<input type="search" maxlength="60" placeholder="Chaise, lampe, cuisine…"></label><div class="grille-publique" aria-live="polite"></div><p class="titre-centre"><button class="bouton" type="button" hidden>Voir plus</button></p></div></section>
 <section class="section section-claire">
   <div class="contenu">
     <h2 class="titre-centre">Comment acheter</h2>

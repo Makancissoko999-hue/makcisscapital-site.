@@ -757,3 +757,6 @@ main:has(.assist){padding-bottom:0}
 
 .sans-photo{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:.3rem;padding:2.2rem .8rem .6rem;text-align:center;background:linear-gradient(150deg,#141B45,#27306B);color:#fff}
 .produit-image .sans-photo .ico-e{width:2.6rem!important;height:2.6rem!important;color:#fff}.sans-photo strong{font-size:1.25rem}.sans-photo span:last-child{font-size:.78rem;color:#C9CEEC}
+.boutiques-partenaires{margin-top:1rem;padding:1rem;border-radius:18px;background:#fff;display:flex;flex-wrap:wrap;align-items:center;gap:.4rem .8rem}
+.boutiques-partenaires>strong{display:inline-flex;align-items:center;gap:.45rem}.boutiques-partenaires>div{flex-basis:100%;display:flex;flex-wrap:wrap;gap:.5rem}
+.prochaine-etape{display:grid;gap:.45rem;justify-items:start}.prochaine-etape strong{font-size:1.15rem}
