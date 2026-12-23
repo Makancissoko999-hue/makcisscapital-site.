@@ -5,3 +5,4 @@
 -- Appliqué : verifier_les_acceptes_en_premier, affiliation_liens_intacts_et_temu.
 -- Appliqué : agent_affiliation_catalogues_officiels, coffre_accepte_catalogue_awin.
 -- 23/12 : affiliation_grande_capacite + affiliation_retrait_du_fondateur_respecte (appliquées en base : 5 000 produits par passage, 100 000 au total, retrait du fondateur respecté)
+-- 23/12 : rayon_des_produits_partenaires (chaque produit partenaire dans son vrai rayon)

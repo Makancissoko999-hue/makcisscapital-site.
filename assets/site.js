@@ -229,7 +229,7 @@ try { var codeInv = new URLSearchParams(location.search).get('invite'); if (code
     var sb = sbPublic(), grille = z.querySelector('.grille-publique'), plus = z.querySelector('button'), boite = z.querySelector('.cherche-partenaires'), champ = boite.querySelector('input'), PAGE = 24, n = 0, tour = 0, attente;
     function carte(x) {
       var a = el('a', 'carte-produit'); a.href = x.lien; a.target = '_blank'; a.rel = 'sponsored nofollow noopener';
-      if (x.image && /^https:\/\//.test(x.image)) { var c = el('div', 'carte-produit-image'), i = el('img'); i.src = x.image; i.alt = ''; i.loading = 'lazy'; i.referrerPolicy = 'no-referrer'; i.onerror = function () { c.remove(); }; c.appendChild(i); a.appendChild(c); }
+      if (x.image && /^https:\/\//.test(x.image)) { var c = el('div', 'carte-produit-image'), i = el('img'); i.src = x.image; i.alt = ''; i.loading = 'lazy'; i.referrerPolicy = 'no-referrer'; i.onerror = function () { c.remove(); }; c.appendChild(i); a.appendChild(c); } else { var v = el('div', 'carte-produit-image carte-sans-photo'); v.appendChild(el('strong', null, x.partenaire_nom || 'Partenaire')); v.appendChild(el('span', null, 'Voir les photos chez ' + (x.partenaire_nom || 'le partenaire'))); a.appendChild(v); }
       var b = el('div', 'carte-produit-corps'); b.appendChild(el('p', 'meta', 'Publicité · ' + (x.partenaire_nom || 'Partenaire'))); b.appendChild(el('h3', null, x.titre));
       if (x.prix != null) b.appendChild(el('p', 'prix', prixNet(x.prix, x.devise || 'EUR'))); b.appendChild(el('p', 'lien-fort', 'Voir chez ' + (x.partenaire_nom || 'le partenaire'))); a.appendChild(b); return a;
     }

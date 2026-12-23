@@ -580,6 +580,7 @@ async function vueCatalogue(mode) {
     if (error) return liste.replaceChildren(alerte(error.message));
     if (gros) { noteEx.hidden = true; if (!data.length) return liste.replaceChildren(vide('Pas encore de produit en gros', 'Les produits des fournisseurs et des usines vérifiés apparaîtront ici.')); }
     let reqP = sb.from('produits_partenaires').select('id,titre,prix,devise,image,categorie,partenaire_nom').eq('statut', 'publie').order('maj_le', {ascending: false}).limit(60);
+    if (cat.value) reqP = reqP.eq('rayon', cat.value);
     if (q.value.trim()) reqP = reqP.ilike('titre', '%' + q.value.trim() + '%');
     const partenairesP = gros ? [] : (await reqP).data || [];
     clearTimeout(charger.note); if (q.value.trim().length > 2 && moi.role !== 'fondateur') { const motR = q.value.trim(), nR = data.length + partenairesP.length; charger.note = setTimeout(() => sb.rpc('noter_recherche', {p_mot: motR, p_trouves: nR}).then(() => {}), 2500); }
@@ -603,7 +604,7 @@ async function vueCatalogue(mode) {
         const {data: lien, error} = await sb.rpc('ouvrir_produit_partenaire', {p_id: x.id});
         if (error || !lien) { if (fen) fen.close(); return alert(error ? error.message : 'Produit indisponible'); }
         if (fen) { fen.opener = null; fen.location.href = lien; } else location.href = lien;
-      }}, h('div', {class: 'produit-image'}, x.image ? h('img', {src: x.image, alt: '', loading: 'lazy', decoding: 'async', referrerpolicy: 'no-referrer'}) : 'Pas de photo', h('span', {class: 'badge-partenaire'}, '🤝 ' + (x.partenaire_nom || 'Partenaire'))),
+      }}, h('div', {class: 'produit-image'}, x.image ? h('img', {src: x.image, alt: '', loading: 'lazy', decoding: 'async', referrerpolicy: 'no-referrer', onerror: ev => ev.target.replaceWith(sansPhoto(x))}) : sansPhoto(x), h('span', {class: 'badge-partenaire'}, '🤝 ' + (x.partenaire_nom || 'Partenaire'))),
         h('div', {class: 'produit-corps'}, h('h3', {}, x.titre), x.prix != null ? h('span', {class: 'prix'}, argent(x.prix, x.devise || 'EUR')) : null,
           h('span', {class: 'meta'}, 'Publicité · Commander chez ' + (x.partenaire_nom || 'le partenaire') + ' ↗')))),
       ...galerie.map(x => {
@@ -626,6 +627,8 @@ async function vueCatalogue(mode) {
   let minuterie; q.addEventListener('input', () => { clearTimeout(minuterie); minuterie = setTimeout(charger, 300); });
   charger();
 }
+// Produit d'un partenaire sans photo autorisée : une carte propre, jamais une image inventée
+const sansPhoto = x => h('div', {class: 'sans-photo'}, iconePro('boutique'), h('strong', {}, x.partenaire_nom || 'Partenaire'), h('span', {}, 'Voir les photos chez ' + (x.partenaire_nom || 'le partenaire')));
 const photoPublique = chemin => sb.storage.from('produits').getPublicUrl(chemin).data.publicUrl;
 
 // ---------- Commentaires : sous un produit ou une vidéo ----------
@@ -4885,7 +4888,22 @@ function blocRevenus() {
         const {error} = await sb.from('produits_partenaires').upsert(lignes.map(x => ({partenaire_id: e.partenaire_id, partenaire_nom: p.nom, ref_externe: x.lien.slice(0, 180), titre: x.titre, lien: x.lien, statut: 'publie'})), {onConflict: 'partenaire_id,ref_externe'});
         if (error) return m.replaceChildren(alerte(erreurLisible(error)));
         t.value = ''; l.replaceChildren(); m.replaceChildren(alerte(lignes.length + ' produit(s) publié(s), avec la mention « Publicité ».', 'ok'));
-      }}, t, l, m, h('button', {class: 'bouton bouton-plein', type: 'submit'}, iconePro('ok'), 'Publier sur le site'));
+      }}, t, l, m, h('button', {class: 'bouton bouton-plein', type: 'submit'}, iconePro('ok'), 'Publier sur le site'), photosTemu());
+    };
+    // Photos : seulement celles que Temu donne avec son bouton « Enregistrer l'image »
+    const photosTemu = () => {
+      const z = h('div', {class: 'pile'}), lire = async () => {
+        const {data} = await sb.from('produits_partenaires').select('id, titre').eq('partenaire_id', e.partenaire_id).eq('statut', 'publie').is('image', null).order('importe_le', {ascending: false}).limit(30);
+        z.replaceChildren(...((data || []).length ? [h('strong', {}, 'Ajouter les photos'), h('p', {class: 'aide'}, 'Chez Temu, touchez « Partager », puis « Enregistrer l’image ». Choisissez ensuite cette image ici.'),
+          ...data.map(x => h('label', {}, x.titre, h('input', {type: 'file', accept: 'image/*', onchange: async ev => {
+            const f = ev.target.files[0]; if (!f) return; ev.target.disabled = true;
+            try {
+              const chemin = moi.id + '/partenaire-' + x.id + '-' + Date.now() + '.jpg', {error: a} = await sb.storage.from('produits').upload(chemin, await compresser(f), {contentType: 'image/jpeg'}); if (a) throw a;
+              const {error: b} = await sb.from('produits_partenaires').update({image: photoPublique(chemin)}).eq('id', x.id); if (b) throw b; toast('Photo publiée'); lire();
+            } catch (err) { ev.target.disabled = false; toast(erreurLisible(err)); }
+          }})))] : []));
+      };
+      lire(); return z;
     };
     const formLien = () => {
       const lien = h('input', {type: 'url', required: true, placeholder: 'https://… (votre lien à commission)'}), titre = h('input', {required: true, maxlength: 120, placeholder: 'Nom du produit'});
