@@ -193,6 +193,13 @@ try { var codeInv = new URLSearchParams(location.search).get('invite'); if (code
 
   } catch (e) { if (window.console) console.error(e); }
   // ---------- Page produit publique (partageable) ----------
+  // Le compte ouvert dans l'espace membre sert aussi ici : commander demande toujours d'être connecté
+  var sbMembre = null; function sbCompte() { if (!sbMembre) sbMembre = window.supabase.createClient(window.MAKCISS_CONFIG.supabaseUrl, window.MAKCISS_CONFIG.supabaseAnonKey); return sbMembre; }
+  function boiteCompte(titre, texte) {
+    var f = el('div', 'outil'), garder = function () { try { localStorage.setItem('mk-retour', JSON.stringify({ou: location.pathname + location.search + (location.hash.length > 30 ? location.hash : '#reserver'), le: Date.now()})); } catch (e) { /* mémoire fermée */ } };
+    f.id = 'reserver'; f.appendChild(el('h2', null, titre)); f.appendChild(el('p', 'meta', texte));
+    var b = el('div', 'boutons'), c = el('a', 'bouton bouton-plein', 'Se connecter'), n = el('a', 'bouton bouton-indigo', 'Créer mon compte'); c.href = '/app.html'; n.href = '/app.html#inscription-client'; c.onclick = n.onclick = garder; b.appendChild(c); b.appendChild(n); f.appendChild(b); return f;
+  }
   function sbPublic() { return window.supabase.createClient(window.MAKCISS_CONFIG.supabaseUrl, window.MAKCISS_CONFIG.supabaseAnonKey, {auth: {persistSession: false}}); }
   function prixNet(m, d) { try { return Number(m).toLocaleString(LOC, {style: 'currency', currency: d}); } catch (e) { return Number(m).toLocaleString(LOC) + ' ' + d; } }
   // Titre du produit dans la langue du client, quand la traduction existe ; et morceaux séparés pour être traduits un par un
@@ -217,9 +224,17 @@ try { var codeInv = new URLSearchParams(location.search).get('invite'); if (code
     z.appendChild(c); return z;
   }
   function champR(lib, nom, type, plus) { var l = el('label', null, lib), i = el(type === 'zone' ? 'textarea' : 'input'); i.name = nom; if (type !== 'zone') i.type = type; else i.rows = 3; Object.keys(plus || {}).forEach(function (k) { i.setAttribute(k, plus[k]); }); l.appendChild(i); return l; }
+  function ouvrirReservation(p, canal, place) {
+    var sc = sbCompte(); sc.auth.getSession().then(function (r) {
+      var se = r.data && r.data.session; if (!se) return place.replaceWith(boiteCompte('Connectez-vous pour commander', 'Le compte est gratuit. Il protège votre commande et vos informations. Vous revenez ici juste après.'));
+      sc.from('profils').select('nom,telephone,statut').eq('id', se.user.id).maybeSingle().then(function (x) { var m = x.data;
+        if (!m || m.statut !== 'actif') { var z = boiteCompte('Finissez d’ouvrir votre compte', 'Votre compte n’est pas encore ouvert. Ouvrez votre espace pour finir, puis revenez ici.'); z.querySelector('.bouton-indigo').remove(); z.querySelector('.bouton-plein').textContent = 'Ouvrir mon espace'; return place.replaceWith(z); }
+        formReservation(sc, p, canal, place); var f = document.getElementById('reserver'); f.nom.value = m.nom || ''; f.telephone.value = m.telephone || ''; f.email.value = se.user.email || ''; });
+    });
+  }
   function formReservation(sb, p, canal, place) {
     var f = el('form', 'outil materiel-form'), m = el('p'), b = el('button', 'bouton bouton-plein', 'Réserver, sans payer maintenant'); b.type = 'submit'; m.setAttribute('role', 'alert'); f.id = 'reserver';
-    f.appendChild(el('h2', null, 'Réserver sans compte')); f.appendChild(el('p', 'meta', 'Vous ne payez rien maintenant. Nous confirmons d’abord que le produit est disponible.'));
+    f.appendChild(el('h2', null, 'Réserver')); f.appendChild(el('p', 'meta', 'Vous ne payez rien maintenant. Nous confirmons d’abord que le produit est disponible.'));
     var max = Math.min(p.stock_disponible || 20, 20);
     f.appendChild(champR('Quantité', 'quantite', 'number', {min: 1, max: max, value: 1, required: ''}));
     f.appendChild(champR('Votre nom', 'nom', 'text', {required: '', maxlength: 80, autocomplete: 'name'}));
@@ -240,9 +255,10 @@ try { var codeInv = new URLSearchParams(location.search).get('invite'); if (code
   // Suivi d'une réservation : le jeton reste après le #, jamais envoyé au serveur du site
   var boiteR = document.getElementById('reservation');
   if (boiteR && window.supabase && window.MAKCISS_CONFIG) {
-    var jr = location.hash.slice(1), sbR = sbPublic();
+    var jr = location.hash.slice(1), sbR = sbCompte();
     var montrerR = function () {
       if (!/^[0-9a-f-]{36}$/.test(jr)) { boiteR.textContent = 'Réservation introuvable. Ouvrez le lien complet que vous avez reçu.'; return; }
+      sbR.auth.getSession().then(function (q) { if (!q.data || !q.data.session) { boiteR.textContent = ''; boiteR.appendChild(boiteCompte('Connectez-vous pour voir votre commande', 'Seule la personne qui a commandé peut la voir.')); return; }
       sbR.rpc('lire_reservation', {p_jeton: jr}).then(function (r) {
         var d = r.data; boiteR.textContent = ''; if (r.error || !d) { boiteR.appendChild(el('p', null, r.error ? 'Connexion impossible. Rechargez la page.' : 'Réservation introuvable.')); return; }
         var T = {nouvelle: ['Réservation reçue', 'Nous vérifions que le produit est disponible, puis nous vous répondons. Vous ne payez rien maintenant.'], acceptee: ['C’est disponible !', 'Touchez le bouton pour payer. Votre colis part ensuite.'], paiement_declare: ['Paiement annoncé', 'Le vendeur vérifie qu’il a bien reçu l’argent.'], payee: ['Paiement reçu', 'Votre commande est en préparation.'], commandee: ['En route', 'Votre colis a été commandé et part vers vous.'], livree: ['Livré', 'Merci ! Vous avez 14 jours après réception pour changer d’avis.'], refusee: ['Non disponible', 'Désolé, nous ne pouvons pas vous livrer ce produit. Vous n’avez rien à payer.'], annulee: ['Réservation annulée', 'Vous n’avez rien à payer.']}[d.statut];
@@ -264,7 +280,7 @@ try { var codeInv = new URLSearchParams(location.search).get('invite'); if (code
         var ac = el('div', 'boutons'), g = el('button', 'bouton', navigator.share ? 'Garder ce lien' : 'Copier ce lien'); g.type = 'button'; g.onclick = function () { if (navigator.share) navigator.share({title: 'Ma réservation ' + d.numero, url: location.href}).catch(function () {}); else navigator.clipboard.writeText(location.href).then(function () { g.textContent = 'Lien copié'; }); }; ac.appendChild(g);
         if (d.statut === 'nouvelle' || d.statut === 'acceptee') { var an = el('button', 'bouton', 'Annuler'); an.type = 'button'; an.onclick = function () { if (confirm('Annuler cette réservation ?')) agir('annuler'); }; ac.appendChild(an); }
         boiteR.appendChild(ac); if (['nouvelle', 'acceptee', 'paiement_declare', 'payee', 'commandee'].indexOf(d.statut) >= 0) boiteR.appendChild(el('p', 'meta', 'Gardez ce lien : il montre où en est votre commande.'));
-      });
+      }); });
     }; montrerR();
   }
   var fiche = document.getElementById('fiche-produit');
@@ -310,10 +326,10 @@ try { var codeInv = new URLSearchParams(location.search).get('invite'); if (code
       var lg = window.MakLangue && window.MakLangue.langue; if (lg === 'es') sbf.rpc('produit_traduit', {p_id: p.id, p_langue: lg}).then(function (r) { if (!r.data) return; partage.dire(r.data.titre + ', ' + prixNet(p.prix, p.devise) + ' en MAKCISS CAPITAL'); info.querySelector('h1').textContent = r.data.titre; document.title = r.data.titre + ' — MAKCISS CAPITAL'; desc.textContent = r.data.description + '\n\nEnvío incluido a España. Tienes 14 días desde la recepción para cambiar de opinión.'; });
       var canal = new URLSearchParams(location.search).get('s') || 'site'; if (canal !== 'site') sbf.rpc('visite_canal', {p_produit: p.id, p_canal: canal}).then(function () {});
       var actions = el('div', 'boutons');
-      // Produit vendu par MAKCISS : réservation sans compte, rien à payer avant l'accord
+      // Produit vendu par MAKCISS : réservation avec un compte, rien à payer avant l'accord
       sbf.rpc('vente_directe', {p_produit: p.id}).then(function (r) { if (r.data !== true) return;
         sbf.rpc('paiement_ouvert', {p_produit: p.id}).then(function (o) {
-          if (o.data !== false) return formReservation(sbf, p, canal, actions);
+          if (o.data !== false) return ouvrirReservation(p, canal, actions);
           var av = el('div', 'outil'); av.appendChild(el('h2', null, 'Bientôt disponible dans votre pays')); av.appendChild(el('p', 'meta', 'Le paiement n’est pas encore ouvert pour ce pays. Dites-nous que ce produit vous intéresse : nous vous écrirons.'));
           var jv = el('a', 'bouton bouton-plein', 'Ce produit m’intéresse'); jv.href = 'je-cherche.html'; av.appendChild(jv); actions.replaceWith(av);
         }); });

@@ -51,7 +51,7 @@ def une_page(p, langue):
     prix = f"{float(p['prix']):.2f}"
     montre = prix.replace(".", ",") + (" €" if p["devise"] == "EUR" else " " + p["devise"])
     court = " ".join(texte.split("\n\n")[0].split())[:150]
-    resume = f"{montre}, " + ("envío incluido. Reserva sin cuenta. " if es else "réservation sans compte. ") + court
+    resume = f"{montre}, " + ("envío incluido. Reserva sin pagar ahora. " if es else "livraison comprise. Réservez sans payer maintenant. ") + court
     e = html.escape
     images = [photo(x) for x in (p.get("photos") or [])]
     donnees = {"@context": "https://schema.org", "@type": "Product", "name": titre, "description": texte[:1000], "image": images, "sku": p["id"],

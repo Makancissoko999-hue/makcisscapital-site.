@@ -346,7 +346,7 @@ f"""<section class="heros heros-marche heros-sobre heros-pro">
 <section class="section section-produits-accueil">
   <div class="contenu">
     <h2 class="titre-centre">Nos produits, livrés chez vous.</h2>
-    <p class="sous-centre">Prix avec livraison. Réservez sans compte et sans payer maintenant.</p>
+    <p class="sous-centre">Prix avec livraison. Réservez sans payer maintenant.</p>
     <div id="vrais-produits" class="grille-publique" data-max="4" aria-live="polite"></div>
     <p class="boutons boutons-centre"><a class="bouton bouton-plein" href="catalogue.html">Voir tous les produits</a></p>
   </div>
@@ -403,13 +403,13 @@ def pro_grille(taille=22):
 
 
 PAGES["catalogue.html"] = ("Catalogue — MAKCISS CAPITAL",
-"Bienvenue sur MAKCISS CAPITAL : des produits pour la maison, livraison comprise. Réservez sans compte et sans payer maintenant.",
+"Bienvenue sur MAKCISS CAPITAL : des produits pour la maison, livraison comprise. Réservez sans payer maintenant.",
 f"""<section class="heros heros-sobre heros-pro heros-catalogue">
   <div class="contenu">
     <div>
       <p class="sur-titre">{pro("globe", 18)} Bienvenue sur MAKCISS CAPITAL</p>
       <h1>Nos produits, livrés chez vous.</h1>
-      <p class="chapeau">Le prix comprend la livraison. Réservez sans compte et sans payer maintenant : nous confirmons d’abord que le produit est disponible.</p>
+      <p class="chapeau">Le prix comprend la livraison. Réservez sans payer maintenant : nous confirmons d’abord que le produit est disponible.</p>
     </div>
   </div>
 </section>
@@ -861,7 +861,7 @@ f"""{tete("Confidentialité", "Ce que nous collectons, pourquoi, combien de temp
     <h2>Données collectées</h2>
     <p>À l’inscription : rôle (client, vendeur ou livreur), nom, email, téléphone, pays, ville et entreprise.</p>
     <p>Quand vous confiez du matériel à vendre sans compte : nom, email, téléphone, pays et description du matériel. Si vous le retirez, votre nom, votre email et votre téléphone sont effacés tout de suite.</p>
-    <p>Quand vous réservez un produit sans compte : nom, téléphone, email si vous le donnez, adresse de livraison. Ils servent à vous répondre et à livrer ; le fournisseur qui expédie et le transporteur reçoivent seulement ce qu’il faut pour la livraison. Si la réservation est refusée ou annulée, ils sont effacés après 60 jours.</p>
+    <p>Quand vous réservez un produit : nom, téléphone, email si vous le donnez, adresse de livraison. Ils servent à vous répondre et à livrer ; le fournisseur qui expédie et le transporteur reçoivent seulement ce qu’il faut pour la livraison. Si la réservation est refusée ou annulée, ils sont effacés après 60 jours.</p>
     <p>Quand un commerçant note une dette dans son carnet : le nom ou le surnom du client, la somme et, s’il le veut, son téléphone. Le commerçant est responsable de ces informations. Le lien de suivi n’est connu que des personnes à qui il l’envoie et ne montre pas le téléphone. Le client peut signaler une erreur ou demander l’effacement au commerçant ou à nous.</p>
     <p>Quand vous vous inscrivez au radar des achats publics : votre email, le secteur et le pays choisis. Ils servent seulement à vous envoyer ces alertes, après votre confirmation. Chaque email contient un lien pour arrêter : votre email est alors effacé tout de suite. Sans confirmation, il est effacé après 7 jours.</p>
     <p>Quand vous arrivez depuis une publicité, nous comptons seulement une visite pour ce réseau, sans rien savoir de vous.</p>

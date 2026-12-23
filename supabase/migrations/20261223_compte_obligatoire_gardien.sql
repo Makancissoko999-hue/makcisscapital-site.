@@ -1,0 +1,1 @@
+-- Appliquées dans Supabase (texte complet : supabase_migrations.schema_migrations) : publications_qui_amenent_au_site, compte_obligatoire_gardien_hashtags

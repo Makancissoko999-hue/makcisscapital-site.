@@ -264,6 +264,15 @@ async function compte(action, champs) {
   if (error) return afficherConnexion('connexion', alerte(genre === 'recovery' ? 'Ce lien ne marche plus. Touchez « Mot de passe oublié » pour en recevoir un autre.' : 'Ce lien a déjà servi ou est trop vieux. Essayez de vous connecter.', 'info'));
 })();
 
+// Venu d'une page produit pour commander : on y retourne dès que le compte est ouvert
+function retourAchat() {
+  if (!moi || moi.statut !== 'actif') return false;
+  try {
+    const r = JSON.parse(localStorage.getItem('mk-retour') || 'null'); if (!r) return false; localStorage.removeItem('mk-retour');
+    if (Date.now() - r.le > 864e5 || !/^\/(p\/[0-9a-f-]{36}(-es)?\.html|produit\.html|reservation\.html)([?#][\w=&?#.%-]*)?$/.test(r.ou)) return false;
+    location.replace(r.ou); return true;
+  } catch (e) { return false; }
+}
 async function demarrer() {
   const {data: {session}} = await sb.auth.getSession();
   if (location.hash.startsWith('#exemple/')) {
@@ -283,6 +292,7 @@ async function demarrer() {
   const {data, error} = await sb.from('profils').select('*').eq('id', session.user.id).single();
   if (error) { racine.replaceChildren(h('main', {class: 'contenu'}, alerte('Profil introuvable : ' + error.message))); return; }
   moi = data;
+  if (retourAchat()) return;
   ecouterAppels();
   ecouterMessages();
   ecouterNotifs();
@@ -3656,7 +3666,7 @@ function champPhoto(nom, titre, aide, iconeNom, camera, requis) {
 // La date de naissance vient avant la pièce : 18 ans pour acheter ou vendre. Elle reste privée.
 function vueNaissance() {
   const m = h('div'), le = h('input', {type: 'date', name: 'le', required: true, autocomplete: 'bday', max: new Date().toISOString().slice(0, 10), min: '1916-01-01'});
-  coque('verification', [h('div', {class: 'titre-vue'}, h('h1', {}, 'Votre identité')), h('form', {class: 'form carte', onsubmit: async e => { e.preventDefault(); const {error} = await sb.rpc('donner_naissance', {p_le: le.value}); if (error) return m.replaceChildren(alerte(erreurLisible(error))); if (espace() === 'acheteur') { moi.statut = 'actif'; toast('Votre compte est ouvert'); location.hash = 'catalogue'; return; } vueVerification(); }},
+  coque('verification', [h('div', {class: 'titre-vue'}, h('h1', {}, 'Votre identité')), h('form', {class: 'form carte', onsubmit: async e => { e.preventDefault(); const {error} = await sb.rpc('donner_naissance', {p_le: le.value}); if (error) return m.replaceChildren(alerte(erreurLisible(error))); if (espace() === 'acheteur') { moi.statut = 'actif'; toast('Votre compte est ouvert'); if (retourAchat()) return; location.hash = 'catalogue'; return; } vueVerification(); }},
     h('p', {}, espace() === 'acheteur' ? 'Il faut avoir 18 ans pour acheter. On ne vous demande pas de pièce d’identité.' : 'Pour vendre, fournir ou livrer, il faut votre date de naissance, puis votre pièce d’identité.'), h('label', {}, 'Date de naissance', le), h('p', {class: 'aide'}, espace() === 'acheteur' ? 'Elle reste privée.' : 'Seul le contrôleur de MAKCISS la voit. Elle doit être la même que sur votre pièce.'), m,
     h('button', {type: 'submit', class: 'bouton bouton-plein'}, iconePro('ok'), 'Continuer'), h('a', {class: 'bouton bouton-ligne', href: '#catalogue'}, iconePro('oeil'), 'Regarder le marché'))]);
 }
@@ -4126,6 +4136,21 @@ function blocMarche(aller) {
   return z;
 }
 // Radars, Académie, Exécution : chaque occasion avance étape par étape jusqu'à un résultat mesuré
+// Agent Gardien : la porte des commandes et les comptes bloqués
+function blocGardien() {
+  const z = h('div', {class: 'pile'}, h('p', {class: 'meta'}, 'Chargement…')), quand = d => new Date(d).toLocaleString(LOC, {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'});
+  const charger = async () => {
+    const {data: d, error} = await sb.rpc('gardien_fondateur'); if (error) return z.replaceChildren(alerte(erreurLisible(error))); if (!d) return marquerVide(z);
+    const l = (ic, t, x) => h('div', {class: 'entreprise-agent'}, h('strong', {}, iconePro(ic), ' ' + t), h('span', {class: 'meta'}, x));
+    z.replaceChildren(l(d.ouvert ? 'ok' : 'alerte', d.ouvert ? 'Commandes ouvertes' : 'Commandes fermées par sécurité', d.passage ? 'Dernier contrôle : ' + quand(d.passage) : 'Premier contrôle dans 5 minutes'),
+      l('cadenas', 'Compte obligatoire', 'Personne ne commande sans se connecter. Chacun voit seulement ses commandes.'),
+      l('bouclier', d.alertes + ' alerte(s) ouverte(s)', d.suspendus + ' compte(s) suspendu(s) · ' + d.passes + ' blocage(s) terminé(s)'),
+      ...(d.liste.length ? d.liste.map(b => h('div', {class: 'carte pile'}, h('strong', {}, b.qui), h('span', {}, b.motif), h('span', {class: 'meta'}, 'Bloqué jusqu’au ' + quand(b.jusqua)),
+        h('button', {type: 'button', class: 'bouton bouton-petit', onclick: async () => { if (!confirm('Débloquer ?')) return; const {error: e} = await sb.rpc('gardien_lever', {p_id: b.id}); if (e) return toast(erreurLisible(e)); toast('Débloqué'); charger(); }}, iconePro('ok'), 'Débloquer'))) : [h('p', {class: 'meta'}, 'Aucun blocage en ce moment.')]),
+      h('p', {class: 'aide'}, 'Le Gardien ferme les commandes 30 minutes s’il en arrive 25 en 10 minutes. Il bloque un compte qui annule 4 fois en 7 jours, ou plusieurs comptes avec le même téléphone ou la même adresse. Il ne supprime jamais un compte.'));
+  };
+  charger(); return z;
+}
 function blocOccasions() {
   const z = h('div', {class: 'pile'}, h('p', {class: 'meta'}, 'Chargement…')), nb = v => Number(v || 0).toLocaleString(LOC);
   const E = {reperee: 'Repérée', solution: 'Méthode choisie', mesure: 'Fait, on mesure', reussie: 'Réussie', echouee: 'Sans résultat'};
@@ -4385,7 +4410,7 @@ function blocAides() {
   };
   charger(); return z;
 }
-const SECTION_COURTE = {reseaux: 'Mes réseaux : Facebook et Instagram', chaine: 'La chaîne des agents', marche: 'Tableau du marché', occasions: 'Radars, Académie, Exécution', agents: 'Mes 1000 agents', finances: 'Mes finances', origine: 'D’où vient l’argent (pour la banque)', carte: 'Carte, Apple Pay et Google Pay', resultats: 'Résultats des agents', mission: 'Mission 1020 ventes', caisse: 'Caisse : tout ce qui passe', tournee: 'Ma tournée des commerces', radars: 'Radars VIP', entreprise: 'Mon entreprise', ventes: 'Ventes et publicités', cj: 'Produits CJ (vente sans stock)', besoins: 'Ce que les gens cherchent', aides: 'Aides demandées', assistance: 'Assistance : questions des membres', confiance: 'Confiance des comptes', entreprises: 'Entreprises à vérifier', revenus: 'Centre des revenus (sans stock)', tvmembres: 'Vidéos MAKCISS TV à valider', signalements: 'Signalements', videos: 'Vidéos et affiches de l’IA', materiel: 'Matériel confié : trouver l’acheteur', prospection: 'Prospection : commerces et livraison', boutiques: 'Boutiques partenaires (vente sans stock)', negociateur: 'Affaires du Négociateur', argent: 'Argent', identites: 'Identités à contrôler', produits: 'Produits à valider', reglages: 'Agents', missions: 'Missions des agents aujourd’hui', plan: 'À refaire chaque jour', plateformes: 'Mes plateformes', chemin: 'Vers le premier revenu'};
+const SECTION_COURTE = {reseaux: 'Mes réseaux : Facebook et Instagram', chaine: 'La chaîne des agents', marche: 'Tableau du marché', occasions: 'Radars, Académie, Exécution', gardien: 'Gardien : sécurité des commandes', agents: 'Mes 1000 agents', finances: 'Mes finances', origine: 'D’où vient l’argent (pour la banque)', carte: 'Carte, Apple Pay et Google Pay', resultats: 'Résultats des agents', mission: 'Mission 1020 ventes', caisse: 'Caisse : tout ce qui passe', tournee: 'Ma tournée des commerces', radars: 'Radars VIP', entreprise: 'Mon entreprise', ventes: 'Ventes et publicités', cj: 'Produits CJ (vente sans stock)', besoins: 'Ce que les gens cherchent', aides: 'Aides demandées', assistance: 'Assistance : questions des membres', confiance: 'Confiance des comptes', entreprises: 'Entreprises à vérifier', revenus: 'Centre des revenus (sans stock)', tvmembres: 'Vidéos MAKCISS TV à valider', signalements: 'Signalements', videos: 'Vidéos et affiches de l’IA', materiel: 'Matériel confié : trouver l’acheteur', prospection: 'Prospection : commerces et livraison', boutiques: 'Boutiques partenaires (vente sans stock)', negociateur: 'Affaires du Négociateur', argent: 'Argent', identites: 'Identités à contrôler', produits: 'Produits à valider', reglages: 'Agents', missions: 'Missions des agents aujourd’hui', plan: 'À refaire chaque jour', plateformes: 'Mes plateformes', chemin: 'Vers le premier revenu'};
 const idSection = t => 'sect-' + t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
 // ---------- Vidéos et affiches fabriquées par l'IA : le fondateur publie en un toucher ----------
@@ -4564,7 +4589,7 @@ function blocReseaux() {
   }
   charger(); return z;
 }
-// Ventes sans compte, publicités du jour, catalogue pour les plateformes, et ce que chaque canal rapporte
+// Réservations, publicités du jour, catalogue pour les plateformes, et ce que chaque canal rapporte
 const CANAUX = {whatsapp: ['bulle', 'WhatsApp'], facebook: ['pouce', 'Facebook'], instagram: ['photo', 'Instagram'], tiktok: ['musique', 'TikTok'], telegram: ['partage', 'Telegram'], annonces: ['liste', 'Petites annonces'], google: ['loupe', 'Google'], pinterest: ['image', 'Pinterest'], site: ['globe', 'Site direct']};
 function blocVentes() {
   const z = h('div', {class: 'pile'}, h('p', {class: 'meta'}, 'Chargement…')), FLUX = 'https://enwpmycfpbuavyvihiov.supabase.co/functions/v1/flux';
@@ -4574,7 +4599,7 @@ function blocVentes() {
     const actives = d.reservations.filter(x => !['livree', 'refusee', 'annulee'].includes(x.statut));
     z.replaceChildren(...[d.france_payable === false ? h('button', {type: 'button', class: 'ligne-a-faire', onclick: () => { location.hash = '#portefeuille'; }}, h('span', {class: 'ico-a-faire'}, iconePro('billet')), h('span', {}, 'Bizum ne marche qu’avec une banque espagnole. Ajoutez un IBAN ou PayPal pour vendre aussi en France.'), h('span', {class: 'fleche-a-faire'}, '›')) : null, identite(d.identite, d.reservations.length),
       h('div', {class: 'bloc-tete'}, h('h3', {}, iconePro('chariot'), 'Réservations'), h('span', {class: 'pastille-resume'}, actives.length + ' en cours')),
-      ...(d.reservations.length ? d.reservations.map(reservation) : [vide('Aucune réservation pour l’instant', 'Partagez une publicité ci-dessous : le client réserve sans créer de compte.')]),
+      ...(d.reservations.length ? d.reservations.map(reservation) : [vide('Aucune réservation pour l’instant', 'Partagez une publicité ci-dessous : le client se connecte, puis il réserve.')]),
       h('div', {class: 'bloc-tete'}, h('h3', {}, iconePro('porte-voix'), 'Publicités du jour'), h('span', {class: 'pastille-resume'}, d.annonces.length + ' prête(s)')),
       ...(d.annonces.length ? d.annonces.map(publicite) : [h('p', {class: 'meta'}, d.en_vente ? 'L’Agent Publicitaire en prépare d’autres (toutes les 3 heures).' : 'Mettez d’abord un produit en vente.')]),
       plateformes(d.en_vente), canaux(d.canaux || []),
@@ -4600,6 +4625,8 @@ function blocVentes() {
         ...(r.vendeur ? (r.statut !== 'nouvelle' ? [] : [r.valide_makciss_le ? null : b('accepter', 'ok', 'Je confirme ma part', 1), b('refuser', 'croix', 'Refuser', 0, 'Refuser cette réservation ?')]) : r.statut === 'nouvelle' ? [b('accepter', 'ok', 'Accepter', 1), b('refuser', 'croix', 'Refuser', 0, 'Refuser cette réservation ?')] : r.statut === 'acceptee' ? [b('payee', 'billet', 'Argent reçu', 1, 'L’argent est vraiment sur votre compte ?'), b('refuser', 'croix', 'Annuler', 0, 'Annuler ?')] : r.statut === 'paiement_declare' ? [b('payee', 'billet', 'Argent reçu', 1, 'L’argent est vraiment sur votre compte ?'), b('non_recu', 'alerte', 'Rien reçu')] :
           r.statut === 'payee' ? [h('button', {type: 'button', class: 'bouton bouton-petit', onclick: () => copier(adresse, 'Adresse copiée')}, iconePro('liste'), 'Copier l’adresse'), r.sku ? h('button', {type: 'button', class: 'bouton bouton-petit', onclick: () => { copier(r.sku, 'Référence copiée : collez-la dans la recherche CJ'); window.open('https://www.cjdropshipping.com/', '_blank', 'noopener'); }}, iconePro('loupe'), 'Trouver chez CJ') : null, b('commandee', 'camion', 'C’est commandé', 1, 'Avez-vous commandé et payé le produit ?')] : r.statut === 'commandee' ? [b('commandee', 'camion', 'Enregistrer le suivi'), b('livree', 'ok', 'Colis reçu', 1, 'Le client a bien reçu son colis ?')] : [])));
   }
+  // Le lien vient juste après « Reserva aquí : », les hashtags restent à la fin
+  const avecLien = (t, lien) => { const m = t.trim().match(/^([\s\S]*?)\n+(#[^\n]+)$/); return m ? m[1].trim() + ' ' + lien + '\n\n' + m[2] : t.trim() + ' ' + lien; };
   function publicite(a) {
     const c = CANAUX[a.canal] || CANAUX.site, es = /envío incluido|con envío/.test(a.texte), t = h('textarea', {rows: 5, maxlength: 1500, 'aria-label': 'Texte de la publicité'}, a.texte), photo = (a.photos || [])[0];
     // La page du produit montre sa photo dans l'aperçu WhatsApp et Facebook ; si elle n'est pas encore écrite, l'ancienne adresse marche aussi
@@ -4608,7 +4635,7 @@ function blocVentes() {
     let fichier = null; if (photo && navigator.canShare) fetch(photoPublique(photo)).then(r => r.blob()).then(b => { const f = new File([b], 'produit.' + (b.type.split('/')[1] || 'jpg').replace('jpeg', 'jpg'), {type: b.type}); if (navigator.canShare({files: [f]})) fichier = f; }).catch(() => {});
     const fini = async e => { const {error} = await sb.rpc('annonce_partagee', {p_id: a.id, p_etat: e}); if (error) return toast(erreurLisible(error)); charger(); };
     return h('article', {class: 'carte pile pub-jour'}, h('div', {class: 'bloc-tete'}, h('strong', {}, iconePro(c[0]), c[1]), h('span', {class: 'meta'}, a.titre)), h('div', {class: 'pub-corps'}, photo ? h('img', {src: photoPublique(photo), alt: '', loading: 'lazy'}) : null, t),
-      h('div', {class: 'actions'}, h('button', {type: 'button', class: 'bouton bouton-petit bouton-plein', onclick: async () => { const tout = t.value.trim() + ' ' + lien; try { if (navigator.share) await navigator.share(fichier ? {files: [fichier], text: tout} : {text: tout}); else await copier(tout, 'Publicité copiée : collez-la'); fini('partagee'); } catch (e) {} }}, iconePro('partage'), 'Partager'), h('button', {type: 'button', class: 'bouton bouton-petit', onclick: () => copier(t.value.trim() + ' ' + lien, 'Texte copié')}, iconePro('liste'), 'Copier'), h('button', {type: 'button', class: 'bouton bouton-petit', onclick: () => fini('ecartee')}, iconePro('croix'), 'Une autre')));
+      h('div', {class: 'actions'}, h('button', {type: 'button', class: 'bouton bouton-petit bouton-plein', onclick: async () => { const tout = avecLien(t.value, lien); try { if (navigator.share) await navigator.share(fichier ? {files: [fichier], text: tout} : {text: tout}); else await copier(tout, 'Publicité copiée : collez-la'); fini('partagee'); } catch (e) {} }}, iconePro('partage'), 'Partager'), h('button', {type: 'button', class: 'bouton bouton-petit', onclick: () => copier(avecLien(t.value, lien), 'Texte copié')}, iconePro('liste'), 'Copier'), h('button', {type: 'button', class: 'bouton bouton-petit', onclick: () => fini('ecartee')}, iconePro('croix'), 'Une autre')));
   }
   function plateformes(n) {
     const P = [['loupe', 'Google', 'google', 'https://merchants.google.com/'], ['pouce', 'Facebook et Instagram', 'facebook', 'https://business.facebook.com/commerce/'], ['image', 'Pinterest', 'pinterest', 'https://www.pinterest.com/business/catalogs/']];
@@ -4799,7 +4826,7 @@ async function vuePrive(cible) {
     valider: [['Les personnes', ['Identités à contrôler', 'Entreprises à vérifier', 'Confiance des comptes']], ['Les contenus', ['Produits à valider', 'Publicités à valider', 'Vidéos MAKCISS TV à valider', 'Signalements']]],
     contenus: [['Publier', ['Mes réseaux : Facebook et Instagram', 'Vidéos et affiches de l’IA', 'Textes prêts à poster', 'Actualités']], ['Faire connaître', ['Partenariats', 'Ambassadeurs (qui fait venir du monde)']], ['Apprendre', ['Académie']]],
     argent: [['Recevoir l’argent', ['Carte, Apple Pay et Google Pay', 'Argent']], ['Suivre l’argent', ['Mes finances', 'Caisse : tout ce qui passe', 'D’où vient l’argent (pour la banque)', 'Mon entreprise']], ['Gagner plus', ['Vers le premier revenu', 'Centre des revenus (sans stock)', 'Mes plateformes']]],
-    systeme: [['Résultats', ['Tableau du marché', 'Mission 1020 ventes', 'Résultats des agents']], ['Équipe', ['Radars, Académie, Exécution', 'La chaîne des agents', 'Mes 1000 agents', 'Missions des agents aujourd’hui', 'L’équipe au travail']], ['Sécurité et contrôle', ['Alertes des agents', 'Centre de contrôle', 'Journal des actions sensibles', 'Sauvegarde de mon compte']], ['Réglages', ['Envois et budget de l’IA', 'IA générative', 'Agents', 'Atelier de construction']]]};
+    systeme: [['Résultats', ['Tableau du marché', 'Mission 1020 ventes', 'Résultats des agents']], ['Équipe', ['Radars, Académie, Exécution', 'La chaîne des agents', 'Mes 1000 agents', 'Missions des agents aujourd’hui', 'L’équipe au travail']], ['Sécurité et contrôle', ['Gardien : sécurité des commandes', 'Alertes des agents', 'Centre de contrôle', 'Journal des actions sensibles', 'Sauvegarde de mon compte']], ['Réglages', ['Envois et budget de l’IA', 'IA générative', 'Agents', 'Atelier de construction']]]};
   let range = false;
   const ranger = () => { if (range) return; range = true;
     for (const [k, groupes] of Object.entries(GROUPES)) { let apres = [...document.querySelectorAll('.sect-prive')].filter(x => x.dataset.onglet === k)[0]; if (!apres) continue; const repere = document.createComment(k); apres.before(repere); apres = repere;
@@ -4927,6 +4954,7 @@ async function vuePrive(cible) {
     ...section('Vue d’ensemble du marché', 'journal', vueEnsemble),
     ...section('Mes 1000 agents', 'agents', blocAgents(t => allerSection(t))),
     ...section('Tableau du marché', 'agents', blocMarche(t => allerSection(t))),
+    ...section('Gardien : sécurité des commandes', 'agents', blocGardien()),
     ...section('Radars, Académie, Exécution', 'agents', blocOccasions()),
     ...section('La chaîne des agents', 'agents', blocChaine(t => allerSection(t))),
     ...section('Missions des agents aujourd’hui', 'agents', missionsJour),
