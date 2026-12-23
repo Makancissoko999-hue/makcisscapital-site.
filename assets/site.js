@@ -183,11 +183,15 @@ var codeCreateur = null; try { var qc = new URLSearchParams(location.search), cc
       var f = new FormData(fp), msg = document.getElementById('partenaire-msg'), b = fp.querySelector('button[type=submit]');
       if (f.get('site_web')) return; // piège à robots
       b.disabled = true; msg.textContent = 'Envoi…'; msg.className = '';
-      sbf.from('partenariats').insert({organisation: f.get('organisation'), contact_nom: f.get('contact_nom'), email: f.get('email'), telephone: f.get('telephone') || null,
-        pays: f.get('pays') || '', site: f.get('site') || null, type: f.get('type'), message: f.get('message')}).then(function (r) {
+      var d = {}; f.forEach(function (v, n) { if (typeof v === 'string') d[n] = v; });
+      sbf.rpc('proposer_collaboration', {p: d}).then(function (r) {
         b.disabled = false;
         if (r.error) { msg.className = 'alerte alerte-erreur'; msg.textContent = /Trop/.test(r.error.message) ? 'Trop de demandes. Réessayez demain.' : 'Envoi impossible. Vérifiez les champs et réessayez.'; return; }
-        fp.reset(); msg.className = 'alerte alerte-ok'; msg.textContent = 'Merci ! Votre proposition est arrivée chez MAKCISS CAPITAL. Nous vous répondons par email.';
+        var x = r.data || {}; msg.textContent = '';
+        if (x.decision === 'accepte') { fp.reset(); msg.className = 'alerte alerte-ok'; msg.appendChild(el('strong', null, 'Votre proposition est retenue. ')); msg.appendChild(el('span', null, 'Créez votre compte partenaire pour continuer. Une pièce d’identité sera demandée. ')); var l = el('a', 'bouton bouton-petit bouton-plein', 'Créer mon compte'); l.href = 'app.html#inscription'; msg.appendChild(l); }
+        else if (x.decision === 'a_completer') { msg.className = 'alerte'; msg.appendChild(el('strong', null, 'Il manque des informations. ')); msg.appendChild(el('span', null, (x.manque || []).join('. ') + '. Complétez le formulaire, puis renvoyez-le. Vous vendez sans site internet ? Ouvrez directement un compte vendeur. ')); var v = el('a', 'bouton bouton-petit', 'Ouvrir un compte vendeur'); v.href = 'app.html#inscription'; msg.appendChild(v); }
+        else if (x.decision === 'refuse') { fp.reset(); msg.className = 'alerte'; msg.textContent = 'Merci. Cette proposition ne correspond pas à ce que nous recherchons.'; }
+        else { fp.reset(); msg.className = 'alerte alerte-ok'; msg.textContent = 'Merci ! Votre proposition est arrivée. Nous l’étudions et nous vous répondons par email.'; }
       });
     });
   }

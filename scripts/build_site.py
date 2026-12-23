@@ -796,7 +796,7 @@ f"""{tete("Collaborons", "Vous avez quelque chose à vendre, à transporter, à 
         <label>Votre proposition<textarea name="message" rows="4" required minlength="10" maxlength="2000"></textarea></label>
         <input name="site_web" tabindex="-1" autocomplete="off" class="piege" aria-hidden="true">
         <button class="bouton bouton-plein" type="submit">Envoyer</button>
-        <p class="meta">Nous répondons par email. Vos informations servent seulement à vous répondre.</p>
+        <p class="meta">La première réponse est immédiate et automatique. Vos informations servent seulement à étudier votre proposition.</p>
       </form>
     </div>
   </div>
