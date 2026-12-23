@@ -226,26 +226,33 @@ try { var codeInv = new URLSearchParams(location.search).get('invite'); if (code
   // Produits des partenaires (affiliation) : lien direct vers leur site, jamais modifié, toujours signalé comme publicité
   (function () {
     var z = document.getElementById('chez-partenaires'); if (!z || !window.supabase || !window.MAKCISS_CONFIG) return;
-    var sb = sbPublic(), grille = z.querySelector('.grille-publique'), plus = z.querySelector('button'), boite = z.querySelector('.cherche-partenaires'), champ = boite.querySelector('input'), PAGE = 24, n = 0, tour = 0, attente;
+    var sb = sbPublic(), choix = z.querySelector('select'), grille = z.querySelector('.grille-publique'), plus = z.querySelector('button'), boite = z.querySelectorAll('.cherche-partenaires')[1], champ = boite.querySelector('input'), PAGE = 24, n = 0, tour = 0, attente;
     function carte(x) {
       var a = el('a', 'carte-produit'); a.href = x.lien; a.target = '_blank'; a.rel = 'sponsored nofollow noopener';
       if (x.image && /^https:\/\//.test(x.image)) { var c = el('div', 'carte-produit-image'), i = el('img'); i.src = x.image; i.alt = ''; i.loading = 'lazy'; i.referrerPolicy = 'no-referrer'; i.onerror = function () { c.remove(); }; c.appendChild(i); a.appendChild(c); } else { var v = el('div', 'carte-produit-image carte-sans-photo'); v.appendChild(el('strong', null, x.partenaire_nom || 'Partenaire')); v.appendChild(el('span', null, 'Voir les photos chez ' + (x.partenaire_nom || 'le partenaire'))); a.appendChild(v); }
       var b = el('div', 'carte-produit-corps'); b.appendChild(el('p', 'meta', 'Publicité · ' + (x.partenaire_nom || 'Partenaire'))); b.appendChild(el('h3', null, x.titre));
-      if (x.prix != null) b.appendChild(el('p', 'prix', prixNet(x.prix, x.devise || 'EUR'))); b.appendChild(el('p', 'lien-fort', 'Voir chez ' + (x.partenaire_nom || 'le partenaire'))); a.appendChild(b); return a;
+      if (x.prix != null) b.appendChild(el('p', 'prix', prixNet(x.prix, x.devise || 'EUR'))); if (x.pays && x.pays.length) b.appendChild(el('p', 'meta', 'Vend en : ' + x.pays.join(', '))); b.appendChild(el('p', 'lien-fort', 'Voir chez ' + (x.partenaire_nom || 'le partenaire'))); a.appendChild(b); return a;
     }
     function lire(neuf) {
       var t = ++tour, mot = champ.value.trim().replace(/[%_,()*\\]/g, ' '); if (neuf) n = 0; plus.disabled = true;
-      var q = sb.from('produits_partenaires').select('id,titre,prix,devise,image,lien,partenaire_nom').eq('statut', 'publie').eq('complet', true).order('maj_le', {ascending: false}).order('id').range(n, n + PAGE);
+      var q = sb.from('produits_partenaires').select('id,titre,prix,devise,image,lien,partenaire_nom,pays').eq('statut', 'publie').eq('complet', true).order('maj_le', {ascending: false}).order('id').range(n, n + PAGE);
+      if (choix.value) q = q.or('pays.is.null,pays.cs.{"' + choix.value + '"}');
       if (mot.length > 1) q = q.ilike('titre', '%' + mot + '%');
       q.then(function (r) {
         if (t !== tour) return; plus.disabled = false; if (r.error) return; var l = r.data || [], reste = l.length > PAGE; if (neuf) grille.textContent = '';
         l.slice(0, PAGE).forEach(function (x) { if (/^https:\/\//.test(x.lien)) grille.appendChild(carte(x)); }); n += PAGE; plus.hidden = !reste; if (reste) boite.hidden = false;
-        if (neuf && !l.length && mot) grille.appendChild(el('p', 'meta', 'Rien trouvé chez nos partenaires.')); if (l.length) z.hidden = false;
+        if (neuf && !l.length && !mot && choix.value && !choix.touche) { choix.value = ''; return lire(true); }
+        if (l.length) choix.parentNode.hidden = false;
+        if (neuf && !l.length && (mot || choix.touche)) grille.appendChild(el('p', 'meta', 'Rien trouvé chez nos partenaires.')); if (l.length) z.hidden = false;
       });
     }
     sb.from('produits_partenaires').select('titre,lien,partenaire_nom').eq('statut', 'publie').eq('complet', false).order('maj_le', {ascending: false}).limit(6).then(function (r) {
       var b = z.querySelector('.boutiques-publiques'); (r.data || []).forEach(function (x) { if (!/^https:\/\//.test(x.lien)) return; var a = el('a', 'bouton', x.titre); a.href = x.lien; a.target = '_blank'; a.rel = 'sponsored nofollow noopener'; b.appendChild(a); z.hidden = false; });
     });
+    // Pays du visiteur, deviné par l'heure de son téléphone ; il peut le changer
+    var FUSEAUX = {'Europe/Madrid': 'Espagne', 'Atlantic/Canary': 'Espagne', 'Europe/Paris': 'France', 'Europe/Berlin': 'Allemagne', 'Europe/Rome': 'Italie', 'Europe/Lisbon': 'Portugal', 'Europe/Brussels': 'Belgique', 'Europe/Amsterdam': 'Pays-Bas', 'Europe/Vienna': 'Autriche', 'Europe/Zurich': 'Suisse', 'Europe/London': 'Royaume-Uni', 'Europe/Warsaw': 'Pologne', 'America/New_York': 'États-Unis', 'America/Chicago': 'États-Unis', 'America/Los_Angeles': 'États-Unis', 'America/Denver': 'États-Unis', 'America/Toronto': 'Canada', 'America/Sao_Paulo': 'Brésil', 'America/Mexico_City': 'Mexique'};
+    try { choix.value = FUSEAUX[Intl.DateTimeFormat().resolvedOptions().timeZone] || ''; } catch (e) {}
+    choix.addEventListener('change', function () { choix.touche = true; lire(true); });
     plus.addEventListener('click', function () { lire(false); }); champ.addEventListener('input', function () { clearTimeout(attente); attente = setTimeout(function () { lire(true); }, 350); }); lire(true);
   })();
   function champR(lib, nom, type, plus) { var l = el('label', null, lib), i = el(type === 'zone' ? 'textarea' : 'input'); i.name = nom; if (type !== 'zone') i.type = type; else i.rows = 3; Object.keys(plus || {}).forEach(function (k) { i.setAttribute(k, plus[k]); }); l.appendChild(i); return l; }

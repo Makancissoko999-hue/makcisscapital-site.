@@ -580,7 +580,9 @@ async function vueCatalogue(mode) {
     const {data, error} = await req;
     if (error) return liste.replaceChildren(alerte(error.message));
     if (gros) { noteEx.hidden = true; if (!data.length) return liste.replaceChildren(vide('Pas encore de produit en gros', 'Les produits des fournisseurs et des usines vérifiés apparaîtront ici.')); }
-    let reqP = sb.from('produits_partenaires').select('id,titre,prix,devise,image,categorie,partenaire_nom').eq('statut', 'publie').eq('complet', true).order('maj_le', {ascending: false}).limit(60);
+    let reqP = sb.from('produits_partenaires').select('id,titre,prix,devise,image,categorie,partenaire_nom,pays').eq('statut', 'publie').eq('complet', true).order('maj_le', {ascending: false}).limit(60);
+    // Les marques qui vendent dans le pays du membre ; il peut choisir un autre pays dans les filtres
+    const paysP = paysF.value.trim() || moi.pays; if (paysP) reqP = reqP.or('pays.is.null,pays.cs.{"' + paysP.replace(/["\\{},()]/g, '') + '"}');
     if (cat.value) reqP = reqP.eq('rayon', cat.value);
     if (q.value.trim()) reqP = reqP.ilike('titre', '%' + q.value.trim() + '%');
     const partenairesP = gros ? [] : (await reqP).data || [];
@@ -604,7 +606,7 @@ async function vueCatalogue(mode) {
         h('span', {class: 'meta'}, p.categorie + (p.pays_livraison.length ? ' · livre : ' + p.pays_livraison.join(', ') : ''))))),
       ...partenairesP.map(x => h('button', {class: 'produit produit-partenaire', type: 'button', 'aria-label': x.titre + ', vendu par ' + (x.partenaire_nom || 'un partenaire'), onclick: () => ouvrirPartenaire(x)}, h('div', {class: 'produit-image'}, x.image ? h('img', {src: x.image, alt: '', loading: 'lazy', decoding: 'async', referrerpolicy: 'no-referrer', onerror: ev => ev.target.replaceWith(sansPhoto(x))}) : sansPhoto(x), h('span', {class: 'badge-partenaire'}, '🤝 ' + (x.partenaire_nom || 'Partenaire'))),
         h('div', {class: 'produit-corps'}, h('h3', {}, x.titre), x.prix != null ? h('span', {class: 'prix'}, argent(x.prix, x.devise || 'EUR')) : null,
-          h('span', {class: 'meta'}, 'Publicité · Commander chez ' + (x.partenaire_nom || 'le partenaire') + ' ↗')))),
+          h('span', {class: 'meta'}, 'Publicité · Commander chez ' + (x.partenaire_nom || 'le partenaire') + ' ↗'), x.pays && x.pays.length ? h('span', {class: 'meta'}, 'Vend en : ' + x.pays.join(', ')) : null))),
       ...galerie.map(x => {
         const e = depuisGalerie(x);
         const image = h('div', {class: 'produit-image image-exemple'}, h('span', {class: 'ruban-exemple'}, 'EXEMPLE'), x.livrable ? h('span', {class: 'badge-livrable'}, '🚚 Livrable chez vous') : null, boutonPanierRapide(() => ajouterPanierDemo(e)));
@@ -4867,7 +4869,7 @@ function blocRevenus() {
         const {data: d, error} = await sb.rpc('affiliation_etat'); if (error) return z.replaceChildren(alerte(erreurLisible(error))); if (!d) return z.replaceChildren();
         const f = d.flux, u = h('input', {type: 'password', autocomplete: 'off', required: true, maxlength: 3000, placeholder: 'https://productdata.awin.com/datafeed/…', 'aria-label': 'Adresse du catalogue Awin'}), m = h('div');
         z.replaceChildren(...[h('div', {class: 'bloc-tete'}, h('strong', {}, iconePro('robot'), ' Agent Affiliation'), h('span', {class: 'pastille-resume'}, !f ? 'Attend le catalogue' : !f.auto ? 'En pause' : f.etat === 'ok' ? 'Automatique' : f.etat === 'echec' ? 'À corriger' : 'Premier passage bientôt')),
-          h('p', {class: 'aide'}, 'Toutes les 3 heures, il lit les catalogues des marques qui vous ont accepté. Il publie jusqu’à 5 000 nouveaux produits à chaque fois, met les prix à jour et retire ce qui n’existe plus.'),
+          h('p', {class: 'aide'}, 'Toutes les 3 heures, il lit les catalogues des marques qui vous ont accepté. Il publie jusqu’à 5 000 nouveaux produits à chaque fois, met les prix à jour et retire ce qui n’existe plus. Toutes les monnaies et tous les pays sont acceptés.'),
           f ? h('p', {}, d.enligne + ' produit(s) en ligne · ' + d.marques + ' marque(s)') : null, f && f.erreur ? alerte(f.erreur) : null,
           f ? h('div', {class: 'actions'}, bouton(f.auto ? 'cadenas' : 'ok', f.auto ? 'Mettre en pause' : 'Relancer', regler(f.auto ? 'pause' : 'marche')), bouton('corbeille', 'Effacer l’adresse', regler('oublier', 'Effacer l’adresse du catalogue ? L’agent s’arrêtera.')))
             : h('form', {class: 'form', onsubmit: async ev => { ev.preventDefault(); const {error: er} = await sb.rpc('affiliation_relier', {p_url: u.value}); if (er) return m.replaceChildren(alerte(erreurLisible(er))); u.value = ''; toast('Catalogue relié'); lire(); }},

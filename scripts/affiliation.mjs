@@ -3,6 +3,9 @@
 import { createGunzip } from "node:zlib";
 import { Readable } from "node:stream";
 import { pathToFileURL } from "node:url";
+import { readFileSync } from "node:fs";
+// Taux du jour de la Banque centrale européenne : le monde entier est accepté, la limite de prix se compte en euros
+const TAUX = (() => { try { return { EUR: 1, ...JSON.parse(readFileSync(new URL("../data/devises.json", import.meta.url))).taux }; } catch { return { EUR: 1 }; } })();
 const BASE = "https://enwpmycfpbuavyvihiov.supabase.co/functions/v1/affiliation";
 const INTERDIT = /\b(sex|sexy|er[oó]tic\w*|[ée]rotique|lencer[ií]a|lingerie|vibrador|condom\w*|preservativ\w*|tabac\w*|cigar\w*|vape\w*|vapeador\w*|nicotin\w*|alcohol|whisky|vodka|ginebra|vino|vin|cerveza|bi[eè]re|cannabis|cbd|arma|armes?|pistola|munici\w*|cuchillo de caza|medicament\w*|m[ée]dicament\w*|suplement\w*|suppl[ée]ment\w*|adelgaza\w*|minceur|p[ií]ldora\w*|beb[ée]s?|casino|apuesta\w*|pari sportif|r[ée]plica|imitaci[oó]n)\b/i;
 
@@ -25,11 +28,12 @@ const propre = (t) => String(t || "").replace(/<[^>]+>/g, " ").replace(/&nbsp;|&
 // Un produit convient : en stock, prix lisible, photo de la marque, lien officiel, rien d'interdit
 export function trier(l) {
   const prix = Number(l.search_price || l.store_price), titre = propre(l.product_name), cat = propre(l.merchant_category || l.category_name), ref = l.aw_product_id;
-  if (!ref || !/^https:\/\/www\.awin1\.com\//.test(l.aw_deep_link || "") || titre.length < 6 || !(prix >= 5 && prix <= 300)) return null;
-  if (["0", "no", "false"].includes(String(l.in_stock || "").toLowerCase()) || (l.currency && l.currency !== "EUR")) return null;
+  if (!ref || !/^https:\/\/www\.awin1\.com\//.test(l.aw_deep_link || "") || titre.length < 6 || !(prix > 0)) return null;
+  const devise = (l.currency || "EUR").trim().toUpperCase(), euros = prix / (TAUX[devise] || NaN); if (!(euros >= 5 && euros <= 300)) return null;
+  if (["0", "no", "false"].includes(String(l.in_stock || "").toLowerCase())) return null;
   const image = [l.merchant_image_url, l.large_image, l.aw_image_url].find((u) => /^https:\/\//.test(u || "")); if (!image) return null;
   if (INTERDIT.test(titre + " " + cat)) return null;
-  return { ref, marque_id: l.merchant_id, marque: propre(l.merchant_name), titre: titre.slice(0, 140), description: propre(l.description).slice(0, 400), image, prix, devise: "EUR", lien: l.aw_deep_link, categorie: cat };
+  return { ref, marque_id: l.merchant_id, marque: propre(l.merchant_name), titre: titre.slice(0, 140), description: propre(l.description).slice(0, 400), image, prix, devise, lien: l.aw_deep_link, categorie: cat };
 }
 // Tirage au sort équilibré : toutes les marques passent, pas seulement les premières lignes
 export async function choisir(lignes, connus, place, hasard = Math.random) {
