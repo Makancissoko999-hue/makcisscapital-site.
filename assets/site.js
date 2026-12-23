@@ -91,8 +91,8 @@ try { var codeInv = new URLSearchParams(location.search).get('invite'); if (code
           carte.appendChild(img);
           var corps = el('div', 'carte-produit-corps');
           corps.appendChild(el('h3', null, p.titre));
-          corps.appendChild(el('p', 'prix', Number(p.prix).toLocaleString(LOC) + ' ' + p.devise + ' / ' + p.unite));
-          if (remise(p)) corps.appendChild(el('s', 'prix-barre', Number(p.prix_barre).toLocaleString(LOC) + ' ' + p.devise));
+          corps.appendChild(el('p', 'prix', prixUnite(p)));
+          if (remise(p)) corps.appendChild(el('s', 'prix-barre', prixNet(p.prix_barre, p.devise)));
           corps.appendChild(el('p', 'meta', [p.vendeur_affiche, p.vendeur_pays].filter(Boolean).join(', ')));
           if (p.vendeur_nb_avis) { var n = Math.round(p.vendeur_note); corps.appendChild(el('p', 'etoiles-publiques', '★'.repeat(n) + '☆'.repeat(5 - n) + ' ' + p.vendeur_nb_avis + ' avis')); }
           if (p.pays_livraison && p.pays_livraison.length) corps.appendChild(el('p', 'meta', 'Livre : ' + p.pays_livraison.join(', ')));
@@ -111,7 +111,7 @@ try { var codeInv = new URLSearchParams(location.search).get('invite'); if (code
             c.appendChild(img);
             var corps = el('div', 'carte-produit-corps');
             corps.appendChild(el('h3', null, e.titre));
-            corps.appendChild(el('p', 'prix', Number(e.prix).toLocaleString(LOC) + ' ' + e.devise + ' / ' + e.unite));
+            corps.appendChild(el('p', 'prix', prixUnite(e)));
             corps.appendChild(el('p', 'meta', 'Livre : ' + e.pays.join(', ')));
             c.appendChild(corps); grille.appendChild(c);
           });
@@ -195,6 +195,7 @@ try { var codeInv = new URLSearchParams(location.search).get('invite'); if (code
   // ---------- Page produit publique (partageable) ----------
   function sbPublic() { return window.supabase.createClient(window.MAKCISS_CONFIG.supabaseUrl, window.MAKCISS_CONFIG.supabaseAnonKey, {auth: {persistSession: false}}); }
   function prixNet(m, d) { try { return Number(m).toLocaleString(LOC, {style: 'currency', currency: d}); } catch (e) { return Number(m).toLocaleString(LOC) + ' ' + d; } }
+  function prixUnite(x) { return prixNet(x.prix, x.devise) + (!x.unite || /^(pi[èe]ce|unité)s?$/i.test(x.unite) ? '' : ' / ' + x.unite); }
   function boutonsPartage(lien, texte) {
     var z = el('div', 'partage');
     var w = el('a', 'bouton bouton-whatsapp', 'Partager sur WhatsApp'); z.dire = function (t) { texte = t; w.href = 'https://wa.me/?text=' + encodeURIComponent(t + ' ' + lien); }; z.dire(texte); w.target = '_blank'; w.rel = 'noopener'; z.appendChild(w);
@@ -264,7 +265,7 @@ try { var codeInv = new URLSearchParams(location.search).get('invite'); if (code
       var info = el('div', 'fiche-info');
       info.appendChild(el('span', 'etiquette-secteur', p.categorie));
       info.appendChild(el('h1', null, p.titre));
-      info.appendChild(el('p', 'fiche-prix', prixNet(p.prix, p.devise) + (!p.unite || /^(pi[èe]ce|unité)s?$/i.test(p.unite) ? '' : ' / ' + p.unite)));
+      info.appendChild(el('p', 'fiche-prix', prixUnite(p)));
       if (remise(p)) { var pr = el('p', 'fiche-promo'); pr.appendChild(el('s', 'prix-barre', prixNet(p.prix_barre, p.devise))); pr.appendChild(el('span', 'badge-promo en-ligne', '-' + remise(p) + ' % jusqu’au ' + new Date(p.promo_fin).toLocaleDateString(LOC))); info.appendChild(pr); }
       var vend = el('a', 'fiche-vendeur'); vend.href = 'boutique.html?v=' + p.vendeur_id;
       vend.appendChild(el('strong', null, '✓ ' + (p.vendeur_affiche || 'Vendeur vérifié')));
@@ -302,7 +303,7 @@ try { var codeInv = new URLSearchParams(location.search).get('invite'); if (code
     var sbb = sbPublic(), idv = new URLSearchParams(location.search).get('v'), gb = document.getElementById('boutique-grille');
     if (!idv || !/^[0-9a-f-]{36}$/.test(idv)) boutique.innerHTML = '<p class="radar-etat">Boutique introuvable.</p>';
     else sbb.from('produits').select('id,titre,prix,prix_barre,devise,unite,photos,categorie,pays_livraison,vendeur_affiche,vendeur_pays,vendeur_note,vendeur_nb_avis').eq('vendeur_id', idv).eq('statut', 'publie').order('cree_le', {ascending: false}).limit(120).then(function (res) {
-      var l = res.data || []; boutique.innerHTML = '';
+      var chez = LOC === 'fr-FR' ? 'France' : 'Espagne', l = (res.data || []).sort(function (x, y) { return (y.pays_livraison || []).indexOf(chez) >= 0 ? ((x.pays_livraison || []).indexOf(chez) >= 0 ? 0 : 1) : ((x.pays_livraison || []).indexOf(chez) >= 0 ? -1 : 0); }); boutique.innerHTML = '';
       if (!l.length) { boutique.appendChild(el('p', 'radar-etat', 'Cette boutique prépare ses premiers produits.')); var jc = el('a', 'bouton bouton-plein', 'Dites-nous ce que vous cherchez'); jc.href = 'je-cherche.html'; boutique.appendChild(jc); return; }
       var v = l[0]; document.title = (v.vendeur_affiche || 'Boutique') + ' — MAKCISS CAPITAL';
       var tete = el('div', 'boutique-tete');
@@ -318,7 +319,7 @@ try { var codeInv = new URLSearchParams(location.search).get('invite'); if (code
         carte.appendChild(img);
         var corps = el('div', 'carte-produit-corps');
         corps.appendChild(el('h3', null, p.titre));
-        corps.appendChild(el('p', 'prix', Number(p.prix).toLocaleString(LOC) + ' ' + p.devise + ' / ' + p.unite));
+        corps.appendChild(el('p', 'prix', prixUnite(p)));
         if (p.pays_livraison && p.pays_livraison.length) corps.appendChild(el('p', 'meta', 'Livre : ' + p.pays_livraison.join(', ')));
         carte.appendChild(corps); gb.appendChild(carte);
       });
@@ -428,7 +429,7 @@ try { var codeInv = new URLSearchParams(location.search).get('invite'); if (code
     info.appendChild(el('span', 'badge-exemple', 'EXEMPLE'));
     info.appendChild(el('h3', null, x.titre));
     info.appendChild(el('p', 'galerie-lieu', '📍 ' + x.ville + ', ' + x.pays + ' · ' + x.categorie));
-    info.appendChild(el('p', 'galerie-prix', 'Prix indicatif : ' + Number(x.prix).toLocaleString(LOC) + ' ' + x.devise + ' / ' + x.unite));
+    info.appendChild(el('p', 'galerie-prix', 'Prix indicatif : ' + prixUnite(x)));
     if (x.prix_visiteur) info.appendChild(el('p', 'galerie-chez-vous', 'Soit ' + window.MakPrixChezVous(x) + ' dans votre monnaie'));
     info.appendChild(el('p', x.livrable ? 'galerie-livrable oui' : 'galerie-livrable', (x.livrable ? '🚚 Livrable chez vous · ' : '🌍 ') + window.MakLivraison(x)));
     info.appendChild(el('p', 'galerie-note', 'Image d’exemple dessinée par l’IA MAKCISS : ce produit n’est pas à vendre. Il montre ce que vous pouvez vendre ou acheter ici.'));
@@ -462,7 +463,7 @@ try { var codeInv = new URLSearchParams(location.search).get('invite'); if (code
       var t = el('span', 'galerie-texte');
       t.appendChild(el('strong', null, x.titre));
       t.appendChild(el('span', 'galerie-lieu', '📍 ' + x.ville + ', ' + x.pays));
-      t.appendChild(el('span', 'galerie-prix', Number(x.prix).toLocaleString(LOC) + ' ' + x.devise));
+      t.appendChild(el('span', 'galerie-prix', prixNet(x.prix, x.devise)));
       if (x.prix_visiteur) t.appendChild(el('span', 'galerie-chez-vous', window.MakPrixChezVous(x)));
       if (x.livrable) f.appendChild(el('span', 'badge-livrable', '🚚 Livrable chez vous'));
       c.appendChild(t);
@@ -556,7 +557,7 @@ try { var codeInv = new URLSearchParams(location.search).get('invite'); if (code
       if (grand) t.appendChild(el('span', 'v-sur', (COURT[x.categorie] || x.categorie)));
       t.appendChild(el('strong', null, x.titre));
       t.appendChild(el('span', 'v-lieu', (DRAP[x.pays] || '📍') + ' ' + x.ville + ', ' + x.pays));
-      t.appendChild(el('span', 'v-prix', Number(x.prix).toLocaleString(LOC) + ' ' + x.devise));
+      t.appendChild(el('span', 'v-prix', prixNet(x.prix, x.devise)));
       if (x.prix_visiteur) t.appendChild(el('span', 'v-chez-vous', window.MakPrixChezVous(x)));
       if (x.livrable) c.appendChild(el('span', 'badge-livrable', '🚚 Livrable chez vous'));
       c.appendChild(t);
@@ -587,7 +588,7 @@ try { var codeInv = new URLSearchParams(location.search).get('invite'); if (code
               var c = el('a', 'v-carte'); c.href = 'produit.html?id=' + p.id; c.style.textDecoration = 'none';
               if (p.photos && p.photos[0]) { var im = document.createElement('img'); im.alt = ''; im.loading = 'lazy'; im.src = sbN.storage.from('produits').getPublicUrl(p.photos[0]).data.publicUrl; c.appendChild(im); }
               var t = el('span', 'v-texte'); t.appendChild(el('strong', null, p.titre)); if (p.vendeur_pays) t.appendChild(el('span', 'v-lieu', p.vendeur_pays));
-              t.appendChild(el('span', 'v-prix', Number(p.prix).toLocaleString(LOC) + ' ' + p.devise)); c.appendChild(t); pisteN.insertBefore(c, pisteN.firstChild);
+              t.appendChild(el('span', 'v-prix', prixNet(p.prix, p.devise))); c.appendChild(t); pisteN.insertBefore(c, pisteN.firstChild);
             });
           });
         }
