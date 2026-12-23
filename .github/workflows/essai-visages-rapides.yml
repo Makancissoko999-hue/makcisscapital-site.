@@ -31,12 +31,17 @@ jobs:
           ls -la; free -g; nproc
       - name: Créer le visage
         run: |
+          python3 -m pip install -q --break-system-packages pillow && python3 -c "from PIL import Image"
           P=$(python3 -c "import json;print(next(x['invite'] for x in json.load(open('presentateurs/equipe.json')) if x['id']=='${{ matrix.qui }}'))")
           B=$(find /tmp/m/sd -type f \( -name sd-cli -o -name sd \) | head -1); chmod +x "$B"
           export LD_LIBRARY_PATH=$(dirname "$B")
           mkdir -p presentateurs/visages
           time "$B" --diffusion-model /tmp/m/z.gguf --vae /tmp/m/ae.safetensors --llm /tmp/m/q.gguf --cfg-scale 1.0 --steps 8 --diffusion-fa -W 576 -H 1024 --seed ${{ matrix.graine }} -t $(nproc) --vae-tiling -p "$P" -o /tmp/v.png
-          sudo apt-get install -y -qq imagemagick > /dev/null; convert /tmp/v.png -filter Lanczos -resize 832x1479 -unsharp 0x1+0.6+0.02 -quality 94 presentateurs/visages/${{ matrix.qui }}-${{ matrix.graine }}.jpg
+          python3 -m pip install -q --break-system-packages pillow
+          python3 -c "from PIL import Image; i=Image.open('/tmp/v.png').convert('RGB'); i=i.resize((832,1472),Image.LANCZOS); i.save('presentateurs/visages/${{ matrix.qui }}-${{ matrix.graine }}.jpg',quality=94)"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: "visage-${{ matrix.qui }}-${{ matrix.graine }}", path: /tmp/v.png, if-no-files-found: ignore}
       - name: Ranger
         run: |
           git config user.name "Agents MAKCISS"; git config user.email "agents@makcisscapital.com"
