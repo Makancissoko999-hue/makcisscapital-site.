@@ -2,3 +2,4 @@
 -- Appliqué : agent_surveillant_chaque_minute, cadence_des_publications.
 -- Appliqué : cadence_au_maximum_officiel, agent_eclaireur_nouvelles_plateformes, juge_en_equipe_et_messages_non_lus.
 -- Appliqué : appels_membres_sonnerie_et_manques.
+-- Appliqué : verifier_les_acceptes_en_premier, affiliation_liens_intacts_et_temu.

@@ -605,7 +605,7 @@ async function vueCatalogue(mode) {
         if (fen) { fen.opener = null; fen.location.href = lien; } else location.href = lien;
       }}, h('div', {class: 'produit-image'}, x.image ? h('img', {src: x.image, alt: '', loading: 'lazy', decoding: 'async', referrerpolicy: 'no-referrer'}) : 'Pas de photo', h('span', {class: 'badge-partenaire'}, '🤝 ' + (x.partenaire_nom || 'Partenaire'))),
         h('div', {class: 'produit-corps'}, h('h3', {}, x.titre), x.prix != null ? h('span', {class: 'prix'}, argent(x.prix, x.devise || 'EUR')) : null,
-          h('span', {class: 'meta'}, 'Commander chez ' + (x.partenaire_nom || 'le partenaire') + ' ↗')))),
+          h('span', {class: 'meta'}, 'Publicité · Commander chez ' + (x.partenaire_nom || 'le partenaire') + ' ↗')))),
       ...galerie.map(x => {
         const e = depuisGalerie(x);
         const image = h('div', {class: 'produit-image image-exemple'}, h('span', {class: 'ruban-exemple'}, 'EXEMPLE'), x.livrable ? h('span', {class: 'badge-livrable'}, '🚚 Livrable chez vous') : null, boutonPanierRapide(() => ajouterPanierDemo(e)));
@@ -4618,7 +4618,7 @@ const PROGRAMMES = [
   {code: 'jumia', nom: 'Jumia KOL (Afrique)', ico: '🟠', fond: '#F68B1E', groupe: 'Grands marchés', plateforme: 'autre', quoi: 'Le grand marché africain : commission sur les ventes faites par vos liens.', inscrire: 'https://kol.jumia.com/register', espace: 'https://kol.jumia.com/'},
   {code: 'ebay', nom: 'eBay Partner Network', ico: '🏷️', fond: '#0064D2', groupe: 'Grands marchés', plateforme: 'autre', quoi: 'Liens à commission vers les produits eBay du monde entier.', inscrire: 'https://partnernetwork.ebay.com/', espace: 'https://partnernetwork.ebay.com/'},
   {code: 'cj-dropshipping', nom: 'CJ Dropshipping', ico: '🚚', fond: '#1F7A4D', groupe: 'Fournisseurs sans stock (dropshipping)', plateforme: 'autre', quoi: 'Le fournisseur stocke et livre : vous vendez sans stock et gardez la marge.', inscrire: 'https://cjdropshipping.com/', espace: 'https://cjdropshipping.com/'},
-  {code: 'temu', nom: 'Temu Affiliés', ico: '🛒', fond: '#E8590C', groupe: 'Grands marchés', plateforme: 'autre', quoi: 'Partagez des liens Temu dans vos groupes : commission quand un nouveau client achète.', inscrire: 'https://www.temu.com/fr/affiliate_recruit.html', espace: 'https://www.temu.com/fr/affiliate_recruit.html'},
+  {code: 'temu', nom: 'Temu', ico: '🛍️', fond: '#D6521F', groupe: 'Grands marchés', plateforme: 'autre', quoi: 'Partagez des produits Temu avec votre lien : commission sur les commandes de vos nouveaux filleuls.', note: 'Règles de Temu : toujours écrire « Publicité », ne jamais modifier le lien, pas de publicité payée sur le mot Temu, pas de messages en masse, pas de robot pour cliquer. Touchez « Je suis inscrit » quand Temu a validé votre compte.', inscrire: 'https://www.temu.com/affiliate_question.html', espace: 'https://www.temu.com/affiliate_account_activity.html'},
   {code: 'printful', nom: 'Printful (t-shirts à votre marque)', ico: '👗', fond: '#1B2150', groupe: 'Vos produits imprimés (sans stock)', plateforme: 'autre', quoi: 'Vous dessinez un t-shirt ou une tasse, ils l’impriment et l’envoient quand un client achète. Atelier à Barcelone.', note: 'Gratuit pour commencer : vous payez seulement quand un client commande.', inscrire: 'https://www.printful.com/', espace: 'https://www.printful.com/dashboard'},
   {code: 'printify', nom: 'Printify (produits imprimés)', ico: '👗', fond: '#1B2150', groupe: 'Vos produits imprimés (sans stock)', plateforme: 'autre', quoi: 'Même idée, avec beaucoup d’imprimeurs en Europe : comparez les prix.', note: 'Formule gratuite, sans carte bancaire à l’inscription.', inscrire: 'https://printify.com/', espace: 'https://printify.com/app'},
   {code: 'travelpayouts', nom: 'Travelpayouts (voyages)', ico: '✈️', fond: '#1B2150', groupe: 'Réseaux de marques', plateforme: 'autre', quoi: 'Billets d’avion, hôtels et activités : commission sur les réservations faites par votre lien.', inscrire: 'https://www.travelpayouts.com/', espace: 'https://app.travelpayouts.com/'},
@@ -4847,6 +4847,28 @@ function blocRevenus() {
       if (error) return msg.replaceChildren(alerte(erreurLisible(error)));
       charger();
     };
+    // Temu : on colle un ou plusieurs textes de partage d'un coup, l'application retrouve les liens et les noms
+    const formTemu = () => {
+      const t = h('textarea', {rows: 6, placeholder: 'Collez ici le texte partagé par Temu. Vous pouvez en coller plusieurs à la suite.', 'aria-label': 'Textes partagés par Temu'}), l = h('div', {class: 'pile'}), m = h('div');
+      const lire = () => {
+        const vus = new Set(), trouves = []; let debut = 0;
+        for (const x of t.value.matchAll(/https:\/\/(?:temu\.to|(?:[a-z]+\.)?temu\.com)\/[^\s,;)"']+/gi)) {
+          const nom = t.value.slice(debut, x.index).split('\n').map(y => y.replace(/[^\p{L}\p{N} ,.'’()\/+-]/gu, ' ').replace(/\s+/g, ' ').trim()).filter(y => y.length > 3).pop() || ''; debut = x.index + x[0].length;
+          if (!vus.has(x[0])) { vus.add(x[0]); trouves.push([x[0], nom.slice(0, 120)]); }
+        }
+        l.replaceChildren(...trouves.map(([lien, nom]) => h('label', {'data-lien': lien}, 'Nom du produit', h('input', {maxlength: 120, value: nom, placeholder: 'Écrivez le nom exact du produit'}), h('span', {class: 'meta', style: 'overflow-wrap:anywhere'}, lien))));
+        m.replaceChildren(...(t.value.trim() && !trouves.length ? [alerte('Aucun lien Temu dans ce texte.')] : []));
+      };
+      t.addEventListener('input', lire);
+      return h('form', {class: 'form', onsubmit: async ev => {
+        ev.preventDefault(); const lignes = [...l.querySelectorAll('[data-lien]')].map(x => ({lien: x.dataset.lien, titre: x.querySelector('input').value.trim()}));
+        if (!lignes.length) return m.replaceChildren(alerte('Collez d’abord un texte avec un lien Temu.'));
+        if (lignes.some(x => x.titre.length < 4)) return m.replaceChildren(alerte('Donnez un nom à chaque produit.'));
+        const {error} = await sb.from('produits_partenaires').upsert(lignes.map(x => ({partenaire_id: e.partenaire_id, partenaire_nom: p.nom, ref_externe: x.lien.slice(0, 180), titre: x.titre, lien: x.lien, statut: 'publie'})), {onConflict: 'partenaire_id,ref_externe'});
+        if (error) return m.replaceChildren(alerte(erreurLisible(error)));
+        t.value = ''; l.replaceChildren(); m.replaceChildren(alerte(lignes.length + ' produit(s) publié(s), avec la mention « Publicité ».', 'ok'));
+      }}, t, l, m, h('button', {class: 'bouton bouton-plein', type: 'submit'}, iconePro('ok'), 'Publier sur le site'));
+    };
     const formLien = () => {
       const lien = h('input', {type: 'url', required: true, placeholder: 'https://… (votre lien à commission)'}), titre = h('input', {required: true, maxlength: 120, placeholder: 'Nom du produit'});
       const prix = h('input', {type: 'number', step: '0.01', min: 0, placeholder: 'Prix'}), devise = h('select', {}, DEVISES.map(d => h('option', {}, d)));
@@ -4869,7 +4891,7 @@ function blocRevenus() {
         statut !== 'inscrit' ? h('a', {class: 'bouton bouton-petit bouton-plein', href: p.inscrire, target: '_blank', rel: 'noopener'}, '📝 S’inscrire') : null,
         h('a', {class: 'bouton bouton-petit bouton-indigo', href: p.espace, target: '_blank', rel: 'noopener'}, '🔑 Mon espace'),
         statut !== 'inscrit' ? h('button', {class: 'bouton bouton-petit', type: 'button', onclick: marquer}, '✅ Je suis inscrit') : null),
-      p.code === 'cj-dropshipping' && statut === 'inscrit' ? h('a', {class: 'bouton bouton-plein', href: '#prive/cj'}, iconePro('boutique'), 'Choisir des produits CJ') : statut === 'inscrit' && e.partenaire_id ? h('details', {class: 'ajout-lien'}, h('summary', {}, '➕ Ajouter un produit à commission'), formLien()) : null);
+      p.code === 'cj-dropshipping' && statut === 'inscrit' ? h('a', {class: 'bouton bouton-plein', href: '#prive/cj'}, iconePro('boutique'), 'Choisir des produits CJ') : statut === 'inscrit' && e.partenaire_id ? h('details', {class: 'ajout-lien'}, h('summary', {}, '➕ Ajouter un produit à commission'), p.code === 'temu' ? formTemu() : formLien()) : null);
   }
   charger();
   // Toutes les portes de revenus d'un coup d'œil : ce qui est dû et ce qui est encaissé, chaque monnaie à part

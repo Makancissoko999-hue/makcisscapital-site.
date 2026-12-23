@@ -223,6 +223,19 @@ try { var codeInv = new URLSearchParams(location.search).get('invite'); if (code
     c.addEventListener('click', function () { if (navigator.share) navigator.share({title: texte, url: lien}).catch(function () {}); else if (navigator.clipboard) navigator.clipboard.writeText(lien).then(function () { c.textContent = 'Lien copié'; }); });
     z.appendChild(c); return z;
   }
+  // Produits des partenaires (affiliation) : lien direct vers leur site, jamais modifié, toujours signalé comme publicité
+  (function () {
+    var z = document.getElementById('chez-partenaires'); if (!z || !window.supabase || !window.MAKCISS_CONFIG) return;
+    sbPublic().from('produits_partenaires').select('id,titre,prix,devise,image,lien,partenaire_nom').eq('statut', 'publie').order('maj_le', {ascending: false}).limit(48).then(function (r) {
+      var l = (r.data || []).filter(function (x) { return /^https:\/\//.test(x.lien); }); if (!l.length) return;
+      l.forEach(function (x) {
+        var a = el('a', 'carte-produit'); a.href = x.lien; a.target = '_blank'; a.rel = 'sponsored nofollow noopener';
+        if (x.image) { var c = el('div', 'carte-produit-image'); c.style.backgroundImage = 'url("' + encodeURI(x.image) + '")'; a.appendChild(c); }
+        var b = el('div', 'carte-produit-corps'); b.appendChild(el('p', 'meta', 'Publicité · ' + (x.partenaire_nom || 'Partenaire'))); b.appendChild(el('h3', null, x.titre));
+        if (x.prix != null) b.appendChild(el('span', 'prix', prixNet(x.prix, x.devise || 'EUR'))); b.appendChild(el('p', 'lien-fort', 'Voir chez ' + (x.partenaire_nom || 'le partenaire'))); a.appendChild(b); z.querySelector('.grille-publique').appendChild(a);
+      }); z.hidden = false;
+    });
+  })();
   function champR(lib, nom, type, plus) { var l = el('label', null, lib), i = el(type === 'zone' ? 'textarea' : 'input'); i.name = nom; if (type !== 'zone') i.type = type; else i.rows = 3; Object.keys(plus || {}).forEach(function (k) { i.setAttribute(k, plus[k]); }); l.appendChild(i); return l; }
   function ouvrirReservation(p, canal, place) {
     var sc = sbCompte(); sc.auth.getSession().then(function (r) {
