@@ -39,15 +39,15 @@ LOGO = RACINE / "assets" / "icone-512.png"
 VOIX_DIR = Path(os.environ.get("VOIX_DIR", "/tmp/voix"))
 L, H, FPS = 1080, 1920, 30
 MAX_PAR_PASSAGE = 18
-MODELE = 3                                                                   # changer ce numéro refait toutes les vidéos de produits
+MODELE = 4                                                                   # changer ce numéro refait toutes les vidéos de produits
 # Musique libre, usage commercial permis avec le nom de l'auteur
 MUSIQUE = Path(os.environ.get("MUSIQUE", "/tmp/musique.mp3"))
 CREDIT = "Momentum, Beat Mekanik (CC BY 4.0)"
 NUIT, OR = (14, 22, 56), (245, 183, 0)
 VOIX = {"fr": ("ff_siwis", "fr-fr", 1.0), "es": ("ef_dora", "es", 1.0)}
 VOIX_PUB = {"fr": ("ff_siwis", "fr-fr", 1.06), "es": ("em_alex", "es", 1.04)}
-MOTS = {"fr": {"fin": "Rendez-vous sur makciss capital point com.", "ia": "Voix créée par IA", "ill": "Image d’illustration", "source": "Source : "},
-        "es": {"fin": "Te esperamos en makciss capital punto com.", "ia": "Voz creada con IA", "ill": "Imagen ilustrativa", "source": "Fuente: "}}
+MOTS = {"fr": {"fin": "Rendez-vous sur makciss capital point com.", "pub": "Pour commander, allez sur makciss capital point com. L'adresse est sur notre profil.", "ia": "Voix créée par IA", "ill": "Image d’illustration", "source": "Source : "},
+        "es": {"fin": "Te esperamos en makciss capital punto com.", "pub": "Para pedirlo, entra en makciss capital punto com. Tienes la dirección en nuestro perfil.", "ia": "Voz creada con IA", "ill": "Imagen ilustrativa", "source": "Fuente: "}}
 
 
 def cle_publique():
@@ -329,7 +329,7 @@ def fin_pub(titre, langue, image, prix):
     while f.getlength("makcisscapital.com") > L - 200:
         f = police(f.size - 2)
     d.text((L // 2, 900), "makcisscapital.com", font=f, fill=NUIT, anchor="mm")
-    pas = {"es": ["Escribe esta dirección en tu navegador", "Elige tu producto", "Reserva sin pagar nada ahora"], "fr": ["Écrivez cette adresse dans votre navigateur", "Choisissez votre produit", "Réservez sans rien payer maintenant"]}[langue]
+    pas = {"es": ["Abre nuestro perfil: ahí está la dirección", "Elige tu producto en la tienda", "Reserva sin pagar nada ahora"], "fr": ["Ouvrez notre profil : l’adresse est là", "Choisissez votre produit", "Réservez sans rien payer maintenant"]}[langue]
     for k, t in enumerate(pas):
         y = 1080 + k * 116
         d.ellipse((70, y - 38, 146, y + 38), fill=OR)
@@ -346,7 +346,7 @@ def monter_pub(s, video, audio, poster):
     langue, voix = s["langue"], VOIX_PUB[s["langue"]]
     tmp = Path(tempfile.mkdtemp())
     try:
-        scenes = s["scenes"] + [{"dit": MOTS[langue]["fin"], "fin": True}]
+        scenes = s["scenes"] + [{"dit": MOTS[langue]["pub"], "fin": True}]
         photos, vues, sons, durees, hz = photos_propres(s["images"]), [], [], [], 24000
         # Chaque scène montre une autre photo, ou un autre détail de la même
         ANGLES = [(1.0, .5, .5), (1.35, .3, .4), (1.35, .7, .6), (1.18, .5, .3), (1.5, .5, .55)]
