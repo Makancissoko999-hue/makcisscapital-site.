@@ -13,6 +13,9 @@ export function formulaire(a, site) {
     "line_items[0][quantity]": a.quantite, "line_items[0][price_data][currency]": a.devise.toLowerCase(), "line_items[0][price_data][unit_amount]": centimes(a.prix, a.devise), "line_items[0][price_data][product_data][name]": String(a.titre).slice(0, 120),
     "adaptive_pricing[enabled]": "false", // le client paie exactement le prix affiché, dans la même devise
     expires_at: a.expire, success_url: retour.replace("ETAT", "fait"), cancel_url: retour.replace("ETAT", "annule") };
+  // Vendeur : Stripe partage l'argent au moment du paiement. La vente est au nom du vendeur, MAKCISS garde sa commission.
+  if (a.partage) { const p = a.partage, part = Math.round((Number(p.commission) + Number(p.frais)) * 100); if (!/^acct_[A-Za-z0-9]{6,60}$/.test(p.compte) || !(part > 0 && part < centimes(a.prix, a.devise) * a.quantite)) throw new Error("partage impossible");
+    f["payment_intent_data[application_fee_amount]"] = part; f["payment_intent_data[transfer_data][destination]"] = p.compte; f["payment_intent_data[on_behalf_of]"] = p.compte; }
   if (a.email) f.customer_email = a.email;
   return new URLSearchParams(Object.entries(f).map(([k, v]) => [k, String(v)]));
 }
@@ -41,9 +44,9 @@ export async function payer(req, d) {
 export async function lireListe(d, depuis) {
   const l = []; let apres = "";
   for (let page = 0; page < 200; page++) {
-    const q = new URLSearchParams({ limit: "100", "created[gte]": String(Math.floor(depuis / 1000)) }); if (apres) q.set("starting_after", apres);
+    const q = new URLSearchParams({ limit: "100", "created[gte]": String(Math.floor(depuis / 1000)), "expand[]": "data.balance_transaction" }); if (apres) q.set("starting_after", apres);
     const r = await d.fetch((d.api ?? API) + "/v1/charges?" + q, { headers: { Authorization: "Bearer " + d.cle }, signal: AbortSignal.timeout(15000) }); if (!r.ok) throw new Error("Stripe " + r.status);
-    const j = await r.json(); for (const c of j.data) if (c.paid && c.status === "succeeded" && c.metadata?.ref && typeof c.payment_intent === "string") { const v = c.currency.toUpperCase(), k = SANS_CENTIMES.has(v) ? 1 : 100; l.push({ transaction: c.payment_intent, montant: c.amount / k, devise: v, rembourse: c.amount_refunded / k }); }
+    const j = await r.json(); for (const c of j.data) if (c.paid && c.status === "succeeded" && c.metadata?.ref && typeof c.payment_intent === "string") { const v = c.currency.toUpperCase(), k = SANS_CENTIMES.has(v) ? 1 : 100; l.push({ transaction: c.payment_intent, montant: c.amount / k, devise: v, rembourse: c.amount_refunded / k, ...(c.balance_transaction?.currency === "eur" ? { frais: c.balance_transaction.fee / 100 } : {}) }); }
     if (!j.has_more || !j.data.length) return l; apres = j.data.at(-1).id;
   }
   throw new Error("liste trop longue");

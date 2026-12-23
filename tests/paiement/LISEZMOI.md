@@ -14,4 +14,12 @@ Page de paiement (construite, non déployée) :
 - `rapprocher` lit la liste de Stripe chaque nuit et signale les écarts.
 - Simulateur officiel : `STRIPE_MOCK=http://localhost:12111`.
 
-Pas encore fait : essai avec le vrai compte de test Stripe du propriétaire, partage de la commission avec les vendeurs, PayPal côté page de paiement.
+Partage avec les vendeurs (construit, non déployé) : `partage_vendeurs.sql` (après `page_paiement.sql`) et `relier`.
+- Stripe partage l'argent au moment du paiement (« destination charge ») : aucun agent ne fait de virement.
+- La commission retenue est notée payée à la livraison, jamais facturée une deuxième fois.
+- Une carte est refusée si la commission ne couvre pas son coût. `carte_frais_vendeur = oui` met ce coût à la charge du vendeur (à écrire d'abord dans les conditions).
+- Le vrai coût lu chez Stripe remplace l'estimation chaque nuit.
+- À savoir : remboursements et litiges sont pris sur le compte MAKCISS. Pour rembourser une vente de vendeur dans Stripe : cocher « annuler le transfert » et « rembourser la commission ».
+- Coût Stripe en plus : 2 € par mois et par vendeur payé dans le mois (non compté dans la marge par vente).
+
+Pas encore fait : essai avec le vrai compte de test Stripe du propriétaire (surtout Bizum au nom du vendeur), PayPal côté page de paiement, vendeurs hors Union européenne.

@@ -832,6 +832,7 @@ async function vueProduit(id) {
 // le vendeur CONFIRME la réception ou la CONTESTE, les soldes se calculent sur les paiements confirmés,
 // chaque opération a son reçu. Tout passe par le registre inaltérable. MAKCISS ne touche jamais l'argent.
 const retourPaiement = (() => { const e = new URLSearchParams(location.search).get('paiement'); if (!['fait', 'annule'].includes(e)) return null; history.replaceState(null, '', location.pathname + location.hash); return {etat: e, fin: Date.now() + 60000}; })();
+let lectureCarte = null; const retourCarte = (() => { const v = new URLSearchParams(location.search).get('carte'); if (!['retour', 'reprendre'].includes(v)) return false; history.replaceState(null, '', location.pathname + location.hash); return true; })();
 // « Carte ou Bizum » : visible seulement quand le serveur dit que cette commande peut se payer ainsi
 async function boutonCarte(question, demande, zone) {
   const {data, error} = await sb.rpc('carte_possible', question); if (error || data !== true) return;
@@ -1022,6 +1023,17 @@ async function vuePortefeuille() {
             vuePortefeuille();
           }}, '🔗 Relier ce compte'))));
   })();
+  // Vendeur : recevoir les cartes. Stripe vérifie l'identité et garde l'IBAN ; visible seulement quand le serveur l'a ouvert.
+  const blocCarte = await (async () => {
+    const {data: etat, error} = await sb.rpc('mon_compte_carte'); if (error || !['absent', 'a_completer', 'pret'].includes(etat)) return null;
+    const demander = async action => { const {data: r, error: er} = await sb.functions.invoke('relier', {body: {action}}); if (!er && r) return r; let m = ''; try { m = (await er.context.json()).erreur; } catch {} return {erreur: m || 'Réessayez dans un instant.'}; };
+    let e = etat; if (retourCarte && etat === 'a_completer') { const r = await (lectureCarte = lectureCarte || demander('etat')); if (r.etat) e = r.etat; }
+    return h('section', {class: 'carte', id: 'arg-carte'}, h('h2', {class: 'titre-section-prive'}, iconePro('carte'), ' ', 'Recevoir les cartes et Bizum'),
+      h('p', {class: 'meta'}, e === 'pret' ? 'Votre compte est prêt. Vos clients peuvent payer par carte.' : 'Stripe vérifie votre identité et garde votre compte bancaire. MAKCISS ne le voit pas.'),
+      h('p', {class: 'aide'}, 'La commission est retenue au paiement. Vous n’avez rien à payer après.'),
+      h('button', {class: 'bouton bouton-petit bouton-plein', type: 'button', onclick: async ev => { const b = ev.currentTarget; b.disabled = true; const r = await demander('relier');
+        if (!/^https:\/\/connect\.stripe\.com\//.test(r.url || '')) { b.disabled = false; return toast(r.erreur || 'Réessayez dans un instant.'); } location.assign(r.url); }}, iconePro('billet'), e === 'pret' ? 'Voir mon compte' : e === 'absent' ? 'Commencer' : 'Terminer'));
+  })();
   const blocArgent = h('section', {class: 'carte'}, h('h2', {class: 'titre-section-prive'}, '💶 Mettre ou retirer de l’argent'),
     h('p', {}, h('strong', {}, 'Votre argent est déjà sur votre propre compte'), ' (' + moyensDuPays(moi.pays).filter(m => !/Espèces/.test(m)).slice(0, 4).join(', ') + '…) : c’est là que les paiements arrivent.'),
     h('ul', {class: 'aide'}, h('li', {}, 'Recevoir : vos clients paient directement sur le compte relié ci-dessus, puis vous confirmez ici « J’ai bien reçu ».'),
@@ -1041,7 +1053,7 @@ async function vuePortefeuille() {
     h('div', {class: 'grille-portefeuille porte-hero'}, tuiles), actions,
     blocPayer.length ? h('h2', {class: 'titre-section-prive', id: 'arg-payer'}, '💳 À payer (' + blocPayer.length + ')') : null, ...blocPayer,
     aConfirmer.length ? h('h2', {class: 'titre-section-prive', id: 'arg-confirmer'}, '🔔 Paiements à confirmer (' + aConfirmer.length + ')') : null, ...aConfirmer,
-    blocCompte,
+    blocCompte, blocCarte,
     moi.role === 'fondateur' ? h('details', {class: 'carte'}, h('summary', {}, '🔒 Vérifier que personne n’a rien modifié (avancé)'), h('p', {class: 'meta'}, 'MAKCISS relit toutes les opérations enregistrées et vérifie qu’aucune n’a été changée en cachette.'),
       h('button', {class: 'bouton bouton-petit bouton-plein', type: 'button', onclick: async () => {
         verif.replaceChildren(h('p', {class: 'meta'}, 'Vérification…'));

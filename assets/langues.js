@@ -3,6 +3,12 @@
 (function () {
   var T = [
     // Petit commerce
+    ["Commencer", "Empezar", "Start"],
+    ["Voir mon compte", "Ver mi cuenta", "See my account"],
+    ["Recevoir les cartes et Bizum", "Recibir tarjetas y Bizum", "Receive cards and Bizum"],
+    ["Votre compte est prêt. Vos clients peuvent payer par carte.", "Su cuenta está lista. Sus clientes pueden pagar con tarjeta.", "Your account is ready. Your customers can pay by card."],
+    ["Stripe vérifie votre identité et garde votre compte bancaire. MAKCISS ne le voit pas.", "Stripe verifica su identidad y guarda su cuenta bancaria. MAKCISS no la ve.", "Stripe checks your identity and keeps your bank account. MAKCISS does not see it."],
+    ["La commission est retenue au paiement. Vous n’avez rien à payer après.", "La comisión se descuenta en el pago. No tiene que pagar nada después.", "The commission is taken at payment. You have nothing to pay later."],
     ["Carte ou Bizum", "Tarjeta o Bizum", "Card or Bizum"],
     ["Payer par carte ou Bizum", "Pagar con tarjeta o Bizum", "Pay by card or Bizum"],
     ["Payer le vendeur", "Pagar al vendedor", "Pay the seller"],
