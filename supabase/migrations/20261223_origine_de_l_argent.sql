@@ -1,0 +1,2 @@
+-- Appliquée le 23/12/2026 sous le nom origine_de_l_argent (texte complet dans supabase_migrations.schema_migrations).
+-- Table arrivees_banque (rapprochement avec le relevé) ; fonctions origine_lignes, origine_argent, banque_noter (fondateur seulement).
