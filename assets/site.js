@@ -90,7 +90,7 @@ try { var codeInv = new URLSearchParams(location.search).get('invite'); if (code
           if (remise(p)) img.appendChild(el('span', 'badge-promo', '-' + remise(p) + ' %'));
           carte.appendChild(img);
           var corps = el('div', 'carte-produit-corps');
-          corps.appendChild(el('h3', null, p.titre));
+          corps.appendChild(titreLangue(sb, p));
           corps.appendChild(el('p', 'prix', prixUnite(p)));
           if (remise(p)) corps.appendChild(el('s', 'prix-barre', prixNet(p.prix_barre, p.devise)));
           corps.appendChild(el('p', 'meta', [p.vendeur_affiche, p.vendeur_pays].filter(Boolean).join(', ')));
@@ -195,6 +195,9 @@ try { var codeInv = new URLSearchParams(location.search).get('invite'); if (code
   // ---------- Page produit publique (partageable) ----------
   function sbPublic() { return window.supabase.createClient(window.MAKCISS_CONFIG.supabaseUrl, window.MAKCISS_CONFIG.supabaseAnonKey, {auth: {persistSession: false}}); }
   function prixNet(m, d) { try { return Number(m).toLocaleString(LOC, {style: 'currency', currency: d}); } catch (e) { return Number(m).toLocaleString(LOC) + ' ' + d; } }
+  // Titre du produit dans la langue du client, quand la traduction existe ; et morceaux séparés pour être traduits un par un
+  function titreLangue(sb, p) { var h = el('h3', null, p.titre), lg = window.MakLangue && window.MakLangue.langue; if (lg === 'es') sb.rpc('produit_traduit', {p_id: p.id, p_langue: lg}).then(function (r) { if (r.data && r.data.titre) h.textContent = r.data.titre; }); return h; }
+  function morceaux(classe, liste) { var z = el('p', classe); liste.filter(Boolean).forEach(function (x, i) { if (i) z.appendChild(document.createTextNode(' · ')); z.appendChild(el('span', null, x)); }); return z; }
   function prixUnite(x) { return prixNet(x.prix, x.devise) + (!x.unite || /^(pi[èe]ce|unité)s?$/i.test(x.unite) ? '' : ' / ' + x.unite); }
   function boutonsPartage(lien, texte) {
     var z = el('div', 'partage');
@@ -309,8 +312,8 @@ try { var codeInv = new URLSearchParams(location.search).get('invite'); if (code
       var tete = el('div', 'boutique-tete');
       var av = el('div', 'boutique-avatar', (v.vendeur_affiche || 'M').trim().charAt(0).toUpperCase()); tete.appendChild(av);
       var t = el('div'); t.appendChild(el('h1', null, v.vendeur_affiche || 'Boutique'));
-      t.appendChild(el('p', 'meta', ['✓ Vendeur vérifié', v.vendeur_pays, v.vendeur_nb_avis ? '★ ' + Number(v.vendeur_note).toFixed(1) + ' (' + v.vendeur_nb_avis + ' avis)' : null, l.length + ' produit' + (l.length > 1 ? 's' : '')].filter(Boolean).join(' · ')));
-      t.appendChild(boutonsPartage(location.origin + '/boutique.html?v=' + idv, 'Découvrez la boutique ' + (v.vendeur_affiche || '') + ' sur MAKCISS CAPITAL'));
+      t.appendChild(morceaux('meta', ['✓ Vendeur vérifié', v.vendeur_pays, v.vendeur_nb_avis ? '★ ' + Number(v.vendeur_note).toFixed(1) + ' (' + v.vendeur_nb_avis + ' avis)' : null, l.length + ' produit' + (l.length > 1 ? 's' : '')]));
+      t.appendChild(boutonsPartage(location.origin + '/boutique.html?v=' + idv, LOC === 'es-ES' ? 'Descubre la tienda ' + (v.vendeur_affiche || '') + ' en MAKCISS CAPITAL' : 'Découvrez la boutique ' + (v.vendeur_affiche || '') + ' sur MAKCISS CAPITAL'));
       tete.appendChild(t); boutique.appendChild(tete);
       l.forEach(function (p) {
         var carte = el('a', 'carte-produit'); carte.href = 'produit.html?id=' + p.id;
@@ -318,7 +321,7 @@ try { var codeInv = new URLSearchParams(location.search).get('invite'); if (code
         if (p.photos && p.photos[0]) img.style.backgroundImage = 'url("' + sbb.storage.from('produits').getPublicUrl(p.photos[0]).data.publicUrl + '")'; else img.textContent = 'Pas de photo';
         carte.appendChild(img);
         var corps = el('div', 'carte-produit-corps');
-        corps.appendChild(el('h3', null, p.titre));
+        corps.appendChild(titreLangue(sbb, p));
         corps.appendChild(el('p', 'prix', prixUnite(p)));
         if (p.pays_livraison && p.pays_livraison.length) corps.appendChild(el('p', 'meta', 'Livre : ' + p.pays_livraison.join(', ')));
         carte.appendChild(corps); gb.appendChild(carte);

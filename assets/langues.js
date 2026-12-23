@@ -1172,6 +1172,7 @@
     [/^Livraison : (.+)$/, 'Entrega: $1', 'Delivery: $1'],
     [/^Livraison possible : (.+)$/, 'Entrega posible: $1', 'Can deliver to: $1'],
     [/^(\d+) produits? publiés?\.$/, '$1 producto(s) publicado(s).', '$1 product(s) listed.'],
+    [/^(\d+) produits?$/, '$1 productos', '$1 products'],
     [/^(\d+) disponibles$/, '$1 disponibles', '$1 available'],
     [/^Paiement accepté : (.+) \(directement au vendeur\)$/, 'Pago aceptado: $1 (directamente al vendedor)', 'Payment accepted: $1 (directly to the seller)'],
     [/^Paiement accepté : (.+)$/, 'Pago aceptado: $1', 'Payment accepted: $1'],
