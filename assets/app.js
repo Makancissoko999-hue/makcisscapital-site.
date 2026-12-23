@@ -3916,6 +3916,7 @@ function blocChemin(aller) {
   const z = h('div', {class: 'carte pile'}, h('p', {class: 'meta'}, 'Chargement…'));
   sb.rpc('chemin_revenus').then(({data: d, error}) => {
     if (error) return z.replaceChildren(alerte(erreurLisible(error)));
+    if (!d) return z.replaceChildren(vide('Rien à afficher pour l’instant', 'Les données arrivent dès que l’agent a travaillé.'));
     const enc = Object.entries(d.encaisse || {}).map(([k, v]) => argent(v, k)).join(' + ') || '0';
     const E = [
       [d.comptes > 0, 'Dire où on vous paie', d.comptes ? d.comptes + ' compte(s) de réception' : 'Aucun compte : personne ne peut vous payer', 'Ajouter mon compte', () => { location.hash = '#portefeuille'; }],
@@ -4133,6 +4134,7 @@ function blocPlan(aller) {
   const z = h('div', {class: 'carte pile'}, h('p', {class: 'meta'}, 'Chargement…'));
   sb.rpc('plan_du_jour').then(({data: d, error}) => {
     if (error) return z.replaceChildren(alerte(erreurLisible(error)));
+    if (!d) return z.replaceChildren(vide('Rien à afficher pour l’instant', 'Les données arrivent dès que l’agent a travaillé.'));
     const R = Object.fromEntries((d.recettes || []).map(r => [r.code, r]));
     const G = [['tournee', 'repere', 'Aller voir des commerces', 'Phrase en espagnol prête', () => aller('Ma tournée des commerces')], ['appels', 'appel', 'Appeler des vendeurs', d.a_appeler + ' à appeler', () => aller('Affaires du Négociateur')], ['annonces', 'partage', 'Partager des annonces', 'Produits et matériel', () => aller('Ventes et publicités')],
       ['demandes', 'loupe', 'Partager « Je cherche »', 'But : 1 demande reçue', () => aller('Ce que les gens cherchent')], ['boutique', 'boutique', 'Mettre un produit en vente', d.cle_cj ? 'Choisir dans la liste CJ' : 'Il manque la clé CJ', () => aller('Produits CJ (vente sans stock)')]].filter(([c]) => R[c]);
@@ -4153,6 +4155,7 @@ function blocEquipe() {
   const charger = async () => {
     const [{data: d, error}, {data: q}] = await Promise.all([sb.rpc('equipe_fondateur'), sb.rpc('equipe_salon')]);
     if (error) return z.replaceChildren(alerte(erreurLisible(error)));
+    if (!d) return z.replaceChildren(vide('Rien à afficher pour l’instant', 'Les données arrivent dès que l’agent a travaillé.'));
     const e = d.etapes || {}, min = d.dernier ? Math.max(0, Math.round((Date.now() - new Date(d.dernier)) / 60000)) : null;
     const C = [['boussole', 'Radars', d.achats, 'achats lus'], ['loupe', 'Sélectionneur', e.selectionnee || 0, 'en tri'], ['stylo', 'Rédacteur', e.redigee || 0, 'en écriture'], ['bouclier', 'Vérificateur', e.verifiee || 0, 'vérifiées'], ['personne', 'Chef d’équipe', e.a_partager || 0, 'prêtes'], ['partage', 'Vous', e.partagee || 0, 'partagées'], ['billet', 'Résultat', d.depots, 'dépôts']];
     z.replaceChildren(h('div', {class: 'bloc-tete'}, h('h2', {}, iconePro('robot'), 'L’équipe au travail'), h('span', {class: 'pastille-resume'}, d.agents + ' agents · ' + (min === null ? '—' : min < 1 ? 'à l’instant' : 'il y a ' + min + ' min'))),
@@ -4178,7 +4181,7 @@ function blocEquipe() {
 function blocBesoins() {
   const z = h('div', {class: 'pile'});
   const charger = async () => {
-    const {data: d, error} = await sb.rpc('besoins_fondateur'); if (error) return z.replaceChildren(alerte(erreurLisible(error)));
+    const {data: d, error} = await sb.rpc('besoins_fondateur'); if (error) return z.replaceChildren(alerte(erreurLisible(error))); if (!d) return z.replaceChildren(vide('Rien à afficher pour l’instant', 'Les données arrivent dès que l’agent a travaillé.'));
     const LIEN = 'https://makcisscapital.com/je-cherche.html';
     z.replaceChildren(h('div', {class: 'carte pile'}, h('strong', {}, 'Faites venir des demandes'), h('p', {class: 'meta'}, 'Partagez ce lien dans vos groupes : chacun écrit ce qu’il cherche, sans compte.'),
         h('div', {class: 'actions'}, h('button', {type: 'button', class: 'bouton bouton-petit bouton-plein', onclick: async () => { const t = 'Vous cherchez un produit et vous ne le trouvez pas ? Dites-le ici, on cherche pour vous. Gratuit : ' + LIEN; try { if (navigator.share) await navigator.share({text: t}); else { await navigator.clipboard.writeText(t); toast('Texte copié'); } } catch (e) {} }}, iconePro('partage'), 'Partager'), h('a', {class: 'bouton bouton-petit', href: 'je-cherche.html', target: '_blank', rel: 'noopener'}, iconePro('oeil'), 'Voir la page'))),
@@ -4201,7 +4204,7 @@ function blocAides() {
   const charger = async () => {
     const {data, error} = await sb.rpc('aides_fondateur');
     if (error) return z.replaceChildren(alerte(erreurLisible(error)));
-    if (!data.length) return z.replaceChildren(vide('Aucune demande pour l’instant', 'Quand un membre touche « Aidez-moi à répondre », sa demande arrive ici.'));
+    if (!data || !data.length) return z.replaceChildren(vide('Aucune demande pour l’instant', 'Quand un membre touche « Aidez-moi à répondre », sa demande arrive ici.'));
     const S = {nouvelle: 'Nouvelle', en_cours: 'En cours', terminee: 'Terminée'};
     z.replaceChildren(...data.map(d => {
       const tel = (d.telephone || '').replace(/\D/g, ''), dire = async s => { const {error: e} = await sb.rpc('decider_aide', {p_id: d.id, p_statut: s}); if (e) return toast(erreurLisible(e)); charger(); };
@@ -4282,6 +4285,7 @@ function blocCJ() {
   async function charger() {
     const {data: d, error} = await sb.rpc('cj_fondateur');
     if (error) return z.replaceChildren(alerte(erreurLisible(error)));
+    if (!d) return z.replaceChildren(vide('Rien à afficher pour l’instant', 'Les données arrivent dès que l’agent a travaillé.'));
     if (!d.cle) return z.replaceChildren(formCle());
     const props = d.produits.filter(p => p.statut === 'propose'), pub = d.produits.filter(p => p.statut === 'publie');
     const {data: cmd} = await sb.rpc('cj_commandes_fondateur');
@@ -4338,7 +4342,7 @@ function blocVentes() {
   const z = h('div', {class: 'pile'}, h('p', {class: 'meta'}, 'Chargement…')), FLUX = 'https://enwpmycfpbuavyvihiov.supabase.co/functions/v1/flux';
   const copier = async (t, m) => { try { await navigator.clipboard.writeText(t); toast(m); } catch (e) { toast('Copie impossible sur ce téléphone'); } };
   async function charger() {
-    const {data: d, error} = await sb.rpc('ventes_fondateur'); if (error) return z.replaceChildren(alerte(erreurLisible(error)));
+    const {data: d, error} = await sb.rpc('ventes_fondateur'); if (error) return z.replaceChildren(alerte(erreurLisible(error))); if (!d) return z.replaceChildren(vide('Rien à afficher pour l’instant', 'Les données arrivent dès que l’agent a travaillé.'));
     const actives = d.reservations.filter(x => !['livree', 'refusee', 'annulee'].includes(x.statut));
     z.replaceChildren(...[d.france_payable === false ? h('button', {type: 'button', class: 'ligne-a-faire', onclick: () => { location.hash = '#portefeuille'; }}, h('span', {class: 'ico-a-faire'}, iconePro('billet')), h('span', {}, 'Bizum ne marche qu’avec une banque espagnole. Ajoutez un IBAN ou PayPal pour vendre aussi en France.'), h('span', {class: 'fleche-a-faire'}, '›')) : null, identite(d.identite, d.reservations.length),
       h('div', {class: 'bloc-tete'}, h('h3', {}, iconePro('chariot'), 'Réservations'), h('span', {class: 'pastille-resume'}, actives.length + ' en cours')),
