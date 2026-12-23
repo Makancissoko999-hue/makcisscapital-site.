@@ -170,6 +170,7 @@ function erreurLisible(e) {
   if (/Invalid login credentials/i.test(m)) return 'Email ou mot de passe incorrect.';
   if (/already registered/i.test(m)) return 'Un compte existe déjà avec cet email. Connectez-vous.';
   if (/Email not confirmed/i.test(m)) return 'Confirmez d’abord votre email : ouvrez le lien reçu dans votre boîte.';
+  if (/row-level security/i.test(m) && moi && moi.statut !== 'actif') return 'Pour acheter, vendre ou écrire, montrez d’abord votre pièce d’identité (onglet « Identité »).';
   if (/Password should be/i.test(m)) return 'Le mot de passe doit contenir au moins 8 caractères.';
   return m;
 }
@@ -313,7 +314,7 @@ const peutAcheter = p => espace() === 'acheteur' || (FOURNISSEURS_DE[espace()] |
 const PAS_ICI = {acheteur: ['accueil', 'vendre', 'studio', 'argent', 'prive'], vendeur: ['prive', 'demandes'], fournisseur: ['prive', 'demandes'], usine: ['prive', 'demandes', 'panier'],
   partenaire: ['prive', 'vendre', 'studio', 'argent', 'panier', 'demandes', 'commandes'], livreur: ['prive', 'vendre', 'studio', 'argent', 'panier', 'demandes', 'accueil', 'affaires']};
 function onglets() {
-  if (moi.role !== 'fondateur' && moi.statut !== 'actif') return [...(moi.statut === 'a_verifier' ? [['outils', 'Outils']] : []), ['verification', 'Identité'], ['profil', 'Profil']];
+  if (moi.role !== 'fondateur' && moi.statut !== 'actif') return [...(moi.statut === 'a_verifier' ? [['catalogue', 'Marché'], ['outils', 'Outils']] : []), ['verification', 'Identité'], ['profil', 'Profil']];
   return (ESPACES[espace()] || ESPACES.acheteur).onglets;
 }
 function coque(vue, contenu) {
@@ -346,7 +347,7 @@ function afficher() {
   const [vue, id] = (ancre || maison).split('/');
   if (vue === 'exemple') return vueExemple(id);
   if ((PAS_ICI[espace()] || []).includes(vue)) { history.replaceState(null, '', '#' + maison); return afficher(); }
-  if (moi.role !== 'fondateur' && moi.statut !== 'actif' && !['profil', 'notifications'].includes(vue) && !(moi.statut === 'a_verifier' && vue === 'outils')) return vueVerification();
+  if (moi.role !== 'fondateur' && moi.statut !== 'actif' && !['profil', 'notifications'].includes(vue) && !(moi.statut === 'a_verifier' && ['outils', 'catalogue', 'produit', 'tv', 'vendeur'].includes(vue))) return vueVerification();
   const vues = {outils: vueOutils, accueil: vueAccueil, assistance: vueAssistance, vendeur: vueVendeur, panier: vuePanier, demandes: vueDemandes, notifications: vueNotifications, catalogue: vueCatalogue, produit: vueProduit, commandes: vueCommandes, messages: vueMessages, conversation: vueConversation, vendre: vueVendre, prive: vuePrive, profil: vueProfil, argent: vueArgent, portefeuille: vuePortefeuille, tv: vueTV, affaires: vueAffaires, studio: vueStudio};
   (vues[vue] || vueCatalogue)(id);
 }
@@ -639,7 +640,10 @@ function blocCommentaires(cible) {
       champ.value = ''; msg.replaceChildren(); charger();
     }}, champ, msg, h('button', {class: 'bouton bouton-petit bouton-indigo', type: 'submit'}, '📨 Publier')), liste);
 }
+// On regarde librement ; toute opération demande la pièce d'identité (la base applique la même règle)
+const identiteOk = () => { if (moi.role === 'fondateur' || moi.statut === 'actif') return true; toast('Montrez d’abord votre pièce d’identité'); location.hash = 'verification'; return false; };
 async function ajouterAuPanier(produitId, quantite = 1) {
+  if (!identiteOk()) return;
   const {data: pr} = await sb.from('produits').select('quantite_min').eq('id', produitId).maybeSingle();
   quantite = Math.max(quantite, (pr && pr.quantite_min) || 1);
   const {data: deja} = await sb.from('panier').select('quantite').eq('profil_id', moi.id).eq('produit_id', produitId).maybeSingle();
@@ -734,6 +738,15 @@ function blocPanierDemo(demo) {
   return zone;
 }
 
+// Livraison claire : où, combien, quand
+const MODES_LIVRAISON = {domicile: ['camion', 'Livré chez vous'], relais: ['colis', 'À retirer au point relais ou à la poste'], retrait: ['boutique', 'À retirer chez le vendeur']};
+function blocLivraison(id) {
+  const z = h('div', {class: 'livraison-claire', hidden: true});
+  sb.rpc('livraison_produit', {p_id: id}).then(({data: d}) => { if (!d) return; const M = MODES_LIVRAISON[d.mode] || MODES_LIVRAISON.domicile;
+    const jour = n => { const t = new Date(); while (n > 0) { t.setDate(t.getDate() + 1); if (t.getDay() % 6) n--; } return t.toLocaleDateString(LOC, {day: 'numeric', month: 'long'}); };
+    z.hidden = false; z.replaceChildren(...[h('p', {}, iconePro(M[0]), h('span', {}, M[1])), h('p', {}, iconePro('billet'), h('span', {}, Number(d.prix) > 0 ? 'Livraison : ' + argent(d.prix, d.devise) + ' en plus' : 'Livraison comprise dans le prix')), d.max ? h('p', {}, iconePro('actualiser'), h('span', {}, (d.min && d.min !== d.max ? d.min + ' à ' + d.max : String(d.max)) + ' jours après l’envoi. Payé aujourd’hui : entre le ' + jour((d.min || d.max) + 1) + ' et le ' + jour(d.max + 2) + ' (estimation)')) : null].filter(Boolean)); });
+  return z;
+}
 async function vueProduit(id) {
   const {data: p, error} = await sb.from('produits').select('*').eq('id', id).single();
   if (error) return coque('catalogue', alerte('Produit introuvable.'));
@@ -789,12 +802,13 @@ async function vueProduit(id) {
   const points = h('div', {class: 'galerie-points'}, photos.length > 1 ? photos.map((_, i) => h('span', {class: i ? '' : 'actif'})) : null);
   piste.addEventListener('scroll', () => { const i = Math.round(piste.scrollLeft / piste.clientWidth); [...points.children].forEach((x, k) => x.classList.toggle('actif', k === i)); }, {passive: true});
   const ecrire = async () => {
+    if (!identiteOk()) return;
     const {data, error} = await sb.rpc('ouvrir_conversation', {p_produit: p.id});
     if (error) return zone.replaceChildren(alerte(error.message));
     location.hash = 'conversation/' + data;
   };
   const tiroir = h('details', {class: 'tiroir-commande', id: 'commander'}, h('summary', {}, 'Commander ce produit'), form);
-  const commander = () => { tiroir.open = true; tiroir.scrollIntoView({behavior: 'smooth', block: 'start'}); };
+  const commander = () => { if (!identiteOk()) return; tiroir.open = true; tiroir.scrollIntoView({behavior: 'smooth', block: 'start'}); };
   const r = remise(p);
   coque('catalogue', [
     h('div', {class: 'fiche-v2'},
@@ -815,10 +829,11 @@ async function vueProduit(id) {
           p.pays_livraison.length ? h('span', {}, '🚚 ' + p.pays_livraison.join(', ')) : null,
           h('span', {}, '🔒 Paiement direct au vendeur')),
         p.description ? h('div', {class: 'ligne-lire'}, h('p', {class: 'fiche-description'}, p.description), boutonLire(p.titre + '. ' + p.description)) : null,
+        blocLivraison(p.id),
         moyensAcceptes,
         h('a', {class: 'bouton bouton-petit bouton-whatsapp', href: partager.querySelector('a.bouton-whatsapp').href, target: '_blank', rel: 'noopener'}, 'Partager sur WhatsApp'),
         zone,
-        proprietaire ? alerte('C’est votre produit.', 'info') : peutAcheter(p) ? tiroir : h('p', {class: 'meta'}, 'Votre compte ne sert pas à acheter ce produit. Pour acheter pour vous, créez un compte acheteur avec un autre email.'),
+        proprietaire ? alerte('C’est votre produit.', 'info') : moi.role !== 'fondateur' && moi.statut !== 'actif' ? h('a', {class: 'carte raccourci', href: '#verification'}, iconePro('bouclier'), h('span', {}, h('strong', {}, 'Pour commander, montrez votre pièce d’identité'), h('span', {class: 'meta'}, 'Une seule fois. Vous pouvez regarder librement.'))) : peutAcheter(p) ? tiroir : h('p', {class: 'meta'}, 'Votre compte ne sert pas à acheter ce produit. Pour acheter pour vous, créez un compte acheteur avec un autre email.'),
         blocCommentaires({produit_id: p.id}),
         proprietaire ? null : h('div', {class: 'fiche-signaler'}, boutonSignaler({cible_produit: p.id}, zoneSignal), zoneSignal))),
     proprietaire ? null : h('div', {class: 'barre-achat'},
@@ -1074,7 +1089,7 @@ function blocMandat() {
       h('div', {class: 'actions'}, d.ok ? null : h('a', {class: 'bouton bouton-petit bouton-plein', href: '#portefeuille'}, iconePro('billet'), 'Relier mon compte'), h('button', {type: 'button', class: 'bouton bouton-petit', onclick: async () => { if (!confirm('Arrêter la publicité et les réservations ?')) return; const {error: e} = await sb.rpc('mandat_retirer'); if (e) return toast(erreurLisible(e)); toast('Autorisation retirée'); charger(); }}, iconePro('croix'), 'Arrêter'))));
     const f = h('form', {class: 'form', onsubmit: async e => { e.preventDefault(); const v = new FormData(f), {error: er} = await sb.rpc('mandat_signer', {p_nom: v.get('nom'), p_adresse: v.get('adresse'), p_nif: v.get('nif'), p_accord: v.get('accord') === 'on'}); if (er) return m.replaceChildren(alerte(erreurLisible(er))); toast('Merci : nos agents commencent'); charger(); }},
       h('label', {}, 'Votre nom ou celui de l’entreprise', h('input', {name: 'nom', required: true, minlength: 3, maxlength: 120, value: (k && k.nom) || moi.entreprise || moi.nom || ''})), h('label', {}, 'Adresse complète', h('input', {name: 'adresse', required: true, minlength: 10, maxlength: 250, value: (k && k.adresse) || ''})), h('label', {}, 'Numéro fiscal, si vous l’avez', h('input', {name: 'nif', maxlength: 40, value: (k && k.nif) || ''})),
-      h('label', {class: 'case-accord'}, h('input', {type: 'checkbox', name: 'accord', required: true}), h('span', {}, 'J’autorise MAKCISS CAPITAL à montrer mes produits, à faire leur publicité et à prendre des réservations. Mes prix comprennent la livraison. Je livre moi-même, le client me paie directement, et je paie ' + d.pct + ' % à MAKCISS par vente livrée. Je peux arrêter quand je veux.')), m,
+      h('label', {class: 'case-accord'}, h('input', {type: 'checkbox', name: 'accord', required: true}), h('span', {}, 'J’autorise MAKCISS CAPITAL à montrer mes produits, à faire leur publicité et à prendre des réservations. Le prix de livraison affiché est le vrai. Je livre moi-même, le client me paie directement, et je paie ' + d.pct + ' % à MAKCISS par vente livrée. Je peux arrêter quand je veux.')), m,
       h('button', {type: 'submit', class: 'bouton bouton-plein'}, iconePro('ok'), 'J’autorise MAKCISS'));
     z.replaceChildren(h('details', {class: 'carte'}, h('summary', {}, iconePro('porte-voix'), ' Laissez MAKCISS trouver vos clients'), h('ol', {class: 'cj-etapes'}, ...['Nos agents font la publicité de vos produits.', 'Un client réserve. MAKCISS vérifie, puis vous confirmez.', 'Le client vous paie. Vous livrez.'].map((t, i) => h('li', {}, h('span', {class: 'chemin-num'}, String(i + 1)), h('span', {}, t)))), f));
   }
@@ -1880,7 +1895,8 @@ async function vueVendre(onglet) {
     chemins.push(...imagesIA.slice(0, Math.max(0, 6 - chemins.length)));
     const {error} = await sb.from('produits').insert({vendeur_id: moi.id, titre: f.get('titre'), description: f.get('description'), categorie: f.get('categorie'),
       prix: +f.get('prix'), devise: f.get('devise'), unite: f.get('unite'), stock_disponible: f.get('stock') ? +f.get('stock') : null, quantite_min: Math.max(1, +f.get('quantite_min') || 1),
-      pays_livraison: String(f.get('pays')).split(',').map(s => s.trim()).filter(Boolean), photos: chemins});
+      pays_livraison: String(f.get('pays')).split(',').map(s => s.trim()).filter(Boolean), photos: chemins,
+      livraison_mode: f.get('livraison_mode'), livraison_prix: Math.max(0, Number(String(f.get('livraison_prix') || '0').replace(',', '.')) || 0), delai_min: f.get('delai_min') ? +f.get('delai_min') : null, delai_max: f.get('delai_max') ? +f.get('delai_max') : null});
     bouton.disabled = false;
     if (error) return msg.replaceChildren(alerte(error.message));
     form.reset(); imagesIA.length = 0; apercusIA.replaceChildren(); msg.replaceChildren(); info.replaceChildren(alerte('Produit envoyé. MAKCISS le vérifie, puis il apparaît au marché et dans votre boutique. Vous serez prévenu.', 'ok')); await charger(); ouvrir('produits');
@@ -1896,6 +1912,9 @@ async function vueVendre(onglet) {
     h('label', {}, 'Quantité disponible', h('input', {name: 'stock', type: 'number', min: 0})),
     gros ? h('label', {}, 'Commande minimale (en unités ci-dessus)', h('input', {name: 'quantite_min', type: 'number', min: 1, value: 10, required: true})) : null,
     h('label', {}, 'Pays de livraison', h('input', {name: 'pays', placeholder: 'Espagne, France, Mali'}), h('span', {class: 'aide'}, 'Séparés par des virgules.')),
+    h('label', {}, 'Comment le client reçoit', h('select', {name: 'livraison_mode'}, Object.entries(MODES_LIVRAISON).map(([k, x]) => h('option', {value: k}, x[1])))),
+    h('label', {}, 'Prix de la livraison', h('input', {name: 'livraison_prix', inputmode: 'decimal', placeholder: '0'}), h('span', {class: 'aide'}, '0 si elle est comprise dans le prix.')),
+    h('div', {class: 'duo-champs'}, h('label', {}, 'Délai, de (jours)', h('input', {name: 'delai_min', type: 'number', min: 0, max: 90, placeholder: '2'})), h('label', {}, 'à (jours)', h('input', {name: 'delai_max', type: 'number', min: 0, max: 120, placeholder: '5'}))),
     h('label', {}, 'Photos (6 maximum)', photos),
     zoneIA, apercusIA, msg,
     h('button', {class: 'bouton bouton-plein', type: 'submit'}, iconePro('boutique'), 'Publier mon produit'), h('p', {class: 'aide'}, 'MAKCISS vérifie chaque produit avant de le montrer aux clients.'));
@@ -3634,7 +3653,15 @@ function champPhoto(nom, titre, aide, iconeNom, camera, requis) {
   const bloc = h('label', {class: 'case-photo'}, entree, apercu, h('strong', {}, titre), h('span', {class: 'aide'}, aide), h('span', {class: 'bouton bouton-petit bouton-indigo'}, icone('photo'), 'Prendre la photo'));
   return bloc;
 }
+// La date de naissance vient avant la pièce : 18 ans pour acheter ou vendre. Elle reste privée.
+function vueNaissance() {
+  const m = h('div'), le = h('input', {type: 'date', name: 'le', required: true, autocomplete: 'bday', max: new Date().toISOString().slice(0, 10), min: '1916-01-01'});
+  coque('verification', [h('div', {class: 'titre-vue'}, h('h1', {}, 'Votre identité')), h('form', {class: 'form carte', onsubmit: async e => { e.preventDefault(); const {error} = await sb.rpc('donner_naissance', {p_le: le.value}); if (error) return m.replaceChildren(alerte(erreurLisible(error))); vueVerification(); }},
+    h('p', {}, 'Vous pouvez regarder le marché librement. Pour acheter ou vendre, il faut votre date de naissance, puis votre pièce d’identité.'), h('label', {}, 'Date de naissance', le), h('p', {class: 'aide'}, 'Seul le contrôleur de MAKCISS la voit. Elle doit être la même que sur votre pièce.'), m,
+    h('button', {type: 'submit', class: 'bouton bouton-plein'}, iconePro('ok'), 'Continuer'), h('a', {class: 'bouton bouton-ligne', href: '#catalogue'}, iconePro('oeil'), 'Regarder le marché'))]);
+}
 async function vueVerification() {
+  if (moi.statut === 'a_verifier') { const {data: ok} = await sb.rpc('ma_naissance'); if (ok === false) return vueNaissance(); }
   if (moi.statut === 'suspendu') return coque('verification', [h('div', {class: 'titre-vue'}, h('h1', {}, 'Compte suspendu')),
     alerte('Ce compte est suspendu. Écrivez à makancissoko999@gmail.com pour en connaître la raison.')]);
   coque('verification', h('p', {class: 'meta'}, 'Chargement…'));
@@ -4880,6 +4907,7 @@ async function vuePrive(cible) {
       const {data: signes} = await sb.storage.from('identites').createSignedUrls(chemins, 900);
       (signes || []).forEach(s => { if (s.signedUrl) urls[s.path] = s.signedUrl; });
     }
+    const {data: nes} = vs && vs.length ? await sb.rpc('naissances_a_controler') : {data: {}};
     const attente = (sans || []).length - (vs || []).length;
     identites.replaceChildren(...(vs && vs.length ? vs.map(v => {
       const zone = h('div');
@@ -4892,11 +4920,11 @@ async function vuePrive(cible) {
       }
       return h('article', {class: 'carte'},
         h('div', {class: 'ligne'}, h('h3', {}, v.profil.nom || 'Sans nom'), h('span', {class: 'etat etat-construction'}, ROLES[v.profil.role])),
-        h('p', {class: 'meta'}, NOM_DOC[v.type_document] + ' · ' + v.pays + ' · nom sur la pièce : ' + v.nom_document),
+        h('p', {class: 'meta'}, NOM_DOC[v.type_document] + ' · ' + v.pays + ' · nom sur la pièce : ' + v.nom_document + (nes && nes[v.profil_id] ? ' · né(e) le ' + new Date(nes[v.profil_id]).toLocaleDateString(LOC) : '')),
         h('p', {class: 'meta'}, [v.profil.telephone, v.profil.ville, v.profil.pays, v.profil.entreprise].filter(Boolean).join(' · ') + ' · envoyé le ' + date(v.cree_le)),
         h('div', {class: 'photos-controle'}, [['recto', 'Devant'], ['verso', 'Dos'], ['selfie', 'Selfie']].filter(([k]) => v[k]).map(([k, l]) =>
           h('a', {href: urls[v[k]] || '#', target: '_blank', rel: 'noopener'}, h('img', {src: urls[v[k]] || '', alt: l}), h('span', {}, l)))),
-        h('p', {class: 'aide'}, 'Contrôlez : même visage sur la pièce et le selfie, nom identique, pièce non expirée, aucune retouche visible.'),
+        h('p', {class: 'aide'}, 'Contrôlez : même visage sur la pièce et le selfie, nom et date de naissance identiques, pièce non expirée, aucune retouche visible.'),
         zone,
         h('div', {class: 'actions'},
           h('button', {class: 'bouton bouton-petit bouton-indigo', onclick: () => decider(true)}, 'Valider l’identité'),

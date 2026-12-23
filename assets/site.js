@@ -229,7 +229,7 @@ try { var codeInv = new URLSearchParams(location.search).get('invite'); if (code
     var lp = el('label', null, 'Pays'), sel = el('select'); sel.name = 'pays'; p.pays_livraison.forEach(function (x) { var o = el('option', null, x); o.value = x; sel.appendChild(o); }); lp.appendChild(sel); f.appendChild(lp);
     var c = el('label', 'materiel-case'), k = el('input'); k.type = 'checkbox'; k.required = true; k.name = 'accord'; c.appendChild(k); c.appendChild(el('span', null, 'MAKCISS peut utiliser ces informations pour me répondre et me livrer.')); f.appendChild(c);
     var piege = champR('Site', 'site', 'text', {tabindex: -1, autocomplete: 'off'}); piege.className = 'materiel-piege'; piege.setAttribute('aria-hidden', 'true'); f.appendChild(piege);
-    var tot = el('p', 'fiche-prix'); var calc = function () { tot.textContent = 'Total : ' + prixNet(Math.max(1, +f.quantite.value || 1) * p.prix, p.devise) + ', livraison comprise'; }; f.quantite.addEventListener('input', calc); f.appendChild(tot); calc(); f.appendChild(b); f.appendChild(m);
+    var tot = el('p', 'fiche-prix'); var fr = 0, calc = function () { tot.textContent = 'Total : ' + prixNet(Math.max(1, +f.quantite.value || 1) * p.prix + fr, p.devise) + ', livraison comprise'; }; if (p.livraison) p.livraison.then(function (d) { fr = p.vendeur_type === 'proprietaire' ? 0 : Number(d.prix) || 0; calc(); }); f.quantite.addEventListener('input', calc); f.appendChild(tot); calc(); f.appendChild(b); f.appendChild(m);
     f.addEventListener('submit', function (e) {
       e.preventDefault(); var d = {}; new FormData(f).forEach(function (v, n) { d[n] = v; }); d.accord = k.checked; d.produit = p.id; d.canal = canal; b.disabled = true; m.textContent = '';
       sb.rpc('reserver_produit', {p: d}).then(function (r) { if (r.error) { b.disabled = false; m.textContent = r.error.message; return; } var lu = new URLSearchParams(location.search).get('l') || document.documentElement.getAttribute('data-langue'); location.href = 'reservation.html' + (lu ? '?l=' + encodeURIComponent(lu) : '') + '#' + r.data; });
@@ -284,6 +284,14 @@ try { var codeInv = new URLSearchParams(location.search).get('invite'); if (code
       var dv = el('span'); [p.vendeur_pays, p.vendeur_nb_avis ? '★ ' + Number(p.vendeur_note).toFixed(1) + ' (' + p.vendeur_nb_avis + ' avis)' : 'Nouveau vendeur', 'Voir sa boutique ›'].filter(Boolean).forEach(function (x, i) { if (i) dv.appendChild(document.createTextNode(' · ')); dv.appendChild(el('span', null, x)); }); vend.appendChild(dv);
       info.appendChild(vend);
       if (p.pays_livraison && p.pays_livraison.length) info.appendChild(el('p', 'meta', 'Livraison : ' + p.pays_livraison.join(', ')));
+      // Livraison claire : où, combien, quand
+      var liv = el('ul', 'livraison-claire'); info.appendChild(liv);
+      p.livraison = sbf.rpc('livraison_produit', {p_id: p.id}).then(function (r) { var d = r.data; if (!d) return {};
+        var li = function (t) { liv.appendChild(el('li', null, t)); }, jour = function (n) { var t = new Date(); while (n > 0) { t.setDate(t.getDate() + 1); if (t.getDay() % 6) n--; } return t.toLocaleDateString(LOC, {day: 'numeric', month: 'long'}); };
+        li({domicile: 'Livré chez vous', relais: 'À retirer au point relais ou à la poste', retrait: 'À retirer chez le vendeur'}[d.mode]);
+        li(Number(d.prix) > 0 ? 'Livraison en plus : ' + prixNet(d.prix, d.devise) : 'Livraison comprise dans le prix');
+        if (d.max) { li('Délai après l’envoi : ' + (d.min && d.min !== d.max ? d.min + '-' : '') + d.max + ' jours'); li('Payé aujourd’hui, reçu vers : ' + jour((d.min || d.max) + 1) + ' - ' + jour(d.max + 2)); }
+        return d; });
       if (p.stock_disponible != null) info.appendChild(el('p', 'meta', p.stock_disponible > 0 ? p.stock_disponible + ' disponibles' : 'Rupture de stock'));
       var moyens = el('p', 'meta'); info.appendChild(moyens);
       sbf.rpc('moyens_vendeur', {p_vendeur: p.vendeur_id}).then(function (r) { if (r.data && r.data.length) moyens.textContent = 'Paiement accepté : ' + r.data.join(', ') + ' (directement au vendeur)'; });
