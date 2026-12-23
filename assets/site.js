@@ -226,15 +226,24 @@ try { var codeInv = new URLSearchParams(location.search).get('invite'); if (code
   // Produits des partenaires (affiliation) : lien direct vers leur site, jamais modifié, toujours signalé comme publicité
   (function () {
     var z = document.getElementById('chez-partenaires'); if (!z || !window.supabase || !window.MAKCISS_CONFIG) return;
-    sbPublic().from('produits_partenaires').select('id,titre,prix,devise,image,lien,partenaire_nom').eq('statut', 'publie').order('maj_le', {ascending: false}).limit(48).then(function (r) {
-      var l = (r.data || []).filter(function (x) { return /^https:\/\//.test(x.lien); }); if (!l.length) return;
-      l.forEach(function (x) {
-        var a = el('a', 'carte-produit'); a.href = x.lien; a.target = '_blank'; a.rel = 'sponsored nofollow noopener';
-        if (x.image) { var c = el('div', 'carte-produit-image'); c.style.backgroundImage = 'url("' + encodeURI(x.image) + '")'; a.appendChild(c); }
-        var b = el('div', 'carte-produit-corps'); b.appendChild(el('p', 'meta', 'Publicité · ' + (x.partenaire_nom || 'Partenaire'))); b.appendChild(el('h3', null, x.titre));
-        if (x.prix != null) b.appendChild(el('span', 'prix', prixNet(x.prix, x.devise || 'EUR'))); b.appendChild(el('p', 'lien-fort', 'Voir chez ' + (x.partenaire_nom || 'le partenaire'))); a.appendChild(b); z.querySelector('.grille-publique').appendChild(a);
-      }); z.hidden = false;
-    });
+    var sb = sbPublic(), grille = z.querySelector('.grille-publique'), plus = z.querySelector('button'), boite = z.querySelector('.cherche-partenaires'), champ = boite.querySelector('input'), PAGE = 24, n = 0, tour = 0, attente;
+    function carte(x) {
+      var a = el('a', 'carte-produit'); a.href = x.lien; a.target = '_blank'; a.rel = 'sponsored nofollow noopener';
+      if (x.image && /^https:\/\//.test(x.image)) { var c = el('div', 'carte-produit-image'), i = el('img'); i.src = x.image; i.alt = ''; i.loading = 'lazy'; i.referrerPolicy = 'no-referrer'; i.onerror = function () { c.remove(); }; c.appendChild(i); a.appendChild(c); }
+      var b = el('div', 'carte-produit-corps'); b.appendChild(el('p', 'meta', 'Publicité · ' + (x.partenaire_nom || 'Partenaire'))); b.appendChild(el('h3', null, x.titre));
+      if (x.prix != null) b.appendChild(el('p', 'prix', prixNet(x.prix, x.devise || 'EUR'))); b.appendChild(el('p', 'lien-fort', 'Voir chez ' + (x.partenaire_nom || 'le partenaire'))); a.appendChild(b); return a;
+    }
+    function lire(neuf) {
+      var t = ++tour, mot = champ.value.trim().replace(/[%_,()*\\]/g, ' '); if (neuf) n = 0; plus.disabled = true;
+      var q = sb.from('produits_partenaires').select('id,titre,prix,devise,image,lien,partenaire_nom').eq('statut', 'publie').order('maj_le', {ascending: false}).order('id').range(n, n + PAGE);
+      if (mot.length > 1) q = q.ilike('titre', '%' + mot + '%');
+      q.then(function (r) {
+        if (t !== tour) return; plus.disabled = false; if (r.error) return; var l = r.data || [], reste = l.length > PAGE; if (neuf) grille.textContent = '';
+        l.slice(0, PAGE).forEach(function (x) { if (/^https:\/\//.test(x.lien)) grille.appendChild(carte(x)); }); n += PAGE; plus.hidden = !reste; if (reste) boite.hidden = false;
+        if (neuf && !l.length && mot) grille.appendChild(el('p', 'meta', 'Rien trouvé chez nos partenaires.')); if (l.length) z.hidden = false;
+      });
+    }
+    plus.addEventListener('click', function () { lire(false); }); champ.addEventListener('input', function () { clearTimeout(attente); attente = setTimeout(function () { lire(true); }, 350); }); lire(true);
   })();
   function champR(lib, nom, type, plus) { var l = el('label', null, lib), i = el(type === 'zone' ? 'textarea' : 'input'); i.name = nom; if (type !== 'zone') i.type = type; else i.rows = 3; Object.keys(plus || {}).forEach(function (k) { i.setAttribute(k, plus[k]); }); l.appendChild(i); return l; }
   function ouvrirReservation(p, canal, place) {

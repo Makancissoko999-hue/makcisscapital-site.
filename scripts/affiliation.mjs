@@ -33,18 +33,20 @@ export function trier(l) {
 }
 // Tirage au sort équilibré : toutes les marques passent, pas seulement les premières lignes
 export async function choisir(lignes, connus, place, hasard = Math.random) {
-  const deja = new Set(connus), par = new Map(), vus = []; let tete = null, lus = 0;
+  const deja = new Map(connus.map(([ref, prix, statut]) => [ref, { prix: Number(prix), statut }])), par = new Map(), prix = [], vu = new Set(); let tete = null, lus = 0;
   for await (const b of lignes) {
     if (!tete) { tete = b.map((x) => x.replace(/^\uFEFF/, "").trim()); if (!tete.includes("aw_deep_link") || !tete.includes("aw_product_id")) throw new Error("il manque les colonnes aw_deep_link et aw_product_id : choisissez « toutes les colonnes »"); continue; }
     if (b.length < tete.length - 2) continue; lus++;
     const p = trier(Object.fromEntries(tete.map((t, i) => [t, b[i]]))); if (!p) continue;
-    if (deja.has("awin-" + p.ref)) { vus.push(["awin-" + p.ref, p.prix]); continue; }
+    const k0 = "awin-" + p.ref, d = deja.get(k0); if (d) { if (!vu.has(k0) && (d.prix !== p.prix || d.statut !== "publie")) prix.push([k0, p.prix]); vu.add(k0); continue; }
     const m = par.get(p.marque_id) || { n: 0, l: [] }; par.set(p.marque_id, m); m.n++;
     if (m.l.length < place) m.l.push(p); else { const k = Math.floor(hasard() * m.n); if (k < place) m.l[k] = p; }
   }
   const nouveaux = [], titres = new Set(), files = [...par.values()].map((m) => m.l);
   while (nouveaux.length < place && files.some((f) => f.length)) for (const f of files) { const p = f.shift(); if (!p || nouveaux.length >= place) continue; const t = p.titre.toLowerCase().slice(0, 40); if (!titres.has(t)) { titres.add(t); nouveaux.push(p); } }
-  return { nouveaux, vus, lus, complet: true };
+  // Un catalogue anormalement court ne fait rien retirer : c'est peut-être une panne chez la marque
+  const enLigne = [...deja].filter(([, d]) => d.statut === "publie").map(([k]) => k), absents = enLigne.filter((k) => !vu.has(k)), retires = absents.length <= enLigne.length / 2 ? absents : [];
+  return { nouveaux, prix, retires, lus, prudent: absents.length !== retires.length };
 }
 async function base(corps) {
   const j = (await (await fetch(process.env.ACTIONS_ID_TOKEN_REQUEST_URL + "&audience=makciss-affiliation", { headers: { Authorization: "Bearer " + process.env.ACTIONS_ID_TOKEN_REQUEST_TOKEN } })).json()).value;
@@ -56,7 +58,10 @@ async function principal() {
   try {
     const r = await fetch(d.url, { signal: AbortSignal.timeout(1500000) }); if (!r.ok) throw new Error("Awin répond " + r.status);
     let flux = Readable.fromWeb(r.body); if (/compression\/gzip/.test(d.url)) flux = flux.pipe(createGunzip()); else if (/compression\/(zip|bzip)/.test(d.url)) throw new Error("choisissez la compression gzip dans Awin");
-    const x = await choisir(lireCSV(flux), d.connus || [], d.place); console.log("Lignes lues", x.lus, "· nouveaux", x.nouveaux.length, "· déjà connus", x.vus.length); console.log(await base({ ranger: x }));
+    const x = await choisir(lireCSV(flux), d.connus || [], d.place), total = { neufs: 0, maj: 0, retires: 0 }; console.log("Lignes lues", x.lus, "· nouveaux", x.nouveaux.length, "· prix", x.prix.length, "· disparus", x.retires.length, x.prudent ? "(catalogue trop court : rien retiré)" : "");
+    const envoyer = async (c) => { const r = await base({ ranger: c }); if (r.erreur) throw new Error(r.erreur); for (const k in total) total[k] += r[k] || 0; };
+    for (const [nom, l] of [["nouveaux", x.nouveaux], ["prix", x.prix], ["retires", x.retires]]) for (let i = 0; i < l.length; i += 500) await envoyer({ [nom]: l.slice(i, i + 500) });
+    await envoyer({ fin: true, lus: x.lus, total }); console.log(total);
   } catch (e) { await base({ ranger: { erreur: String(e.message).replace(/https?:\S+/g, "adresse") } }); throw new Error("Lecture ratée : " + String(e.message).replace(/https?:\S+/g, "adresse")); }
 }
 if (import.meta.url === pathToFileURL(process.argv[1]).href) await principal();
