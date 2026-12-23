@@ -4040,7 +4040,7 @@ function blocChaine(aller) {
     z.replaceChildren(h('div', {class: 'bloc-tete'}, h('h2', {}, iconePro('actualiser'), 'La chaîne des agents'), h('span', {class: 'pastille-resume'}, d.auto ? 'Automatique' : 'En pause')),
       h('p', {class: 'aide'}, 'En 24 heures : ' + nb(d.jour.trouves) + ' produit(s) trouvé(s), ' + nb(d.jour.juges) + ' contrôlé(s), ' + nb(d.jour.publies) + ' mis en vente. La limite est de ' + d.par_jour + ' par jour.'),
       h('h3', {}, 'Vendre nos produits'), liste(d.vente),
-      h('div', {class: 'actions'}, h('button', {type: 'button', class: 'bouton bouton-petit bouton-plein', onclick: () => aller('Ventes et publicités')}, iconePro('porte-voix'), 'Partager une publicité'), h('button', {type: 'button', class: 'bouton bouton-petit', onclick: () => aller('Produits CJ (vente sans stock)')}, iconePro('colis'), 'Voir ou retirer un produit')),
+      h('div', {class: 'actions'}, h('button', {type: 'button', class: 'bouton bouton-petit bouton-plein', onclick: () => aller('Mes réseaux : Facebook et Instagram')}, iconePro('porte-voix'), 'Publier sur mes réseaux'), h('button', {type: 'button', class: 'bouton bouton-petit', onclick: () => aller('Ventes et publicités')}, iconePro('bulle'), 'Partager moi-même'), h('button', {type: 'button', class: 'bouton bouton-petit', onclick: () => aller('Produits CJ (vente sans stock)')}, iconePro('colis'), 'Voir ou retirer un produit')),
       h('details', {}, h('summary', {}, 'Gagner une commission'), liste(d.commission)),
       h('details', {}, h('summary', {}, 'Ce que les agents se disent'), ...(d.journal.length ? d.journal.map(x => h('div', {class: 'entreprise-agent'}, h('strong', {}, x.de + ' → ' + x.vers), h('span', {}, x.fait), h('span', {class: 'meta'}, quand(x.le)))) : [h('p', {class: 'meta'}, 'Rien encore.')])),
       h('button', {type: 'button', class: 'bouton', onclick: async e => { if (!confirm(d.auto ? 'Arrêter la mise en vente automatique ? Les produits déjà en vente restent.' : 'Laisser les agents mettre des produits en vente tout seuls ?')) return; const b = e.currentTarget; b.disabled = true; const {error: er} = await sb.rpc('regler_publication_auto', {p_oui: !d.auto}); b.disabled = false; if (er) return toast(erreurLisible(er)); toast('Fait'); charger(); }}, iconePro(d.auto ? 'cadenas' : 'ok'), d.auto ? 'Mettre la publication en pause' : 'Relancer la publication automatique'));
@@ -4235,7 +4235,7 @@ function blocAides() {
   };
   charger(); return z;
 }
-const SECTION_COURTE = {chaine: 'La chaîne des agents', agents: 'Mes 1000 agents', finances: 'Mes finances', resultats: 'Résultats des agents', mission: 'Mission 1020 ventes', caisse: 'Caisse : tout ce qui passe', tournee: 'Ma tournée des commerces', radars: 'Radars VIP', entreprise: 'Mon entreprise', ventes: 'Ventes et publicités', cj: 'Produits CJ (vente sans stock)', besoins: 'Ce que les gens cherchent', aides: 'Aides demandées', assistance: 'Assistance : questions des membres', confiance: 'Confiance des comptes', entreprises: 'Entreprises à vérifier', revenus: 'Centre des revenus (sans stock)', tvmembres: 'Vidéos MAXIS TV à valider', signalements: 'Signalements', videos: 'Vidéos et affiches de l’IA', materiel: 'Matériel confié : trouver l’acheteur', prospection: 'Prospection : commerces et livraison', boutiques: 'Boutiques partenaires (vente sans stock)', negociateur: 'Affaires du Négociateur', argent: 'Argent', identites: 'Identités à contrôler', produits: 'Produits à valider', agents: 'Agents'};
+const SECTION_COURTE = {reseaux: 'Mes réseaux : Facebook et Instagram', chaine: 'La chaîne des agents', agents: 'Mes 1000 agents', finances: 'Mes finances', resultats: 'Résultats des agents', mission: 'Mission 1020 ventes', caisse: 'Caisse : tout ce qui passe', tournee: 'Ma tournée des commerces', radars: 'Radars VIP', entreprise: 'Mon entreprise', ventes: 'Ventes et publicités', cj: 'Produits CJ (vente sans stock)', besoins: 'Ce que les gens cherchent', aides: 'Aides demandées', assistance: 'Assistance : questions des membres', confiance: 'Confiance des comptes', entreprises: 'Entreprises à vérifier', revenus: 'Centre des revenus (sans stock)', tvmembres: 'Vidéos MAXIS TV à valider', signalements: 'Signalements', videos: 'Vidéos et affiches de l’IA', materiel: 'Matériel confié : trouver l’acheteur', prospection: 'Prospection : commerces et livraison', boutiques: 'Boutiques partenaires (vente sans stock)', negociateur: 'Affaires du Négociateur', argent: 'Argent', identites: 'Identités à contrôler', produits: 'Produits à valider', agents: 'Agents'};
 const idSection = t => 'sect-' + t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
 // ---------- Vidéos et affiches fabriquées par l'IA : le fondateur publie en un toucher ----------
@@ -4352,6 +4352,39 @@ function blocCJ() {
         catch (x) { cle.focus(); m.replaceChildren(alerte('Votre téléphone bloque ce bouton : appuyez longtemps dans la case, puis touchez Coller.')); }
       }}, iconePro('liste'), 'Coller'),
       cle, m, h('button', {type: 'submit', class: 'bouton bouton-petit'}, iconePro('cle'), 'Donner la clé à l’agent'), h('p', {class: 'aide'}, 'La clé est gardée chiffrée et ne s’affiche plus jamais. Ne l’envoyez à personne, même pas dans un message à Claude. Les agents cherchent et mettent en vente ; ils n’achètent rien et ne paient rien.'));
+  }
+  charger(); return z;
+}
+// Agent Diffuseur : relier la page Facebook une fois, puis il publie seul. La clé part chiffrée dans le coffre et ne revient jamais ici.
+const RETOUR_RESEAUX = {ok: ['Facebook est relié. L’agent peut publier.', 'ok'], sanspage: ['Aucune page trouvée. Créez d’abord votre page, puis touchez « Relier ma page » et cochez-la.'], expire: ['Le lien a expiré. Touchez encore « Relier ma page ».'], annule: ['Vous avez annulé. Rien n’a changé.'], cle: ['Donnez d’abord la clé de votre application.'], refuse: ['Demande refusée : elle ne vient pas de votre bouton.'], erreur: ['Facebook a refusé. La raison est écrite plus bas.']};
+function blocReseaux() {
+  const z = h('div', {class: 'carte pile'}, h('p', {class: 'meta'}, 'Chargement…')), quand = t => t ? new Date(t).toLocaleString(LOC, {dateStyle: 'short', timeStyle: 'short'}) : '';
+  const URI = 'https://enwpmycfpbuavyvihiov.supabase.co/functions/v1/diffuseur', copier = async (t, m) => { try { await navigator.clipboard.writeText(t); toast(m); } catch (e) { toast('Copie impossible sur ce téléphone'); } };
+  const regler = (a, q, page) => async e => { if (q && !confirm(q)) return; const b = e.currentTarget; b.disabled = true; const {error} = await sb.rpc('diffuseur_regler', {p_action: a, p_page: page || null}); b.disabled = false; if (error) return toast(erreurLisible(error)); toast('Fait'); charger(); };
+  const relier = ig => async e => { const b = e.currentTarget; b.disabled = true; const {data, error} = await sb.rpc('diffuseur_lien', {p_instagram: ig}); b.disabled = false; if (error) return toast(erreurLisible(error)); if (!/^https:\/\/www\.facebook\.com\//.test(data || '')) return toast('Lien refusé'); location.href = data; };
+  const lien = (url, ic, t) => h('a', {class: 'bouton bouton-petit', href: url, target: '_blank', rel: 'noopener'}, iconePro(ic), t), etape = (n, ...x) => h('li', {}, h('span', {class: 'chemin-num'}, String(n)), h('span', {}, ...x));
+  const boutonsRelier = () => h('div', {class: 'actions'}, h('button', {type: 'button', class: 'bouton bouton-plein', onclick: relier(false)}, iconePro('pouce'), 'Relier ma page Facebook'), h('button', {type: 'button', class: 'bouton', onclick: relier(true)}, iconePro('photo'), 'Relier Facebook et Instagram'));
+  function formulaire() {
+    const id = h('input', {inputmode: 'numeric', autocomplete: 'off', maxlength: 20, required: true, placeholder: 'Identifiant de l’application (chiffres)', 'aria-label': 'Identifiant de l’application'}), cle = h('input', {type: 'password', autocomplete: 'off', maxlength: 64, required: true, placeholder: 'Clé secrète de l’application', 'aria-label': 'Clé secrète de l’application'}), m = h('div');
+    return h('form', {class: 'form', onsubmit: async e => { e.preventDefault(); const {error} = await sb.rpc('diffuseur_app', {p_id: id.value, p_secret: cle.value}); cle.value = ''; if (error) return m.replaceChildren(alerte(erreurLisible(error))); toast('Clé enregistrée'); charger(); }},
+      h('ol', {class: 'cj-etapes'},
+        etape(1, 'Créez votre page MAKCISS (c’est gratuit). Votre compte personnel ne peut pas publier tout seul, une page oui. ', lien('https://www.facebook.com/pages/create', 'pouce', 'Créer ma page')),
+        etape(2, 'Ouvrez l’espace des applications et créez une application pour gérer une page. ', lien('https://developers.facebook.com/apps/?locale=fr_FR', 'cle', 'Créer l’application')),
+        etape(3, 'Dans « Facebook Login », collez cette adresse de retour. ', h('button', {type: 'button', class: 'bouton bouton-petit', onclick: () => copier(URI, 'Adresse copiée')}, iconePro('liste'), 'Copier l’adresse')),
+        etape(4, 'Dans « Paramètres », copiez l’identifiant et la clé secrète, puis collez-les ici.')),
+      id, cle, m, h('button', {type: 'submit', class: 'bouton bouton-plein'}, iconePro('cadenas'), 'Enregistrer la clé'), h('p', {class: 'aide'}, 'N’envoyez jamais cette clé dans un message, même à Claude. Elle est gardée chiffrée et ne s’affiche plus.'));
+  }
+  async function charger() {
+    const {data: d, error} = await sb.rpc('diffuseur_fondateur'); if (error) return z.replaceChildren(alerte(erreurLisible(error))); if (!d) return marquerVide(z);
+    const p = d.page, ret = RETOUR_RESEAUX[new URLSearchParams(location.search).get('reseaux')], NOM = {facebook: 'Facebook', instagram: 'Instagram'}, ETAT = {publiee: 'En ligne', refusee: 'Refusée', incertaine: 'À vérifier sur la page', en_envoi: 'En cours'}, GENRE = {vendeurs: 'Appel aux vendeurs', acheteurs: 'Appel aux acheteurs'};
+    z.replaceChildren(...[h('div', {class: 'bloc-tete'}, h('strong', {}, iconePro('porte-voix'), ' Agent Diffuseur'), h('span', {class: 'pastille-resume'}, !p ? 'Attend votre page' : d.auto ? 'Automatique' : 'En pause')), ret ? alerte(ret[0], ret[1]) : null,
+      h('p', {class: 'aide'}, 'Chaque jour, il publie 2 produits sur Facebook et 1 sur Instagram. Tous les 2 jours, il invite des vendeurs ou des acheteurs. Il n’écrit à personne et ne dépense rien.'),
+      d.agent && d.agent.resultat ? h('p', {class: 'meta'}, d.agent.resultat + ' · ' + quand(d.agent.quand)) : null,
+      ...(!d.cle ? [formulaire()] : !p && d.pages.length > 1 ? [h('p', {}, 'Sur quelle page publier ?'), h('div', {class: 'actions'}, d.pages.map(x => h('button', {type: 'button', class: 'bouton', onclick: regler('page', null, x.id)}, iconePro('pouce'), x.nom)))] : !p ? [h('p', {}, 'La clé est enregistrée. Il reste un seul toucher.'), boutonsRelier()] : [
+        h('p', {}, iconePro('ok'), ' Page : ', h('strong', {}, p.nom), p.ig_nom ? ' · Instagram : @' + p.ig_nom : ' · Instagram pas encore relié'),
+        h('div', {class: 'actions'}, h('button', {type: 'button', class: 'bouton bouton-petit bouton-plein', onclick: regler(d.auto ? 'pause' : 'marche')}, iconePro(d.auto ? 'cadenas' : 'ok'), d.auto ? 'Mettre en pause' : 'Publier de nouveau'), h('button', {type: 'button', class: 'bouton bouton-petit', onclick: relier(true)}, iconePro('actualiser'), 'Relier encore'))]),
+      d.dernieres.length ? h('details', {open: true}, h('summary', {}, 'Dernières publications'), ...d.dernieres.map(x => h('div', {class: 'entreprise-agent'}, h('strong', {}, (NOM[x.reseau] || x.reseau) + ' · ' + (x.titre || GENRE[x.genre] || '')), h('span', {}, ETAT[x.statut] + (x.erreur ? ' : ' + x.erreur : '')), h('span', {class: 'meta'}, quand(x.le)), x.statut === 'publiee' && x.reseau === 'facebook' && /^[\d_]+$/.test(x.post || '') ? lien('https://www.facebook.com/' + x.post, 'oeil', 'Voir') : ''))) : null,
+      d.cle ? h('button', {type: 'button', class: 'bouton bouton-petit', onclick: regler('oublier', 'Effacer la clé Facebook ? L’agent s’arrêtera.')}, iconePro('corbeille'), 'Effacer la clé') : null].filter(Boolean));
   }
   charger(); return z;
 }
@@ -4704,6 +4737,7 @@ async function vuePrive(cible) {
         document.body.append(a); a.click(); a.remove();
       }}, 'Télécharger ma sauvegarde'))),
     ...section('Alertes des agents', 'alerte', alertes),
+    ...section('Mes réseaux : Facebook et Instagram', 'argent', blocReseaux()),
     ...section('Ventes et publicités', 'argent', blocVentes()),
     ...section('Produits CJ (vente sans stock)', 'argent', blocCJ()),
     ...section('Centre des revenus (sans stock)', 'argent', blocRevenus()),
