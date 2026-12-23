@@ -744,8 +744,8 @@ try { var codeInv = new URLSearchParams(location.search).get('invite'); if (code
     montrer(); setTimeout(function () { if (!document.hidden && /^[0-9a-f-]{36}$/.test(jd)) sbD.rpc('dette_publique', {p_jeton: jd, p_action: 'vu'}).then(function () {}); }, 5000);
   })();
   // Radar des achats publics : choisir un secteur et un pays, voir les achats ouverts, s'inscrire (confirmation par email). Le jeton reste après le #.
-  var boiteR = document.getElementById('radar-vip');
-  if (boiteR && window.supabase && window.MAKCISS_CONFIG) (function () {
+  var boiteRadar = document.getElementById('radar-vip');
+  if (boiteRadar && window.supabase && window.MAKCISS_CONFIG) (function () {
     var q = new URLSearchParams(location.search), sbR = sbPublic(), jr = location.hash.slice(1), LR = document.documentElement.lang; if (['fr', 'es', 'en'].indexOf(LR) < 0) LR = 'fr';
     var i = LR === 'es' ? 1 : LR === 'en' ? 2 : 0, t = function (a, b, c) { return [a, b, c][i]; };
     var SEC = {'Automobile et pièces': ['Automoción y recambios', 'Vehicles and parts'], 'Électronique': ['Electrónica e informática', 'Electronics and IT'], 'Maison et mobilier': ['Hogar y mobiliario', 'Home and furniture'], 'Machines et équipements': ['Maquinaria y equipos', 'Machinery and equipment'], 'Matériaux de construction': ['Materiales de construcción', 'Building materials'], 'Agroalimentaire': ['Alimentación', 'Food'], 'Textile et mode': ['Textil y ropa', 'Textiles and clothing'], 'Agriculture et matières premières': ['Agricultura y materias primas', 'Agriculture and raw materials'], 'Cosmétiques et beauté': ['Higiene y belleza', 'Hygiene and beauty']};
