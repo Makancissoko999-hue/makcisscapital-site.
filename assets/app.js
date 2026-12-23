@@ -3916,7 +3916,7 @@ function blocChemin(aller) {
   const z = h('div', {class: 'carte pile'}, h('p', {class: 'meta'}, 'Chargement…'));
   sb.rpc('chemin_revenus').then(({data: d, error}) => {
     if (error) return z.replaceChildren(alerte(erreurLisible(error)));
-    if (!d) return z.replaceChildren(vide('Rien à afficher pour l’instant', 'Les données arrivent dès que l’agent a travaillé.'));
+    if (!d) return marquerVide(z);
     const enc = Object.entries(d.encaisse || {}).map(([k, v]) => argent(v, k)).join(' + ') || '0';
     const E = [
       [d.comptes > 0, 'Dire où on vous paie', d.comptes ? d.comptes + ' compte(s) de réception' : 'Aucun compte : personne ne peut vous payer', 'Ajouter mon compte', () => { location.hash = '#portefeuille'; }],
@@ -3960,7 +3960,7 @@ function blocTournee() {
       i ? null : h('div', {class: 'actions'}, h('button', {type: 'button', class: 'bouton bouton-petit bouton-plein', onclick: () => noter(l, 'inscrit', true)}, iconePro('ok'), 'Inscrit'), h('button', {type: 'button', class: 'bouton bouton-petit', onclick: () => noter(l, 'interesse', true)}, iconePro('pouce'), 'Intéressé'), h('button', {type: 'button', class: 'bouton bouton-petit', onclick: () => noter(l, 'repasser', true)}, iconePro('actualiser'), 'Repasser'), h('button', {type: 'button', class: 'bouton bouton-petit', onclick: () => noter(l, 'non')}, iconePro('croix'), 'Non'), h('button', {type: 'button', class: 'bouton bouton-petit', onclick: () => noter(l, 'ferme')}, 'N’existe plus')));
   }
   async function charger() {
-    const {data: d, error} = await sb.rpc('tournee', ici ? {p_lat: ici[0], p_lon: ici[1]} : {}); if (error) return z.replaceChildren(alerte(erreurLisible(error))); if (!d) return z.replaceChildren(vide('Rien à afficher pour l’instant', 'Les données arrivent dès que l’agent a travaillé.'));
+    const {data: d, error} = await sb.rpc('tournee', ici ? {p_lat: ici[0], p_lon: ici[1]} : {}); if (error) return z.replaceChildren(alerte(erreurLisible(error))); if (!d) return marquerVide(z);
     z.replaceChildren(...[h('div', {class: 'stats'}, ...[[d.aujourdhui + ' / 3', 'visites aujourd’hui'], [d.vus, 'commerces vus'], [d.reste, 'encore à voir']].map(([n, t]) => h('div', {class: 'stat'}, h('strong', {}, String(n)), h('span', {}, t)))),
       h('button', {type: 'button', class: 'bouton', onclick: e => { if (!navigator.geolocation) return toast('Position indisponible'); e.currentTarget.disabled = true; const b = e.currentTarget; navigator.geolocation.getCurrentPosition(p => { ici = [p.coords.latitude, p.coords.longitude]; const J = ici[0] > 36.5 && ici[0] < 36.9 && ici[1] > -6.4 && ici[1] < -5.9; if (!J) { ici = null; b.disabled = false; return toast('Vous n’êtes pas à Jerez : la route part du centre'); } charger(); }, () => { b.disabled = false; toast('Autorisez la position dans le navigateur'); }, {timeout: 10000}); }}, iconePro('repere'), 'Partir d’où je suis'),
       ...(d.route.length ? d.route.slice(0, tout ? 8 : 3).map(etape) : [vide('La liste arrive', 'L’agent lit la carte de Jerez. Revenez dans quelques minutes.')]),
@@ -3975,7 +3975,7 @@ function blocRadars() {
   const z = h('div', {class: 'pile'}, h('p', {class: 'meta'}, 'Chargement…')), prixTxt = v => argent(v, 'EUR');
   const ES = {'Automobile et pièces': 'recambios o vehículos', 'Électronique': 'informática o material eléctrico', 'Maison et mobilier': 'mobiliario o artículos para el hogar', 'Machines et équipements': 'maquinaria o equipos', 'Matériaux de construction': 'materiales de construcción', 'Agroalimentaire': 'alimentación', 'Textile et mode': 'ropa de trabajo o textil', 'Agriculture et matières premières': 'productos agrícolas', 'Cosmétiques et beauté': 'productos de higiene'};
   async function charger() {
-    const {data: d, error} = await sb.rpc('radars_fondateur'); if (error) return z.replaceChildren(alerte(erreurLisible(error))); if (!d) return z.replaceChildren(vide('Rien à afficher pour l’instant', 'Les données arrivent dès que l’agent a travaillé.'));
+    const {data: d, error} = await sb.rpc('radars_fondateur'); if (error) return z.replaceChildren(alerte(erreurLisible(error))); if (!d) return marquerVide(z);
     const partage = r => { const es = r.p === 'ESP', lien = location.origin + '/radar-vip.html?s=' + encodeURIComponent(r.s) + '&p=' + r.p + '&c=whatsapp' + (es ? '&l=es' : ''), txt = es ? '¿Vende ' + (ES[r.s] || r.s) + '? Ahora mismo hay ' + r.n + ' compras públicas abiertas en España. Reciba gratis las nuevas en su email: ' + lien : 'Vous vendez dans ce secteur : ' + r.s + ' ? ' + r.n + ' achats publics sont ouverts en ce moment (' + r.fr + '). Recevez gratuitement les nouveaux par email : ' + lien;
       return h('div', {class: 'entreprise-ligne'}, h('span', {}, r.s + ' · ' + r.fr, h('small', {class: 'meta'}, ' · ' + r.n + ' ouverts' + (r.nv ? ', ' + r.nv + ' nouveau(x)' : ''))), h('button', {type: 'button', class: 'bouton bouton-petit bouton-plein', onclick: async () => { try { if (navigator.share) await navigator.share({text: txt}); else { await navigator.clipboard.writeText(txt); toast('Message copié : collez-le'); } } catch (e) {} }}, iconePro('partage'), 'Partager')); };
     const choisis = [...d.liste.filter(r => r.p === 'ESP'), ...d.liste.filter(r => r.p === 'FRA')], reste = d.liste.filter(r => r.p !== 'ESP' && r.p !== 'FRA'), m = h('div');
@@ -4014,7 +4014,7 @@ function blocAgents(aller) {
   }
   const ouvrir = (det, f) => { det.addEventListener('toggle', () => { if (det.open && !det.dataset.plein) { det.dataset.plein = 1; det.append(f()); } }); return det; };
   async function charger() {
-    const {data: d, error} = await sb.rpc('organisation_fondateur'); if (error) return z.replaceChildren(alerte(erreurLisible(error))); if (!d) return z.replaceChildren(vide('Rien à afficher pour l’instant', 'Les données arrivent dès que l’agent a travaillé.'));
+    const {data: d, error} = await sb.rpc('organisation_fondateur'); if (error) return z.replaceChildren(alerte(erreurLisible(error))); if (!d) return marquerVide(z);
     const c = d.compte;
     z.replaceChildren(h('div', {class: 'bloc-tete'}, h('h2', {}, iconePro('robot'), 'Mes 1000 agents'), h('span', {class: 'pastille-resume'}, d.arret ? 'À l’arrêt' : nb(c.actif) + ' au travail')),
       ...(d.arret ? [alerte('Arrêt d’urgence actif. Tout est arrêté, sauf la sécurité, les paiements et le contrôle du site. Les chiffres ci-dessous datent d’avant l’arrêt.')] : []),
@@ -4032,7 +4032,7 @@ function blocAgents(aller) {
 function blocFinances() {
   const z = h('div', {class: 'carte pile', id: idSection('Mes finances')}, h('p', {class: 'meta'}, 'Chargement…')), e = v => argent(v, 'EUR'), nb = v => Number(v || 0).toLocaleString(LOC);
   sb.rpc('finances_fondateur').then(({data: d, error}) => {
-    if (error) return z.replaceChildren(alerte(erreurLisible(error))); if (!d) return z.replaceChildren(vide('Rien à afficher pour l’instant', 'Les données arrivent dès que l’agent a travaillé.'));
+    if (error) return z.replaceChildren(alerte(erreurLisible(error))); if (!d) return marquerVide(z);
     const V = d.ventes, C = d.commandes, E = d.encaisse, D = d.depenses, li = (t, v) => h('div', {class: 'entreprise-ligne'}, h('span', {}, t), h('strong', {}, v));
     const barre = (t, v, but) => h('div', {}, h('p', {}, h('strong', {}, nb(v)), ' / ' + nb(but) + ' ventes · ' + t), h('div', {class: 'mission-barre', role: 'img', 'aria-label': v + ' / ' + but}, h('span', {style: 'width:' + Math.min(100, 100 * v / but) + '%'})));
     z.replaceChildren(h('div', {class: 'bloc-tete'}, h('h2', {}, iconePro('billet'), 'Mes finances'), h('span', {class: 'pastille-resume'}, nb(V.semaine) + ' / ' + nb(d.buts.semaine))),
@@ -4052,7 +4052,7 @@ function blocFinances() {
 function blocPerformances() {
   const z = h('div', {class: 'carte pile', id: idSection('Résultats des agents')}, h('p', {class: 'meta'}, 'Chargement…')), nb = v => Number(v || 0).toLocaleString(LOC);
   sb.rpc('performances_fondateur').then(({data: d, error}) => {
-    if (error) return z.replaceChildren(alerte(erreurLisible(error))); if (!d) return z.replaceChildren(vide('Rien à afficher pour l’instant', 'Les données arrivent dès que l’agent a travaillé.'));
+    if (error) return z.replaceChildren(alerte(erreurLisible(error))); if (!d) return marquerVide(z);
     const phrase = x => x.essais ? nb(x.essais) + ' essai(s) · ' + nb(x.signes) + ' réponse(s) ou visite(s) · ' + nb(x.gagnes) + ' gagné(s)' : nb(x.progres) + ' résultat(s) nouveau(x) en 7 jours';
     z.replaceChildren(h('div', {class: 'bloc-tete'}, h('h2', {}, iconePro('trophee'), 'Résultats des agents'), h('span', {class: 'pastille-resume'}, nb(d.depts.reduce((a, x) => a + Number(x.gagnes), 0)) + ' gagné(s)')),
       ...d.depts.map(x => h('div', {class: 'entreprise-agent'}, h('strong', {}, x.nom), h('span', {}, phrase(x)), h('span', {class: 'meta'}, nb(x.actifs) + ' au travail' + (x.alertes ? ' · ' + nb(x.alertes) + ' en alerte' : '')))),
@@ -4067,7 +4067,7 @@ function blocMission(aller) {
   const M = {intermediaire: ['accord', 'Intermédiaires', 'Un par marché : relient un acheteur et des vendeurs', 'Affaires du Négociateur'], recruteur: ['loupe', 'Chercheurs de vendeurs', 'Un par secteur et par pays', 'Affaires du Négociateur'], vendeur: ['porte-voix', 'Vendeurs de la boutique', 'Un par produit, par réseau et par façon de dire', 'Ventes et publicités']};
   const ANGLE = {question: 'une question', prix: 'le prix', confiance: 'la confiance', cadeau: 'le cadeau', neuf: 'le neuf', avis: 'demander l’avis', direct: 'le nom du produit'};
   sb.rpc('mission_fondateur').then(({data: d, error}) => {
-    if (error) return z.replaceChildren(alerte(erreurLisible(error))); if (!d) return z.replaceChildren(vide('Rien à afficher pour l’instant', 'Les données arrivent dès que l’agent a travaillé.'));
+    if (error) return z.replaceChildren(alerte(erreurLisible(error))); if (!d) return marquerVide(z);
     const B = d.brigade || {}, total = Object.values(B).reduce((a, x) => a + x.n, 0), max = Math.max(1, ...d.semaines.map(x => x.n));
     z.replaceChildren(h('div', {class: 'bloc-tete'}, h('h2', {}, iconePro('trophee'), 'Mission : 1 020 ventes par semaine'), h('span', {class: 'pastille-resume'}, nb(total) + ' agents de vente')),
       h('div', {class: 'entreprise-but'}, h('p', {}, h('strong', {}, nb(d.ventes)), ' vente(s) payée(s) cette semaine · prochain palier : ', h('strong', {}, nb(d.palier))), h('div', {class: 'mission-barre', role: 'img', 'aria-label': d.ventes + ' sur ' + d.palier}, h('span', {style: 'width:' + Math.min(100, 100 * d.ventes / d.palier) + '%'})),
@@ -4087,7 +4087,7 @@ function blocCaisse() {
   const z = h('div', {class: 'carte pile', id: idSection('Caisse : tout ce qui passe')}, h('p', {class: 'meta'}, 'Chargement…'));
   const G = {achat: 'chariot', reservation: 'etiquette', facture: 'recu', inscription: 'personne'}, F = [['', 'Tout'], ['achat', 'Achats'], ['facture', 'Commissions'], ['inscription', 'Inscriptions']]; let choix = '';
   sb.rpc('caisse_fondateur').then(({data: d, error}) => {
-    if (error) return z.replaceChildren(alerte(erreurLisible(error))); if (!d) return z.replaceChildren(vide('Rien à afficher pour l’instant', 'Les données arrivent dès que l’agent a travaillé.'));
+    if (error) return z.replaceChildren(alerte(erreurLisible(error))); if (!d) return marquerVide(z);
     const liste = h('div', {class: 'pile'}), barre = h('div', {class: 'cc-onglets'});
     const dessiner = () => { barre.replaceChildren(...F.map(([k, t]) => h('button', {type: 'button', class: 'cc-onglet' + (k === choix ? ' actif' : ''), onclick: () => { choix = k; dessiner(); }}, t)));
       const l = d.fil.filter(x => !choix || x.genre === choix || (choix === 'achat' && x.genre === 'reservation'));
@@ -4105,7 +4105,7 @@ function blocEntreprise(aller) {
   const z = h('div', {class: 'carte pile', id: idSection('Mon entreprise')}, h('p', {class: 'meta'}, 'Chargement…')), eur = v => argent(v, 'EUR');
   const ICO = {Direction: 'boussole', Finances: 'billet', Ventes: 'accord', 'Publicité': 'porte-voix', Recherche: 'loupe', 'Académie': 'livre', 'Contrôle': 'bouclier'};
   async function charger(ouvert) {
-    const {data: d, error} = await sb.rpc('entreprise_fondateur'); if (error) return z.replaceChildren(alerte(erreurLisible(error))); if (!d) return z.replaceChildren(vide('Rien à afficher pour l’instant', 'Les données arrivent dès que l’agent a travaillé.'));
+    const {data: d, error} = await sb.rpc('entreprise_fondateur'); if (error) return z.replaceChildren(alerte(erreurLisible(error))); if (!d) return marquerVide(z);
     const gens = d.services.flatMap(x => x.gens), actifs = gens.filter(g => g.actif).length, pct = d.depense ? Math.max(0, Math.min(100, Math.floor(100 * d.gagne / d.depense))) : 0, suivant = d.paliers.findIndex(p => !(p.but > 0 && p.fait >= p.but)), m = h('div');
     const f = h('form', {class: 'form', onsubmit: async e => {
         e.preventDefault(); const v = new FormData(f), n = Number(String(v.get('montant')).replace(/\s/g, '').replace(',', '.'));
@@ -4134,7 +4134,7 @@ function blocPlan(aller) {
   const z = h('div', {class: 'carte pile'}, h('p', {class: 'meta'}, 'Chargement…'));
   sb.rpc('plan_du_jour').then(({data: d, error}) => {
     if (error) return z.replaceChildren(alerte(erreurLisible(error)));
-    if (!d) return z.replaceChildren(vide('Rien à afficher pour l’instant', 'Les données arrivent dès que l’agent a travaillé.'));
+    if (!d) return marquerVide(z);
     const R = Object.fromEntries((d.recettes || []).map(r => [r.code, r]));
     const G = [['tournee', 'repere', 'Aller voir des commerces', 'Phrase en espagnol prête', () => aller('Ma tournée des commerces')], ['appels', 'appel', 'Appeler des vendeurs', d.a_appeler + ' à appeler', () => aller('Affaires du Négociateur')], ['annonces', 'partage', 'Partager des annonces', 'Produits et matériel', () => aller('Ventes et publicités')],
       ['demandes', 'loupe', 'Partager « Je cherche »', 'But : 1 demande reçue', () => aller('Ce que les gens cherchent')], ['boutique', 'boutique', 'Mettre un produit en vente', d.cle_cj ? 'Choisir dans la liste CJ' : 'Il manque la clé CJ', () => aller('Produits CJ (vente sans stock)')]].filter(([c]) => R[c]);
@@ -4155,7 +4155,7 @@ function blocEquipe() {
   const charger = async () => {
     const [{data: d, error}, {data: q}] = await Promise.all([sb.rpc('equipe_fondateur'), sb.rpc('equipe_salon')]);
     if (error) return z.replaceChildren(alerte(erreurLisible(error)));
-    if (!d) return z.replaceChildren(vide('Rien à afficher pour l’instant', 'Les données arrivent dès que l’agent a travaillé.'));
+    if (!d) return marquerVide(z);
     const e = d.etapes || {}, min = d.dernier ? Math.max(0, Math.round((Date.now() - new Date(d.dernier)) / 60000)) : null;
     const C = [['boussole', 'Radars', d.achats, 'achats lus'], ['loupe', 'Sélectionneur', e.selectionnee || 0, 'en tri'], ['stylo', 'Rédacteur', e.redigee || 0, 'en écriture'], ['bouclier', 'Vérificateur', e.verifiee || 0, 'vérifiées'], ['personne', 'Chef d’équipe', e.a_partager || 0, 'prêtes'], ['partage', 'Vous', e.partagee || 0, 'partagées'], ['billet', 'Résultat', d.depots, 'dépôts']];
     z.replaceChildren(h('div', {class: 'bloc-tete'}, h('h2', {}, iconePro('robot'), 'L’équipe au travail'), h('span', {class: 'pastille-resume'}, d.agents + ' agents · ' + (min === null ? '—' : min < 1 ? 'à l’instant' : 'il y a ' + min + ' min'))),
@@ -4181,7 +4181,7 @@ function blocEquipe() {
 function blocBesoins() {
   const z = h('div', {class: 'pile'});
   const charger = async () => {
-    const {data: d, error} = await sb.rpc('besoins_fondateur'); if (error) return z.replaceChildren(alerte(erreurLisible(error))); if (!d) return z.replaceChildren(vide('Rien à afficher pour l’instant', 'Les données arrivent dès que l’agent a travaillé.'));
+    const {data: d, error} = await sb.rpc('besoins_fondateur'); if (error) return z.replaceChildren(alerte(erreurLisible(error))); if (!d) return marquerVide(z);
     const LIEN = 'https://makcisscapital.com/je-cherche.html';
     z.replaceChildren(h('div', {class: 'carte pile'}, h('strong', {}, 'Faites venir des demandes'), h('p', {class: 'meta'}, 'Partagez ce lien dans vos groupes : chacun écrit ce qu’il cherche, sans compte.'),
         h('div', {class: 'actions'}, h('button', {type: 'button', class: 'bouton bouton-petit bouton-plein', onclick: async () => { const t = 'Vous cherchez un produit et vous ne le trouvez pas ? Dites-le ici, on cherche pour vous. Gratuit : ' + LIEN; try { if (navigator.share) await navigator.share({text: t}); else { await navigator.clipboard.writeText(t); toast('Texte copié'); } } catch (e) {} }}, iconePro('partage'), 'Partager'), h('a', {class: 'bouton bouton-petit', href: 'je-cherche.html', target: '_blank', rel: 'noopener'}, iconePro('oeil'), 'Voir la page'))),
@@ -4285,7 +4285,7 @@ function blocCJ() {
   async function charger() {
     const {data: d, error} = await sb.rpc('cj_fondateur');
     if (error) return z.replaceChildren(alerte(erreurLisible(error)));
-    if (!d) return z.replaceChildren(vide('Rien à afficher pour l’instant', 'Les données arrivent dès que l’agent a travaillé.'));
+    if (!d) return marquerVide(z);
     if (!d.cle) return z.replaceChildren(formCle());
     const props = d.produits.filter(p => p.statut === 'propose'), pub = d.produits.filter(p => p.statut === 'publie');
     const {data: cmd} = await sb.rpc('cj_commandes_fondateur');
@@ -4342,7 +4342,7 @@ function blocVentes() {
   const z = h('div', {class: 'pile'}, h('p', {class: 'meta'}, 'Chargement…')), FLUX = 'https://enwpmycfpbuavyvihiov.supabase.co/functions/v1/flux';
   const copier = async (t, m) => { try { await navigator.clipboard.writeText(t); toast(m); } catch (e) { toast('Copie impossible sur ce téléphone'); } };
   async function charger() {
-    const {data: d, error} = await sb.rpc('ventes_fondateur'); if (error) return z.replaceChildren(alerte(erreurLisible(error))); if (!d) return z.replaceChildren(vide('Rien à afficher pour l’instant', 'Les données arrivent dès que l’agent a travaillé.'));
+    const {data: d, error} = await sb.rpc('ventes_fondateur'); if (error) return z.replaceChildren(alerte(erreurLisible(error))); if (!d) return marquerVide(z);
     const actives = d.reservations.filter(x => !['livree', 'refusee', 'annulee'].includes(x.statut));
     z.replaceChildren(...[d.france_payable === false ? h('button', {type: 'button', class: 'ligne-a-faire', onclick: () => { location.hash = '#portefeuille'; }}, h('span', {class: 'ico-a-faire'}, iconePro('billet')), h('span', {}, 'Bizum ne marche qu’avec une banque espagnole. Ajoutez un IBAN ou PayPal pour vendre aussi en France.'), h('span', {class: 'fleche-a-faire'}, '›')) : null, identite(d.identite, d.reservations.length),
       h('div', {class: 'bloc-tete'}, h('h3', {}, iconePro('chariot'), 'Réservations'), h('span', {class: 'pastille-resume'}, actives.length + ' en cours')),
@@ -4525,6 +4525,19 @@ function blocBudgetIA() {
       h('ul', {class: 'budget-travaux'}, ['videos', 'actualites', 'galerie', 'musique'].map(etat)));
   }).catch(() => {});
   return carte;
+}
+// Une partie sans données : message calme, et cachée du Tableau pour ne pas empiler des cartes vides
+function marquerVide(z) {
+  const cacher = () => {
+    const sect = z.closest && z.closest('[data-onglet]');
+    if (!sect) return false;
+    // Dans le Tableau principal, on cache seulement la carte du bloc ; ailleurs, la partie entière du Tableau
+    const cible = sect.classList.contains('tableau-prive') ? z.closest('.carte') : sect;
+    if (cible && cible !== sect.closest('.tableau-prive')) cible.classList.add('sect-vide');
+    return true;
+  };
+  if (!cacher()) requestAnimationFrame(cacher);
+  z.replaceChildren(vide('Rien à afficher pour l’instant', 'Les données arrivent dès que l’agent a travaillé.'));
 }
 async function vuePrive(cible) {
   if (moi.role !== 'fondateur') return vueCatalogue();
