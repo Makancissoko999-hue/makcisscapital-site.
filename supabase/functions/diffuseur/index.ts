@@ -16,6 +16,23 @@ async function graph(chemin: string, corps: O, methode = "GET"): Promise<O> {
   return d;
 }
 async function secret(nom: string) { const { data } = await sb.rpc("diffuseur_secret", { p_nom: nom }); return data ? JSON.parse(data) : null; }
+const enPage = (p: O) => ({ id: p.id, nom: p.name, jeton: p.access_token, ig: p.instagram_business_account?.id ?? null, ig_nom: p.instagram_business_account?.username ?? null });
+// Une page rangée dans un portefeuille business manque souvent dans /me/accounts : on la demande alors une par une, seulement parmi celles que le fondateur a cochées.
+async function trouverPages(a: O, jeton: string): Promise<{ pages: O[]; vu: string }> {
+  const champs = "id,name,access_token,instagram_business_account{id,username}";
+  const l = await graph("/me/accounts", { fields: champs + ",tasks", limit: 25, access_token: jeton });
+  const liste: O[] = l.data ?? [], pages = liste.filter((p) => p.access_token && (p.tasks ?? ["CREATE_CONTENT"]).includes("CREATE_CONTENT")).map(enPage);
+  let vu = "liste " + liste.length; if (pages.length) return { pages, vu };
+  const t = (await graph("/debug_token", { input_token: jeton, access_token: a.id + "|" + a.secret })).data ?? {};
+  const cochees: string[] = (t.granular_scopes ?? []).filter((g: O) => g.scope === "pages_manage_posts").flatMap((g: O) => g.target_ids ?? []);
+  const connue = (await secret("meta_page"))?.id, ids = [...new Set(cochees.length ? cochees : (t.scopes ?? []).includes("pages_manage_posts") && connue ? [connue] : [])].slice(0, 10);
+  vu += ", cochées " + cochees.length;
+  for (const id of ids) {
+    try { const p = await graph("/" + id, { fields: champs, access_token: jeton }); if (p.access_token) pages.push(enPage(p)); else vu += ", sans accès"; }
+    catch (e) { vu += ", " + (e as Error).message.slice(0, 120); }
+  }
+  return { pages, vu };
+}
 async function relier(u: URL) {
   const code = u.searchParams.get("code") ?? "", etat = u.searchParams.get("state") ?? "";
   if (!/^[0-9a-f]{48}$/.test(etat)) return aller("refuse");
@@ -25,9 +42,8 @@ async function relier(u: URL) {
     const a = await secret("meta_app"); if (!a) return aller("cle");
     const court = await graph("/oauth/access_token", { client_id: a.id, client_secret: a.secret, redirect_uri: RETOUR, code });
     const long = await graph("/oauth/access_token", { grant_type: "fb_exchange_token", client_id: a.id, client_secret: a.secret, fb_exchange_token: court.access_token });
-    const l = await graph("/me/accounts", { fields: "id,name,access_token,tasks,instagram_business_account{id,username}", limit: 25, access_token: long.access_token });
-    const pages = (l.data ?? []).filter((p: O) => p.access_token && (p.tasks ?? ["CREATE_CONTENT"]).includes("CREATE_CONTENT")).map((p: O) => ({ id: p.id, nom: p.name, jeton: p.access_token, ig: p.instagram_business_account?.id ?? null, ig_nom: p.instagram_business_account?.username ?? null }));
-    if (!pages.length) return aller("sanspage");
+    const { pages, vu } = await trouverPages(a, long.access_token);
+    if (!pages.length) { await sb.rpc("diffuseur_note", { p_statut: "echec", p_texte: "Aucune page reçue de Facebook (" + vu + ")" }); return aller("sanspage"); }
     const { error } = await sb.rpc("diffuseur_relier", { p_pages: pages }); return aller(error ? "erreur" : "ok");
   } catch (e) { await sb.rpc("diffuseur_note", { p_statut: "echec", p_texte: "Liaison refusée : " + String((e as Error).message) }); return aller("erreur"); }
 }
