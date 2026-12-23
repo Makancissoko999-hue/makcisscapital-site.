@@ -4853,7 +4853,7 @@ function blocRevenus() {
       const lire = () => {
         const vus = new Set(), trouves = []; let debut = 0;
         for (const x of t.value.matchAll(/https:\/\/(?:temu\.to|(?:[a-z]+\.)?temu\.com)\/[^\s,;)"']+/gi)) {
-          const nom = t.value.slice(debut, x.index).split('\n').map(y => y.replace(/[^\p{L}\p{N} ,.'’()\/+-]/gu, ' ').replace(/\s+/g, ' ').trim()).filter(y => y.length > 3).pop() || ''; debut = x.index + x[0].length;
+          const nom = t.value.slice(debut, x.index).split('\n').map(y => y.replace(/[^\p{L}\p{N} ,.'’()\/+-]/gu, ' ').replace(/\s+/g, ' ').trim()).filter(y => y.length > 3 && !/^(lien|enlace|link|item link|veuillez|consulta|pub|frais d|copier|jusqu)/i.test(y)).pop() || ''; debut = x.index + x[0].length;
           if (!vus.has(x[0])) { vus.add(x[0]); trouves.push([x[0], nom.slice(0, 120)]); }
         }
         l.replaceChildren(...trouves.map(([lien, nom]) => h('label', {'data-lien': lien}, 'Nom du produit', h('input', {maxlength: 120, value: nom, placeholder: 'Écrivez le nom exact du produit'}), h('span', {class: 'meta', style: 'overflow-wrap:anywhere'}, lien))));
