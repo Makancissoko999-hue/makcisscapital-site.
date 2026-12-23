@@ -46,8 +46,8 @@ async function rpc(jeton, nom, args) {
 // Budget du quota gratuit (10 000 neurones par jour, remis à zéro à 0 h UTC) : chaque appel à l'IA est compté (estimation).
 // Les travaux de fond (galerie, vidéos, actualités) s'arrêtent dès 6 000 : le reste est gardé pour les membres (assistant, traduction, aide à la vente).
 // L'Analyste d'entreprises a sa propre réserve : comprendre un vendeur passe avant une vidéo de plus.
-const BUDGET_FOND = 5000, BUDGET_ANALYSTE = 2500, PLAFOND_JOUR = 9000, BUDGET_TRAD = 1500;
-const USAGES = ['fond', 'analyste', 'veille', 'trad', 'assistant', 'ia', 'autre'];
+const BUDGET_FOND = 5000, BUDGET_ANALYSTE = 2500, PLAFOND_JOUR = 9000, BUDGET_TRAD = 1500, BUDGET_LOT = 1500;
+const USAGES = ['fond', 'analyste', 'veille', 'trad', 'lot', 'assistant', 'ia', 'autre'];
 function coutEstime(modele, entree) {
   if (/flux/.test(modele)) return 10 + 8 * (entree?.steps || 4); // une image : ~42 à 58
   const lu = JSON.stringify(entree?.messages || entree?.prompt || "").length / 4; // jetons lus (environ)
@@ -58,6 +58,7 @@ async function compterBudget(env, cout, fond, quoi = 'autre') {
   const deja = Number(await env.EXEMPLES.get(cle)) || 0;
   // Compteur par usage : on sait toujours qui consomme la ration du jour
   const cq = cle + ":u:" + quoi, parQuoi = Number(await env.EXEMPLES.get(cq)) || 0;
+  if (quoi === 'lot' && parQuoi + cout > BUDGET_LOT) throw new Error("ration de traduction des agents atteinte aujourd’hui (" + parQuoi + ") : les titres restent dans leur langue d’origine");
   if (quoi === 'trad' && parQuoi + cout > BUDGET_TRAD) throw new Error("ration de traduction atteinte aujourd’hui (" + parQuoi + ") : le texte reste dans sa langue d’origine");
   await env.EXEMPLES.put(cq, String(parQuoi + cout), { expirationTtl: 172800 });
   if (fond === "analyste") {
@@ -543,7 +544,7 @@ async function sante(req, env) {
 export default {
   async fetch(req, envBrut) {
     const chemin = new URL(req.url).pathname;
-    const env = avecBudget(envBrut, false, chemin === '/api/trad' ? 'trad' : chemin === '/api/assistant' ? 'assistant' : chemin === '/api/ia' ? 'ia' : 'autre'); // les membres passent toujours ; leur usage compte dans le budget du jour
+    const env = avecBudget(envBrut, false, chemin === '/api/trad' ? 'trad' : chemin === '/api/traduire-lot' ? 'lot' : chemin === '/api/assistant' ? 'assistant' : chemin === '/api/ia' ? 'ia' : 'autre'); // les membres passent toujours ; leur usage compte dans le budget du jour
     const u = new URL(req.url);
     if (u.pathname === "/api/ia") return ia(req, env);
     if (u.pathname === "/api/sante") return sante(req, env);
