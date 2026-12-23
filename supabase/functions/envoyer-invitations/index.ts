@@ -9,6 +9,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
 const CLE = Deno.env.get("RESEND_API_KEY") ?? "";
 const DE = Deno.env.get("MAKCISS_EXPEDITEUR") || "MAKCISS CAPITAL <contact@makcisscapital.com>"; // domaine vérifié chez Resend le 19/12/2026
+const REPONSES = ["contact@makcisscapital.com", "makancissoko999@gmail.com"]; // les réponses arrivent aussi dans le Gmail du fondateur, qui les lit sur son téléphone
 const QUOTA = 10;           // invitations et relances, par 24 h
 const PARTENAIRES_PASSAGE = 5; // propositions de partenariat par passage (chaque heure) ; la base plafonne à 20 par 24 h
 const maintenant = () => new Date().toISOString();
@@ -34,7 +35,7 @@ async function envoyer(cle: string, genre: string, email: string, objet: string,
   try {
     const r = await fetch("https://api.resend.com/emails", {
       method: "POST", headers: { Authorization: "Bearer " + CLE, "Content-Type": "application/json", "Idempotency-Key": cle },
-      body: JSON.stringify({ from: DE, to: [email], subject: objet, text: texte, html, headers: { "List-Unsubscribe": "<" + lienStop + ">" } }),
+      body: JSON.stringify({ from: DE, reply_to: REPONSES, to: [email], subject: objet, text: texte, html, headers: { "List-Unsubscribe": "<" + lienStop + ">" } }),
       signal: AbortSignal.timeout(20000),
     });
     if (!r.ok) {
