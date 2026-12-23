@@ -1,5 +1,5 @@
 // Agent CJ : cherche des produits stockés en Europe chez CJ Dropshipping (API officielle), calcule le vrai coût et propose un prix.
-// Il n'achète rien, ne paie rien et ne publie rien : il passe le relais à l'Agent Juge, puis à l'Agent Publieur. La clé vit chiffrée dans le coffre de la base.
+// Il prépare aussi la commande chez CJ quand le client a payé, sans jamais la payer. Il ne publie rien : il passe le relais à l'Agent Juge, puis à l'Agent Publieur. La clé vit chiffrée dans le coffre de la base.
 import { createClient } from "npm:@supabase/supabase-js@2";
 const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
 const API = "https://developers.cjdropshipping.com/api2.0/v1/";
@@ -66,6 +66,22 @@ async function copierPhoto(pid: string, url: string | null): Promise<string | nu
 async function traduire(textes: string[], secret: string, langue = "fr"): Promise<string[]> {
   try { const r = await fetch("https://makcisscapital-site.makancissoko999.workers.dev/api/traduire-lot", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ secret, langue, textes }), signal: AbortSignal.timeout(20000) }); const d = await r.json(); return d.traductions?.length === textes.length ? d.traductions : textes; } catch { return textes; }
 }
+// Commande chez le fournisseur : créée sans paiement (payType 3). Seul le fondateur la paie, sur le site de CJ.
+const PAYS: Record<string, [string, string]> = { Espagne: ["ES", "Spain"], France: ["FR", "France"] };
+const PROVINCES: Record<string, string> = { "01": "Álava", "02": "Albacete", "03": "Alicante", "04": "Almería", "05": "Ávila", "06": "Badajoz", "08": "Barcelona", "09": "Burgos", "10": "Cáceres", "11": "Cádiz", "12": "Castellón", "13": "Ciudad Real", "14": "Córdoba", "15": "A Coruña", "16": "Cuenca", "17": "Girona", "18": "Granada", "19": "Guadalajara", "20": "Gipuzkoa", "21": "Huelva", "22": "Huesca", "23": "Jaén", "24": "León", "25": "Lleida", "26": "La Rioja", "27": "Lugo", "28": "Madrid", "29": "Málaga", "30": "Murcia", "31": "Navarra", "32": "Ourense", "33": "Asturias", "34": "Palencia", "36": "Pontevedra", "37": "Salamanca", "39": "Cantabria", "40": "Segovia", "41": "Sevilla", "42": "Soria", "43": "Tarragona", "44": "Teruel", "45": "Toledo", "46": "Valencia", "47": "Valladolid", "48": "Bizkaia", "49": "Zamora", "50": "Zaragoza" };
+function lireAdresse(a: string, pays: string) {
+  const t = a.replace(/[\r\n]+/g, ", ").replace(/\s+/g, " ").trim(), codes = [...t.matchAll(/(?<!\d)\d{5}(?!\d)/g)]; if (!PAYS[pays] || !codes.length) return null;
+  const m = codes[codes.length - 1], net = (x: string) => x.replace(/^[\s,.;-]+|[\s,.;-]+$/g, ""), avant = net(t.slice(0, m.index)), apres = net(t.slice(m.index! + 5));
+  let rue = avant, ville = net(apres.split(/[,(]/)[0] ?? ""); if (!ville) { const p = avant.split(","); ville = net(p.pop() ?? ""); rue = net(p.join(",")); }
+  if (rue.length < 4 || ville.length < 2 || /\d/.test(ville)) return null; const province = pays === "Espagne" ? PROVINCES[m[0].slice(0, 2)] : ville; if (!province) return null; // îles, Ceuta et Melilla : le transport change, à voir à la main
+  return { zip: m[0], rue, ville, province };
+}
+async function commander(d: O, essai = false): Promise<string> {
+  const a = lireAdresse(String(d.adresse), String(d.pays)); if (!a) throw new Error("Adresse à vérifier : rue, code postal et ville ne sont pas clairs");
+  const [code, nom] = PAYS[d.pays];
+  const r = await cj("shopping/order/createOrderV2", { orderNumber: d.numero, shippingZip: a.zip, shippingCountryCode: code, shippingCountry: nom, shippingProvince: a.province, shippingCity: a.ville, shippingPhone: d.telephone, shippingCustomerName: String(d.nom).slice(0, 50), shippingAddress: a.rue, payType: 3, isSandbox: essai ? 1 : 0, logisticName: d.transport, fromCountryCode: d.entrepot, products: [{ vid: d.vid, quantity: d.quantite }] });
+  const id = String(r?.orderId ?? (typeof r === "string" ? r : "")); if (!id) throw new Error("CJ n’a pas donné de numéro de commande"); return id;
+}
 Deno.serve(async (req) => {
   if (req.method !== "POST") return new Response("Méthode refusée", { status: 405 });
   const { data: s } = await sb.from("prive_config").select("valeur").eq("cle", "push_secret").single();
@@ -78,6 +94,13 @@ Deno.serve(async (req) => {
       const out: O[] = [];
       for (const t of demande.essai as { q: string; corps?: O; champ?: string }[]) { try { const d = await cj(t.q, t.corps); const l = Array.isArray(d?.content) ? d.content.flatMap((c: O) => c.productList ?? []) : t.champ ? d?.[t.champ] : d; out.push({ q: t.q, total: d?.totalRecords, ex: JSON.stringify(l ?? null).slice(0, Number(demande.long) || 700) }); } catch (e) { out.push({ q: t.q, erreur: String((e as Error).message) }); } }
       return Response.json(out);
+    }
+    if (demande.adresse) return Response.json(lireAdresse(String(demande.adresse), String(demande.pays)));
+    if (demande.commande_essai) { try { return Response.json({ ordre: await commander(demande.commande_essai, true) }); } catch (e) { return Response.json({ erreur: String((e as Error).message) }); } }
+    if (demande.commander) {
+      const { data: d } = await sb.rpc("cj_a_commander", { p_id: demande.commander }); if (!d) return Response.json({ rien: true });
+      try { const ordre = await commander(d); await sb.rpc("cj_commande_note", { p_id: d.id, p_ordre: ordre }); return Response.json({ ordre }); }
+      catch (e) { const m = String((e as Error).message).slice(0, 200); await sb.rpc("cj_commande_note", { p_id: d.id, p_ordre: "", p_erreur: m }); return Response.json({ erreur: m }); }
     }
     if (demande.juger) {
       const { data: file } = await sb.rpc("cj_a_juger", { p_max: 5 }); const t0 = Date.now(); let oui = 0, non = 0, attente = 0;
@@ -97,6 +120,9 @@ Deno.serve(async (req) => {
     }
     const dv = await (await fetch("https://makcisscapital.com/data/devises.json", { signal: AbortSignal.timeout(10000) })).json(), usd = Number(dv.taux?.USD); if (!(usd > 0.5 && usd < 2)) throw new Error("taux du dollar indisponible");
     const debut = Date.now(), lignes: O[] = []; let erreurs = 0;
+    // Commandes payées chez CJ : on relève l'état et le numéro de suivi, le client le voit sur sa page
+    const { data: suivre } = await sb.rpc("cj_a_suivre");
+    for (const x of suivre ?? []) { try { const o = await cj("shopping/order/getOrderDetail?orderId=" + encodeURIComponent(x.ordre)); if (/^(UNSHIPPED|SHIPPED|DELIVERED)$/.test(String(o?.orderStatus)) || o?.trackNumber) await sb.rpc("cj_suivi_note", { p_id: x.id, p_suivi: o.trackNumber ?? "" }); } catch { erreurs++; } }
     const { data: anciens } = await sb.rpc("cj_a_verifier");
     for (const a of anciens ?? []) { if (Date.now() - debut > 40000) break; try { const e = await etudier({ pid: a.pid, titre: a.titre_original, titreFr: a.titre, categorie: a.categorie, entrepot: a.entrepot, destination: a.destination, image: a.image, listes: a.listes }, usd); if (e && !e.refus) lignes.push(e); } catch { erreurs++; } }
     // On enregistre à chaque étape : la fonction est coupée au bout de 150 secondes
