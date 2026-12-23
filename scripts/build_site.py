@@ -157,7 +157,7 @@ def page(fichier, titre, description, corps):
 <meta property="og:title" content="{titre}">
 <meta property="og:description" content="{description}">
 <meta property="og:url" content="{SITE}/{"" if fichier == "index.html" else fichier}">
-<meta property="og:image" content="{SITE}/assets/partage.png">
+<meta property="og:image" content="{SITE}/assets/partage-2.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="apple-touch-icon" href="assets/icone-180.png">
 <link rel="manifest" href="manifest.webmanifest">

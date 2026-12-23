@@ -75,7 +75,7 @@ def une_page(p, langue):
     h = h.replace("<head>", '<head>\n<base href="/">', 1).replace('<html lang="fr">', f'<html lang="{langue}"{" data-langue=\"es\"" if es else ""}>', 1)
     h = h.replace(f"{site.SITE}/produit.html", f"{site.SITE}/{fichier}").replace('href="#principal"', f'href="{fichier}#principal"')
     if images:
-        h = h.replace(f'{site.SITE}/assets/partage.png', e(next((i for i in images if i.lower().endswith((".jpg", ".jpeg"))), images[0])))  # WhatsApp ignore les images trop lourdes : une photo JPG d'abord
+        h = h.replace(f'{site.SITE}/assets/partage-2.png', e(next((i for i in images if i.lower().endswith((".jpg", ".jpeg"))), images[0])))  # WhatsApp ignore les images trop lourdes : une photo JPG d'abord
     autres = f'<link rel="alternate" hreflang="fr" href="{site.SITE}/p/{p["id"]}.html">\n<link rel="alternate" hreflang="es" href="{site.SITE}/p/{p["id"]}-es.html">\n' if p.get("es") else ""
     ld = json.dumps(donnees, ensure_ascii=False).replace("<", "\\u003c")
     h = h.replace('<meta property="og:type" content="website">', f'<meta property="og:type" content="product">\n<meta property="product:price:amount" content="{prix}">\n<meta property="product:price:currency" content="{e(p["devise"])}">', 1)
