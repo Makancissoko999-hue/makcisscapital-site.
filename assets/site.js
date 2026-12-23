@@ -194,9 +194,10 @@ try { var codeInv = new URLSearchParams(location.search).get('invite'); if (code
   } catch (e) { if (window.console) console.error(e); }
   // ---------- Page produit publique (partageable) ----------
   function sbPublic() { return window.supabase.createClient(window.MAKCISS_CONFIG.supabaseUrl, window.MAKCISS_CONFIG.supabaseAnonKey, {auth: {persistSession: false}}); }
+  function prixNet(m, d) { try { return Number(m).toLocaleString(LOC, {style: 'currency', currency: d}); } catch (e) { return Number(m).toLocaleString(LOC) + ' ' + d; } }
   function boutonsPartage(lien, texte) {
     var z = el('div', 'partage');
-    var w = el('a', 'bouton bouton-whatsapp', 'Partager sur WhatsApp'); w.href = 'https://wa.me/?text=' + encodeURIComponent(texte + ' ' + lien); w.target = '_blank'; w.rel = 'noopener'; z.appendChild(w);
+    var w = el('a', 'bouton bouton-whatsapp', 'Partager sur WhatsApp'); z.dire = function (t) { texte = t; w.href = 'https://wa.me/?text=' + encodeURIComponent(t + ' ' + lien); }; z.dire(texte); w.target = '_blank'; w.rel = 'noopener'; z.appendChild(w);
     var f = el('a', 'bouton bouton-ligne-sombre', 'Facebook'); f.href = 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(lien); f.target = '_blank'; f.rel = 'noopener'; z.appendChild(f);
     var c = el('button', 'bouton bouton-ligne-sombre', navigator.share ? 'Partager…' : 'Copier le lien'); c.type = 'button';
     c.addEventListener('click', function () { if (navigator.share) navigator.share({title: texte, url: lien}).catch(function () {}); else if (navigator.clipboard) navigator.clipboard.writeText(lien).then(function () { c.textContent = 'Lien copié'; }); });
@@ -215,7 +216,7 @@ try { var codeInv = new URLSearchParams(location.search).get('invite'); if (code
     var lp = el('label', null, 'Pays'), sel = el('select'); sel.name = 'pays'; p.pays_livraison.forEach(function (x) { var o = el('option', null, x); o.value = x; sel.appendChild(o); }); lp.appendChild(sel); f.appendChild(lp);
     var c = el('label', 'materiel-case'), k = el('input'); k.type = 'checkbox'; k.required = true; k.name = 'accord'; c.appendChild(k); c.appendChild(el('span', null, 'MAKCISS peut utiliser ces informations pour me répondre et me livrer.')); f.appendChild(c);
     var piege = champR('Site', 'site', 'text', {tabindex: -1, autocomplete: 'off'}); piege.className = 'materiel-piege'; piege.setAttribute('aria-hidden', 'true'); f.appendChild(piege);
-    var tot = el('p', 'fiche-prix'); var calc = function () { tot.textContent = 'Total : ' + (Math.max(1, +f.quantite.value || 1) * p.prix).toLocaleString(LOC, {minimumFractionDigits: 2}) + ' ' + p.devise + ', livraison comprise'; }; f.quantite.addEventListener('input', calc); f.appendChild(tot); calc(); f.appendChild(b); f.appendChild(m);
+    var tot = el('p', 'fiche-prix'); var calc = function () { tot.textContent = 'Total : ' + prixNet(Math.max(1, +f.quantite.value || 1) * p.prix, p.devise) + ', livraison comprise'; }; f.quantite.addEventListener('input', calc); f.appendChild(tot); calc(); f.appendChild(b); f.appendChild(m);
     f.addEventListener('submit', function (e) {
       e.preventDefault(); var d = {}; new FormData(f).forEach(function (v, n) { d[n] = v; }); d.accord = k.checked; d.produit = p.id; d.canal = canal; b.disabled = true; m.textContent = '';
       sb.rpc('reserver_produit', {p: d}).then(function (r) { if (r.error) { b.disabled = false; m.textContent = r.error.message; return; } var lu = new URLSearchParams(location.search).get('l') || document.documentElement.getAttribute('data-langue'); location.href = 'reservation.html' + (lu ? '?l=' + encodeURIComponent(lu) : '') + '#' + r.data; });
@@ -261,18 +262,19 @@ try { var codeInv = new URLSearchParams(location.search).get('invite'); if (code
       var info = el('div', 'fiche-info');
       info.appendChild(el('span', 'etiquette-secteur', p.categorie));
       info.appendChild(el('h1', null, p.titre));
-      info.appendChild(el('p', 'fiche-prix', Number(p.prix).toLocaleString(LOC) + ' ' + p.devise + ' / ' + p.unite));
-      if (remise(p)) { var pr = el('p', 'fiche-promo'); pr.appendChild(el('s', 'prix-barre', Number(p.prix_barre).toLocaleString(LOC) + ' ' + p.devise)); pr.appendChild(el('span', 'badge-promo en-ligne', '-' + remise(p) + ' % jusqu’au ' + new Date(p.promo_fin).toLocaleDateString(LOC))); info.appendChild(pr); }
+      info.appendChild(el('p', 'fiche-prix', prixNet(p.prix, p.devise) + (!p.unite || /^(pi[èe]ce|unité)s?$/i.test(p.unite) ? '' : ' / ' + p.unite)));
+      if (remise(p)) { var pr = el('p', 'fiche-promo'); pr.appendChild(el('s', 'prix-barre', prixNet(p.prix_barre, p.devise))); pr.appendChild(el('span', 'badge-promo en-ligne', '-' + remise(p) + ' % jusqu’au ' + new Date(p.promo_fin).toLocaleDateString(LOC))); info.appendChild(pr); }
       var vend = el('a', 'fiche-vendeur'); vend.href = 'boutique.html?v=' + p.vendeur_id;
       vend.appendChild(el('strong', null, '✓ ' + (p.vendeur_affiche || 'Vendeur vérifié')));
-      vend.appendChild(el('span', null, [p.vendeur_pays, p.vendeur_nb_avis ? '★ ' + Number(p.vendeur_note).toFixed(1) + ' (' + p.vendeur_nb_avis + ' avis)' : 'Nouveau vendeur', 'Voir sa boutique ›'].filter(Boolean).join(' · ')));
+      var dv = el('span'); [p.vendeur_pays, p.vendeur_nb_avis ? '★ ' + Number(p.vendeur_note).toFixed(1) + ' (' + p.vendeur_nb_avis + ' avis)' : 'Nouveau vendeur', 'Voir sa boutique ›'].filter(Boolean).forEach(function (x, i) { if (i) dv.appendChild(document.createTextNode(' · ')); dv.appendChild(el('span', null, x)); }); vend.appendChild(dv);
       info.appendChild(vend);
       if (p.pays_livraison && p.pays_livraison.length) info.appendChild(el('p', 'meta', 'Livraison : ' + p.pays_livraison.join(', ')));
       if (p.stock_disponible != null) info.appendChild(el('p', 'meta', p.stock_disponible > 0 ? p.stock_disponible + ' disponibles' : 'Rupture de stock'));
       var moyens = el('p', 'meta'); info.appendChild(moyens);
       sbf.rpc('moyens_vendeur', {p_vendeur: p.vendeur_id}).then(function (r) { if (r.data && r.data.length) moyens.textContent = 'Paiement accepté : ' + r.data.join(', ') + ' (directement au vendeur)'; });
+      var partage = boutonsPartage(fiche.getAttribute('data-id') ? location.origin + location.pathname : location.origin + '/produit.html?id=' + p.id, p.titre + ', ' + prixNet(p.prix, p.devise) + ' sur MAKCISS CAPITAL');
       var desc = el('p', 'fiche-description', p.description || ''); if (p.description) info.appendChild(desc);
-      var lg = window.MakLangue && window.MakLangue.langue; if (lg === 'es') sbf.rpc('produit_traduit', {p_id: p.id, p_langue: lg}).then(function (r) { if (!r.data) return; info.querySelector('h1').textContent = r.data.titre; document.title = r.data.titre + ' — MAKCISS CAPITAL'; desc.textContent = r.data.description + '\n\nEnvío incluido a España. Tienes 14 días desde la recepción para cambiar de opinión.'; });
+      var lg = window.MakLangue && window.MakLangue.langue; if (lg === 'es') sbf.rpc('produit_traduit', {p_id: p.id, p_langue: lg}).then(function (r) { if (!r.data) return; partage.dire(r.data.titre + ', ' + prixNet(p.prix, p.devise) + ' en MAKCISS CAPITAL'); info.querySelector('h1').textContent = r.data.titre; document.title = r.data.titre + ' — MAKCISS CAPITAL'; desc.textContent = r.data.description + '\n\nEnvío incluido a España. Tienes 14 días desde la recepción para cambiar de opinión.'; });
       var canal = new URLSearchParams(location.search).get('s') || 'site'; if (canal !== 'site') sbf.rpc('visite_canal', {p_produit: p.id, p_canal: canal}).then(function () {});
       var actions = el('div', 'boutons');
       // Produit vendu par MAKCISS : réservation sans compte, rien à payer avant l'accord
@@ -281,7 +283,7 @@ try { var codeInv = new URLSearchParams(location.search).get('invite'); if (code
       var ecr = el('a', 'bouton bouton-indigo', 'Écrire au vendeur'); ecr.href = 'app.html#produit/' + p.id; actions.appendChild(ecr);
       info.appendChild(actions);
       var garantie = el('p', 'aide-publique', 'Vous payez le vendeur directement. MAKCISS CAPITAL ne garde jamais votre argent. Livraison confirmée par une photo du livreur.'); garantie.id = 'garantie'; info.appendChild(garantie);
-      info.appendChild(boutonsPartage(fiche.getAttribute('data-id') ? location.origin + location.pathname : location.origin + '/produit.html?id=' + p.id, p.titre + ' — ' + Number(p.prix).toLocaleString(LOC) + ' ' + p.devise + ' sur MAKCISS CAPITAL'));
+      info.appendChild(partage);
       var bloc = el('div', 'fiche-grille'); bloc.appendChild(gal); bloc.appendChild(info); fiche.appendChild(bloc);
     });
   }
