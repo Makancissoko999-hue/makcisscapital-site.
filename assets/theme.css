@@ -731,3 +731,6 @@ main:has(.assist){padding-bottom:0}
 .rien-a-faire svg{width:1.2rem;height:1.2rem;color:var(--accent)}
 .sect-vide[data-onglet="tableau"]{display:none!important}
 .tableau-prive .carte.sect-vide{display:none!important}
+
+.chaine{list-style:none;margin:0;padding:0;display:grid;gap:.25rem}.chaine-etape{display:grid;grid-template-columns:2rem 1fr auto;gap:.7rem;align-items:center;padding:.55rem 0;border-bottom:1px solid #E6E8F0}.chaine-etape small{display:block}
+.chaine-num{display:grid;place-items:center;width:2rem;height:2rem;border-radius:50%;background:#1B2150;color:#fff;font-weight:700}.chaine-num svg{width:16px;height:16px}.chaine-etape.zero .chaine-num{background:#EEF0F6;color:#1B2150}.chaine-etape.stop{background:#F5F6FA;border-radius:12px;padding-inline:.5rem;border-bottom:0;box-shadow:inset 0 0 0 1.5px #1B2150}.chaine-nb{font-size:1.1rem;font-variant-numeric:tabular-nums}

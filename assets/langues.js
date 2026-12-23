@@ -2,6 +2,14 @@
 // La langue du téléphone est détectée ; le choix du visiteur est gardé. Les textes non traduits restent en français.
 (function () {
   var T = [
+    ['Nos produits, livrés chez vous.', 'Nuestros productos, en tu casa.', 'Our products, delivered to you.'],
+    ['Le prix comprend la livraison. Réservez sans compte et sans payer maintenant : nous confirmons d’abord que le produit est disponible.', 'El precio incluye el envío. Reserva sin cuenta y sin pagar ahora: primero confirmamos que el producto está disponible.', 'The price includes delivery. Reserve without an account and without paying now: we first confirm the product is available.'],
+    ['Bienvenue sur MAKCISS CAPITAL', 'Bienvenido a MAKCISS CAPITAL', 'Welcome to MAKCISS CAPITAL'],
+    ['Tout le marché vous attend', 'Todo el mercado te espera', 'The whole market awaits you'],
+    ['Chercher parmi tous les produits, par catégorie et par pays', 'Busca entre todos los productos, por categoría y país', 'Search all products, by category and country'],
+    ['Acheter à des vendeurs dont l’identité est vérifiée', 'Compra a vendedores con identidad verificada', 'Buy from sellers whose identity is verified'],
+    ['Discuter, commander et payer le vendeur directement', 'Habla, pide y paga directamente al vendedor', 'Chat, order and pay the seller directly'],
+    ['Suivre la livraison jusqu’à la photo de remise', 'Sigue la entrega hasta la foto final', 'Track delivery until the handover photo'],
     // Petit commerce
     ["Bientôt disponible dans votre pays", "Pronto disponible en su país", "Coming soon to your country"],
     ["Le paiement n’est pas encore ouvert pour ce pays. Dites-nous que ce produit vous intéresse : nous vous écrirons.", "El pago aún no está abierto para este país. Díganos que le interesa este producto y le escribiremos.", "Payment is not open for this country yet. Tell us you are interested and we will write to you."],

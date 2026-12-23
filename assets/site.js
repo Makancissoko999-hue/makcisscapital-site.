@@ -197,6 +197,15 @@ try { var codeInv = new URLSearchParams(location.search).get('invite'); if (code
   function prixNet(m, d) { try { return Number(m).toLocaleString(LOC, {style: 'currency', currency: d}); } catch (e) { return Number(m).toLocaleString(LOC) + ' ' + d; } }
   // Titre du produit dans la langue du client, quand la traduction existe ; et morceaux séparés pour être traduits un par un
   function titreLangue(sb, p) { var h = el('h3', null, p.titre), lg = window.MakLangue && window.MakLangue.langue; if (lg === 'es') sb.rpc('produit_traduit', {p_id: p.id, p_langue: lg}).then(function (r) { if (r.data && r.data.titre) h.textContent = r.data.titre; }); return h; }
+  // Carte d'un vrai produit, partagée par la boutique et le catalogue ; les produits livrés dans le pays du client passent devant
+  function carteVraie(sb, p) {
+    var carte = el('a', 'carte-produit'), img = el('div', 'carte-produit-image'), corps = el('div', 'carte-produit-corps'); carte.href = 'produit.html?id=' + p.id;
+    if (p.photos && p.photos[0]) img.style.backgroundImage = 'url("' + sb.storage.from('produits').getPublicUrl(p.photos[0]).data.publicUrl + '")'; else img.textContent = 'Pas de photo';
+    corps.appendChild(titreLangue(sb, p)); corps.appendChild(el('p', 'prix', prixUnite(p)));
+    if (p.pays_livraison && p.pays_livraison.length) corps.appendChild(el('p', 'meta', 'Livre : ' + p.pays_livraison.join(', ')));
+    carte.appendChild(img); carte.appendChild(corps); return carte;
+  }
+  function chezMoiDabord(l) { var chez = LOC === 'fr-FR' ? 'France' : 'Espagne', la = function (x) { return (x.pays_livraison || []).indexOf(chez) >= 0 ? 0 : 1; }; return l.sort(function (x, y) { return la(x) - la(y); }); }
   function morceaux(classe, liste) { var z = el('p', classe); liste.filter(Boolean).forEach(function (x, i) { if (i) z.appendChild(document.createTextNode(' · ')); z.appendChild(el('span', null, x)); }); return z; }
   function prixUnite(x) { return prixNet(x.prix, x.devise) + (!x.unite || /^(pi[èe]ce|unité)s?$/i.test(x.unite) ? '' : ' / ' + x.unite); }
   function boutonsPartage(lien, texte) {
@@ -306,7 +315,7 @@ try { var codeInv = new URLSearchParams(location.search).get('invite'); if (code
     var sbb = sbPublic(), idv = new URLSearchParams(location.search).get('v'), gb = document.getElementById('boutique-grille');
     if (!idv || !/^[0-9a-f-]{36}$/.test(idv)) boutique.innerHTML = '<p class="radar-etat">Boutique introuvable.</p>';
     else sbb.from('produits').select('id,titre,prix,prix_barre,devise,unite,photos,categorie,pays_livraison,vendeur_affiche,vendeur_pays,vendeur_note,vendeur_nb_avis').eq('vendeur_id', idv).eq('statut', 'publie').order('cree_le', {ascending: false}).limit(120).then(function (res) {
-      var chez = LOC === 'fr-FR' ? 'France' : 'Espagne', l = (res.data || []).sort(function (x, y) { return (y.pays_livraison || []).indexOf(chez) >= 0 ? ((x.pays_livraison || []).indexOf(chez) >= 0 ? 0 : 1) : ((x.pays_livraison || []).indexOf(chez) >= 0 ? -1 : 0); }); boutique.innerHTML = '';
+      var l = chezMoiDabord(res.data || []); boutique.innerHTML = '';
       if (!l.length) { boutique.appendChild(el('p', 'radar-etat', 'Cette boutique prépare ses premiers produits.')); var jc = el('a', 'bouton bouton-plein', 'Dites-nous ce que vous cherchez'); jc.href = 'je-cherche.html'; boutique.appendChild(jc); return; }
       var v = l[0]; document.title = (v.vendeur_affiche || 'Boutique') + ' — MAKCISS CAPITAL';
       var tete = el('div', 'boutique-tete');
@@ -315,17 +324,7 @@ try { var codeInv = new URLSearchParams(location.search).get('invite'); if (code
       t.appendChild(morceaux('meta', ['✓ Vendeur vérifié', v.vendeur_pays, v.vendeur_nb_avis ? '★ ' + Number(v.vendeur_note).toFixed(1) + ' (' + v.vendeur_nb_avis + ' avis)' : null, l.length + ' produit' + (l.length > 1 ? 's' : '')]));
       t.appendChild(boutonsPartage(location.origin + '/boutique.html?v=' + idv, LOC === 'es-ES' ? 'Descubre la tienda ' + (v.vendeur_affiche || '') + ' en MAKCISS CAPITAL' : 'Découvrez la boutique ' + (v.vendeur_affiche || '') + ' sur MAKCISS CAPITAL'));
       tete.appendChild(t); boutique.appendChild(tete);
-      l.forEach(function (p) {
-        var carte = el('a', 'carte-produit'); carte.href = 'produit.html?id=' + p.id;
-        var img = el('div', 'carte-produit-image');
-        if (p.photos && p.photos[0]) img.style.backgroundImage = 'url("' + sbb.storage.from('produits').getPublicUrl(p.photos[0]).data.publicUrl + '")'; else img.textContent = 'Pas de photo';
-        carte.appendChild(img);
-        var corps = el('div', 'carte-produit-corps');
-        corps.appendChild(titreLangue(sbb, p));
-        corps.appendChild(el('p', 'prix', prixUnite(p)));
-        if (p.pays_livraison && p.pays_livraison.length) corps.appendChild(el('p', 'meta', 'Livre : ' + p.pays_livraison.join(', ')));
-        carte.appendChild(corps); gb.appendChild(carte);
-      });
+      l.forEach(function (p) { gb.appendChild(carteVraie(sbb, p)); });
     });
   }
 
@@ -536,7 +535,13 @@ try { var codeInv = new URLSearchParams(location.search).get('invite'); if (code
   try {
   var uneCat = document.getElementById('cat-une');
   if (uneCat && window.MakUne && window.supabase && window.MAKCISS_CONFIG) uneCat.appendChild(window.MakUne(sbPublic(), false));
-  var vit = document.getElementById('vitrine');
+  var vit = document.getElementById('vitrine'), vrais = document.getElementById('vrais-produits');
+  if (vrais && window.supabase && window.MAKCISS_CONFIG) {
+    var sbV = sbPublic(), montrer = function () { var x = document.getElementById('exemples'); if (x) x.hidden = false; };
+    sbV.from('produits').select('id,titre,prix,devise,unite,photos,pays_livraison').eq('statut', 'publie').order('cree_le', {ascending: false}).limit(60).then(function (r) {
+      var l = chezMoiDabord(r.data || []); vrais.innerHTML = ''; l.forEach(function (p) { vrais.appendChild(carteVraie(sbV, p)); }); if (l.length < 6) montrer();
+    }, montrer);
+  }
   if (vit) {
     var MOT = 'https://makcisscapital-site.makancissoko999.workers.dev';
     var cSel = document.getElementById('cat-categorie'), cTxt = document.getElementById('cat-texte');
@@ -582,19 +587,6 @@ try { var codeInv = new URLSearchParams(location.search).get('invite'); if (code
       if (vit.hasAttribute('data-apercu')) {
         var zA = vit.querySelector('.rangees'); zA.innerHTML = '';
         var nA = rangee('Nouveautés', (d.nouveautes || []).slice(0, 10)); if (nA) zA.appendChild(nA);
-        // Les vrais produits des vendeurs passent devant les exemples dès qu'ils sont publiés
-        if (nA && window.supabase && window.MAKCISS_CONFIG) {
-          var sbN = sbPublic();
-          sbN.from('produits').select('id,titre,prix,devise,photos,vendeur_pays').eq('statut', 'publie').order('cree_le', {ascending: false}).limit(10).then(function (r) {
-            var pisteN = nA.querySelector('.rangee-piste');
-            (r.data || []).slice().reverse().forEach(function (p) {
-              var c = el('a', 'v-carte'); c.href = 'produit.html?id=' + p.id; c.style.textDecoration = 'none';
-              if (p.photos && p.photos[0]) { var im = document.createElement('img'); im.alt = ''; im.loading = 'lazy'; im.src = sbN.storage.from('produits').getPublicUrl(p.photos[0]).data.publicUrl; c.appendChild(im); }
-              var t = el('span', 'v-texte'); t.appendChild(el('strong', null, p.titre)); if (p.vendeur_pays) t.appendChild(el('span', 'v-lieu', p.vendeur_pays));
-              t.appendChild(el('span', 'v-prix', prixNet(p.prix, p.devise))); c.appendChild(t); pisteN.insertBefore(c, pisteN.firstChild);
-            });
-          });
-        }
         return;
       }
       // À la une : carrousel qui défile tout seul

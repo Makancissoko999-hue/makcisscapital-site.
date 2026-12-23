@@ -4028,6 +4028,25 @@ function blocAgents(aller) {
   }
   charger(); return z;
 }
+// La chaîne : du produit trouvé à l'argent reçu. Chaque étape montre qui travaille, ce qui est fait, ce qui attend et ce qui dépend du fondateur.
+function blocChaine(aller) {
+  const z = h('div', {class: 'carte pile', id: idSection('La chaîne des agents')}, h('p', {class: 'meta'}, 'Chargement…')), nb = v => Number(v || 0).toLocaleString(LOC), quand = t => t ? new Date(t).toLocaleString(LOC, {dateStyle: 'short', timeStyle: 'short'}) : '';
+  const etape = (x, i, suite) => { const vide = !x.fait, stop = vide && suite[i - 1] && suite[i - 1].fait > 0;
+    return h('li', {class: 'chaine-etape' + (vide ? ' zero' : '') + (stop ? ' stop' : '')}, h('span', {class: 'chaine-num'}, vide ? String(i + 1) : iconePro('ok')),
+      h('span', {}, h('strong', {}, x.nom), h('small', {class: 'meta'}, x.vous && x.attente ? 'Attend votre décision : ' + nb(x.attente) : x.agent + (x.attente ? ' · ' + nb(x.attente) + ' en attente' : '') + (x.quand ? ' · passé le ' + quand(x.quand) : ''))), h('strong', {class: 'chaine-nb'}, nb(x.fait))); };
+  async function charger() {
+    const {data: d, error} = await sb.rpc('chaine_fondateur'); if (error) return z.replaceChildren(alerte(erreurLisible(error))); if (!d) return marquerVide(z);
+    const liste = l => h('ol', {class: 'chaine'}, l.map(etape));
+    z.replaceChildren(h('div', {class: 'bloc-tete'}, h('h2', {}, iconePro('actualiser'), 'La chaîne des agents'), h('span', {class: 'pastille-resume'}, d.auto ? 'Automatique' : 'En pause')),
+      h('p', {class: 'aide'}, 'En 24 heures : ' + nb(d.jour.trouves) + ' produit(s) trouvé(s), ' + nb(d.jour.juges) + ' contrôlé(s), ' + nb(d.jour.publies) + ' mis en vente. La limite est de ' + d.par_jour + ' par jour.'),
+      h('h3', {}, 'Vendre nos produits'), liste(d.vente),
+      h('div', {class: 'actions'}, h('button', {type: 'button', class: 'bouton bouton-petit bouton-plein', onclick: () => aller('Ventes et publicités')}, iconePro('porte-voix'), 'Partager une publicité'), h('button', {type: 'button', class: 'bouton bouton-petit', onclick: () => aller('Produits CJ (vente sans stock)')}, iconePro('colis'), 'Voir ou retirer un produit')),
+      h('details', {}, h('summary', {}, 'Gagner une commission'), liste(d.commission)),
+      h('details', {}, h('summary', {}, 'Ce que les agents se disent'), ...(d.journal.length ? d.journal.map(x => h('div', {class: 'entreprise-agent'}, h('strong', {}, x.de + ' → ' + x.vers), h('span', {}, x.fait), h('span', {class: 'meta'}, quand(x.le)))) : [h('p', {class: 'meta'}, 'Rien encore.')])),
+      h('button', {type: 'button', class: 'bouton', onclick: async e => { if (!confirm(d.auto ? 'Arrêter la mise en vente automatique ? Les produits déjà en vente restent.' : 'Laisser les agents mettre des produits en vente tout seuls ?')) return; const b = e.currentTarget; b.disabled = true; const {error: er} = await sb.rpc('regler_publication_auto', {p_oui: !d.auto}); b.disabled = false; if (er) return toast(erreurLisible(er)); toast('Fait'); charger(); }}, iconePro(d.auto ? 'cadenas' : 'ok'), d.auto ? 'Mettre la publication en pause' : 'Relancer la publication automatique'));
+  }
+  charger(); return z;
+}
 // Finances : 1 020 ventes payées par semaine. Une commande en attente, annulée ou d'essai ne compte pas.
 function blocFinances() {
   const z = h('div', {class: 'carte pile', id: idSection('Mes finances')}, h('p', {class: 'meta'}, 'Chargement…')), e = v => argent(v, 'EUR'), nb = v => Number(v || 0).toLocaleString(LOC);
@@ -4216,7 +4235,7 @@ function blocAides() {
   };
   charger(); return z;
 }
-const SECTION_COURTE = {agents: 'Mes 1000 agents', finances: 'Mes finances', resultats: 'Résultats des agents', mission: 'Mission 1020 ventes', caisse: 'Caisse : tout ce qui passe', tournee: 'Ma tournée des commerces', radars: 'Radars VIP', entreprise: 'Mon entreprise', ventes: 'Ventes et publicités', cj: 'Produits CJ (vente sans stock)', besoins: 'Ce que les gens cherchent', aides: 'Aides demandées', assistance: 'Assistance : questions des membres', confiance: 'Confiance des comptes', entreprises: 'Entreprises à vérifier', revenus: 'Centre des revenus (sans stock)', tvmembres: 'Vidéos MAXIS TV à valider', signalements: 'Signalements', videos: 'Vidéos et affiches de l’IA', materiel: 'Matériel confié : trouver l’acheteur', prospection: 'Prospection : commerces et livraison', boutiques: 'Boutiques partenaires (vente sans stock)', negociateur: 'Affaires du Négociateur', argent: 'Argent', identites: 'Identités à contrôler', produits: 'Produits à valider', agents: 'Agents'};
+const SECTION_COURTE = {chaine: 'La chaîne des agents', agents: 'Mes 1000 agents', finances: 'Mes finances', resultats: 'Résultats des agents', mission: 'Mission 1020 ventes', caisse: 'Caisse : tout ce qui passe', tournee: 'Ma tournée des commerces', radars: 'Radars VIP', entreprise: 'Mon entreprise', ventes: 'Ventes et publicités', cj: 'Produits CJ (vente sans stock)', besoins: 'Ce que les gens cherchent', aides: 'Aides demandées', assistance: 'Assistance : questions des membres', confiance: 'Confiance des comptes', entreprises: 'Entreprises à vérifier', revenus: 'Centre des revenus (sans stock)', tvmembres: 'Vidéos MAXIS TV à valider', signalements: 'Signalements', videos: 'Vidéos et affiches de l’IA', materiel: 'Matériel confié : trouver l’acheteur', prospection: 'Prospection : commerces et livraison', boutiques: 'Boutiques partenaires (vente sans stock)', negociateur: 'Affaires du Négociateur', argent: 'Argent', identites: 'Identités à contrôler', produits: 'Produits à valider', agents: 'Agents'};
 const idSection = t => 'sect-' + t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
 // ---------- Vidéos et affiches fabriquées par l'IA : le fondateur publie en un toucher ----------
@@ -4314,7 +4333,7 @@ function blocCJ() {
     return h('article', {class: 'cj-produit'}, p.image ? h('img', {src: p.image, alt: '', loading: 'lazy'}) : h('span', {class: 'cj-vide'}, iconePro('image')),
       h('div', {class: 'pile'}, p.statut === 'publie' ? h('strong', {}, p.titre) : titre, p.variante ? h('p', {class: 'meta'}, 'Modèle : ' + p.variante) : null, (p.photos || []).length > 1 || p.description ? h('details', {}, h('summary', {}, 'Photos et description'), h('div', {class: 'cj-photos'}, (p.photos || []).map(x => h('img', {src: photoPublique(x), alt: '', loading: 'lazy'}))), p.description ? h('p', {style: 'white-space:pre-line'}, p.description) : h('p', {class: 'meta'}, 'La description en français arrive au prochain passage de l’agent.')) : null,
         h('ul', {class: 'cj-compte'}, h('li', {}, h('span', {}, 'Vous payez (produit + transport)'), h('strong', {}, eur(p.cout_eur))), p.statut === 'publie' ? null : h('li', {}, h('span', {}, 'Le client paie'), prix), p.statut === 'publie' ? null : h('li', {}, h('span', {}, 'Il reste, TVA enlevée'), reste)),
-        h('p', {class: 'meta'}, 'Stock ' + ({ES: 'Espagne', FR: 'France', DE: 'Allemagne'}[p.entrepot] || p.entrepot) + ' : ' + p.stock + ' · livré en ' + ({ES: 'Espagne', FR: 'France'}[p.destination] || p.destination) + (p.delai ? ' en ' + p.delai + ' jours' : '')), m,
+        h('p', {class: 'meta'}, 'Stock ' + ({ES: 'Espagne', FR: 'France', DE: 'Allemagne', PL: 'Pologne'}[p.entrepot] || p.entrepot) + ' : ' + p.stock + ' · livré en ' + ({ES: 'Espagne', FR: 'France'}[p.destination] || p.destination) + (p.delai ? ' en ' + p.delai + ' jours' : '')), m,
         h('div', {class: 'actions'}, p.statut === 'publie' ? h('a', {class: 'bouton bouton-petit', href: 'produit.html?id=' + p.produit_id, target: '_blank', rel: 'noopener'}, iconePro('oeil'), 'Voir') : h('button', {type: 'button', class: 'bouton bouton-petit bouton-plein', onclick: async () => {
             if (!confirm('Mettre en vente à ' + eur(Number(prix.value)) + ' ?')) return;
             const {error} = await sb.rpc('cj_publier', {p_pid: p.pid, p_titre: titre.value, p_prix: Number(prix.value)}); if (error) return m.replaceChildren(alerte(erreurLisible(error))); toast('Produit en vente'); charger();
@@ -4332,7 +4351,7 @@ function blocCJ() {
         try { const t = (await navigator.clipboard.readText()).trim(); if (t.length < 20) return m.replaceChildren(alerte('Ce n’est pas la clé. Retournez dans CJ et touchez les deux carrés.')); cle.value = t; e.target.closest('form').requestSubmit(); }
         catch (x) { cle.focus(); m.replaceChildren(alerte('Votre téléphone bloque ce bouton : appuyez longtemps dans la case, puis touchez Coller.')); }
       }}, iconePro('liste'), 'Coller'),
-      cle, m, h('button', {type: 'submit', class: 'bouton bouton-petit'}, iconePro('cle'), 'Donner la clé à l’agent'), h('p', {class: 'aide'}, 'La clé est gardée chiffrée et ne s’affiche plus jamais. Ne l’envoyez à personne, même pas dans un message à Claude. L’agent cherche seulement : il n’achète rien et ne paie rien.'));
+      cle, m, h('button', {type: 'submit', class: 'bouton bouton-petit'}, iconePro('cle'), 'Donner la clé à l’agent'), h('p', {class: 'aide'}, 'La clé est gardée chiffrée et ne s’affiche plus jamais. Ne l’envoyez à personne, même pas dans un message à Claude. Les agents cherchent et mettent en vente ; ils n’achètent rien et ne paient rien.'));
   }
   charger(); return z;
 }
@@ -4663,7 +4682,7 @@ async function vuePrive(cible) {
     barrePrive, introOnglet, sommaire,
     h('section', {class: 'sect-prive tableau-prive', 'data-onglet': 'tableau'},
       h('div', {class: 'carte pile bloc-acces'}, h('div', {class: 'bloc-tete'}, h('h2', {}, iconePro('boussole'), 'Accès rapide')), raccourcis),
-      blocFinances(), blocAgents(t => allerSection(t)), blocPerformances(), blocMission(t => allerSection(t)), blocCaisse(), blocEntreprise(t => allerSection(t)), blocPlan(t => allerSection(t)), blocPlateformes(() => allerSection('Centre des revenus (sans stock)')), aFaire, blocChemin(t => allerSection(t)), blocEquipe(),
+      blocChaine(t => allerSection(t)), blocFinances(), blocAgents(t => allerSection(t)), blocPerformances(), blocMission(t => allerSection(t)), blocCaisse(), blocEntreprise(t => allerSection(t)), blocPlan(t => allerSection(t)), blocPlateformes(() => allerSection('Centre des revenus (sans stock)')), aFaire, blocChemin(t => allerSection(t)), blocEquipe(),
       vueEnsemble, missionsJour, blocEnvoiEmails(), blocBudgetIA(), blocPush(),
       h('p', {class: 'meta note-prive'}, iconePro('cadenas'), 'Visible par vous seul : la base refuse ces données à tout autre compte.')),
     ...section('Centre de contrôle', 'agents', centreControle()),

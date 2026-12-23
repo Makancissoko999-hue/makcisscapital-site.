@@ -405,8 +405,8 @@ f"""<section class="heros heros-sobre heros-pro heros-catalogue">
   <div class="contenu">
     <div>
       <p class="sur-titre">{pro("globe", 18)} Bienvenue sur MAKCISS CAPITAL</p>
-      <h1>Un aperçu du marché mondial.</h1>
-      <p class="chapeau">Voici quelques produits du marché. Créez votre compte gratuit pour tout voir : tous les produits, la recherche, les vendeurs vérifiés, la commande et la livraison suivie.</p>
+      <h1>Nos produits, livrés chez vous.</h1>
+      <p class="chapeau">Le prix comprend la livraison. Réservez sans compte et sans payer maintenant : nous confirmons d’abord que le produit est disponible.</p>
       <div class="boutons boutons-heros">
         <a class="bouton bouton-blanc" href="app.html#inscription">{pro("personne", 20)} Créer mon compte gratuit</a>
         <a class="bouton bouton-contour" href="app.html">{pro("sortie", 20)} Se connecter</a>
@@ -414,12 +414,13 @@ f"""<section class="heros heros-sobre heros-pro heros-catalogue">
     </div>
   </div>
 </section>
+<section class="section"><div class="contenu"><div id="vrais-produits" class="grille-publique" aria-live="polite"></div></div></section>
 <section class="section section-une"><div class="contenu" id="cat-une"></div></section>
-<section class="section section-apercu">
+<section class="section section-apercu" id="exemples" hidden>
   <div class="contenu">
     <div id="vitrine" class="vitrine vitrine-apercu" data-apercu aria-label="Aperçu du marché">
       <div class="rangees"></div>
-      <p class="meta note-apercu">Images d’exemple : elles montrent ce que l’on trouve sur MAKCISS. Les vrais produits des vendeurs vérifiés sont dans le Marché, réservé aux membres.</p>
+      <p class="meta note-apercu">Images d’exemple : elles montrent ce que l’on trouve sur MAKCISS. Les vrais produits sont juste au-dessus.</p>
     </div>
   </div>
 </section>
