@@ -9,7 +9,7 @@ var {
     output_path = "s/rapide_%05d.avi"
     output_fin = "s/fin_%05d.avi"
     prompt = ""
-    fin = 1
+    fin = true
     seed = 7
     width = 704
     height = 1280
@@ -39,7 +39,7 @@ fn main() {
     latent = sample(start, sigmas, predict = predict, method = "lcm", rng = rng, base = base, denoise_mask = video_mask, mask_input = true)
     vite = vae_decode(tae, dit_to_vae_latents(tae, latent))
     a = video::save(output_path, {frames = vite, fps_num = fps, fps_den = 1})
-    if fin > 0 {
+    if fin {
         beau = vae_decode(vae, dit_to_vae_latents(vae, latent), tiling = vae_tiling)
         b = video::save(output_fin, {frames = beau, fps_num = fps, fps_den = 1})
     }

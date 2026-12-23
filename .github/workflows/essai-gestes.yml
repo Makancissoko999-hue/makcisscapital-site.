@@ -14,13 +14,20 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: {ref: essai-presentateur}
+      - uses: actions/cache/restore@v4
+        id: c
+        with: {path: m/sd-cli, key: moteur-gestes-43c763e8}
       - name: Moteur
+        if: steps.c.outputs.cache-hit != 'true'
         run: |
           git init -q sdc && cd sdc && git remote add o https://github.com/leejet/stable-diffusion.cpp && git fetch -q --depth 1 o 43c763e8e1ea88b6fa50a0fa32d420c58ae027ff && git checkout -q FETCH_HEAD
           git submodule update -q --init --depth 1 ggml thirdparty/libwebp thirdparty/libwebm
           cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=OFF -DGGML_AVX2=ON -DGGML_FMA=ON -DGGML_F16C=ON -DBUILD_SHARED_LIBS=OFF -DSD_BUILD_SERVER=OFF > /dev/null
           cmake --build build -j$(nproc) --target sd-cli | tail -2
           mkdir -p ../m && cp build/bin/sd-cli ../m/ && ldd ../m/sd-cli
+      - uses: actions/cache/save@v4
+        if: steps.c.outputs.cache-hit != 'true'
+        with: {path: m/sd-cli, key: moteur-gestes-43c763e8}
       - name: Le programme est-il juste ?
         run: ./m/sd-cli -M dgl --check --script presentateurs/gestes.dgl
       - name: Modèles libres
@@ -60,7 +67,7 @@ jobs:
           g = next(x for x in json.load(open('presentateurs/gestes.json')) if x['id'] == '${{ matrix.id }}')
           ImageOps.fit(Image.open(f"presentateurs/equipe/{g['qui']}.jpg").convert('RGB'), (g['l'], g['h']), Image.LANCZOS).save('visage.png')
           a = ['timeout', '-s', 'INT', '340m', './m/sd-cli', '-M', 'dgl', '--script', 'presentateurs/gestes.dgl']
-          for k, v in dict(width=g['l'], height=g['h'], frames=g['n'], seed=g['graine'], fin=g.get('fin', 1), prompt=g['invite']).items(): a += ['--dgl-arg', f'{k}={v}']
+          for k, v in dict(width=g['l'], height=g['h'], frames=g['n'], seed=g['graine'], fin='true', prompt=g['invite']).items(): a += ['--dgl-arg', f'{k}={v}']
           sys.exit(subprocess.run(a).returncode)
           P
       - uses: actions/upload-artifact@v4
