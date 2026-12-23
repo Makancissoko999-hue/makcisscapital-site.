@@ -1,0 +1,1 @@
+-- Appliqué dans Supabase : pause entre deux publications ramenée à 3 h 50 (évite de sauter un passage horaire).
