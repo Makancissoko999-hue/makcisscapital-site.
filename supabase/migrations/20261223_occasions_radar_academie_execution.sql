@@ -1,0 +1,2 @@
+-- Appliquée le 23/12/2026 (texte complet dans supabase_migrations.schema_migrations, nom occasions_radar_academie_execution).
+-- Tables occasions et methodes_occasion ; agent_occasions (cron 12,42 * * * *) : mesure, exécution, choix de méthode, radars ; travail_occasions ajouté à travail_reel.
