@@ -16,7 +16,7 @@ sys.path.insert(0, str(ICI))
 import usine_videos as U  # noqa: E402
 
 L, H, FPS = 1080, 1920, 25
-VOIX = {"lucia": ("ef_dora", "es", 1.05), "diego": ("em_alex", "es", 1.04), "aminata": ("ff_siwis", "fr-fr", 1.06), "malik": ("ff_siwis", "fr-fr", 1.06)}
+VOIX = {"lucia": ("ef_dora", "es", 1.05), "diego": ("em_alex", "es", 1.04), "aminata": ("ff_siwis", "fr-fr", 1.06), "malik": ("em_santa", "es", 1.04)}
 MOTS = {"es": {"role": "Presentadora creada con IA", "roleh": "Presentador creado con IA", "pub": "Publicidad", "fin": "Pídelo en nuestra web", "mus": "Música: "},
         "fr": {"role": "Présentatrice créée par IA", "roleh": "Présentateur créé par IA", "pub": "Publicité", "fin": "Commandez sur notre site", "mus": "Musique : "}}
 
@@ -115,7 +115,7 @@ def monter(s, sortie, faire_parler):
         plan, muet = sc["plan"], tmp / f"m{i}.mp4"
         if plan in ("face", "carte"):
             brut = tmp / f"p{i}.mp4"
-            faire_parler(s["visage"], tmp / f"v{i}.wav", brut, graine=7 + i)
+            faire_parler(ICI / "gestes" / sc["geste"] if sc.get("geste") else s["visage"], tmp / f"v{i}.wav", brut, graine=7 + i)
             # deux cadrages comme deux caméras : large, puis plus serré
             z = 1.0 if i % 2 == 0 else 1.14
             ff("-i", brut, "-vf", f"scale={round(L * z / 2) * 2}:{round(H * z / 2) * 2}:force_original_aspect_ratio=increase:flags=lanczos,crop={L}:{H}:(iw-{L})/2:(ih-{H})*0.22,unsharp=5:5:0.35,fps={FPS}", "-frames:v", n, "-c:v", "libx264", "-preset", "fast", "-crf", "16", "-pix_fmt", "yuv420p", muet)
@@ -145,7 +145,7 @@ def monter(s, sortie, faire_parler):
     d.rectangle((0, H - 200, L, H), fill=U.NUIT)
     d.text((L // 2, H - 170), MOTS[s["langue"]]["role" if s["femme"] else "roleh"], font=U.police(32), fill=(190, 196, 226), anchor="mm")
     if s.get("credit"):
-        d.text((L // 2, H - 118), MOTS[s["langue"]]["mus"] + s["credit"], font=U.police(26), fill=(150, 157, 195), anchor="mm")
+        d.text((L // 2, H - 118), MOTS[s["langue"]]["mus"] + re.sub(r"^(Música|Musique) ?: ?", "", s["credit"]), font=U.police(26), fill=(150, 157, 195), anchor="mm")
     fin.save(tmp / "fin.png")
     nf = int(2.2 * FPS)
     ff("-loop", "1", "-i", tmp / "fin.png", "-vf", "fade=t=in:st=0:d=0.25,format=yuv420p", "-frames:v", nf, "-r", FPS, "-c:v", "libx264", "-preset", "medium", "-crf", "20", tmp / "fin.mp4")

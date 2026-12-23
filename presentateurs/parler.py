@@ -77,9 +77,10 @@ def faire_parler(image, son, sortie, graine=7, crop=2.3):
     if _sdk is None:
         _sdk = StreamSDK(str(DITTO / "checkpoints/ditto_cfg/v0.4_hubert_cfg_pytorch.pkl"), str(DITTO / "checkpoints/ditto_pytorch"))
     t = time.time()
-    _sdk.setup(str(image), str(sortie), crop_scale=crop)
     audio, _ = librosa.load(str(son), sr=16000)
     n = math.ceil(len(audio) / 16000 * 25)
+    # image : tout est animé. Plan filmé (mp4) : le corps, la tête et les yeux restent ceux du plan, seules les lèvres suivent la voix
+    _sdk.setup(str(image), str(sortie), crop_scale=crop, **({"template_n_frames": n} if str(image).endswith(".mp4") else {}))
     _sdk.setup_Nd(N_d=n, ctrl_info={})
     _sdk.audio2motion_queue.put(_sdk.wav2feat.wav2feat(audio))
     _sdk.close()
