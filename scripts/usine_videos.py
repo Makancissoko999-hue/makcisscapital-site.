@@ -260,6 +260,7 @@ def carre(img, zoom=1.0, cx=0.5, cy=0.5):
 # TikTok, Instagram et Facebook posent leurs boutons à droite et leur texte sur les 400 derniers points : rien d'important là-bas
 HAUT_PHOTO, BAS_PHOTO = 430, 430 + L
 ACCROCHES = [
+    (r"tente|tienda|tenda|terreno|terrain|camping|piquet", {"fr": "Une tente qui tient bien", "es": "Tu tienda, bien sujeta"}),
     (r"tournevis|outil|clou|pince|bricol|destorn|herramient|clavo|alicate|balai|jardin|jardín|escoba", {"fr": "Tout faire soi-même ?", "es": "¿Lo arreglas tú?"}),
     (r"range|étag|etag|boîte|boite|sac|bocal|organis|rack|estante|caja|almacen|bolsa|tarro|frutero|support", {"fr": "Plus de place chez vous", "es": "Más orden en casa"}),
     (r"découp|coupe|planche|poêle|cuisine|légume|cortar|cortador|tabla|sart|cocina|verdura|cuill", {"fr": "Cuisinez plus vite", "es": "Cocina más rápido"}),
