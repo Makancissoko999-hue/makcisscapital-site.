@@ -746,8 +746,8 @@ try { var codeInv = new URLSearchParams(location.search).get('invite'); if (code
     montrer(); setTimeout(function () { if (!document.hidden && /^[0-9a-f-]{36}$/.test(jd)) sbD.rpc('dette_publique', {p_jeton: jd, p_action: 'vu'}).then(function () {}); }, 5000);
   })();
   // Radar des achats publics : choisir un secteur et un pays, voir les achats ouverts, s'inscrire (confirmation par email). Le jeton reste après le #.
-  var boiteR = document.getElementById('radar-vip');
-  if (boiteR && window.supabase && window.MAKCISS_CONFIG) (function () {
+  var boiteRadar = document.getElementById('radar-vip');
+  if (boiteRadar && window.supabase && window.MAKCISS_CONFIG) (function () {
     var q = new URLSearchParams(location.search), sbR = sbPublic(), jr = location.hash.slice(1), LR = document.documentElement.lang; if (['fr', 'es', 'en'].indexOf(LR) < 0) LR = 'fr';
     var i = LR === 'es' ? 1 : LR === 'en' ? 2 : 0, t = function (a, b, c) { return [a, b, c][i]; };
     var SEC = {'Automobile et pièces': ['Automoción y recambios', 'Vehicles and parts'], 'Électronique': ['Electrónica e informática', 'Electronics and IT'], 'Maison et mobilier': ['Hogar y mobiliario', 'Home and furniture'], 'Machines et équipements': ['Maquinaria y equipos', 'Machinery and equipment'], 'Matériaux de construction': ['Materiales de construcción', 'Building materials'], 'Agroalimentaire': ['Alimentación', 'Food'], 'Textile et mode': ['Textil y ropa', 'Textiles and clothing'], 'Agriculture et matières premières': ['Agricultura y materias primas', 'Agriculture and raw materials'], 'Cosmétiques et beauté': ['Higiene y belleza', 'Hygiene and beauty']};
@@ -756,21 +756,21 @@ try { var codeInv = new URLSearchParams(location.search).get('invite'); if (code
     var rate = function (x) { return i === 1 ? {'Écrivez un email correct': 'Escriba un email correcto', 'Lien inconnu': 'Este enlace ya no sirve', 'Le VIP n’est pas encore ouvert': 'El VIP aún no está abierto', 'Trop d’inscriptions aujourd’hui. Réessayez demain': 'Demasiadas inscripciones hoy. Inténtelo mañana'}[x] || x : x; };
     function mon(action) {
       sbR.rpc('radar_abonnement', {p_jeton: jr, p_action: action || 'lire'}).then(function (r) {
-        boiteR.textContent = ''; if (r.error) { boiteR.appendChild(el('p', null, rate(r.error.message))); return; }
+        boiteRadar.textContent = ''; if (r.error) { boiteRadar.appendChild(el('p', null, rate(r.error.message))); return; }
         var d = r.data, nom = sec(d.secteur) + ' · ' + (LR === 'es' ? d.pays.es : d.pays.fr);
-        if (d.arrete) { boiteR.appendChild(el('h2', null, t('C’est arrêté', 'Se ha detenido', 'Stopped'))); boiteR.appendChild(el('p', null, t('Vous ne recevrez plus ces alertes. Votre email est effacé.', 'No recibirá más alertas. Su email se ha borrado.', 'You will not receive these alerts any more. Your email has been erased.'))); return; }
-        if (!d.confirme) { boiteR.appendChild(el('h2', null, nom)); boiteR.appendChild(bouton(t('Confirmer mes alertes', 'Confirmar mis alertas', 'Confirm my alerts'), function () { mon('confirmer'); })); return; }
-        boiteR.appendChild(el('h2', null, t('Vos alertes sont actives', 'Sus alertas están activas', 'Your alerts are active'))); boiteR.appendChild(el('p', null, nom));
-        boiteR.appendChild(el('p', null, d.vip ? t('VIP jusqu’au ', 'VIP hasta el ', 'VIP until ') + jour(d.vip_fin.slice(0, 10)) + t(' : jusqu’à 15 achats chaque jour.', ': hasta 15 compras cada día.', ': up to 15 purchases every day.') : t('Vous recevez jusqu’à 3 achats par semaine, gratuitement.', 'Recibe hasta 3 compras por semana, gratis.', 'You receive up to 3 purchases a week, free.')));
-        if (!d.vip && d.vip_demande) boiteR.appendChild(el('p', null, t('Demande VIP reçue. Nous vous écrivons par email pour le paiement.', 'Solicitud VIP recibida. Le escribiremos por email para el pago.', 'VIP request received. We will email you about payment.')));
-        else if (!d.vip && d.offre.ouvert) boiteR.appendChild(bouton(t('Demander le VIP : ', 'Pedir el VIP: ', 'Request VIP: ') + d.offre.prix + t(' € par mois', ' € al mes', ' € a month'), function () { mon('vip'); }));
-        boiteR.appendChild(bouton(t('Arrêter et effacer mon email', 'Detener y borrar mi email', 'Stop and erase my email'), function () { mon('arreter'); }, 'bouton'));
+        if (d.arrete) { boiteRadar.appendChild(el('h2', null, t('C’est arrêté', 'Se ha detenido', 'Stopped'))); boiteRadar.appendChild(el('p', null, t('Vous ne recevrez plus ces alertes. Votre email est effacé.', 'No recibirá más alertas. Su email se ha borrado.', 'You will not receive these alerts any more. Your email has been erased.'))); return; }
+        if (!d.confirme) { boiteRadar.appendChild(el('h2', null, nom)); boiteRadar.appendChild(bouton(t('Confirmer mes alertes', 'Confirmar mis alertas', 'Confirm my alerts'), function () { mon('confirmer'); })); return; }
+        boiteRadar.appendChild(el('h2', null, t('Vos alertes sont actives', 'Sus alertas están activas', 'Your alerts are active'))); boiteRadar.appendChild(el('p', null, nom));
+        boiteRadar.appendChild(el('p', null, d.vip ? t('VIP jusqu’au ', 'VIP hasta el ', 'VIP until ') + jour(d.vip_fin.slice(0, 10)) + t(' : jusqu’à 15 achats chaque jour.', ': hasta 15 compras cada día.', ': up to 15 purchases every day.') : t('Vous recevez jusqu’à 3 achats par semaine, gratuitement.', 'Recibe hasta 3 compras por semana, gratis.', 'You receive up to 3 purchases a week, free.')));
+        if (!d.vip && d.vip_demande) boiteRadar.appendChild(el('p', null, t('Demande VIP reçue. Nous vous écrivons par email pour le paiement.', 'Solicitud VIP recibida. Le escribiremos por email para el pago.', 'VIP request received. We will email you about payment.')));
+        else if (!d.vip && d.offre.ouvert) boiteRadar.appendChild(bouton(t('Demander le VIP : ', 'Pedir el VIP: ', 'Request VIP: ') + d.offre.prix + t(' € par mois', ' € al mes', ' € a month'), function () { mon('vip'); }));
+        boiteRadar.appendChild(bouton(t('Arrêter et effacer mon email', 'Detener y borrar mi email', 'Stop and erase my email'), function () { mon('arreter'); }, 'bouton'));
       });
     }
     if (/^[0-9a-f-]{36}$/.test(jr)) { mon('lire'); return; }
     function choix(d) {
-      boiteR.textContent = ''; var f = el('form', 'materiel-form'), zone = el('div'), m = el('p'); m.setAttribute('role', 'alert');
-      boiteR.appendChild(el('p', null, d.radars + t(' radars suivent ', ' radares siguen ', ' radars follow ') + d.achats + t(' achats ouverts, jour et nuit.', ' compras abiertas, día y noche.', ' open purchases, day and night.')));
+      boiteRadar.textContent = ''; var f = el('form', 'materiel-form'), zone = el('div'), m = el('p'); m.setAttribute('role', 'alert');
+      boiteRadar.appendChild(el('p', null, d.radars + t(' radars suivent ', ' radares siguen ', ' radars follow ') + d.achats + t(' achats ouverts, jour et nuit.', ' compras abiertas, día y noche.', ' open purchases, day and night.')));
       var champ = function (lib, n) { var l = el('label', null, lib), s = el('select'); s.name = n; l.appendChild(s); s.l = l; return s; };
       var ss = champ(t('Que vendez-vous ?', '¿Qué vende?', 'What do you sell?'), 'secteur'), sp = champ(t('Où ?', '¿Dónde?', 'Where?'), 'pays');
       Object.keys(SEC).filter(function (s) { return d.liste.some(function (x) { return x.s === s; }); }).forEach(function (s) { var o = el('option', null, sec(s)); o.value = s; ss.appendChild(o); });
@@ -790,10 +790,10 @@ try { var codeInv = new URLSearchParams(location.search).get('invite'); if (code
       [ss.l, sp.l, zone, le, lc, lp, b, m].forEach(function (x) { f.appendChild(x); });
       f.appendChild(el('p', 'source', t('Gratuit : jusqu’à 3 achats par semaine. Source : avis publics officiels (TED, AchatsCanada). MAKCISS CAPITAL n’est pas une administration et ne garantit pas de gagner un marché.', 'Gratis: hasta 3 compras por semana. Fuente: anuncios públicos oficiales (TED, CanadaBuys). MAKCISS CAPITAL no es una administración y no garantiza ganar un contrato.', 'Free: up to 3 purchases a week. Source: official public notices (TED, CanadaBuys). MAKCISS CAPITAL is not a public body and does not guarantee winning a contract.')));
       f.addEventListener('submit', function (e) { e.preventDefault(); b.disabled = true; m.textContent = ''; sbR.rpc('radar_abonner', {p: {email: ie.value, secteur: ss.value, pays: sp.value, langue: LR === 'es' ? 'es' : 'fr', accord: c.checked, site: ip.value, canal: q.get('c') || 'site'}}).then(function (r) { b.disabled = false; if (r.error) { m.textContent = rate(r.error.message); return; }
-        boiteR.textContent = ''; boiteR.appendChild(el('h2', null, t('Regardez vos emails', 'Mire su email', 'Check your email'))); boiteR.appendChild(el('p', null, t('Touchez « Confirmer » dans le message que nous vous envoyons. Regardez aussi dans les indésirables.', 'Pulse «Confirmar» en el mensaje que le enviamos. Mire también en el correo no deseado.', 'Tap “Confirm” in the message we send you. Check your spam folder too.'))); boiteR.scrollIntoView({block: 'center'}); }); });
-      boiteR.appendChild(f); pays();
+        boiteRadar.textContent = ''; boiteRadar.appendChild(el('h2', null, t('Regardez vos emails', 'Mire su email', 'Check your email'))); boiteRadar.appendChild(el('p', null, t('Touchez « Confirmer » dans le message que nous vous envoyons. Regardez aussi dans les indésirables.', 'Pulse «Confirmar» en el mensaje que le enviamos. Mire también en el correo no deseado.', 'Tap “Confirm” in the message we send you. Check your spam folder too.'))); boiteRadar.scrollIntoView({block: 'center'}); }); });
+      boiteRadar.appendChild(f); pays();
     }
-    sbR.rpc('radar_public').then(function (r) { if (r.error) { boiteR.textContent = t('Réessayez dans un instant.', 'Inténtelo en un momento.', 'Try again in a moment.'); return; } choix(r.data); });
+    sbR.rpc('radar_public').then(function (r) { if (r.error) { boiteRadar.textContent = t('Réessayez dans un instant.', 'Inténtelo en un momento.', 'Try again in a moment.'); return; } choix(r.data); });
   })();
   // Accord de commission : l'entreprise lit, signe, puis reçoit l'avis officiel. Le jeton reste après le # (jamais envoyé au serveur du site).
   var boiteA = document.getElementById('accord');

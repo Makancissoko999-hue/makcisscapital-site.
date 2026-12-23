@@ -8,4 +8,10 @@
 
 Tests : `npm i @electric-sql/pglite pg` puis `node --test tests/paiement/circuit.test.mjs`. Avec `PG_TEST=postgres://…`, 40 messages simultanés sur un vrai PostgreSQL.
 
-Pas encore fait : page de paiement (création du paiement avec la référence de commande), lecture automatique de la liste du prestataire, partage de la commission avec les vendeurs, essai avec un vrai compte de test du prestataire.
+Page de paiement (construite, non déployée) :
+- `payer` crée la page Stripe. Le prix vient de la base, jamais du téléphone. Une clé réelle est refusée en mode essai, et l'inverse aussi.
+- Boutons « Payer par carte ou Bizum » dans l'application et sur la page de réservation ; invisibles tant que `paiement_mode` est absent.
+- `rapprocher` lit la liste de Stripe chaque nuit et signale les écarts.
+- Simulateur officiel : `STRIPE_MOCK=http://localhost:12111`.
+
+Pas encore fait : essai avec le vrai compte de test Stripe du propriétaire, partage de la commission avec les vendeurs, PayPal côté page de paiement.
