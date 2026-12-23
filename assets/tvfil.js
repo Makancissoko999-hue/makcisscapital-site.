@@ -1,6 +1,6 @@
-// MAXIS TV : seulement des vidéos. Celles des membres, et les nôtres avec une voix : le journal du jour,
+// MAKCISS TV : seulement des vidéos. Celles des membres, et les nôtres avec une voix : le journal du jour,
 // les produits réellement en vente, nos publicités. Aucun produit d'exemple, aucune carte fixe.
-// Utilisé par l'application (app.html#tv) et par la page publique (tv.html) : une seule MAXIS TV.
+// Utilisé par l'application (app.html#tv) et par la page publique (tv.html) : une seule MAKCISS TV.
 (function () {
   function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
   var MOTEUR = 'https://makcisscapital-site.makancissoko999.workers.dev';
@@ -29,8 +29,8 @@
     info.appendChild(plus); info.appendChild(detail);
   }
   function partager(titre, url) {
-    if (navigator.share) navigator.share({title: titre, text: titre + ' — MAXIS TV', url: url}).catch(function () {});
-    else window.open('https://wa.me/?text=' + encodeURIComponent(titre + ' — MAXIS TV ' + url), '_blank', 'noopener');
+    if (navigator.share) navigator.share({title: titre, text: titre + ' — MAKCISS TV', url: url}).catch(function () {});
+    else window.open('https://wa.me/?text=' + encodeURIComponent(titre + ' — MAKCISS TV ' + url), '_blank', 'noopener');
   }
 
   function carte(o, app) {
@@ -52,7 +52,7 @@
     } else if (o.photo) fond.style.backgroundImage = 'url("' + o.photo + '")'; else fond.appendChild(el('span', 'tv-embleme', o.embleme || '🌍'));
     c.appendChild(fond);
     var info = el('div', 'tv-infos');
-    info.appendChild(el('span', 'tv-etiquette', ETIQUETTE[o.genre] || 'MAXIS TV'));
+    info.appendChild(el('span', 'tv-etiquette', ETIQUETTE[o.genre] || 'MAKCISS TV'));
     info.appendChild(el('h3', null, o.titre));
     if (o.lignes) { var t = el('div', 'tv-taux'); o.lignes.forEach(function (l) { var r = el('div'); r.appendChild(el('span', null, l[0])); r.appendChild(el('strong', null, l[1])); t.appendChild(r); }); info.appendChild(t); }
     // Le texte reste caché : seulement le titre et la vidéo. « Plus » affiche le reste.
@@ -105,7 +105,7 @@
   }
 
 
-  // ---------- Le son de MAXIS TV : rap, drill, amapiano, afro, chansons d'amour d'artistes d'aujourd'hui ----------
+  // ---------- Le son de MAKCISS TV : rap, drill, amapiano, afro, chansons d'amour d'artistes d'aujourd'hui ----------
   // Chaque carte a son propre titre. Comme sur TikTok web, le navigateur exige UN premier toucher de l'écran :
   // dès ce premier toucher (n'importe où), la musique démarre puis change toute seule à chaque carte.
   var MUSICALES = {vitrine: 1, produit: 1, pub: 1, maison: 1, commerce: 1, opportunites: 1, achat: 1, devises: 1};

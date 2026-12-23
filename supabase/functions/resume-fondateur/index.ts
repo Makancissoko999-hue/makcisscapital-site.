@@ -60,7 +60,7 @@ Deno.serve(async (req) => {
     ${lignes.length ? `<h2 style="font-size:16px;color:${NAVY};margin:0 0 6px">À faire</h2><table width="100%" cellspacing="0" cellpadding="0">${lignes.map((l) => ligne(l[1], l[0], l[2], l[3])).join("")}</table>`
       : `<p style="font-size:16px;background:#F3F4F8;border:1px solid #E3E6EF;border-radius:12px;padding:14px;color:${NAVY}">Rien n’attend ta décision. Les agents travaillent.</p>`}
     <h2 style="font-size:16px;color:${NAVY};margin:20px 0 6px">Les dernières 24 heures</h2>
-    <p style="font-size:15px;line-height:1.8;margin:0;color:#2B3160">${r.membres_24h} nouveau(x) membre(s)<br>${r.commandes_24h} commande(s)<br>${r.actus_24h} actualité(s) publiée(s) sur MAXIS TV<br>
+    <p style="font-size:15px;line-height:1.8;margin:0;color:#2B3160">${r.membres_24h} nouveau(x) membre(s)<br>${r.commandes_24h} commande(s)<br>${r.actus_24h} actualité(s) publiée(s) sur MAKCISS TV<br>
     ${missions ? missions + "<br>" : ""}${ko.length ? "Agent(s) en panne : " + ko.join(", ") : "Tous les agents sont à l’heure"}</p>
     <p style="text-align:center;margin:24px 0 6px"><a href="https://makcisscapital.com/app.html#prive" style="background:${NAVY};color:#fff;text-decoration:none;font-weight:bold;font-size:16px;padding:13px 26px;border-radius:30px;display:inline-block">Ouvrir mon espace privé</a></p>
     <p style="font-size:12px;color:#8A90AE;text-align:center;margin-top:18px">MAKCISS CAPITAL · résumé envoyé chaque matin au fondateur seulement</p></div></div>`;

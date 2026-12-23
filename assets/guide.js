@@ -146,7 +146,7 @@
       ['roles', 'Touchez « Je vends ».', 1], ['compte', 'Créez votre compte avec votre nom, votre email et un mot de passe.'],
       ['identite', 'Montrez votre pièce d’identité et faites un selfie avec elle.'], ['attente', 'MAKCISS vérifie. Ensuite vous pouvez vendre.'],
       ['photoProduit', 'Prenez votre produit en photo, bien éclairé et en entier.'], ['prix', 'Écrivez le nom, le prix et les pays où vous livrez. Touchez « Publier mon produit ».'],
-      ['valide', 'Quand MAKCISS valide, votre produit apparaît au marché et sur votre page boutique. Publiez aussi une vidéo sur MAXIS TV.'],
+      ['valide', 'Quand MAKCISS valide, votre produit apparaît au marché et sur votre page boutique. Publiez aussi une vidéo sur MAKCISS TV.'],
       ['nouvelleCommande', 'Quand un acheteur cherche ce que vous vendez, MAKCISS vous le présente : vous recevez une notification.'],
       ['nouvelleCommande', 'Le client vous a payé : regardez votre compte, puis touchez « J’ai bien reçu ».'], ['discuter', 'Parlez au client pour préparer la livraison.'],
       ['livraison', 'Envoyez le colis et touchez « J’ai envoyé le colis ».']]},

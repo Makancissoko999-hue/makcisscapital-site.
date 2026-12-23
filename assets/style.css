@@ -501,7 +501,7 @@ div.appel{background:var(--degrade-nuit);border-radius:2rem;box-shadow:var(--omb
 @keyframes monte{from{transform:translateY(120%);opacity:0}}
 @media (prefers-reduced-motion:reduce){.bandeau-installer{animation:none}}
 
-/* MAXIS TV publique */
+/* MAKCISS TV publique */
 .section-tv{background:#0B1230;padding-top:2rem;min-height:80vh}
 .tv-tete{display:flex;justify-content:space-between;align-items:center;gap:1rem;margin-bottom:1.2rem}
 .tv-tete h1{color:#fff;font-size:clamp(1.8rem,5vw,2.6rem);background:linear-gradient(90deg,#FFC93C,#FF6B4A,#8F7CFF);-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -517,7 +517,7 @@ div.appel{background:var(--degrade-nuit);border-radius:2rem;box-shadow:var(--omb
 .tv-bouton{width:3rem;height:3rem;border-radius:50%;border:0;background:rgba(255,255,255,.18);color:#fff;font-size:1.3rem;display:grid;place-items:center;cursor:pointer;text-decoration:none;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
 .tv-vues{color:#fff;font-size:.75rem;text-align:center;max-width:3.5rem}
 
-/* MAXIS TV : cartes image animées (actualités, publicités, devises) */
+/* MAKCISS TV : cartes image animées (actualités, publicités, devises) */
 .tv-carte-image{background:#0B1230}
 .tv-fond{position:absolute;inset:0;background-size:cover;background-position:center;animation:tv-zoom 14s ease-in-out infinite alternate;display:grid;place-items:center}
 .tv-commerce .tv-fond,.tv-devises .tv-fond{background:radial-gradient(circle at 30% 20%,#3B4BD8 0,#0B1230 60%),#0B1230;animation:none}
@@ -696,7 +696,7 @@ body:not(.cat-mode-vitrine) #vitrine{display:none}
 .rangee-chez-vous .rangee-tete h2{color:#2FD3A0}
 .v-chez-vous{font-size:.74rem;color:#D6DAF0;font-weight:600}
 
-/* MAXIS TV : bouton du son de la chaîne (voix pour les actualités, musique pour les produits) */
+/* MAKCISS TV : bouton du son de la chaîne (voix pour les actualités, musique pour les produits) */
 .tv-antenne{position:fixed;z-index:30;right:1rem;bottom:calc(1rem + env(safe-area-inset-bottom,0px));border:0;border-radius:999px;padding:.8rem 1.1rem;font:inherit;font-weight:800;background:#0E1433;color:#fff;box-shadow:0 12px 30px -10px rgba(0,0,0,.6);cursor:pointer}
 .tv-antenne.actif{background:#FFB81C;color:#0E1433}
 .tv-antenne:focus-visible{outline:3px solid #FFB81C;outline-offset:3px}
@@ -705,11 +705,11 @@ body:not(.cat-mode-vitrine) #vitrine{display:none}
 .tuile-portefeuille.ok .prix{color:#1E7A4E}.tuile-portefeuille.alerte .prix{color:#C0392B}.a-confirmer{border-left:4px solid #FFB81C}.consignes-paiement{background:#F6F7FB}
 .compte-reception.a-relier{border:2px solid #FFB81C}.compte-reception.relie{border-left:4px solid #1E7A4E}.liste-comptes{margin:.4rem 0 .6rem;padding-left:1.1rem}.compte-reception summary,details.carte summary{cursor:pointer;font-weight:700;color:var(--indigo)}
 
-/* Vidéos de l'IA dans MAXIS TV : le texte est déjà dans la vidéo */
+/* Vidéos de l'IA dans MAKCISS TV : le texte est déjà dans la vidéo */
 .tv-fond-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .tv-carte-video-ia .tv-fond{animation:none}
 .tv-carte-video-ia .tv-infos{display:none}
-/* MAXIS TV : titre seul, « Plus » pour le reste ; actions en icônes au trait avec libellé */
+/* MAKCISS TV : titre seul, « Plus » pour le reste ; actions en icônes au trait avec libellé */
 .tv-plus{justify-self:start;background:none!important;border:0;padding:0;color:#fff!important;font:inherit;font-size:.85rem;font-weight:700;opacity:.85;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .tv-detail p{font-size:.9rem;color:#E8EAF5;margin:0}
 .tv-detail{display:grid;gap:.3rem;max-height:40vh;overflow:auto}
@@ -729,7 +729,7 @@ body:not(.cat-mode-vitrine) #vitrine{display:none}
 .tv-bouton-ico .tv-libelle{max-width:4.6rem;overflow:hidden;text-overflow:ellipsis}
 .tv-carte-video-ia .tv-infos{display:none}
 
-/* MAXIS TV : le change en images */
+/* MAKCISS TV : le change en images */
 .tv-carte-change .tv-taux{display:none}.tv-carte-change .tv-fond{background:#0E1638!important}
 .tv-change{position:absolute;inset:12% 8% 38%;display:grid;grid-template-rows:1fr auto 1fr;justify-items:center;align-items:center;color:#fff}
 .tv-billet{position:relative;width:min(100%,17rem);aspect-ratio:2/1;max-height:100%;border-radius:1rem;background:#fff;color:#1B2150;display:grid;place-content:center;justify-items:center;box-shadow:0 18px 40px rgba(0,0,0,.4),inset 0 0 0 .4rem #fff,inset 0 0 0 .5rem #C9CEDD}
@@ -744,3 +744,4 @@ body:not(.cat-mode-vitrine) #vitrine{display:none}
 .accord-form .accord-case{display:grid;grid-template-columns:auto 1fr;gap:.7rem;align-items:start;font-weight:400}.accord-case input{width:1.5rem;height:1.5rem}.accord-erreur{color:#9A1F2B;font-weight:700}.accord-erreur:empty{display:none}.accord-page h2{margin:0;font-size:1.2rem}
 @media print{header,footer,.accord-resultat,.accord-signe .bouton,nav{display:none!important}}
 .livraison-claire{list-style:none;margin:.8rem 0;padding:.8rem 1rem;border:1px solid var(--trait,#D9DDEC);border-radius:14px;background:var(--carte,#fff);display:grid;gap:.5rem}.livraison-claire[hidden],.livraison-claire:empty{display:none}.livraison-claire p,.livraison-claire li{margin:0;display:flex;gap:.6rem;align-items:flex-start;font-size:.95rem}.livraison-claire svg{flex:none;width:20px;height:20px}.livraison-claire li::before{content:'';flex:none;width:6px;height:6px;margin-top:.55em;border-radius:50%;background:currentColor;opacity:.55}.duo-champs{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}.chiffre-origine{display:grid;gap:.1rem}.chiffre-origine strong{font-size:1.9rem;line-height:1.1}
+.boutique-avatar img{width:100%;height:100%;object-fit:cover;border-radius:inherit}

@@ -1,11 +1,11 @@
-"""Usine à vidéos de MAXIS TV : de vraies vidéos verticales, avec une voix qui parle.
+"""Usine à vidéos de MAKCISS TV : de vraies vidéos verticales, avec une voix qui parle.
 
   1. Le journal du marché, chaque jour (français et espagnol) : achats publics réels, taux de change réels, source affichée.
   2. Une publicité par produit réellement en vente (ses photos, son prix). Produit retiré ou prix changé : la vidéo est refaite ou supprimée.
   3. Nos publicités : de vrais écrans de l'application (tv/ecrans).
 
 Voix : Kokoro-82M (libre, licence Apache 2.0), calculée ici : ni abonnement ni clé. La mention « voix créée par IA » est écrite à la fin.
-Pas de musique dans le fichier. Le son est aussi donné à part (.m4a) pour que MAXIS TV le joue sur iPhone.
+Pas de musique dans le fichier. Le son est aussi donné à part (.m4a) pour que MAKCISS TV le joue sur iPhone.
 """
 import io
 import json
@@ -95,9 +95,9 @@ def degrade(w, h, debut, alpha_max=235):
 def bandeau_marque(calque, droite=""):
     d = ImageDraw.Draw(calque)
     logo = Image.open(LOGO).convert("RGBA").resize((76, 76), Image.LANCZOS)
-    d.rounded_rectangle((44, 64, 44 + 76 + 24 + int(police(38).getlength("MAXIS TV")) + 34, 160), 30, fill=(12, 14, 40, 200))
+    d.rounded_rectangle((44, 64, 44 + 76 + 24 + int(police(38).getlength("MAKCISS TV")) + 34, 160), 30, fill=(12, 14, 40, 200))
     calque.alpha_composite(logo, (54, 74))
-    d.text((150, 113), "MAXIS TV", font=police(38), fill="white", anchor="lm")
+    d.text((150, 113), "MAKCISS TV", font=police(38), fill="white", anchor="lm")
     if droite:
         w = int(police(32).getlength(droite))
         d.rounded_rectangle((L - 44 - w - 48, 72, L - 44, 152), 30, fill=(12, 14, 40, 200))
@@ -423,7 +423,7 @@ def journaux(deja):
             continue
         titre = f"Le journal du marché, {d}" if fr else f"Las noticias del mercado, {d}"
         out.append({"id": f"journal-{auj:%Y-%m-%d}-{g}", "type": "journal", "langue": g, "titre": titre, "etiquette": "Actualités" if fr else "Noticias", "appel": "Vendre à ces acheteurs" if fr else "Vender a estos compradores", "lien": "radar-vip.html",
-                    "legende": titre + ". " + ("Achats publics et devises, sources officielles." if fr else "Compras públicas y divisas, fuentes oficiales."), "hashtags": "#MAXISTV #MAKCISS", "scenes": sc,
+                    "legende": titre + ". " + ("Achats publics et devises, sources officielles." if fr else "Compras públicas y divisas, fuentes oficiales."), "hashtags": "#MAKCISSTV #MAKCISS", "scenes": sc,
                     "dit_fin": "Vous vendez ces produits ? " + MOTS[g]["fin"] if fr else "¿Vendes estos productos? " + MOTS[g]["fin"]})
     return out
 
@@ -478,7 +478,7 @@ def produits(deja, en_vente):
             if compris:
                 sc.append({"texte": "Réservez sans rien payer maintenant" if fr else "Reserva sin pagar nada ahora", "dit": "Réservez en ligne, sans rien payer maintenant." if fr else "Reserva en línea, sin pagar nada ahora."})
             out.append({"id": ident, "type": "produit", "langue": g, "produit_id": p["id"], "titre": titre[:60], "etiquette": "Publicité" if fr else "Publicidad", "appel": "Voir le produit" if fr else "Ver el producto", "lien": "produit.html?id=" + p["id"],
-                        "legende": f"{titre} — {e},{c:02d} €. makcisscapital.com", "hashtags": "#MAXISTV #MAKCISS", "scenes": sc, "images": im, "prix": prix_ecrit})
+                        "legende": f"{titre} — {e},{c:02d} €. makcisscapital.com", "hashtags": "#MAKCISSTV #MAKCISS", "scenes": sc, "images": im, "prix": prix_ecrit})
     return out
 
 
@@ -501,7 +501,7 @@ def maison(deja):
             if ident in deja:
                 continue
             sc = [{"texte": t, "dit": dit, "genre": "ecran", "image": Image.open(ECRANS / f"{g}-{e}.jpg").convert("RGB")} for e, t, dit in scenes]
-            out.append({"id": ident, "type": "maison", "langue": g, "titre": titre, "etiquette": "MAKCISS CAPITAL", "appel": appel, "lien": lien, "legende": titre + ". makcisscapital.com", "hashtags": "#MAXISTV #MAKCISS", "scenes": sc})
+            out.append({"id": ident, "type": "maison", "langue": g, "titre": titre, "etiquette": "MAKCISS CAPITAL", "appel": appel, "lien": lien, "legende": titre + ". makcisscapital.com", "hashtags": "#MAKCISSTV #MAKCISS", "scenes": sc})
     return out
 
 
@@ -511,7 +511,7 @@ def main():
     en_vente = lire_sb("produits?select=id,titre,description,prix,devise,photos,pays_livraison,vendeur_type&statut=eq.publie&order=cree_le.desc&limit=60")
     # Ce qui n'est plus vrai s'en va : anciennes vidéos sans voix, produit retiré, ancien prix, journal de plus de 7 jours
     vivants, limite = {cle_produit(p) for p in en_vente}, f"journal-{datetime.now(ZoneInfo('Europe/Madrid')) - timedelta(days=7):%Y-%m-%d}"
-    vrai = lambda e: bool(e.get("voix")) and (e["type"] == "maison" or (e["type"] == "journal" and e["id"] >= limite) or (e["type"] == "produit" and e["id"][8:-3] in vivants))
+    vrai = lambda e: bool(e.get("voix")) and "MAXIS" not in e.get("hashtags", "") and (e["type"] == "maison" or (e["type"] == "journal" and e["id"] >= limite) or (e["type"] == "produit" and e["id"][8:-3] in vivants))
     index = [e for e in index if vrai(e)]
     deja, a_faire = {e["id"] for e in index}, []
     for source in (lambda: journaux(deja), lambda: maison(deja), lambda: produits(deja, en_vente)):

@@ -55,7 +55,7 @@ export const SUJETS = [
       ["On trouve ceux qui vous concernent", "warehouse full of pallets and boxes, clean industrial lighting"],
       ["On vous met en relation", "two business people shaking hands in a modern warehouse"],
       ["Vous vendez en grande quantité", "forklift loading pallets onto a truck at a loading dock"]]},
-  {id: "maxistv", titre: "MAXIS TV : le marché en vidéo", lien: "tv.html", icone: "📺",
+  {id: "maxistv", titre: "MAKCISS TV : le marché en vidéo", lien: "tv.html", icone: "📺",
     scenes: [["Le marché du monde en vidéo", "friends laughing while watching a vertical video on a smartphone together"],
       ["Des produits de partout", "flat lay of colourful products from different countries on a table"],
       ["Avec la musique", "headphones resting on a smartphone, vibrant neon light"],
@@ -111,7 +111,7 @@ export async function avancerUsine(env, ecrire) {
   const s = SUJETS[tour % SUJETS.length];
   await env.EXEMPLES.put(PREFIXE + "tour", String(tour + 1));
   const faits = s.scenes.map((x) => x[0]).join(" ; ");
-  let legende = s.titre + " — " + faits + ". Inscription gratuite sur makcisscapital.com", hashtags = "#MAKCISS #MAXISTV #commerce #marché #entrepreneur #afrique #espagne #vendre #acheter #livraison";
+  let legende = s.titre + " — " + faits + ". Inscription gratuite sur makcisscapital.com", hashtags = "#MAKCISS #MAKCISSTV #commerce #marché #entrepreneur #afrique #espagne #vendre #acheter #livraison";
   try {
     const t = await ecrire(env, "Tu écris des légendes courtes pour TikTok, Instagram et WhatsApp, en français simple. Tu n'inventes AUCUNE fonction, aucun chiffre, aucun prix, aucune promesse : seulement les faits donnés.",
       `Sujet : ${s.titre}\nFaits (les seuls autorisés) : ${faits}\nSite : makcisscapital.com\nRéponds en JSON : {"legende": "2 à 3 phrases avec 2 emojis au plus, finir par makcisscapital.com", "hashtags": "8 hashtags séparés par des espaces"}`, 400);

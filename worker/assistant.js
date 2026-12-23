@@ -7,7 +7,7 @@ const SAVOIR = `MAKCISS CAPITAL est un marché en ligne (makcisscapital.com) : s
 - « Je cherche » : écrire ce qu'on veut acheter ; MAKCISS présente les vendeurs qui l'ont.
 - Livraison : un livreur vérifié apporte le colis et prend une photo comme preuve ; on suit chaque étape dans « Achats ».
 - Vendre : dans « Produits », ajouter un produit (photos, prix, pays de livraison) ; il est vérifié avant d'être visible. L'IA peut aider à écrire la fiche. Commission de 5 % seulement sur les ventes livrées (formule Gratuit). Pro : 5 EUR ou 3000 XOF par mois, commission 3 %. Entreprise : 20 EUR ou 13000 XOF par mois, commission 1,5 %.
-- MAXIS TV : les vidéos du marché ; chaque membre peut publier une vidéo (galerie ou caméra, filtres, texte) ; elle est vérifiée avant d'être visible par tous.
+- MAKCISS TV : les vidéos du marché ; chaque membre peut publier une vidéo (galerie ou caméra, filtres, texte) ; elle est vérifiée avant d'être visible par tous.
 - Messages : discuter avec le vendeur, photos, vocaux, appels ; chaque message peut être lu à voix haute.
 - Argent : chaque paiement et facture est inscrit au registre et ne peut être ni effacé ni modifié.
 - Langues : français, espagnol, anglais.

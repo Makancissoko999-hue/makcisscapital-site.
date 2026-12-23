@@ -6,7 +6,7 @@ from pathlib import Path
 RACINE = Path(__file__).resolve().parent.parent
 FORM = "app.html#inscription"
 SITE = "https://makcisscapital.com"
-EMAIL = "makancissoko999@gmail.com"
+EMAIL = "contact@makcisscapital.com"
 
 # ---------- Icônes au trait : la même famille que l'application ----------
 import re as _re, json as _json0
@@ -290,7 +290,7 @@ PAGES = {}
 FONCTIONS_ACCUEIL = [
     ("chariot", "Un panier, plusieurs produits", "Ajoutez plusieurs produits, de plusieurs vendeurs, et commandez en une fois."),
     ("loupe", "Dites ce que vous cherchez", "Écrivez votre besoin : MAKCISS vous présente les vendeurs qui l’ont."),
-    ("ecran", "MAXIS TV", "Les vidéos du marché : produits, conseils, nouveautés. J’aime et commentaires."),
+    ("ecran", "MAKCISS TV", "Les vidéos du marché : produits, conseils, nouveautés. J’aime et commentaires."),
     ("bulle", "Messages et appels", "Photos, vocaux, appels. Chaque message peut être lu à voix haute."),
     ("camion", "Livraison suivie", "Vous suivez le colis étape par étape, jusqu’à la remise."),
     ("boutique", "Boutiques notées", "Chaque vendeur a sa page, avec ses produits et les avis des clients."),
@@ -465,11 +465,11 @@ PAGES["accord.html"] = ("Accord de commission — MAKCISS CAPITAL",
   <div class="contenu etroit"><div id="accord" class="carte accord-page" aria-live="polite"><p>Un instant…</p></div></div>
 </section>""")
 
-PAGES["tv.html"] = ("MAXIS TV — les vidéos du marché MAKCISS CAPITAL",
-"MAXIS TV : les vidéos des vendeurs vérifiés de MAKCISS CAPITAL. Regardez, partagez, achetez.",
+PAGES["tv.html"] = ("MAKCISS TV — les vidéos du marché MAKCISS CAPITAL",
+"MAKCISS TV : les vidéos des vendeurs vérifiés de MAKCISS CAPITAL. Regardez, partagez, achetez.",
 """<section class="section section-tv">
   <div class="contenu">
-    <div class="tv-tete"><h1>MAXIS TV</h1><a class="bouton bouton-plein" href="app.html#tv">Publier ma vidéo</a></div>
+    <div class="tv-tete"><h1>MAKCISS TV</h1><a class="bouton bouton-plein" href="app.html#tv">Publier ma vidéo</a></div>
     <div id="tv-public" class="tv-flux-public" aria-live="polite"><p class="radar-etat">Chargement des vidéos…</p></div>
   </div>
 </section>""")
@@ -561,7 +561,7 @@ f"""{tete("Vos produits, nos clients", "Vous gardez vos produits, vos prix et vo
         ("photo", "Produit publié en quelques gestes", "Photos, prix, quantités et pays de livraison. Vérifié avant d’être visible."),
         ("loupe", "Les demandes des acheteurs", "Quand un acheteur écrit ce qu’il cherche et que vous l’avez, MAKCISS vous le présente."),
         ("batiment", "Les achats publics de votre secteur", "Nos agents repèrent chaque jour des administrations qui achètent ce que vous vendez."),
-        ("ecran", "Vos vidéos sur MAXIS TV", "Publiez des vidéos de vos produits, liées à votre fiche produit."),
+        ("ecran", "Vos vidéos sur MAKCISS TV", "Publiez des vidéos de vos produits, liées à votre fiche produit."),
         ("bulle", "Messages, vocaux et appels", "Discutez directement avec vos clients, dans l’application."),
         ("chariot", "Commandes groupées", "Un client peut commander plusieurs de vos produits en une fois."),
         ("billet", "Vous encaissez directement", "MAKCISS ne garde jamais l’argent ; la commission ne porte que sur les ventes réelles."),

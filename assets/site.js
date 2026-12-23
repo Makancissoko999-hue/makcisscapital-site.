@@ -260,7 +260,7 @@ try { var codeInv = new URLSearchParams(location.search).get('invite'); if (code
               zp.appendChild(el('p', 'meta', 'Écrivez « Réservation ' + d.numero + ' » avec votre paiement.')); zp.appendChild(el('p', 'meta', 'Ces coordonnées sont pour vous seul. Ne les partagez pas.'));
               if (v.data.vendeur) zp.appendChild(el('p', 'source', 'Vendeur : ' + v.data.vendeur.nom + ', ' + v.data.vendeur.adresse + (v.data.vendeur.nif ? ', ' + v.data.vendeur.nif : '') + ', contact@makcisscapital.com. Vous avez 14 jours après réception pour changer d’avis.'));
               var pa = el('button', 'bouton bouton-plein', 'J’ai payé'); pa.type = 'button'; pa.onclick = function () { agir('paye'); }; zp.appendChild(pa); }); }; }
-        if (d.vendeur) boiteR.appendChild(el('p', 'source', 'Vendeur : ' + d.vendeur.nom + ', ' + d.vendeur.adresse + (d.vendeur.nif ? ', ' + d.vendeur.nif : '') + ', contact@makcisscapital.com. Vous avez 14 jours après réception pour changer d’avis.'));
+        if (d.vendeur) { var qv = el('details'); qv.appendChild(el('summary', null, 'Informations légales du vendeur')); boiteR.appendChild(qv); } if (d.vendeur) qv.appendChild(el('p', 'source', 'Vendeur : ' + d.vendeur.nom + ', ' + d.vendeur.adresse + (d.vendeur.nif ? ', ' + d.vendeur.nif : '') + ', contact@makcisscapital.com. Vous avez 14 jours après réception pour changer d’avis.'));
         var ac = el('div', 'boutons'), g = el('button', 'bouton', navigator.share ? 'Garder ce lien' : 'Copier ce lien'); g.type = 'button'; g.onclick = function () { if (navigator.share) navigator.share({title: 'Ma réservation ' + d.numero, url: location.href}).catch(function () {}); else navigator.clipboard.writeText(location.href).then(function () { g.textContent = 'Lien copié'; }); }; ac.appendChild(g);
         if (d.statut === 'nouvelle' || d.statut === 'acceptee') { var an = el('button', 'bouton', 'Annuler'); an.type = 'button'; an.onclick = function () { if (confirm('Annuler cette réservation ?')) agir('annuler'); }; ac.appendChild(an); }
         boiteR.appendChild(ac); if (['nouvelle', 'acceptee', 'paiement_declare', 'payee', 'commandee'].indexOf(d.statut) >= 0) boiteR.appendChild(el('p', 'meta', 'Gardez ce lien : il montre où en est votre commande.'));
@@ -332,12 +332,12 @@ try { var codeInv = new URLSearchParams(location.search).get('invite'); if (code
   if (boutique && window.supabase && window.MAKCISS_CONFIG) {
     var sbb = sbPublic(), idv = new URLSearchParams(location.search).get('v'), gb = document.getElementById('boutique-grille');
     if (!idv || !/^[0-9a-f-]{36}$/.test(idv)) boutique.innerHTML = '<p class="radar-etat">Boutique introuvable.</p>';
-    else sbb.from('produits').select('id,titre,prix,prix_barre,devise,unite,photos,categorie,pays_livraison,vendeur_affiche,vendeur_pays,vendeur_note,vendeur_nb_avis').eq('vendeur_id', idv).eq('statut', 'publie').order('cree_le', {ascending: false}).limit(120).then(function (res) {
+    else sbb.from('produits').select('id,titre,prix,prix_barre,devise,unite,photos,categorie,pays_livraison,vendeur_affiche,vendeur_pays,vendeur_note,vendeur_nb_avis,vendeur_type').eq('vendeur_id', idv).eq('statut', 'publie').order('cree_le', {ascending: false}).limit(120).then(function (res) {
       var l = chezMoiDabord(res.data || []); boutique.innerHTML = '';
       if (!l.length) { boutique.appendChild(el('p', 'radar-etat', 'Cette boutique prépare ses premiers produits.')); var jc = el('a', 'bouton bouton-plein', 'Dites-nous ce que vous cherchez'); jc.href = 'je-cherche.html'; boutique.appendChild(jc); return; }
       var v = l[0]; document.title = (v.vendeur_affiche || 'Boutique') + ' — MAKCISS CAPITAL';
       var tete = el('div', 'boutique-tete');
-      var av = el('div', 'boutique-avatar', (v.vendeur_affiche || 'M').trim().charAt(0).toUpperCase()); tete.appendChild(av);
+      var av = el('div', 'boutique-avatar', (v.vendeur_affiche || 'M').trim().charAt(0).toUpperCase()); if (v.vendeur_type === 'proprietaire') { av.textContent = ''; var lo = el('img'); lo.src = 'assets/icone-192.png'; lo.alt = ''; av.appendChild(lo); } tete.appendChild(av);
       var t = el('div'); t.appendChild(el('h1', null, v.vendeur_affiche || 'Boutique'));
       t.appendChild(morceaux('meta', ['✓ Vendeur vérifié', v.vendeur_pays, v.vendeur_nb_avis ? '★ ' + Number(v.vendeur_note).toFixed(1) + ' (' + v.vendeur_nb_avis + ' avis)' : null, l.length + ' produit' + (l.length > 1 ? 's' : '')]));
       t.appendChild(boutonsPartage(location.origin + '/boutique.html?v=' + idv, LOC === 'es-ES' ? 'Descubre la tienda ' + (v.vendeur_affiche || '') + ' en MAKCISS CAPITAL' : 'Découvrez la boutique ' + (v.vendeur_affiche || '') + ' sur MAKCISS CAPITAL'));
@@ -347,7 +347,7 @@ try { var codeInv = new URLSearchParams(location.search).get('invite'); if (code
   }
 
   } catch (e) { if (window.console) console.error(e); }
-  // ---------- MAXIS TV publique : regarder et partager sans compte ----------
+  // ---------- MAKCISS TV publique : regarder et partager sans compte ----------
   try {
   var tvp = document.getElementById('tv-public');
   if (tvp && window.supabase && window.MAKCISS_CONFIG) {
@@ -454,14 +454,14 @@ try { var codeInv = new URLSearchParams(location.search).get('invite'); if (code
     info.appendChild(el('p', x.livrable ? 'galerie-livrable oui' : 'galerie-livrable', (x.livrable ? '🚚 Livrable chez vous · ' : '🌍 ') + window.MakLivraison(x)));
     info.appendChild(el('p', 'galerie-note', 'Image d’exemple dessinée par l’IA MAKCISS : ce produit n’est pas à vendre. Il montre ce que vous pouvez vendre ou acheter ici.'));
     var a = el('a', 'bouton bouton-plein', 'Vendre un produit comme celui-ci'); a.href = 'app.html#inscription-vendeur';
-    var tv = el('a', 'bouton', '📺 Voir sur MAXIS TV'); tv.href = 'tv.html';
+    var tv = el('a', 'bouton', '📺 Voir sur MAKCISS TV'); tv.href = 'tv.html';
     var b = el('a', 'bouton', 'Je cherche ce produit'); b.href = 'app.html#inscription';
     var act = el('div', 'galerie-boite-actions'); act.appendChild(a); act.appendChild(b); act.appendChild(tv); info.appendChild(act);
     boite.appendChild(fermer); boite.appendChild(img); boite.appendChild(info);
     if (boite.showModal) boite.showModal(); else boite.setAttribute('open', '');
   }
   window.MakOuvrir = ouvrir;
-  // Venu de MAXIS TV : on ouvre directement la fiche du produit
+  // Venu de MAKCISS TV : on ouvre directement la fiche du produit
   var exDemande = new URLSearchParams(location.search).get('ex');
   if (exDemande && /^[a-z]{2}-\d{4}$/.test(exDemande)) {
     fetch(MOTEUR + '/api/exemples?n=1&id=' + exDemande).then(function (r) { return r.json(); }).then(function (d) { if (d.items && d.items[0]) ouvrir(d.items[0]); }).catch(function () {});

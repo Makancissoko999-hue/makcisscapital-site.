@@ -158,7 +158,7 @@ async function ia(req, env) {
     if (action === "description_video") {
       const langue = LANGUES[String(corps.langue || "fr")] || "français";
       const t = await ecrire(env,
-        "Tu écris la description d'une courte vidéo publiée sur MAXIS TV, la chaîne du marché MAKCISS CAPITAL. Deux phrases au plus, vivantes et honnêtes, puis 4 hashtags. " +
+        "Tu écris la description d'une courte vidéo publiée sur MAKCISS TV, la chaîne du marché MAKCISS CAPITAL. Deux phrases au plus, vivantes et honnêtes, puis 4 hashtags. " +
         "Tu n'inventes ni prix, ni promesse, ni avis. Réponds seulement avec le texte, 280 caractères au plus.",
         `En ${langue}. Titre de la vidéo : ${String(corps.titre || "").slice(0, 100)}\nTexte déjà écrit : ${String(corps.texte || "").slice(0, 300)}`, 300);
       if (!t) throw new Error("Réponse vide, réessayez");
@@ -203,7 +203,7 @@ async function listeTout(env) {
   const r = await env.ASSETS.fetch(new Request("https://makcisscapital.com/data/exemples-monde.json"));
   return (await r.json()).items || [];
 }
-// Les produits seulement (les « scènes » servent aux publicités de MAXIS TV), et chaque produit une seule fois :
+// Les produits seulement (les « scènes » servent aux publicités de MAKCISS TV), et chaque produit une seule fois :
 // pas deux fois « Riz parfumé » dans deux pays, mais un produit différent à chaque image.
 async function listeUnique(env) {
   const vus = new Set();
@@ -442,9 +442,9 @@ async function apiDiagSon(req, env) {
   }
   return new Response(JSON.stringify(liste), { headers: { ...cors(req), "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" } });
 }
-// ---------- Musique de MAXIS TV : de vrais enregistrements d'artistes, sous licence libre (Wikimedia Commons) ----------
+// ---------- Musique de MAKCISS TV : de vrais enregistrements d'artistes, sous licence libre (Wikimedia Commons) ----------
 // Chaque pays a son style ; chaque produit reçoit un morceau différent ; le nom de l'artiste et la licence sont affichés.
-// ---------- Musique de MAXIS TV : rap, drill, amapiano, afro, chansons d'amour d'artistes d'aujourd'hui ----------
+// ---------- Musique de MAKCISS TV : rap, drill, amapiano, afro, chansons d'amour d'artistes d'aujourd'hui ----------
 // Source : Audius, plateforme où les artistes publient leurs titres pour qu'ils soient écoutés dans les applications
 // (API ouverte, gratuite). Le nom de l'artiste et le lien vers sa page sont affichés sous chaque carte.
 // Chaque région : des recherches (styles) + des « tendances de l'année » par genre Audius.

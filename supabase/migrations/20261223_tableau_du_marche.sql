@@ -1,0 +1,1 @@
+-- Appliquée le 23/12/2026 (texte complet dans supabase_migrations.schema_migrations, nom tableau_du_marche).

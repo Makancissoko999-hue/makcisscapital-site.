@@ -77,7 +77,7 @@ window.MakUne = function (sb, app) {
   var bloc = el('section', 'cat-une'), tete = el('div', 'cat-une-tete'), scene = el('div', 'cat-une-scene'), fond = el('canvas', 'cat-une-fond'),
     cadre = el('div', 'cat-une-cadre'), ecran = el('a', 'cat-une-ecran'), panneau = el('div', 'cat-une-panneau'), points = el('div', 'cat-une-points');
   bloc.hidden = true; tete.appendChild(el('h2', null, 'À la une'));
-  var tout = el('a', 'cat-une-tout', 'MAXIS TV'); tout.href = app ? '#tv' : 'tv.html'; tete.appendChild(tout);
+  var tout = el('a', 'cat-une-tout', 'MAKCISS TV'); tout.href = app ? '#tv' : 'tv.html'; tete.appendChild(tout);
   var bSon = el('button', 'cat-une-son'), credit = el('a', 'cat-une-credit'); bSon.type = 'button'; credit.target = '_blank'; credit.rel = 'noopener';
   fond.width = 48; fond.height = 27; fond.setAttribute('aria-hidden', 'true');
   cadre.appendChild(ecran); cadre.appendChild(bSon);
@@ -145,7 +145,7 @@ window.MakUne = function (sb, app) {
     panneau.textContent = '';
     panneau.appendChild(el('p', 'cat-une-marque', x.marque)); panneau.appendChild(el('h3', null, x.titre));
     if (x.points.length) { var ul = el('ul'); x.points.forEach(function (p) { ul.appendChild(el('li', null, p)); }); panneau.appendChild(ul); }
-    var a = el('a', 'bouton bouton-blanc', x.produit ? 'Voir le produit' : 'Voir sur MAXIS TV'); a.href = x.lien; panneau.appendChild(a);
+    var a = el('a', 'bouton bouton-blanc', x.produit ? 'Voir le produit' : 'Voir sur MAKCISS TV'); a.href = x.lien; panneau.appendChild(a);
   }
   function montrer(n) {
     var premier = rang === -1 && !ecran.firstChild; rang = n; var x = liste[n], ancien = ecran.firstChild, media;

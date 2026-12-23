@@ -48,7 +48,7 @@ export async function apiTraduirePublic(req, env, ecrire, cors) {
       try {
         const t = await ecrire(env,
           `Tu traduis l'interface et les contenus d'une application de commerce (MAKCISS CAPITAL) du français vers l'${langue}, de façon simple, naturelle et exacte. ` +
-          "Tu gardes tels quels : les noms propres, les marques, MAKCISS, MAXIS TV, les nombres, les prix, les devises, les emojis et la ponctuation. Tu ne rajoutes rien. Si un texte n'est pas en français, tu le recopies tel quel.",
+          "Tu gardes tels quels : les noms propres, les marques, MAKCISS, MAKCISS TV, les nombres, les prix, les devises, les emojis et la ponctuation. Tu ne rajoutes rien. Si un texte n'est pas en français, tu le recopies tel quel.",
           `Traduis chaque élément. Réponds uniquement par un tableau JSON de ${lot.length} chaînes, dans le même ordre.\n` + JSON.stringify(lot.map((x) => x[0])), 2200);
         const out = JSON.parse(t.slice(t.indexOf("["), t.lastIndexOf("]") + 1));
         if (Array.isArray(out) && out.length === lot.length) {
