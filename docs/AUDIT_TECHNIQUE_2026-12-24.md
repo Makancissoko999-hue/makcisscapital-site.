@@ -430,3 +430,17 @@ Recent PostgreSQL log samples around 03:57 UTC show pg_cron jobs 5, 32, 71 and 7
 2. Reproduce the centre_controle counters timeout with a representative founder session; inspect query plans and indexes before changing the function.
 3. Classify the 400/401/409 Edge Function responses by endpoint and request ID.
 4. Keep audit-generated SQL errors separate from production application defects in future log reports.
+
+
+### Exact migration filename mismatch
+
+A second read-only check of the live migration ledger confirmed:
+- 237 remote migration records;
+- all 237 records have stored SQL statements;
+- the repository contains 70 SQL files under supabase/migrations/ and 31 legacy numbered SQL files;
+- none of the 70 files under supabase/migrations/ has the 14-digit version prefix used by the remote ledger;
+- all 70 files in that directory use an 8-digit date prefix.
+
+The remote ledger uses 14-digit versions such as 20261218155632, while the repository files use names such as 20261222_accords.sql. This naming/version mismatch is a concrete explanation for the repeated Supabase Branching error. The original SQL statements remain available in the database migration ledger, so source recovery is possible, but each remote version must be mapped and reconstructed in a controlled way.
+
+Do not simply rename files by guessing, and do not replay the migrations against production. Reconstruct the canonical 14-digit versioned migration history from the stored statements, compare it with the existing SQL files, validate ordering/dependencies in a disposable preview, and only then clear the branch migration failure.
