@@ -569,9 +569,16 @@ def main():
     # Ce qui n'est plus vrai s'en va : anciennes vidéos sans voix, produit retiré, ancien prix, journal de plus de 7 jours
     vivants, limite = {cle_produit(p) for p in en_vente}, f"journal-{datetime.now(ZoneInfo('Europe/Madrid')) - timedelta(days=7):%Y-%m-%d}"
     vrai = lambda e: bool(e.get("voix")) and "MAXIS" not in e.get("hashtags", "") and (e["type"] == "maison" or (e["type"] == "journal" and e["id"] >= limite) or (e["type"] == "produit" and e.get("modele") == MODELE and e["id"][8:-3] in vivants))
+    # Décision du fondateur (24/12) : pas de nouvelle vidéo de produit sans lien à commission. Les produits déjà filmés restent refaits et publiés.
+    filmes = {e.get("produit_id") for e in index if e["type"] == "produit"}
+    try:
+        req = urllib.request.Request(SB + "/rest/v1/rpc/produits_avec_commission", data=b"{}", headers={"apikey": cle_publique(), "Content-Type": "application/json", "User-Agent": "MAKCISS-usine"})
+        avec_lien = set(json.loads(urllib.request.urlopen(req, timeout=60).read()))
+    except Exception as e:
+        print("liens à commission illisibles :", repr(e)); avec_lien = set()
     index = [e for e in index if vrai(e)]
     deja, a_faire = {e["id"] for e in index}, []
-    for source in (lambda: journaux(deja), lambda: maison(deja), lambda: produits(deja, en_vente)):
+    for source in (lambda: journaux(deja), lambda: maison(deja), lambda: produits(deja, [p for p in en_vente if p["id"] in filmes or p["id"] in avec_lien])):
         try:
             a_faire += source()
         except Exception as e:
