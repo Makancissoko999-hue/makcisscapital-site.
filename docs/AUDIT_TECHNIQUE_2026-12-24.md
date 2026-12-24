@@ -459,3 +459,16 @@ The 39 anon-executable functions include public read/telemetry/form endpoints an
 A static source scan of the 22 deployed Edge Function entrypoints found that 19 have platform verify_jwt disabled. The inspected sources generally contain custom secret/header, OIDC or other authentication logic; two functions use platform JWT verification and the retired sonde endpoint returns 410. This is not proof of full protection. Every endpoint still needs a negative test for missing, invalid, expired and wrong-scope credentials.
 
 The current security posture therefore has both positive controls (RLS on every public table and explicit search_path on all SECURITY DEFINER functions) and material review work (view security mode, broad RPC grants, custom Edge Function authentication and dynamic SQL).
+
+
+### Exact Agent Juge execution paths
+
+The current worker source identifies two Cloudflare Workers AI vision models:
+- @cf/google/gemma-4-26b-a4b-it
+- @cf/mistralai/mistral-small-3.1-24b-instruct
+
+The worker tries the models in sequence with a 14-second timeout for each inference attempt. If neither returns a usable verdict, the product remains in an attente state. This is a bounded fallback, not an unlimited retry.
+
+The GitHub Cerveau workflow uses a different path: Qwen3-VL 8B through llama.cpp. The script runs for at most the configured MINUTES window (default 200 minutes), requests one reserved product at a time, and exits when no product is returned. The workflow is therefore a scheduled batch worker, not a continuously running service.
+
+Both paths share the product-verdict database contract, but they use different model capacity and schedules. The target architecture should make provider selection, quota, timeout, reservation, model version and retry state explicit in one queue so that one path cannot leave work silently waiting for the other.
