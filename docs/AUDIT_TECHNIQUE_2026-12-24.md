@@ -444,3 +444,18 @@ A second read-only check of the live migration ledger confirmed:
 The remote ledger uses 14-digit versions such as 20261218155632, while the repository files use names such as 20261222_accords.sql. This naming/version mismatch is a concrete explanation for the repeated Supabase Branching error. The original SQL statements remain available in the database migration ledger, so source recovery is possible, but each remote version must be mapped and reconstructed in a controlled way.
 
 Do not simply rename files by guessing, and do not replay the migrations against production. Reconstruct the canonical 14-digit versioned migration history from the stored statements, compare it with the existing SQL files, validate ordering/dependencies in a disposable preview, and only then clear the branch migration failure.
+
+
+### Additional SECURITY DEFINER and Edge Function checks
+
+A catalogue query confirmed:
+- all 484 SECURITY DEFINER functions have an explicit function-level search_path setting;
+- 204 of the 484 contain a direct auth.uid() or est_fondateur() marker;
+- 5 use dynamic SQL;
+- 39 are executable by anon and 220 by authenticated.
+
+The 39 anon-executable functions include public read/telemetry/form endpoints and token-protected operations (for example agreement links, agent ingestion and unsubscribe/consent flows). Therefore the count is not a count of 39 proven vulnerabilities. Each function must be classified by its actual data scope, token strength, rate limiting, ownership check and abuse potential. The five dynamic-SQL functions need a dedicated review for identifier/value separation and injection resistance.
+
+A static source scan of the 22 deployed Edge Function entrypoints found that 19 have platform verify_jwt disabled. The inspected sources generally contain custom secret/header, OIDC or other authentication logic; two functions use platform JWT verification and the retired sonde endpoint returns 410. This is not proof of full protection. Every endpoint still needs a negative test for missing, invalid, expired and wrong-scope credentials.
+
+The current security posture therefore has both positive controls (RLS on every public table and explicit search_path on all SECURITY DEFINER functions) and material review work (view security mode, broad RPC grants, custom Edge Function authentication and dynamic SQL).
