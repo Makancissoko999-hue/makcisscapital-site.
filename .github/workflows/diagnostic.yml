@@ -1,0 +1,55 @@
+name: Agent Diagnostic (IA libre)
+
+# Lit les pannes des agents et écrit la cause probable dans les alertes. Lecture et conseil seulement.
+on:
+  schedule:
+    - cron: "43 */3 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["scripts/diagnostic.mjs", ".github/workflows/diagnostic.yml"]
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: diagnostic
+  cancel-in-progress: false
+
+jobs:
+  diagnostic:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Y a-t-il une panne à étudier ?
+        id: marche
+        run: |
+          n=$(node scripts/diagnostic.mjs compter)
+          echo "Pannes à étudier : $n"
+          [ "$n" != "0" ] && echo "oui=1" >> "$GITHUB_OUTPUT" || true
+      - uses: actions/cache@v4
+        if: steps.marche.outputs.oui == '1'
+        id: ia
+        with:
+          path: ia
+          key: qwen3vl-8b-q4-1
+      - name: IA libre (Qwen3-VL 8B, Apache 2.0)
+        if: steps.marche.outputs.oui == '1' && steps.ia.outputs.cache-hit != 'true'
+        env: {GH_TOKEN: "${{ github.token }}"}
+        run: |
+          mkdir -p ia/bin && cd ia
+          U=$(gh api 'repos/ggml-org/llama.cpp/releases?per_page=15' --jq '[.[].assets[]|select(.name|test("ubuntu(-[0-9.]+)?-x64(-cpu)?\\.(tar\\.gz|zip)$|ubuntu-cpu-x64"))|.browser_download_url][0] // ""')
+          [ -n "$U" ] || exit 1
+          curl -fsSL --retry 4 -o l "$U"; case "$U" in *.zip) unzip -q l -d bin;; *) tar xzf l -C bin;; esac; rm -f l
+          H=https://huggingface.co/Qwen/Qwen3-VL-8B-Instruct-GGUF/resolve/main
+          curl -fsSL --retry 4 -o m.gguf $H/Qwen3VL-8B-Instruct-Q4_K_M.gguf
+          curl -fsSL --retry 4 -o v.gguf $H/mmproj-Qwen3VL-8B-Instruct-F16.gguf
+      - name: Étudier les pannes
+        if: steps.marche.outputs.oui == '1'
+        run: |
+          S=$(find ia/bin -name llama-server | head -1); chmod +x "$S"; export LD_LIBRARY_PATH=$(dirname "$S")
+          "$S" -m ia/m.gguf -c 4096 -np 1 -t $(nproc) --host 127.0.0.1 --port 8080 > /tmp/ia.log 2>&1 &
+          for i in $(seq 1 90); do curl -fs http://127.0.0.1:8080/health > /dev/null && break; sleep 2; done
+          node scripts/diagnostic.mjs
