@@ -39,7 +39,7 @@ LOGO = RACINE / "assets" / "icone-512.png"
 VOIX_DIR = Path(os.environ.get("VOIX_DIR", "/tmp/voix"))
 L, H, FPS = 1080, 1920, 30
 MAX_PAR_PASSAGE = 60
-MODELE = 5                                                                   # changer ce numéro refait toutes les vidéos de produits
+MODELE = 6                                                                   # changer ce numéro refait toutes les vidéos de produits
 # Musique libre, usage commercial permis avec le nom de l'auteur
 MUSIQUE = Path(os.environ.get("MUSIQUE", "/tmp/musique.mp3"))
 CREDIT = "Momentum, Beat Mekanik (CC BY 4.0)"
@@ -329,7 +329,7 @@ def fin_pub(titre, langue, image, prix):
     while f.getlength("makcisscapital.com") > L - 200:
         f = police(f.size - 2)
     d.text((L // 2, 900), "makcisscapital.com", font=f, fill=NUIT, anchor="mm")
-    pas = {"es": ["Abre nuestro perfil: ahí está la dirección", "Elige tu producto en la tienda", "Reserva sin pagar nada ahora"], "fr": ["Ouvrez notre profil : l’adresse est là", "Choisissez votre produit", "Réservez sans rien payer maintenant"]}[langue]
+    pas = {"es": ["Abre nuestro perfil: ahí está la dirección", "Elige tu producto en la tienda", "Haz tu pedido en nuestra web"], "fr": ["Ouvrez notre profil : l’adresse est là", "Choisissez votre produit", "Commandez sur notre site"]}[langue]
     for k, t in enumerate(pas):
         y = 1080 + k * 116
         d.ellipse((70, y - 38, 146, y + 38), fill=OR)
@@ -533,7 +533,7 @@ def produits(deja, en_vente):
             if pp:
                 sc.append({"texte": (f"Livraison comprise en {pp}" if fr else f"Envío incluido a {pp}") if compris else (f"Livraison : {pp}" if fr else f"Envío: {pp}"), "dit": (f"Livraison comprise en {pp}." if fr else f"Envío incluido a {pp}.") if compris else (f"Livré en {pp}." if fr else f"Se entrega en {pp}.")})
             if compris:
-                sc.append({"texte": "Réservez sans rien payer maintenant" if fr else "Reserva sin pagar nada ahora", "dit": "Réservez en ligne, sans rien payer maintenant." if fr else "Reserva en línea, sin pagar nada ahora."})
+                sc.append({"texte": "Disponible sur notre site" if fr else "Disponible en nuestra web", "dit": "Découvrez-le sur notre site." if fr else "Descúbrelo en nuestra web."})
             out.append({"id": ident, "type": "produit", "langue": g, "produit_id": p["id"], "titre": titre[:60], "etiquette": "Publicité" if fr else "Publicidad", "appel": "Voir le produit" if fr else "Ver el producto", "lien": "produit.html?id=" + p["id"],
                         "legende": f"{titre} — {e},{c:02d} €. makcisscapital.com", "hashtags": "#MAKCISSTV #MAKCISS", "scenes": sc[:6], "images": im, "prix": prix_ecrit})
     return out
