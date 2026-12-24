@@ -472,3 +472,16 @@ The worker tries the models in sequence with a 14-second timeout for each infere
 The GitHub Cerveau workflow uses a different path: Qwen3-VL 8B through llama.cpp. The script runs for at most the configured MINUTES window (default 200 minutes), requests one reserved product at a time, and exits when no product is returned. The workflow is therefore a scheduled batch worker, not a continuously running service.
 
 Both paths share the product-verdict database contract, but they use different model capacity and schedules. The target architecture should make provider selection, quota, timeout, reservation, model version and retry state explicit in one queue so that one path cannot leave work silently waiting for the other.
+
+
+### Conversion funnel detail
+
+A separate read-only count showed:
+- 2 recorded channel-visit rows in total, both within the last three days;
+- 16 partner-click records;
+- 0 reservations, including the last seven days;
+- 0 partner sales.
+
+The current Agent Chaîne decision rule treats any positive visit count as enough to move from the traffic stage to the reservation stage. With only two recorded visit rows, it reports the next blocker as obtaining the first reservation. That conclusion is technically consistent with its current rule but commercially too optimistic: two visits are not enough evidence that traffic generation is solved.
+
+Replace binary zero/non-zero checks with minimum sample thresholds and funnel ratios. Report low traffic, low click-through, low lead rate, checkout abandonment and payment failure separately. The platform must not claim the marketing stage is complete merely because one or two visits exist.
