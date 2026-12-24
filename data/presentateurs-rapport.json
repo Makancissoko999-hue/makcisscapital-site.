@@ -19,8 +19,18 @@
    "statut": "prêt",
    "duree": 21.2637,
    "fichier": "tv/presentateurs/clara-es-bandejas.mp4"
+  },
+  "clara-es-makciss": {
+   "moteurs_possibles": [
+    "avatar_iii"
+   ],
+   "voix": "Rocío - Calm & Trustworthy",
+   "video_id": "91c86bea418d6e4235ba17bce79cb62d",
+   "statut": "prêt",
+   "duree": 29.1004,
+   "fichier": "tv/presentateurs/clara-es-makciss.mp4"
   }
  },
- "solde_avant": 4.94,
- "solde_apres": 4.59
+ "solde_avant": 4.59,
+ "solde_apres": 4.11
 }
