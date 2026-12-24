@@ -345,7 +345,7 @@ f"""<section class="heros heros-marche heros-sobre heros-pro">
 
 <section class="section section-produits-accueil">
   <div class="contenu">
-    <h2 class="titre-centre">Nos produits, livrés chez vous.</h2>
+    <h2 class="titre-centre">Les produits de nos partenaires.</h2>
     <p class="sous-centre">Prix avec livraison. Vous cherchez autre chose ? Dites-le-nous.</p>
     <div id="vrais-produits" class="grille-publique" data-max="4" aria-live="polite"></div>
     <p class="boutons boutons-centre"><a class="bouton bouton-plein" href="catalogue.html">Voir tous les produits</a></p>
@@ -418,8 +418,8 @@ f"""<section class="heros heros-sobre heros-pro heros-catalogue">
   <div class="contenu">
     <div>
       <p class="sur-titre">{pro("globe", 18)} Bienvenue sur MAKCISS CAPITAL</p>
-      <h1>Nos produits, livrés chez vous.</h1>
-      <p class="chapeau">Le prix comprend la livraison. Nous confirmons d’abord que le produit est disponible, puis vous payez.</p>
+      <h1>Les produits de nos partenaires.</h1>
+      <p class="chapeau">Chaque produit est vendu et livré par son vendeur. MAKCISS CAPITAL vous met en relation et peut recevoir une commission.</p>
     </div>
   </div>
 </section>

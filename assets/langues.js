@@ -40,6 +40,8 @@
     ['Je paierai cette commission au créateur pour chaque vente payée et livrée venue de son lien.', 'Pagaré esta comisión al creador por cada venta pagada y entregada que venga de su enlace.', 'I will pay this commission to the creator for every paid and delivered sale from their link.'],
     ['Créateurs : filmer et gagner', 'Creadores: graba y gana', 'Creators: film and earn'],
     ['Des gens filment vos produits', 'Otras personas graban tus productos', 'People film your products'],
+    ['Les produits de nos partenaires.', 'Los productos de nuestros socios.', 'Our partners’ products.'],
+    ['Chaque produit est vendu et livré par son vendeur. MAKCISS CAPITAL vous met en relation et peut recevoir une commission.', 'Cada producto lo vende y lo envía su vendedor. MAKCISS CAPITAL os pone en contacto y puede recibir una comisión.', 'Each product is sold and shipped by its seller. MAKCISS CAPITAL connects you and may earn a commission.'],
     ['Nos produits, livrés chez vous.', 'Nuestros productos, en tu casa.', 'Our products, delivered to you.'],
     ['Le prix comprend la livraison. Nous confirmons d’abord que le produit est disponible, puis vous payez.', 'El precio incluye el envío. Primero confirmamos que el producto está disponible y después pagas.', 'The price includes delivery. We first confirm the product is available, then you pay.'],
     ['Bienvenue sur MAKCISS CAPITAL', 'Bienvenido a MAKCISS CAPITAL', 'Welcome to MAKCISS CAPITAL'],
