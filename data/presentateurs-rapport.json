@@ -9,8 +9,18 @@
    "statut": "prêt",
    "duree": 3.08245,
    "fichier": "tv/presentateurs/clara-es-intro.mp4"
+  },
+  "clara-es-bandejas": {
+   "moteurs_possibles": [
+    "avatar_iii"
+   ],
+   "voix": "Rocío - Calm & Trustworthy",
+   "video_id": "9758a9bc750e6f489122a8ddd09e8d15",
+   "statut": "prêt",
+   "duree": 21.2637,
+   "fichier": "tv/presentateurs/clara-es-bandejas.mp4"
   }
  },
- "solde_avant": 5.0,
- "solde_apres": 4.94
+ "solde_avant": 4.94,
+ "solde_apres": 4.59
 }
