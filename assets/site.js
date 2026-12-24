@@ -372,7 +372,10 @@ var codeCreateur = null; try { var qc = new URLSearchParams(location.search), cc
         return d; });
       if (p.stock_disponible != null) info.appendChild(el('p', 'meta', p.stock_disponible > 0 ? p.stock_disponible + ' disponibles' : 'Rupture de stock'));
       var moyens = el('p', 'meta'); info.appendChild(moyens);
-      sbf.rpc('moyens_vendeur', {p_vendeur: p.vendeur_id}).then(function (r) { if (r.data && r.data.length) moyens.textContent = 'Paiement accepté : ' + r.data.join(', ') + ' (directement au vendeur)'; });
+      sbf.rpc('moyens_vendeur', {p_vendeur: p.vendeur_id}).then(function (r) {
+        // N'afficher que ce qui est possible : Bizum ne marche qu'en Espagne ; pas d'espèces pour un envoi depuis l'entrepôt du fournisseur
+        var liste = (r.data || []).filter(function (m) { return !(m === 'Bizum' && (p.pays_livraison || []).indexOf('Espagne') < 0) && !(m === 'Espèces à la livraison' && /Expédié par notre fournisseur/.test(p.description || '')); });
+        if (liste.length) moyens.textContent = 'Paiement accepté : ' + liste.join(', ') + ' (directement au vendeur)'; });
       var partage = boutonsPartage(fiche.getAttribute('data-id') ? location.origin + location.pathname : location.origin + '/produit.html?id=' + p.id, p.titre + ', ' + prixNet(p.prix, p.devise) + ' sur MAKCISS CAPITAL');
       var desc = el('p', 'fiche-description', p.description || ''); if (p.description) info.appendChild(desc);
       var lg = window.MakLangue && window.MakLangue.langue; if (lg === 'es') sbf.rpc('produit_traduit', {p_id: p.id, p_langue: lg}).then(function (r) { if (!r.data) return; partage.dire(r.data.titre + ', ' + prixNet(p.prix, p.devise) + ' en MAKCISS CAPITAL'); info.querySelector('h1').textContent = r.data.titre; document.title = r.data.titre + ' — MAKCISS CAPITAL'; desc.textContent = r.data.description + '\n\nEnvío incluido a España. Tienes 14 días desde la recepción para cambiar de opinión.'; });
