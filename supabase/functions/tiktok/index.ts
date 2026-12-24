@@ -42,6 +42,18 @@ async function publierMG(cle: string): Promise<O> {
   if (r.buffer_id) { await new Promise((k) => setTimeout(k, 20000)); return { envoi: r, suivi: await suivre(cle, { id: res.id, buffer_id: r.buffer_id }) }; }
   return { envoi: r };
 }
+// Notre propre publicité (vidéo validée par le fondateur) : jamais deux fois le même texte
+async function publierMarque(cle: string, m: O): Promise<O> {
+  const url = "https://makcisscapital.com/" + String(m.video ?? ""), texte = String(m.texte ?? "");
+  if (!/^tv\/marque\/[a-z0-9-]+\.mp4$/.test(String(m.video)) || !texte.includes("makcisscapital.com")) return { erreur: "demande refusée" };
+  const t = await fetch(url, { method: "HEAD", signal: AbortSignal.timeout(12000) }).catch(() => null); if (!t?.ok) return { attente: "vidéo pas en ligne" };
+  const { data: deja } = await sb.from("tiktok_envois").select("id").eq("texte", texte).neq("statut", "refusee").limit(1); if (deja?.length) return { attente: "déjà publiée" };
+  let canal: O; try { canal = await canalTikTok(cle); } catch (e) { return { erreur: (e as Error).message }; }
+  const { data: ligne, error } = await sb.from("tiktok_envois").insert({ texte }).select("id").single(); if (error) return { erreur: "registre : " + error.message };
+  const r = await envoyer(cle, canal.id, texte, url); await sb.rpc("tiktok_rendre", { p_id: ligne.id, p: r });
+  if (r.buffer_id) { await new Promise((k) => setTimeout(k, 20000)); return { envoi: r, suivi: await suivre(cle, { id: ligne.id, buffer_id: r.buffer_id }) }; }
+  return { envoi: r };
+}
 const centimes = (p: unknown) => String(Math.round(Number(p) * 100));
 Deno.serve(async (req) => {
   if (req.method !== "POST") return new Response("Méthode refusée", { status: 405 });
@@ -53,6 +65,7 @@ Deno.serve(async (req) => {
     catch (e) { const m = (e as Error).message; await sb.rpc("buffer_note", { p: { etat: "echec", erreur: m } }); return Response.json({ erreur: m }); }
   }
   if (demande.compte === "mg") return Response.json(await publierMG(cle));
+  if (demande.marque) return Response.json(await publierMarque(cle, demande.marque));
   // 1. Les vidéos déjà confiées à Buffer : TikTok les a-t-il vraiment publiées ?
   const out: O[] = [], { data: suivis } = await sb.from("tiktok_envois").select("id,buffer_id").eq("statut", "en_envoi").not("buffer_id", "is", null);
   for (const e of suivis ?? []) out.push(await suivre(cle, e));
