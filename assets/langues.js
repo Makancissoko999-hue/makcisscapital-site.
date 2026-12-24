@@ -52,6 +52,8 @@
     ["Bientôt disponible dans votre pays", "Pronto disponible en su país", "Coming soon to your country"],
     ["Le paiement n’est pas encore ouvert pour ce pays. Dites-nous que ce produit vous intéresse : nous vous écrirons.", "El pago aún no está abierto para este país. Díganos que le interesa este producto y le escribiremos.", "Payment is not open for this country yet. Tell us you are interested and we will write to you."],
     ["Ce produit m’intéresse", "Me interesa este producto", "I’m interested in this product"],
+    ["Pas encore en vente", "Todavía no está en venta", "Not on sale yet"],
+    ["Nous cherchons un vendeur pour ce produit. Dites-nous qu’il vous intéresse.", "Estamos buscando un vendedor para este producto. Díganos si le interesa.", "We are looking for a seller for this product. Tell us if you are interested."],
     ["Le paiement n’est pas encore ouvert pour ce pays", "El pago aún no está abierto para este país", "Payment is not open for this country yet"],
     ["Partenaires", "Socios", "Partners"],
     ["Un marché mondial, sans stock", "Un mercado mundial, sin stock", "A worldwide market, no stock"],

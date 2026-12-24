@@ -382,12 +382,18 @@ var codeCreateur = null; try { var qc = new URLSearchParams(location.search), cc
       var canal = new URLSearchParams(location.search).get('s') || 'site'; if (codeCreateur) sbf.rpc('createur_clic', {p_code: codeCreateur}).then(function () {}); if (canal !== 'site') sbf.rpc('visite_canal', {p_produit: p.id, p_canal: canal}).then(function () {});
       var actions = el('div', 'boutons');
       // Produit vendu par MAKCISS : réservation avec un compte, rien à payer avant l'accord
+      // MAKCISS n'a pas de stock : ses fiches ne se commandent pas tant qu'un vendeur n'est pas trouvé
+      sbf.rpc('pas_en_vente', {p_produit: p.id}).then(function (n) { if (n.data === true) {
+        var av = el('div', 'outil'); av.appendChild(el('h2', null, 'Pas encore en vente')); av.appendChild(el('p', 'meta', 'Nous cherchons un vendeur pour ce produit. Dites-nous qu’il vous intéresse.'));
+        var jv = el('a', 'bouton bouton-plein', 'Ce produit m’intéresse'); jv.href = 'je-cherche.html'; av.appendChild(jv); actions.replaceWith(av);
+        var g = document.getElementById('garantie'); if (g) g.remove(); var ac = document.querySelector('.barre-achat'); if (ac) ac.remove(); return; }
       sbf.rpc('vente_directe', {p_produit: p.id}).then(function (r) { if (r.data !== true) return;
         sbf.rpc('paiement_ouvert', {p_produit: p.id}).then(function (o) {
           if (o.data !== false) return ouvrirReservation(p, canal, actions);
           var av = el('div', 'outil'); av.appendChild(el('h2', null, 'Bientôt disponible dans votre pays')); av.appendChild(el('p', 'meta', 'Le paiement n’est pas encore ouvert pour ce pays. Dites-nous que ce produit vous intéresse : nous vous écrirons.'));
           var jv = el('a', 'bouton bouton-plein', 'Ce produit m’intéresse'); jv.href = 'je-cherche.html'; av.appendChild(jv); actions.replaceWith(av);
         }); });
+      });
       var cmd = el('a', 'bouton bouton-plein', 'Commander'); cmd.href = 'app.html#produit/' + p.id; actions.appendChild(cmd);
       var ecr = el('a', 'bouton bouton-indigo', 'Écrire au vendeur'); ecr.href = 'app.html#produit/' + p.id; actions.appendChild(ecr);
       info.appendChild(actions);

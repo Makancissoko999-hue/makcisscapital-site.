@@ -51,12 +51,13 @@ def une_page(p, langue):
     prix = f"{float(p['prix']):.2f}"
     montre = prix.replace(".", ",") + (" €" if p["devise"] == "EUR" else " " + p["devise"])
     court = " ".join(texte.split("\n\n")[0].split())[:150]
-    resume = f"{montre}, " + ("envío incluido. Pide el tuyo en línea. " if es else "livraison comprise. Commandez en ligne. ") + court
+    resume = ("Todavía no está en venta: buscamos un vendedor. " if es else "Pas encore en vente : nous cherchons un vendeur. ") + court
     e = html.escape
     images = [photo(x) for x in (p.get("photos") or [])]
     donnees = {"@context": "https://schema.org", "@type": "Product", "name": titre, "description": texte[:1000], "image": images, "sku": p["id"],
                "offers": {"@type": "Offer", "price": prix, "priceCurrency": p["devise"], "itemCondition": "https://schema.org/NewCondition",
-                          "availability": "https://schema.org/" + ("InStock" if (p.get("stock_disponible") is None or p["stock_disponible"] > 0) else "OutOfStock"),
+                          "availability": "https://schema.org/" + "OutOfStock",  # pas de stock tant qu'un vendeur n'est pas trouvé
+                         
                           "url": f"{site.SITE}/{fichier}", "seller": {"@type": "Organization", "name": p.get("vendeur_affiche") or "MAKCISS CAPITAL"}}}
     if "Livraison comprise" in (p.get("description") or "") and p.get("pays_livraison"):  # seulement ce que la fiche promet vraiment
         codes = [PAYS[x] for x in p["pays_livraison"] if x in PAYS]
