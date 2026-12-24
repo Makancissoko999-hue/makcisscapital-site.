@@ -510,6 +510,7 @@
     ['Vélo de route carbone', 'Bicicleta de carretera de carbono', 'Carbon road bike'], ['Oignons rouges, sac de 25 kg', 'Cebollas rojas, saco de 25 kg', 'Red onions, 25 kg bag'],
     // Page produit et boutique
     ['‹ Retour au marché', '‹ Volver al mercado', '‹ Back to the market'], ['Commander', 'Pedir', 'Order'], ['Écrire au vendeur', 'Escribir al vendedor', 'Message the seller'],
+    ['Vous payez le vendeur directement. MAKCISS CAPITAL ne garde jamais votre argent. Envoi par transporteur.', 'Pagas directamente al vendedor. MAKCISS CAPITAL nunca guarda tu dinero. Envío por transportista.', 'You pay the seller directly. MAKCISS CAPITAL never holds your money. Shipped by carrier.'],
     ['Vous payez le vendeur directement. MAKCISS CAPITAL ne garde jamais votre argent. Livraison confirmée par une photo du livreur.', 'Pagas directamente al vendedor. MAKCISS CAPITAL nunca guarda tu dinero. Entrega confirmada con una foto del repartidor.', 'You pay the seller directly. MAKCISS CAPITAL never holds your money. Delivery confirmed by the courier’s photo.'],
     ['Partager sur WhatsApp', 'Compartir por WhatsApp', 'Share on WhatsApp'], ['Copier le lien', 'Copiar el enlace', 'Copy the link'], ['Lien copié', 'Enlace copiado', 'Link copied'], ['Partager…', 'Compartir…', 'Share…'],
     ['Ce produit n’est plus en vente.', 'Este producto ya no está a la venta.', 'This product is no longer for sale.'], ['Rupture de stock', 'Agotado', 'Out of stock'],

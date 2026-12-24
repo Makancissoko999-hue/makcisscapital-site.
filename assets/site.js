@@ -391,7 +391,7 @@ var codeCreateur = null; try { var qc = new URLSearchParams(location.search), cc
       var cmd = el('a', 'bouton bouton-plein', 'Commander'); cmd.href = 'app.html#produit/' + p.id; actions.appendChild(cmd);
       var ecr = el('a', 'bouton bouton-indigo', 'Écrire au vendeur'); ecr.href = 'app.html#produit/' + p.id; actions.appendChild(ecr);
       info.appendChild(actions);
-      var garantie = el('p', 'aide-publique', 'Vous payez le vendeur directement. MAKCISS CAPITAL ne garde jamais votre argent. Livraison confirmée par une photo du livreur.'); garantie.id = 'garantie'; info.appendChild(garantie);
+      var garantie = el('p', 'aide-publique', 'Vous payez le vendeur directement. MAKCISS CAPITAL ne garde jamais votre argent. ' + (/Expédié par notre fournisseur/.test(p.description || '') ? 'Envoi par transporteur.' : 'Livraison confirmée par une photo du livreur.')); garantie.id = 'garantie'; info.appendChild(garantie);
       info.appendChild(partage);
       var bloc = el('div', 'fiche-grille'); bloc.appendChild(gal); bloc.appendChild(info); fiche.appendChild(bloc);
     });
