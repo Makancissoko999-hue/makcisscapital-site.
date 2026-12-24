@@ -29,8 +29,18 @@
    "statut": "prêt",
    "duree": 29.1004,
    "fichier": "tv/presentateurs/clara-es-makciss.mp4"
+  },
+  "clara-es-buscas": {
+   "moteurs_possibles": [
+    "avatar_iii"
+   ],
+   "voix": "Rocío - Calm & Trustworthy",
+   "video_id": "c52ab3c83b829c5408fa7f1ffad70930",
+   "statut": "prêt",
+   "duree": 5.06776,
+   "fichier": "tv/presentateurs/clara-es-buscas.mp4"
   }
  },
- "solde_avant": 4.59,
- "solde_apres": 4.11
+ "solde_avant": 4.11,
+ "solde_apres": 4.03
 }
