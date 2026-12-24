@@ -38,8 +38,8 @@ POLICE = Path(__file__).resolve().parent / "polices" / "atkinson-hyperlegible-la
 LOGO = RACINE / "assets" / "icone-512.png"
 VOIX_DIR = Path(os.environ.get("VOIX_DIR", "/tmp/voix"))
 L, H, FPS = 1080, 1920, 30
-MAX_PAR_PASSAGE = 18
-MODELE = 4                                                                   # changer ce numéro refait toutes les vidéos de produits
+MAX_PAR_PASSAGE = 60
+MODELE = 5                                                                   # changer ce numéro refait toutes les vidéos de produits
 # Musique libre, usage commercial permis avec le nom de l'auteur
 MUSIQUE = Path(os.environ.get("MUSIQUE", "/tmp/musique.mp3"))
 CREDIT = "Momentum, Beat Mekanik (CC BY 4.0)"
