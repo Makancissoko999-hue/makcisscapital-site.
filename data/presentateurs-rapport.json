@@ -1,0 +1,16 @@
+{
+ "clips": {
+  "clara-es-intro": {
+   "moteurs_possibles": [
+    "avatar_iii"
+   ],
+   "voix": "Rocío - Calm & Trustworthy",
+   "video_id": "0f3400defeac6e846797bd14d394b4e0",
+   "statut": "prêt",
+   "duree": 3.08245,
+   "fichier": "tv/presentateurs/clara-es-intro.mp4"
+  }
+ },
+ "solde_avant": 5.0,
+ "solde_apres": 4.94
+}
