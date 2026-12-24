@@ -4,6 +4,10 @@ on:
   schedule:
     - cron: "8,38 * * * *"
   workflow_dispatch:
+  # GitHub retarde de plusieurs heures les horaires : on repasse aussi après chaque travail d'un autre agent
+  workflow_run:
+    workflows: ["Cerveau des agents (IA libre)", "Agents (Actualités, Radar Monde, Devises)"]
+    types: [completed]
   push:
     branches: [main]
     paths:
