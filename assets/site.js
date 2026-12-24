@@ -239,11 +239,13 @@ var codeCreateur = null; try { var qc = new URLSearchParams(location.search), cc
       d.style.cssText = 'max-width:420px;width:92%;border:0;border-radius:16px;padding:20px';
       if (x.image && /^https:\/\//.test(x.image)) { photo = el('img'); photo.src = x.image; photo.alt = ''; photo.referrerPolicy = 'no-referrer'; photo.style.cssText = 'display:block;max-height:220px;max-width:100%;margin:0 auto'; d.appendChild(photo); }
       d.appendChild(el('h3', null, x.titre)); if (x.prix != null) d.appendChild(el('p', 'prix', prixNet(x.prix, x.devise || 'EUR')));
-      ['Ouvrez notre profil avec le bouton ci-dessous.', 'Dans TikTok, touchez « Vitrine ».', 'Choisissez le produit avec la même photo.'].forEach(function (t) { liste.appendChild(el('li', null, t)); }); d.appendChild(liste);
+      var ordi = !(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+      if (ordi) { var q = el('img'); q.src = '/assets/qr-vitrine-tiktok.png'; q.alt = 'Code QR de notre profil TikTok'; q.style.cssText = 'display:block;width:200px;height:200px;margin:8px auto'; d.appendChild(el('p', null, 'Scannez ce code avec votre téléphone pour acheter.')); d.appendChild(q); if (photo) photo.style.maxHeight = '110px'; }
+      [ordi ? 'Scannez le code avec l’appareil photo du téléphone.' : 'Ouvrez notre profil avec le bouton ci-dessous.', 'Dans TikTok, touchez « Vitrine ».', 'Choisissez le produit avec la même photo.'].forEach(function (t) { liste.appendChild(el('li', null, t)); }); d.appendChild(liste);
       d.appendChild(el('p', 'meta', 'Paiement et livraison par TikTok Shop'));
       lien.href = x.lien; lien.target = '_blank'; lien.rel = 'sponsored nofollow noopener'; lien.addEventListener('click', compter);
       fermer.type = 'button'; fermer.addEventListener('click', function () { d.close(); }); d.addEventListener('close', function () { d.remove(); });
-      var bas = el('div', 'boutons'); bas.appendChild(lien); bas.appendChild(fermer); d.appendChild(bas); document.body.appendChild(d); d.showModal();
+      var bas = el('div', 'boutons'); if (ordi) compter(); else bas.appendChild(lien); bas.appendChild(fermer); d.appendChild(bas); document.body.appendChild(d); d.showModal();
     }
     function carte(x) {
       var a = el('a', 'carte-produit'); a.href = x.lien; a.target = '_blank'; a.rel = 'sponsored nofollow noopener'; var compter = function () { sb.rpc('clic_partenaire', {p_id: x.id}).then(function () {}, function () {}); }; a.addEventListener('click', function (e) { if (/sur TikTok$/.test(x.partenaire_nom || '') && /tiktok\.com\/@[^\/]+\/?$/.test(x.lien) && window.HTMLDialogElement) { e.preventDefault(); guideVitrine(x, compter); } else compter(); });
