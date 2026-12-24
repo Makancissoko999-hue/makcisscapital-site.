@@ -369,13 +369,13 @@ async function apiVeille(req, env) {
       texte = t.replace(/^\s*\**\s*Titre\s*\**\s*:.*$/im, "").replace(/\*\*/g, "").trim();
       if (!/En bref/i.test(texte)) throw new Error("réponse incomplète");
       lecons[i] = { branche: l.branche, source: l.source, titre, titre_original: l.titre, lien: l.lien, texte };
-      await env.EXEMPLES.put(cleL, JSON.stringify(lecons[i]), { expirationTtl: 30 * 86400 });
+      await env.EXEMPLES.put(cleL, JSON.stringify(lecons[i]), { expirationTtl: 30 * 86400 }).catch(() => {}); // quota de stockage atteint : la leçon reste bonne
     } catch (e) { ratees++; lecons[i] = { branche: l.branche, source: l.source, titre: l.titre, lien: l.lien, texte: "En bref : résumé en français pas encore prêt, il sera refait au prochain passage." }; }
   };
   for (let i = 0; i < tous.length; i += 3) await Promise.all(tous.slice(i, i + 3).map((l, k) => traduire(l, i + k)));
   const corps = JSON.stringify({ le: new Date().toISOString(), lecons });
   // Si l'IA a raté des résumés, on ne garde le résultat que 30 minutes pour réessayer vite
-  if (lecons.length) await env.EXEMPLES.put(ratees ? cle + ":provisoire" : cle, corps, { expirationTtl: ratees ? 1800 : 2 * 86400 });
+  if (lecons.length) await env.EXEMPLES.put(ratees ? cle + ":provisoire" : cle, corps, { expirationTtl: ratees ? 1800 : 2 * 86400 }).catch(() => {});
   return new Response(corps, { headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "public, max-age=1800" } });
 }
 
