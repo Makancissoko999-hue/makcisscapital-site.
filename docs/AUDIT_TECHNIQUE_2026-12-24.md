@@ -47,7 +47,7 @@ This is an evidence-based snapshot. It is not a claim that every frontend screen
 | pg_cron failures in 24 h | 7 |
 | Supabase Edge Functions | 22 deployed entries, including one retired 410 endpoint |
 | Applied migration ledger | 237 records returned by Supabase |
-| Migration files visible in repository | 70 under supabase/migrations/ plus 32 legacy supabase/migration*.sql files |
+| Migration files visible in repository | 70 under supabase/migrations/ plus 31 legacy supabase/migration*.sql files |
 | SQL scenario files | 3 under supabase/tests/ |
 | GitHub workflow files | 6 current workflow files |
 
