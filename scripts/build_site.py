@@ -323,13 +323,13 @@ def espaces_accueil():
     return "\n      ".join(carte(*e) for e in ESPACES_ACCUEIL)
 
 PAGES["index.html"] = ("MAKCISS CAPITAL — de vrais produits, livrés chez vous",
-"Des produits prêts dans des entrepôts en Europe, prix avec livraison. Réservez sans payer. Vendeurs : ouvrez votre boutique gratuite.",
+"Des produits prêts dans des entrepôts en Europe, prix avec livraison. Commandez en ligne. Vendeurs : ouvrez votre boutique gratuite.",
 f"""<section class="heros heros-marche heros-sobre heros-pro">
   <div class="contenu">
     <div>
       <p class="sur-titre">{pro("bouclier", 18)} Produits et vendeurs contrôlés</p>
       <h1>De vrais produits, livrés chez vous.</h1>
-      <p class="chapeau">Nos produits sont prêts dans des entrepôts en Europe. Vous réservez sans payer, nous confirmons, puis votre colis part avec un suivi.</p>
+      <p class="chapeau">Nos produits sont prêts dans des entrepôts en Europe. Vous commandez, nous confirmons que le produit est disponible, vous payez, puis votre colis part avec un suivi.</p>
       <div class="boutons boutons-heros">
         <a class="bouton bouton-blanc" href="catalogue.html">{pro("chariot", 20)} Voir les produits</a>
         <a class="bouton bouton-contour" href="app.html#inscription">{pro("personne", 20)} Créer mon compte gratuit</a>
@@ -346,7 +346,7 @@ f"""<section class="heros heros-marche heros-sobre heros-pro">
 <section class="section section-produits-accueil">
   <div class="contenu">
     <h2 class="titre-centre">Nos produits, livrés chez vous.</h2>
-    <p class="sous-centre">Prix avec livraison. Réservez sans payer maintenant.</p>
+    <p class="sous-centre">Prix avec livraison. Vous cherchez autre chose ? Dites-le-nous.</p>
     <div id="vrais-produits" class="grille-publique" data-max="4" aria-live="polite"></div>
     <p class="boutons boutons-centre"><a class="bouton bouton-plein" href="catalogue.html">Voir tous les produits</a></p>
   </div>
@@ -356,7 +356,7 @@ f"""<section class="heros heros-marche heros-sobre heros-pro">
   <div class="contenu">
     <h2 class="titre-centre">Comment acheter</h2>
     <ol class="etapes-pro">
-      <li><span class="etape-num">1</span>{pro("chariot", 30)}<strong>Réservez</strong><span>Choisissez un produit et donnez votre adresse. Vous ne payez rien.</span></li>
+      <li><span class="etape-num">1</span>{pro("chariot", 30)}<strong>Réservez</strong><span>Choisissez un produit et donnez votre adresse.</span></li>
       <li><span class="etape-num">2</span>{pro("bouclier", 30)}<strong>Nous confirmons</strong><span>Nous vérifions le stock, puis nous vous disons comment payer.</span></li>
       <li><span class="etape-num">3</span>{pro("camion", 30)}<strong>Vous recevez</strong><span>Après votre paiement, le colis part. Vous avez 14 jours après réception pour changer d’avis.</span></li>
     </ol>
@@ -413,13 +413,13 @@ def pro_grille(taille=22):
 
 
 PAGES["catalogue.html"] = ("Catalogue — MAKCISS CAPITAL",
-"Bienvenue sur MAKCISS CAPITAL : des produits pour la maison, livraison comprise. Réservez sans payer maintenant.",
+"Bienvenue sur MAKCISS CAPITAL : des produits pour la maison, livraison comprise. Commandez en ligne.",
 f"""<section class="heros heros-sobre heros-pro heros-catalogue">
   <div class="contenu">
     <div>
       <p class="sur-titre">{pro("globe", 18)} Bienvenue sur MAKCISS CAPITAL</p>
       <h1>Nos produits, livrés chez vous.</h1>
-      <p class="chapeau">Le prix comprend la livraison. Réservez sans payer maintenant : nous confirmons d’abord que le produit est disponible.</p>
+      <p class="chapeau">Le prix comprend la livraison. Nous confirmons d’abord que le produit est disponible, puis vous payez.</p>
     </div>
   </div>
 </section>
@@ -429,7 +429,7 @@ f"""<section class="heros heros-sobre heros-pro heros-catalogue">
   <div class="contenu">
     <h2 class="titre-centre">Comment acheter</h2>
     <ol class="etapes-pro">
-      <li><span class="etape-num">1</span>{pro("chariot", 30)}<strong>Réservez</strong><span>Choisissez un produit et donnez votre adresse. Vous ne payez rien.</span></li>
+      <li><span class="etape-num">1</span>{pro("chariot", 30)}<strong>Réservez</strong><span>Choisissez un produit et donnez votre adresse.</span></li>
       <li><span class="etape-num">2</span>{pro("bouclier", 30)}<strong>Nous confirmons</strong><span>Nous vérifions le stock, puis nous vous disons comment payer.</span></li>
       <li><span class="etape-num">3</span>{pro("camion", 30)}<strong>Vous recevez</strong><span>Après votre paiement, le colis part. Vous avez 14 jours après réception pour changer d’avis.</span></li>
     </ol>
