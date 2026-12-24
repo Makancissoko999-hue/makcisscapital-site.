@@ -370,7 +370,7 @@ var codeCreateur = null; try { var qc = new URLSearchParams(location.search), cc
         li(Number(d.prix) > 0 ? 'Livraison en plus : ' + prixNet(d.prix, d.devise) : 'Livraison comprise dans le prix');
         if (d.max) { li('Délai après l’envoi : ' + (d.min && d.min !== d.max ? d.min + '-' : '') + d.max + ' jours'); li('Payé aujourd’hui, reçu vers : ' + jour((d.min || d.max) + 1) + ' - ' + jour(d.max + 2)); }
         return d; });
-      if (p.stock_disponible != null) info.appendChild(el('p', 'meta', p.stock_disponible > 0 ? p.stock_disponible + ' disponibles' : 'Rupture de stock'));
+      if (p.stock_disponible != null) info.appendChild(el('p', 'meta fiche-stock', p.stock_disponible > 0 ? p.stock_disponible + ' disponibles' : 'Rupture de stock'));
       var moyens = el('p', 'meta'); info.appendChild(moyens);
       sbf.rpc('moyens_vendeur', {p_vendeur: p.vendeur_id}).then(function (r) {
         // N'afficher que ce qui est possible : Bizum ne marche qu'en Espagne ; pas d'espèces pour un envoi depuis l'entrepôt du fournisseur
@@ -378,7 +378,7 @@ var codeCreateur = null; try { var qc = new URLSearchParams(location.search), cc
         if (liste.length) moyens.textContent = 'Paiement accepté : ' + liste.join(', ') + ' (directement au vendeur)'; });
       var partage = boutonsPartage(fiche.getAttribute('data-id') ? location.origin + location.pathname : location.origin + '/produit.html?id=' + p.id, p.titre + ', ' + prixNet(p.prix, p.devise) + ' sur MAKCISS CAPITAL');
       var desc = el('p', 'fiche-description', p.description || ''); if (p.description) info.appendChild(desc);
-      var lg = window.MakLangue && window.MakLangue.langue; if (lg === 'es') sbf.rpc('produit_traduit', {p_id: p.id, p_langue: lg}).then(function (r) { if (!r.data) return; partage.dire(r.data.titre + ', ' + prixNet(p.prix, p.devise) + ' en MAKCISS CAPITAL'); info.querySelector('h1').textContent = r.data.titre; document.title = r.data.titre + ' — MAKCISS CAPITAL'; desc.textContent = r.data.description + '\n\nEnvío incluido a España. Tienes 14 días desde la recepción para cambiar de opinión.'; });
+      var lg = window.MakLangue && window.MakLangue.langue; if (lg === 'es') sbf.rpc('produit_traduit', {p_id: p.id, p_langue: lg}).then(function (r) { if (!r.data) return; partage.dire(r.data.titre + ', ' + prixNet(p.prix, p.devise) + ' en MAKCISS CAPITAL'); info.querySelector('h1').textContent = r.data.titre; document.title = r.data.titre + ' — MAKCISS CAPITAL'; desc.textContent = p.nonVendu ? r.data.description.split('\n\n')[0] : r.data.description + '\n\nEnvío incluido a España. Tienes 14 días desde la recepción para cambiar de opinión.'; });
       var canal = new URLSearchParams(location.search).get('s') || 'site'; if (codeCreateur) sbf.rpc('createur_clic', {p_code: codeCreateur}).then(function () {}); if (canal !== 'site') sbf.rpc('visite_canal', {p_produit: p.id, p_canal: canal}).then(function () {});
       var actions = el('div', 'boutons');
       // Produit vendu par MAKCISS : réservation avec un compte, rien à payer avant l'accord
@@ -386,6 +386,7 @@ var codeCreateur = null; try { var qc = new URLSearchParams(location.search), cc
       sbf.rpc('pas_en_vente', {p_produit: p.id}).then(function (n) { if (n.data === true) {
         var av = el('div', 'outil'); av.appendChild(el('h2', null, 'Pas encore en vente')); av.appendChild(el('p', 'meta', 'Nous cherchons un vendeur pour ce produit. Dites-nous qu’il vous intéresse.'));
         var jv = el('a', 'bouton bouton-plein', 'Ce produit m’intéresse'); jv.href = 'je-cherche.html'; av.appendChild(jv); actions.replaceWith(av);
+        p.nonVendu = true; desc.textContent = desc.textContent.split('\n\n')[0]; [liv, moyens, vend, info.querySelector('.fiche-stock')].forEach(function (x) { if (x) x.remove(); });
         var g = document.getElementById('garantie'); if (g) g.remove(); var ac = document.querySelector('.barre-achat'); if (ac) ac.remove(); return; }
       sbf.rpc('vente_directe', {p_produit: p.id}).then(function (r) { if (r.data !== true) return;
         sbf.rpc('paiement_ouvert', {p_produit: p.id}).then(function (o) {
