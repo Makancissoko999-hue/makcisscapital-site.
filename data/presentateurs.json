@@ -1,6 +1,19 @@
 {
  "moteur": "avatar_iii",
  "clips": [
-  {"id": "clara-es-intro", "avatar": "Annie_expressive12_public", "langue": "Spanish", "genre": "female", "texte": "¡Hola! Soy Clara, de Makciss Capital."}
+  {
+   "id": "clara-es-intro",
+   "avatar": "Annie_expressive12_public",
+   "langue": "Spanish",
+   "genre": "female",
+   "texte": "¡Hola! Soy Clara, de Makciss Capital."
+  },
+  {
+   "id": "clara-es-bandejas",
+   "avatar": "Annie_expressive12_public",
+   "langue": "Spanish",
+   "genre": "female",
+   "texte": "¡Hola! Soy Clara, de Makciss Capital. Hoy te presento este juego de tres bandejas que se guardan una dentro de otra, desde veinte por treinta hasta treinta por cuarenta centímetros. Tienen acabado de madera natural y bordes altos. Cuarenta y cinco euros con noventa, envío incluido a España. Resérvalo sin pagar ahora en makciss capital punto com."
+  }
  ]
 }
