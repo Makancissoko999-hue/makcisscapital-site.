@@ -233,8 +233,20 @@ var codeCreateur = null; try { var qc = new URLSearchParams(location.search), cc
   (function () {
     var z = document.getElementById('chez-partenaires'); if (!z || !window.supabase || !window.MAKCISS_CONFIG) return;
     var sb = sbPublic(), choix = z.querySelector('select'), grille = z.querySelector('.grille-publique'), plus = z.querySelector('button'), boite = z.querySelectorAll('.cherche-partenaires')[1], champ = boite.querySelector('input'), PAGE = 24, n = 0, tour = 0, attente;
+    // Vitrine sans lien direct : le client voit quoi chercher avant d'ouvrir TikTok
+    function guideVitrine(x, compter) {
+      var d = el('dialog'), photo, lien = el('a', 'bouton bouton-plein', 'Ouvrir notre vitrine TikTok'), fermer = el('button', 'bouton', 'Fermer'), liste = el('ol');
+      d.style.cssText = 'max-width:420px;width:92%;border:0;border-radius:16px;padding:20px';
+      if (x.image && /^https:\/\//.test(x.image)) { photo = el('img'); photo.src = x.image; photo.alt = ''; photo.referrerPolicy = 'no-referrer'; photo.style.cssText = 'display:block;max-height:220px;max-width:100%;margin:0 auto'; d.appendChild(photo); }
+      d.appendChild(el('h3', null, x.titre)); if (x.prix != null) d.appendChild(el('p', 'prix', prixNet(x.prix, x.devise || 'EUR')));
+      ['Ouvrez notre profil avec le bouton ci-dessous.', 'Dans TikTok, touchez « Vitrine ».', 'Choisissez le produit avec la même photo.'].forEach(function (t) { liste.appendChild(el('li', null, t)); }); d.appendChild(liste);
+      d.appendChild(el('p', 'meta', 'Paiement et livraison par TikTok Shop'));
+      lien.href = x.lien; lien.target = '_blank'; lien.rel = 'sponsored nofollow noopener'; lien.addEventListener('click', compter);
+      fermer.type = 'button'; fermer.addEventListener('click', function () { d.close(); }); d.addEventListener('close', function () { d.remove(); });
+      var bas = el('div', 'boutons'); bas.appendChild(lien); bas.appendChild(fermer); d.appendChild(bas); document.body.appendChild(d); d.showModal();
+    }
     function carte(x) {
-      var a = el('a', 'carte-produit'); a.href = x.lien; a.target = '_blank'; a.rel = 'sponsored nofollow noopener'; a.addEventListener('click', function () { sb.rpc('clic_partenaire', {p_id: x.id}).then(function () {}, function () {}); });
+      var a = el('a', 'carte-produit'); a.href = x.lien; a.target = '_blank'; a.rel = 'sponsored nofollow noopener'; var compter = function () { sb.rpc('clic_partenaire', {p_id: x.id}).then(function () {}, function () {}); }; a.addEventListener('click', function (e) { if (/sur TikTok$/.test(x.partenaire_nom || '') && /tiktok\.com\/@[^\/]+\/?$/.test(x.lien) && window.HTMLDialogElement) { e.preventDefault(); guideVitrine(x, compter); } else compter(); });
       if (x.image && /^https:\/\//.test(x.image)) { var c = el('div', 'carte-produit-image'), i = el('img'); i.src = x.image; i.alt = ''; i.loading = 'lazy'; i.referrerPolicy = 'no-referrer'; i.onerror = function () { c.remove(); }; c.appendChild(i); a.appendChild(c); } else { var v = el('div', 'carte-produit-image carte-sans-photo'); v.appendChild(el('strong', null, x.partenaire_nom || 'Partenaire')); v.appendChild(el('span', null, 'Voir les photos chez ' + (x.partenaire_nom || 'le partenaire'))); a.appendChild(v); }
       var b = el('div', 'carte-produit-corps'); b.appendChild(el('p', 'meta', 'Publicité · ' + (x.partenaire_nom || 'Partenaire'))); b.appendChild(el('h3', null, x.titre));
       if (x.prix != null) b.appendChild(el('p', 'prix', prixNet(x.prix, x.devise || 'EUR'))); if (x.pays && x.pays.length) b.appendChild(el('p', 'meta', 'Vend en : ' + x.pays.join(', '))); if (/^Vendu par /.test(x.description || '')) b.appendChild(el('p', 'meta', x.description)); var tk = /sur TikTok$/.test(x.partenaire_nom || ''); if (tk) b.appendChild(el('p', 'meta', 'Paiement et livraison par TikTok Shop')); b.appendChild(el('p', 'lien-fort', tk ? (/tiktok\.com\/@[^\/]+\/?$/.test(x.lien) ? 'Voir dans notre vitrine TikTok' : 'Acheter sur TikTok') : 'Voir chez ' + (x.partenaire_nom || 'le partenaire'))); a.appendChild(b); return a;

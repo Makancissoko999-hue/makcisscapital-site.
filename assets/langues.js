@@ -280,6 +280,7 @@
     // Réservation avec un compte
     ["Réserver", "Reservar", "Reserve"],
     ["Connectez-vous pour commander", "Inicia sesión para pedir", "Log in to order"],
+    ["Ouvrir notre vitrine TikTok", "Abrir nuestro escaparate de TikTok", "Open our TikTok showcase"], ["Ouvrez notre profil avec le bouton ci-dessous.", "Abre nuestro perfil con el botón de abajo.", "Open our profile with the button below."], ["Dans TikTok, touchez « Vitrine ».", "En TikTok, toca «Escaparate».", "In TikTok, tap “Showcase”."], ["Choisissez le produit avec la même photo.", "Elige el producto con la misma foto.", "Pick the product with the same photo."],
     ["Le compte est gratuit. Il protège votre commande et vos informations. Vous revenez ici juste après.", "La cuenta es gratis. Protege tu pedido y tus datos. Después vuelves aquí.", "The account is free. It protects your order and your details. You come straight back here."],
     ["Finissez d’ouvrir votre compte", "Termina de abrir tu cuenta", "Finish opening your account"],
     ["Votre compte n’est pas encore ouvert. Ouvrez votre espace pour finir, puis revenez ici.", "Tu cuenta aún no está abierta. Abre tu espacio para terminar y vuelve aquí.", "Your account is not open yet. Open your space to finish, then come back here."],
