@@ -15,8 +15,9 @@ async function penser(demande, max) {
   const d = await r.json(); if (!r.ok) throw new Error("IA"); return d.choices[0].message.content || "";
 }
 const lire = (t) => JSON.parse(t.slice(t.indexOf("{"), t.lastIndexOf("}") + 1));
-if (process.argv[2] === "compter") { const { pannes } = await base({ lire: 1 }); console.log(pannes.length); process.exit(0); }
-const { pannes } = await base({ lire: 1 }); let ecrits = 0, rates = 0;
+const { pannes, tableau } = await base({ lire: 1 });
+if (process.argv[2] === "compter") { console.log(pannes.length + (tableau ? 1 : 0)); process.exit(0); }
+ let ecrits = 0, rates = 0;
 for (const p of pannes) {
   try {
     const cas = JSON.stringify(p);
@@ -28,3 +29,14 @@ for (const p of pannes) {
   } catch { rates++; }
 }
 console.log("Bilan", JSON.stringify({ pannes: pannes.length, ecrits, rates }));
+
+// Le Grand Cerveau : une fois par jour, il regarde tous les agents ensemble, examine, puis invente des idées à tester
+if (tableau) {
+  try {
+    const vue = JSON.stringify(tableau).slice(0, 14000);
+    const examen = await penser(`Voici tous les agents et la mémoire commune :\n${vue}\n\nExamine l'ensemble : ce qui bloque, ce qui se répète, quels agents pourraient s'aider. Cite les chiffres donnés.`, 600);
+    const idees = await penser(`Voici tous les agents :\n${vue}\n\nExamen :\n${examen}\n\nInvente des idées nouvelles, peu coûteuses, pour obtenir des ventes et mieux faire travailler les agents ensemble. Sans dépense, sans message non demandé, sans faux avis ni fausse promesse.`, 600);
+    const t = await penser(`Examen :\n${examen}\n\nIdées :\n${idees}\n\nRelis tout. Retire ce qui n'est pas prouvé par les données, ce qui coûte de l'argent ou trompe quelqu'un. Garde au plus 3 constats et 3 idées, chaque phrase courte. Réponds seulement en JSON : {"constats":["..."],"idees":["idée, puis comment la tester"]}`, 600);
+    await base({ bilan: lire(t) }); console.log("Grand Cerveau : bilan écrit");
+  } catch { console.log("Grand Cerveau : raté, nouvel essai au prochain passage"); }
+}

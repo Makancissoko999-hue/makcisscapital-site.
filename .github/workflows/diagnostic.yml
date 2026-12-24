@@ -1,6 +1,6 @@
-name: Agent Diagnostic (IA libre)
+name: Grand Cerveau (mémoire et idées, IA libre)
 
-# Lit les pannes des agents et écrit la cause probable dans les alertes. Lecture et conseil seulement.
+# Lit les pannes et tous les agents, garde une mémoire commune, propose. Lecture et conseil seulement.
 on:
   schedule:
     - cron: "43 */3 * * *"
