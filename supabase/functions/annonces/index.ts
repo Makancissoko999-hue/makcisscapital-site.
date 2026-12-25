@@ -56,8 +56,10 @@ async function meta(reseau: "facebook" | "instagram", image: string, lien: strin
   }
 }
 async function telegram(t: O, ligne: string, video: string, texte: string): Promise<O> {
-  const { data: d } = await sb.from("diffusions").select("telegram_post").eq("id", ligne).single();
-  if (d?.telegram_post) return { etat: "déjà fait" };
+  // Même vidéo déjà sur Telegram aujourd'hui (même si Facebook l'a refusée) : on ne l'envoie pas deux fois
+  const { data: l } = await sb.from("diffusions").select("image").eq("id", ligne).single();
+  const { data: d } = await sb.from("diffusions").select("id").eq("genre", "annonce").eq("image", l?.image).gte("cree_le", new Date().toISOString().slice(0, 10)).not("telegram_post", "is", null).limit(1);
+  if (d?.length) return { etat: "déjà fait" };
   const r = await fetch("https://api.telegram.org/bot" + t.jeton + "/sendVideo", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ chat_id: t.canal, video, caption: texte.slice(0, 1000), supports_streaming: true }), signal: AbortSignal.timeout(50000) }).catch(() => null);
   const j = await r?.json().catch(() => null);
   const erreur = j?.ok ? null : String(j?.description ?? "Telegram ne répond pas").slice(0, 150);
