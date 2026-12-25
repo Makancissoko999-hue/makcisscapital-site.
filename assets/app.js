@@ -1959,7 +1959,7 @@ async function vueNotifications(cote) {
   const dessiner = () => {
     filtres.replaceChildren(...FAMILLES.map(([k, t, f]) => { const n = data.filter(f).length, neuf = data.filter(x => nonLues.has(x.id) && f(x)).length; return n || k === 'tout' ? h('button', {type: 'button', class: 'cc-onglet' + (k === choix ? ' actif' : ''), onclick: () => { choix = k; dessiner(); }}, t, neuf ? h('span', {class: 'nb-conv'}, String(neuf)) : null) : null; }).filter(Boolean));
     const l = data.filter(FAMILLES.find(f => f[0] === choix)[2]);
-    if (!l.length && cote) return zone.replaceChildren(vide('Rien de nouveau', cote === 'tv' ? 'Les commentaires et les nouvelles de vos vidéos arrivent ici.' : 'Vos commandes, vos messages et vos paiements arrivent ici.'));
+    if (!l.length && cote) return zone.replaceChildren(vide('Rien de nouveau', cote === 'tv' ? 'Vos nouveaux abonnés, les j’aime et les commentaires arrivent ici.' : 'Vos commandes, vos messages et vos paiements arrivent ici.'));
     if (!l.length) return zone.replaceChildren(videIcones('🔔', 'Rien ici pour le moment', [['📦', 'Vos commandes', '#commandes'], ['💬', 'Vos messages', '#messages'], ['💶', 'Vos paiements', '#portefeuille']]));
     const groupes = []; l.forEach(n => { const g = jour(n.cree_le); let G = groupes.find(x => x[0] === g); if (!G) groupes.push(G = [g, []]); G[1].push(n); });
     zone.replaceChildren(...groupes.flatMap(([g, ns]) => [h('h2', {class: 'titre-groupe'}, g), h('div', {class: 'groupe-menu'}, ns.map(n => h('a', {class: 'ligne-notif' + (nonLues.has(n.id) ? ' non-lue' : ''), href: n.lien || '#notifications'},
