@@ -2878,6 +2878,7 @@ async function vueSon(id) {
     h('div', {class: 'son-entete'}, h('div', {class: 'son-pochette'}, icone('son')),
       h('div', {class: 'son-entete-info'}, h('h1', {class: 'son-titre'}, son.titre),
         h('p', {class: 'meta'}, (son.artiste || (son.genre === 'original' ? 'Son original' : 'Musique libre')) + ' · ' + nb + ' vidéo' + (nb > 1 ? 's' : '')),
+        son.licence ? h('p', {class: 'meta son-licence'}, son.licence) : null,
         son.genre === 'original' ? h('p', {class: 'meta'}, 'Son d’une vidéo de la communauté.') : h('button', {type: 'button', class: 'bouton bouton-plein', onclick: utiliser}, ...texteAvecIcones('🎵 Utiliser ce son')))),
     vids.length ? h('div', {class: 'son-grille'}, vids.map(v => h('a', {class: 'son-vignette', href: '#tv/' + v.auteur_id}, h('video', {src: videoPublique(v.chemin) + '#t=0.1', muted: true, playsinline: true, preload: 'metadata'}), h('span', {class: 'son-vignette-jaime'}, dessinTV('coeur'), ' ' + compteTV(v.nb_jaime || 0)))))
       : h('p', {class: 'meta'}, 'Pas encore de vidéo avec ce son. Soyez le premier !'));
