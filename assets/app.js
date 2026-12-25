@@ -443,7 +443,7 @@ function afficherConnexion(mode = 'connexion', message, rolePrevu) {
         h('label', {}, h('input', {type: 'radio', name: 'role', value: r, checked: r === (rolePrevu || 'client'), onchange: () => {
           const c = form.querySelector('.champ-entreprise'), entreprise = ['fournisseur', 'usine', 'partenaire'].includes(r);
           c.hidden = r === 'client'; c.querySelector('input').required = entreprise;
-          c.firstChild.textContent = entreprise ? 'Nom de votre entreprise' : 'Nom de votre commerce (facultatif)';
+          c.replaceChild(document.createTextNode(entreprise ? 'Nom de votre entreprise' : 'Nom de votre commerce (facultatif)'), c.firstChild);
           form.querySelector('.aide-entreprise').hidden = !entreprise;
         }}), icone(ic), h('span', {}, l)))),
       h('p', {class: 'aide aide-entreprise', hidden: !['fournisseur', 'usine', 'partenaire'].includes(rolePrevu)}, 'Fournisseurs, usines et collaborateurs : après l’inscription, vous envoyez la preuve de votre entreprise (registre du commerce, licence ou facture à son nom). MAKCISS la vérifie.'),
