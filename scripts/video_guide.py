@@ -1,5 +1,6 @@
 """Vidéos guides de MAKCISS TV : comment s'inscrire, comment on travaille. Les écrans sont pris sur le vrai site, sans compte, dans chaque langue.
 Essai : écrit seulement dans tv/essais. Rien n'est mis à l'antenne."""
+La première image est toujours visible : un aperçu ne montre jamais un écran noir.
 import io
 import subprocess
 import sys

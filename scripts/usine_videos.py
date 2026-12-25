@@ -201,7 +201,7 @@ def monter(s, video, audio, poster):
                 fond_scene(sc.get("image"), sc.get("genre", "photo")).resize((L * 2, H * 2), Image.LANCZOS).save(tmp / f"f{i}.jpg", quality=92)
                 calque_scene(sc, i, len(scenes) - 1, s["etiquette"], langue).save(tmp / f"c{i}.png")
                 z = f"1+0.05*on/{n}" if i % 2 == 0 else f"1.05-0.05*on/{n}"
-                filtre = (f"[0:v]zoompan=z='{z}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d={n}:s={L}x{H}:fps={FPS}[z];[z][1:v]overlay=0:0,format=yuv420p,fade=t=in:st=0:d=0.2[v]")
+                filtre = (f"[0:v]zoompan=z='{z}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d={n}:s={L}x{H}:fps={FPS}[z];[z][1:v]overlay=0:0,format=yuv420p" + (",fade=t=in:st=0:d=0.2" if i else "") + "[v]")  # la première image se voit tout de suite, jamais du noir
                 entrees = ["-i", str(tmp / f"f{i}.jpg"), "-i", str(tmp / f"c{i}.png")]
             subprocess.run(["ffmpeg", "-y", "-loglevel", "error", *entrees, "-filter_complex", filtre, "-map", "[v]", "-frames:v", str(n), "-c:v", "libx264", "-preset", "veryfast", "-crf", "26", "-pix_fmt", "yuv420p", str(sortie)], check=True, timeout=400)
             morceaux.append(f"file '{sortie}'")
