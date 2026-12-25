@@ -5312,6 +5312,37 @@ function blocVideosIA() {
     h('p', {}, 'Toutes les 2 heures, la fabrique prépare le journal du jour, une publicité pour chaque produit réellement en vente et nos propres publicités, en français et en espagnol, avec une voix créée par IA. Elles passent seules sur MAKCISS TV. Un produit retiré perd sa vidéo. Vous pouvez aussi les partager sur TikTok et WhatsApp.')), etat, zone);
 }
 
+// ---------- Chasseur de marques : la marque, le message prêt, la réponse, puis les produits ----------
+const messageMarque = m => (m.langue === 'French' || (m.pays === 'FR' && m.langue !== 'Spanish') ? ['Bonjour,', 'Je suis Makan Cissoko, fondateur de MAKCISS CAPITAL (https://makcisscapital.com), un marché en ligne ouvert depuis l’Espagne aux clients d’Espagne et de France.',
+  'J’aimerais présenter les produits de ' + m.nom + ' sur notre marché, avec vos photos, vos prix à jour et un lien direct vers votre boutique. Le client achète chez vous.',
+  'Nous écrivons toujours « Publicité ». Nous n’achetons pas de publicité sur le nom de votre marque et nous n’inventons pas de code promo.', 'Notre site est récent : je préfère vous le dire. Merci de votre réponse.'] :
+  ['Hola:', 'Soy Makan Cissoko, fundador de MAKCISS CAPITAL (https://makcisscapital.com), un mercado en línea con sede en Sevilla para clientes de España y Francia.',
+  'Me gustaría presentar los productos de ' + m.nom + ' en nuestro mercado, con sus fotos, sus precios actualizados y un enlace directo a su tienda. El cliente compra en su tienda.',
+  'Siempre indicamos «Publicidad». No compramos anuncios con el nombre de su marca ni inventamos códigos de descuento.', 'Nuestra web es reciente y prefiero decírselo. Gracias por su respuesta.']).join('\n\n');
+const AVIS = {sure: 'Sûre', a_verifier: 'À vérifier', risquee: 'Risquée'};
+function vueMarques() {
+  const z = h('div', {class: 'pile'}); let ouvertes = 5;
+  const decider = (m, s, t) => async ev => { ev.currentTarget.disabled = true; const {error} = await sb.rpc('marques_awin_decider', {p_id: m.id, p_statut: s}); if (error) { toast(erreurLisible(error)); return lire(); } toast(t); lire(); };
+  const ligne = m => { const texte = messageMarque(m); return h('details', {class: 'carte marque-trouvee'},
+    h('summary', {}, h('span', {}, h('strong', {}, m.nom), h('span', {class: 'meta'}, (m.pays === 'FR' ? 'France' : m.pays === 'ES' ? 'Espagne' : m.pays || '') + ' · ' + (m.produits ? Number(m.produits).toLocaleString('fr-FR') + ' produits' : 'grande marque'))), h('span', {class: 'pastille-resume avis-' + m.avis.verdict}, AVIS[m.avis.verdict] + ' · ' + m.avis.confiance)),
+    h('div', {class: 'avis-marque'}, m.avis.pour.length ? h('div', {}, h('strong', {}, 'Points forts'), h('ul', {}, m.avis.pour.map(x => h('li', {}, x)))) : null, m.avis.contre.length ? h('div', {}, h('strong', {}, 'Points faibles'), h('ul', {}, m.avis.contre.map(x => h('li', {}, x)))) : null),
+    m.avis.verdict === 'risquee' ? h('p', {class: 'aide'}, 'L’agent conseille de ne pas écrire à cette marque.') : h('details', {class: 'explication'}, h('summary', {}, 'Message prêt'), h('p', {class: 'message-marque'}, texte)), h('div', {class: 'actions'},
+      m.avis.verdict === 'risquee' ? null : h('button', {type: 'button', class: 'bouton bouton-petit', onclick: async () => { try { await navigator.clipboard.writeText(texte); toast('Message copié'); } catch { toast('Copie impossible ici'); } }}, iconePro('stylo'), 'Copier le message'),
+      h('a', {class: 'bouton bouton-petit bouton-plein', href: 'https://ui.awin.com/merchant-profile/' + m.id, target: '_blank', rel: 'noopener'}, iconePro('fleche'), 'Voir la marque'),
+      h('button', {type: 'button', class: 'bouton bouton-petit', onclick: decider(m, 'demandee', 'Demande notée')}, iconePro('ok'), 'Demande envoyée'),
+      h('button', {type: 'button', class: 'bouton bouton-petit', onclick: decider(m, 'ecartee', 'Marque écartée')}, 'Pas pour nous'))); };
+  async function lire() {
+    const {data: d, error} = await sb.rpc('marques_awin_liste'); if (error) return z.replaceChildren(alerte(erreurLisible(error))); if (!d) return z.replaceChildren();
+    const c = d.compte || {}, neuves = d.marques.filter(m => m.statut === 'nouvelle'), attente = d.marques.filter(m => m.statut === 'demandee');
+    z.replaceChildren(...[h('h3', {class: 'titre-groupe'}, 'Nouvelles marques à rejoindre'),
+      h('div', {class: 'marques-compte'}, ...[['nouvelle', 'À demander'], ['demandee', 'En attente'], ['acceptee', 'Acceptées']].map(([k, t]) => h('div', {class: 'carte'}, h('strong', {}, String(c[k] || 0)), h('span', {class: 'meta'}, t)))),
+      h('p', {class: 'aide'}, 'Avant tout message, l’agent calcule la confiance sur 100 : la marque paie-t-elle, accepte-t-elle les ventes, livre-t-elle chez nous ? Vous dites oui, puis ses produits arrivent seuls sur le marché quand elle accepte.'),
+      ...neuves.slice(0, ouvertes).map(ligne), !neuves.length ? h('p', {class: 'meta'}, d.le ? 'Aucune nouvelle marque aujourd’hui.' : 'Premier passage bientôt.') : null,
+      neuves.length > ouvertes ? h('button', {type: 'button', class: 'bouton bouton-petit', onclick: () => { ouvertes += 10; lire(); }}, 'Voir plus (' + (neuves.length - ouvertes) + ')') : null,
+      attente.length ? h('details', {class: 'explication'}, h('summary', {}, attente.length + ' marque(s) n’ont pas encore répondu'), h('p', {}, attente.map(m => m.nom).join(', '))) : null].filter(Boolean));
+  }
+  lire(); return z;
+}
 // ---------- Centre des revenus : programmes de vente sans stock et d'affiliation ----------
 // Chaque programme : son icône, son lien d'inscription OFFICIEL, l'accès à son espace. Une fois inscrit, le fondateur colle
 // ses liens de produits à commission : ils sont publiés dans le catalogue, et l'usine en fait des vidéos publicitaires.
@@ -5328,6 +5359,9 @@ const PROGRAMMES = [
   {code: 'printify', nom: 'Printify (produits imprimés)', ico: '👗', fond: '#1B2150', groupe: 'Vos produits imprimés (sans stock)', plateforme: 'autre', quoi: 'Même idée, avec beaucoup d’imprimeurs en Europe : comparez les prix.', note: 'Formule gratuite, sans carte bancaire à l’inscription.', inscrire: 'https://printify.com/', espace: 'https://printify.com/app'},
   {code: 'travelpayouts', nom: 'Travelpayouts (voyages)', ico: '✈️', fond: '#1B2150', groupe: 'Réseaux de marques', plateforme: 'autre', quoi: 'Billets d’avion, hôtels et activités : commission sur les réservations faites par votre lien.', inscrire: 'https://www.travelpayouts.com/', espace: 'https://app.travelpayouts.com/'},
   {code: 'tradedoubler', nom: 'Tradedoubler (marques d’Europe)', ico: '🌐', fond: '#1B2150', groupe: 'Réseaux de marques', plateforme: 'autre', quoi: 'Un réseau de marques en Espagne et en France. Chaque marque accepte ou non votre demande.', note: 'Au début, choisissez « Publisher ».', inscrire: 'https://www.tradedoubler.com/register', espace: 'https://publishers.tradedoubler.com/'},
+  {code: 'tradetracker', nom: 'TradeTracker (Espagne et Europe)', ico: '🌐', fond: '#1B2150', groupe: 'Réseaux de marques', plateforme: 'autre', quoi: 'Comme Awin : un seul compte pour demander à beaucoup de marques. Bureau en Espagne.', note: 'Une personne de TradeTracker regarde votre site avant de vous accepter.', inscrire: 'https://affiliate.tradetracker.com/signup/step1?loc=es_ES', espace: 'https://affiliate.tradetracker.com/user/login'},
+  {code: 'webgains', nom: 'Webgains (Espagne, France, Italie)', ico: '🌐', fond: '#1B2150', groupe: 'Réseaux de marques', plateforme: 'autre', quoi: 'Comme Awin, avec environ 1 800 marques. Inscription gratuite.', inscrire: 'https://platform.webgains.io/publisher/sign-up?locale=es-ES', espace: 'https://login.webgains.io/?redirect=https://platform.webgains.io/'},
+  {code: 'kwanko', nom: 'Kwanko (France et Espagne)', ico: '🌐', fond: '#1B2150', groupe: 'Réseaux de marques', plateforme: 'autre', quoi: 'Un réseau français de marques. Inscription gratuite, paiement à partir de 50 €.', inscrire: 'https://www.kwanko.com/es/register-publishers/', espace: 'https://publisher.kwanko.com/login'},
   {code: 'awin', nom: 'Awin (milliers de marques)', ico: '🌐', fond: '#3B4BD8', groupe: 'Réseaux de marques', plateforme: 'autre', quoi: 'Un seul compte pour rejoindre les programmes de milliers de marques.', inscrire: 'https://www.awin.com/', espace: 'https://ui.awin.com/'},
   {code: 'shopify', nom: 'Shopify Affiliés', ico: '🛍️', fond: '#5E8E3E', groupe: 'Réseaux de marques', plateforme: 'shopify', quoi: 'Commission quand un commerçant ouvre sa boutique Shopify grâce à vous.', inscrire: 'https://www.shopify.com/affiliates', espace: 'https://app.impact.com/'},
 ];
@@ -5533,8 +5567,9 @@ function blocRevenus() {
     // Une seule chose à faire à la fois ; tout le reste est le travail des agents
     const {data: af} = await sb.rpc('affiliation_etat'), oui = c => etat[c]?.statut === 'inscrit', prog = c => PROGRAMMES.find(p => p.code === c);
     const suite = !oui('awin') ? ['Rejoindre Awin', 'Un seul compte pour des milliers de marques.', prog('awin')?.inscrire] : !af?.flux ? ['Relier le catalogue Awin', 'Collez son adresse une seule fois dans la carte Awin. Ensuite, l’agent publie seul les produits avec leur prix et leur photo.', null]
-      : !oui('aliexpress') ? ['Rejoindre AliExpress', 'Le grand marché suivant.', prog('aliexpress')?.inscrire] : !oui('tradedoubler') ? ['Rejoindre Tradedoubler', 'D’autres marques d’Europe.', prog('tradedoubler')?.inscrire] : null;
+      : !oui('tradetracker') ? ['Rejoindre TradeTracker', 'Le deuxième site, comme Awin, avec d’autres marques.', prog('tradetracker')?.inscrire] : !oui('aliexpress') ? ['Rejoindre AliExpress', 'Le grand marché suivant.', prog('aliexpress')?.inscrire] : !oui('tradedoubler') ? ['Rejoindre Tradedoubler', 'D’autres marques d’Europe.', prog('tradedoubler')?.inscrire] : null;
     zone.replaceChildren(...[
+      af?.flux ? vueMarques() : null,
       suite ? h('div', {class: 'carte prochaine-etape'}, h('span', {class: 'pastille-resume'}, 'À faire maintenant'), h('strong', {}, suite[0]), h('p', {class: 'meta'}, suite[1]), suite[2] ? h('a', {class: 'bouton bouton-petit bouton-plein', href: suite[2], target: '_blank', rel: 'noopener'}, iconePro('fleche'), 'Ouvrir') : null) : null,
       h('div', {class: 'revenus-resume'}, h('span', {'aria-hidden': 'true'}, '💰'), h('div', {}, h('strong', {}, inscrits + ' / ' + PROGRAMMES.length + ' programmes rejoints'),
         h('p', {class: 'meta'}, '1. 📝 Inscrivez-vous sur le site officiel · 2. ✅ Touchez « Je suis inscrit » · 3. 🔗 Collez vos liens de produits : ils passent au catalogue et en vidéo.'))),

@@ -87,6 +87,21 @@ export function catalogues(liste) {
   const choisis = [...par.values()].flatMap((f) => { const m = Math.min(...f.map(note)); return f.filter((x) => note(x) === m); });
   return { choisis: choisis.map((x) => ({ marque: x["Advertiser ID"], nom: x["Advertiser Name"], url: x.URL })), actives: new Set(par.keys()) };
 }
+// Chasseur de marques : les entreprises de France et d'Espagne qui paient à la commission et que nous n'avons pas encore rejointes.
+// Il garde seulement un catalogue mis à jour depuis moins de 10 jours, et note sur 100 : langue et pays, fraîcheur, nombre de produits.
+const MARQUE_NON = /\b(casino|bet|poker|loter\w*|lotto|adult|sex\w*|vape\w*|cbd|cannabis|tabac\w*|crypto|forex|trading|wine|vins?|vinos?|bodega|whisky|spirits?|pharma\w*|farmacia|parafarmacia)\b/i;
+export function chasser(liste, maintenant = Date.now()) {
+  const [tete, ...l] = liste, o = l.filter((x) => x.length >= tete.length - 1).map((x) => Object.fromEntries(tete.map((t, i) => [t.replace(/^\uFEFF/, "").trim(), x[i]]))), par = new Map();
+  for (const x of o) {
+    const id = x["Advertiser ID"], nom = propre(x["Advertiser Name"]), pays = x["Primary Region"], langue = x.Language, produits = parseInt(x["No of products"], 10) || 0, active = x["Membership Status"] === "active";
+    const jours = (maintenant - Date.parse(String(x["Last Imported"]).replace(" ", "T") + "Z")) / 864e5, ici = ["ES", "FR"].includes(pays), parle = ["French", "Spanish"].includes(langue);
+    if (!/^\d{1,9}$/.test(id) || nom.length < 2) continue;
+    if (!active && (!(ici || parle) || ["US", "CA"].includes(pays) || !(jours < 10) || produits < 10 || MARQUE_NON.test(nom + " " + x.Vertical))) continue;
+    const note = (ici ? 30 : 0) + (parle ? 30 : 0) + (jours < 2 ? 20 : 10) + (produits >= 500 ? 20 : produits >= 100 ? 15 : 8), a = par.get(id);
+    if (!a || (active && !a.active) || (active === a.active && note > a.note)) par.set(id, { id, nom, pays, langue, secteur: x.Vertical || "", produits, note, active });
+  }
+  return [...par.values()].sort((a, b) => b.note - a.note || b.produits - a.produits);
+}
 // Un catalogue compressé ou non, d'après ses deux premiers octets
 async function* ouvrir(url) {
   const r = await fetch(url, { signal: AbortSignal.timeout(900000) }); if (!r.ok) throw new Error("Awin répond " + r.status);
@@ -107,6 +122,8 @@ async function principal() {
     if (/\/feedList$/.test(d.url)) {
       const liste = []; for await (const l of ouvrir(d.url)) liste.push(l); if (!liste[0]?.some((x) => /Advertiser ID/.test(x))) throw new Error("la liste des catalogues est illisible");
       const { choisis, actives } = catalogues(liste); console.log("Marques qui nous ont acceptés :", actives.size, "· catalogues :", choisis.length);
+      // La chasse aux marques ne doit jamais empêcher la mise à jour des produits
+      try { const m = chasser(liste), r = await base({ ranger: { marques: m } }); if (r.erreur) throw new Error(r.erreur); console.log("Marques à étudier :", m.filter((y) => !y.active).length, "· nouvelles :", r.neuves ?? 0); } catch (e) { console.log("Chasse aux marques remise au prochain passage :", String(e.message).replace(/https?:\S+/g, "adresse")); }
       for (const [ref] of d.connus || []) { const m = (/^awin-(\d+)-/.exec(ref) || [])[1]; if (m && !actives.has(m)) fermees.add(m); }
       source = (async function* () { for (const c of choisis) { yield FIN; try { yield* ouvrir(c.url); } catch (e) { illisibles.add(c.marque); console.log("Catalogue illisible aujourd'hui :", c.nom); } } })();
       if (choisis.length) { const suite = source; source = (async function* () { yield* suite; if (illisibles.size && illisibles.size === new Set(choisis.map((c) => c.marque)).size) throw new Error("aucun catalogue ne s'ouvre"); })(); }

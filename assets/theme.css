@@ -1013,3 +1013,17 @@ dialog.verrou{width:min(94vw,27rem);border:0;border-radius:20px;padding:1.5rem;c
 .cmd-autres{grid-template-columns:repeat(auto-fit,minmax(7.8rem,1fr))}.app .tv-plus{background:#1B2150!important;color:#fff!important}
 @media (max-width:40rem){.tv-flux{gap:96px}.marche-tete{padding:0 .8rem;gap:.45rem}.marche-tete h1{padding-right:.6rem;font-size:1.08rem}}@media (max-width:23rem){.marche-tete input{font-size:.9rem}}
 @media (min-width:60rem){.tv-barre{top:64px;background:#F3F4F9}}
+/* Chasseur de marques */
+.marques-compte { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem; }
+.marques-compte .carte { display: grid; gap: .1rem; text-align: center; padding: .75rem .4rem; }
+.marques-compte strong { font-size: 1.4rem; }
+.marque-trouvee > summary { display: flex; align-items: center; justify-content: space-between; gap: .75rem; cursor: pointer; list-style: none; min-height: 44px; }
+.marque-trouvee > summary::-webkit-details-marker { display: none; }
+.marque-trouvee > summary > span:first-child { display: grid; min-width: 0; overflow-wrap: anywhere; }
+.marque-trouvee .pastille-resume { flex: none; }
+.message-marque { white-space: pre-line; overflow-wrap: anywhere; }
+.avis-marque { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: .75rem; margin: .75rem 0; }
+.avis-marque ul { margin: .25rem 0 0; padding-left: 1.1rem; }
+.pastille-resume.avis-sure { background: #E3F3E8; color: #14532D; }
+.pastille-resume.avis-a_verifier { background: #FFF3D6; color: #6B4700; }
+.pastille-resume.avis-risquee { background: #FBE4E1; color: #8A1F11; }

@@ -3,7 +3,7 @@ name: École des agents
 # 200 élèves apprennent et passent un examen chaque jour, avec une IA libre qui tourne ici : aucun abonnement.
 on:
   schedule:
-    - cron: "37 */4 * * *"
+    - cron: "37 */3 * * *"
   workflow_dispatch:
   push:
     branches: [main]
