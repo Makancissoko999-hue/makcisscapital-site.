@@ -1,0 +1,55 @@
+name: Vidéos de publicité (FR, ES, EN)
+
+# Fabrique les vidéos des sujets ajoutés ou modifiés dans data/campagne-videos.json.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "data/campagne-videos.json"
+      - "scripts/videos_campagne.py"
+      - "tv/ecrans/campagne/**"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: videos-campagne
+  cancel-in-progress: false
+
+jobs:
+  monter:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Outils de montage
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
+          pip install -q pillow numpy soundfile kokoro-onnx==0.6.1
+      - uses: actions/cache@v4
+        id: voix
+        with:
+          path: voix-modele
+          key: kokoro-v1-int8
+      - name: Voix libre (Kokoro, Apache 2.0)
+        if: steps.voix.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p voix-modele
+          for f in kokoro-v1.0.int8.onnx voices-v1.0.bin; do curl -fsSL --retry 4 -o voix-modele/$f https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/$f; done
+      - name: Monter les vidéos
+        env:
+          VOIX_DIR: voix-modele
+        run: python scripts/videos_campagne.py
+      - name: Enregistrer
+        run: |
+          git config user.name "Agents MAKCISS"
+          git config user.email "agents@makcisscapital.com"
+          git add tv/marque data/campagne-videos-etat.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Vidéos de publicité à jour"
+          for i in 1 2 3; do git pull --rebase -q && git push && exit 0; sleep 5; done
+          exit 1

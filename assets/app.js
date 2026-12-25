@@ -453,7 +453,9 @@ function afficherConnexion(mode = 'connexion', message, rolePrevu) {
     h('label', {}, 'Email', h('input', {name: 'email', type: 'email', required: true, autocomplete: 'email'})),
     champMotDePasse(true),
     h('h3', {class: 'etape-form'}, h('span', {}, '3'), 'Mes informations'),
-    h('label', {}, 'Nom complet', h('input', {name: 'nom', required: true, autocomplete: 'name'})),
+    h('label', {}, 'Prénom', h('input', {name: 'prenom', required: true, maxlength: 60, autocomplete: 'given-name'})),
+    h('label', {}, 'Deuxième prénom (si vous en avez un)', h('input', {name: 'deuxieme_prenom', maxlength: 60, autocomplete: 'additional-name'})),
+    h('label', {}, 'Nom de famille', h('input', {name: 'nom_famille', required: true, maxlength: 60, autocomplete: 'family-name'})),
     (() => {
       const devine = (navigator.language || '').toLowerCase().startsWith('es') ? 'Espagne' : (navigator.language || '').toLowerCase() === 'fr-fr' ? 'France' : '';
       const autre = h('input', {name: 'pays_autre', placeholder: 'Votre pays', hidden: true, 'aria-label': 'Votre pays'});
@@ -465,8 +467,11 @@ function afficherConnexion(mode = 'connexion', message, rolePrevu) {
       if (devine) setTimeout(() => sel.dispatchEvent(new Event('change')), 0);
       return h('label', {}, 'Pays', sel, autre);
     })(),
-    h('label', {}, 'Ville', h('input', {name: 'ville', autocomplete: 'address-level2'})),
-    h('label', {}, 'Téléphone', h('input', {name: 'telephone', type: 'tel', placeholder: '+34 …', autocomplete: 'tel'}), h('span', {class: 'aide'}, 'Avec l’indicatif du pays. Il sert au vendeur ou au livreur pour vous joindre.')),
+    h('label', {}, 'Ville', h('input', {name: 'ville', required: true, maxlength: 80, autocomplete: 'address-level2'})),
+    h('label', {}, 'Quartier', h('input', {name: 'quartier', maxlength: 80, autocomplete: 'address-level3'})),
+    h('label', {}, 'Rue et numéro', h('input', {name: 'rue', required: true, maxlength: 160, autocomplete: 'street-address'})),
+    h('label', {}, 'Code postal (s’il y en a un chez vous)', h('input', {name: 'code_postal', maxlength: 16, autocomplete: 'postal-code'})),
+    h('label', {}, 'Téléphone', h('input', {name: 'telephone', type: 'tel', required: true, placeholder: '+34 …', autocomplete: 'tel'}), h('span', {class: 'aide'}, 'Avec l’indicatif du pays. Il sert au vendeur ou au livreur pour vous joindre.')),
     h('label', {class: 'champ-entreprise', hidden: !rolePrevu || rolePrevu === 'client'}, ['fournisseur', 'usine', 'partenaire'].includes(rolePrevu) ? 'Nom de votre entreprise' : 'Nom de votre commerce (facultatif)', h('input', {name: 'entreprise', autocomplete: 'organization', required: ['fournisseur', 'usine', 'partenaire'].includes(rolePrevu)}))
   ] : [];
   const form = h('form', {class: 'form', onsubmit: async (ev) => {
@@ -479,7 +484,7 @@ function afficherConnexion(mode = 'connexion', message, rolePrevu) {
         if (error) throw error;
       } else {
         await compte('inscrire', {email: f.get('email'), motdepasse: f.get('motdepasse'),
-          data: {role: f.get('role'), nom: f.get('nom'), telephone: f.get('telephone'), pays: f.get('pays') === 'autre' ? String(f.get('pays_autre') || '').trim() : f.get('pays'), ville: f.get('ville'), entreprise: f.get('entreprise'), invite: codeInvite()}});
+          data: {role: f.get('role'), nom: f.get('nom') || ['prenom', 'deuxieme_prenom', 'nom_famille'].map(k => String(f.get(k) || '').trim()).filter(Boolean).join(' '), prenom: f.get('prenom'), deuxieme_prenom: f.get('deuxieme_prenom'), nom_famille: f.get('nom_famille'), rue: f.get('rue'), quartier: f.get('quartier'), code_postal: f.get('code_postal'), telephone: f.get('telephone'), pays: f.get('pays') === 'autre' ? String(f.get('pays_autre') || '').trim() : f.get('pays'), ville: f.get('ville'), entreprise: f.get('entreprise'), invite: codeInvite()}});
         afficherConnexion('connexion', alerte('Regardez vos emails : touchez « Confirmer mon compte » dans le message de MAKCISS CAPITAL. Regardez aussi dans les indésirables.', 'ok'));
       }
     } catch (e) {

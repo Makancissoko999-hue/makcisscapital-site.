@@ -1,0 +1,685 @@
+{
+ "sujets": [
+  {
+   "id": "ouverture",
+   "titre": {
+    "fr": "Bientôt ouvert à 100 %",
+    "es": "Muy pronto abierto al 100 %",
+    "en": "Fully open very soon"
+   },
+   "etiquette": {
+    "fr": "Inscriptions ouvertes",
+    "es": "Inscripciones abiertas",
+    "en": "Sign-up is open"
+   },
+   "appel": {
+    "fr": "Créez votre compte",
+    "es": "Crea tu cuenta",
+    "en": "Create your account"
+   },
+   "texte": {
+    "fr": "Bientôt ouvert à 100 %. Créez votre compte gratuit sur makcisscapital.com",
+    "es": "Muy pronto abierto al 100 %. Crea tu cuenta gratis en makcisscapital.com",
+    "en": "Fully open very soon. Create your free account at makcisscapital.com"
+   },
+   "scenes": [
+    {
+     "ecran": "site",
+     "texte": {
+      "fr": "MAKCISS CAPITAL ouvre bientôt à 100 %",
+      "es": "MAKCISS CAPITAL abre muy pronto al 100 %",
+      "en": "MAKCISS CAPITAL is opening very soon"
+     },
+     "dit": {
+      "fr": "MAKCISS CAPITAL ouvre bientôt à 100 %",
+      "es": "MAKCISS CAPITAL abre muy pronto al 100 %",
+      "en": "MAKCISS CAPITAL is opening very soon"
+     }
+    },
+    {
+     "ecran": "creer",
+     "texte": {
+      "fr": "Le marché du monde, dans votre téléphone",
+      "es": "El mercado del mundo, en tu teléfono",
+      "en": "The world’s market, in your phone"
+     },
+     "dit": {
+      "fr": "Le marché du monde, dans votre téléphone",
+      "es": "El mercado del mundo, en tu teléfono",
+      "en": "The world’s market, in your phone"
+     }
+    },
+    {
+     "ecran": "roles",
+     "texte": {
+      "fr": "Acheter, vendre, fabriquer ou livrer",
+      "es": "Comprar, vender, fabricar o repartir",
+      "en": "Buy, sell, manufacture or deliver"
+     },
+     "dit": {
+      "fr": "Acheter, vendre, fabriquer ou livrer",
+      "es": "Comprar, vender, fabricar o repartir",
+      "en": "Buy, sell, manufacture or deliver"
+     }
+    },
+    {
+     "ecran": "valider",
+     "texte": {
+      "fr": "Les inscriptions sont ouvertes. Venez tester.",
+      "es": "Las inscripciones están abiertas. Ven a probar.",
+      "en": "Sign-up is open. Come and test it."
+     },
+     "dit": {
+      "fr": "Les inscriptions sont ouvertes. Venez tester.",
+      "es": "Las inscripciones están abiertas. Ven a probar.",
+      "en": "Sign-up is open. Come and test it."
+     }
+    }
+   ]
+  },
+  {
+   "id": "inscription",
+   "titre": {
+    "fr": "Créer son compte en 3 étapes",
+    "es": "Crear tu cuenta en 3 pasos",
+    "en": "Create your account in 3 steps"
+   },
+   "etiquette": {
+    "fr": "Inscriptions ouvertes",
+    "es": "Inscripciones abiertas",
+    "en": "Sign-up is open"
+   },
+   "appel": {
+    "fr": "Créez votre compte",
+    "es": "Crea tu cuenta",
+    "en": "Create your account"
+   },
+   "texte": {
+    "fr": "Créer son compte en 3 étapes. Créez votre compte gratuit sur makcisscapital.com",
+    "es": "Crear tu cuenta en 3 pasos. Crea tu cuenta gratis en makcisscapital.com",
+    "en": "Create your account in 3 steps. Create your free account at makcisscapital.com"
+   },
+   "scenes": [
+    {
+     "ecran": "creer",
+     "texte": {
+      "fr": "Comment créer votre compte ?",
+      "es": "¿Cómo crear tu cuenta?",
+      "en": "How do you create your account?"
+     },
+     "dit": {
+      "fr": "Comment créer votre compte ?",
+      "es": "¿Cómo crear tu cuenta?",
+      "en": "How do you create your account?"
+     }
+    },
+    {
+     "ecran": "roles",
+     "texte": {
+      "fr": "Choisissez qui vous êtes",
+      "es": "Elige quién eres",
+      "en": "Choose who you are"
+     },
+     "dit": {
+      "fr": "Choisissez qui vous êtes",
+      "es": "Elige quién eres",
+      "en": "Choose who you are"
+     },
+     "sur": {
+      "fr": "Étape 1",
+      "es": "Paso 1",
+      "en": "Step 1"
+     }
+    },
+    {
+     "ecran": "compte",
+     "texte": {
+      "fr": "Votre email et un mot de passe de 8 caractères ou plus",
+      "es": "Tu correo y una contraseña de 8 caracteres o más",
+      "en": "Your email and a password of 8 characters or more"
+     },
+     "dit": {
+      "fr": "Votre email et un mot de passe de 8 caractères ou plus",
+      "es": "Tu correo y una contraseña de 8 caracteres o más",
+      "en": "Your email and a password of 8 characters or more"
+     },
+     "sur": {
+      "fr": "Étape 2",
+      "es": "Paso 2",
+      "en": "Step 2"
+     }
+    },
+    {
+     "ecran": "valider",
+     "texte": {
+      "fr": "Vos informations, puis « Créer mon compte »",
+      "es": "Tus datos y «Crear mi cuenta»",
+      "en": "Your details, then “Create my account”"
+     },
+     "dit": {
+      "fr": "Vos informations, puis « Créer mon compte »",
+      "es": "Tus datos y «Crear mi cuenta»",
+      "en": "Your details, then “Create my account”"
+     },
+     "sur": {
+      "fr": "Étape 3",
+      "es": "Paso 3",
+      "en": "Step 3"
+     }
+    }
+   ]
+  },
+  {
+   "id": "connexion",
+   "titre": {
+    "fr": "Confirmer et se connecter",
+    "es": "Confirmar y entrar",
+    "en": "Confirm and sign in"
+   },
+   "etiquette": {
+    "fr": "Inscriptions ouvertes",
+    "es": "Inscripciones abiertas",
+    "en": "Sign-up is open"
+   },
+   "appel": {
+    "fr": "Créez votre compte",
+    "es": "Crea tu cuenta",
+    "en": "Create your account"
+   },
+   "texte": {
+    "fr": "Confirmer et se connecter. Créez votre compte gratuit sur makcisscapital.com",
+    "es": "Confirmar y entrar. Crea tu cuenta gratis en makcisscapital.com",
+    "en": "Confirm and sign in. Create your free account at makcisscapital.com"
+   },
+   "scenes": [
+    {
+     "ecran": "valider",
+     "texte": {
+      "fr": "Après l’inscription, regardez vos emails",
+      "es": "Después del registro, mira tu correo",
+      "en": "After signing up, check your email"
+     },
+     "dit": {
+      "fr": "Après l’inscription, regardez vos emails",
+      "es": "Después del registro, mira tu correo",
+      "en": "After signing up, check your email"
+     },
+     "sur": {
+      "fr": "Étape 1",
+      "es": "Paso 1",
+      "en": "Step 1"
+     }
+    },
+    {
+     "ecran": "valider",
+     "texte": {
+      "fr": "Touchez « Confirmer mon compte ». Regardez aussi les indésirables.",
+      "es": "Pulsa el botón para confirmar tu cuenta. Mira también en el spam.",
+      "en": "Tap the button to confirm your account. Check your spam folder too."
+     },
+     "dit": {
+      "fr": "Touchez « Confirmer mon compte ». Regardez aussi les indésirables.",
+      "es": "Pulsa el botón para confirmar tu cuenta. Mira también en el spam.",
+      "en": "Tap the button to confirm your account. Check your spam folder too."
+     },
+     "sur": {
+      "fr": "Étape 2",
+      "es": "Paso 2",
+      "en": "Step 2"
+     }
+    },
+    {
+     "ecran": "connexion",
+     "texte": {
+      "fr": "Connectez-vous avec votre email et votre mot de passe",
+      "es": "Entra con tu correo y tu contraseña",
+      "en": "Sign in with your email and password"
+     },
+     "dit": {
+      "fr": "Connectez-vous avec votre email et votre mot de passe",
+      "es": "Entra con tu correo y tu contraseña",
+      "en": "Sign in with your email and password"
+     },
+     "sur": {
+      "fr": "Étape 3",
+      "es": "Paso 3",
+      "en": "Step 3"
+     }
+    },
+    {
+     "ecran": "connexion",
+     "texte": {
+      "fr": "Mot de passe oublié ? Un lien arrive par email.",
+      "es": "¿Olvidaste la contraseña? Te llega un enlace por correo.",
+      "en": "Forgot your password? A link arrives by email."
+     },
+     "dit": {
+      "fr": "Mot de passe oublié ? Un lien arrive par email.",
+      "es": "¿Olvidaste la contraseña? Te llega un enlace por correo.",
+      "en": "Forgot your password? A link arrives by email."
+     }
+    }
+   ]
+  },
+  {
+   "id": "profils",
+   "titre": {
+    "fr": "Quel est votre profil ?",
+    "es": "¿Cuál es tu perfil?",
+    "en": "Which profile are you?"
+   },
+   "etiquette": {
+    "fr": "Inscriptions ouvertes",
+    "es": "Inscripciones abiertas",
+    "en": "Sign-up is open"
+   },
+   "appel": {
+    "fr": "Créez votre compte",
+    "es": "Crea tu cuenta",
+    "en": "Create your account"
+   },
+   "texte": {
+    "fr": "Quel est votre profil ?. Créez votre compte gratuit sur makcisscapital.com",
+    "es": "¿Cuál es tu perfil?. Crea tu cuenta gratis en makcisscapital.com",
+    "en": "Which profile are you?. Create your free account at makcisscapital.com"
+   },
+   "scenes": [
+    {
+     "ecran": "roles",
+     "texte": {
+      "fr": "Vous achetez ? Vous vendez ?",
+      "es": "¿Compras? ¿Vendes?",
+      "en": "Do you buy? Do you sell?"
+     },
+     "dit": {
+      "fr": "Vous achetez ? Vous vendez ?",
+      "es": "¿Compras? ¿Vendes?",
+      "en": "Do you buy? Do you sell?"
+     }
+    },
+    {
+     "ecran": "roles",
+     "texte": {
+      "fr": "Grossiste ou usine ? Présentez vos produits.",
+      "es": "¿Mayorista o fábrica? Muestra tus productos.",
+      "en": "Wholesaler or factory? Show your products."
+     },
+     "dit": {
+      "fr": "Grossiste ou usine ? Présentez vos produits.",
+      "es": "¿Mayorista o fábrica? Muestra tus productos.",
+      "en": "Wholesaler or factory? Show your products."
+     }
+    },
+    {
+     "ecran": "roles",
+     "texte": {
+      "fr": "Vous pouvez aussi collaborer ou livrer",
+      "es": "También puedes colaborar o repartir",
+      "en": "You can also collaborate or deliver"
+     },
+     "dit": {
+      "fr": "Vous pouvez aussi collaborer ou livrer",
+      "es": "También puedes colaborar o repartir",
+      "en": "You can also collaborate or deliver"
+     }
+    },
+    {
+     "ecran": "creer",
+     "texte": {
+      "fr": "Un compte pour chaque métier",
+      "es": "Una cuenta para cada oficio",
+      "en": "An account for every trade"
+     },
+     "dit": {
+      "fr": "Un compte pour chaque métier",
+      "es": "Una cuenta para cada oficio",
+      "en": "An account for every trade"
+     }
+    }
+   ]
+  },
+  {
+   "id": "acheter",
+   "titre": {
+    "fr": "Comment acheter",
+    "es": "Cómo comprar",
+    "en": "How to buy"
+   },
+   "etiquette": {
+    "fr": "Inscriptions ouvertes",
+    "es": "Inscripciones abiertas",
+    "en": "Sign-up is open"
+   },
+   "appel": {
+    "fr": "Créez votre compte",
+    "es": "Crea tu cuenta",
+    "en": "Create your account"
+   },
+   "texte": {
+    "fr": "Comment acheter. Créez votre compte gratuit sur makcisscapital.com",
+    "es": "Cómo comprar. Crea tu cuenta gratis en makcisscapital.com",
+    "en": "How to buy. Create your free account at makcisscapital.com"
+   },
+   "scenes": [
+    {
+     "ecran": "creer",
+     "texte": {
+      "fr": "Vous choisissez et vous commandez",
+      "es": "Eliges y haces el pedido",
+      "en": "You choose and you order"
+     },
+     "dit": {
+      "fr": "Vous choisissez et vous commandez",
+      "es": "Eliges y haces el pedido",
+      "en": "You choose and you order"
+     },
+     "sur": {
+      "fr": "Étape 1",
+      "es": "Paso 1",
+      "en": "Step 1"
+     }
+    },
+    {
+     "ecran": "creer",
+     "texte": {
+      "fr": "Vous payez le vendeur directement",
+      "es": "Pagas directamente al vendedor",
+      "en": "You pay the seller directly"
+     },
+     "dit": {
+      "fr": "Vous payez le vendeur directement",
+      "es": "Pagas directamente al vendedor",
+      "en": "You pay the seller directly"
+     },
+     "sur": {
+      "fr": "Étape 2",
+      "es": "Paso 2",
+      "en": "Step 2"
+     }
+    },
+    {
+     "ecran": "creer",
+     "texte": {
+      "fr": "Il confirme avoir reçu l’argent et envoie le colis",
+      "es": "Él confirma que ha recibido el dinero y envía el paquete",
+      "en": "The seller confirms the money arrived and sends the parcel"
+     },
+     "dit": {
+      "fr": "Il confirme avoir reçu l’argent et envoie le colis",
+      "es": "Él confirma que ha recibido el dinero y envía el paquete",
+      "en": "The seller confirms the money arrived and sends the parcel"
+     },
+     "sur": {
+      "fr": "Étape 3",
+      "es": "Paso 3",
+      "en": "Step 3"
+     }
+    },
+    {
+     "ecran": "creer",
+     "texte": {
+      "fr": "MAKCISS ne garde jamais votre argent",
+      "es": "MAKCISS nunca guarda tu dinero",
+      "en": "MAKCISS never holds your money"
+     },
+     "dit": {
+      "fr": "MAKCISS ne garde jamais votre argent",
+      "es": "MAKCISS nunca guarda tu dinero",
+      "en": "MAKCISS never holds your money"
+     }
+    }
+   ]
+  },
+  {
+   "id": "vendre",
+   "titre": {
+    "fr": "Comment vendre",
+    "es": "Cómo vender",
+    "en": "How to sell"
+   },
+   "etiquette": {
+    "fr": "Inscriptions ouvertes",
+    "es": "Inscripciones abiertas",
+    "en": "Sign-up is open"
+   },
+   "appel": {
+    "fr": "Créez votre compte",
+    "es": "Crea tu cuenta",
+    "en": "Create your account"
+   },
+   "texte": {
+    "fr": "Comment vendre. Créez votre compte gratuit sur makcisscapital.com",
+    "es": "Cómo vender. Crea tu cuenta gratis en makcisscapital.com",
+    "en": "How to sell. Create your free account at makcisscapital.com"
+   },
+   "scenes": [
+    {
+     "ecran": "roles",
+     "texte": {
+      "fr": "Créez un compte « Je vends »",
+      "es": "Crea una cuenta «Vendo»",
+      "en": "Create an “I sell” account"
+     },
+     "dit": {
+      "fr": "Créez un compte « Je vends »",
+      "es": "Crea una cuenta «Vendo»",
+      "en": "Create an “I sell” account"
+     },
+     "sur": {
+      "fr": "Étape 1",
+      "es": "Paso 1",
+      "en": "Step 1"
+     }
+    },
+    {
+     "ecran": "roles",
+     "texte": {
+      "fr": "Envoyez votre pièce d’identité pour la vérification",
+      "es": "Envía tu documento de identidad para la verificación",
+      "en": "Send your ID document for checking"
+     },
+     "dit": {
+      "fr": "Envoyez votre pièce d’identité pour la vérification",
+      "es": "Envía tu documento de identidad para la verificación",
+      "en": "Send your ID document for checking"
+     },
+     "sur": {
+      "fr": "Étape 2",
+      "es": "Paso 2",
+      "en": "Step 2"
+     }
+    },
+    {
+     "ecran": "creer",
+     "texte": {
+      "fr": "Ajoutez vos produits avec de vraies photos",
+      "es": "Añade tus productos con fotos reales",
+      "en": "Add your products with real photos"
+     },
+     "dit": {
+      "fr": "Ajoutez vos produits avec de vraies photos",
+      "es": "Añade tus productos con fotos reales",
+      "en": "Add your products with real photos"
+     },
+     "sur": {
+      "fr": "Étape 3",
+      "es": "Paso 3",
+      "en": "Step 3"
+     }
+    },
+    {
+     "ecran": "creer",
+     "texte": {
+      "fr": "Le client vous paie, vous confirmez, puis vous envoyez",
+      "es": "El cliente te paga, lo confirmas y envías",
+      "en": "The customer pays you, you confirm, then you send"
+     },
+     "dit": {
+      "fr": "Le client vous paie, vous confirmez, puis vous envoyez",
+      "es": "El cliente te paga, lo confirmas y envías",
+      "en": "The customer pays you, you confirm, then you send"
+     },
+     "sur": {
+      "fr": "Étape 4",
+      "es": "Paso 4",
+      "en": "Step 4"
+     }
+    }
+   ]
+  },
+  {
+   "id": "confiance",
+   "titre": {
+    "fr": "Acheter avec plus de confiance",
+    "es": "Comprar con más confianza",
+    "en": "Buy with more confidence"
+   },
+   "etiquette": {
+    "fr": "Inscriptions ouvertes",
+    "es": "Inscripciones abiertas",
+    "en": "Sign-up is open"
+   },
+   "appel": {
+    "fr": "Créez votre compte",
+    "es": "Crea tu cuenta",
+    "en": "Create your account"
+   },
+   "texte": {
+    "fr": "Acheter avec plus de confiance. Créez votre compte gratuit sur makcisscapital.com",
+    "es": "Comprar con más confianza. Crea tu cuenta gratis en makcisscapital.com",
+    "en": "Buy with more confidence. Create your free account at makcisscapital.com"
+   },
+   "scenes": [
+    {
+     "ecran": "creer",
+     "texte": {
+      "fr": "Des vendeurs vérifiés",
+      "es": "Vendedores verificados",
+      "en": "Verified sellers"
+     },
+     "dit": {
+      "fr": "Des vendeurs vérifiés",
+      "es": "Vendedores verificados",
+      "en": "Verified sellers"
+     }
+    },
+    {
+     "ecran": "creer",
+     "texte": {
+      "fr": "Vous payez le vendeur directement",
+      "es": "Pagas directamente al vendedor",
+      "en": "You pay the seller directly"
+     },
+     "dit": {
+      "fr": "Vous payez le vendeur directement",
+      "es": "Pagas directamente al vendedor",
+      "en": "You pay the seller directly"
+     }
+    },
+    {
+     "ecran": "creer",
+     "texte": {
+      "fr": "La livraison est confirmée par photo",
+      "es": "La entrega se confirma con una foto",
+      "en": "Delivery is confirmed by photo"
+     },
+     "dit": {
+      "fr": "La livraison est confirmée par photo",
+      "es": "La entrega se confirma con una foto",
+      "en": "Delivery is confirmed by photo"
+     }
+    },
+    {
+     "ecran": "site",
+     "texte": {
+      "fr": "14 jours après réception pour changer d’avis",
+      "es": "14 días desde la recepción para cambiar de opinión",
+      "en": "14 days after delivery to change your mind"
+     },
+     "dit": {
+      "fr": "14 jours après réception pour changer d’avis",
+      "es": "14 días desde la recepción para cambiar de opinión",
+      "en": "14 days after delivery to change your mind"
+     }
+    }
+   ]
+  },
+  {
+   "id": "langues",
+   "titre": {
+    "fr": "Dans votre langue",
+    "es": "En tu idioma",
+    "en": "In your language"
+   },
+   "etiquette": {
+    "fr": "Inscriptions ouvertes",
+    "es": "Inscripciones abiertas",
+    "en": "Sign-up is open"
+   },
+   "appel": {
+    "fr": "Créez votre compte",
+    "es": "Crea tu cuenta",
+    "en": "Create your account"
+   },
+   "texte": {
+    "fr": "Dans votre langue. Créez votre compte gratuit sur makcisscapital.com",
+    "es": "En tu idioma. Crea tu cuenta gratis en makcisscapital.com",
+    "en": "In your language. Create your free account at makcisscapital.com"
+   },
+   "scenes": [
+    {
+     "ecran": "site",
+     "texte": {
+      "fr": "MAKCISS CAPITAL parle français",
+      "es": "MAKCISS CAPITAL habla español",
+      "en": "MAKCISS CAPITAL speaks English"
+     },
+     "dit": {
+      "fr": "MAKCISS CAPITAL parle français",
+      "es": "MAKCISS CAPITAL habla español",
+      "en": "MAKCISS CAPITAL speaks English"
+     }
+    },
+    {
+     "ecran": "creer",
+     "texte": {
+      "fr": "Touchez le bouton de langue en haut de l’écran",
+      "es": "Pulsa el botón de idioma en la parte de arriba",
+      "en": "Tap the language button at the top of the screen"
+     },
+     "dit": {
+      "fr": "Touchez le bouton de langue en haut de l’écran",
+      "es": "Pulsa el botón de idioma en la parte de arriba",
+      "en": "Tap the language button at the top of the screen"
+     }
+    },
+    {
+     "ecran": "roles",
+     "texte": {
+      "fr": "Français, espagnol ou anglais : à vous de choisir",
+      "es": "Español, francés o inglés: tú eliges",
+      "en": "English, French or Spanish: your choice"
+     },
+     "dit": {
+      "fr": "Français, espagnol ou anglais : à vous de choisir",
+      "es": "Español, francés o inglés: tú eliges",
+      "en": "English, French or Spanish: your choice"
+     }
+    },
+    {
+     "ecran": "valider",
+     "texte": {
+      "fr": "Testez le site et dites-nous ce qu’il faut améliorer",
+      "es": "Prueba la web y dinos qué mejorar",
+      "en": "Test the site and tell us what to improve"
+     },
+     "dit": {
+      "fr": "Testez le site et dites-nous ce qu’il faut améliorer",
+      "es": "Prueba la web y dinos qué mejorar",
+      "en": "Test the site and tell us what to improve"
+     }
+    }
+   ]
+  }
+ ]
+}

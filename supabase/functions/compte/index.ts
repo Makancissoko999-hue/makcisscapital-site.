@@ -38,7 +38,7 @@ Deno.serve(async (req) => {
   if (place !== "ok") return dire({ erreur: place === "email" ? "Un email vient déjà d’être envoyé. Regardez aussi dans les indésirables, ou attendez une heure." : "Trop de demandes aujourd’hui. Réessayez demain." }, 429);
   try {
     if (action === "inscrire") {
-      const d = (b.data ?? {}) as Record<string, unknown>, data = { role: court(d.role, 20), nom: court(d.nom, 120), telephone: court(d.telephone, 30), pays: court(d.pays, 60), ville: court(d.ville, 80), entreprise: court(d.entreprise, 120), invite: court(d.invite, 12) };
+      const d = (b.data ?? {}) as Record<string, unknown>, data = { role: court(d.role, 20), nom: court(d.nom, 120), telephone: court(d.telephone, 30), pays: court(d.pays, 60), ville: court(d.ville, 80), entreprise: court(d.entreprise, 120), invite: court(d.invite, 12), prenom: court(d.prenom, 60), deuxieme_prenom: court(d.deuxieme_prenom, 60), nom_famille: court(d.nom_famille, 60), rue: court(d.rue, 160), quartier: court(d.quartier, 80), code_postal: court(d.code_postal, 16) };
       const { data: g, error } = await sb.auth.admin.generateLink({ type: "signup", email, password: mdp, options: { data } });
       if (error) { if (/already|exist/i.test(error.message + " " + (error as { code?: string }).code)) { await envoyer(email, "existe", l); return dire({ ok: true }); } if (/password/i.test(error.message)) return dire({ erreur: "Choisissez un mot de passe plus difficile à deviner." }, 400); throw error; }
       await envoyer(email, "signup", l, g.properties!.hashed_token);

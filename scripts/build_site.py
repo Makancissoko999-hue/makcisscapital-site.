@@ -873,7 +873,7 @@ f"""{tete("Confidentialité", "Ce que nous collectons, pourquoi, combien de temp
 <section class="section section-claire">
   <div class="contenu prose">
     <h2>Données collectées</h2>
-    <p>À l’inscription : rôle (client, vendeur ou livreur), nom, email, téléphone, pays, ville et entreprise.</p>
+    <p>À l’inscription : rôle (client, vendeur ou livreur), prénom, deuxième prénom, nom, email, téléphone, pays, ville, quartier, rue, code postal et entreprise. L’adresse sert à vous livrer.</p>
     <p>Quand vous confiez du matériel à vendre sans compte : nom, email, téléphone, pays et description du matériel. Si vous le retirez, votre nom, votre email et votre téléphone sont effacés tout de suite.</p>
     <p>Quand vous réservez un produit : nom, téléphone, email si vous le donnez, adresse de livraison. Ils servent à vous répondre et à livrer ; le fournisseur qui expédie et le transporteur reçoivent seulement ce qu’il faut pour la livraison. Si la réservation est refusée ou annulée, ils sont effacés après 60 jours.</p>
     <p>Quand un commerçant note une dette dans son carnet : le nom ou le surnom du client, la somme et, s’il le veut, son téléphone. Le commerçant est responsable de ces informations. Le lien de suivi n’est connu que des personnes à qui il l’envoie et ne montre pas le téléphone. Le client peut signaler une erreur ou demander l’effacement au commerçant ou à nous.</p>
