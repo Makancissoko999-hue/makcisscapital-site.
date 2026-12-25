@@ -402,6 +402,33 @@ body{background:var(--fond);color:var(--encre);-webkit-font-smoothing:antialiase
 .studio-onglets button.actif{background:#EEF0F6;color:#1B2150;font-weight:700}
 .studio-outil{display:grid;gap:.6rem;min-height:4.5rem}
 .studio-outil input[type=range]{width:100%}
+/* Onglet Son : choix et bibliothèque de musiques */
+.studio-son-choix:empty{display:none}
+.studio-son-actuelle{display:flex;gap:.6rem;align-items:center;background:#EEF0F6;border-radius:12px;padding:.5rem .7rem}
+.studio-son-actuelle svg{flex:none;width:22px;height:22px;color:#3341D1}
+.studio-son-info{display:grid;min-width:0}
+.studio-son-info strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.studio-son-liste{display:grid;gap:.3rem;max-height:14rem;overflow-y:auto}
+.studio-son-ligne{display:flex;gap:.6rem;align-items:center;padding:.35rem;border-radius:10px}
+.studio-son-ligne:hover{background:#F6F7FB}
+.studio-son-ligne .studio-son-info{flex:1}
+.studio-son-play{flex:none;width:2.4rem;height:2.4rem;border-radius:50%;border:0;background:#EEF0F6;color:#3341D1;cursor:pointer;display:grid;place-items:center}
+.studio-son-play svg{width:20px;height:20px}
+/* Nom du son sur une vidéo de la TV */
+.tv-son-nom{display:inline-flex;gap:.35rem;align-items:center;max-width:70%;color:#fff;font-size:.82rem;text-decoration:none;background:rgba(0,0,0,.35);border-radius:20px;padding:.2rem .6rem;margin:.3rem 0}
+.tv-son-nom svg{width:15px;height:15px;flex:none}
+.tv-son-nom span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* Page d'un son */
+.son-entete{display:flex;gap:1rem;align-items:center;padding:1rem;margin-bottom:1rem}
+.son-pochette{flex:none;width:5rem;height:5rem;border-radius:16px;background:linear-gradient(135deg,#3341D1,#E5484D);display:grid;place-items:center}
+.son-pochette svg{width:36px;height:36px;color:#fff}
+.son-entete-info{display:grid;gap:.3rem;min-width:0}
+.son-titre{font-size:1.3rem;margin:0}
+.son-grille{display:grid;grid-template-columns:repeat(3,1fr);gap:.35rem}
+.son-vignette{position:relative;aspect-ratio:9/14;border-radius:10px;overflow:hidden;background:#000;display:block}
+.son-vignette video{width:100%;height:100%;object-fit:cover}
+.son-vignette-jaime{position:absolute;left:.3rem;bottom:.3rem;display:inline-flex;align-items:center;gap:.15rem;color:#fff;font-size:.72rem;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.son-vignette-jaime svg{width:14px;height:14px}
 .studio-progression{width:100%;height:.6rem}
 .studio-publier{display:grid;gap:1rem}
 .studio-publier-haut{display:grid;grid-template-columns:8rem 1fr;gap:1rem;align-items:start}

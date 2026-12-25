@@ -382,7 +382,7 @@ function afficher() {
   if (vue === 'exemple') return vueExemple(id);
   if ((PAS_ICI[espace()] || []).includes(vue)) { history.replaceState(null, '', '#' + maison); return afficher(); }
   if (moi.role !== 'fondateur' && moi.statut !== 'actif' && !['profil', 'notifications'].includes(vue) && !(moi.statut === 'a_verifier' && ['outils', 'catalogue', 'offre', 'produit', 'tv', 'vendeur'].includes(vue))) return vueVerification();
-  const vues = {outils: vueOutils, accueil: vueAccueil, assistance: vueAssistance, vendeur: vueVendeur, panier: vuePanier, demandes: vueDemandes, notifications: vueNotifications, catalogue: vueCatalogue, stock: vueStock, offre: vueOffre, produit: vueProduit, commandes: vueCommandes, messages: vueMessages, conversation: vueConversation, vendre: vueVendre, prive: vuePrive, profil: vueProfil, argent: vueArgent, portefeuille: vuePortefeuille, tv: vueTV, affaires: vueAffaires, studio: vueStudio, createurs: vueCreateurs, piece: vueVerification};
+  const vues = {outils: vueOutils, accueil: vueAccueil, assistance: vueAssistance, vendeur: vueVendeur, panier: vuePanier, demandes: vueDemandes, notifications: vueNotifications, catalogue: vueCatalogue, stock: vueStock, offre: vueOffre, produit: vueProduit, commandes: vueCommandes, messages: vueMessages, conversation: vueConversation, vendre: vueVendre, prive: vuePrive, profil: vueProfil, argent: vueArgent, portefeuille: vuePortefeuille, tv: vueTV, son: vueSon, affaires: vueAffaires, studio: vueStudio, createurs: vueCreateurs, piece: vueVerification};
   (vues[vue] || vueCatalogue)(id);
 }
 
@@ -2779,6 +2779,8 @@ async function blocArgentFondateur(bloc) {
 
 // ---------- MAKCISS TV : les vidéos du marché ----------
 const videoPublique = chemin => sb.storage.from('videos').getPublicUrl(chemin).data.publicUrl;
+const sonPublique = chemin => chemin ? sb.storage.from('sons').getPublicUrl(chemin).data.publicUrl : null;
+let SON_PRESELECTION = null; // un son choisi sur sa page, à appliquer à la prochaine vidéo publiée
 let sonTV = false; try { sonTV = !!JSON.parse(localStorage.getItem('mk-tv') || '{}').son; } catch (e) {}
 
 // Ouvert à tous les métiers : chacun publie, chacun a sa page, chacun gagne des abonnés.
@@ -2861,6 +2863,25 @@ async function vueGererTV() {
       h('button', {type: 'button', class: 'bouton bouton-petit', onclick: () => maj(v, {statut: v.statut !== 'retire' ? 'retire' : moi.role === 'fondateur' ? 'publie' : 'en_verification'})}, v.statut === 'retire' ? 'Remettre en ligne' : 'Cacher'),
       h('button', {type: 'button', class: 'bouton bouton-petit tv-danger', onclick: async () => { if (!confirm('Supprimer cette vidéo ?')) return; const {error} = await sb.from('videos').delete().eq('id', v.id); if (error) return toast(erreurLisible(error)); await sb.storage.from('videos').remove([v.chemin]); vueGererTV(); }}, 'Supprimer'))))));
 }
+// ---------- Page d'un son : toutes les vidéos qui l'utilisent, et « Utiliser ce son » ----------
+async function vueSon(id) {
+  window.scrollTo(0, 0);
+  if (!id) { location.replace('#tv'); return; }
+  const flux = h('div', {class: 'tv-flux'}, h('p', {class: 'meta'}, 'Chargement…'));
+  coque('tv', [hautTV('Son', '#tv'), flux]);
+  const {data, error} = await sb.rpc('son_page', {p_id: id});
+  const son = data && data.son;
+  if (error || !son) return flux.replaceChildren(vide('Son introuvable', 'Ce son n’existe plus ou n’est pas encore publié.', h('a', {class: 'bouton', href: '#tv'}, 'Voir MAKCISS TV')));
+  const vids = data.videos || [], nb = son.nb_videos || vids.length;
+  const utiliser = () => { SON_PRESELECTION = {id: son.id, titre: son.titre, artiste: son.artiste || '', url: son.genre === 'original' ? null : sonPublique(son.chemin), debut: 0}; location.hash = '#tv/publier'; };
+  flux.replaceChildren(
+    h('div', {class: 'son-entete'}, h('div', {class: 'son-pochette'}, icone('son')),
+      h('div', {class: 'son-entete-info'}, h('h1', {class: 'son-titre'}, son.titre),
+        h('p', {class: 'meta'}, (son.artiste || (son.genre === 'original' ? 'Son original' : 'Musique libre')) + ' · ' + nb + ' vidéo' + (nb > 1 ? 's' : '')),
+        son.genre === 'original' ? h('p', {class: 'meta'}, 'Son d’une vidéo de la communauté.') : h('button', {type: 'button', class: 'bouton bouton-plein', onclick: utiliser}, ...texteAvecIcones('🎵 Utiliser ce son')))),
+    vids.length ? h('div', {class: 'son-grille'}, vids.map(v => h('a', {class: 'son-vignette', href: '#tv/' + v.auteur_id}, h('video', {src: videoPublique(v.chemin) + '#t=0.1', muted: true, playsinline: true, preload: 'metadata'}), h('span', {class: 'son-vignette-jaime'}, dessinTV('coeur'), ' ' + compteTV(v.nb_jaime || 0)))))
+      : h('p', {class: 'meta'}, 'Pas encore de vidéo avec ce son. Soyez le premier !'));
+}
 async function vueTV(cible) {
   window.scrollTo(0, 0); if (cible === 'publier') return vuePublierTV();
   if (['pubs', 'tendances', 'metiers'].includes(cible)) { history.replaceState(null, '', '#tv'); cible = ''; }
@@ -2876,11 +2897,11 @@ async function vueTV(cible) {
   const actuel = document.querySelector('.tv-onglets [aria-current]'); if (actuel) actuel.parentNode.scrollLeft = actuel.offsetLeft - 60;
   if (page && !/^[0-9a-z-]{2,40}$/i.test(auteur)) return flux.replaceChildren(vide('Page introuvable', 'Ce membre n’est plus là.'));
   const {data: suivis} = await sb.from('tv_abonnements').select('auteur_id').eq('abonne_id', moi.id); SUIVIS_TV = new Set((suivis || []).map(s => s.auteur_id));
-  let q = sb.from('videos').select('*').eq('statut', 'publie').order('cree_le', {ascending: false}).limit(60);
+  let q = sb.from('videos').select('*, son:sons(id,titre,artiste,genre)').eq('statut', 'publie').order('cree_le', {ascending: false}).limit(60);
   if (page) q = q.eq('auteur_id', auteur); else if (onglet === 'abonnements') { const S = [...SUIVIS_TV], {data: r} = S.length ? await sb.from('tv_republications').select('video_id').in('profil_id', S).order('le', {ascending: false}).limit(60) : {data: []}, R = [...new Set((r || []).map(x => x.video_id))]; q = R.length ? q.or('auteur_id.in.(' + S.join(',') + '),id.in.(' + R.join(',') + ')') : q.in('auteur_id', S); } else if (onglet === 'aimees') { const {data: a} = await sb.from('videos_jaime').select('video_id').eq('profil_id', moi.id); q = q.in('id', (a || []).map(x => x.video_id)); }
   const chezMoi = onglet === 'moi';
   const [{data: pub, error}, {data: miennes}, {data: aimes}, autresCartes] = await Promise.all([q,
-    chezMoi ? sb.from('videos').select('*').eq('auteur_id', moi.id).neq('statut', 'publie').order('cree_le', {ascending: false}) : {data: []},
+    chezMoi ? sb.from('videos').select('*, son:sons(id,titre,artiste,genre)').eq('auteur_id', moi.id).neq('statut', 'publie').order('cree_le', {ascending: false}) : {data: []},
     sb.from('videos_jaime').select('video_id').eq('profil_id', moi.id),
     ['pour-vous', 'actus', 'pubs'].includes(onglet) && window.MakTV ? window.MakTV.autres(sb, true).then(l => onglet === 'pour-vous' ? l.filter(c => c.dataset.genre !== 'produit') : l.filter(c => (c.dataset.genre === 'journal') === (onglet === 'actus'))).catch(() => []) : []]);
   if (error) return flux.replaceChildren(alerte(erreurLisible(error)));
@@ -3852,7 +3873,7 @@ function carteVideo(v, jaime, obs, nbComm, article, info = {}) {
   const son = h('button', {type: 'button', class: 'tv-action tv-son-bouton', 'aria-label': 'Son'}, dessinTV(sonTV ? 'son' : 'muet'));
   son.onclick = () => { sonTV = !sonTV; document.querySelectorAll('.tv-flux video').forEach(x => { x.muted = !sonTV; }); document.querySelectorAll('.tv-son-bouton').forEach(x => x.firstChild.replaceWith(dessinTV(sonTV ? 'son' : 'muet'))); };
   const nbRep = h('span', {class: 'tv-nb'}), majRep = () => { nbRep.textContent = info.nb ? compteTV(info.nb) : ''; }; majRep(); const partager = () => partagerVideo(v, info, majRep);
-  const infos = h('div', {class: 'tv-infos'}, info.par ? h('span', {class: 'tv-republie'}, iconePro('actualiser'), 'Republié par ' + info.par) : null, h('div', {class: 'tv-auteur'}, h('a', {href: '#tv/' + v.auteur_id}, v.auteur_affiche || 'Membre MAKCISS'), info.duos.length ? h('a', {class: 'tv-duo', href: '#tv/' + info.duos[0].id}, '& ' + info.duos[0].nom + (info.duos.length > 1 ? ' +' + (info.duos.length - 1) : '')) : null, boutonSuivre(v.auteur_id), h('span', {class: 'tv-vues'}, compteTV(v.nb_vues) + ' vues')), legendeTV(v), carteArticle(v, article));
+  const infos = h('div', {class: 'tv-infos'}, info.par ? h('span', {class: 'tv-republie'}, iconePro('actualiser'), 'Republié par ' + info.par) : null, h('div', {class: 'tv-auteur'}, h('a', {href: '#tv/' + v.auteur_id}, v.auteur_affiche || 'Membre MAKCISS'), info.duos.length ? h('a', {class: 'tv-duo', href: '#tv/' + info.duos[0].id}, '& ' + info.duos[0].nom + (info.duos.length > 1 ? ' +' + (info.duos.length - 1) : '')) : null, boutonSuivre(v.auteur_id), h('span', {class: 'tv-vues'}, compteTV(v.nb_vues) + ' vues')), v.son ? h('a', {class: 'tv-son-nom', href: '#son/' + v.son.id}, dessinTV('son'), h('span', {}, v.son.titre + (v.son.artiste ? ' · ' + v.son.artiste : ''))) : null, legendeTV(v), carteArticle(v, article));
   return h('article', {class: 'tv-carte tv-membre'}, h('div', {class: 'tv-image'}, video, eclat), enLigne ? null : h('span', {class: 'tv-etat'}, v.statut === 'retire' ? 'Non publiée' : 'En vérification : visible par vous seul'), infos,
     h('div', {class: 'tv-actions'}, avecPlus(v.auteur_id, rondAuteur(v)),
       enLigne ? [coeur, action('bulle', 'Commenter', h('span', {class: 'tv-nb'}, compteTV(nbComm || 0)), () => ouvrirCommentairesVideo(v)), action('partager', 'Partager', nbRep, partager)] : null, son,
@@ -3877,7 +3898,8 @@ const DUREE_MAX_VIDEO = 60;
 
 function formVideo(msg) {
   const zone = h('div', {class: 'studio-video'});
-  const etat = {fichiers: [], genre: null, filtre: 'normal', texte: '', posTexte: 'bas', styleTexte: 'fond', couleurTexte: '#FFFFFF', tx: null, ty: null, effets: [], autocollants: [], transition: 'fondu', cadre: 'remplir', lum: 100, con: 100, sat: 100, debut: 0, fin: null, vitesse: 1, son: true, parPhoto: 3, produit: null};
+  const etat = {fichiers: [], genre: null, filtre: 'normal', texte: '', posTexte: 'bas', styleTexte: 'fond', couleurTexte: '#FFFFFF', tx: null, ty: null, effets: [], autocollants: [], transition: 'fondu', cadre: 'remplir', lum: 100, con: 100, sat: 100, debut: 0, fin: null, vitesse: 1, son: true, parPhoto: 3, produit: null, musique: SON_PRESELECTION || null};
+  SON_PRESELECTION = null;
   const fermerCamera = () => { if (etat.flux) { etat.flux.getTracks().forEach(t => t.stop()); etat.flux = null; } };
   window.addEventListener('hashchange', fermerCamera, {once: true});
 
@@ -3995,8 +4017,44 @@ function formVideo(msg) {
       }
       if (nom === 'vitesse') outils.replaceChildren(puces([[0.5, 'Lent ×0,5'], [1, 'Normal'], [1.5, '×1,5'], [2, 'Rapide ×2']], etat.vitesse, v => { etat.vitesse = v; source.video.playbackRate = v; }));
       if (nom === 'duree') outils.replaceChildren(puces([[2, '2 s par photo'], [3, '3 s'], [4, '4 s']], etat.parPhoto, v => etat.parPhoto = v));
-      if (nom === 'son') outils.replaceChildren(puces([[true, 'Garder le son'], [false, 'Sans son']], etat.son, v => etat.son = v),
-        h('p', {class: 'meta'}, 'Sur MAKCISS TV, les vidéos sans son sont accompagnées par la musique de la chaîne.'));
+      if (nom === 'son') outilSon();
+    }
+    // Onglet Son : garder le son, couper le son, ou ajouter une musique réutilisable (comme TikTok)
+    let lecteurSon = null;
+    const arreterLecteur = () => { if (lecteurSon) { lecteurSon.pause(); lecteurSon = null; } };
+    window.addEventListener('hashchange', arreterLecteur, {once: true});
+    async function outilSon() {
+      const choisie = h('div', {class: 'studio-son-choix'});
+      const majChoisie = () => {
+        if (etat.musique) choisie.replaceChildren(h('div', {class: 'studio-son-actuelle'}, icone('son'),
+          h('div', {class: 'studio-son-info'}, h('strong', {}, etat.musique.titre), etat.musique.artiste ? h('span', {class: 'meta'}, etat.musique.artiste) : null),
+          h('button', {type: 'button', class: 'bouton bouton-petit', onclick: () => { etat.musique = null; etat.son = true; outilSon(); }}, 'Enlever')));
+        else choisie.replaceChildren();
+      };
+      const liste = h('div', {class: 'studio-son-liste'});
+      const ligneSon = s => {
+        const url = sonPublique(s.chemin);
+        return h('div', {class: 'studio-son-ligne'},
+          h('button', {type: 'button', class: 'studio-son-play', 'aria-label': 'Écouter ' + s.titre, onclick: () => { const rejouer = lecteurSon && lecteurSon.dataset.id === s.id; arreterLecteur(); if (rejouer || !url) return; lecteurSon = new Audio(url); lecteurSon.dataset.id = s.id; lecteurSon.play().catch(() => {}); }}, icone('son')),
+          h('div', {class: 'studio-son-info'}, h('strong', {}, s.titre), h('span', {class: 'meta'}, (s.artiste || 'Musique libre') + (s.nb_videos ? ' · ' + s.nb_videos + ' vidéos' : ''))),
+          h('button', {type: 'button', class: 'bouton bouton-petit bouton-plein', onclick: () => { arreterLecteur(); etat.musique = {id: s.id, titre: s.titre, artiste: s.artiste || '', url, debut: 0}; etat.son = false; toast('Musique ajoutée'); outilSon(); }}, 'Utiliser'));
+      };
+      const charger = async q => {
+        liste.replaceChildren(h('p', {class: 'meta'}, 'Recherche…'));
+        let r = sb.from('sons').select('id,titre,artiste,chemin,nb_videos').eq('statut', 'publie').eq('public', true).neq('genre', 'original');
+        if (q) r = r.or('titre.ilike.%' + q + '%,artiste.ilike.%' + q + '%');
+        const {data, error} = await r.order('nb_videos', {ascending: false}).limit(40);
+        if (error) return liste.replaceChildren(h('p', {class: 'meta'}, 'Musiques indisponibles pour le moment.'));
+        if (!data.length) return liste.replaceChildren(h('p', {class: 'meta'}, q ? 'Aucune musique trouvée.' : 'La bibliothèque arrive bientôt. En attendant, gardez le son de votre vidéo : il devient réutilisable par les autres.'));
+        liste.replaceChildren(...data.map(ligneSon));
+      };
+      const rech = h('input', {type: 'search', placeholder: 'Chercher une musique (titre, artiste)', 'aria-label': 'Chercher une musique', oninput: () => { clearTimeout(rech._t); rech._t = setTimeout(() => charger(rech.value.trim()), 300); }});
+      majChoisie();
+      outils.replaceChildren(
+        puces([[true, 'Garder le son'], [false, 'Sans son']], etat.musique ? null : etat.son, v => { etat.son = v; }),
+        h('p', {class: 'meta'}, 'Ou ajoutez une musique — et le son que vous gardez devient réutilisable par les autres, comme sur TikTok.'),
+        choisie, rech, liste);
+      charger('');
     }
     barre.replaceChildren(...onglets.map(([n, ic, t]) => h('button', {type: 'button', 'data-o': n, onclick: () => outil(n)}, icone(ic), h('span', {}, t))));
     outil('effets');
@@ -4056,7 +4114,7 @@ function formVideo(msg) {
     const form = h('form', {class: 'studio-publier', onsubmit: async ev => {
       ev.preventDefault();
       if (blob.size > 60 * 1024 * 1024) return etatEnvoi.replaceChildren(alerte('Vidéo trop lourde (60 Mo maximum) : coupez-la un peu.'));
-      await envoyerVideo(blob, titre.value, desc.value, produitSel.value || null, etatEnvoi, form, duo);
+      await envoyerVideo(blob, titre.value, desc.value, produitSel.value || null, etatEnvoi, form, duo, etat);
     }},
       h('div', {class: 'studio-publier-haut'}, h('video', {src: URL.createObjectURL(blob), controls: true, playsinline: true, loop: true, class: 'studio-couverture'}),
         h('div', {class: 'pile'}, h('label', {}, 'Titre', titre), h('label', {}, h('span', {class: 'ligne'}, 'Description', compte), desc), aideMention(desc), boutonIA, msgIA)),
@@ -4169,13 +4227,18 @@ async function exporterVideo(source, etat, progres) {
   if (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) throw new Error('enregistrement vidéo non pris en charge par ce navigateur');
   const W = 720, H = 1280, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
   const g = cv.getContext('2d'), flux = cv.captureStream(30);
-  let audio = null;
+  let audio = null, musEl = null;
   const v = source.video;
-  if (v && etat.son && window.AudioContext) {
+  if (window.AudioContext && ((v && etat.son) || etat.musique)) {
     try {
-      audio = new AudioContext(); const src = audio.createMediaElementSource(v), dest = audio.createMediaStreamDestination();
-      src.connect(dest); dest.stream.getAudioTracks().forEach(t => flux.addTrack(t)); v.muted = false;
-    } catch (e) { audio = null; }
+      audio = new AudioContext(); const dest = audio.createMediaStreamDestination();
+      if (v && etat.son) { audio.createMediaElementSource(v).connect(dest); v.muted = false; }
+      if (etat.musique && etat.musique.url) {
+        musEl = new Audio(); musEl.crossOrigin = 'anonymous'; musEl.src = etat.musique.url; musEl.loop = true;
+        audio.createMediaElementSource(musEl).connect(dest);
+      }
+      dest.stream.getAudioTracks().forEach(t => flux.addTrack(t));
+    } catch (e) { audio = null; musEl = null; }
   }
   const type = typeEnregistrement();
   const rec = new MediaRecorder(flux, type ? {mimeType: type, videoBitsPerSecond: 2500000} : undefined), morceaux = [];
@@ -4185,6 +4248,7 @@ async function exporterVideo(source, etat, progres) {
   if (v) { v.pause(); v.currentTime = etat.debut; await new Promise(r => { v.onseeked = r; setTimeout(r, 1500); }); v.playbackRate = etat.vitesse; }
   rec.start(500);
   if (v) await v.play().catch(() => {});
+  if (musEl) { try { musEl.currentTime = etat.musique.debut || 0; } catch (e) {} await musEl.play().catch(() => {}); }
   const t0 = performance.now();
   await new Promise(ok => {
     (function image() {
@@ -4195,21 +4259,26 @@ async function exporterVideo(source, etat, progres) {
       requestAnimationFrame(image);
     })();
   });
-  v?.pause(); rec.stop(); await fini; audio?.close();
+  v?.pause(); musEl?.pause(); rec.stop(); await fini; audio?.close();
   progres(100);
   return new Blob(morceaux, {type: (rec.mimeType || type || 'video/webm').split(';')[0]});
 }
 
-async function envoyerVideo(blob, titre, legende, produitId, etat, form, duo) {
+async function envoyerVideo(blob, titre, legende, produitId, etat, form, duo, montage = {}) {
   const bouton = form.querySelector('button[type=submit]'); bouton.disabled = true;
   etat.replaceChildren(alerte('Envoi de la vidéo… gardez l’application ouverte.', 'info'));
   const type = blob.type || 'video/mp4', ext = type.includes('webm') ? 'webm' : type.includes('quicktime') ? 'mov' : 'mp4';
   const chemin = moi.id + '/' + Date.now() + '.' + ext;
   const {error: e1} = await sb.storage.from('videos').upload(chemin, blob, {contentType: type.split(';')[0]});
   if (e1) { bouton.disabled = false; return etat.replaceChildren(alerte(erreurLisible(e1))); }
-  const {data: creee, error: e2} = await sb.from('videos').insert({auteur_id: moi.id, titre: titre.trim(), legende: legende.trim(), chemin, ...(moi.role === 'fondateur' ? {statut: 'publie'} : {}), ...(String(produitId || '').startsWith('p:') ? {partenaire_produit_id: produitId.slice(2)} : {produit_id: produitId})}).select('id').single();
+  const {data: creee, error: e2} = await sb.from('videos').insert({auteur_id: moi.id, titre: titre.trim(), legende: legende.trim(), chemin, ...(moi.role === 'fondateur' ? {statut: 'publie'} : {}), ...(montage.musique ? {son_id: montage.musique.id, son_debut: montage.musique.debut || 0} : {}), ...(String(produitId || '').startsWith('p:') ? {partenaire_produit_id: produitId.slice(2)} : {produit_id: produitId})}).select('id').single();
   bouton.disabled = false;
   if (e2) { await sb.storage.from('videos').remove([chemin]); return etat.replaceChildren(alerte(erreurLisible(e2))); }
+  // Son original : le son gardé de cette vidéo devient réutilisable par les autres (comme sur TikTok)
+  if (creee && !montage.musique && montage.son) {
+    const {data: sonCree} = await sb.from('sons').insert({titre: 'Son original · ' + (moi.nom || 'Membre'), artiste: moi.nom || '', genre: 'original', video_origine_id: creee.id, auteur_id: moi.id, statut: moi.role === 'fondateur' ? 'publie' : 'en_verification'}).select('id').single();
+    if (sonCree) await sb.from('videos').update({son_id: sonCree.id}).eq('id', creee.id);
+  }
   let suite = ''; if (duo && creee) { const {error} = await sb.rpc('tv_inviter', {p_video: creee.id, p_profil: duo.id}); suite = error ? ' Invitation non envoyée : ' + erreurLisible(error) : ' ' + duo.nom + ' a reçu votre invitation.'; }
   etat.replaceChildren(alerte((moi.role === 'fondateur' ? 'Vidéo en ligne sur MAKCISS TV.' : 'Vidéo envoyée. Elle est sur votre profil. Les autres la verront après vérification.') + suite, 'ok'));
   setTimeout(() => { location.hash = '#profil'; }, 1500);
