@@ -396,16 +396,16 @@ async function vueAccueil() {
     livreur: [['Mes livraisons', [['scooter', 'Mes courses', 'À récupérer et à livrer', '#commandes'], ['bulle', 'Messages', 'Parler avec le client ou le vendeur', '#messages']]],
       ['Me faire connaître', [TV_LIGNE]],
       ['Mon argent', [['billet', 'Mes gains', 'Courses payées et reçus', '#portefeuille']]], aide],
-    vendeur: [['Mes produits', [['plus', 'Ajouter un produit', 'Photos, prix, pays de livraison', '#vendre/ajouter'], ['etiquette', 'Mes produits', 'Prix, stock, promotions', '#vendre/produits'], ['boutique', 'Ma boutique', 'Ce que voient les clients', boutique], ['boite', 'Mon stock', 'Quantités, ventes et clients', '#stock'], ['camion', 'Acheter en gros', 'Chez les fournisseurs et usines', '#catalogue/gros']]],
+    vendeur: [['Mes produits', [['plus', 'Ajouter un produit', 'Photos, prix, pays de livraison', '#vendre/ajouter'], ['etiquette', 'Mes produits', 'Prix, stock, promotions', '#vendre/produits'], ['boutique', 'Ma boutique', 'Ce que voient les clients', boutique], ['boite', 'Mon stock', 'Quantités, ventes et clients', '#stock'], ['camion', 'Acheter en gros', 'Chez les fournisseurs et usines', '#catalogue/gros'], ['etiquette', 'Prix du marché', 'Par rayon, et qui cherche à acheter', '#catalogue/infos']]],
       ['Mes ventes', [['colis', 'Mes commandes', 'Payées, à envoyer', '#commandes'], ['billet', 'Mon argent', 'Paiements à vérifier, reçus', '#portefeuille']]], groupePub,
       ['Collaborer', [['affaires', 'Mes affaires', 'Acheteurs présentés par MAKCISS', '#affaires'], ['cloche', 'Opportunités', 'Qui achète ce que je vends ?', '#outils/opportunites']]], aide],
-    fournisseur: [['Mon catalogue', [['plus', 'Ajouter un produit', 'Vos produits en gros', '#vendre/ajouter'], ['etiquette', 'Mon catalogue', 'Prix, stock, quantité minimale', '#vendre/produits'], ['boite', 'Mon stock', 'Quantités, ventes et clients', '#stock'], ['boutique', 'Ma vitrine', 'Ce que voient les vendeurs', boutique], ['usine', 'Acheter aux usines', 'Votre stock au prix de l’usine', '#catalogue/gros']]],
+    fournisseur: [['Mon catalogue', [['plus', 'Ajouter un produit', 'Vos produits en gros', '#vendre/ajouter'], ['etiquette', 'Mon catalogue', 'Prix, stock, quantité minimale', '#vendre/produits'], ['boite', 'Mon stock', 'Quantités, ventes et clients', '#stock'], ['boutique', 'Ma vitrine', 'Ce que voient les vendeurs', boutique], ['usine', 'Acheter aux usines', 'Votre stock au prix de l’usine', '#catalogue/gros'], ['etiquette', 'Prix du marché', 'Par rayon, et qui cherche à acheter', '#catalogue/infos']]],
       ['Mes ventes', [['colis', 'Commandes en gros', 'Payées, à envoyer', '#commandes'], ['billet', 'Mon argent', 'Paiements à vérifier, reçus', '#portefeuille']]], groupePub,
       ['Collaborer', [['loupe', 'Vendeurs qui cherchent', 'À qui vendre en gros', '#vendre/acheteurs'], ['affaires', 'Mes affaires', 'Présentées par MAKCISS', '#affaires'], ['cloche', 'Opportunités', 'Grands achats ouverts', '#outils/opportunites']]], aide],
-    usine: [['Ma production', [['plus', 'Ajouter un produit', 'Ce que l’usine fabrique', '#vendre/ajouter'], ['etiquette', 'Ma production', 'Prix usine, stock, quantité minimale', '#vendre/produits'], ['boite', 'Mon stock', 'Quantités, ventes et clients', '#stock'], ['boutique', 'Vitrine de l’usine', 'Ce que voient les professionnels', boutique]]],
+    usine: [['Ma production', [['plus', 'Ajouter un produit', 'Ce que l’usine fabrique', '#vendre/ajouter'], ['etiquette', 'Ma production', 'Prix usine, stock, quantité minimale', '#vendre/produits'], ['boite', 'Mon stock', 'Quantités, ventes et clients', '#stock'], ['boutique', 'Vitrine de l’usine', 'Ce que voient les professionnels', boutique], ['etiquette', 'Prix du marché', 'Par rayon, et qui cherche à acheter', '#catalogue/infos']]],
       ['Mes ventes', [['colis', 'Commandes', 'Payées, à fabriquer et envoyer', '#commandes'], ['billet', 'Mon argent', 'Paiements à vérifier, reçus', '#portefeuille']]], groupePub,
       ['Collaborer', [['loupe', 'Fournisseurs et vendeurs', 'Ceux qui cherchent une usine', '#vendre/acheteurs'], ['globe', 'Grands marchés', 'Administrations et projets qui achètent', '#outils/opportunites'], ['affaires', 'Mes affaires', 'Présentées par MAKCISS', '#affaires']]], aide],
-    partenaire: [['Collaborer', [['affaires', 'Mes affaires', 'Mises en relation proposées par MAKCISS', '#affaires'], ['cloche', 'Opportunités', 'Les achats ouverts à suivre', '#outils/opportunites'], ['bulle', 'Messages', 'Discuter avec les membres', '#messages']]],
+    partenaire: [['Collaborer', [['affaires', 'Mes affaires', 'Mises en relation proposées par MAKCISS', '#affaires'], ['cloche', 'Opportunités', 'Les achats ouverts à suivre', '#outils/opportunites'], ['etiquette', 'Prix du marché', 'Par rayon, et qui cherche à acheter', '#catalogue/infos'], ['bulle', 'Messages', 'Discuter avec les membres', '#messages']]],
       ['Publicité', [['film', 'Créateurs', 'Filmer un produit, gagner', '#createurs'], TV_LIGNE]], ['Argent', [['billet', 'Mon argent', 'Paiements et factures', '#portefeuille']]], aide],
   };
   const ETAPES = {
@@ -606,10 +606,9 @@ async function vueStock(onglet) {
 }
 
 // ---------- Comment va le marché : prix par rayon, nouveautés et, pour ceux qui vendent, qui achète. Seulement des données réelles ----------
-const ongletsMarche = ici => h('nav', {class: 'marche-onglets', 'aria-label': 'Le marché'}, [['catalogue', 'Produits', ''], ...(FOURNISSEURS_DE[espace()] ? [['catalogue/gros', 'En gros', 'gros']] : []), ['catalogue/infos', 'Actualités', 'infos']].map(([a, t, k]) => h('a', {href: '#' + a, 'aria-current': k === ici ? 'page' : null}, t)));
 async function vueInfosMarche() {
-  const zone = h('div', {class: 'pile'}, h('p', {class: 'meta'}, 'Chargement…')), vend = !['acheteur', 'livreur'].includes(espace());
-  coque('catalogue', [h('div', {class: 'titre-vue'}, h('h1', {}, 'Le marché')), ongletsMarche('infos'), zone]);
+  const zone = h('div', {class: 'pile'}, h('p', {class: 'meta'}, 'Chargement…')), vend = true;
+  coque('accueil', [h('div', {class: 'titre-vue'}, h('h1', {}, 'Prix du marché')), zone]);
   const [a, b, c] = await Promise.all([sb.from('produits').select('id, titre, prix, devise, categorie, photos, cree_le').eq('statut', 'publie').order('cree_le', {ascending: false}).limit(500),
     sb.from('produits_partenaires').select('id, titre, prix, devise, rayon, image, importe_le, partenaire_nom').eq('statut', 'publie').eq('complet', true).order('importe_le', {ascending: false}).limit(500),
     vend ? sb.from('tv_actus').select('id, titre, texte, lien, source, cree_le').eq('type', 'achat').order('cree_le', {ascending: false}).limit(6) : {data: []}]);
@@ -629,7 +628,7 @@ async function vueInfosMarche() {
 
 // ---------- Catalogue ----------
 async function vueCatalogue(mode) {
-  if (mode === 'infos') return vueInfosMarche();
+  if (mode === 'infos' && !['acheteur', 'livreur'].includes(espace())) return vueInfosMarche();
   const deGros = FOURNISSEURS_DE[espace()], gros = !!deGros && mode === 'gros';
   const liste = h('div', {class: 'grille-produits'}), listeEx = h('div', {class: 'grille-produits'});
   const q = h('input', {type: 'search', placeholder: 'Rechercher un produit', 'aria-label': 'Rechercher un produit'});
@@ -638,7 +637,7 @@ async function vueCatalogue(mode) {
     [['', 'Tout', '<g fill="none" stroke="#1B2150" stroke-width="2.4" stroke-linejoin="round"><rect x="10" y="10" width="13" height="13" rx="2.5"/><rect x="29" y="10" width="13" height="13" rx="2.5"/><rect x="10" y="29" width="13" height="13" rx="2.5"/><rect x="29" y="29" width="13" height="13" rx="2.5"/></g>']]
       .concat(window.MAK_CATEGORIES || []).map(([valeur, court, svg]) => {
         const b = h('button', {type: 'button', class: 'tuile-app', 'aria-pressed': String(valeur === ''), onclick: () => {
-          cat.value = valeur; tuiles.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); charger();
+          cat.value = valeur; tuiles.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); ouvrirFiltres(false); majNbFiltres(); charger();
         }});
         b.innerHTML = '<svg viewBox="0 0 52 52" aria-hidden="true">' + svg + '</svg>'; b.append(h('span', {}, court));
         return b;
@@ -647,22 +646,22 @@ async function vueCatalogue(mode) {
   const noteEx = h('div', {class: 'marche-exemples', hidden: true}, h('h2', {class: 'marche-titre'}, 'Exemples'), h('p', {class: 'meta'}, 'Ils ne sont pas en vente. Touchez-en un pour apprendre à acheter.'));
   const debutant = h('div');
   const tri = h('select', {'aria-label': 'Trier'}, h('option', {value: 'recent'}, 'Plus récents'), h('option', {value: 'prix_asc'}, 'Prix : du moins cher'), h('option', {value: 'prix_desc'}, 'Prix : du plus cher'));
-  const paysF = h('input', {placeholder: 'Livré dans quel pays ?', 'aria-label': 'Pays de livraison', list: 'liste-pays-filtre'});
+  const paysF = h('input', {placeholder: 'Livré en…', 'aria-label': 'Pays de livraison', list: 'liste-pays-filtre'});
   const promoF = h('label', {class: 'filtre-promo'}, h('input', {type: 'checkbox'}), h('span', {}, 'En promotion'));
   [tri, paysF].forEach(x => x.addEventListener('change', () => charger())); promoF.firstChild.addEventListener('change', () => charger());
-  const filtres = h('div', {class: 'filtres-app', hidden: true}, tri, paysF, promoF, h('datalist', {id: 'liste-pays-filtre'}, listePays().map(n => h('option', {value: n}))));
+  const filtres = h('div', {class: 'filtres-app', id: 'filtres-marche', hidden: true}, tuiles, tri, paysF, promoF, h('datalist', {id: 'liste-pays-filtre'}, listePays().map(n => h('option', {value: n}))));
   const nbFiltres = h('b', {class: 'onglet-nb', hidden: true});
-  const boutonFiltres = h('button', {type: 'button', class: 'bouton-filtres', 'aria-expanded': 'false', onclick: () => {
-    filtres.hidden = !filtres.hidden; boutonFiltres.setAttribute('aria-expanded', String(!filtres.hidden)); }}, icone('filtres'), h('span', {}, 'Filtres'), nbFiltres);
-  const majNbFiltres = () => { const n = (tri.value !== 'recent') + Boolean(paysF.value.trim()) + promoF.firstChild.checked; nbFiltres.textContent = n; nbFiltres.hidden = !n; };
+  const ouvrirFiltres = oui => { filtres.hidden = !oui; boutonFiltres.setAttribute('aria-expanded', String(oui)); };
+  const boutonFiltres = h('button', {type: 'button', class: 'bouton-traits', 'aria-label': 'Rayons et tri', 'aria-controls': 'filtres-marche', 'aria-expanded': 'false', onclick: () => ouvrirFiltres(filtres.hidden)}, h('span', {class: 'traits', 'aria-hidden': 'true'}), nbFiltres);
+  const majNbFiltres = () => { const n = (tri.value !== 'recent') + Boolean(paysF.value.trim()) + promoF.firstChild.checked + Boolean(cat.value); nbFiltres.textContent = n; nbFiltres.hidden = !n; };
   [tri, paysF].forEach(x => x.addEventListener('change', majNbFiltres)); promoF.firstChild.addEventListener('change', majNbFiltres);
   liste.replaceChildren(...Array.from({length: 6}, () => h('div', {class: 'produit squelette'}, h('div', {class: 'produit-image'}), h('div', {class: 'produit-corps'}, h('span'), h('span')))));
   const raccourcisMarche = h('nav', {class: 'raccourcis-marche', 'aria-label': 'Raccourcis'},
     espace() === 'acheteur' ? h('a', {href: '#demandes'}, h('span', {'aria-hidden': 'true'}, '🔎'), 'Je cherche') : null,
     espace() === 'acheteur' || deGros ? h('a', {href: '#panier'}, h('span', {'aria-hidden': 'true'}, '🛒'), 'Panier') : null,
     h('a', {href: '#profil/favoris'}, h('span', {'aria-hidden': 'true'}, '❤️'), 'Favoris'));
-  coque('catalogue', [h('div', {class: 'titre-vue'}, h('h1', {}, 'Le marché')), ongletsMarche(gros ? 'gros' : ''),
-    h('div', {class: 'recherche recherche-v2'}, icone('chercher'), q, boutonFiltres), filtres, tuiles, liste, noteEx, listeEx, boutiques, debutant, raccourcisMarche,
+  coque('catalogue', [h('div', {class: 'titre-vue titre-marche'}, h('h1', {}, gros ? 'Acheter en gros' : 'Le marché'), boutonFiltres),
+    h('div', {class: 'recherche recherche-v2'}, icone('chercher'), q), filtres, liste, noteEx, listeEx, boutiques, debutant, raccourcisMarche,
     !['acheteur', 'proprietaire'].includes(espace()) && !gros ? h('p', {class: 'meta'}, 'Vous regardez les prix du marché. Pour acheter pour vous, il faut un compte acheteur.') : null]);
   (async () => {
     if (moi.role === 'fondateur') return;
@@ -732,6 +731,8 @@ async function vueCatalogue(mode) {
   }
   let minuterie; q.addEventListener('input', () => { clearTimeout(minuterie); minuterie = setTimeout(charger, 300); });
   charger();
+  // Le marché ouvert reste à jour : nouvelle lecture toutes les cinq minutes, sans toucher à une recherche en cours
+  const relire = setInterval(() => { if (!liste.isConnected) return clearInterval(relire); if (!document.hidden && !q.value.trim() && scrollY < 200) charger(); }, 3e5);
 }
 async function ouvrirPartenaire(x) {
   const fen = window.open('', '_blank'), {data: lien, error} = await sb.rpc('ouvrir_produit_partenaire', {p_id: x.id});
@@ -5737,7 +5738,7 @@ const PAGES_PRIVE = [
     ['securite', 'Sécurité', 'Les alertes, les membres et l’historique.', ['Mes portes', 'Surveillance des membres', 'Alertes des agents', 'Gardien : sécurité des commandes', 'Centre de contrôle', 'Journal des actions sensibles', 'Sauvegarde de mon compte']],
     ['les-reglages', 'Réglages', 'L’IA, les envois et le savoir des agents.', ['Envois et budget de l’IA', 'IA générative', 'Académie', 'Atelier de construction']]]]];
 // Les écrans qui existent hors de l'espace privé gardent aussi une place fixe
-const ECRANS_PRIVE = {'mes-produits': [['Voir le marché', 'catalogue', 'sac'], ['Mon stock', 'stock', 'boite'], ['Ma boutique', 'vendeur', 'boutique']], publications: [['MAKCISS TV', 'tv', 'ecran']], questions: [['Messages', 'messages', 'bulle']],
+const ECRANS_PRIVE = {'mes-produits': [['Voir le marché', 'catalogue', 'sac'], ['Prix du marché', 'catalogue/infos', 'etiquette'], ['Mon stock', 'stock', 'boite'], ['Ma boutique', 'vendeur', 'boutique']], publications: [['MAKCISS TV', 'tv', 'ecran']], questions: [['Messages', 'messages', 'bulle']],
   gains: [['Commandes', 'commandes', 'colis'], ['Portefeuille', 'portefeuille', 'billet']], 'les-reglages': [['Mon profil', 'profil', 'personne'], ['Mes outils', 'outils', 'engrenage']]};
 // Les mots que l'on tape quand on ne connaît pas le nom exact de la rubrique
 const MOTS_RUBRIQUES = {'Surveillance des membres': 'points suspendre installer faute compte potentiel', 'École des agents': 'élèves apprendre examen note niveau', 'Mes portes': 'fermer ouvrir inscription accueillir membres fermeture', 'Mon entreprise': 'facture devis société document logo', 'Mes finances': 'gagné revenu commission bilan', 'Caisse : tout ce qui passe': 'commande paiement encaisser facture', 'Carte, Apple Pay et Google Pay': 'stripe bancaire paiement', 'Argent': 'iban paypal bizum commission paiement',
