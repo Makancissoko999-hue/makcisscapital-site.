@@ -898,3 +898,14 @@ html:has(.tv-flux){scroll-snap-type:y proximity}
 .tv-onglets{position:sticky;top:0;z-index:5;background:#fff}
 @media (max-width:40rem){.tv-onglets{top:56px;margin-inline:calc(50% - 50vw);margin-bottom:0}.tv-flux .tv-carte{height:calc(100dvh - 190px);scroll-margin-top:106px;scroll-snap-align:start}}
 .regles-liste svg{width:22px;height:22px}
+/* Acheter depuis une vidéo, avis */
+.tv-achat{display:grid;gap:.35rem;justify-items:start}.tv-verifie{display:inline-flex;align-items:center;gap:.3rem;padding:.15rem .6rem;border-radius:999px;background:rgba(14,20,51,.75);color:#fff;font-size:.78rem;font-weight:700}.tv-verifie svg{width:14px;height:14px}
+.tv-article{display:flex;align-items:center;gap:.7rem;width:100%;min-height:60px;padding:.4rem .5rem;border:0;border-radius:14px;background:#fff;color:#0E1433;font:inherit;text-align:left;cursor:pointer}.tv-article img,.tv-article-vide{width:48px;height:48px;border-radius:10px;object-fit:cover;flex:none;background:#EEF0F7;display:grid;place-items:center}
+.tv-article-texte{display:grid;min-width:0;flex:1;line-height:1.3}.tv-article-texte strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.92rem}.tv-article-texte span{font-weight:700;font-variant-numeric:tabular-nums}.tv-article-bouton{flex:none;padding:.5rem .8rem;border-radius:999px;background:#3341D1;color:#fff;font-weight:700;font-size:.9rem}
+.feuille-achat{width:min(100vw,30rem);max-width:none;border:0;border-radius:20px;padding:1.2rem;color:#0E1433;max-height:88dvh;overflow:auto}.feuille-achat::backdrop{background:rgba(14,20,51,.55)}.feuille-achat-haut{display:grid;grid-template-columns:84px 1fr auto;gap:.9rem;align-items:start}.feuille-achat-haut img,.feuille-achat-haut .tv-article-vide{width:84px;height:84px;border-radius:14px;object-fit:cover;background:#EEF0F7;display:grid;place-items:center}.feuille-achat h2{margin:0;font-size:1.1rem;overflow-wrap:anywhere}.feuille-achat p{margin:.2rem 0}.feuille-achat .guide-fermer{position:static}
+.avis-produit{margin-block:1.4rem}.avis-produit h2{font-size:1.15rem;margin:0 0 .6rem}
+@media (max-width:40rem){.feuille-achat{width:100vw;margin:auto 0 0;border-radius:20px 20px 0 0}}
+/* Les rubriques de MAKCISS TV glissent sur un petit écran */
+.tv-onglets{justify-content:flex-start;gap:1.2rem;overflow-x:auto;scrollbar-width:none;padding-inline:1rem}.tv-onglets::-webkit-scrollbar{display:none}.tv-onglets a{flex:none;white-space:nowrap}@media (min-width:46rem){.tv-onglets{justify-content:center}}
+.entree-tv{width:100%;justify-content:center;gap:.5rem;margin-block:.8rem 0}
+@media (max-width:23rem){.app-nav a,.nav-prive .menu-prive>a{font-size:.56rem!important;letter-spacing:-.02em!important;padding-inline:0!important;white-space:normal!important;line-height:1.1!important;text-align:center}}

@@ -88,7 +88,7 @@
       while (p.length || m.length || jt.length) { fil = fil.concat(p.splice(0, 2), m.splice(0, 1), jt.splice(0, 1)); }
       return fil.map(function (e) {
         var lien = app && e.produit_id ? '#produit/' + e.produit_id : app && /^app\.html/.test(e.lien) ? '#catalogue' : e.lien;
-        return carte({genre: e.type, cle: e.id, titre: e.titre, texte: e.legende, video: e.video, voix: e.voix, photo: e.image, lien: lien, bouton: e.appel}, app);
+        var k = carte({genre: e.type, cle: e.id, titre: e.titre, texte: e.legende, video: e.video, voix: e.voix, photo: e.image, lien: lien, bouton: e.appel}, app); k.dataset.genre = e.type; return k;
       });
     }).catch(function () { return []; });
   }
@@ -165,7 +165,7 @@
   var signales = 0;
   function signaler(etape, er, src) {
     if (signales++ > 4) return;
-    try { fetch(MOTEUR + '/api/diag-son', {method: 'POST', headers: {'Content-Type': 'text/plain'}, body: JSON.stringify({etape: etape, erreur: er ? (er.name + ': ' + er.message) : '', src: String(src || '').slice(0, 120), ua: navigator.userAgent, page: location.pathname})}); } catch (e) {}
+    try { fetch(MOTEUR + '/api/diag-son', {method: 'POST', headers: {'Content-Type': 'text/plain'}, body: JSON.stringify({etape: etape, erreur: er ? (er.name + ': ' + er.message) : '', src: String(src || '').slice(0, 120), ua: navigator.userAgent, page: location.pathname})}).catch(function () {}); } catch (e) {}
   }
   function arreter() { if (lecteur) lecteur.pause(); }
   function jouerCarte(c) {
