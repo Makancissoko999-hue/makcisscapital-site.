@@ -12,6 +12,7 @@ on:
 permissions:
   contents: read
   id-token: write
+  actions: write
 
 concurrency:
   group: ecole
@@ -62,3 +63,18 @@ jobs:
           for i in $(seq 1 90); do curl -fs http://127.0.0.1:8080/health > /dev/null && break; sleep 2; done
           sleep $(( (SALLE - 1) * 6 ))
           node scripts/ecole.mjs || { tail -30 /tmp/ia.log; exit 1; }
+  # L'horloge de GitHub saute des départs : une classe finie appelle la suivante.
+  # Si la classe a duré moins de 30 minutes, tous les élèves sont à jour : on attend l'heure normale, sans tourner à vide.
+  suite:
+    needs: ecole
+    if: needs.ecole.result == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - env: {GH_TOKEN: "${{ github.token }}", R: "${{ github.repository }}"}
+        run: |
+          r=$(curl -fsS --retry 3 -X POST -H "apikey: sb_publishable_SpeotWapYAw7NnPf1fwngw_2QrM_8Ei" -H "Content-Type: application/json" -d '{}' https://enwpmycfpbuavyvihiov.supabase.co/rest/v1/rpc/agents_autorises || echo inconnu)
+          [ "$r" = "true" ] || { echo "Agents à l'arrêt : pas de suite"; exit 0; }
+          d=$(gh api "repos/$R/actions/runs/${{ github.run_id }}" --jq '.run_started_at'); m=$(( ($(date +%s) - $(date -d "$d" +%s)) / 60 ))
+          echo "Classe de $m minutes"; [ "$m" -ge 30 ] || exit 0
+          gh workflow run ecole.yml -R "$R" --ref main
