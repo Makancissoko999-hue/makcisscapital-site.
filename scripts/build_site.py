@@ -323,13 +323,13 @@ def espaces_accueil():
     return "\n      ".join(carte(*e) for e in ESPACES_ACCUEIL)
 
 PAGES["index.html"] = ("MAKCISS CAPITAL — de vrais produits, livrés chez vous",
-"Des produits prêts dans des entrepôts en Europe, prix avec livraison. Commandez en ligne. Vendeurs : ouvrez votre boutique gratuite.",
+"MAKCISS CAPITAL ouvre bientôt à 100 %. Les inscriptions sont ouvertes et gratuites : venez tester.",
 f"""<section class="heros heros-marche heros-sobre heros-pro">
   <div class="contenu">
     <div>
       <p class="sur-titre">{pro("bouclier", 18)} Produits et vendeurs contrôlés</p>
       <h1>De vrais produits, livrés chez vous.</h1>
-      <p class="chapeau">Nos produits sont prêts dans des entrepôts en Europe. Vous commandez, nous confirmons que le produit est disponible, vous payez, puis votre colis part avec un suivi.</p>
+      <p class="chapeau">MAKCISS CAPITAL ouvre bientôt à 100 %. Les inscriptions sont ouvertes : venez tester.</p>
       <div class="boutons boutons-heros">
         <a class="bouton bouton-blanc" href="catalogue.html">{pro("chariot", 20)} Voir les produits</a>
         <a class="bouton bouton-contour" href="app.html#inscription">{pro("personne", 20)} Créer mon compte gratuit</a>
