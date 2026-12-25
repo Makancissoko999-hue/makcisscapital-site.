@@ -1,4 +1,4 @@
-// Agent Affiliation : lit le catalogue officiel des marques (Awin), choisit de nouveaux produits, met les prix à jour, retire ce qui n'existe plus.
+// Agent Affiliation : lit la liste officielle des catalogues (Awin), choisit de nouveaux produits chez les marques qui nous ont acceptés, met les prix à jour, retire ce qui n’existe plus.
 // Il ne clique jamais sur un lien et ne le modifie jamais. L'adresse du catalogue contient une clé : elle n'est jamais écrite dans le journal.
 import { createGunzip } from "node:zlib";
 import { Readable } from "node:stream";
