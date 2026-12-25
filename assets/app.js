@@ -2701,7 +2701,7 @@ async function vueGererTV() {
 }
 async function vueTV(cible) {
   window.scrollTo(0, 0); if (cible === 'publier') return vuePublierTV();
-  if (['pubs', 'tendances'].includes(cible)) { history.replaceState(null, '', '#tv'); cible = ''; }
+  if (['pubs', 'tendances', 'metiers'].includes(cible)) { history.replaceState(null, '', '#tv'); cible = ''; }
   if (/^@/.test(cible || '')) { const {data} = await sb.rpc('tv_pseudo_id', {p_pseudo: decodeURIComponent(cible.slice(1))}); if (!data) { coque('tv', [hautTV('Profil', '#tv'), vide('Membre introuvable', 'Ce @nom n’existe pas ou a changé.')]); return; } if (data === moi.id) { location.replace('#profil'); return; } return vuePageMembre(data); }
   const mot = /^mot-/.test(cible || '') ? decodeURIComponent(cible.slice(4)).toLowerCase() : null, suite = location.hash.split('/')[2];
   const onglet = !cible ? 'pour-vous' : cible === moi.id ? 'moi' : cible, page = !mot && !['pour-vous', 'tendances', 'actus', 'pubs', 'metiers', 'abonnements', 'aimees'].includes(onglet), auteur = onglet === 'moi' ? moi.id : onglet;
@@ -2709,7 +2709,7 @@ async function vueTV(cible) {
   const flux = h('div', {class: 'tv-flux'}, h('p', {class: 'meta'}, 'Chargement…')), peutPublier = moi.role === 'fondateur' || moi.statut === 'actif', versPublier = peutPublier ? '#tv/publier' : '#verification', bouton = t => h('a', {class: 'bouton bouton-plein', href: versPublier}, t);
   const retour = page ? [auteur === moi.id ? '#profil' : '#tv/' + auteur, 'Vidéos du profil'] : onglet === 'aimees' ? ['#profil/aimees', 'Vidéos que j’aime'] : mot ? ['#tv', '#' + mot] : null;
   coque('tv', [h('h1', {class: 'tv-invisible'}, 'MAKCISS TV'), h('div', {class: 'tv-barre'}, retour ? h('a', {class: 'tv-retour', href: retour[0]}, '‹ ', retour[1])
-    : h('nav', {class: 'tv-onglets', 'aria-label': 'MAKCISS TV'}, [['', 'Tout le marché', 'pour-vous'], ['/actus', 'Actualités', 'actus'], ['/metiers', 'Métiers', 'metiers'], ['/abonnements', 'Abonnements', 'abonnements']].map(([a, t, k]) => h('a', {href: '#tv' + a, 'aria-current': onglet === k ? 'page' : null}, t))),
+    : h('nav', {class: 'tv-onglets', 'aria-label': 'MAKCISS TV'}, [['', 'Marché', 'pour-vous'], ['/actus', 'Actualités', 'actus'], ['/abonnements', 'Abonnements', 'abonnements']].map(([a, t, k]) => h('a', {href: '#tv' + a, 'aria-current': onglet === k ? 'page' : null}, t))),
     null), flux]);
   const actuel = document.querySelector('.tv-onglets [aria-current]'); if (actuel) actuel.parentNode.scrollLeft = actuel.offsetLeft - 60;
   if (page && !/^[0-9a-z-]{2,40}$/i.test(auteur)) return flux.replaceChildren(vide('Page introuvable', 'Ce membre n’est plus là.'));
@@ -2723,11 +2723,11 @@ async function vueTV(cible) {
     ['pour-vous', 'actus', 'pubs'].includes(onglet) && window.MakTV ? window.MakTV.autres(sb, true).then(l => onglet === 'pour-vous' ? l.filter(c => c.dataset.genre !== 'produit') : l.filter(c => (c.dataset.genre === 'journal') === (onglet === 'actus'))).catch(() => []) : []]);
   if (error) return flux.replaceChildren(alerte(erreurLisible(error)));
   const {data: bloques} = await sb.from('blocages_membres').select('bloque_id').eq('bloqueur_id', moi.id), caches = new Set((bloques || []).map(b => b.bloque_id));
-  const toutes = [...(miennes || []), ...(pub || [])].filter(v => !/\/ia-/.test(v.chemin) && !caches.has(v.auteur_id) && (!mot || (v.titre + ' ' + (v.legende || '')).toLowerCase().split(/[^#\p{L}\p{N}_]+/u).includes('#' + mot)) && onglet !== 'actus' && (onglet !== 'pubs' || v.produit_id || v.partenaire_produit_id) && (onglet !== 'metiers' || !(v.produit_id || v.partenaire_produit_id))), nbComm = {};
+  const toutes = [...(miennes || []), ...(pub || [])].filter(v => !/\/ia-/.test(v.chemin) && !caches.has(v.auteur_id) && (!mot || (v.titre + ' ' + (v.legende || '')).toLowerCase().split(/[^#\p{L}\p{N}_]+/u).includes('#' + mot)) && onglet !== 'actus' && (onglet !== 'pubs' || v.produit_id || v.partenaire_produit_id)), nbComm = {};
   if (toutes.length) { const {data: k} = await sb.from('commentaires').select('video_id').in('video_id', toutes.map(v => v.id)).limit(5000); (k || []).forEach(x => { nbComm[x.video_id] = (nbComm[x.video_id] || 0) + 1; }); }
   const force = v => ((v.nb_jaime || 0) * 5 + (v.nb_vues || 0) + 1) / Math.pow((Date.now() - new Date(v.cree_le)) / 864e5 + 2, 1.2); // ce qui plaît en ce moment
   if (onglet === 'tendances') toutes.sort((a, b) => force(b) - force(a));
-  if (!toutes.length && !autresCartes.length) return flux.replaceChildren(onglet === 'aimees' ? vide('Pas encore de vidéo aimée', 'Touchez le cœur sur une vidéo pour la retrouver ici.') : onglet === 'metiers' ? vide('Montrez votre métier', 'L’atelier, la livraison, le savoir-faire : les vidéos des membres seront ici.', bouton('Publier une vidéo')) : onglet === 'tendances' ? vide('Bientôt ici', 'Les vidéos les plus aimées par les membres seront ici.', bouton('Publier une vidéo')) : onglet === 'actus' ? vide('Pas d’actualité pour l’instant', 'Le prochain journal arrive bientôt.') : onglet === 'pubs' ? vide('Pas de publicité pour l’instant', 'Les produits présentés en vidéo seront ici.') : onglet === 'abonnements' ? vide(SUIVIS_TV.size ? 'Pas encore de vidéo' : 'Vous ne suivez personne', 'Suivez un membre : ses vidéos arrivent ici.', h('a', {class: 'bouton', href: '#tv'}, 'Découvrir des vidéos'))
+  if (!toutes.length && !autresCartes.length) return flux.replaceChildren(onglet === 'aimees' ? vide('Pas encore de vidéo aimée', 'Touchez le cœur sur une vidéo pour la retrouver ici.') : onglet === 'tendances' ? vide('Bientôt ici', 'Les vidéos les plus aimées par les membres seront ici.', bouton('Publier une vidéo')) : onglet === 'actus' ? vide('Pas d’actualité pour l’instant', 'Le prochain journal arrive bientôt.') : onglet === 'pubs' ? vide('Pas de publicité pour l’instant', 'Les produits présentés en vidéo seront ici.') : onglet === 'abonnements' ? vide(SUIVIS_TV.size ? 'Pas encore de vidéo' : 'Vous ne suivez personne', 'Suivez un membre : ses vidéos arrivent ici.', h('a', {class: 'bouton', href: '#tv'}, 'Découvrir des vidéos'))
     : vide('Vidéo introuvable', 'Elle a peut-être été retirée.', h('a', {class: 'bouton', href: '#tv'}, 'Voir MAKCISS TV')));
   const jaime = new Set((aimes || []).map(a => a.video_id)), vues = new Set();
   const obs = new IntersectionObserver(entrees => entrees.forEach(e => {
