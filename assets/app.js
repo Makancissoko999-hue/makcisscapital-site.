@@ -2362,41 +2362,50 @@ async function vosPublicites(bloc) {
 }
 
 // ---------- Avis et signalements ----------
-// ---------- Page d'un vendeur : sa boutique, ses produits et les avis après livraison ----------
+// ---------- Un compte, deux côtés : la TV (vidéos, abonnés) et la boutique (produits, avis). Photo et nom sont communs, le reste ne se mélange pas ----------
+const A_BOUTIQUE = () => moi.role === 'fondateur' || (moi.role === 'vendeur' && moi.type_compte !== 'partenaire' && moi.statut === 'actif');
+const cotesProfil = (id, ici) => h('nav', {class: 'profil-cotes', 'aria-label': 'Les deux côtés du profil'}, [['tv', 'ecran', 'TV', id === moi.id ? '#profil' : '#tv/' + id], ['boutique', 'boutique', 'Boutique', '#vendeur/' + id]].map(([k, ico, t, href]) => h('a', {href, 'aria-current': ici === k ? 'page' : null}, iconePro(ico), t)));
+const lienBoutique = id => location.origin + '/boutique.html?v=' + id;
+async function partagerBoutique(v) { const t = v.nom + ' — sa boutique sur MAKCISS CAPITAL', url = lienBoutique(v.id); try { if (navigator.share) await navigator.share({title: v.nom, text: t, url}); else { await navigator.clipboard.writeText(url); toast('Lien copié'); } } catch (e) {} }
 async function vueVendeur(id) {
-  coque('catalogue', [h('p', {class: 'meta'}, 'Chargement…')]);
+  const aMoi = id === moi.id, vue = aMoi && moi.role === 'vendeur' ? 'vendre' : 'catalogue', zone = h('div', {class: 'boutique-zone'}, h('p', {class: 'meta'}, 'Chargement…')), tete = h('section', {class: 'profil-tv'}), signal = h('div');
+  const barre = () => h('div', {class: 'profil-barre'}, h('button', {type: 'button', class: 'aide-rond', 'aria-label': 'Retour', onclick: revenir}, '‹'), h('span', {class: 'profil-barre-nom'}, aMoi ? 'Ma boutique' : 'Boutique'),
+    h('span', {class: 'profil-barre-droite'}, aMoi ? [boutonCloche(), h('a', {class: 'aide-rond tv-trois', href: '#profil/parametres', 'aria-label': 'Paramètres'}, h('i'), h('i'), h('i'))] : null));
+  coque(vue, [barre(), tete, signal, zone]);
   const {data: v, error} = await sb.rpc('boutique_vendeur', {p_vendeur: id});
-  if (error || !v) return coque('catalogue', [h('div', {class: 'titre-vue'}, h('h1', {}, 'Boutique')), videIcones('🏪', 'Cette boutique n’est pas disponible', [['🛍️', 'Retournez au marché'], ['🔎', 'Cherchez un autre vendeur']], h('a', {class: 'bouton bouton-plein', href: '#catalogue'}, '🛍️ Aller au marché'))]);
-  const depuis = new Date(v.depuis).toLocaleDateString(LOC, {month: 'long', year: 'numeric'});
-  const repartition = [5, 4, 3, 2, 1].map(n => [n, v.avis.filter(a => a.note === n).length]);
-  coque('catalogue', [
-    h('p', {}, h('a', {href: 'javascript:history.back()'}, '← Retour')),
-    h('section', {class: 'carte profil-entete boutique-entete'},
-      h('span', {class: 'profil-avatar'}, v.logo ? h('img', {src: 'assets/icone-192.png', alt: ''}) : v.photo ? h('img', {src: photoProfil(v.photo), alt: ''}) : v.nom.slice(0, 1).toUpperCase()),
-      h('div', {}, h('h1', {}, v.nom), v.personne ? h('p', {class: 'meta'}, v.personne) : null,
-        (() => { const b = h('div', {class: 'profil-badges'}, h('span', {class: 'badge-statut ok'}, '✅ Vendeur vérifié'), h('span', {class: 'badge-role'}, '📅 Depuis ' + depuis));
-          sb.rpc('confiance_compte', {p_profil: v.id}).then(({data}) => { const c = badgeConfiance(data && {niveau: data.niveau}); if (c) b.append(c); });
-          sb.rpc('statut_entreprise', {p_profil: v.id}).then(({data}) => { if (data && TYPE_COMPTE[data.type]) b.append(h('span', {class: 'badge-confiance'}, icone(TYPE_COMPTE[data.type][0]), h('span', {}, TYPE_COMPTE[data.type][1] + (data.verifiee ? ' vérifié' : '')))); }); return b; })(),
-        v.ville || v.pays ? h('p', {class: 'meta'}, '📍 ' + [v.ville, v.pays].filter(Boolean).join(', ')) : null,
-        v.bio ? h('p', {class: 'profil-bio'}, v.bio) : null)),
-    h('div', {class: 'profil-stats'},
-      h('div', {class: 'stat-boutique'}, h('strong', {}, v.note ? String(v.note).replace('.', ',') : '—'), h('span', {}, '★ Note')),
-      h('div', {class: 'stat-boutique'}, h('strong', {}, String(v.nb_avis)), h('span', {}, '💬 Avis')),
-      h('div', {class: 'stat-boutique'}, h('strong', {}, String(v.ventes)), h('span', {}, '📦 Livrées'))),
-    moi && moi.id === v.id ? blocMaBoutique(v) : null,
-    h('h2', {class: 'titre-groupe'}, 'Produits en vente (' + v.produits.length + ')'), rayons(v.produits),
+  if (error || !v) return zone.replaceChildren(vide('Cette boutique n’est pas disponible', 'Retournez au marché ou cherchez un autre vendeur.', h('a', {class: 'bouton bouton-plein', href: '#catalogue'}, 'Aller au marché')));
+  const depuis = new Date(v.depuis).toLocaleDateString(LOC, {month: 'long', year: 'numeric'}), repartition = [5, 4, 3, 2, 1].map(n => [n, v.avis.filter(a => a.note === n).length]), stat = (n, t) => h('span', {}, h('strong', {}, n), t);
+  const badges = h('div', {class: 'profil-badges'}, h('span', {class: 'badge-statut ok'}, 'Vendeur vérifié'), h('span', {class: 'badge-role'}, 'Depuis ' + depuis));
+  sb.rpc('confiance_compte', {p_profil: v.id}).then(({data}) => { const c = badgeConfiance(data && {niveau: data.niveau}); if (c) badges.append(c); });
+  sb.rpc('statut_entreprise', {p_profil: v.id}).then(({data}) => { if (data && TYPE_COMPTE[data.type]) badges.append(h('span', {class: 'badge-confiance'}, icone(TYPE_COMPTE[data.type][0]), h('span', {}, TYPE_COMPTE[data.type][1] + (data.verifiee ? ' vérifié' : '')))); });
+  tete.replaceChildren(...[h('span', {class: 'tv-portrait', 'aria-hidden': 'true'}, v.logo ? h('img', {src: 'assets/icone-192.png', alt: ''}) : v.photo ? h('img', {src: photoProfil(v.photo), alt: ''}) : String(v.nom).trim().charAt(0).toUpperCase()),
+    h('h1', {}, v.nom), v.ville || v.pays ? h('p', {class: 'meta'}, [v.ville, v.pays].filter(Boolean).join(', ')) : null, cotesProfil(v.id, 'boutique'),
+    h('div', {class: 'profil-chiffres'}, stat(String(v.produits.length), 'Produits'), stat(v.note ? String(v.note).replace('.', ',') : '—', 'Note'), stat(String(v.ventes), 'Ventes livrées')),
+    h('div', {class: 'profil-actions'}, aMoi ? h('a', {class: 'bouton', href: '#profil/boutique'}, 'Modifier la boutique') : null, h('button', {type: 'button', class: 'bouton', onclick: () => partagerBoutique(v)}, 'Partager'), aMoi ? h('a', {class: 'bouton bouton-plein', href: moi.role === 'fondateur' ? '#prive/cj' : '#vendre/ajouter'}, 'Ajouter un produit') : boutonSignaler({cible_profil: v.id}, signal)),
+    v.bio ? h('p', {class: 'tv-bio'}, v.bio) : aMoi ? h('a', {class: 'profil-ajout', href: '#profil/boutique'}, '+ Présenter ma boutique') : null, badges].filter(Boolean));
+  const produits = h('div', {}, rayons(v.produits),
     v.produits.length ? h('div', {class: 'grille-produits'}, v.produits.map(p => h('a', {class: 'produit', href: '#produit/' + p.id, 'data-rayon': p.categorie || 'Autre'},
       h('div', {class: 'produit-image'}, p.photos && p.photos[0] ? h('img', {src: photoPublique(p.photos[0]), alt: '', loading: 'lazy'}) : 'Pas de photo',
-        moi && moi.id !== v.id && peutAcheter({vendeur_type: v.type}) ? boutonPanierRapide(() => ajouterAuPanier(p.id)) : null),
+        !aMoi && peutAcheter({vendeur_type: v.type}) ? boutonPanierRapide(() => ajouterAuPanier(p.id)) : null),
       h('div', {class: 'produit-corps'}, h('h3', {}, p.titre), h('span', {class: 'prix'}, argent(p.prix, p.devise), h('span', {class: 'meta'}, ' / ' + p.unite))))))
-      : h('p', {class: 'meta'}, 'Aucun produit en vente pour le moment.'),
-    h('h2', {class: 'titre-groupe'}, 'Avis des clients'),
-    v.nb_avis ? h('div', {class: 'carte pile'},
+      : vide('Pas encore de produit', aMoi ? 'Ajoutez votre premier produit : il apparaît ici.' : 'Cette boutique prépare ses premiers produits.'));
+  const avis = h('div', {hidden: true}, v.nb_avis ? h('div', {class: 'carte pile'},
       h('div', {class: 'resume-avis'}, h('div', {class: 'note-grande'}, h('strong', {}, String(v.note).replace('.', ',')), etoiles(v.note, v.nb_avis)),
         h('div', {class: 'barres-avis'}, repartition.map(([n, k]) => h('div', {class: 'barre-avis'}, h('span', {}, n + ' ★'), h('span', {class: 'barre'}, h('span', {style: 'width:' + Math.round(100 * k / v.nb_avis) + '%'})), h('span', {class: 'meta'}, String(k)))))),
       ...v.avis.map(a => h('div', {class: 'avis-client'}, h('div', {class: 'ligne'}, h('strong', {}, a.client), h('span', {class: 'meta'}, new Date(a.cree_le).toLocaleDateString(LOC))),
         h('span', {class: 'etoiles'}, '★'.repeat(a.note) + '☆'.repeat(5 - a.note)), a.commentaire ? h('p', {}, a.commentaire) : null)))
-      : h('div', {class: 'carte'}, h('p', {class: 'meta'}, '★ Pas encore d’avis. Seuls les clients qui ont reçu leur commande peuvent noter ce vendeur : les avis sont donc vrais.'))]);
+    : vide('Pas encore d’avis', 'Seuls les clients qui ont reçu leur commande peuvent noter : les avis sont donc vrais.'));
+  const parties = [['boutique', 'Produits', produits], ['trophee', 'Avis' + (v.nb_avis ? ' (' + v.nb_avis + ')' : ''), avis]], onglets = h('div', {class: 'profil-onglets', role: 'group', 'aria-label': 'Contenus de la boutique'});
+  onglets.append(...parties.map(([ico, t, z], i) => h('button', {type: 'button', 'aria-pressed': String(!i), onclick: e => { parties.forEach(p => { p[2].hidden = p[2] !== z; }); [...onglets.children].forEach(b => b.setAttribute('aria-pressed', String(b === e.currentTarget))); }}, iconePro(ico), t)));
+  zone.replaceChildren(...[aMoi ? blocMaBoutique(v) : null, onglets, produits, avis].filter(Boolean));
+}
+// Ce qui n'appartient qu'à la boutique. Le nom et la photo se changent à un seul endroit, pour les deux côtés
+function vueReglBoutique() {
+  if (!A_BOUTIQUE()) { location.replace('#profil/parametres'); return; }
+  const msg = h('div'), f = h('form', {class: 'form', onsubmit: async e => { e.preventDefault(); const bio_boutique = new FormData(f).get('bio_boutique').trim() || null, {error} = await sb.from('profils').update({bio_boutique}).eq('id', moi.id); if (error) return msg.replaceChildren(alerte(erreurLisible(error))); moi.bio_boutique = bio_boutique; msg.replaceChildren(alerte(h('span', {}, 'Enregistré. ', h('a', {href: '#vendeur/' + moi.id}, 'Voir ma boutique')), 'ok')); }},
+    h('label', {}, 'Présentation de la boutique', h('textarea', {name: 'bio_boutique', rows: 4, maxlength: 300, placeholder: 'Exemple : sacs en cuir faits main. Envoi sous 48 heures.'}, moi.bio_boutique || ''), h('small', {}, 'Elle reste dans la boutique. Celle de la TV est à part.')), msg, h('button', {type: 'submit', class: 'bouton bouton-plein'}, 'Enregistrer'));
+  pageRegl('Modifier la boutique', groupeRegl('Commun à la boutique et à la TV', h('a', {class: 'tv-reglage param', href: '#profil/infos'}, photoMoi('petit'), h('strong', {}, moi.role === 'fondateur' ? 'MAKCISS CAPITAL' : moi.entreprise || moi.nom), h('small', {}, 'Photo et nom'), h('span', {'aria-hidden': 'true'}, '›'))),
+    h('section', {}, h('h2', {}, 'Seulement dans la boutique'), h('div', {class: 'carte pile'}, f, h('p', {class: 'meta'}, 'Votre ville et votre pays y sont affichés : le client doit savoir d’où part le colis.'))));
 }
 // Rayons : une touche ne montre que cette catégorie (utile à partir de deux catégories)
 function rayons(produits) {
@@ -2674,7 +2683,9 @@ function vueCompteTV() {
     const {error} = await sb.from('profils').update(net).eq('id', moi.id); if (error) return msg.replaceChildren(alerte(erreurLisible(error)));
     if (regl && !await regl.garder({lieu: lieu.value, montrer_metier: metier.checked}, null, true)) return;
     Object.assign(moi, net); msg.replaceChildren(alerte(h('span', {}, 'Enregistré. ', h('a', {href: '#profil'}, 'Voir mon profil')), 'ok')); }},
-    h('section', {}, h('h2', {}, 'Visible par tout le monde'), h('div', {class: 'carte pile'}, photo, choix, champPseudo, champ('entreprise', 'Nom affiché', 'Vide : votre nom sera affiché.', {placeholder: moi.nom || ''}), h('label', {}, 'Ma présentation', h('textarea', {name: 'bio', rows: 3, maxlength: 300, placeholder: 'Exemple : je couds des sacs à Séville.'}, moi.bio || '')), h('label', {}, 'Mon lieu sur mon profil', lieu), h('label', {class: 'coche-metier'}, metier, 'Afficher mon métier (vendeur, livreur…)'), h('small', {}, 'Vous choisissez. Rien n’est obligatoire.'))),
+    h('section', {}, h('h2', {}, A_BOUTIQUE() ? 'Commun à la boutique et à la TV' : 'Visible par tout le monde'), h('div', {class: 'carte pile'}, photo, choix, champ('entreprise', 'Nom affiché', 'Vide : votre nom sera affiché.', {placeholder: moi.nom || ''}))),
+    h('section', {}, h('h2', {}, 'Seulement sur MAKCISS TV'), h('div', {class: 'carte pile'}, champPseudo, h('label', {}, 'Ma présentation', h('textarea', {name: 'bio', rows: 3, maxlength: 300, placeholder: 'Exemple : je couds des sacs à Séville.'}, moi.bio || '')), h('label', {}, 'Mon lieu sur mon profil', lieu), h('label', {class: 'coche-metier'}, metier, 'Afficher mon métier (vendeur, livreur…)'), h('small', {}, 'Vous choisissez. Rien n’est obligatoire.'))),
+    A_BOUTIQUE() ? groupeRegl('Seulement dans la boutique', h('a', {class: 'tv-reglage param', href: '#profil/boutique'}, iconePro('boutique'), h('strong', {}, 'Modifier la boutique'), h('span', {'aria-hidden': 'true'}, '›'))) : null,
     h('section', {}, h('h2', {}, 'Mes informations privées'), h('div', {class: 'carte pile'}, h('p', {class: 'meta'}, 'Ces informations ne sont pas sur votre profil.'), champ('nom', 'Nom complet', null, {required: true, autocomplete: 'name'}), champ('telephone', 'Téléphone', null, {type: 'tel', autocomplete: 'tel'}), champ('ville', 'Ville'), champ('pays', 'Pays'), h('p', {}, 'Email : ', courriel), h('a', {href: '#profil/securite'}, 'Mot de passe et sécurité'))),
     msg, h('button', {type: 'submit', class: 'bouton bouton-plein'}, 'Enregistrer'));
   coque('profil', [hautTV('Mes informations', '#profil'), h('div', {class: 'pile tv-reglages'}, form)]);
@@ -6258,14 +6269,14 @@ async function vuePageMembre(id, onglet) {
   if (!/^[0-9a-z-]{2,40}$/i.test(id)) return zone.replaceChildren(vide('Page introuvable', 'Ce membre n’est plus là.'));
   const [{data: c}, {data: suivis}] = await Promise.all([sb.rpc('tv_createur', {p_id: id}), sb.from('tv_abonnements').select('auteur_id').eq('abonne_id', moi.id)]); SUIVIS_TV = new Set((suivis || []).map(s => s.auteur_id));
   if (!c) { if (aMoi) tete.replaceChildren(photoMoi(), h('h1', {}, moi.entreprise || moi.nom || 'Mon profil')); return zone.replaceChildren(vide(aMoi ? 'Profil indisponible' : 'Page introuvable', aMoi ? 'Rechargez dans un instant. Vos paramètres restent ouverts.' : 'Ce membre n’est plus là.', aMoi ? h('a', {class: 'bouton', href: '#profil/parametres'}, 'Paramètres') : null)); }
-  const nombre = n => Number(n || 0).toLocaleString(LOC), abonnes = h('strong', {}, nombre(c.abonnes)), vend = c.boutique, peut = moi.role === 'fondateur' || moi.statut === 'actif';
+  const nombre = n => Number(n || 0).toLocaleString(LOC), abonnes = h('strong', {}, nombre(c.abonnes)), vend = aMoi ? A_BOUTIQUE() : c.boutique, peut = moi.role === 'fondateur' || moi.statut === 'actif';
   const stat = (n, t, href) => h(href ? 'a' : 'span', {href: href || null}, n instanceof Node ? n : h('strong', {}, n), t);
   tete.replaceChildren(...[aMoi ? h('a', {href: '#profil/infos', 'aria-label': 'Changer ma photo'}, photoMoi()) : h('span', {class: 'tv-portrait', 'aria-hidden': 'true'}, c.photo ? h('img', {src: photoProfil(c.photo), alt: ''}) : String(c.nom).trim().charAt(0).toUpperCase()),
-    h('h1', {}, c.nom), c.pseudo ? h('p', {class: 'profil-pseudo'}, '@' + c.pseudo) : aMoi ? h('a', {class: 'profil-ajout', href: '#profil/infos'}, 'Choisir mon @nom') : null, h('p', {class: 'meta'}, [c.metier && METIER_PUBLIC(c.metier), c.lieu].filter(Boolean).join(' · ')), aMoi && moi.statut !== 'actif' ? h('a', {class: 'profil-etat', href: '#verification'}, moi.statut === 'a_verifier' ? 'Identité en vérification' : 'Compte suspendu') : null,
+    h('h1', {}, c.nom), c.pseudo ? h('p', {class: 'profil-pseudo'}, '@' + c.pseudo) : aMoi ? h('a', {class: 'profil-ajout', href: '#profil/infos'}, 'Choisir mon @nom') : null, h('p', {class: 'meta'}, [c.metier && METIER_PUBLIC(c.metier), c.lieu].filter(Boolean).join(' · ')), vend ? cotesProfil(id, 'tv') : null, aMoi && moi.statut !== 'actif' ? h('a', {class: 'profil-etat', href: '#verification'}, moi.statut === 'a_verifier' ? 'Identité en vérification' : 'Compte suspendu') : null,
     h('div', {class: 'profil-chiffres'}, stat(nombre(c.suivis), 'Suivis', aMoi ? '#profil/suivis' : null), stat(abonnes, 'Abonnés', aMoi ? '#profil/abonnes' : null), stat(nombre(c.jaime), 'J’aime')),
     h('div', {class: 'profil-actions'}, aMoi ? [h('a', {class: 'bouton', href: '#profil/infos'}, 'Modifier le profil'), h('button', {type: 'button', class: 'bouton', onclick: () => partagerProfil(id, c.nom)}, 'Partager'), h('a', {class: 'bouton bouton-plein', href: peut ? '#tv/publier' : '#verification'}, 'Publier')]
       : [boutonSuivre(id, n => { abonnes.textContent = nombre(n); }), h('button', {type: 'button', class: 'bouton', onclick: () => partagerProfil(id, c.nom)}, 'Partager'), boutonSignaler({cible_profil: id}, signal)]),
-    (aMoi ? moi.bio : c.bio) ? h('p', {class: 'tv-bio'}, aMoi ? moi.bio : c.bio) : aMoi ? h('a', {class: 'profil-ajout', href: '#profil/infos'}, '+ Ajouter une présentation') : null, vend ? h('a', {class: 'profil-boutique', href: '#vendeur/' + id}, iconePro('boutique'), aMoi ? 'Ma boutique' : 'Voir la boutique', h('span', {'aria-hidden': 'true'}, '›')) : null].filter(Boolean));
+    (aMoi ? moi.bio : c.bio) ? h('p', {class: 'tv-bio'}, aMoi ? moi.bio : c.bio) : aMoi ? h('a', {class: 'profil-ajout', href: '#profil/infos'}, '+ Ajouter une présentation') : null].filter(Boolean));
   if (ici === 'favoris') {
     const {data} = await sb.from('favoris').select('produit:produits(id, titre, prix, devise, unite, statut)').eq('profil_id', moi.id).order('cree_le', {ascending: false}).limit(50), l = (data || []).map(f => f.produit).filter(x => x && x.statut === 'publie');
     return zone.replaceChildren(l.length ? h('div', {class: 'liste-suivi'}, l.map(x => h('a', {class: 'tv-reglage', href: '#produit/' + x.id}, h('strong', {}, x.titre), h('span', {}, argent(x.prix, x.devise))))) : vide('Pas encore de favori', 'Touchez ♡ sur un produit pour le retrouver ici.', h('a', {class: 'bouton', href: '#catalogue'}, 'Voir le marché')));
@@ -6366,7 +6377,7 @@ function vueParametres() {
     groupeRegl('Mes vidéos', lien('plus', 'Publier une vidéo', '#tv/publier'), lien('film', 'Gérer mes vidéos', '#profil/videos'), lien('accord', 'Collaborations', '#profil/collaborations'), lien('ecran', 'Lecture et son', '#profil/lecture'), lien('trophee', 'Créateurs : filmer et gagner', '#createurs')),
     groupeRegl(F ? 'Mon entreprise' : livreur ? 'Mes livraisons' : es === 'acheteur' ? 'Mes achats' : 'Mon commerce',
       lien('colis', F ? 'Commandes' : VEND_EN_GROS() ? 'Commandes' : V ? 'Mes ventes' : livreur ? 'Mes courses' : 'Mes commandes', '#commandes'), lien('billet', 'Mon argent et mes reçus', '#portefeuille'),
-      V ? lien('etiquette', 'Mes produits', '#vendre') : null, V ? lien('boutique', 'Ma boutique', '#vendeur/' + moi.id) : null, V ? lien('etincelle', 'Studio IA : mes publicités', '#studio') : null,
+      V ? lien('etiquette', 'Mes produits', '#vendre') : null, A_BOUTIQUE() ? lien('boutique', 'Ma boutique', '#vendeur/' + moi.id) : null, V ? lien('etincelle', 'Studio IA : mes publicités', '#studio') : null,
       F ? lien('accord', 'Affaires du Négociateur', '#prive/negociateur') : livreur ? null : lien('accord', 'Mes affaires MAKCISS', '#affaires'), F ? lien('billet', 'Centre des revenus', '#prive/revenus') : null,
       livreur ? null : lien('boussole', 'Mes opportunités', '#outils/opportunites'), lien('briques', 'Mes outils', '#outils')),
     groupeRegl('Application', lien('cloche', 'Notifications', '#profil/notifications'), h('label', {class: 'tv-reglage param'}, iconePro('globe'), h('strong', {}, 'Langue'), langue), lien('partage', 'Inviter des gens', '#profil/inviter')),
@@ -6407,6 +6418,6 @@ function vuePublierTV() {
 function vueProfil(page) {
   window.scrollTo(0, 0);
   const inviter = () => { const b = h('div'); pageRegl('Inviter des gens', b); blocInviter(b); };
-  const P = {parametres: vueParametres, infos: vueCompteTV, securite: vueSecurite, confidentialite: vueConfidentialite, videos: vueGererTV, lecture: vueLecture, notifications: vueReglNotifications, aide: vueAideTV, collaborations: vueCollaborations, controle: vueControleTV, suivis: () => vueLiens('suivis'), abonnes: () => vueLiens('abonnes'), inviter, entreprise: () => pageRegl('Mon entreprise', blocPreuveEntreprise()), supprimer: () => pageRegl('Supprimer mon compte', moi.role === 'fondateur' ? h('p', {}, 'Le compte du fondateur ne se supprime pas ici.') : blocSuppression())};
+  const P = {parametres: vueParametres, infos: vueCompteTV, boutique: vueReglBoutique, securite: vueSecurite, confidentialite: vueConfidentialite, videos: vueGererTV, lecture: vueLecture, notifications: vueReglNotifications, aide: vueAideTV, collaborations: vueCollaborations, controle: vueControleTV, suivis: () => vueLiens('suivis'), abonnes: () => vueLiens('abonnes'), inviter, entreprise: () => pageRegl('Mon entreprise', blocPreuveEntreprise()), supprimer: () => pageRegl('Supprimer mon compte', moi.role === 'fondateur' ? h('p', {}, 'Le compte du fondateur ne se supprime pas ici.') : blocSuppression())};
   return P[page] ? P[page]() : vuePageMembre(moi.id, ['privees', 'favoris', 'aimees', 'republiees'].includes(page) ? page : null);
 }
