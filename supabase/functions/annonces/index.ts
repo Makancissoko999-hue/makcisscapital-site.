@@ -81,7 +81,8 @@ Deno.serve(async (req) => {
     const plan: O = await (await fetch(SITE + "data/videos-pro.json", { signal: AbortSignal.timeout(15000) })).json();
     // Trois créneaux par jour (heures UTC) : midi, début de soirée, soir
     const maintenant = new Date(), jour = maintenant.toISOString().slice(0, 10), h = maintenant.getUTCHours();
-    const id: string | undefined = plan.calendrier[jour]?.[h < 14 ? 0 : h < 19 ? 1 : 2];
+    // Un jour avec un seul sujet : les passages suivants le reprennent (rien en double, les refus sont réessayés)
+    const liste: string[] = plan.calendrier[jour] ?? [], id: string | undefined = liste[Math.min(h < 14 ? 0 : h < 19 ? 1 : 2, liste.length - 1)];
     if (!id) return Response.json({ rien: "aucun sujet prévu à cette heure" });
     const sujet = plan.sujets[id], date = jour.slice(8, 10) + "/" + jour.slice(5, 7);
     const page = await secret("meta_page"), tg = await secret("telegram");
