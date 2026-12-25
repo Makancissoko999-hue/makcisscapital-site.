@@ -256,7 +256,7 @@ var codeCreateur = null; try { var qc = new URLSearchParams(location.search), cc
     }
     function lire(neuf) {
       var t = ++tour, mot = champ.value.trim().replace(/[%_,()*\\]/g, ' '); if (neuf) n = 0; plus.disabled = true;
-      var q = sb.from('produits_partenaires').select('id,titre,description,prix,devise,image,lien,partenaire_nom,pays').eq('statut', 'publie').eq('complet', true).order('maj_le', {ascending: false}).order('id').range(n, n + PAGE);
+      var q = sb.from('produits_partenaires').select('id,titre,description,prix,devise,image,lien,partenaire_nom,pays').eq('statut', 'publie').eq('complet', true).order('id').range(n, n + PAGE);
       if (choix.value) q = q.or('pays.is.null,pays.cs.{"' + choix.value + '"}');
       if (mot.length > 1) q = q.ilike('titre', '%' + mot + '%');
       q.then(function (r) {

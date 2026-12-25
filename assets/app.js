@@ -645,7 +645,8 @@ async function vueOffre(id) {
   const acheter = () => h('button', {type: 'button', class: 'bouton bouton-plein', onclick: () => ouvrirPartenaire(x)}, 'Acheter sur ' + ou + ' ↗');
   coque('catalogue', [h('div', {class: 'fiche-v2'}, h('div', {class: 'galerie-v2 galerie-offre'}, imageOffre(x)),
     h('div', {class: 'fiche-corps'}, h('p', {class: 'fiche-cat'}, 'Publicité' + (x.categorie ? ' · ' + x.categorie : '')), h('h1', {class: 'fiche-titre'}, x.titre), x.prix != null ? h('div', {class: 'fiche-prix'}, h('strong', {}, argent(x.prix, x.devise || 'EUR'))) : null,
-      carteBoutique({nom: boutique, sous: tiktok ? 'Boutique sur TikTok Shop' : 'Boutique partenaire'}),
+      carteBoutique({nom: boutique, sous: tiktok ? 'Boutique sur TikTok Shop' : 'Marque partenaire'}),
+      !tiktok && x.description ? h('p', {class: 'fiche-desc'}, x.description) : null,
       infosFiche([['Livré en', (x.pays || []).join(', ')], ['Paiement et livraison', 'Par ' + ou], ['Prix vu le', vu ? vu + '. Le prix final est celui de ' + ou + '.' : null], ['Retour ou problème', 'Avec la boutique, sur ' + ou], ['Publicité', 'MAKCISS CAPITAL peut recevoir une commission sur cet achat.']]))),
     autres, h('div', {class: 'barre-achat seule'}, acheter())]);
   let r = sb.from('produits_partenaires').select(champs).eq('statut', 'publie').eq('complet', true).neq('id', x.id).limit(60); if (moi.pays) r = r.or('pays.is.null,pays.cs.{"' + moi.pays.replace(/["\\{},()]/g, '') + '"}');
@@ -688,11 +689,13 @@ async function vueCatalogue(mode) {
     const {data, error} = await req;
     if (error) return liste.replaceChildren(alerte(error.message));
     if (gros) { noteEx.hidden = true; listeEx.replaceChildren(); if (!data.length) return liste.replaceChildren(vide('Pas encore de produit en gros', 'Les produits des fournisseurs et des usines vérifiés apparaîtront ici.')); }
-    let reqP = sb.from('produits_partenaires').select('id,titre,description,prix,devise,image,categorie,partenaire_nom,pays').eq('statut', 'publie').eq('complet', true).order('maj_le', {ascending: false}).limit(60);
+    let reqP = sb.from('produits_partenaires').select('id,titre,description,prix,devise,image,categorie,partenaire_nom,pays').eq('statut', 'publie').eq('complet', true).order('maj_le', {ascending: false}).limit(300);
     // Les marques qui vendent dans le pays du membre
     const paysP = moi.pays; if (paysP) reqP = reqP.or('pays.is.null,pays.cs.{"' + paysP.replace(/["\\{},()]/g, '') + '"}');
     if (mot) reqP = reqP.or(dans('titre', 'categorie', 'rayon'));
-    const partenairesP = gros ? [] : (await reqP).data || [];
+    // Chaque marque passe à son tour : une seule ne remplit jamais la page
+    const parMarque = new Map(); if (!gros) for (const x of (await reqP).data || []) { const k = vendeurOffre(x); parMarque.set(k, [...(parMarque.get(k) || []), x]); }
+    const partenairesP = [], piles = [...parMarque.values()]; for (let i = 0; partenairesP.length < 60 && piles.some(p => p[i]); i++) piles.forEach(p => { if (p[i] && partenairesP.length < 60) partenairesP.push(p[i]); });
     const boutiquesP = gros || q.value.trim() ? [] : (await sb.from('produits_partenaires').select('id,titre,partenaire_nom').eq('statut', 'publie').eq('complet', false).order('maj_le', {ascending: false}).limit(6)).data || [];
     boutiques.replaceChildren(...(boutiquesP.length ? [h('div', {class: 'boutiques-partenaires'}, h('strong', {}, iconePro('boutique'), 'Boutiques partenaires'), h('span', {class: 'meta'}, 'Publicité'), h('div', {}, boutiquesP.map(x => h('button', {type: 'button', class: 'bouton bouton-petit', onclick: () => ouvrirPartenaire(x)}, x.titre, iconePro('fleche')))))] : []));
     clearTimeout(charger.note); if (q.value.trim().length > 2 && moi.role !== 'fondateur') { const motR = q.value.trim(), nR = data.length + partenairesP.length; charger.note = setTimeout(() => sb.rpc('noter_recherche', {p_mot: motR, p_trouves: nR}).then(() => {}), 2500); }
@@ -5561,13 +5564,13 @@ function blocRevenus() {
       const bouton = (ic, t, f) => h('button', {type: 'button', class: 'bouton bouton-petit', onclick: f}, iconePro(ic), t);
       async function lire() {
         const {data: d, error} = await sb.rpc('affiliation_etat'); if (error) return z.replaceChildren(alerte(erreurLisible(error))); if (!d) return z.replaceChildren();
-        const f = d.flux, u = h('input', {type: 'password', autocomplete: 'off', required: true, maxlength: 3000, placeholder: 'https://productdata.awin.com/datafeed/…', 'aria-label': 'Adresse du catalogue Awin'}), m = h('div');
+        const f = d.flux, u = h('input', {type: 'password', autocomplete: 'off', required: true, maxlength: 3000, placeholder: 'https://ui.awin.com/productdata-darwin-download/…', 'aria-label': 'Adresse du catalogue Awin'}), m = h('div');
         z.replaceChildren(...[h('div', {class: 'bloc-tete'}, h('strong', {}, iconePro('robot'), ' Agent Affiliation'), h('span', {class: 'pastille-resume'}, !f ? 'Attend le catalogue' : !f.auto ? 'En pause' : f.etat === 'ok' ? 'Automatique' : f.etat === 'echec' ? 'À corriger' : 'Premier passage bientôt')),
           h('p', {class: 'aide'}, 'Toutes les 3 heures, il lit les catalogues des marques qui vous ont accepté. Il publie jusqu’à 5 000 nouveaux produits à chaque fois, met les prix à jour et retire ce qui n’existe plus. Toutes les monnaies et tous les pays sont acceptés.'),
           f ? h('p', {}, d.enligne + ' produit(s) en ligne · ' + d.marques + ' marque(s)') : null, f && f.erreur ? alerte(f.erreur) : null,
           f ? h('div', {class: 'actions'}, bouton(f.auto ? 'cadenas' : 'ok', f.auto ? 'Mettre en pause' : 'Relancer', regler(f.auto ? 'pause' : 'marche')), bouton('corbeille', 'Effacer l’adresse', regler('oublier', 'Effacer l’adresse du catalogue ? L’agent s’arrêtera.')))
             : h('form', {class: 'form', onsubmit: async ev => { ev.preventDefault(); const {error: er} = await sb.rpc('affiliation_relier', {p_url: u.value}); if (er) return m.replaceChildren(alerte(erreurLisible(er))); u.value = ''; toast('Catalogue relié'); lire(); }},
-              h('ol', {class: 'cj-etapes'}, etape(1, 'Dans Awin, ouvrez « Toolbox », puis « Create-a-Feed ».'), etape(2, 'Choisissez vos marques et toutes les colonnes.'), etape(3, 'Choisissez CSV, virgule et gzip, puis copiez l’adresse.'), etape(4, 'Collez l’adresse ici. Elle contient une clé : ne l’envoyez dans aucun message.')),
+              h('ol', {class: 'cj-etapes'}, etape(1, 'Dans Awin, ouvrez « Outils », puis « Create-a-Feed ».'), etape(2, 'En haut de la page, copiez l’adresse qui finit par « feedList ».'), etape(3, 'Collez-la ici, une seule fois. Elle vaut pour toutes les marques qui vous acceptent, maintenant et plus tard.'), etape(4, 'Elle contient une clé : ne l’envoyez dans aucun message.')),
               u, m, h('button', {class: 'bouton bouton-plein', type: 'submit'}, iconePro('cadenas'), 'Relier le catalogue'))].filter(Boolean));
       }
       lire(); return z;

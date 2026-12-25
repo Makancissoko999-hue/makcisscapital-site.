@@ -35,22 +35,64 @@ export function trier(l) {
   if (INTERDIT.test(titre + " " + cat)) return null;
   return { ref, marque_id: l.merchant_id, marque: propre(l.merchant_name), titre: titre.slice(0, 140), description: propre(l.description).slice(0, 400), image, prix, devise, lien: l.aw_deep_link, categorie: cat };
 }
+// Nouveau format d'Awin (Google) : autres noms de colonnes, prix et monnaie ensemble (« 11.95 EUR »)
+export function unifier(l) {
+  if (l.aw_product_id || !l.id || !l.advertiser_id) return l;
+  const [, prix, devise] = /([\d.]+)\s*([A-Z]{3})/.exec(l.sale_price || l.price || "") || [];
+  return { ...l, aw_product_id: l.advertiser_id + "-" + l.id, merchant_id: l.advertiser_id, merchant_name: l.advertiser_name, product_name: l.title, search_price: prix, currency: devise,
+    in_stock: /^in[_ ]stock$/i.test(l.availability || "in_stock") ? "1" : "0", merchant_image_url: l.image_link, merchant_category: l.product_type || l.google_product_category || "" };
+}
+// Règles propres à une marque. Simbye (107814) : internet de voyage. Ses numéros de téléphone ne sont jamais proposés (règle de la marque), une seule offre par destination, peu de destinations.
+const DESTINATIONS = "FR ES MA SN ML CI GN TR GB IT PT DE DZ TN EG AE US CA BR MX TH JP CN MR GM NG ZA".split(" ");
+export const MARQUES = { 107814: { max: 20, preparer(l) {
+  const d = (k) => (new RegExp("eSIM:" + k + "[^:\"]*:'([^']*)'").exec(l.product_detail || "") || [])[1] || "", iso = d("Coverage countries"), go = /^(\d+) GB$/.exec(d("Data")), jours = /^(\d+) days$/.exec(d("Validity"));
+  if (d("Phone number") !== "no" || /number|voice|sms/i.test(l.title) || !go || !jours) return null;
+  const europe = /^Simbye Europe Data /.test(l.title), rang = europe ? -1 : DESTINATIONS.indexOf(iso); if (!europe && rang < 0) return null;
+  const lieu = europe ? "Europe" : new Intl.DisplayNames(["fr"], { type: "region" }).of(iso);
+  return { groupe: europe ? "EU" : iso, rang, ecart: Math.abs(Number(go[1]) - 5), champs: { product_name: "eSIM " + lieu + " : " + go[1] + " Go, " + jours[1] + " jours", merchant_category: "Internet de voyage",
+    description: "Carte eSIM de voyage : " + go[1] + " Go pendant " + jours[1] + " jours. Envoyée par email, sans contrat. Votre téléphone doit accepter les cartes eSIM." } };
+} } };
 // Tirage au sort équilibré : toutes les marques passent, pas seulement les premières lignes
-export async function choisir(lignes, connus, place, hasard = Math.random) {
-  const deja = new Map(connus.map(([ref, prix, statut]) => [ref, { prix: Number(prix), statut }])), par = new Map(), prix = [], vu = new Set(); let tete = null, lus = 0;
+export async function choisir(lignes, connus, place, { hasard = Math.random, fermees = new Set(), illisibles = new Set() } = {}) {
+  const deja = new Map(connus.map(([ref, prix, statut]) => [ref, { prix: Number(prix), statut }])), par = new Map(), prix = [], vu = new Set(), regles = new Map(); let tete = null, lus = 0;
   for await (const b of lignes) {
-    if (!tete) { tete = b.map((x) => x.replace(/^\uFEFF/, "").trim()); if (!tete.includes("aw_deep_link") || !tete.includes("aw_product_id")) throw new Error("il manque les colonnes aw_deep_link et aw_product_id : choisissez « toutes les colonnes »"); continue; }
+    if (b === FIN) { tete = null; continue; } // catalogue suivant : ses colonnes peuvent être différentes
+    if (!tete) { tete = b.map((x) => x.replace(/^\uFEFF/, "").trim()); if (!tete.includes("aw_deep_link") || !(tete.includes("aw_product_id") || (tete.includes("id") && tete.includes("advertiser_id")))) throw new Error("il manque les colonnes aw_deep_link et aw_product_id : choisissez « toutes les colonnes »"); continue; }
     if (b.length < tete.length - 2) continue; lus++;
-    const p = trier(Object.fromEntries(tete.map((t, i) => [t, b[i]]))); if (!p) continue;
-    const k0 = "awin-" + p.ref, d = deja.get(k0); if (d) { if (!vu.has(k0) && (d.prix !== p.prix || d.statut !== "publie")) prix.push([k0, p.prix]); vu.add(k0); continue; }
+    let l = unifier(Object.fromEntries(tete.map((t, i) => [t, b[i]]))); const regle = MARQUES[l.merchant_id], choix = regle ? regle.preparer(l) : null; if (regle && !choix) continue;
+    if (choix) l = { ...l, ...choix.champs };
+    const p = trier(l); if (!p) continue;
+    const k0 = "awin-" + p.ref, d = deja.get(k0); if (d) { if (!vu.has(k0) && (d.prix !== p.prix || d.statut !== "publie")) prix.push([k0, p.prix]); vu.add(k0); if (choix) { const g = regles.get(p.marque_id) || new Map(); regles.set(p.marque_id, g); g.set(choix.groupe, { ...choix, p: null }); } continue; }
+    if (choix) { const g = regles.get(p.marque_id) || new Map(), a = g.get(choix.groupe); regles.set(p.marque_id, g); if (!a || (a.p && a.ecart > choix.ecart)) g.set(choix.groupe, { ...choix, p }); continue; }
     const m = par.get(p.marque_id) || { n: 0, l: [] }; par.set(p.marque_id, m); m.n++;
     if (m.l.length < place) m.l.push(p); else { const k = Math.floor(hasard() * m.n); if (k < place) m.l[k] = p; }
   }
+  // Marques à règle : les destinations les plus utiles d'abord, sans dépasser la limite avec ce qui est déjà en ligne
+  for (const [m, g] of regles) { const l = [...g.values()], deLa = l.filter((x) => !x.p).length; par.set(m, { l: l.filter((x) => x.p).sort((a, b) => a.rang - b.rang).slice(0, Math.max(0, MARQUES[m].max - deLa)).map((x) => x.p) }); }
   const nouveaux = [], titres = new Set(), files = [...par.values()].map((m) => m.l);
   while (nouveaux.length < place && files.some((f) => f.length)) for (const f of files) { const p = f.shift(); if (!p || nouveaux.length >= place) continue; const t = p.titre.toLowerCase().slice(0, 40); if (!titres.has(t)) { titres.add(t); nouveaux.push(p); } }
   // Un catalogue anormalement court ne fait rien retirer : c'est peut-être une panne chez la marque
-  const enLigne = [...deja].filter(([, d]) => d.statut === "publie").map(([k]) => k), absents = enLigne.filter((k) => !vu.has(k)), retires = absents.length <= enLigne.length / 2 ? absents : [];
-  return { nouveaux, prix, retires, lus, prudent: absents.length !== retires.length };
+  // On juge marque par marque. Une marque qui ne travaille plus avec nous : tous ses produits partent. Un catalogue illisible aujourd'hui : on ne touche à rien.
+  const groupes = new Map(); for (const [k, d] of deja) if (d.statut === "publie") { const m = (/^awin-(\d+)-/.exec(k) || [])[1] || ""; groupes.set(m, [...(groupes.get(m) || []), k]); }
+  const retires = []; let prudent = false;
+  for (const [m, l] of groupes) { if (illisibles.has(m)) continue; const absents = l.filter((k) => !vu.has(k)); if (fermees.has(m) || absents.length <= l.length / 2) retires.push(...absents); else prudent = true; }
+  return { nouveaux, prix, retires, lus, prudent };
+}
+const FIN = Symbol("fin d'un catalogue");
+// La liste officielle des catalogues : seulement les marques qui nous ont acceptés, un seul pays et une seule langue par marque
+export function catalogues(liste) {
+  const [tete, ...l] = liste, o = l.filter((x) => x.length >= tete.length - 1).map((x) => Object.fromEntries(tete.map((t, i) => [t.replace(/^\uFEFF/, "").trim(), x[i]]))), par = new Map();
+  const note = (x) => ({ French: 0, Spanish: 1, English: 2 }[x.Language] ?? 3) * 10 + ({ ES: 0, FR: 1, GB: 3, US: 4 }[x["Primary Region"]] ?? 2);
+  for (const x of o) if (x["Membership Status"] === "active" && /^https:\/\/(ui|productdata)\.awin\.com\//.test(x.URL || "")) par.set(x["Advertiser ID"], [...(par.get(x["Advertiser ID"]) || []), x]);
+  const choisis = [...par.values()].flatMap((f) => { const m = Math.min(...f.map(note)); return f.filter((x) => note(x) === m); });
+  return { choisis: choisis.map((x) => ({ marque: x["Advertiser ID"], nom: x["Advertiser Name"], url: x.URL })), actives: new Set(par.keys()) };
+}
+// Un catalogue compressé ou non, d'après ses deux premiers octets
+async function* ouvrir(url) {
+  const r = await fetch(url, { signal: AbortSignal.timeout(900000) }); if (!r.ok) throw new Error("Awin répond " + r.status);
+  const it = Readable.fromWeb(r.body)[Symbol.asyncIterator](), un = await it.next(); if (un.done) return;
+  const tout = Readable.from((async function* () { yield un.value; for (;;) { const x = await it.next(); if (x.done) return; yield x.value; } })());
+  yield* lireCSV(un.value[0] === 0x1f && un.value[1] === 0x8b ? tout.pipe(createGunzip()) : tout);
 }
 async function base(corps) {
   const j = (await (await fetch(process.env.ACTIONS_ID_TOKEN_REQUEST_URL + "&audience=makciss-affiliation", { headers: { Authorization: "Bearer " + process.env.ACTIONS_ID_TOKEN_REQUEST_TOKEN } })).json()).value;
@@ -58,11 +100,18 @@ async function base(corps) {
 }
 async function principal() {
   const d = await base({}); if (!d.url) return console.log("Rien à lire : catalogue non relié ou agent en pause.");
-  console.log("::add-mask::" + d.url); const cle = d.url.match(/apikey\/([A-Za-z0-9]+)/)?.[1]; if (cle) console.log("::add-mask::" + cle);
+  console.log("::add-mask::" + d.url); const cle = d.url.match(/(?:apikey|publisher\/\d+)\/([A-Za-z0-9]+)/)?.[1]; if (cle) console.log("::add-mask::" + cle);
   try {
-    const r = await fetch(d.url, { signal: AbortSignal.timeout(1500000) }); if (!r.ok) throw new Error("Awin répond " + r.status);
-    let flux = Readable.fromWeb(r.body); if (/compression\/gzip/.test(d.url)) flux = flux.pipe(createGunzip()); else if (/compression\/(zip|bzip)/.test(d.url)) throw new Error("choisissez la compression gzip dans Awin");
-    const x = await choisir(lireCSV(flux), d.connus || [], d.place), total = { neufs: 0, maj: 0, retires: 0 }; console.log("Lignes lues", x.lus, "· nouveaux", x.nouveaux.length, "· prix", x.prix.length, "· disparus", x.retires.length, x.prudent ? "(catalogue trop court : rien retiré)" : "");
+    if (/compression\/(zip|bzip)/.test(d.url)) throw new Error("choisissez la compression gzip dans Awin");
+    const fermees = new Set(), illisibles = new Set(); let source = ouvrir(d.url);
+    if (/\/feedList$/.test(d.url)) {
+      const liste = []; for await (const l of ouvrir(d.url)) liste.push(l); if (!liste[0]?.some((x) => /Advertiser ID/.test(x))) throw new Error("la liste des catalogues est illisible");
+      const { choisis, actives } = catalogues(liste); console.log("Marques qui nous ont acceptés :", actives.size, "· catalogues :", choisis.length);
+      for (const [ref] of d.connus || []) { const m = (/^awin-(\d+)-/.exec(ref) || [])[1]; if (m && !actives.has(m)) fermees.add(m); }
+      source = (async function* () { for (const c of choisis) { yield FIN; try { yield* ouvrir(c.url); } catch (e) { illisibles.add(c.marque); console.log("Catalogue illisible aujourd'hui :", c.nom); } } })();
+      if (choisis.length) { const suite = source; source = (async function* () { yield* suite; if (illisibles.size && illisibles.size === new Set(choisis.map((c) => c.marque)).size) throw new Error("aucun catalogue ne s'ouvre"); })(); }
+    }
+    const x = await choisir(source, d.connus || [], d.place, { fermees, illisibles }), total = { neufs: 0, maj: 0, retires: 0 }; console.log("Lignes lues", x.lus, "· nouveaux", x.nouveaux.length, "· prix", x.prix.length, "· disparus", x.retires.length, x.prudent ? "(catalogue trop court : rien retiré)" : "");
     const envoyer = async (c) => { const r = await base({ ranger: c }); if (r.erreur) throw new Error(r.erreur); for (const k in total) total[k] += r[k] || 0; };
     for (const [nom, l] of [["nouveaux", x.nouveaux], ["prix", x.prix], ["retires", x.retires]]) for (let i = 0; i < l.length; i += 500) await envoyer({ [nom]: l.slice(i, i + 500) });
     await envoyer({ fin: true, lus: x.lus, total }); console.log(total);
