@@ -35,7 +35,7 @@ revoke all on function public.tv_suivre(uuid, boolean) from public, anon; grant 
 
 -- La page publique d'un membre : jamais son email, son téléphone ni la liste de ses abonnés
 create or replace function public.tv_createur(p_id uuid) returns json language sql stable security definer set search_path to 'public'
-as $$ select json_build_object('id', p.id, 'nom', coalesce(nullif(p.entreprise, ''), p.nom, 'Membre'), 'bio', p.bio, 'pays', p.pays,
+as $$ select json_build_object('id', p.id, 'nom', coalesce(nullif(p.entreprise, ''), p.nom, 'Membre'), 'bio', p.bio, 'photo', p.photo, 'pays', p.pays,
     'metier', case when p.type_compte in ('fournisseur', 'usine', 'partenaire') then p.type_compte::text else p.role::text end,
     'abonnes', (select count(*) from public.tv_abonnements a where a.auteur_id = p.id),
     'suivis', (select count(*) from public.tv_abonnements a where a.abonne_id = p.id),
