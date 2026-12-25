@@ -1027,3 +1027,35 @@ dialog.verrou{width:min(94vw,27rem);border:0;border-radius:20px;padding:1.5rem;c
 .pastille-resume.avis-sure { background: #E3F3E8; color: #14532D; }
 .pastille-resume.avis-a_verifier { background: #FFF3D6; color: #6B4700; }
 .pastille-resume.avis-risquee { background: #FBE4E1; color: #8A1F11; }
+
+/* ---------- Achat chez un partenaire, reçu, bouclier ---------- */
+.achat-ligne { display: flex; align-items: center; gap: .8rem; }
+.achat-ligne > img, .achat-ligne > .sans-photo { width: 64px; height: 64px; flex: none; object-fit: contain; border-radius: 12px; background: var(--fond); }
+.achat-ligne > .sans-photo { padding: 0; display: grid; place-items: center; overflow: hidden; }
+.achat-ligne > .sans-photo > :not(svg) { display: none; }
+.achat-ligne > div:not(.sans-photo) { flex: 1; min-width: 0; display: grid; gap: .15rem; overflow-wrap: anywhere; }
+.achat-pas, .bv-pas { list-style: none; counter-reset: pas; margin: 0; padding: 0; display: grid; gap: .9rem; }
+.achat-pas li, .bv-pas li { counter-increment: pas; position: relative; padding-left: 2.6rem; display: grid; gap: .1rem; min-height: 1.9rem; align-content: center; }
+.achat-pas li::before, .bv-pas li::before { content: counter(pas); position: absolute; left: 0; top: 0; width: 1.9rem; height: 1.9rem; border-radius: 50%; display: grid; place-items: center; background: var(--accent-doux); color: var(--accent); font-weight: 700; }
+.achat-pas span { color: var(--gris); }
+.recu-partenaire { display: grid; gap: .7rem; } .recu-partenaire p { margin: 0; }
+.bouclier-niveau { display: grid; gap: .35rem; } .bouclier-niveau > strong { font: 700 1.9rem/1.1 var(--titre); }
+.ecran-coupe { min-height: 100dvh; display: grid; place-content: center; justify-items: center; text-align: center; gap: .6rem; padding: 1.5rem; } .ecran-coupe > svg { width: 48px; height: 48px; } .ecran-coupe :is(h1, p) { margin: 0; }
+
+/* ---------- Bienvenue : une application, chacun son accueil ---------- */
+.bv { display: grid; gap: 2.2rem; max-width: 66rem; margin-inline: auto; padding-block: 1.6rem 3rem; }
+.bv :is(h1, h2, h3, p) { margin: 0; }
+.bv-tete { display: grid; gap: .7rem; max-width: 40rem; } .bv-tete h1 { font-size: clamp(1.7rem, 5vw, 2.6rem); text-wrap: balance; } .bv-tete p { color: var(--gris); font-size: 1.05rem; }
+.bv-langues { display: flex; flex-wrap: wrap; gap: .4rem; }
+.bv-langues button, .bv-roles button { font: inherit; font-weight: 700; min-height: 44px; padding: 0 .95rem; border: 1px solid var(--trait); border-radius: 12px; background: #fff; color: var(--encre); cursor: pointer; }
+.bv-roles { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: .5rem; } .bv-roles button { display: flex; align-items: center; gap: .55rem; min-height: 52px; text-align: left; } .bv-roles svg { width: 20px; height: 20px; flex: none; }
+.bv :is(.bv-roles, .bv-langues) button[aria-pressed=true] { background: var(--accent); border-color: var(--accent); color: #fff; }
+.bv-espace { display: grid; gap: 1.6rem; align-items: center; } .bv-texte { display: grid; gap: 1.1rem; } .bv-titre { display: flex; align-items: center; justify-content: space-between; gap: .8rem; }
+.bv-tel { width: min(100%, 17.5rem); margin-inline: auto; border: 8px solid var(--nuit); border-radius: 34px; background: var(--fond); overflow: hidden; display: grid; grid-template-rows: auto 1fr auto; min-height: 29rem; }
+.bv-tel-haut { background: #fff; padding: .8rem .9rem .6rem; font-weight: 700; border-bottom: 1px solid var(--trait); }
+.bv-tel-corps { display: grid; grid-template-columns: 1fr 1fr; gap: .55rem; padding: .8rem; align-content: start; }
+.bv-tel-corps > div { background: #fff; border: 1px solid var(--trait); border-radius: 14px; padding: .7rem .6rem; min-height: 6.4rem; display: grid; align-content: space-between; gap: .5rem; font-size: .88rem; font-weight: 700; line-height: 1.2; } .bv-tel-corps svg { width: 24px; height: 24px; }
+.bv-tel-bas { display: flex; background: #fff; border-top: 1px solid var(--trait); padding: .5rem .2rem .6rem; } .bv-tel-bas > span { flex: 1; min-width: 0; display: grid; justify-items: center; gap: .15rem; font-size: .66rem; text-align: center; color: var(--gris); } .bv-tel-bas > span:first-child { color: var(--accent); font-weight: 700; } .bv-tel-bas svg { width: 19px; height: 19px; }
+.bv-regles { display: grid; gap: 1.6rem; border-top: 1px solid var(--trait); padding-top: 1.8rem; } .bv-regles > section { display: grid; gap: .6rem; align-content: start; } .bv-regles ul { margin: 0; padding-left: 1.1rem; display: grid; gap: .4rem; }
+.bv-fin { display: flex; flex-wrap: wrap; gap: .6rem; }
+@media (min-width: 800px) { .bv-espace { grid-template-columns: 1.15fr 1fr; gap: 3rem; } .bv-regles { grid-template-columns: repeat(3, 1fr); gap: 2.4rem; } }

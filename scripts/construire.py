@@ -10,7 +10,7 @@ import hashlib, json, os, re, subprocess, sys
 RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 A = os.path.join(RACINE, "assets")
 SORTIE = os.path.join(A, "min")
-FICHIERS = ["app.js", "site.js", "langues.js", "tvfil.js", "outils.js", "guide.js", "exemples.js", "installer.js", "categories.js", "config.js",
+FICHIERS = ["app.js", "site.js", "langues.js", "tvfil.js", "outils.js", "guide.js", "exemples.js", "installer.js", "accueil.js", "categories.js", "config.js",
             "app.css", "theme.css", "style.css", "sobre.css", "polices/polices.css"]
 
 def esbuild(entree, sortie):
@@ -40,6 +40,8 @@ def main():
     # app.html (page fixe) : on remplace chaque référence par la version compressée
     chemin = os.path.join(RACINE, "app.html")
     html = open(chemin, encoding="utf-8").read()
+    if "accueil" not in html:  # la page de bienvenue, ajoutée juste avant le guide
+        html = re.sub(r'(<script src="assets/(?:min/)?guide\.)', r'<script src="assets/accueil.js" defer></script>\n\1', html, count=1)
     for nom, cible in manifeste.items():
         motif = r'assets/(?:min/)?' + re.escape(os.path.splitext(os.path.basename(nom))[0]) + r'(?:\.[0-9a-f]{10})?' + re.escape(os.path.splitext(nom)[1])
         if nom.startswith("polices/"):
