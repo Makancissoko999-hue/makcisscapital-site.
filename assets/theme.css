@@ -799,7 +799,7 @@ button.ligne-prive,a.ligne-prive{cursor:pointer}button.ligne-prive:hover,a.ligne
   .espace-proprietaire .app-haut{grid-column:2;grid-row:1;box-shadow:none}
   .espace-proprietaire .app-haut .logo span{display:none}.espace-proprietaire .app-haut .logo{display:none}.espace-proprietaire .cherche-prive{margin-left:0}
   .espace-proprietaire .app-corps{grid-column:2;grid-row:2;min-width:0}
-  .espace-proprietaire .app-haut .contenu,.espace-proprietaire .app-corps .contenu{width:100%;max-width:1120px;margin:0;padding-inline:1.75rem}
+  .espace-proprietaire .app-haut .contenu,.espace-proprietaire .app-corps .contenu{width:100%;max-width:1120px;margin:0 auto;padding-inline:1.75rem}
   .espace-proprietaire .onglets-prive{display:none}
   .app.espace-proprietaire .app-nav{grid-column:1;grid-row:1/3;position:sticky!important;top:0;height:100vh;overflow-y:auto;display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;gap:.2rem;padding:1.2rem .9rem!important;background:#0E1433!important;border:0!important}
   .nav-prive .marque-prive{display:flex!important;align-items:center;gap:.65rem;padding:0 .5rem 1.1rem;color:#fff;font-family:var(--titre);font-weight:700;text-decoration:none}.nav-prive .marque-prive:hover{background:none!important;color:#fff!important}.marque-prive img{width:32px;height:32px}
@@ -849,7 +849,7 @@ button.ligne-prive,a.ligne-prive{cursor:pointer}button.ligne-prive:hover,a.ligne
   .app[class*="espace-"]>.app-haut .logo{display:none}
   .app[class*="espace-"]>.app-haut .puce-espace{margin-left:0}
   .app[class*="espace-"]>.app-corps{grid-column:2;grid-row:2;min-width:0}
-  .app[class*="espace-"]>.app-haut .contenu,.app[class*="espace-"]>.app-corps>.contenu{width:100%;max-width:1120px;margin:0;padding-inline:1.75rem}
+  .app[class*="espace-"]>.app-haut .contenu,.app[class*="espace-"]>.app-corps>.contenu{width:100%;max-width:1120px;margin:0 auto;padding-inline:1.75rem}
   .app[class*="espace-"]>.nav-membre{grid-column:1;grid-row:1/3;position:sticky!important;top:0;height:100vh;overflow-y:auto;display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;gap:.25rem;padding:1.2rem .9rem!important;background:var(--espace)!important;border:0!important}
   .nav-membre .marque-prive{display:flex!important;align-items:center;gap:.65rem;padding:0 .5rem 1.1rem!important;font-family:var(--titre);font-weight:700}
   .app[class*="espace-"]>.nav-membre a{justify-content:flex-start;width:100%;min-height:46px;color:rgba(255,255,255,.82)!important;font-size:1rem!important;border-radius:12px!important;box-shadow:none!important;background:none!important}
@@ -882,7 +882,7 @@ dialog.verrou{width:min(94vw,27rem);border:0;border-radius:20px;padding:1.5rem;c
 @media (max-width:40rem){.niveaux-ecole{grid-template-columns:1fr 1fr}}
 /* MAKCISS TV : onglets, page de chaque membre, abonnés */
 .tv-onglets{display:flex;gap:1.4rem;justify-content:center;margin:0 0 1rem;border-bottom:1px solid #E3E6F0}.tv-onglets a{padding:.8rem .2rem;min-height:44px;font-weight:700;color:#5B6285;text-decoration:none;border-bottom:3px solid transparent}.tv-onglets a[aria-current]{color:#0E1433;border-color:#3341D1}
-.tv-suivre{min-height:36px;padding:.35rem .9rem;border:0;border-radius:999px;background:#3341D1;color:#fff;font:inherit;font-size:.9rem;font-weight:700;cursor:pointer}.tv-suivre.suivi{background:#fff;color:#0E1433;box-shadow:inset 0 0 0 1px #C9CEE3}.tv-profil .tv-suivre{min-height:44px;padding-inline:1.4rem}
+.tv-suivre{min-height:36px;padding:.35rem .9rem;border:0;border-radius:999px;background:#3341D1;color:#fff;font:inherit;font-size:.9rem;font-weight:700;cursor:pointer}.tv-suivre.abonne{background:#fff;color:#0E1433;box-shadow:inset 0 0 0 1px #C9CEE3}.tv-profil .tv-suivre{min-height:44px;padding-inline:1.4rem}
 .tv-auteur{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem .7rem}.tv-auteur a{color:#fff;font-weight:800;text-decoration:none;overflow-wrap:anywhere}.tv-etat{color:#fff!important}
 /* Une vidéo de membre : la colonne à droite réunit aimer, commenter, partager, son et signaler */
 .tv-membre .tv-actions{gap:1rem;right:.45rem;bottom:1.1rem;z-index:2}.tv-action{display:grid;justify-items:center;gap:.1rem;min-width:52px;min-height:48px;padding:0;border:0;background:none;color:#fff;font:inherit;cursor:pointer;filter:drop-shadow(0 1px 3px rgba(0,0,0,.6))}.tv-action svg{display:block}.tv-nb{font-size:.75rem;font-weight:700}.tv-action.aime .tv-dessin{color:#FF4D6A}
@@ -912,7 +912,7 @@ dialog.verrou{width:min(94vw,27rem);border:0;border-radius:20px;padding:1.5rem;c
 .tv-barre{position:sticky;top:0;z-index:6;display:flex;align-items:center;gap:.5rem;background:#fff;border-bottom:1px solid #E3E6F0;margin-bottom:1rem}.tv-barre .tv-onglets{position:static;flex:1;min-width:0;margin:0;border:0;gap:1.1rem}.tv-barre .tv-onglets a{font-size:.9rem;padding-block:.65rem}
 .tv-outils{display:flex;gap:.4rem;flex:none;padding-right:.6rem}.tv-plus-rond{display:grid;place-items:center;width:44px;height:36px;margin-block:4px;border:0;border-radius:11px;background:#3341D1;color:#fff;font:inherit;font-size:1.5rem;font-weight:700;line-height:1;text-decoration:none;cursor:pointer}
 .tv-flux .tv-carte-video-ia .tv-bouton{width:40px;height:40px}.tv-flux .tv-carte-video-ia .tv-libelle{display:none}
-.tv-flux .tv-auteur{flex-wrap:nowrap;gap:.5rem;min-width:0}.tv-flux .tv-auteur a{font-size:.82rem;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tv-flux .tv-suivre{min-height:26px;padding:.1rem .6rem;font-size:.72rem;flex:none}.tv-flux .tv-suivre.suivi{background:none;color:#D6DAF0;box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}.tv-flux .tv-auteur .tv-vues{margin:0 0 0 auto;font-size:.68rem;color:#AEB4D3;flex:none}
+.tv-flux .tv-auteur{flex-wrap:nowrap;gap:.5rem;min-width:0}.tv-flux .tv-auteur a{font-size:.82rem;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tv-flux .tv-suivre{min-height:26px;padding:.1rem .6rem;font-size:.72rem;flex:none}.tv-flux .tv-suivre.abonne{background:none;color:#D6DAF0;box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}.tv-flux .tv-auteur .tv-vues{margin:0 0 0 auto;font-size:.68rem;color:#AEB4D3;flex:none}
 .tv-ligne{display:flex;align-items:baseline;gap:.4rem;min-width:0}.tv-flux .tv-legende{margin:0;min-width:0;font-size:.8rem;line-height:1.35;color:#E8EAF5;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tv-legende a{color:#A9B6FF;font-weight:600;text-decoration:none}.tv-flux .tv-legende.ouverte{white-space:normal;max-height:7rem;overflow:auto;overflow-wrap:anywhere}.tv-lire{flex:none;border:0;background:none;padding:.2rem;color:#AEB4D3;font:inherit;font-size:.76rem;font-weight:700;cursor:pointer}
 .tv-flux .tv-article{display:inline-flex;justify-self:start;width:auto;max-width:100%;min-height:30px;gap:.35rem;margin-top:.15rem;padding:.15rem .55rem;border-radius:8px;background:rgba(255,255,255,.13);color:#fff;font-size:.74rem;font-weight:600}.tv-article>svg{width:14px!important;height:14px!important;flex:none}.tv-article-nom{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.tv-article-prix,.tv-article .tv-verifie{flex:none}.tv-article .tv-verifie{padding:0;background:none;font-size:.7rem;color:#C7CCE8}
 .tv-flux .tv-carte-video-ia .tv-infos>*{display:none}.tv-flux .tv-carte-video-ia .tv-infos>.tv-etiquette,.tv-flux .tv-carte-video-ia .tv-infos>h3,.tv-flux .tv-carte-video-ia .tv-infos>.tv-credit{display:block;margin:0;padding:0;background:none;color:#AEB4D3;font-size:.68rem;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tv-flux .tv-carte-video-ia .tv-infos>h3{color:#fff;font-size:.8rem;font-weight:700}
@@ -1059,3 +1059,17 @@ dialog.verrou{width:min(94vw,27rem);border:0;border-radius:20px;padding:1.5rem;c
 .bv-regles { display: grid; gap: 1.6rem; border-top: 1px solid var(--trait); padding-top: 1.8rem; } .bv-regles > section { display: grid; gap: .6rem; align-content: start; } .bv-regles ul { margin: 0; padding-left: 1.1rem; display: grid; gap: .4rem; }
 .bv-fin { display: flex; flex-wrap: wrap; gap: .6rem; }
 @media (min-width: 800px) { .bv-espace { grid-template-columns: 1.15fr 1fr; gap: 3rem; } .bv-regles { grid-template-columns: repeat(3, 1fr); gap: 2.4rem; } }
+/* Profil : cloche à gauche, titre au centre, trois barres à droite */
+.profil-barre{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:.5rem;min-height:52px}.profil-barre strong{text-align:center;font-size:1.15rem;overflow-wrap:anywhere}
+.profil-rond{position:relative;display:grid;place-items:center;width:44px;height:44px;border-radius:12px;color:#0E1433;text-decoration:none}.profil-rond:hover{background:#E9ECF5}.profil-rond:focus-visible{outline:3px solid #3341D1;outline-offset:1px}.profil-rond svg{width:22px;height:22px}
+.profil-rond .cloche-nb{position:absolute;top:2px;right:0;min-width:18px;height:18px;padding:0 4px;box-sizing:border-box;border-radius:9px;background:#C62F3B;color:#fff;font-size:.68rem;font-weight:700;line-height:18px;text-align:center}
+/* Le petit plus sur la photo */
+.tv-avatar{position:relative;display:inline-grid;justify-self:center;margin-bottom:.7rem}
+.tv-petit-plus{position:absolute;left:50%;bottom:-10px;display:grid;place-items:center;width:24px;height:24px;min-height:0;margin:0;padding:0;border:2px solid #fff;border-radius:50%;box-sizing:border-box;background:#D92F45;color:#fff;transform:translateX(-50%);cursor:pointer}
+.tv-petit-plus::after{content:'';position:absolute;inset:-10px}.tv-petit-plus svg{width:14px!important;height:14px!important;stroke:#fff!important;stroke-width:3}.tv-petit-plus.abonne{background:#138A63}.tv-petit-plus:focus-visible{outline:3px solid #3341D1;outline-offset:2px}
+.profil-tv .tv-petit-plus{width:32px;height:32px;bottom:-12px}.profil-tv .tv-petit-plus svg{width:18px!important;height:18px!important}
+.tv-portrait img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
+.video-attente{display:flex;align-items:center;justify-content:space-between;gap:.8rem;margin:.8rem 0;padding:.7rem .9rem;border-radius:14px;background:#fff;border:1px solid #E3E6F0}.video-attente>span{display:grid;min-width:0;overflow-wrap:anywhere}.video-attente small{color:#5A6485}.video-attente .bouton{flex:none;margin:0}
+/* Une page de réglages a son titre au-dessus d'elle, au milieu */
+.tv-haut{max-width:640px;margin-inline:auto}
+@media (min-width:60rem){.profil-barre,.profil-onglets,.profil-zone{max-width:860px}}
