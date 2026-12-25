@@ -199,6 +199,7 @@ def page(fichier, titre, description, corps):
           <li><a href="vendre.html">Vendre</a></li>
           <li><a href="materiel.html">Trouver un acheteur</a></li>
           <li><a href="je-cherche.html">Je cherche un produit</a></li>
+          <li><a href="vu-sur-tiktok.html">Vu sur TikTok</a></li>
           <li><a href="radar-vip.html">Radar des achats publics</a></li>
           <li><a href="app.html">Espace membres</a></li>
           <li><a href="petit-commerce.html">Petit commerce</a></li>
@@ -228,7 +229,7 @@ def page(fichier, titre, description, corps):
     </div>
   </div>
 </footer>
-{'<script src="' + A("config.js") + '" defer></script><script src="assets/vendor/supabase-2.120.1.js" defer></script><script src="' + A("exemples.js") + '" defer></script>' if fichier in ("catalogue.html", "index.html", "partenaires.html", "produit.html", "reservation.html", "boutique.html", "tv.html", "vendre.html", "desinscription.html", "materiel.html", "outils.html", "accord.html", "je-cherche.html", "radar-vip.html", "dette.html") else ""}
+{'<script src="' + A("config.js") + '" defer></script><script src="assets/vendor/supabase-2.120.1.js" defer></script><script src="' + A("exemples.js") + '" defer></script>' if fichier in ("catalogue.html", "index.html", "partenaires.html", "produit.html", "reservation.html", "boutique.html", "tv.html", "vendre.html", "desinscription.html", "materiel.html", "outils.html", "accord.html", "je-cherche.html", "radar-vip.html", "dette.html", "vu-sur-tiktok.html") else ""}
 <script src="{A("langues.js")}" defer></script>
 {'<script src="' + A("tvfil.js") + '" defer></script>' if fichier == "tv.html" else ""}
 {'<script src="' + A("outils.js") + '" defer></script>' if fichier == "outils.html" else ""}
@@ -368,6 +369,11 @@ f"""<section class="heros heros-marche heros-sobre heros-pro">
     </div>
   </div>
 </section>
+
+<section class="vt-accueil"><div class="contenu"><h2>Vous venez de TikTok ?</h2>
+  <form class="vt-numero" action="vu-sur-tiktok.html" method="get"><label for="vt-a">Numéro vu dans la vidéo</label>
+    <div><input id="vt-a" name="n" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" required placeholder="02"><button class="bouton bouton-plein" type="submit">Ouvrir</button></div></form>
+</div></section>
 
 <section class="section section-produits-accueil">
   <div class="contenu">
@@ -724,6 +730,30 @@ f"""{tete("Dites ce que vous cherchez", "Nos agents cherchent pour vous. Gratuit
     <p class="source">Votre demande est vue seulement par MAKCISS et effacée après 180 jours. Nous ne pouvons pas promettre de trouver. <a href="confidentialite.html">Confidentialité</a></p>
   </form>
 </div></section>""")
+
+# ---------- Vu sur TikTok : le visiteur tape le numéro vu dans la vidéo ----------
+def form_numero(ident):
+    return f"""<form class="vt-numero" action="vu-sur-tiktok.html" method="get">
+      <label for="{ident}">Numéro vu dans la vidéo</label>
+      <div><input id="{ident}" name="n" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" required placeholder="02"><button class="bouton bouton-plein" type="submit">Ouvrir</button></div>
+      <p role="status">Le numéro est à la fin de la vidéo.</p>
+    </form>"""
+
+
+PAGES["vu-sur-tiktok.html"] = ("Vu sur TikTok — MAKCISS CAPITAL",
+"Un produit vous a plu dans une vidéo ? Tapez son numéro : il s’ouvre ici.",
+f"""<section class="vt-tete"><div class="contenu">
+  <div><h1>Vu sur TikTok</h1><p>Un produit vous a plu dans une vidéo ? Tapez son numéro. Il s’ouvre ici.</p></div>
+  {form_numero("vt-n")}
+</div></section>
+<section class="section"><div class="contenu">
+  <h2>Choisir un produit</h2>
+  <p class="meta">Publicité : MAKCISS peut recevoir une commission.</p>
+  <div id="vu-tiktok" class="grille-publique" aria-live="polite"><p class="meta">Chargement…</p></div>
+  <noscript><p>Activez JavaScript pour voir les produits.</p></noscript>
+  <div class="vt-vendre"><div><h2>Vous vendez ?</h2><p>Ajoutez votre produit sur MAKCISS.</p></div><a class="bouton bouton-plein" href="vendre.html">Ajouter mon produit</a></div>
+</div></section>""")
+
 
 PAGES["radar-vip.html"] = ("Radar des achats publics — MAKCISS CAPITAL",
 "Des administrations cherchent un fournisseur maintenant. Choisissez votre secteur et votre pays : nos radars vous préviennent par email, gratuitement.",

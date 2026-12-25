@@ -66,6 +66,7 @@ async function telegram(t: O, ligne: string, video: string, texte: string): Prom
   await sb.from("diffusions").update(erreur ? { telegram_erreur: erreur } : { telegram_post: String(j.result.message_id), telegram_erreur: null }).eq("id", ligne);
   return erreur ? { etat: "erreur", erreur } : { etat: "publiée" };
 }
+const LANGUE_TIKTOK = "es"; // le compte makcisscapital parle espagnol, comme ses vidéos de produits
 async function tiktok(video: string, texte: string): Promise<O> {
   const { data: s } = await sb.from("prive_config").select("valeur").eq("cle", "push_secret").single();
   const r = await fetch(Deno.env.get("SUPABASE_URL") + "/functions/v1/tiktok", { method: "POST", headers: { "Content-Type": "application/json", "x-makciss-secret": s?.valeur ?? "" }, body: JSON.stringify({ marque: { video, texte } }), signal: AbortSignal.timeout(120000) }).catch(() => null);
@@ -98,7 +99,7 @@ Deno.serve(async (req) => {
       const [fb, ig, tk] = await Promise.all([
         page?.jeton ? meta("facebook", image, lien("facebook"), texte("facebook"), jour, () => facebook(page, video, sujet[lg].titre, texte("facebook"))) : { etat: "erreur", erreur: "page Facebook non reliée" },
         page?.ig ? meta("instagram", image, lien("instagram"), texte("instagram"), jour, () => instagram(page, video, texte("instagram"))) : { etat: "erreur", erreur: "Instagram non relié" },
-        tiktok(chemin, texte("tiktok")),
+        lg === LANGUE_TIKTOK ? tiktok(chemin, texte("tiktok")) : { etat: "autre langue" }, // une seule langue par compte TikTok
       ]);
       Object.assign(fiche, { facebook: fb, instagram: ig, tiktok: tk });
       if (tg && (fb as O).id) fiche.telegram = await telegram(tg, (fb as O).id, video, texte("telegram"));

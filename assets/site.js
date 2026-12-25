@@ -276,6 +276,49 @@ var codeCreateur = null; try { var qc = new URLSearchParams(location.search), cc
     choix.addEventListener('change', function () { choix.touche = true; lire(true); });
     plus.addEventListener('click', function () { lire(false); }); champ.addEventListener('input', function () { clearTimeout(attente); attente = setTimeout(function () { lire(true); }, 350); }); lire(true);
   })();
+  // Vu sur TikTok : un numéro par produit (data/vu-tiktok.json), prix et disponibilité lus en direct
+  (function () {
+    var g = document.getElementById('vu-tiktok'), f = document.querySelector('.vt-tete .vt-numero'); if (!g || !f || !window.supabase || !window.MAKCISS_CONFIG) return;
+    var sb = sbPublic(), lg = (window.MakLangue && window.MakLangue.langue) || 'fr', etat = f.querySelector('[role=status]'), liste = [], num = function (n) { return 'N° ' + (n < 10 ? '0' : '') + n; };
+    function suite(l) { var z = el('p', 'meta'); l.forEach(function (x) { z.appendChild(el('span', null, x)); z.appendChild(document.createTextNode(' ')); }); return z; }
+    function dire(t) { etat.textContent = t; }
+    function photo(x) { var i = el('img'); i.src = x.image; i.alt = ''; i.referrerPolicy = 'no-referrer'; return i; }
+    function ouvrir(x) {
+      var d = el('dialog', 'vt-fiche'), c = el('div'), titre = el('h2', null, x.nom), direct = !/tiktok\.com\/@[^\/]+\/?$/.test(x.lien), ordi = !(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+      titre.id = 'vt-titre'; d.setAttribute('aria-labelledby', 'vt-titre'); if (/^https:\/\//.test(x.image || '')) d.appendChild(photo(x));
+      c.appendChild(el('p', 'meta', num(x.n))); c.appendChild(titre); if (x.prix != null) c.appendChild(el('p', 'vt-prix', prixNet(x.prix, x.devise || 'EUR')));
+      var v = /^Vendu par (.+?) sur TikTok Shop/.exec(x.description || ''), j = /Prix vu le (\d\d\/\d\d\/\d{4})/.exec(x.description || '');
+      if (j) c.appendChild(suite(['Prix vu le', j[1] + '.', 'Le prix final est celui de TikTok.']));
+      if (v) c.appendChild(suite(['Vendu et livré par', v[1], '(TikTok Shop)']));
+      c.appendChild(el('p', 'meta', 'Publicité : MAKCISS peut recevoir une commission.'));
+      if (!direct) {
+        if (ordi) { var q = el('img', 'vt-qr'); q.src = '/assets/qr-vitrine-tiktok.png'; q.alt = 'Code QR de notre profil TikTok'; c.appendChild(q); }
+        var ol = el('ol'); [ordi ? 'Scannez le code avec l’appareil photo du téléphone.' : 'Ouvrez notre profil avec le bouton ci-dessous.', 'Dans TikTok, touchez « Vitrine ».', 'Choisissez le produit avec la même photo.'].forEach(function (t) { ol.appendChild(el('li', null, t)); }); c.appendChild(ol);
+      }
+      var a = el('a', 'bouton bouton-plein', direct ? 'Acheter sur TikTok Shop' : 'Ouvrir notre vitrine TikTok'), b = el('a', 'bouton bouton-ligne-sombre', 'Trouver un vendeur sur MAKCISS'), z = el('button', 'bouton bouton-ligne-sombre', 'Fermer');
+      a.href = x.lien; a.target = '_blank'; a.rel = 'sponsored nofollow noopener'; a.addEventListener('click', function () { sb.rpc('clic_partenaire', {p_id: x.id}).then(function () {}, function () {}); });
+      b.href = 'je-cherche.html#' + encodeURIComponent(x.nom); z.type = 'button'; z.addEventListener('click', function () { d.close(); });
+      [a, b, z].forEach(function (e) { c.appendChild(e); }); d.appendChild(c); d.addEventListener('click', function (e) { if (e.target === d) d.close(); }); d.addEventListener('close', function () { d.remove(); }); document.body.appendChild(d); d.showModal();
+    }
+    function chercher(t) {
+      var n = parseInt(t, 10), x = liste.filter(function (y) { return y.n === n; })[0];
+      if (!x) return dire('Ce numéro n’existe pas. Regardez la fin de la vidéo.');
+      if (!x.vivant) return dire('Ce produit n’est plus en vente. Regardez les autres.');
+      dire('Le numéro est à la fin de la vidéo.'); ouvrir(x);
+    }
+    var panne = function () { g.textContent = ''; g.appendChild(el('p', 'meta', 'Les produits ne s’affichent pas. Réessayez dans un moment.')); };
+    fetch('/data/vu-tiktok.json').then(function (r) { if (!r.ok) throw r; return r.json(); }).then(function (d) {
+      liste = d.produits; return sb.from('produits_partenaires').select('id,titre,description,prix,devise,image,lien').eq('statut', 'publie').eq('complet', true).in('id', liste.map(function (x) { return x.id; }));
+    }).then(function (r) {
+      if (r.error) throw r.error; var par = {}; r.data.forEach(function (x) { if (/^https:\/\//.test(x.lien)) par[x.id] = x; });
+      liste = liste.map(function (y) { var x = par[y.id] || {}; return {n: y.n, id: y.id, vivant: !!x.id, nom: (lg !== 'fr' && y[lg]) || x.titre, prix: x.prix, devise: x.devise, image: x.image, lien: x.lien, description: x.description}; });
+      g.textContent = ''; var visibles = liste.filter(function (x) { return x.vivant; }); if (!visibles.length) g.appendChild(el('p', 'meta', 'Aucun produit pour le moment.'));
+      visibles.forEach(function (x) { var b = el('button', 'carte-produit vt-carte'), i = el('div', 'carte-produit-image'), c = el('div', 'carte-produit-corps'); b.type = 'button'; if (/^https:\/\//.test(x.image || '')) { var p = photo(x); p.loading = 'lazy'; i.appendChild(p); }
+        c.appendChild(el('p', 'meta', num(x.n))); c.appendChild(el('h3', null, x.nom)); if (x.prix != null) c.appendChild(el('p', 'prix', prixNet(x.prix, x.devise || 'EUR'))); b.appendChild(i); b.appendChild(c); b.addEventListener('click', function () { ouvrir(x); }); g.appendChild(b); });
+      f.addEventListener('submit', function (e) { e.preventDefault(); chercher(f.n.value); });
+      var q = new URLSearchParams(location.search).get('n'); if (q) { f.n.value = q.slice(0, 4); chercher(q); }
+    }).catch(panne);
+  })();
   function champR(lib, nom, type, plus) { var l = el('label', null, lib), i = el(type === 'zone' ? 'textarea' : 'input'); i.name = nom; if (type !== 'zone') i.type = type; else i.rows = 3; Object.keys(plus || {}).forEach(function (k) { i.setAttribute(k, plus[k]); }); l.appendChild(i); return l; }
   function ouvrirReservation(p, canal, place) {
     var sc = sbCompte(); sc.auth.getSession().then(function (r) {

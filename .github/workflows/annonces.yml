@@ -1,6 +1,6 @@
 name: Agent Annonces (vidéos FR ES EN)
 
-# Jusqu'à trois créneaux par jour, selon data/videos-pro.json : chaque sujet part en trois langues en même temps.
+# Jusqu'à trois créneaux par jour, selon data/videos-pro.json : chaque sujet part en trois langues, mais en espagnol seulement sur TikTok.
 on:
   schedule:
     - cron: "37 10 * * *"

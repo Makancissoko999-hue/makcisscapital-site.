@@ -1,0 +1,68 @@
+name: Essais vidéos TikTok
+
+# Monte les essais « Vu sur TikTok » et contrôle ce qui bloque. Ne publie rien sur les réseaux.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "47 5 * * *"
+  push:
+    branches: [main]
+    paths:
+      - "scripts/videos_tiktok.py"
+      - ".github/workflows/videos-tiktok.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: videos-tiktok
+  cancel-in-progress: false
+
+jobs:
+  essais:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Arrêt d'urgence ?
+        id: marche
+        run: |
+          r=$(curl -fsS --retry 3 -X POST -H "apikey: sb_publishable_SpeotWapYAw7NnPf1fwngw_2QrM_8Ei" -H "Content-Type: application/json" -d '{}' https://enwpmycfpbuavyvihiov.supabase.co/rest/v1/rpc/agents_autorises || echo inconnu)
+          echo "Agents autorisés : $r"
+          [ "$r" = "true" ] && echo "oui=1" >> "$GITHUB_OUTPUT" || true
+      - uses: actions/checkout@v4
+        if: steps.marche.outputs.oui == '1'
+      - uses: actions/setup-python@v5
+        if: steps.marche.outputs.oui == '1'
+        with:
+          python-version: "3.12"
+      - name: Outils de montage
+        if: steps.marche.outputs.oui == '1'
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
+          pip install -q pillow numpy soundfile kokoro-onnx==0.6.1 fonttools brotli
+      - uses: actions/cache@v4
+        if: steps.marche.outputs.oui == '1'
+        id: voix
+        with:
+          path: voix-modele
+          key: kokoro-v1-int8
+      - name: Voix libre (Kokoro, Apache 2.0)
+        if: ${{ steps.marche.outputs.oui == '1' && (steps.voix.outputs.cache-hit != 'true') }}
+        run: |
+          mkdir -p voix-modele
+          for f in kokoro-v1.0.int8.onnx voices-v1.0.bin; do curl -fsSL --retry 4 -o voix-modele/$f https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/$f; done
+      - name: Monter les essais et contrôler
+        if: steps.marche.outputs.oui == '1'
+        env:
+          VOIX_DIR: voix-modele
+        run: python scripts/videos_tiktok.py ${{ github.event_name == 'schedule' && '--verifier' || '' }}
+      - name: Enregistrer
+        if: steps.marche.outputs.oui == '1'
+        run: |
+          git config user.name "Agents MAKCISS"
+          git config user.email "agents@makcisscapital.com"
+          git add -A tv/essais data/videos-tiktok.json data/vu-tiktok.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Essais TikTok : vidéos et contrôle à jour"
+          for i in 1 2 3; do git pull --rebase -q && git push && exit 0; sleep 5; done
+          exit 1

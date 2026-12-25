@@ -1,0 +1,31 @@
+{
+ "produits": [
+  {"n": 1, "id": "ce7279ed-9474-48ec-bbde-1704af7976de", "es": "Bicicleta eléctrica plegable HillMiles 250 W", "en": "HillMiles 250 W folding electric bike"},
+  {"n": 2, "id": "4e854206-8e7c-429a-9556-ee8605258c94", "es": "Juego de maletas rígidas", "en": "Hard-shell luggage set"},
+  {"n": 3, "id": "cde26bfc-099f-4980-a0d8-611f606102e5", "es": "Cama tapizada con luz LED y somier", "en": "Upholstered bed with LED light and slatted base"},
+  {"n": 4, "id": "1ae1fac0-d577-4e53-a3d2-64195ff214f3", "es": "Colchón Nalui de 26 cm fabricado en España", "en": "Nalui 26 cm mattress made in Spain"},
+  {"n": 5, "id": "5dcce164-1fac-4c06-b801-ae2476a43073", "es": "Juego de destornilladores ATuMan 40 en 1", "en": "ATuMan 40-in-1 screwdriver set"},
+  {"n": 6, "id": "7d2cb0f1-776b-4a6e-8268-41b4c155d328", "es": "Cabrestante eléctrico VEVOR 510 W con mando", "en": "VEVOR 510 W electric hoist with remote"},
+  {"n": 7, "id": "202273ad-a1ea-4080-bd6a-427a82295bdd", "es": "Aparato de abdominales con pantalla", "en": "Ab machine with display"},
+  {"n": 8, "id": "cf54cf84-0fe9-4c4f-b6ed-2ca0a6c67a6a", "es": "Maletín de herramientas de 232 piezas", "en": "232-piece tool case"},
+  {"n": 9, "id": "ca1da9ea-f550-4cf8-b727-c19542429353", "es": "Banco de musculación plegable, 7 posiciones", "en": "Folding weight bench, 7 positions"},
+  {"n": 10, "id": "cb061620-f9fd-4ee4-84a4-5775f4af4645", "es": "Calefactor 3 en 1 con mando", "en": "3-in-1 heater with remote"},
+  {"n": 11, "id": "9c4f0854-804c-4538-8dd3-6abe9f76990d", "es": "Pack de 6 polos de hombre de manga corta", "en": "Pack of 6 men’s short-sleeve polo shirts"},
+  {"n": 12, "id": "47562ff1-e4c1-4594-aa6d-b5363ec1fb4a", "es": "Chaqueta cortavientos con forro sherpa para hombre", "en": "Men’s sherpa-lined windbreaker"},
+  {"n": 13, "id": "16b6dfce-b676-44e0-a40b-69486a6a532f", "es": "Cámara de seguridad WiFi para exterior", "en": "Outdoor WiFi security camera"},
+  {"n": 14, "id": "172b7145-4c70-44dd-8d01-5bc06bdccb79", "es": "Monitor gaming curvo Gawfolk de 27 a 32 pulgadas", "en": "Gawfolk 27 to 32 inch curved gaming monitor"},
+  {"n": 15, "id": "435b9138-fbed-400e-b552-c304a5e13510", "es": "Cafetera BEHOME, 3 adaptadores de cápsulas", "en": "BEHOME coffee machine, 3 capsule adapters"},
+  {"n": 16, "id": "dfa3561b-91e1-4e2c-a7f5-638bf881ef3c", "es": "Miniamoladora sin cable de 16,8 V", "en": "16.8 V cordless mini grinder"},
+  {"n": 17, "id": "8651f155-2b5b-49cc-b1bc-1dde5830def0", "es": "Batidora portátil recargable", "en": "Rechargeable portable blender"},
+  {"n": 18, "id": "2e832865-2b79-43c1-b332-4623997b6670", "es": "Parka larga de invierno para hombre", "en": "Men’s long winter parka"},
+  {"n": 19, "id": "8e76d844-1645-413d-8d65-c01e6a802084", "es": "Prensa térmica VEVOR 5 en 1", "en": "VEVOR 5-in-1 heat press"},
+  {"n": 20, "id": "0bdf314c-bfe4-4c91-b304-ed38cf88026a", "es": "Prensa térmica VEVOR para gorras", "en": "VEVOR cap heat press"},
+  {"n": 21, "id": "d8a8e28e-6a47-4297-934e-df7004e66772", "es": "Cinta de correr plegable e inclinable UMAY", "en": "UMAY folding incline treadmill"},
+  {"n": 22, "id": "f16ddd72-7ff6-4bf0-9175-07072e00f3d8", "es": "Cinta de correr UMAY inclinada, con agarre", "en": "UMAY incline treadmill with handle"},
+  {"n": 23, "id": "3711bc54-f72c-4ee2-a0f1-289044b8d3a8", "es": "Bicicleta eléctrica DUOTTS C29 de 29 pulgadas", "en": "DUOTTS C29 29-inch electric bike"},
+  {"n": 24, "id": "618881e1-9210-427b-87ee-1830fd4922f8", "es": "Bicicleta eléctrica plegable HillMiles MilePort 1", "en": "HillMiles MilePort 1 folding electric bike"},
+  {"n": 25, "id": "d8e1f1a6-e361-43a7-9d4b-3122a474a89d", "es": "Chaqueta corta con capucha para hombre", "en": "Men’s short hooded jacket"},
+  {"n": 26, "id": "c965fa2b-b5b8-4a70-8002-20cc081d43c2", "es": "Chaqueta de invierno OutdoorKing con capucha para hombre", "en": "OutdoorKing men’s winter jacket with hood"},
+  {"n": 27, "id": "b49b64b7-d8d8-4186-8d30-60ac7a06d0b8", "es": "Chaqueta acolchada con capucha para hombre", "en": "Men’s quilted hooded jacket"}
+ ]
+}
