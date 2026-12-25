@@ -1489,7 +1489,7 @@
     var w = document.createTreeWalker(racine, NodeFilter.SHOW_TEXT, null), n, liste = [];
     while ((n = w.nextNode())) liste.push(n);
     liste.forEach(function (t) {
-      var p = t.parentNode; if (!p || /^(SCRIPT|STYLE|TEXTAREA)$/.test(p.nodeName) || p.isContentEditable) return;
+      var p = t.parentNode; if (!p || /^(SCRIPT|STYLE|TEXTAREA)$/.test(p.nodeName) || p.isContentEditable || p.closest('[translate="no"]')) return; // le nom d'une langue s'écrit toujours dans sa langue
       var r = tr(t.nodeValue);
       if (!r) { var s0 = t.nodeValue.replace(/\s+/g, ' ').trim(); if (MEMO[s0]) r = MEMO[s0]; else if (aTraduire(s0, p)) signaler(s0); }
       if (r && r !== t.nodeValue.trim()) t.nodeValue = t.nodeValue.replace(t.nodeValue.trim(), r);

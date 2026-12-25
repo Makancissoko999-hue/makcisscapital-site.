@@ -43,7 +43,7 @@
           h('div', {class: 'bv-tel-bas'}, onglets.map(function (x) { return h('span', {}, ic({tv: 'ecran', messages: 'bulle', catalogue: 'boutique'}[x[0]] || x[2]), h('span', {}, x[1])); }))));
     }
     montrer();
-    return h('div', {class: 'contenu bv', 'data-langue-fixe': ''}, h('div', {class: 'bv-tete'}, h('div', {class: 'bv-langues', role: 'group', 'aria-label': 'Langue / Language / Idioma'}, [['fr', 'Français'], ['en', 'English'], ['es', 'Español']].map(function (x) { return h('button', {type: 'button', lang: x[0], 'aria-pressed': String(x[0] === L), onclick: function () { window.MakLangue.choisir(x[0]); }}, x[1]); })), h('h1', {}, t(T.titre)), h('p', {}, t(T.sous))),
+    return h('div', {class: 'contenu bv', 'data-langue-fixe': ''}, h('div', {class: 'bv-tete'}, h('div', {class: 'bv-langues', translate: 'no', role: 'group', 'aria-label': 'Langue / Language / Idioma'}, [['fr', 'Français'], ['en', 'English'], ['es', 'Español']].map(function (x) { return h('button', {type: 'button', lang: x[0], 'aria-pressed': String(x[0] === L), onclick: function () { window.MakLangue.choisir(x[0]); }}, x[1]); })), h('h1', {}, t(T.titre)), h('p', {}, t(T.sous))),
       roles, zone, h('div', {class: 'bv-regles'}, ['travail', 'gens', 'plate'].map(function (c) { return h('section', {}, h('h2', {}, t(T[c])), h('ul', {}, REGLES[c].map(function (x) { return h('li', {}, t(x)); }))); })));
   };
 })();
