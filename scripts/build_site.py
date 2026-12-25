@@ -985,7 +985,9 @@ def main():
     pages_publiques = [f for f in PAGES if f not in ("404.html", "accord.html", "reservation.html", "dette.html", *VIDES)]
     (RACINE / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(
         f'  <url><loc>{SITE}/{"" if f == "index.html" else f}</loc></url>\n' for f in pages_publiques) + '</urlset>\n', encoding="utf-8")
-    (RACINE / "robots.txt").write_text(f"User-agent: *\nDisallow: /app.html\nDisallow: /data/\nDisallow: /agents/\nSitemap: {SITE}/sitemap.xml\nSitemap: {SITE}/sitemap-produits.xml\nSitemap: {SITE}/sitemap-marches.xml\n", encoding="utf-8")
+    # Robots qui aspirent les pages pour entraîner des IA : refusés. Les moteurs de recherche restent les bienvenus.
+    ROBOTS_IA = ("GPTBot", "CCBot", "Google-Extended", "Applebot-Extended", "ClaudeBot", "anthropic-ai", "Bytespider", "meta-externalagent", "Amazonbot", "cohere-ai", "Diffbot", "omgili")
+    (RACINE / "robots.txt").write_text("".join(f"User-agent: {r}\n" for r in ROBOTS_IA) + f"Disallow: /\n\nUser-agent: *\nDisallow: /app.html\nDisallow: /data/\nDisallow: /agents/\nSitemap: {SITE}/sitemap.xml\nSitemap: {SITE}/sitemap-produits.xml\nSitemap: {SITE}/sitemap-marches.xml\n", encoding="utf-8")
     (RACINE / "assets" / "logo.svg").write_text(
         LOGO.replace('<svg viewBox', '<svg xmlns="http://www.w3.org/2000/svg" viewBox').replace(' aria-hidden="true"', ''),
         encoding="utf-8")
