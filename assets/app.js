@@ -3981,7 +3981,7 @@ function formVideo(msg) {
     };
     const outils = h('div', {class: 'studio-outil'});
     const onglets = [['effets', 'etincelle', 'Effets'], ['filtres', 'palette', 'Filtres'], ['texte', 'stylo', 'Texte'], ['autocollants', 'coeur', 'Autocollants'], ['retouche', 'engrenage', 'Retouche'],
-      ...(etat.genre === 'video' ? [['couper', 'sablier', 'Couper'], ['vitesse', 'fleche', 'Vitesse'], ['son', 'son', 'Son']] : [['photos', 'image', 'Photos'], ['duree', 'sablier', 'Durée']])];
+      ...(etat.genre === 'video' ? [['couper', 'sablier', 'Couper'], ['vitesse', 'fleche', 'Vitesse'], ['son', 'son', 'Son']] : [['photos', 'image', 'Photos'], ['duree', 'sablier', 'Durée'], ['son', 'son', 'Son']])];
     const barre = h('div', {class: 'studio-onglets', 'aria-label': 'Outils de montage'});
     const puces = (liste, actuel, choisirV) => h('div', {class: 'studio-puces'}, ...liste.map(([v, t]) => h('button', {type: 'button', class: 'puce' + (v === actuel ? ' actif' : ''), 'aria-pressed': String(v === actuel), onclick: e => { choisirV(v); e.currentTarget.parentNode.querySelectorAll('.puce').forEach(b => { const oui = b === e.currentTarget; b.classList.toggle('actif', oui); b.setAttribute('aria-pressed', String(oui)); }); }}, t)));
     const curseur = (nom, k, min, max, pas = 1, base = 100) => h('label', {class: 'curseur'}, nom, h('input', {type: 'range', min, max, step: pas, value: etat[k] == null ? base : etat[k], oninput: e => { etat[k] = +e.currentTarget.value; }}));
@@ -4050,10 +4050,11 @@ function formVideo(msg) {
       };
       const rech = h('input', {type: 'search', placeholder: 'Chercher une musique (titre, artiste)', 'aria-label': 'Chercher une musique', oninput: () => { clearTimeout(rech._t); rech._t = setTimeout(() => charger(rech.value.trim()), 300); }});
       majChoisie();
-      outils.replaceChildren(
-        puces([[true, 'Garder le son'], [false, 'Sans son']], etat.musique ? null : etat.son, v => { etat.son = v; }),
-        h('p', {class: 'meta'}, 'Ou ajoutez une musique — et le son que vous gardez devient réutilisable par les autres, comme sur TikTok.'),
-        choisie, rech, liste);
+      const estVideo = etat.genre === 'video';
+      outils.replaceChildren(...[
+        estVideo ? puces([[true, 'Garder le son'], [false, 'Sans son']], etat.musique ? null : etat.son, v => { etat.son = v; }) : null,
+        h('p', {class: 'meta'}, estVideo ? 'Ou ajoutez une musique — et le son que vous gardez devient réutilisable par les autres, comme sur TikTok.' : 'Ajoutez une musique à vos photos, comme sur TikTok.'),
+        choisie, rech, liste].filter(Boolean));
       charger('');
     }
     barre.replaceChildren(...onglets.map(([n, ic, t]) => h('button', {type: 'button', 'data-o': n, onclick: () => outil(n)}, icone(ic), h('span', {}, t))));
@@ -4275,7 +4276,7 @@ async function envoyerVideo(blob, titre, legende, produitId, etat, form, duo, mo
   bouton.disabled = false;
   if (e2) { await sb.storage.from('videos').remove([chemin]); return etat.replaceChildren(alerte(erreurLisible(e2))); }
   // Son original : le son gardé de cette vidéo devient réutilisable par les autres (comme sur TikTok)
-  if (creee && !montage.musique && montage.son) {
+  if (creee && montage.genre === 'video' && !montage.musique && montage.son) {
     const {data: sonCree} = await sb.from('sons').insert({titre: 'Son original · ' + (moi.nom || 'Membre'), artiste: moi.nom || '', genre: 'original', video_origine_id: creee.id, auteur_id: moi.id, statut: moi.role === 'fondateur' ? 'publie' : 'en_verification'}).select('id').single();
     if (sonCree) await sb.from('videos').update({son_id: sonCree.id}).eq('id', creee.id);
   }
