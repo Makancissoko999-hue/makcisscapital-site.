@@ -1,0 +1,7 @@
+{
+  "appId": "com.makcisscapital.app",
+  "appName": "MAKCISS CAPITAL",
+  "webDir": "www",
+  "server": { "appStartPath": "/app.html" },
+  "ios": { "contentInset": "never", "backgroundColor": "#F5F6FA" }
+}

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nom">MAKCISS CAPITAL</string>
+    <string name="lien_site">[{\"relation\": [\"delegate_permission/common.handle_all_urls\"], \"target\": {\"namespace\": \"web\", \"site\": \"https://makcisscapital.com\"}}]</string>
+    <color name="nuit">#0E1638</color>
+    <color name="or">#E0A000</color>
+</resources>

@@ -203,3 +203,11 @@
 .heros.heros-catalogue{padding-block:0!important}
 .autres-metiers{margin-top:1.2rem}.autres-metiers>summary{cursor:pointer;text-align:center;font-weight:700;min-height:3rem;display:grid;place-items:center;list-style:none;text-decoration:underline;text-underline-offset:.25em}
 .autres-metiers>summary::-webkit-details-marker{display:none}.autres-metiers[open]>summary{margin-bottom:1rem}
+/* Produits partenaires : titre qui respire, cartes courtes, boutons sur une ligne */
+#chez-partenaires h2{margin:.35rem 0 .6rem}
+#chez-partenaires .contenu>.meta{color:#5A6485;margin:0 0 .25rem;max-width:44rem}
+#chez-partenaires .grille-publique{margin:1.3rem 0}
+#chez-partenaires .carte-produit-corps{flex:1;align-content:start}
+#chez-partenaires .carte-produit-corps .bouton{margin-top:auto;align-self:end;min-height:2.75rem;padding:.5rem .8rem;font-size:.95rem}
+.boutiques-publiques .bouton{border:1px solid #C9CFEA;background:#fff;color:#1B2150;font-size:.95rem;min-height:2.75rem}
+@media (max-width:26rem){.entete .logo{gap:.45rem;font-size:.95rem}.entete .menu-bouton{padding:.4rem .7rem;font-size:.95rem}}

@@ -2,7 +2,7 @@
 
 Sans argument : relit les produits publics dans la base, puis écrit p/<id>.html (français) et p/<id>-es.html (espagnol, si livré en Espagne).
 Avec « --hors-ligne » : réécrit les pages depuis data/produits-pages.json (utilisé quand le style du site change).
-Un produit retiré de la vente perd sa page. Si la base ne répond pas, rien n'est changé.
+Un produit retiré de la vente garde une page qui le dit et montre les produits du moment : les anciens liens (Facebook, WhatsApp) ne tombent jamais dans le vide. Si la base ne répond pas, rien n'est changé.
 """
 import html
 import json
@@ -17,6 +17,7 @@ import build_site as site
 
 RACINE = Path(__file__).resolve().parent.parent
 MEMOIRE, DOSSIER = RACINE / "data" / "produits-pages.json", RACINE / "p"
+RETIRES = RACINE / "data" / "pages-retirees.json"  # numéros des produits retirés avant que cette page existe
 URL = os.environ.get("SUPABASE_URL", "https://enwpmycfpbuavyvihiov.supabase.co").rstrip("/")
 CLE = os.environ.get("SUPABASE_CLE_PUBLIQUE", "sb_publishable_SpeotWapYAw7NnPf1fwngw_2QrM_8Ei")
 PAYS = {"Espagne": "ES", "France": "FR", "Belgique": "BE", "Italie": "IT", "Portugal": "PT", "Allemagne": "DE"}
@@ -85,6 +86,27 @@ def une_page(p, langue):
     return fichier
 
 
+def page_retiree(nom):
+    es = nom.endswith("-es.html")
+    titre = "Este producto ya no está a la venta" if es else "Ce produit n’est plus en vente"
+    resume = "Este enlace lleva a un producto antiguo. Mira los productos que ofrecen hoy nuestros socios." if es else "Ce lien mène à un ancien produit. Regardez les produits proposés aujourd’hui par nos partenaires."
+    corps = f"""<section class="section">
+  <div class="contenu">
+    <div class="vide-public"><h1>Ce produit n’est plus en vente.</h1><p>Voici des produits proposés aujourd’hui par nos partenaires.</p></div>
+  </div>
+</section>
+{site.quelques_partenaires()}
+<section class="section">
+  <div class="contenu">
+    <p class="boutons boutons-centre"><span>Vous cherchez autre chose ?</span> <a class="lien-fort" href="je-cherche.html">Dites-le-nous</a></p>
+  </div>
+</section>"""
+    h = site.page("produit.html", titre + " — MAKCISS CAPITAL", resume, corps)
+    h = h.replace("<head>", '<head>\n<base href="/">', 1).replace('<html lang="fr">', f'<html lang="{"es" if es else "fr"}"{" data-langue=\"es\"" if es else ""}>', 1)
+    h = h.replace('content="index, follow"', 'content="noindex, follow"').replace(f"{site.SITE}/produit.html", f"{site.SITE}/p/{nom}").replace('href="#principal"', f'href="p/{nom}#principal"')
+    (DOSSIER / nom).write_text(h, encoding="utf-8")
+
+
 def ecrire(produits):
     DOSSIER.mkdir(exist_ok=True)
     faits = []
@@ -94,9 +116,12 @@ def ecrire(produits):
         faits.append(une_page(p, "fr"))
         if p.get("es"):
             faits.append(une_page(p, "es"))
-    for f in DOSSIER.glob("*.html"):
-        if f"p/{f.name}" not in faits:
-            f.unlink()
+    anciens = {f.name for f in DOSSIER.glob("*.html")}
+    for numero in json.loads(RETIRES.read_text(encoding="utf-8")) if RETIRES.exists() else []:
+        anciens |= {f"{numero}.html", f"{numero}-es.html"}
+    for nom in sorted(anciens):
+        if f"p/{nom}" not in faits and re.fullmatch(r"[0-9a-f-]{36}(-es)?\.html", nom):
+            page_retiree(nom)
     (RACINE / "sitemap-produits.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"  <url><loc>{site.SITE}/{x}</loc></url>\n" for x in faits) + "</urlset>\n", encoding="utf-8")
     return len(faits)
 

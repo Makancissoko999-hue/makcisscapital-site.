@@ -524,7 +524,7 @@ function afficherConnexion(mode = 'connexion', message, rolePrevu) {
         h('p', {class: 'accueil-direct'}, h('span', {class: 'point-direct'}), direct),
         h('h1', {}, commerce ? 'Votre commerce dans votre téléphone' : 'Le marché du monde, dans votre téléphone.'),
         h('ul', {class: 'accueil-garanties'}, h('li', {}, '✓ Vendeurs vérifiés'), h('li', {}, '🔒 Vous payez le vendeur directement'), h('li', {}, '🚚 Livraison confirmée par photo'))),
-      h('section', {class: 'accueil-formulaire carte'}, h('h2', {}, mode === 'connexion' ? 'Connexion' : commerce ? 'Ouvrir mon carnet' : 'Créer un compte'), form)))));
+      h('section', {class: 'accueil-formulaire carte'}, h('h2', {}, mode === 'connexion' ? 'Connexion' : commerce ? 'Ouvrir mon carnet' : 'Créer un compte'), form, h('a', {class: 'bouton', href: 'catalogue.html'}, 'Voir le marché sans compte'))))));
   sb.rpc('marche_en_direct').then(({data}) => { if (data && data.total) direct.textContent = Number(data.total).toLocaleString(LOC) + ' achats ouverts dans ' + data.pays + ' pays en ce moment'; }).catch(() => {});
 }
 
@@ -1471,6 +1471,21 @@ async function vueMessages() {
 }
 
 let canalConversation = null;
+// Signaler ou bloquer l'autre personne, depuis la conversation
+function barreBlocage(autre) {
+  const z = h('div', {class: 'actions'}), msg = h('div'), signal = h('div');
+  async function charger() {
+    const {data, error} = await sb.from('blocages_membres').select('bloque_id').eq('bloque_id', autre).maybeSingle();
+    if (error) return;
+    z.replaceChildren(boutonSignaler({cible_profil: autre}, signal), h('button', {type: 'button', class: 'bouton bouton-petit', onclick: async e => {
+      if (!data && !confirm('Bloquer ce membre ? Vous ne recevrez plus ses messages ni ses appels.')) return;
+      e.currentTarget.disabled = true;
+      const {error} = data ? await sb.from('blocages_membres').delete().eq('bloque_id', autre) : await sb.rpc('bloquer_membre', {p_profil: autre});
+      msg.replaceChildren(error ? alerte(erreurLisible(error)) : ''); charger();
+    }}, data ? 'Débloquer ce membre' : 'Bloquer ce membre'), data ? h('span', {class: 'meta'}, 'Vous avez bloqué ce membre.') : '');
+  }
+  charger(); return h('div', {}, z, signal, msg);
+}
 async function vueConversation(id) {
   if (canalConversation) { sb.removeChannel(canalConversation); canalConversation = null; }
   const {data: conv, error} = await sb.from('conversations').select('id, demande_id, produit:produits(id, titre), commande:commandes(numero), participants(profil:contacts_profils(id, nom, entreprise))').eq('id', id).single();
@@ -1583,6 +1598,7 @@ async function vueConversation(id) {
     h('div', {class: 'chat-haut'}, h('div', {style: 'margin-right:auto'}, h('h2', {}, nomAutres), h('p', {class: 'meta'}, conv.commande ? 'Commande ' + conv.commande.numero : conv.produit ? conv.produit.titre : '')),
       autres.length === 1 ? h('button', {class: 'icone-bouton appel', type: 'button', 'aria-label': 'Appel vidéo avec ' + nomAutres, onclick: () => appeler(autres[0], id, true)}, icone('video')) : null,
       autres.length === 1 ? h('button', {class: 'icone-bouton appel', type: 'button', 'aria-label': 'Appeler ' + nomAutres, onclick: () => appeler(autres[0], id)}, icone('telephone')) : null),
+    autres.length === 1 && moi.role !== 'fondateur' ? barreBlocage(autres[0].id) : null,
     fil, info,
     h('form', {class: 'saisie', onsubmit: ev => { ev.preventDefault(); const t = texte.value.trim(); if (t) { envoyer({type: 'texte', contenu: t}); texte.value = ''; } }},
       photo, doc,
@@ -3390,7 +3406,13 @@ function centreControle() {
         const {error} = await sb.rpc('changer_statut_membre', {p_id: m.id, p_statut: nouveau});
         if (error) return alert(error.message);
         charger(true);
-      }}, m.statut === 'suspendu' ? 'Réactiver' : 'Suspendre')));
+      }}, m.statut === 'suspendu' ? 'Réactiver' : 'Suspendre'),
+      h('button', {class: 'bouton bouton-petit bouton-ligne', onclick: async () => {
+        if (!confirm('Le membre vous a demandé par email de supprimer son compte ?\nLa demande sera notée. Rien n’est effacé maintenant.')) return;
+        const {data, error} = await sb.rpc('enregistrer_suppression', {p_profil: m.id});
+        if (error) return alert(error.message);
+        toast('Demande notée : à effacer avant le ' + data.split('-').reverse().join('/'));
+      }}, 'Suppression demandée')));
   const carteDemande = d => h('article', {class: 'carte cc-carte'},
     h('div', {class: 'ligne'}, h('strong', {}, d.titre), h('span', {class: 'etat etat-' + (d.statut === 'ouverte' ? 'attente' : 'ok')}, d.statut)),
     h('p', {class: 'meta'}, [d.categorie, d.quantite ? 'Quantité : ' + d.quantite : null, d.budget ? 'Budget : ' + d.budget + ' ' + (d.devise || '') : null, d.pays].filter(Boolean).join(' · ')),
@@ -4043,7 +4065,7 @@ function blocBoutiquesPartenaires() {
     const [{data: P, error}, {data: PP}, {data: V}, {data: K}] = await Promise.all([
       sb.from('partenaires_vente').select('*').order('cree_le', {ascending: false}),
       sb.from('produits_partenaires').select('id, partenaire_id, titre, prix, devise, image, lien, statut').order('importe_le', {ascending: false}).limit(500),
-      sb.from('ventes_partenaires').select('partenaire_id, montant, devise, commission, statut'),
+      sb.from('ventes_partenaires').select('id, partenaire_id, produit_id, reference, montant, devise, commission, commission_estimee, statut, confirmee_le, paye_le, quand').order('quand', {ascending: false}),
       sb.from('clics_partenaires').select('produit_id').gte('quand', new Date(Date.now() - 30 * 864e5).toISOString()).limit(5000)]);
     if (error) return zone.replaceChildren(alerte(error.message));
     if (!P.length) return zone.replaceChildren(vide('Aucune boutique partenaire', 'Ajoutez une boutique qui accepte que vous vendiez ses produits contre une commission.'));
@@ -4051,7 +4073,9 @@ function blocBoutiquesPartenaires() {
     zone.replaceChildren(...P.map(p => {
       const sortie = h('div'), prods = (PP || []).filter(x => x.partenaire_id === p.id), ventes = (V || []).filter(v => v.partenaire_id === p.id);
       const nbClics = prods.reduce((t, x) => t + (clics[x.id] || 0), 0);
-      const du = ventes.filter(v => v.statut === 'declaree').reduce((t, v) => t + Number(v.commission), 0);
+      // Une commission n'est due qu'une fois confirmée par le partenaire ; chaque monnaie est comptée à part
+      const parDevise = {}; ventes.filter(v => v.statut === 'declaree' && v.confirmee_le).forEach(v => { parDevise[v.devise] = (parDevise[v.devise] || 0) + Number(v.commission); });
+      const du = Object.entries(parDevise).map(([d, m]) => argent(m, d)).join(' + ');
       const maj = async (champs) => { const {error} = await sb.from('partenaires_vente').update(champs).eq('id', p.id); error ? sortie.replaceChildren(alerte(error.message)) : charger(); };
       const actions = [];
       if (p.statut === 'propose') actions.push(h('button', {class: 'bouton bouton-petit bouton-indigo', onclick: () => {
@@ -4066,18 +4090,13 @@ function blocBoutiquesPartenaires() {
       if (p.statut === 'accord') actions.push(h('button', {class: 'bouton bouton-petit bouton-plein', onclick: () => maj({statut: 'actif'})}, '✅ Activer (produits visibles)'));
       if (p.statut === 'actif') actions.push(h('button', {class: 'bouton bouton-petit bouton-danger', onclick: () => confirm('Suspendre ce partenaire ? Tous ses produits disparaissent du catalogue.') && maj({statut: 'suspendu'})}, 'Suspendre'));
       if (p.statut === 'suspendu') actions.push(h('button', {class: 'bouton bouton-petit', onclick: () => maj({statut: 'actif'})}, 'Réactiver'));
-      if (['accord', 'actif'].includes(p.statut)) actions.push(h('button', {class: 'bouton bouton-petit', onclick: async () => {
-        const montant = parseFloat((prompt('Montant de la vente déclarée par ' + p.nom + ' :') || '').replace(',', '.')); if (!(montant > 0)) return;
-        const devise = (prompt('Monnaie :', 'EUR') || 'EUR').toUpperCase().slice(0, 3), ref = prompt('Référence de la commande chez le partenaire :') || '';
-        const {error} = await sb.from('ventes_partenaires').insert({partenaire_id: p.id, montant, devise, reference: ref, commission: 0});
-        error ? sortie.replaceChildren(alerte(error.message)) : charger();
-      }}, '💶 Déclarer une vente'));
+      if (['accord', 'actif'].includes(p.statut)) actions.push(h('button', {class: 'bouton bouton-petit', type: 'button', onclick: () => sortie.replaceChildren(formVentePartenaire(p, prods, charger))}, '💶 Déclarer une vente'));
       const aValider = prods.filter(x => x.statut === 'a_valider'), enLigne = prods.filter(x => x.statut === 'publie');
       const publier = async (ids, statut) => { const {error} = await sb.from('produits_partenaires').update({statut}).in('id', ids); error ? sortie.replaceChildren(alerte(error.message)) : charger(); };
       return h('article', {class: 'carte'},
         h('div', {class: 'ligne'}, h('div', {}, h('h3', {}, '🤝 ' + p.nom), h('p', {class: 'meta'}, p.site + ' · ' + p.plateforme + ' · commission ' + p.commission_pct + ' % · code ' + p.code_suivi)),
           h('span', {class: 'etat ' + (p.statut === 'actif' ? 'etat-service' : p.statut === 'suspendu' ? 'etat-reserve' : 'etat-construction')}, STATUTS[p.statut])),
-        h('p', {class: 'meta'}, enLigne.length + ' produit(s) en ligne · ' + aValider.length + ' à valider · ' + nbClics + ' clic(s) en 30 j · ' + ventes.length + ' vente(s) déclarée(s)' + (du ? ' · commission due : ' + du.toFixed(2) : '')),
+        h('p', {class: 'meta'}, enLigne.length + ' produit(s) en ligne · ' + aValider.length + ' à valider · ' + nbClics + ' clic(s) en 30 j · ' + ventes.length + ' vente(s) déclarée(s)' + (du ? ' · commission due : ' + du : '')),
         p.accord_preuve ? h('details', {}, h('summary', {}, 'Preuve de l’accord'), h('p', {class: 'meta', style: 'white-space:pre-line'}, p.accord_preuve)) : h('p', {class: 'aide'}, 'Pas encore d’accord écrit : rien ne peut être publié.'),
         aValider.length ? h('div', {class: 'pile'}, h('div', {class: 'ligne'}, h('strong', {}, aValider.length + ' produit(s) à valider'),
             p.statut === 'actif' ? h('button', {class: 'bouton bouton-petit bouton-plein', onclick: () => publier(aValider.map(x => x.id), 'publie')}, 'Tout publier') : h('span', {class: 'meta'}, 'Activez le partenaire pour publier')),
@@ -4085,11 +4104,104 @@ function blocBoutiquesPartenaires() {
             h('span', {}, x.titre), h('span', {class: 'meta'}, x.prix != null ? argent(x.prix, x.devise || 'EUR') : ''),
             h('div', {class: 'actions'}, p.statut === 'actif' ? h('button', {class: 'bouton bouton-petit', onclick: () => publier([x.id], 'publie')}, 'Publier') : null, h('button', {class: 'bouton bouton-petit bouton-danger', onclick: () => publier([x.id], 'retire')}, 'Écarter')))))) : null,
         enLigne.length ? h('details', {}, h('summary', {}, enLigne.length + ' produit(s) en ligne'), h('ul', {}, enLigne.map(x => h('li', {}, x.titre + ' · ' + (clics[x.id] || 0) + ' clic(s) ', h('button', {class: 'bouton bouton-petit bouton-danger', onclick: () => publier([x.id], 'retire')}, 'Retirer'))))) : null,
+        ventes.length ? h('details', {}, h('summary', {}, ventes.length + ' vente(s)'), h('div', {class: 'pile'}, ventes.map(v => ligneVentePartenaire(v, prods, charger)))) : null,
         sortie, h('div', {class: 'actions'}, actions));
     }));
   }
   charger();
   return h('div', {class: 'pile'}, alerte('Vendez sans stock : une boutique accepte par écrit que vous publiiez ses produits. Le client commande chez elle grâce à votre lien (code de suivi) et elle vous verse votre commission. Sans accord écrit, rien n’est publié.', 'info'), form, msg, zone);
+}
+// Déclarer une vente partenaire : la base estime la commission, le partenaire la confirme, puis elle est encaissée
+const nombreSaisi = t => parseFloat(String(t || '').replace(/\s/g, '').replace(',', '.'));
+function formVentePartenaire(p, prods, fini) {
+  const msg = h('div');
+  return h('form', {class: 'form pile', onsubmit: async e => {
+    e.preventDefault(); const f = new FormData(e.target), montant = nombreSaisi(f.get('montant')), bouton = e.target.querySelector('[type=submit]');
+    if (!(montant > 0)) return msg.replaceChildren(alerte('Écrivez le montant de la vente.'));
+    bouton.disabled = true;
+    const {error} = await sb.from('ventes_partenaires').insert({partenaire_id: p.id, produit_id: f.get('produit') || null, montant, devise: f.get('devise'), reference: f.get('reference').trim()});
+    bouton.disabled = false;
+    if (error) return msg.replaceChildren(alerte(error.code === '23505' ? 'Cette commande est déjà enregistrée pour ce partenaire.' : erreurLisible(error)));
+    toast('Vente enregistrée'); fini();
+  }},
+    h('label', {}, 'Produit vendu', h('select', {name: 'produit'}, h('option', {value: ''}, 'Autre produit'), prods.map(x => h('option', {value: x.id}, x.titre)))),
+    h('label', {}, 'Montant de la vente', h('input', {name: 'montant', inputmode: 'decimal', required: true})),
+    h('label', {}, 'Monnaie', h('select', {name: 'devise'}, DEVISES.map(d => h('option', {value: d}, d)))),
+    h('label', {}, 'Référence de la commande', h('input', {name: 'reference', required: true, maxlength: 100})),
+    msg, h('button', {type: 'submit', class: 'bouton bouton-plein'}, 'Enregistrer la vente'));
+}
+function ligneVentePartenaire(v, prods, fini) {
+  const msg = h('div'), produit = prods.find(x => x.id === v.produit_id);
+  const agir = async (bouton, nom, params, ok) => { bouton.disabled = true; const {error} = await sb.rpc(nom, params); bouton.disabled = false; if (error) return msg.replaceChildren(alerte(erreurLisible(error))); toast(ok); fini(); };
+  const etat = v.paye_le ? 'Encaissée' : v.statut === 'contestee' ? 'Contestée' : v.confirmee_le ? 'Confirmée, à encaisser' : 'À confirmer';
+  const commission = v.confirmee_le ? 'commission ' + argent(v.commission, v.devise) : v.commission_estimee != null ? 'commission estimée ' + argent(v.commission_estimee, v.devise) : 'commission inconnue';
+  const champ = h('input', {inputmode: 'decimal', 'aria-label': 'Commission confirmée par le partenaire', value: v.commission_estimee != null ? String(v.commission_estimee) : '', placeholder: 'Commission'});
+  return h('div', {class: 'pile'}, h('strong', {}, (produit ? produit.titre : 'Autre produit') + ' · ' + argent(v.montant, v.devise)),
+    h('p', {class: 'meta'}, 'Commande ' + v.reference + ' · ' + commission + ' · ' + etat),
+    v.statut !== 'declaree' ? null : v.confirmee_le
+      ? h('div', {class: 'actions'}, h('button', {type: 'button', class: 'bouton bouton-petit bouton-plein', onclick: e => { if (confirm('Cet argent est bien arrivé sur votre compte ?')) agir(e.currentTarget, 'encaisser_vente_partenaire', {p_vente: v.id}, 'Commission encaissée'); }}, 'Argent reçu'))
+      : h('div', {class: 'actions'}, champ, h('button', {type: 'button', class: 'bouton bouton-petit', onclick: e => { const c = nombreSaisi(champ.value); if (!(c > 0)) return msg.replaceChildren(alerte('Écrivez la commission annoncée par le partenaire.')); agir(e.currentTarget, 'confirmer_vente_partenaire', {p_vente: v.id, p_commission: c}, 'Commission confirmée'); }}, 'Confirmer la commission')),
+    msg);
+}
+// Porte des revenus : les pistes réelles, de la plus proche de l'argent à la plus lointaine, et ce que les agents ont retenu
+const VERDICT_REVENU = {developper: ['etat-service', 'Développer'], continuer: ['etat-service', 'Continuer'], tester: ['etat-construction', 'À tester'], changer: ['etat-reserve', 'Changer']};
+function blocPorteRevenus() {
+  const z = h('div', {class: 'pile'}, h('p', {class: 'meta'}, 'Chargement…'));
+  (async () => {
+    const {data, error} = await sb.rpc('porte_des_revenus', {p_max: 30});
+    if (error) return z.replaceChildren(alerte(erreurLisible(error)));
+    const jour = d => new Date(d + 'T12:00:00').toLocaleDateString('fr-FR', {day: 'numeric', month: 'long'});
+    const ligne = x => h('article', {class: 'carte pile'}, h('h3', {}, x.titre), h('p', {class: 'meta'}, [x.constat, x.commission_eur != null ? 'Commission annoncée : ' + argent(x.commission_eur, 'EUR') + ' par vente' : null, x.echeance ? 'Avant le ' + jour(x.echeance) : null].filter(Boolean).join(' · ')),
+      h('div', {class: 'actions'}, h('a', {class: 'bouton bouton-petit' + (x.rang >= 80 ? ' bouton-plein' : ''), href: x.lien}, x.geste)));
+    const proches = data.pistes.filter(x => x.rang >= 80), autres = data.pistes.filter(x => x.rang < 80);
+    z.replaceChildren(
+      proches.length ? h('h3', {class: 'titre-groupe'}, 'À faire en premier (' + proches.length + ')') : vide('Rien d’urgent', 'Les agents continuent de chercher.'), ...proches.map(ligne),
+      autres.length ? h('details', {}, h('summary', {}, autres.length + ' autre(s) piste(s)'), h('div', {class: 'pile'}, autres.map(ligne))) : '',
+      data.memoire.length ? h('details', {}, h('summary', {}, 'Ce que les agents ont retenu'), h('ul', {class: 'pile'}, data.memoire.map(m => h('li', {}, h('strong', {}, m.libelle), ' : ' + m.essais + ' essai(s), ' + (m.interets + m.reponses) + ' signe(s) d’intérêt' + (Number(m.gain_eur) > 0 ? ', ' + argent(m.gain_eur, 'EUR') + ' encaissés' : '') + ' ', h('span', {class: 'etat ' + VERDICT_REVENU[m.verdict][0]}, VERDICT_REVENU[m.verdict][1]))))) : '');
+  })();
+  return z;
+}
+// Supprimer son compte sans écrire d'email : demande enregistrée, date annoncée, annulation possible
+function blocSuppression() {
+  const z = h('div', {class: 'pile'}), msg = h('div');
+  const date = d => new Date(d + 'T12:00:00').toLocaleDateString('fr-FR', {day: 'numeric', month: 'long', year: 'numeric'});
+  const agir = async (bouton, nom) => { bouton.disabled = true; const {error} = await sb.rpc(nom); bouton.disabled = false; if (error) return msg.replaceChildren(alerte(erreurLisible(error))); charger(); };
+  async function charger() {
+    const {data, error} = await sb.from('demandes_suppression').select('prevue_le').eq('profil_id', moi.id).maybeSingle();
+    if (error) return z.replaceChildren(alerte(erreurLisible(error)));
+    msg.replaceChildren();
+    z.replaceChildren(...(data
+      ? [alerte('Suppression demandée. Votre compte et vos données seront effacés au plus tard le ' + date(data.prevue_le) + '.', 'info'), msg, h('button', {type: 'button', class: 'bouton', onclick: e => agir(e.currentTarget, 'annuler_suppression_compte')}, 'Garder mon compte')]
+      : [h('p', {}, 'Sous 30 jours, votre compte sera fermé et rendu anonyme. Vos coordonnées, vos produits, les photos de votre pièce d’identité et les fichiers envoyés dans vos messages seront effacés. Les factures, les preuves de paiement et de livraison, le texte des messages et l’historique des commandes et de la vérification (sans les photos) restent dans notre registre protégé contre la fraude. Vous pouvez annuler avant.'), msg,
+        h('button', {type: 'button', class: 'bouton bouton-danger', onclick: e => { if (confirm('Demander la suppression de votre compte ?')) agir(e.currentTarget, 'demander_suppression_compte'); }}, 'Supprimer mon compte')]));
+  }
+  charger(); return z;
+}
+// Comptes à effacer : le fondateur confirme, les fichiers partent d'abord, puis la base vide le compte d'un seul coup
+function blocEffacements() {
+  const z = h('div', {class: 'pile'}, h('p', {class: 'meta'}, 'Chargement…')), msg = h('div');
+  const date = d => new Date(d + 'T12:00:00').toLocaleDateString('fr-FR', {day: 'numeric', month: 'long', year: 'numeric'});
+  async function effacer(c, bouton) {
+    if (!confirm('Effacer les données de ' + c.nom + ' et fermer son compte ?\nLes factures, les preuves de paiement et le texte des messages restent. C’est impossible à annuler.')) return;
+    bouton.disabled = true; msg.replaceChildren(alerte('Effacement en cours…', 'info'));
+    try {
+      for (const seau of new Set(c.fichiers.map(f => f.seau))) {
+        const chemins = c.fichiers.filter(f => f.seau === seau).map(f => f.chemin);
+        for (let i = 0; i < chemins.length; i += 100) { const {error} = await sb.storage.from(seau).remove(chemins.slice(i, i + 100)); if (error) throw error; }
+      }
+      const {error} = await sb.rpc('effacer_compte', {p_profil: c.id}); if (error) throw error;
+      await charger(); msg.replaceChildren(alerte('Compte fermé et rendu anonyme. Le membre ne peut plus se connecter.', 'info'));
+    } catch (e) { await charger(); msg.replaceChildren(alerte('Le compte n’est pas encore effacé : ' + erreurLisible(e) + ' Vous pouvez recommencer.')); }
+  }
+  async function charger() {
+    const {data, error} = await sb.rpc('suppressions_fondateur');
+    if (error) return z.replaceChildren(alerte(erreurLisible(error)));
+    z.replaceChildren(msg, ...(data.length ? data.map(c => h('article', {class: 'carte pile'}, h('h3', {}, c.nom || 'Sans nom'),
+      h('p', {class: 'meta'}, [c.email, 'À effacer avant le ' + date(c.prevue_le), c.fichiers.length + ' fichier(s) à retirer', c.preuves_gardees ? c.preuves_gardees + ' preuve(s) de paiement ou de livraison gardée(s)' : null].filter(Boolean).join(' · ')),
+      c.obstacles.length ? alerte('À terminer d’abord : ' + c.obstacles.join(', ') + '.')
+        : h('div', {class: 'actions'}, h('button', {type: 'button', class: 'bouton bouton-petit bouton-danger', onclick: e => effacer(c, e.currentTarget)}, 'Effacer ce compte')))) : [vide('Aucun compte à effacer', 'Les demandes des membres arrivent ici.')]));
+  }
+  charger(); return z;
 }
 // Prospection : l'agent trouve des commerces de tous genres et des sociétés de livraison (fiches publiques),
 // les analyse et prépare un message. Rien ne part sans votre validation, email par email.
@@ -4738,7 +4850,7 @@ function blocAides() {
   };
   charger(); return z;
 }
-const SECTION_COURTE = {comite: 'Comité : les agents décident', vitrine: 'Ma vitrine TikTok sur le site', createurs: 'Créateurs : produits et vidéos', reseaux: 'Mes réseaux : Facebook et Instagram', chaine: 'La chaîne des agents', marche: 'Tableau du marché', occasions: 'Radars, Académie, Exécution', gardien: 'Gardien : sécurité des commandes', tiktok: 'TikTok automatique', regles: 'Règles et monétisation', agents: 'Mes 1000 agents', finances: 'Mes finances', origine: 'D’où vient l’argent (pour la banque)', carte: 'Carte, Apple Pay et Google Pay', resultats: 'Résultats des agents', mission: 'Mission 1020 ventes', caisse: 'Caisse : tout ce qui passe', tournee: 'Ma tournée des commerces', radars: 'Radars VIP', entreprise: 'Mon entreprise', ventes: 'Ventes et publicités', cj: 'Produits CJ (vente sans stock)', besoins: 'Ce que les gens cherchent', aides: 'Aides demandées', assistance: 'Assistance : questions des membres', confiance: 'Confiance des comptes', entreprises: 'Entreprises à vérifier', revenus: 'Centre des revenus (sans stock)', tvmembres: 'Vidéos MAKCISS TV à valider', signalements: 'Signalements', videos: 'Vidéos et affiches de l’IA', materiel: 'Matériel confié : trouver l’acheteur', prospection: 'Prospection : commerces et livraison', boutiques: 'Boutiques partenaires (vente sans stock)', negociateur: 'Affaires du Négociateur', argent: 'Argent', identites: 'Identités à contrôler', produits: 'Produits à valider', reglages: 'Agents', missions: 'Missions des agents aujourd’hui', plan: 'À refaire chaque jour', plateformes: 'Mes plateformes', chemin: 'Vers le premier revenu'};
+const SECTION_COURTE = {effacements: 'Comptes à effacer', comite: 'Comité : les agents décident', vitrine: 'Ma vitrine TikTok sur le site', createurs: 'Créateurs : produits et vidéos', reseaux: 'Mes réseaux : Facebook et Instagram', chaine: 'La chaîne des agents', marche: 'Tableau du marché', occasions: 'Radars, Académie, Exécution', gardien: 'Gardien : sécurité des commandes', tiktok: 'TikTok automatique', regles: 'Règles et monétisation', agents: 'Mes 1000 agents', finances: 'Mes finances', origine: 'D’où vient l’argent (pour la banque)', carte: 'Carte, Apple Pay et Google Pay', resultats: 'Résultats des agents', mission: 'Mission 1020 ventes', caisse: 'Caisse : tout ce qui passe', tournee: 'Ma tournée des commerces', radars: 'Radars VIP', entreprise: 'Mon entreprise', ventes: 'Ventes et publicités', cj: 'Produits CJ (vente sans stock)', besoins: 'Ce que les gens cherchent', aides: 'Aides demandées', assistance: 'Assistance : questions des membres', confiance: 'Confiance des comptes', entreprises: 'Entreprises à vérifier', revenus: 'Centre des revenus (sans stock)', tvmembres: 'Vidéos MAKCISS TV à valider', signalements: 'Signalements', videos: 'Vidéos et affiches de l’IA', materiel: 'Matériel confié : trouver l’acheteur', prospection: 'Prospection : commerces et livraison', boutiques: 'Boutiques partenaires (vente sans stock)', negociateur: 'Affaires du Négociateur', argent: 'Argent', identites: 'Identités à contrôler', produits: 'Produits à valider', reglages: 'Agents', missions: 'Missions des agents aujourd’hui', plan: 'À refaire chaque jour', plateformes: 'Mes plateformes', chemin: 'Vers le premier revenu', porte: 'Porte des revenus'};
 const idSection = t => 'sect-' + t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
 // ---------- Vidéos et affiches fabriquées par l'IA : le fondateur publie en un toucher ----------
@@ -5187,7 +5299,7 @@ async function vuePrive(cible) {
   if (moi.role !== 'fondateur') return vueCatalogue();
   const identites = h('div', {class: 'pile'}), publicites = h('div', {class: 'pile'}), signaux = h('div', {class: 'pile'}), produits = h('div', {class: 'pile'}), academie = h('div', {class: 'pile'}), radar = h('div', {class: 'pile'}), agentsBloc = h('div', {class: 'pile'}), actus = h('div', {class: 'pile'}), alertes = h('div', {class: 'pile'}), brouillons = h('div', {class: 'pile'}), journal = h('div', {class: 'pile'}), rechercheBloc = h('div', {class: 'pile'}), partenaires = h('div', {class: 'pile'}), argentBloc = h('div', {class: 'pile'}), videosBloc = h('div', {class: 'pile'}), ambassadeurs = h('div', {class: 'pile'}), createursBloc = h('div', {class: 'pile'});
   // L'espace privé est rangé en onglets : une seule partie visible à la fois, tout reste chargé en arrière-plan.
-  const ONGLET_DE = {'Comité : les agents décident': 'valider', 'Ma vitrine TikTok sur le site': 'affaires', 'La chaîne des agents': 'systeme', 'Missions des agents aujourd’hui': 'systeme', 'Mes 1000 agents': 'systeme', 'Résultats des agents': 'systeme', 'Mission 1020 ventes': 'systeme', 'L’équipe au travail': 'systeme', 'Envois et budget de l’IA': 'systeme',
+  const ONGLET_DE = {'Porte des revenus': 'argent', 'Comptes à effacer': 'valider', 'Comité : les agents décident': 'valider', 'Ma vitrine TikTok sur le site': 'affaires', 'La chaîne des agents': 'systeme', 'Missions des agents aujourd’hui': 'systeme', 'Mes 1000 agents': 'systeme', 'Résultats des agents': 'systeme', 'Mission 1020 ventes': 'systeme', 'L’équipe au travail': 'systeme', 'Envois et budget de l’IA': 'systeme',
     'Radars, Académie, Exécution': 'systeme', 'Tableau du marché': 'systeme',
     'Mes finances': 'argent', 'Carte, Apple Pay et Google Pay': 'argent', 'D’où vient l’argent (pour la banque)': 'argent', 'Caisse : tout ce qui passe': 'argent', 'Mon entreprise': 'argent', 'Vers le premier revenu': 'argent', 'Mes plateformes': 'argent', 'À refaire chaque jour': 'affaires', 'Mes réseaux : Facebook et Instagram': 'contenus',
     'Centre de contrôle': 'systeme', 'Alertes des agents': 'systeme',
@@ -5196,7 +5308,7 @@ async function vuePrive(cible) {
     'Textes prêts à poster': 'contenus', 'Académie': 'contenus', 'Actualités': 'contenus', 'Partenariats': 'contenus', 'Ambassadeurs (qui fait venir du monde)': 'contenus',
     'Ma tournée des commerces': 'affaires', 'Ventes et publicités': 'affaires', 'Produits CJ (vente sans stock)': 'affaires', 'Radars VIP': 'affaires', 'Ce que les gens cherchent': 'affaires', 'Aides demandées': 'affaires', 'Argent': 'argent', 'Centre des revenus (sans stock)': 'argent', 'Boutiques partenaires (vente sans stock)': 'affaires', 'Prospection : commerces et livraison': 'affaires', 'Agents': 'systeme', 'Journal des actions sensibles': 'systeme', 'Sauvegarde de mon compte': 'systeme', 'IA générative': 'systeme', 'Atelier de construction': 'systeme'};
   // Chaque partie est une ligne repliée (icône + titre) : on l'ouvre d'un toucher, rien ne se mélange.
-  const ICO_SECTION = {'Comité : les agents décident': 'robot', 'Ma vitrine TikTok sur le site': 'boutique', 'Tableau du marché': 'trophee', 'Radars, Académie, Exécution': 'boussole', 'La chaîne des agents': 'actualiser', 'Missions des agents aujourd’hui': 'liste', 'Mes 1000 agents': 'robot', 'Résultats des agents': 'trophee', 'Mission 1020 ventes': 'trophee', 'L’équipe au travail': 'robot', 'Envois et budget de l’IA': 'courrier', 'Mes finances': 'billet', 'Carte, Apple Pay et Google Pay': 'carte', 'D’où vient l’argent (pour la banque)': 'bouclier', 'Caisse : tout ce qui passe': 'recu', 'Mon entreprise': 'usine', 'Vers le premier revenu': 'boussole', 'Mes plateformes': 'globe', 'À refaire chaque jour': 'actualiser', 'Vue d’ensemble du marché': 'liste', 'Mes réseaux : Facebook et Instagram': 'pouce', 'Ventes et publicités': 'porte-voix', 'Produits CJ (vente sans stock)': 'colis', 'Ma tournée des commerces': 'repere', 'Radars VIP': 'boussole', 'Ce que les gens cherchent': 'loupe', 'Aides demandées': 'main', 'Matériel confié : trouver l’acheteur': 'loupe', 'Prospection : commerces et livraison': 'courrier', 'Boutiques partenaires (vente sans stock)': 'boutique', 'Affaires du Négociateur': 'bulle', 'Recherches des acheteurs': 'loupe', 'Radar privé': 'boussole',
+  const ICO_SECTION = {'Porte des revenus': 'billet', 'Comptes à effacer': 'personne', 'Comité : les agents décident': 'robot', 'Ma vitrine TikTok sur le site': 'boutique', 'Tableau du marché': 'trophee', 'Radars, Académie, Exécution': 'boussole', 'La chaîne des agents': 'actualiser', 'Missions des agents aujourd’hui': 'liste', 'Mes 1000 agents': 'robot', 'Résultats des agents': 'trophee', 'Mission 1020 ventes': 'trophee', 'L’équipe au travail': 'robot', 'Envois et budget de l’IA': 'courrier', 'Mes finances': 'billet', 'Carte, Apple Pay et Google Pay': 'carte', 'D’où vient l’argent (pour la banque)': 'bouclier', 'Caisse : tout ce qui passe': 'recu', 'Mon entreprise': 'usine', 'Vers le premier revenu': 'boussole', 'Mes plateformes': 'globe', 'À refaire chaque jour': 'actualiser', 'Vue d’ensemble du marché': 'liste', 'Mes réseaux : Facebook et Instagram': 'pouce', 'Ventes et publicités': 'porte-voix', 'Produits CJ (vente sans stock)': 'colis', 'Ma tournée des commerces': 'repere', 'Radars VIP': 'boussole', 'Ce que les gens cherchent': 'loupe', 'Aides demandées': 'main', 'Matériel confié : trouver l’acheteur': 'loupe', 'Prospection : commerces et livraison': 'courrier', 'Boutiques partenaires (vente sans stock)': 'boutique', 'Affaires du Négociateur': 'bulle', 'Recherches des acheteurs': 'loupe', 'Radar privé': 'boussole',
     'Centre de contrôle': 'personne', 'Sauvegarde de mon compte': 'disquette', 'Alertes des agents': 'alerte', 'Agents': 'robot', 'Journal des actions sensibles': 'liste', 'IA générative': 'etincelle', 'Atelier de construction': 'engrenage',
     'Créateurs : produits et vidéos': 'film', 'TikTok automatique': 'musique', 'Règles et monétisation': 'bouclier', 'Vidéos et affiches de l’IA': 'film', 'Textes prêts à poster': 'stylo', 'Académie': 'livre', 'Partenariats': 'accord', 'Ambassadeurs (qui fait venir du monde)': 'porte-voix', 'Actualités': 'globe',
     'Centre des revenus (sans stock)': 'billet', 'Argent': 'carte', 'Identités à contrôler': 'bouclier', 'Confiance des comptes': 'bouclier', 'Entreprises à vérifier': 'usine', 'Assistance : questions des membres': 'bouee', 'Signalements': 'alerte', 'Produits à valider': 'colis', 'Publicités à valider': 'porte-voix', 'Vidéos MAKCISS TV à valider': 'ecran'};
@@ -5355,6 +5467,7 @@ async function vuePrive(cible) {
     ...section('D’où vient l’argent (pour la banque)', 'argent', blocOrigine()),
     ...section('Caisse : tout ce qui passe', 'argent', blocCaisse()),
     ...section('Mon entreprise', 'argent', blocEntreprise(t => allerSection(t))),
+    ...section('Porte des revenus', 'argent', blocPorteRevenus()),
     ...section('Vers le premier revenu', 'argent', blocChemin(t => allerSection(t))),
     ...section('Mes plateformes', 'argent', blocPlateformes(() => allerSection('Centre des revenus (sans stock)'))),
     ...section('À refaire chaque jour', 'chercher', blocPlan(t => allerSection(t))),
@@ -5389,6 +5502,7 @@ async function vuePrive(cible) {
     ...section('Vidéos MAKCISS TV à valider', 'tv', videosBloc),
     ...section('Comité : les agents décident', 'agents', blocComite()),
     ...section('Identités à contrôler', 'verification', identites),
+    ...section('Comptes à effacer', 'verification', blocEffacements()),
     ...section('Confiance des comptes', 'verification', blocConfiance()),
     ...section('Entreprises à vérifier', 'verification', blocEntreprisesFondateur()),
     ...section('Assistance : questions des membres', 'aide', blocAssistanceFondateur()),
@@ -5759,6 +5873,6 @@ function vueProfil() {
       menu('🛡️', 'Sécurité du compte', secu),
       h('button', {type: 'button', class: 'menu-moi menu-lien', onclick: () => ouvrirGuide(PARCOURS_ROLE[moi.role])}, h('span', {class: 'menu-ico', 'aria-hidden': 'true'}, '🎓'), h('span', {class: 'menu-titre'}, 'Comment ça marche (en images)'), h('span', {class: 'chevron', 'aria-hidden': 'true'}, '›')),
       moi.role === 'fondateur' ? lien('🆘', 'Questions des membres à l’Assistance', '#prive/assistance') : lien('🆘', 'Assistance MAKCISS (réponse tout de suite)', '#assistance'),
-      moi.role === 'fondateur' ? null : menu('🗑️', 'Supprimer mon compte', h('p', {class: 'meta'}, 'Écrivez à contact@makcisscapital.com depuis l’email de votre compte : votre compte et vos données seront supprimés.'))),
+      moi.role === 'fondateur' ? null : menu('🗑️', 'Supprimer mon compte', blocSuppression(), {id: 'menu-suppression'})),
     h('button', {class: 'bouton bouton-danger bouton-deconnexion', type: 'button', onclick: seDeconnecter}, '🚪 Se déconnecter')]);
 }

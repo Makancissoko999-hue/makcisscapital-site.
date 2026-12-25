@@ -1,0 +1,31 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'com.makcisscapital.app'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'com.makcisscapital.app'
+        minSdk 23
+        targetSdk 36
+        // Google Play refuse deux envois avec le meme numero : il suit le numero de fabrication
+        versionCode Integer.parseInt(System.getenv('NUMERO') ?: '1')
+        versionName '1.0.' + (System.getenv('NUMERO') ?: '1')
+    }
+    signingConfigs {
+        release {
+            if (System.getenv('CLE_FICHIER')) {
+                storeFile file(System.getenv('CLE_FICHIER'))
+                storePassword System.getenv('CLE_MOT_DE_PASSE')
+                storeType 'pkcs12'
+                keyAlias 'makciss'
+                keyPassword System.getenv('CLE_MOT_DE_PASSE')
+            }
+        }
+    }
+    buildTypes {
+        release { signingConfig System.getenv('CLE_FICHIER') ? signingConfigs.release : null }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
+
+dependencies { implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.6.2' }

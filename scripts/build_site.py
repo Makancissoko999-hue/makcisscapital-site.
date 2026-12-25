@@ -190,7 +190,7 @@ def page(fichier, titre, description, corps):
     <div class="pied-grille">
       <div>
         <a class="logo" href="index.html">{LOGO}<span>MAKCISS CAPITAL</span></a>
-        <p>Des produits et des vendeurs contrôlés, un prix clair, une livraison suivie.</p>
+        <p>Un prix clair. Vous achetez chez le vendeur, qui livre.</p>
       </div>
       <div>
         <h2>Le marché</h2>
@@ -322,12 +322,38 @@ def espaces_accueil():
       </article>"""
     return "\n      ".join(carte(*e) for e in ESPACES_ACCUEIL)
 
+def etapes_achat():
+    """Comment acheter : le vrai chemin du moment. Chez un partenaire par défaut ; la réservation apparaît quand un vendeur MAKCISS a un produit en vente."""
+    return f"""    <ol class="etapes-pro" data-parcours-achat="partenaire">
+      <li><span class="etape-num">1</span>{pro("loupe", 30)}<strong>Choisissez</strong><span>Regardez les produits et leur prix.</span></li>
+      <li><span class="etape-num">2</span>{pro("boutique", 30)}<strong>Ouvrez la boutique</strong><span>Le bouton vous mène chez le vendeur, par exemple sur TikTok Shop.</span></li>
+      <li><span class="etape-num">3</span>{pro("camion", 30)}<strong>Payez et recevez</strong><span>Vous payez sur le site du vendeur. Il livre le colis et répond pour les retours.</span></li>
+    </ol>
+    <div data-parcours-achat="reserver" hidden>
+    <ol class="etapes-pro">
+      <li><span class="etape-num">1</span>{pro("chariot", 30)}<strong>Réservez</strong><span>Choisissez un produit et donnez votre adresse.</span></li>
+      <li><span class="etape-num">2</span>{pro("bouclier", 30)}<strong>Nous confirmons</strong><span>Nous vérifions le stock, puis nous vous disons comment payer.</span></li>
+      <li><span class="etape-num">3</span>{pro("camion", 30)}<strong>Vous recevez</strong><span>Après votre paiement, le colis part. Vous avez 14 jours après réception pour changer d’avis.</span></li>
+    </ol>
+    </div>"""
+
+def quelques_partenaires(titre="Chez nos partenaires"):
+    return f"""<section class="section" id="chez-partenaires" data-max="4" hidden>
+  <div class="contenu">
+    <p class="meta"><strong>Publicité</strong> · liens d’affilié</p>
+    <h2>{titre}</h2>
+    <p class="meta">Ces produits sont vendus par le partenaire, sur son site. MAKCISS CAPITAL peut recevoir une commission.</p><p class="meta">Le prix final est celui affiché chez le vendeur.</p>
+    <div class="grille-publique" aria-live="polite"></div>
+    <p class="boutons boutons-centre"><a class="bouton bouton-plein" href="catalogue.html">Voir tous les produits</a></p>
+  </div>
+</section>"""
+
 PAGES["index.html"] = ("MAKCISS CAPITAL — de vrais produits, livrés chez vous",
 "MAKCISS CAPITAL ouvre bientôt à 100 %. Les inscriptions sont ouvertes et gratuites : venez tester.",
 f"""<section class="heros heros-marche heros-sobre heros-pro">
   <div class="contenu">
     <div>
-      <p class="sur-titre">{pro("bouclier", 18)} Produits et vendeurs contrôlés</p>
+      <p class="sur-titre">{pro("boutique", 18)} Produits de vendeurs partenaires</p>
       <h1>De vrais produits, livrés chez vous.</h1>
       <p class="chapeau">MAKCISS CAPITAL ouvre bientôt à 100 %. Les inscriptions sont ouvertes : venez tester.</p>
       <div class="boutons boutons-heros">
@@ -335,8 +361,8 @@ f"""<section class="heros heros-marche heros-sobre heros-pro">
         <a class="bouton bouton-contour" href="app.html#inscription">{pro("personne", 20)} Créer mon compte gratuit</a>
       </div>
       <ul class="heros-faits">
-        <li>{pro("etiquette", 18)} Prix avec livraison</li>
-        <li>{pro("actualiser", 18)} 14 jours pour changer d’avis</li>
+        <li>{pro("etiquette", 18)} Prix affiché avant d’acheter</li>
+        <li>{pro("billet", 18)} Paiement chez le vendeur</li>
         <li>{pro("globe", 18)} Français, español, English</li>
       </ul>
     </div>
@@ -345,21 +371,19 @@ f"""<section class="heros heros-marche heros-sobre heros-pro">
 
 <section class="section section-produits-accueil">
   <div class="contenu">
-    <h2 class="titre-centre">Les produits de nos partenaires.</h2>
-    <p class="sous-centre">Prix avec livraison. Vous cherchez autre chose ? Dites-le-nous.</p>
+    <h2 class="titre-centre">Produits à réserver ici</h2>
+    <p class="sous-centre"><span>Vous cherchez autre chose ?</span> <a href="je-cherche.html">Dites-le-nous</a></p>
     <div id="vrais-produits" class="grille-publique" data-max="4" aria-live="polite"></div>
     <p class="boutons boutons-centre"><a class="bouton bouton-plein" href="catalogue.html">Voir tous les produits</a></p>
   </div>
 </section>
 
+{quelques_partenaires()}
+
 <section class="section section-claire">
   <div class="contenu">
     <h2 class="titre-centre">Comment acheter</h2>
-    <ol class="etapes-pro">
-      <li><span class="etape-num">1</span>{pro("chariot", 30)}<strong>Réservez</strong><span>Choisissez un produit et donnez votre adresse.</span></li>
-      <li><span class="etape-num">2</span>{pro("bouclier", 30)}<strong>Nous confirmons</strong><span>Nous vérifions le stock, puis nous vous disons comment payer.</span></li>
-      <li><span class="etape-num">3</span>{pro("camion", 30)}<strong>Vous recevez</strong><span>Après votre paiement, le colis part. Vous avez 14 jours après réception pour changer d’avis.</span></li>
-    </ol>
+{etapes_achat()}
   </div>
 </section>
 
@@ -377,7 +401,7 @@ f"""<section class="heros heros-marche heros-sobre heros-pro">
   </div>
 </section>
 
-<section class="section section-claire">
+<section class="section section-claire" data-parcours-achat="reserver" hidden>
   <div class="contenu">
     <ul class="garanties">
       <li>{pro("bouclier", 34)}<strong>Membres vérifiés</strong><span>Identité contrôlée avant toute vente.</span></li>
@@ -413,7 +437,7 @@ def pro_grille(taille=22):
 
 
 PAGES["catalogue.html"] = ("Catalogue — MAKCISS CAPITAL",
-"Bienvenue sur MAKCISS CAPITAL : des produits pour la maison, livraison comprise. Commandez en ligne.",
+"Les produits de nos partenaires : maison, sport, outils, vêtements. Vous achetez chez le vendeur, qui livre.",
 f"""<section class="heros heros-sobre heros-pro heros-catalogue">
   <div class="contenu">
     <div>
@@ -424,15 +448,11 @@ f"""<section class="heros heros-sobre heros-pro heros-catalogue">
   </div>
 </section>
 <section class="section"><div class="contenu"><div id="vrais-produits" class="grille-publique" aria-live="polite"></div></div></section>
-<section class="section" id="chez-partenaires" hidden><div class="contenu"><p class="meta"><strong>Publicité</strong> · liens d’affilié</p><h2>Chez nos partenaires</h2><p class="meta">Ces produits sont vendus par le partenaire, sur son site. MAKCISS CAPITAL peut recevoir une commission.</p><div class="boutiques-publiques"></div><label class="cherche-partenaires" hidden>Livré dans quel pays ?<select><option value="">Le monde entier</option><option value="Espagne">Espagne</option><option value="France">France</option><option value="Allemagne">Allemagne</option><option value="Italie">Italie</option><option value="Portugal">Portugal</option><option value="Belgique">Belgique</option><option value="Pays-Bas">Pays-Bas</option><option value="Autriche">Autriche</option><option value="Suisse">Suisse</option><option value="Royaume-Uni">Royaume-Uni</option><option value="Irlande">Irlande</option><option value="Pologne">Pologne</option><option value="Suède">Suède</option><option value="Danemark">Danemark</option><option value="Norvège">Norvège</option><option value="Finlande">Finlande</option><option value="États-Unis">États-Unis</option><option value="Canada">Canada</option><option value="Brésil">Brésil</option><option value="Mexique">Mexique</option><option value="Australie">Australie</option></select></label><label class="cherche-partenaires" hidden>Chercher chez nos partenaires<input type="search" maxlength="60" placeholder="Chaise, lampe, cuisine…"></label><div class="grille-publique" aria-live="polite"></div><p class="titre-centre"><button class="bouton" type="button" hidden>Voir plus</button></p></div></section>
+<section class="section" id="chez-partenaires" hidden><div class="contenu"><p class="meta"><strong>Publicité</strong> · liens d’affilié</p><h2>Chez nos partenaires</h2><p class="meta">Ces produits sont vendus par le partenaire, sur son site. MAKCISS CAPITAL peut recevoir une commission.</p><p class="meta">Le prix final est celui affiché chez le vendeur.</p><div class="boutiques-publiques"></div><label class="cherche-partenaires" hidden>Livré dans quel pays ?<select><option value="">Le monde entier</option><option value="Espagne">Espagne</option><option value="France">France</option><option value="Allemagne">Allemagne</option><option value="Italie">Italie</option><option value="Portugal">Portugal</option><option value="Belgique">Belgique</option><option value="Pays-Bas">Pays-Bas</option><option value="Autriche">Autriche</option><option value="Suisse">Suisse</option><option value="Royaume-Uni">Royaume-Uni</option><option value="Irlande">Irlande</option><option value="Pologne">Pologne</option><option value="Suède">Suède</option><option value="Danemark">Danemark</option><option value="Norvège">Norvège</option><option value="Finlande">Finlande</option><option value="États-Unis">États-Unis</option><option value="Canada">Canada</option><option value="Brésil">Brésil</option><option value="Mexique">Mexique</option><option value="Australie">Australie</option></select></label><label class="cherche-partenaires" hidden>Chercher chez nos partenaires<input type="search" maxlength="60" placeholder="Chaise, lampe, cuisine…"></label><div class="grille-publique" aria-live="polite"></div><p class="titre-centre"><button class="bouton" type="button" hidden>Voir plus</button></p></div></section>
 <section class="section section-claire">
   <div class="contenu">
     <h2 class="titre-centre">Comment acheter</h2>
-    <ol class="etapes-pro">
-      <li><span class="etape-num">1</span>{pro("chariot", 30)}<strong>Réservez</strong><span>Choisissez un produit et donnez votre adresse.</span></li>
-      <li><span class="etape-num">2</span>{pro("bouclier", 30)}<strong>Nous confirmons</strong><span>Nous vérifions le stock, puis nous vous disons comment payer.</span></li>
-      <li><span class="etape-num">3</span>{pro("camion", 30)}<strong>Vous recevez</strong><span>Après votre paiement, le colis part. Vous avez 14 jours après réception pour changer d’avis.</span></li>
-    </ol>
+{etapes_achat()}
   </div>
 </section>
 <section class="section section-une"><div class="contenu" id="cat-une"></div></section>
@@ -881,16 +901,39 @@ f"""{tete("Confidentialité", "Ce que nous collectons, pourquoi, combien de temp
     <p>Quand vous arrivez depuis une publicité, nous comptons seulement une visite pour ce réseau, sans rien savoir de vous.</p>
     <p>Pour la vérification d’identité, obligatoire pour vendre, fournir ou livrer (un acheteur donne seulement sa date de naissance, il faut avoir 18 ans) : date de naissance, pays, type de pièce (passeport, carte d’identité, permis de conduire ou titre de séjour), nom écrit sur la pièce, photo du devant et du dos de la pièce, et un selfie avec la pièce.</p>
     <p>Pendant l’utilisation : produits publiés et leurs photos, commandes, adresses de livraison, messages, photos, documents et messages vocaux échangés, preuves de livraison. Les appels audio passent directement entre les deux appareils : ils ne sont ni enregistrés ni stockés ; seule leur durée est notée dans la conversation.</p>
+    <p>La position du téléphone, seulement si vous l’autorisez : elle sert à la livraison. Vous pouvez la refuser ou la couper dans les réglages du téléphone.</p>
     <h2>Pourquoi</h2>
     <p>Faire fonctionner le marché (catalogue, commandes, messagerie, livraison) et empêcher les fraudes : chaque membre est une vraie personne, identifiée par une pièce officielle. Base légale : l’exécution du service que vous demandez en créant un compte, et notre intérêt légitime à protéger les membres contre les escroqueries.</p>
     <h2>Où et combien de temps</h2>
-    <p>Les données sont hébergées dans l’Union européenne (Irlande) chez notre prestataire de base de données. Elles sont conservées tant que votre compte existe. Quand vous demandez la suppression de votre compte, vos données et les photos de votre pièce sont effacées dans un délai de 30 jours, sauf ce que la loi nous oblige à garder.</p>
+    <p>Les données sont hébergées dans l’Union européenne (Irlande) chez notre prestataire de base de données. Elles sont conservées tant que votre compte existe. Quand vous demandez la suppression de votre compte, vos données et les photos de votre pièce sont effacées dans un délai de 30 jours, sauf ce que la loi nous oblige à garder. Le texte des messages déjà envoyés reste chez les personnes qui les ont reçus ; vos photos, vocaux et documents envoyés sont retirés. Notre registre protégé, qui sert à prouver les échanges en cas de fraude ou de litige, garde aussi ces messages, l’historique des commandes avec leur adresse, les moyens de paiement indiqués par le vendeur et celui de la vérification d’identité avec le nom vérifié, mais jamais les photos.</p>
     <h2>Qui y a accès</h2>
     <p>Les photos de votre pièce d’identité sont rangées dans un coffre privé : seuls vous et le contrôleur de MAKCISS CAPITAL pouvez les ouvrir, et elles ne sont jamais montrées aux autres membres. Dans l’application, chacun voit seulement ce qui le concerne : un client voit ses commandes et ses conversations, un vendeur les commandes de ses produits, un livreur les livraisons qui lui sont confiées. Nous ne vendons aucune donnée.</p>
     <h2>Vos droits</h2>
+    <p>Pour supprimer votre compte : dans l’application, ouvrez « Moi », puis « Supprimer mon compte ». Vous n’avez plus l’application ? Suivez la page <a href="supprimer-compte.html">Supprimer mon compte</a>.</p>
     <p>Accès, correction, suppression, opposition : écrivez à <a href="mailto:{EMAIL}">{EMAIL}</a>. Vous pouvez aussi saisir l’autorité de protection des données de votre pays (en Espagne : l’AEPD).</p>
     <h2>Cookies</h2>
-    <p>Ce site n’utilise aucun cookie de suivi ni outil de mesure d’audience. Les polices de caractères sont chargées depuis Google Fonts.</p>
+    <p>Ce site n’utilise aucun cookie de suivi ni outil de mesure d’audience. Les polices de caractères sont hébergées sur notre site : aucune demande n’est envoyée à Google pour les afficher.</p>
+  </div>
+</section>""")
+
+
+PAGES["supprimer-compte.html"] = ("Supprimer mon compte — MAKCISS CAPITAL",
+"Comment supprimer votre compte MAKCISS CAPITAL et vos données.",
+f"""{tete("Supprimer mon compte", "Votre compte et vos données sont effacés sous 30 jours.")}
+<section class="section section-claire">
+  <div class="contenu prose">
+    <h2>Depuis l’application ou le site</h2>
+    <ol>
+      <li>Connectez-vous à <a href="app.html#profil">votre compte MAKCISS CAPITAL</a>.</li>
+      <li>Ouvrez « Moi », puis « Supprimer mon compte ».</li>
+      <li>Confirmez. La date limite d’effacement s’affiche. Vous pouvez annuler avant cette date.</li>
+    </ol>
+    <h2>Vous ne pouvez plus vous connecter</h2>
+    <p>Écrivez à <a href="mailto:{EMAIL}?subject=Supprimer%20mon%20compte">{EMAIL}</a> depuis l’email de votre compte.</p>
+    <h2>Ce qui est effacé</h2>
+    <p>Votre profil, vos coordonnées, votre photo, vos produits, vos vidéos, les photos de votre pièce d’identité et les fichiers envoyés dans vos messages. Votre compte est fermé pour toujours et rendu anonyme : une ligne technique sans votre nom ni votre email reste, car les factures et les commandes y sont rattachées.</p>
+    <h2>Ce qui est gardé</h2>
+    <p>Les factures, les reçus de paiement, les photos de livraison et le mandat de facturation signé, pendant la durée légale. Le texte des messages déjà envoyés reste chez les personnes qui les ont reçus ; vos photos, vocaux et documents envoyés sont retirés. Notre registre protégé, qui sert à prouver les échanges en cas de fraude ou de litige, garde aussi ces messages, l’historique des commandes avec leur adresse, les moyens de paiement indiqués par le vendeur et celui de la vérification d’identité avec le nom vérifié, mais jamais les photos.</p>
   </div>
 </section>""")
 

@@ -1,0 +1,30 @@
+# Verifie que l'application iPhone se construit. L'envoi a Apple demande un compte Apple Developer et une signature.
+name: Application iPhone (essai)
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  fabriquer:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: Copier les fichiers de l'application
+        run: |
+          mkdir -p mobile/iphone/www
+          cp *.html manifest.webmanifest mobile/iphone/www/
+          cp -R assets data mobile/iphone/www/
+      - name: Creer le projet iPhone
+        working-directory: mobile/iphone
+        run: |
+          npm install --no-audit --no-fund
+          npx cap add ios
+          P=ios/App/App/Info.plist
+          /usr/libexec/PlistBuddy -c "Add :NSCameraUsageDescription string 'Pour photographier vos produits, votre piece d identite et passer des appels video.'" $P
+          /usr/libexec/PlistBuddy -c "Add :NSMicrophoneUsageDescription string 'Pour les messages vocaux et les appels.'" $P
+          /usr/libexec/PlistBuddy -c "Add :NSPhotoLibraryUsageDescription string 'Pour choisir les photos de vos produits.'" $P
+          /usr/libexec/PlistBuddy -c "Add :NSLocationWhenInUseUsageDescription string 'Pour montrer la position du livreur pendant une livraison.'" $P
+      - name: Construire pour le simulateur
+        working-directory: mobile/iphone/ios/App
+        run: xcodebuild -project App.xcodeproj -scheme App -sdk iphonesimulator -configuration Debug CODE_SIGNING_ALLOWED=NO build

@@ -1,0 +1,54 @@
+name: Construire le site
+
+# Après un changement du style, du code ou des pages : compresse les fichiers et réécrit les pages.
+# Personne n'a besoin de lancer scripts/construire.py à la main.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "assets/*.js"
+      - "assets/*.css"
+      - "scripts/build_site.py"
+      - "scripts/pages_produits.py"
+      - "scripts/construire.py"
+      - "data/pages-retirees.json"
+      - ".github/workflows/construire.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: construire
+  cancel-in-progress: false
+
+jobs:
+  construire:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Construire et enregistrer
+        run: |
+          git config user.name "Agents MAKCISS"
+          git config user.email "agents@makcisscapital.com"
+          # Si un autre agent enregistre au même moment, on repart de la dernière version et on reconstruit.
+          for i in 1 2 3; do
+            git fetch -q origin main
+            git reset -q --hard origin/main
+            python scripts/construire.py || exit 1
+            git add -A
+            if git diff --cached --quiet; then echo "Déjà à jour"; exit 0; fi
+            git commit -q -m "Construction du site : fichiers et pages à jour"
+            git push -q origin HEAD:main && exit 0
+            sleep 10
+          done
+          exit 1
