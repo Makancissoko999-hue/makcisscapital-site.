@@ -41,7 +41,7 @@ async function charger(d){
   D=d; $('#ouv h1').textContent=d.ouverture; $('#ouv p').textContent=d.sous; $('#fin h1').textContent=d.fin; $('#fin .bouton').textContent=d.bouton;
   d.titres.forEach((t,i)=>{const e=document.createElement('div');e.className='titre';e.id='t'+i;e.textContent=t;$('#titres').append(e)});
   for(const e of d.etats){const i=new Image();i.src=e.img;$('#page').append(i)}
-  $('#haut').src=d.haut;
+  $('#haut').src=d.haut; if(d.barre)$('#barre').style.background=d.barre;
   await document.fonts.load('800 80px T'); await document.fonts.load('700 50px C'); await Promise.all([...document.images].map(i=>i.decode().catch(()=>{})));
 }
 function voir(t){

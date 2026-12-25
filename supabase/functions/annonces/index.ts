@@ -1,4 +1,5 @@
-// Agent Annonces : chaque jour, un sujet, trois vidéos (français, espagnol, anglais) publiées en même temps
+// Agent Annonces : le calendrier (data/videos-pro.json) dit quels sujets partent chaque jour ; chaque sujet sort en
+// trois vidéos (français, espagnol, anglais) publiées en même temps
 // sur TikTok, Facebook, Instagram et Telegram. Une seule langue par publication. Il n'écrit à personne et ne dépense rien.
 // Appelé par GitHub seulement (identité OIDC signée : dépôt, branche et fichier exacts).
 import { createClient } from "npm:@supabase/supabase-js@2";
@@ -6,7 +7,6 @@ import { createRemoteJWKSet, jwtVerify } from "npm:jose@5";
 const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
 const CLES = createRemoteJWKSet(new URL("https://token.actions.githubusercontent.com/.well-known/jwks"));
 const DEPOT = "Makancissoko999-hue/makcisscapital-site.", SITE = "https://makcisscapital.com/", G = "https://graph.facebook.com/v25.0";
-const DEBUT = Date.UTC(2026, 11, 25); // premier jour : premier sujet
 const LANGUES = ["fr", "es", "en"] as const;
 const APPEL = { fr: "Inscription", es: "Registro", en: "Sign up" };
 type O = Record<string, any>;
@@ -78,19 +78,22 @@ Deno.serve(async (req) => {
     const { data: ok } = await sb.rpc("agents_autorises");
     const { data: auto } = await sb.from("prive_config").select("valeur").eq("cle", "diffusion_auto").maybeSingle();
     if (ok !== true || auto?.valeur !== "oui") return Response.json({ arret: true });
-    const liste: O[] = (await (await fetch(SITE + "data/campagne-videos.json", { signal: AbortSignal.timeout(15000) })).json()).sujets;
-    const jour = new Date().toISOString().slice(0, 10), n = Math.max(0, Math.floor((Date.parse(jour) - DEBUT) / 86400000));
-    const sujet = liste[n % liste.length], date = jour.slice(8, 10) + "/" + jour.slice(5, 7);
+    const plan: O = await (await fetch(SITE + "data/videos-pro.json", { signal: AbortSignal.timeout(15000) })).json();
+    // Trois créneaux par jour (heures UTC) : midi, début de soirée, soir
+    const maintenant = new Date(), jour = maintenant.toISOString().slice(0, 10), h = maintenant.getUTCHours();
+    const id: string | undefined = plan.calendrier[jour]?.[h < 14 ? 0 : h < 19 ? 1 : 2];
+    if (!id) return Response.json({ rien: "aucun sujet prévu à cette heure" });
+    const sujet = plan.sujets[id], date = jour.slice(8, 10) + "/" + jour.slice(5, 7);
     const page = await secret("meta_page"), tg = await secret("telegram");
     const out = await Promise.all(LANGUES.map(async (lg) => {
-      const chemin = "tv/marque/" + sujet.id + "-" + lg + ".mp4", video = SITE + chemin, image = video.replace(/mp4$/, "jpg");
+      const chemin = "tv/marque/" + id + "-" + lg + ".mp4", video = SITE + chemin, image = video.replace(/mp4$/, "jpg");
       const t = await fetch(video, { method: "HEAD", signal: AbortSignal.timeout(12000) }).catch(() => null);
       if (!t?.ok) return { langue: lg, attente: "vidéo pas en ligne" };
       const lien = (r: string) => SITE + "app.html?l=" + lg + "&s=" + r + "#inscription";
-      const texte = (r: string) => sujet.texte[lg] + "\n\n" + APPEL[lg] + " : " + lien(r) + "\n" + date;
+      const texte = (r: string) => sujet[lg].texte + "\n\n" + APPEL[lg] + " : " + lien(r) + "\n\n" + sujet[lg].hashtags + "\n" + date;
       const fiche: O = { langue: lg };
       const [fb, ig, tk] = await Promise.all([
-        page?.jeton ? meta("facebook", image, lien("facebook"), texte("facebook"), jour, () => facebook(page, video, sujet.titre[lg], texte("facebook"))) : { etat: "erreur", erreur: "page Facebook non reliée" },
+        page?.jeton ? meta("facebook", image, lien("facebook"), texte("facebook"), jour, () => facebook(page, video, sujet[lg].titre, texte("facebook"))) : { etat: "erreur", erreur: "page Facebook non reliée" },
         page?.ig ? meta("instagram", image, lien("instagram"), texte("instagram"), jour, () => instagram(page, video, texte("instagram"))) : { etat: "erreur", erreur: "Instagram non relié" },
         tiktok(chemin, texte("tiktok")),
       ]);
@@ -99,8 +102,8 @@ Deno.serve(async (req) => {
       return fiche;
     }));
     const pannes = out.flatMap((f: O) => ["facebook", "instagram", "tiktok", "telegram"].filter((r) => f[r]?.etat === "erreur").map((r) => r + " " + f.langue + " : " + f[r].erreur));
-    if (pannes.length) await sb.rpc("alerter", { p_agent: "orchestrateur", p_gravite: "attention", p_titre: "Vidéos du jour : " + pannes.length + " publication(s) en échec", p_detail: pannes.join(" · ").slice(0, 900), p_type: "annonces", p_id: null, p_empreinte: "annonces-" + jour });
+    if (pannes.length) await sb.rpc("alerter", { p_agent: "orchestrateur", p_gravite: "attention", p_titre: "Vidéos du jour : " + pannes.length + " publication(s) en échec", p_detail: pannes.join(" · ").slice(0, 900), p_type: "annonces", p_id: null, p_empreinte: "annonces-" + jour + "-" + id });
     const bon = out.reduce((s: number, f: O) => s + ["facebook", "instagram", "tiktok", "telegram"].filter((r) => ["publiée", "envoyée", "déjà fait", "déjà publiée"].includes(f[r]?.etat)).length, 0);
-    return Response.json({ sujet: sujet.id, reussies: bon, echecs: pannes.length });
+    return Response.json({ sujet: id, reussies: bon, echecs: pannes.length });
   } catch (e) { console.error("annonces", (e as Error).message.slice(0, 150)); return new Response("Erreur", { status: 500 }); }
 });

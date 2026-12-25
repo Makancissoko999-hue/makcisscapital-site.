@@ -1,0 +1,316 @@
+{
+ "calendrier": {
+  "2026-12-25": [
+   "inscription"
+  ],
+  "2026-12-26": [
+   "chercher",
+   "vendre",
+   "livrer"
+  ]
+ },
+ "sujets": {
+  "inscription": {
+   "fr": {
+    "ouverture": "Votre compte en 3 étapes",
+    "sous": "Acheter, vendre ou livrer avec MAKCISS CAPITAL.",
+    "titres": [
+     "Choisissez votre profil",
+     "Créez votre accès",
+     "Ajoutez vos coordonnées"
+    ],
+    "fin": "Les inscriptions sont ouvertes",
+    "bouton": "Créez votre compte",
+    "pays": "France",
+    "ville": "Lyon",
+    "quartier": "Confluence",
+    "rue": "12, rue des Docks",
+    "voix": [
+     "Créez votre compte en trois étapes.",
+     "D'abord, choisissez votre profil : acheter, vendre, ou livrer.",
+     "Ensuite, votre email et un mot de passe.",
+     "Enfin, vos coordonnées. Validez, puis confirmez avec le lien reçu par email.",
+     "Les inscriptions sont ouvertes. Rendez-vous sur makciss capital point com."
+    ],
+    "titre": "Créer son compte en 3 étapes",
+    "page": "app.html#inscription",
+    "texte": "Créer son compte en 3 étapes\nCréez votre compte en trois étapes.\nmakcisscapital.com",
+    "hashtags": "#MAKCISSCAPITAL #Inscription #Marketplace"
+   },
+   "es": {
+    "ouverture": "Tu cuenta en 3 pasos",
+    "sous": "Compra, vende o reparte con MAKCISS CAPITAL.",
+    "titres": [
+     "Elige tu perfil",
+     "Crea tu acceso",
+     "Añade tus datos"
+    ],
+    "fin": "Las inscripciones están abiertas",
+    "bouton": "Crea tu cuenta",
+    "pays": "Espagne",
+    "ville": "Barcelona",
+    "quartier": "Gràcia",
+    "rue": "Calle Verdi, 12",
+    "voix": [
+     "Crea tu cuenta en tres pasos.",
+     "Primero, elige tu perfil: comprar, vender o repartir.",
+     "Después, tu correo y una contraseña.",
+     "Por último, tus datos. Envía el formulario y confirma con el enlace que recibes.",
+     "Las inscripciones están abiertas. Entra en makciss capital punto com."
+    ],
+    "titre": "Crea tu cuenta en 3 pasos",
+    "page": "app.html#inscription",
+    "texte": "Crea tu cuenta en 3 pasos\nCrea tu cuenta en tres pasos.\nmakcisscapital.com",
+    "hashtags": "#MAKCISSCAPITAL #Registro #Marketplace"
+   },
+   "en": {
+    "ouverture": "Your account in 3 steps",
+    "sous": "Buy, sell or deliver with MAKCISS CAPITAL.",
+    "titres": [
+     "Choose your profile",
+     "Create your login",
+     "Add your details"
+    ],
+    "fin": "Sign-up is open",
+    "bouton": "Create your account",
+    "pays": "Royaume-Uni",
+    "ville": "London",
+    "quartier": "Camden",
+    "rue": "12 Market Street",
+    "voix": [
+     "Create your account in three steps.",
+     "First, choose your profile: buy, sell, or deliver.",
+     "Next, your email and a password.",
+     "Finally, your details. Send the form, then confirm with the link in your email.",
+     "Sign-up is open. Visit makciss capital dot com."
+    ],
+    "titre": "Create your account in 3 steps",
+    "page": "app.html#inscription",
+    "texte": "Create your account in 3 steps\nCreate your account in three steps.\nmakcisscapital.com",
+    "hashtags": "#MAKCISSCAPITAL #SignUp #Marketplace"
+   }
+  },
+  "chercher": {
+   "fr": {
+    "ouverture": "Vous cherchez un produit ?",
+    "sous": "Dites-le à MAKCISS CAPITAL. Gratuit, sans compte.",
+    "titres": [
+     "Écrivez ce que vous cherchez",
+     "Indiquez budget et pays",
+     "Envoyez votre demande"
+    ],
+    "fin": "Dites-nous ce que vous cherchez",
+    "bouton": "Faire ma demande",
+    "voix": [
+     "Vous cherchez un produit ? Dites-le nous.",
+     "Écrivez ce que vous cherchez, avec les détails.",
+     "Indiquez votre budget et le pays de livraison.",
+     "Ajoutez votre contact et envoyez. Nous cherchons, sans pouvoir promettre de trouver.",
+     "C'est gratuit. Rendez-vous sur makciss capital point com."
+    ],
+    "exemple": [
+     "10 chaises",
+     "Bois, couleur claire",
+     "300 €",
+     "France"
+    ],
+    "titre": "Vous cherchez un produit ?",
+    "page": "je-cherche.html",
+    "texte": "Vous cherchez un produit ?\nAjoutez votre contact et envoyez. Nous cherchons, sans pouvoir promettre de trouver.\nmakcisscapital.com",
+    "hashtags": "#MAKCISSCAPITAL #Achat #Fournisseur"
+   },
+   "es": {
+    "ouverture": "¿Buscas un producto?",
+    "sous": "Cuéntaselo a MAKCISS CAPITAL. Gratis, sin cuenta.",
+    "titres": [
+     "Escribe lo que buscas",
+     "Indica presupuesto y país",
+     "Envía tu solicitud"
+    ],
+    "fin": "Dinos lo que buscas",
+    "bouton": "Enviar mi solicitud",
+    "voix": [
+     "¿Buscas un producto? Cuéntanoslo.",
+     "Escribe lo que buscas, con los detalles.",
+     "Indica tu presupuesto y el país de entrega.",
+     "Añade tu contacto y envía. Lo buscamos, sin poder prometer que lo encontremos.",
+     "Es gratis. Entra en makciss capital punto com."
+    ],
+    "exemple": [
+     "10 sillas",
+     "Madera, color claro",
+     "300 €",
+     "España"
+    ],
+    "titre": "¿Buscas un producto?",
+    "page": "je-cherche.html",
+    "texte": "¿Buscas un producto?\nAñade tu contacto y envía. Lo buscamos, sin poder prometer que lo encontremos.\nmakcisscapital.com",
+    "hashtags": "#MAKCISSCAPITAL #Compras #Proveedores"
+   },
+   "en": {
+    "ouverture": "Looking for a product?",
+    "sous": "Tell MAKCISS CAPITAL. Free, no account needed.",
+    "titres": [
+     "Write what you need",
+     "Add budget and country",
+     "Send your request"
+    ],
+    "fin": "Tell us what you need",
+    "bouton": "Send my request",
+    "voix": [
+     "Looking for a product? Tell us.",
+     "Write what you need, with the details.",
+     "Add your budget and delivery country.",
+     "Add your contact and send. We search, but we cannot promise to find it.",
+     "It is free. Visit makciss capital dot com."
+    ],
+    "exemple": [
+     "10 chairs",
+     "Wood, light colour",
+     "£300",
+     "United Kingdom"
+    ],
+    "titre": "Looking for a product?",
+    "page": "je-cherche.html",
+    "texte": "Looking for a product?\nAdd your contact and send. We search, but we cannot promise to find it.\nmakcisscapital.com",
+    "hashtags": "#MAKCISSCAPITAL #Sourcing #Suppliers"
+   }
+  },
+  "vendre": {
+   "fr": {
+    "ouverture": "Vous avez des produits à vendre ?",
+    "sous": "Vous gardez vos produits, vos prix et votre livraison.",
+    "titres": [
+     "Publiez votre produit",
+     "Autorisez la publicité",
+     "Confirmez et livrez"
+    ],
+    "fin": "Ouvrez votre boutique gratuite",
+    "bouton": "Ouvrir ma boutique",
+    "voix": [
+     "Vous avez des produits à vendre ?",
+     "Publiez une photo, un prix avec livraison et une quantité. Votre identité est vérifiée.",
+     "Autorisez la publicité. Nos agents font les publications, sans paiement d'avance.",
+     "Le client vous paie directement. Vous payez une commission seulement quand il est livré.",
+     "Ouvrez votre boutique sur makciss capital point com."
+    ],
+    "titre": "Vendez avec MAKCISS CAPITAL",
+    "page": "vendre.html",
+    "texte": "Vendez avec MAKCISS CAPITAL\nLe client vous paie directement. Vous payez une commission seulement quand il est livré.\nmakcisscapital.com",
+    "hashtags": "#MAKCISSCAPITAL #VendreEnLigne #Commerce"
+   },
+   "es": {
+    "ouverture": "¿Tienes productos para vender?",
+    "sous": "Tú conservas tus productos, tus precios y tu envío.",
+    "titres": [
+     "Publica tu producto",
+     "Autoriza la publicidad",
+     "Confirma y entrega"
+    ],
+    "fin": "Abre tu tienda gratis",
+    "bouton": "Abrir mi tienda",
+    "voix": [
+     "¿Tienes productos para vender?",
+     "Publica una foto, un precio con envío y una cantidad. Comprobamos tu identidad.",
+     "Autoriza la publicidad. Nuestros agentes hacen las publicaciones, sin pago por adelantado.",
+     "El cliente te paga directamente. Pagas una comisión solo cuando ha recibido.",
+     "Abre tu tienda en makciss capital punto com."
+    ],
+    "titre": "Vende con MAKCISS CAPITAL",
+    "page": "vendre.html",
+    "texte": "Vende con MAKCISS CAPITAL\nEl cliente te paga directamente. Pagas una comisión solo cuando ha recibido.\nmakcisscapital.com",
+    "hashtags": "#MAKCISSCAPITAL #VenderOnline #Comercio"
+   },
+   "en": {
+    "ouverture": "Do you have products to sell?",
+    "sous": "You keep your products, prices and delivery.",
+    "titres": [
+     "Publish your product",
+     "Allow advertising",
+     "Confirm and deliver"
+    ],
+    "fin": "Open your free shop",
+    "bouton": "Open my shop",
+    "voix": [
+     "Do you have products to sell?",
+     "Publish a photo, a price with delivery and a quantity. Your identity is checked.",
+     "Allow advertising. Our agents make the posts, with nothing to pay up front.",
+     "The customer pays you directly. You pay a commission only once they receive it.",
+     "Open your shop at makciss capital dot com."
+    ],
+    "titre": "Sell with MAKCISS CAPITAL",
+    "page": "vendre.html",
+    "texte": "Sell with MAKCISS CAPITAL\nThe customer pays you directly. You pay a commission only once they receive it.\nmakcisscapital.com",
+    "hashtags": "#MAKCISSCAPITAL #SellOnline #SmallBusiness"
+   }
+  },
+  "livrer": {
+   "fr": {
+    "ouverture": "Devenez livreur",
+    "sous": "Recevez des livraisons près de chez vous.",
+    "titres": [
+     "Inscrivez-vous",
+     "Recevez une livraison",
+     "Confirmez avec une photo"
+    ],
+    "fin": "Créez votre compte livreur",
+    "bouton": "Devenir livreur",
+    "voix": [
+     "Devenez livreur avec MAKCISS CAPITAL.",
+     "Inscrivez-vous et faites vérifier votre identité.",
+     "Recevez une livraison et discutez avec le client.",
+     "Récupérez le colis, livrez, puis prenez une photo pour confirmer.",
+     "Rendez-vous sur makciss capital point com."
+    ],
+    "titre": "Devenez livreur",
+    "page": "livrer.html",
+    "texte": "Devenez livreur\nRécupérez le colis, livrez, puis prenez une photo pour confirmer.\nmakcisscapital.com",
+    "hashtags": "#MAKCISSCAPITAL #Livraison #Livreur"
+   },
+   "es": {
+    "ouverture": "Hazte repartidor",
+    "sous": "Recibe entregas cerca de casa.",
+    "titres": [
+     "Regístrate",
+     "Recibe una entrega",
+     "Confirma con una foto"
+    ],
+    "fin": "Crea tu cuenta de repartidor",
+    "bouton": "Hacerme repartidor",
+    "voix": [
+     "Hazte repartidor con MAKCISS CAPITAL.",
+     "Regístrate y verifica tu identidad.",
+     "Recibe una entrega y habla con el cliente.",
+     "Recoge el paquete, entrégalo y haz una foto para confirmar.",
+     "Entra en makciss capital punto com."
+    ],
+    "titre": "Hazte repartidor",
+    "page": "livrer.html",
+    "texte": "Hazte repartidor\nRecoge el paquete, entrégalo y haz una foto para confirmar.\nmakcisscapital.com",
+    "hashtags": "#MAKCISSCAPITAL #Reparto #Repartidor"
+   },
+   "en": {
+    "ouverture": "Become a courier",
+    "sous": "Get deliveries close to home.",
+    "titres": [
+     "Sign up",
+     "Receive a delivery",
+     "Confirm with a photo"
+    ],
+    "fin": "Create your courier account",
+    "bouton": "Become a courier",
+    "voix": [
+     "Become a courier with MAKCISS CAPITAL.",
+     "Sign up and have your identity checked.",
+     "Receive a delivery and talk with the customer.",
+     "Collect the parcel, deliver it, then take a photo to confirm.",
+     "Visit makciss capital dot com."
+    ],
+    "titre": "Become a courier",
+    "page": "livrer.html",
+    "texte": "Become a courier\nCollect the parcel, deliver it, then take a photo to confirm.\nmakcisscapital.com",
+    "hashtags": "#MAKCISSCAPITAL #Delivery #Courier"
+   }
+  }
+ }
+}

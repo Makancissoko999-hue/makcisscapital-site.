@@ -1,0 +1,10 @@
+# Charte MAKCISS CAPITAL (style validé par le fondateur le 25/12/2026, à partir des vidéos)
+
+Référence vivante : scripts/video_pro/scene.html (vidéos) et scripts/video_pro/images.py (images).
+
+- Couleurs : nuit #0E1638 (fond), indigo #15204B (texte sur clair), safran #E0A100 (le seul accent), papier #F5F6FA, blanc #FFFFFF, texte secondaire sur nuit #C9CFEA.
+- Polices : Bricolage Grotesque 800 pour les titres (interlettrage serré), Atkinson Hyperlegible pour le texte. Les deux sont dans assets/polices.
+- Composition : logo en haut à gauche, un seul titre fort aligné à gauche, une seule action (bouton blanc en pilule), un grand disque safran comme seul décor, beaucoup d'air.
+- Montrer le vrai produit : les vrais écrans du site, dans un téléphone. Jamais de faux écran, de faux avis, de faux chiffre.
+- Une seule langue par image, vidéo ou page : français, espagnol ou anglais.
+- Vidéos : 1080×1920, 30 images par seconde, titres animés, 3 étapes au plus, voix, écran de fin avec makcisscapital.com.

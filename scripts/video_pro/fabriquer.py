@@ -1,6 +1,6 @@
 """Vidéo « motion design » : vrai site filmé dans un téléphone, titres animés, voix. Une langue par vidéo.
 
-Usage : python3 fabriquer.py <dossier du site servi en http> <sortie> [fr es en]
+Usage : python3 fabriquer.py [sujet ...]   (textes dans data/videos-pro.json)
 Le site doit être servi sur http://localhost:8765 (python3 -m http.server 8765 à la racine).
 L'envoi du formulaire est intercepté : aucun compte n'est créé, aucun email ne part.
 """
@@ -135,25 +135,80 @@ def filmer(nav, lg, tmp, scenes):
     return {"etats": etats, "clics": clics, "defil": defil, "haut": haut.as_uri()}
 
 
+def visiter(nav, lg, tmp, scenes, sujet, x):
+    """Les pages publiques du site : on les fait défiler jusqu'aux trois étapes, sans rien envoyer."""
+    c = nav.new_context(viewport={"width": 400, "height": 824}, device_scale_factor=2)
+    c.add_init_script(f"try{{localStorage.setItem('mk-langue','{lg}')}}catch(e){{}}")
+    p = c.new_page()
+    p.goto(BASE + x["page"])
+    p.wait_for_timeout(2500)
+    etats, clics, defil = [], [], [[0, 0]]
+    haut = tmp / f"{sujet}-{lg}-haut.png"
+    p.screenshot(path=str(haut), clip={"x": 0, "y": 0, "width": 400, "height": 70})
+
+    def photo(t):
+        f = tmp / f"{sujet}-{lg}-etat{len(etats)}.png"
+        p.evaluate("document.activeElement && document.activeElement.blur()")
+        p.screenshot(path=str(f), full_page=True)
+        etats.append({"t": t, "img": f.as_uri()})
+
+    def montrer(t, sel, n=0, place=330):
+        cx, cy = p.evaluate("([s,n])=>{const r=document.querySelectorAll(s)[n].getBoundingClientRect();return [r.x+r.width/2,r.y+scrollY+r.height/2]}", [sel, n])
+        defil.append([t, max(0, cy - place)])
+        return cx, cy
+
+    def toucher(t, sel, n=0):
+        cx, cy = p.evaluate("([s,n])=>{const r=document.querySelectorAll(s)[n].getBoundingClientRect();return [r.x+r.width/2,r.y+scrollY+r.height/2]}", [sel, n])
+        clics.append({"t": t, "x": cx, "y": cy})
+
+    photo(0)
+    S = scenes
+    if sujet == "chercher":
+        ex = x["exemple"]
+        champs = [(1, "[name=mot]", ex[0], .3), (1, "[name=details]", ex[1], .62), (2, "[name=budget]", ex[2], .28), (2, "[name=pays]", ex[3], .62)]
+        montrer(S[1]["t0"] - .15, "[name=mot]", place=300)
+        for i, sel, val, part in champs:
+            t = S[i]["t0"] + S[i]["d"] * part
+            toucher(t, sel)
+            for k in range(1, 4):
+                p.fill(sel, val[: max(1, round(len(val) * k / 3))])
+                photo(t + .2 * k)
+        montrer(S[2]["t0"], "[name=budget]", place=330)
+        montrer(S[3]["t0"], "button[type=submit]", place=520)
+        toucher(S[3]["t0"] + 1.2, "button[type=submit]")
+    else:
+        sel = "main ol li"
+        ordre = (0, 1, 3) if sujet == "livrer" else (0, 1, 2)
+        for i, n in enumerate(ordre, 1):
+            montrer(S[i]["t0"] - .1, sel, n, 340)
+            toucher(S[i]["t0"] + S[i]["d"] * .5, sel, n)
+    c.close()
+    from PIL import Image
+    r, v, b = Image.open(haut).convert("RGB").getpixel((3, 3))  # barre du téléphone : la couleur exacte de l'en-tête, sans transparence
+    barre = f"rgb({r},{v},{b})"
+    return {"etats": etats, "clics": clics, "defil": defil, "haut": haut.as_uri(), "barre": barre}
+
+
 def clic_son(hz):
     t = np.arange(int(hz * .045)) / hz
     return (np.sin(2 * np.pi * 1400 * t) * np.exp(-t * 130) * .12).astype(np.float32)
 
 
-def fabriquer(lg, sortie, nav):
-    x = T[lg]
+def fabriquer(sujet, lg, sortie, nav):
+    x = json.loads((RACINE / "data" / "videos-pro.json").read_text(encoding="utf-8"))["sujets"][sujet][lg]
     with tempfile.TemporaryDirectory() as d:
         tmp = Path(d)
         sons = [parler(v, lg) for v in x["voix"]]
         hz = sons[0][1]
         scenes, t0 = [], 0.0
-        minimum = [2.6, 4.2, 4.0, 6.6, 3.8]
+        minimum = [2.6, 4.2, 4.0, 6.6 if sujet == "inscription" else 4.2, 3.8]
         for (son, _), m in zip(sons, minimum):
             duree = round(max(len(son) / hz + .55, m) * FPS) / FPS
             scenes.append({"t0": t0, "d": duree})
             t0 += duree
         total = t0
-        donnees = {**{k: x[k] for k in ("ouverture", "sous", "titres", "fin", "bouton")}, "scenes": scenes, **filmer(nav, lg, tmp, scenes)}
+        donnees = {**{k: x[k] for k in ("ouverture", "sous", "titres", "fin", "bouton")}, "scenes": scenes,
+                   **(filmer(nav, lg, tmp, scenes) if sujet == "inscription" else visiter(nav, lg, tmp, scenes, sujet, x))}
         piste = np.zeros(int(total * hz) + hz, dtype=np.float32)
         for (son, _), s in zip(sons, scenes):
             a = int((s["t0"] + .18) * hz)
@@ -184,12 +239,22 @@ def fabriquer(lg, sortie, nav):
 
 
 def main():
-    sortie = Path(sys.argv[1])
+    """python3 fabriquer.py [sujet ...] : fabrique dans tv/marque les vidéos (mp4, son m4a, image) qui manquent."""
+    sortie = RACINE / "tv" / "marque"
     sortie.mkdir(parents=True, exist_ok=True)
+    sujets = sys.argv[1:] or list(json.loads((RACINE / "data" / "videos-pro.json").read_text(encoding="utf-8"))["sujets"])
     with sync_playwright() as pw:
         nav = pw.chromium.launch(args=["--allow-file-access-from-files"])
-        for lg in sys.argv[2:] or list(T):
-            fabriquer(lg, sortie / f"inscription-{lg}.mp4", nav)
+        for sujet in sujets:
+            for lg in VOIX:
+                video = sortie / f"{sujet}-{lg}.mp4"
+                if video.exists():
+                    continue
+                provisoire = sortie / f"{sujet}-{lg}.part.mp4"
+                fabriquer(sujet, lg, provisoire, nav)
+                provisoire.rename(video)
+                subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(video), "-vn", "-c:a", "copy", str(video.with_suffix(".m4a"))], check=True)
+                subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-ss", "1.6", "-i", str(video), "-frames:v", "1", "-vf", "scale=720:1280", "-q:v", "3", str(video.with_suffix(".jpg"))], check=True)
         nav.close()
 
 
