@@ -1,0 +1,101 @@
+{
+ "videos": [
+  {
+   "id": "n02-fr",
+   "n": 2,
+   "compte": "mg",
+   "langue": "fr",
+   "accroche": "Prêt à partir ?",
+   "titre": "Ensemble de valises rigides",
+   "prix": 69.9,
+   "prix_ecrit": "69,90 €",
+   "prix_vu": "23/12/2026",
+   "photo": [
+    360,
+    360
+   ],
+   "valide": false,
+   "duree": 10.0,
+   "video": "tv/essais/n02-fr.mp4",
+   "image": "tv/essais/n02-fr.jpg",
+   "refus": [
+    "La photo est trop petite.",
+    "Il manque le lien direct du produit."
+   ],
+   "prete": false
+  },
+  {
+   "id": "n02-es",
+   "n": 2,
+   "compte": "makcisscapital",
+   "langue": "es",
+   "accroche": "¿Listo para viajar?",
+   "titre": "Juego de maletas rígidas",
+   "prix": 69.9,
+   "prix_ecrit": "69,90 €",
+   "prix_vu": "23/12/2026",
+   "photo": [
+    360,
+    360
+   ],
+   "valide": false,
+   "duree": 10.1,
+   "video": "tv/essais/n02-es.mp4",
+   "image": "tv/essais/n02-es.jpg",
+   "refus": [
+    "La photo est trop petite.",
+    "Il manque le lien direct du produit."
+   ],
+   "prete": false
+  },
+  {
+   "id": "n04-es",
+   "n": 4,
+   "compte": "makcisscapital",
+   "langue": "es",
+   "accroche": "¿Colchón nuevo?",
+   "titre": "Colchón Nalui de 26 cm fabricado en España",
+   "prix": 107.8,
+   "prix_ecrit": "107,80 €",
+   "prix_vu": "23/12/2026",
+   "photo": [
+    360,
+    360
+   ],
+   "valide": false,
+   "duree": 11.6,
+   "video": "tv/essais/n04-es.mp4",
+   "image": "tv/essais/n04-es.jpg",
+   "refus": [
+    "La photo est trop petite.",
+    "Il manque le lien direct du produit."
+   ],
+   "prete": false
+  },
+  {
+   "id": "n05-es",
+   "n": 5,
+   "compte": "makcisscapital",
+   "langue": "es",
+   "accroche": "¿Lo arreglas tú?",
+   "titre": "Juego de destornilladores ATuMan 40 en 1",
+   "prix": 39.99,
+   "prix_ecrit": "39,99 €",
+   "prix_vu": "23/12/2026",
+   "photo": [
+    360,
+    360
+   ],
+   "valide": false,
+   "duree": 11.4,
+   "video": "tv/essais/n05-es.mp4",
+   "image": "tv/essais/n05-es.jpg",
+   "refus": [
+    "La photo est trop petite.",
+    "Il manque le lien direct du produit."
+   ],
+   "prete": false
+  }
+ ],
+ "publiees": []
+}
