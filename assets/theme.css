@@ -863,3 +863,9 @@ button.ligne-prive,a.ligne-prive{cursor:pointer}button.ligne-prive:hover,a.ligne
   .groupes-espace,.page-prive[data-page^="menu-"]:not([hidden]){display:block;columns:2;column-gap:1.3rem}
   .groupes-espace>.groupe-reglages,.page-prive[data-page^="menu-"]>.groupe-reglages{break-inside:avoid;margin-bottom:1.3rem}
 }
+/* Mes portes */
+.porte{display:inline-flex;align-items:center;gap:.7rem;flex:none;min-height:44px;padding:0;border:0;background:none;color:#5B6285;font:inherit;font-weight:700;cursor:pointer}.porte i{position:relative;width:52px;height:32px;border-radius:99px;background:#C3C8DA;transition:background .15s}.porte i::after{content:'';position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(14,20,51,.3);transition:transform .15s}
+.porte[aria-checked="true"]{color:#0B6B4D}.porte[aria-checked="true"] i{background:#138A63}.porte[aria-checked="true"] i::after{transform:translateX(20px)}.porte:disabled{opacity:.6}.porte:focus-visible{outline:3px solid #3341D1;outline-offset:3px;border-radius:8px}
+.entree-portes button:disabled,.porte-fermee{opacity:.55;cursor:not-allowed}.entree-portes small,.porte-fermee small{font-size:.78rem;font-weight:700}
+@media (prefers-reduced-motion:reduce){.porte i,.porte i::after{transition:none}}
+@media (max-width:26rem){.ligne-prive:has(.porte){gap:.6rem;padding-inline:.7rem}.porte{gap:.45rem;font-size:.86rem}.porte i{width:46px;height:28px}.porte i::after{width:22px;height:22px}.porte[aria-checked="true"] i::after{transform:translateX(18px)}}
