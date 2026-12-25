@@ -542,7 +542,8 @@ function afficherConnexion(mode = 'connexion', message, rolePrevu) {
         commerce ? null : h('p', {class: 'entree-phrase'}, 'Connectez-vous : votre compte ouvre directement le bon espace, sur téléphone comme sur ordinateur.'),
         h('ul', {class: 'accueil-garanties'}, h('li', {}, '✓ Vendeurs vérifiés'), h('li', {}, '🔒 Vous payez le vendeur directement'), h('li', {}, '🚚 Livraison confirmée par photo'))),
       h('section', {class: 'accueil-formulaire carte'}, h('h2', {}, mode === 'connexion' ? 'Connexion' : commerce ? 'Ouvrir mon carnet' : 'Créer un compte'), form, h('a', {class: 'bouton', href: 'catalogue.html'}, 'Voir le marché sans compte'),
-        mode === 'connexion' ? h('div', {class: 'entree-portes'}, h('strong', {}, 'Nouveau ? Choisissez votre espace'), h('div', {}, [['client', 'acheteur', 'J’achète'], ['vendeur', 'vendeur', 'Je vends'], ['fournisseur', 'fournisseur', 'Je fournis'], ['usine', 'usine', 'Je fabrique'], ['partenaire', 'partenaire', 'Je collabore'], ['livreur', 'livreur', 'Je livre']].map(([r, e, t]) => h('button', {type: 'button', onclick: () => { afficherConnexion('inscription', null, r); window.scrollTo(0, 0); }}, iconePro(ESPACES[e].ico), h('span', {}, t))))) : null)))));
+        mode === 'connexion' ? h('div', {class: 'entree-portes'}, h('strong', {}, 'Nouveau ? Choisissez votre espace'), h('div', {}, [['client', 'acheteur', 'J’achète'], ['vendeur', 'vendeur', 'Je vends'], ['fournisseur', 'fournisseur', 'Je fournis'], ['usine', 'usine', 'Je fabrique'], ['partenaire', 'partenaire', 'Je collabore'], ['livreur', 'livreur', 'Je livre']].map(([r, e, t]) => h('button', {type: 'button', 'data-porte': r, onclick: () => { afficherConnexion('inscription', null, r); window.scrollTo(0, 0); }}, iconePro(ESPACES[e].ico), h('span', {}, t))))) : null)))));
+  montrerPortes(form, commerce);
   sb.rpc('marche_en_direct').then(({data}) => { if (data && data.total) direct.textContent = Number(data.total).toLocaleString(LOC) + ' achats ouverts dans ' + data.pays + ' pays en ce moment'; }).catch(() => {});
 }
 
@@ -4595,6 +4596,33 @@ function blocTikTok() {
   };
   charger(); return z;
 }
+// Mes portes : le fondateur ouvre ou ferme les nouvelles inscriptions, métier par métier. La base refuse elle-même une inscription à une porte fermée.
+const PORTES = [['client', 'acheteur', 'Acheteurs'], ['vendeur', 'vendeur', 'Vendeurs'], ['fournisseur', 'fournisseur', 'Fournisseurs'], ['usine', 'usine', 'Usines'], ['partenaire', 'partenaire', 'Collaborateurs'], ['livreur', 'livreur', 'Livreurs']];
+function blocPortes() {
+  const z = h('div', {class: 'pile'}, h('p', {class: 'meta'}, 'Chargement…')), msg = h('div');
+  const regler = async (cle, ouvrir) => { const {error} = await sb.rpc('porte_regler', {p_cle: cle, p_ouverte: ouvrir}); msg.replaceChildren(error ? alerte(erreurLisible(error)) : ''); await lire(); };
+  async function lire() {
+    const {data, error} = await sb.rpc('portes_fondateur'); if (error || !data) return z.replaceChildren(alerte(error ? erreurLisible(error) : 'Vos portes ne sont pas encore installées.', 'info'));
+    const P = Object.fromEntries(data.map(p => [p.cle, p])), nb = data.filter(p => p.ouverte).length;
+    z.replaceChildren(msg, h('p', {class: 'aide'}, 'Une porte fermée bloque les nouvelles inscriptions. Les membres déjà inscrits gardent leur accès.'),
+      h('div', {class: 'liste-prive'}, PORTES.filter(([k]) => P[k]).map(([k, e, nom]) => { const p = P[k];
+        const b = h('button', {type: 'button', class: 'porte', role: 'switch', 'aria-checked': String(p.ouverte), 'aria-label': 'Porte des ' + nom.toLowerCase(), onclick: () => { b.disabled = true; regler(k, !p.ouverte); }}, h('span', {}, p.ouverte ? 'Ouverte' : 'Fermée'), h('i', {'aria-hidden': 'true'}));
+        return lignePrive(ESPACES[e].ico, nom, Number(p.membres).toLocaleString(LOC) + (p.membres > 1 ? ' membres' : ' membre'), b); })),
+      h('div', {class: 'actions'}, nb ? h('button', {type: 'button', class: 'bouton', onclick: () => { if (confirm('Fermer toutes les portes ? Personne ne pourra plus s’inscrire. Vos membres gardent leur accès.')) regler('toutes', false); }}, iconePro('cadenas'), 'Tout fermer') : null,
+        nb < data.length ? h('button', {type: 'button', class: 'bouton bouton-plein', onclick: () => { if (confirm('Ouvrir toutes les portes ? Tout le monde pourra s’inscrire.')) regler('toutes', true); }}, iconePro('ok'), 'Tout ouvrir') : null));
+  }
+  lire(); return z;
+}
+// Page d'entrée : une porte fermée se voit tout de suite, avant de remplir quoi que ce soit
+async function montrerPortes(form, commerce) {
+  const {data: P} = await sb.rpc('portes_ouvertes'); if (!P) return;
+  const fermee = r => P[r] === false, zone = document.querySelector('.entree-portes');
+  if (zone) zone.querySelectorAll('button[data-porte]').forEach(b => { if (fermee(b.dataset.porte)) { b.disabled = true; b.append(h('small', {}, 'Fermé')); } });
+  const choix = [...form.querySelectorAll('input[type=radio][name=role]')], ouverts = choix.filter(i => !fermee(i.value));
+  choix.forEach(i => { if (fermee(i.value)) { i.disabled = true; i.closest('label').classList.add('porte-fermee'); i.closest('label').append(h('small', {}, 'Fermé')); } });
+  if (commerce ? fermee('vendeur') : choix.length && !ouverts.length) return form.replaceChildren(alerte('Les inscriptions sont fermées pour le moment. Revenez bientôt.', 'info'), h('button', {type: 'button', class: 'bouton', onclick: () => afficherConnexion()}, 'Se connecter'));
+  const pris = choix.find(i => i.checked); if (pris && pris.disabled) { ouverts[0].checked = true; ouverts[0].dispatchEvent(new Event('change')); }
+}
 function blocGardien() {
   const z = h('div', {class: 'pile'}, h('p', {class: 'meta'}, 'Chargement…')), quand = d => new Date(d).toLocaleString(LOC, {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'});
   const charger = async () => {
@@ -5337,13 +5365,13 @@ const PAGES_PRIVE = [
   ['Agents', 'robot', [
     ['menu-agents', 'Agents', '', []],
     ['les-agents', 'Équipe', 'Six métiers. Chaque agent appartient à un seul.', ['Mes 1000 agents', 'Résultats des agents', 'Missions des agents aujourd’hui', 'L’équipe au travail', 'La chaîne des agents', 'Radars, Académie, Exécution', 'Agents']],
-    ['securite', 'Sécurité', 'Les alertes, les membres et l’historique.', ['Alertes des agents', 'Gardien : sécurité des commandes', 'Centre de contrôle', 'Journal des actions sensibles', 'Sauvegarde de mon compte']],
+    ['securite', 'Sécurité', 'Les alertes, les membres et l’historique.', ['Mes portes', 'Alertes des agents', 'Gardien : sécurité des commandes', 'Centre de contrôle', 'Journal des actions sensibles', 'Sauvegarde de mon compte']],
     ['les-reglages', 'Réglages', 'L’IA, les envois et le savoir des agents.', ['Envois et budget de l’IA', 'IA générative', 'Académie', 'Atelier de construction']]]]];
 // Les écrans qui existent hors de l'espace privé gardent aussi une place fixe
 const ECRANS_PRIVE = {'mes-produits': [['Voir le marché', 'catalogue', 'sac'], ['Ma boutique', 'vendeur', 'boutique']], publications: [['MAKCISS TV', 'tv', 'ecran']], questions: [['Messages', 'messages', 'bulle']],
   gains: [['Commandes', 'commandes', 'colis'], ['Portefeuille', 'portefeuille', 'billet']], 'les-reglages': [['Mon profil', 'profil', 'personne'], ['Mes outils', 'outils', 'engrenage']]};
 // Les mots que l'on tape quand on ne connaît pas le nom exact de la rubrique
-const MOTS_RUBRIQUES = {'Mon entreprise': 'facture devis société document logo', 'Mes finances': 'gagné revenu commission bilan', 'Caisse : tout ce qui passe': 'commande paiement encaisser facture', 'Carte, Apple Pay et Google Pay': 'stripe bancaire paiement', 'Argent': 'iban paypal bizum commission paiement',
+const MOTS_RUBRIQUES = {'Mes portes': 'fermer ouvrir inscription accueillir membres fermeture', 'Mon entreprise': 'facture devis société document logo', 'Mes finances': 'gagné revenu commission bilan', 'Caisse : tout ce qui passe': 'commande paiement encaisser facture', 'Carte, Apple Pay et Google Pay': 'stripe bancaire paiement', 'Argent': 'iban paypal bizum commission paiement',
   'Centre des revenus (sans stock)': 'awin temu tradedoubler travelpayouts printful amazon aliexpress ebay affiliation catalogue', 'Mes plateformes': 'awin temu tradedoubler amazon affiliation', 'Mes réseaux : Facebook et Instagram': 'telegram réseau page', 'Ma vitrine TikTok sur le site': 'lien produit boutique',
   'Produits CJ (vente sans stock)': 'dropshipping fournisseur', 'Mes 1000 agents': 'arrêter urgence stop robot', 'Agents': 'robot', 'Assistance : questions des membres': 'message réponse aide client', 'Prospection : commerces et livraison': 'email entreprise livreur usine fournisseur vendeur',
   'Envois et budget de l’IA': 'email mail coût', 'Sauvegarde de mon compte': 'télécharger données copie', 'Comptes à effacer': 'supprimer suppression', 'Identités à contrôler': 'passeport pièce selfie', 'D’où vient l’argent (pour la banque)': 'justificatif relevé', 'Ventes et publicités': 'réservation annonce whatsapp', 'Journal des actions sensibles': 'historique sécurité'};
@@ -5417,7 +5445,7 @@ async function vuePrive(cible) {
   if (priveMonte && priveMonte.zone.isConnected && Date.now() - priveMonte.le < 3e5) return priveMonte.aller(cible);
   const identites = h('div', {class: 'pile'}), publicites = h('div', {class: 'pile'}), signaux = h('div', {class: 'pile'}), produits = h('div', {class: 'pile'}), academie = h('div', {class: 'pile'}), radar = h('div', {class: 'pile'}), agentsBloc = h('div', {class: 'pile'}), actus = h('div', {class: 'pile'}), alertes = h('div', {class: 'pile'}), brouillons = h('div', {class: 'pile'}), journal = h('div', {class: 'pile'}), rechercheBloc = h('div', {class: 'pile'}), partenaires = h('div', {class: 'pile'}), argentBloc = h('div', {class: 'pile'}), videosBloc = h('div', {class: 'pile'}), ambassadeurs = h('div', {class: 'pile'}), createursBloc = h('div', {class: 'pile'});
   // Chaque partie est une ligne repliée (icône + titre) : on l'ouvre d'un toucher, rien ne se mélange.
-  const ICO_SECTION = {'Porte des revenus': 'billet', 'Comptes à effacer': 'personne', 'Comité : les agents décident': 'robot', 'Ma vitrine TikTok sur le site': 'boutique', 'Tableau du marché': 'trophee', 'Radars, Académie, Exécution': 'boussole', 'La chaîne des agents': 'actualiser', 'Missions des agents aujourd’hui': 'liste', 'Mes 1000 agents': 'robot', 'Résultats des agents': 'trophee', 'Mission 1020 ventes': 'trophee', 'L’équipe au travail': 'robot', 'Envois et budget de l’IA': 'courrier', 'Mes finances': 'billet', 'Carte, Apple Pay et Google Pay': 'carte', 'D’où vient l’argent (pour la banque)': 'bouclier', 'Caisse : tout ce qui passe': 'recu', 'Mon entreprise': 'usine', 'Vers le premier revenu': 'boussole', 'Mes plateformes': 'globe', 'À refaire chaque jour': 'actualiser', 'Vue d’ensemble du marché': 'liste', 'Mes réseaux : Facebook et Instagram': 'pouce', 'Ventes et publicités': 'porte-voix', 'Produits CJ (vente sans stock)': 'colis', 'Ma tournée des commerces': 'repere', 'Radars VIP': 'boussole', 'Ce que les gens cherchent': 'loupe', 'Aides demandées': 'main', 'Matériel confié : trouver l’acheteur': 'loupe', 'Prospection : commerces et livraison': 'courrier', 'Boutiques partenaires (vente sans stock)': 'boutique', 'Affaires du Négociateur': 'bulle', 'Recherches des acheteurs': 'loupe', 'Radar privé': 'boussole',
+  const ICO_SECTION = {'Mes portes': 'cadenas', 'Porte des revenus': 'billet', 'Comptes à effacer': 'personne', 'Comité : les agents décident': 'robot', 'Ma vitrine TikTok sur le site': 'boutique', 'Tableau du marché': 'trophee', 'Radars, Académie, Exécution': 'boussole', 'La chaîne des agents': 'actualiser', 'Missions des agents aujourd’hui': 'liste', 'Mes 1000 agents': 'robot', 'Résultats des agents': 'trophee', 'Mission 1020 ventes': 'trophee', 'L’équipe au travail': 'robot', 'Envois et budget de l’IA': 'courrier', 'Mes finances': 'billet', 'Carte, Apple Pay et Google Pay': 'carte', 'D’où vient l’argent (pour la banque)': 'bouclier', 'Caisse : tout ce qui passe': 'recu', 'Mon entreprise': 'usine', 'Vers le premier revenu': 'boussole', 'Mes plateformes': 'globe', 'À refaire chaque jour': 'actualiser', 'Vue d’ensemble du marché': 'liste', 'Mes réseaux : Facebook et Instagram': 'pouce', 'Ventes et publicités': 'porte-voix', 'Produits CJ (vente sans stock)': 'colis', 'Ma tournée des commerces': 'repere', 'Radars VIP': 'boussole', 'Ce que les gens cherchent': 'loupe', 'Aides demandées': 'main', 'Matériel confié : trouver l’acheteur': 'loupe', 'Prospection : commerces et livraison': 'courrier', 'Boutiques partenaires (vente sans stock)': 'boutique', 'Affaires du Négociateur': 'bulle', 'Recherches des acheteurs': 'loupe', 'Radar privé': 'boussole',
     'Centre de contrôle': 'personne', 'Sauvegarde de mon compte': 'disquette', 'Alertes des agents': 'alerte', 'Agents': 'robot', 'Journal des actions sensibles': 'liste', 'IA générative': 'etincelle', 'Atelier de construction': 'engrenage',
     'Créateurs : produits et vidéos': 'film', 'TikTok automatique': 'musique', 'Règles et monétisation': 'bouclier', 'Vidéos et affiches de l’IA': 'film', 'Textes prêts à poster': 'stylo', 'Académie': 'livre', 'Partenariats': 'accord', 'Ambassadeurs (qui fait venir du monde)': 'porte-voix', 'Actualités': 'globe',
     'Centre des revenus (sans stock)': 'billet', 'Argent': 'carte', 'Identités à contrôler': 'bouclier', 'Confiance des comptes': 'bouclier', 'Entreprises à vérifier': 'usine', 'Assistance : questions des membres': 'bouee', 'Signalements': 'alerte', 'Produits à valider': 'colis', 'Publicités à valider': 'porte-voix', 'Vidéos MAKCISS TV à valider': 'ecran'};
@@ -5594,6 +5622,7 @@ async function vuePrive(cible) {
         const a = h('a', {href: URL.createObjectURL(new Blob([JSON.stringify(data, null, 1)], {type: 'application/json'})), download: 'sauvegarde-makciss-' + new Date().toISOString().slice(0, 10) + '.json'});
         document.body.append(a); a.click(); a.remove();
       }}, 'Télécharger ma sauvegarde'))),
+    ...section('Mes portes', 'alerte', () => blocPortes()),
     ...section('Alertes des agents', 'alerte', alertes),
     ...section('Mes réseaux : Facebook et Instagram', 'argent', () => blocReseaux()),
     ...section('Ventes et publicités', 'argent', () => blocVentes()),
