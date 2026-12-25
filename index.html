@@ -24,7 +24,7 @@
 <link rel="preload" href="assets/polices/atkinson-hyperlegible-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/min/polices.ab39ed0837.css">
 <link rel="stylesheet" href="assets/min/style.79b249be12.css">
-<link rel="stylesheet" href="assets/min/sobre.144a81b2f9.css">
+<link rel="stylesheet" href="assets/min/sobre.8e9a0732d2.css">
 </head>
 <body>
 <a class="lien-evitement" href="#principal">Aller au contenu</a>
@@ -46,7 +46,7 @@
 <section class="heros heros-marche heros-sobre heros-pro">
   <div class="contenu">
     <div>
-      <p class="sur-titre"><svg class="ico-pro" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg> Produits et vendeurs contrôlés</p>
+      <p class="sur-titre"><svg class="ico-pro" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h16l-2-5H6zM6 10v9h12v-9M10 19v-5h4v5"/></svg> Produits de vendeurs partenaires</p>
       <h1>De vrais produits, livrés chez vous.</h1>
       <p class="chapeau">MAKCISS CAPITAL ouvre bientôt à 100 %. Les inscriptions sont ouvertes : venez tester.</p>
       <div class="boutons boutons-heros">
@@ -54,8 +54,8 @@
         <a class="bouton bouton-contour" href="app.html#inscription"><svg class="ico-pro" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0"/></svg> Créer mon compte gratuit</a>
       </div>
       <ul class="heros-faits">
-        <li><svg class="ico-pro" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.6 2.6a2 2 0 0 0-1.4-.6H4a2 2 0 0 0-2 2v7.2a2 2 0 0 0 .6 1.4l8.7 8.7a2.4 2.4 0 0 0 3.4 0l6.6-6.6a2.4 2.4 0 0 0 0-3.4zM7.5 8h.01"/></svg> Prix avec livraison</li>
-        <li><svg class="ico-pro" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 1-15 6.7L3 16M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M3 21v-5h5"/></svg> 14 jours pour changer d’avis</li>
+        <li><svg class="ico-pro" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.6 2.6a2 2 0 0 0-1.4-.6H4a2 2 0 0 0-2 2v7.2a2 2 0 0 0 .6 1.4l8.7 8.7a2.4 2.4 0 0 0 3.4 0l6.6-6.6a2.4 2.4 0 0 0 0-3.4zM7.5 8h.01"/></svg> Prix affiché avant d’acheter</li>
+        <li><svg class="ico-pro" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 6h20v12H2zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM6 12h.01M18 12h.01"/></svg> Paiement chez le vendeur</li>
         <li><svg class="ico-pro" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg> Français, español, English</li>
       </ul>
     </div>
@@ -64,9 +64,19 @@
 
 <section class="section section-produits-accueil">
   <div class="contenu">
-    <h2 class="titre-centre">Les produits de nos partenaires.</h2>
-    <p class="sous-centre">Prix avec livraison. Vous cherchez autre chose ? Dites-le-nous.</p>
+    <h2 class="titre-centre">Produits à réserver ici</h2>
+    <p class="sous-centre"><span>Vous cherchez autre chose ?</span> <a href="je-cherche.html">Dites-le-nous</a></p>
     <div id="vrais-produits" class="grille-publique" data-max="4" aria-live="polite"></div>
+    <p class="boutons boutons-centre"><a class="bouton bouton-plein" href="catalogue.html">Voir tous les produits</a></p>
+  </div>
+</section>
+
+<section class="section" id="chez-partenaires" data-max="4" hidden>
+  <div class="contenu">
+    <p class="meta"><strong>Publicité</strong> · liens d’affilié</p>
+    <h2>Chez nos partenaires</h2>
+    <p class="meta">Ces produits sont vendus par le partenaire, sur son site. MAKCISS CAPITAL peut recevoir une commission.</p><p class="meta">Le prix final est celui affiché chez le vendeur.</p>
+    <div class="grille-publique" aria-live="polite"></div>
     <p class="boutons boutons-centre"><a class="bouton bouton-plein" href="catalogue.html">Voir tous les produits</a></p>
   </div>
 </section>
@@ -74,11 +84,18 @@
 <section class="section section-claire">
   <div class="contenu">
     <h2 class="titre-centre">Comment acheter</h2>
+    <ol class="etapes-pro" data-parcours-achat="partenaire">
+      <li><span class="etape-num">1</span><svg class="ico-pro" viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4"/></svg><strong>Choisissez</strong><span>Regardez les produits et leur prix.</span></li>
+      <li><span class="etape-num">2</span><svg class="ico-pro" viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h16l-2-5H6zM6 10v9h12v-9M10 19v-5h4v5"/></svg><strong>Ouvrez la boutique</strong><span>Le bouton vous mène chez le vendeur, par exemple sur TikTok Shop.</span></li>
+      <li><span class="etape-num">3</span><svg class="ico-pro" viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2M15 18H9M19 18h2a1 1 0 0 0 1-1v-3.6a1 1 0 0 0-.2-.6l-3.5-4.4A1 1 0 0 0 17.5 8H14M7 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM17 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/></svg><strong>Payez et recevez</strong><span>Vous payez sur le site du vendeur. Il livre le colis et répond pour les retours.</span></li>
+    </ol>
+    <div data-parcours-achat="reserver" hidden>
     <ol class="etapes-pro">
       <li><span class="etape-num">1</span><svg class="ico-pro" viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h3l2.5 11h10L21 8H7M10 20a1 1 0 1 0 0-2 1 1 0 0 0 0 2zM18 20a1 1 0 1 0 0-2 1 1 0 0 0 0 2z"/></svg><strong>Réservez</strong><span>Choisissez un produit et donnez votre adresse.</span></li>
       <li><span class="etape-num">2</span><svg class="ico-pro" viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg><strong>Nous confirmons</strong><span>Nous vérifions le stock, puis nous vous disons comment payer.</span></li>
       <li><span class="etape-num">3</span><svg class="ico-pro" viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2M15 18H9M19 18h2a1 1 0 0 0 1-1v-3.6a1 1 0 0 0-.2-.6l-3.5-4.4A1 1 0 0 0 17.5 8H14M7 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM17 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/></svg><strong>Vous recevez</strong><span>Après votre paiement, le colis part. Vous avez 14 jours après réception pour changer d’avis.</span></li>
     </ol>
+    </div>
   </div>
 </section>
 
@@ -137,7 +154,7 @@
   </div>
 </section>
 
-<section class="section section-claire">
+<section class="section section-claire" data-parcours-achat="reserver" hidden>
   <div class="contenu">
     <ul class="garanties">
       <li><svg class="ico-pro" viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg><strong>Membres vérifiés</strong><span>Identité contrôlée avant toute vente.</span></li>
@@ -172,7 +189,7 @@
     <div class="pied-grille">
       <div>
         <a class="logo" href="index.html"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="9" fill="#E0A100"/><path d="M20 33V13" stroke="#0E1638" stroke-width="3.4" stroke-linecap="round"/><path d="M20 21l-8-7M20 17l8-7M20 26l7-5" stroke="#0E1638" stroke-width="3" stroke-linecap="round"/><circle cx="12" cy="14" r="2.6" fill="#0E1638"/><circle cx="28" cy="10" r="2.6" fill="#0E1638"/><circle cx="27" cy="21" r="2.6" fill="#0E1638"/></svg><span>MAKCISS CAPITAL</span></a>
-        <p>Des produits et des vendeurs contrôlés, un prix clair, une livraison suivie.</p>
+        <p>Un prix clair. Vous achetez chez le vendeur, qui livre.</p>
       </div>
       <div>
         <h2>Le marché</h2>
@@ -211,11 +228,11 @@
   </div>
 </footer>
 <script src="assets/min/config.1193e63ce0.js" defer></script><script src="assets/vendor/supabase-2.120.1.js" defer></script><script src="assets/min/exemples.f688cc98d5.js" defer></script>
-<script src="assets/min/langues.6b750409d5.js" defer></script>
+<script src="assets/min/langues.dec5e2f363.js" defer></script>
 
 
 <script src="assets/min/installer.1a844a83e2.js" defer></script>
 <script src="assets/min/guide.ac8b0f3363.js" defer></script>
-<script src="assets/min/site.dfd8c9dbf5.js" defer></script>
+<script src="assets/min/site.b4df1176ba.js" defer></script>
 </body>
 </html>
