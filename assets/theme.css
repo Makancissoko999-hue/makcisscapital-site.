@@ -994,3 +994,4 @@ html:has(.tv-flux){scroll-snap-type:y proximity}
 @media (max-width:23rem){.app-haut:has(.retour-app) .logo{display:none}}
 @media (max-width:59.99rem){.app.espace-proprietaire .app-nav.nav-tele a:not(.nav-plus){color:#5A6485!important}.app.espace-proprietaire .app-nav.nav-tele a[aria-current="page"]{background:#EEF0F6!important;color:#1B2150!important}.app.espace-proprietaire .app-nav.nav-tele a[aria-current="page"] svg{stroke:#1B2150!important}}
 .tv-reglages input[type=search]{width:100%;box-sizing:border-box;min-height:46px;padding:.6rem 1rem;border:1px solid #D9DDEA;border-radius:14px;background:#fff;color:#0E1433;font:inherit}
+.app .cc-onglets a{text-decoration:none}.app .cc-onglets+.raccourcis-marche{margin-top:.8rem}.raccourcis-marche a>span{display:inline-flex;align-items:center}.raccourcis-marche a>span svg{display:block}
