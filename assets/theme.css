@@ -992,3 +992,5 @@ html:has(.tv-flux){scroll-snap-type:y proximity}
 .app .app-nav a.nav-publier{margin-top:.8rem;background:#3341D1!important;color:#fff!important;font-weight:700}.app .app-nav a.nav-publier svg{stroke:#fff!important}
 .tv-barre .tv-onglets{justify-content:flex-start}.tv-onglets a:first-child{margin-left:auto}.tv-onglets a:last-child{margin-right:auto}@media (max-width:30rem){.tv-barre .tv-onglets{gap:0}.tv-barre .tv-onglets a{padding-inline:.55rem!important;font-size:.84rem!important}}
 @media (max-width:23rem){.app-haut:has(.retour-app) .logo{display:none}}
+@media (max-width:59.99rem){.app.espace-proprietaire .app-nav.nav-tele a:not(.nav-plus){color:#5A6485!important}.app.espace-proprietaire .app-nav.nav-tele a[aria-current="page"]{background:#EEF0F6!important;color:#1B2150!important}.app.espace-proprietaire .app-nav.nav-tele a[aria-current="page"] svg{stroke:#1B2150!important}}
+.tv-reglages input[type=search]{width:100%;box-sizing:border-box;min-height:46px;padding:.6rem 1rem;border:1px solid #D9DDEA;border-radius:14px;background:#fff;color:#0E1433;font:inherit}
