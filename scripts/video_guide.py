@@ -50,6 +50,9 @@ def ecrans(nav, g):
     page.goto(f"{SITE}?l={g}#bienvenue/vendeur", wait_until="load")
     page.wait_for_selector(".bv-tel")
     page.wait_for_timeout(2500)
+    noms = page.locator(".bv-langues button").all_inner_texts()
+    if noms != ["Français", "English", "Español"]:
+        raise SystemExit(f"Noms des langues abîmés ({g}) : {noms}")
     for nom, (sel, haut) in CIBLES.items():
         page.evaluate("([s, h]) => { const e = document.querySelector(s); window.scrollTo({top: e.getBoundingClientRect().top + scrollY - h, behavior: 'instant'}); }", [sel, haut])
         page.wait_for_timeout(300)
