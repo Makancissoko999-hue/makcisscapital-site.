@@ -1073,3 +1073,4 @@ dialog.verrou{width:min(94vw,27rem);border:0;border-radius:20px;padding:1.5rem;c
 /* Une page de réglages a son titre au-dessus d'elle, au milieu */
 .tv-haut{max-width:640px;margin-inline:auto}
 @media (min-width:60rem){.profil-barre,.profil-onglets,.profil-zone{max-width:860px}}
+.profil-tv{max-width:640px}.profil-tv p{white-space:pre-line}

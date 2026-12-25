@@ -1884,7 +1884,7 @@ async function compterNotifs() {
   nbNotifs = count || 0; majCloche();
 }
 function majCloche() {
-  document.querySelectorAll('.cloche-nb').forEach(e => { e.textContent = nbNotifs > 99 ? '99+' : nbNotifs; e.hidden = !nbNotifs; });
+  document.querySelectorAll('.cloche-nb:not(.panier-nb):not(.cote-nb)').forEach(e => { e.textContent = nbNotifs > 99 ? '99+' : nbNotifs; e.hidden = !nbNotifs; });
   majIcone();
 }
 let canalNotifs = null;
@@ -6470,10 +6470,10 @@ async function partagerProfil(id, nom) {
 }
 // En haut du profil : à gauche les notifications de ce côté (TV ou boutique), à droite les trois barres
 const TYPES_BOUTIQUE = ['commande', 'livraison', 'produit', 'argent', 'message', 'suivi'];
-const notifsCote = (q, cote) => cote === 'tv' ? q.or('type.in.(video,invitation),lien.like.#tv*') : q.in('type', TYPES_BOUTIQUE).not('lien', 'like', '#tv%');
+const notifsCote = (q, cote) => cote === 'tv' ? q.or('type.in.(video,invitation),lien.like.#tv*,titre.like.*MAKCISS TV*') : q.in('type', TYPES_BOUTIQUE).not('lien', 'like', '#tv%');
 function barreProfil(nom, aMoi, cote) {
   if (!aMoi) return h('div', {class: 'profil-barre'}, h('span'), h('strong', {}, nom), h('span'));
-  const nb = h('span', {class: 'cloche-nb', hidden: true}), t = cote === 'boutique' ? 'Notifications de la boutique' : 'Notifications de la TV';
+  const nb = h('span', {class: 'cloche-nb cote-nb', hidden: true}), t = cote === 'boutique' ? 'Notifications de la boutique' : 'Notifications de la TV';
   notifsCote(sb.from('notifications').select('id', {count: 'exact', head: true}).eq('lu', false), cote).then(({count}) => { if (count) { nb.textContent = count > 99 ? '99+' : count; nb.hidden = false; } });
   return h('div', {class: 'profil-barre'}, h('a', {class: 'profil-rond', href: '#notifications/' + cote, 'aria-label': t, title: t}, iconePro('cloche'), nb), h('strong', {}, nom), h('a', {class: 'profil-rond', href: '#profil/parametres', 'aria-label': 'Paramètres', title: 'Paramètres'}, iconePro('barres')));
 }
