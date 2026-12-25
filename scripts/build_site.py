@@ -219,6 +219,7 @@ def page(fichier, titre, description, corps):
         <h2>Informations</h2>
         <ul>
           <li><a href="mentions-legales.html">Mentions légales</a></li>
+          <li><a href="conditions.html">Règles</a></li>
           <li><a href="confidentialite.html">Confidentialité</a></li>
         </ul>
       </div>
@@ -902,18 +903,51 @@ f"""{tete("Contact", "Le plus rapide pour une affaire : déposer une demande. Po
   </div>
 </section>""")
 
+PAGES["conditions.html"] = ("Règles — MAKCISS CAPITAL",
+"Les règles de la plateforme MAKCISS CAPITAL : commerce, droit, respect, sécurité et suspension.",
+f"""{tete("Les règles", "Elles protègent chaque membre et la plateforme. Version du 25 décembre 2026.")}
+<section class="section section-claire">
+  <div class="contenu prose">
+    <h2>1. Qui nous sommes</h2>
+    <p>MAKCISS CAPITAL est une place de marché fondée par Makan Cissoko, son propriétaire. Elle met en relation des acheteurs, vendeurs, fournisseurs, usines, livreurs et collaborateurs. Contact : <a href="mailto:{EMAIL}">{EMAIL}</a>.</p>
+    <h2>2. Votre compte</h2>
+    <p>Il faut avoir 18 ans et donner de vraies informations. Un compte est personnel : ne le prêtez pas. Pour vendre, fournir ou livrer, une pièce d’identité est demandée.</p>
+    <h2>3. Les règles du commerce</h2>
+    <p>La vente se fait entre l’acheteur et le vendeur. L’acheteur paie le vendeur directement : MAKCISS CAPITAL ne garde pas l’argent des clients. Le prix, les frais de livraison et le délai sont affichés avant la commande. La commission est affichée avant la vente et vient seulement d’une vente réelle.</p>
+    <p>Le vendeur répond de son produit : droit de le vendre, sécurité, description exacte, envoi, factures, impôts et garanties prévues par la loi. Une publicité ou un lien qui rapporte une commission doit le dire clairement.</p>
+    <h2>4. Les droits de l’acheteur</h2>
+    <p>Ces règles ne retirent aucun droit donné par la loi. Dans l’Union européenne, un consommateur qui achète à distance à un professionnel a en général 14 jours pour changer d’avis, avec des exceptions, et une garantie légale de conformité.</p>
+    <h2>5. Ce qui est interdit</h2>
+    <p>Arnaque, faux avis, faux compte, contrefaçon, produit volé ou interdit par la loi, insulte, menace, discrimination, envoi en masse, vol de données, et toute tentative de contourner la sécurité ou une décision de suspension.</p>
+    <h2>6. Robots, IA et accès technique (API)</h2>
+    <p>Un robot, une IA extérieure ou un programme n’entre pas sans accord écrit. Un accès autorisé est personnel, limité à une mission, et peut être retiré. Il est interdit de copier le catalogue ou les données des membres. Les moteurs de recherche peuvent lire les pages publiques. Les réseaux et boutiques reliés gardent aussi leurs propres règles.</p>
+    <h2>7. Livreurs et collaborateurs</h2>
+    <p>Le livreur garde le colis en sécurité, donne une preuve de livraison et possède les papiers et assurances demandés par la loi. Le collaborateur dit qu’il gagne une commission et ne fait aucune fausse promesse. Ils travaillent de façon indépendante ; un contrat signé peut ajouter des conditions précises.</p>
+    <h2>8. Vos contenus et les nôtres</h2>
+    <p>Vos photos, textes et vidéos restent à vous. Vous nous autorisez à les montrer sur la plateforme et dans sa publicité tant qu’ils sont publiés ; vous pouvez les retirer. Le nom, le logo, les textes et le programme de MAKCISS CAPITAL ne peuvent pas être copiés sans accord écrit.</p>
+    <h2>9. Si une limite est dépassée</h2>
+    <p>Selon la gravité : avertissement, points retirés, contenu retiré, compte suspendu. Des programmes signalent des doutes, mais une personne décide. Vous pouvez demander la raison et contester à <a href="mailto:{EMAIL}">{EMAIL}</a>. Une autre personne ne doit pas être mise en danger : en cas de danger grave, le compte peut être suspendu tout de suite.</p>
+    <h2>10. Ce que nous faisons, et nos limites</h2>
+    <p>Nous faisons notre travail avec soin, nous protégeons vos données et nous traitons les signalements. Nous ne promettons ni ventes ni revenus, et le service peut s’arrêter pour une réparation. Rien ici ne limite une responsabilité que la loi interdit de limiter.</p>
+    <h2>11. Désaccord et loi</h2>
+    <p>Écrivez-nous d’abord : nous cherchons une solution. La loi espagnole s’applique. Un consommateur garde la protection de la loi de son pays et peut saisir le tribunal de son domicile.</p>
+    <h2>12. Changement des règles</h2>
+    <p>Si les règles changent, la nouvelle version vous est montrée et vous devez l’accepter avant de continuer. Vous pouvez refuser et fermer votre compte. Vos données : <a href="confidentialite.html">Confidentialité</a>.</p>
+  </div>
+</section>""")
+
 PAGES["mentions-legales.html"] = ("Mentions légales — MAKCISS CAPITAL",
 "Mentions légales du site MAKCISS CAPITAL.",
 f"""{tete("Mentions légales", "Informations sur l’éditeur et l’hébergement du site.")}
 <section class="section section-claire">
   <div class="contenu prose">
     <h2>Éditeur</h2>
-    <p>MAKCISS CAPITAL, nom commercial. Contact : <a href="mailto:{EMAIL}">{EMAIL}</a>.</p>
+    <p>MAKCISS CAPITAL, nom commercial. Fondateur et propriétaire : Makan Cissoko. Contact : <a href="mailto:{EMAIL}">{EMAIL}</a>.</p>
     <p>L’identité complète du titulaire, son adresse et son numéro d’identification fiscale seront publiés ici dès l’immatriculation de l’activité.</p>
     <h2>Hébergement</h2>
     <p>Site hébergé par GitHub Pages (GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis). Application et données des membres hébergées par Supabase, région Union européenne. </p>
     <h2>Propriété</h2>
-    <p>Les textes, illustrations et le logo de ce site sont la propriété de MAKCISS CAPITAL, sauf mention contraire.</p>
+    <p>Les textes, illustrations et le logo de ce site sont la propriété de Makan Cissoko, fondateur de MAKCISS CAPITAL, sauf mention contraire. © 2026 Makan Cissoko. Reproduction interdite sans accord écrit. Les outils libres utilisés gardent leur propre licence.</p>
   </div>
 </section>""")
 
@@ -932,6 +966,7 @@ f"""{tete("Confidentialité", "Ce que nous collectons, pourquoi, combien de temp
     <p>Pour la vérification d’identité, obligatoire pour vendre, fournir ou livrer (un acheteur donne seulement sa date de naissance, il faut avoir 18 ans) : date de naissance, pays, type de pièce (passeport, carte d’identité, permis de conduire ou titre de séjour), nom écrit sur la pièce, photo du devant et du dos de la pièce, et un selfie avec la pièce.</p>
     <p>Pendant l’utilisation : produits publiés et leurs photos, commandes, adresses de livraison, messages, photos, documents et messages vocaux échangés, preuves de livraison. Les appels audio passent directement entre les deux appareils : ils ne sont ni enregistrés ni stockés ; seule leur durée est notée dans la conversation.</p>
     <p>La position du téléphone, seulement si vous l’autorisez : elle sert à la livraison. Vous pouvez la refuser ou la couper dans les réglages du téléphone.</p>
+    <p>Pour protéger les membres, chaque compte a une note de confiance sur 100. Elle vient de faits : email confirmé, pièce vérifiée, téléphone unique, commandes, avis, signalements, envois en masse (nous comptons les textes identiques, sans les montrer). Nous notons aussi le type d’appareil et si l’application est installée. Aucun compte n’est suspendu par un programme : une personne décide. Vous pouvez demander votre note, la faire corriger ou la contester.</p>
     <h2>Pourquoi</h2>
     <p>Faire fonctionner le marché (catalogue, commandes, messagerie, livraison) et empêcher les fraudes : chaque membre est une vraie personne, identifiée par une pièce officielle. Base légale : l’exécution du service que vous demandez en créant un compte, et notre intérêt légitime à protéger les membres contre les escroqueries.</p>
     <h2>Où et combien de temps</h2>

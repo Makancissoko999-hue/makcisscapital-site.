@@ -1,0 +1,64 @@
+name: École des agents
+
+# 200 élèves apprennent et passent un examen chaque jour, avec une IA libre qui tourne ici : aucun abonnement.
+on:
+  schedule:
+    - cron: "37 */4 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["scripts/ecole.mjs", ".github/workflows/ecole.yml"]
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: ecole
+  cancel-in-progress: false
+
+jobs:
+  ecole:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    # Deux salles de classe en même temps
+    strategy:
+      fail-fast: false
+      matrix:
+        salle: [1, 2]
+    steps:
+      - name: Arrêt d'urgence ?
+        id: marche
+        run: |
+          r=$(curl -fsS --retry 3 -X POST -H "apikey: sb_publishable_SpeotWapYAw7NnPf1fwngw_2QrM_8Ei" -H "Content-Type: application/json" -d '{}' https://enwpmycfpbuavyvihiov.supabase.co/rest/v1/rpc/agents_autorises || echo inconnu)
+          [ "$r" = "true" ] && echo "oui=1" >> "$GITHUB_OUTPUT" || true
+      - uses: actions/checkout@v4
+        if: steps.marche.outputs.oui == '1'
+      - uses: actions/cache@v4
+        if: steps.marche.outputs.oui == '1'
+        id: ia
+        with:
+          path: ia
+          key: qwen3vl-8b-q4-1
+      - name: IA libre (Qwen3-VL 8B, Apache 2.0)
+        if: steps.marche.outputs.oui == '1' && steps.ia.outputs.cache-hit != 'true'
+        env: {GH_TOKEN: "${{ github.token }}"}
+        run: |
+          mkdir -p ia/bin && cd ia
+          # dernière version qui contient bien le programme pour processeur Linux
+          U=$(gh api 'repos/ggml-org/llama.cpp/releases?per_page=15' --jq '[.[].assets[]|select(.name|test("ubuntu(-[0-9.]+)?-x64(-cpu)?\\.(tar\\.gz|zip)$|ubuntu-cpu-x64"))|.browser_download_url][0] // ""')
+          [ -n "$U" ] || { gh api 'repos/ggml-org/llama.cpp/releases?per_page=2' --jq '.[].assets[].name' | grep -i -E "ubuntu|linux"; exit 1; }
+          echo "$U"; curl -fsSL --retry 4 -o l "$U"; case "$U" in *.zip) unzip -q l -d bin;; *) tar xzf l -C bin;; esac; rm -f l
+          H=https://huggingface.co/Qwen/Qwen3-VL-8B-Instruct-GGUF/resolve/main
+          curl -fsSL --retry 4 -o m.gguf $H/Qwen3VL-8B-Instruct-Q4_K_M.gguf
+          curl -fsSL --retry 4 -o v.gguf $H/mmproj-Qwen3VL-8B-Instruct-F16.gguf
+          ls -la . ; find bin -name "llama-server"
+      - name: Faire la classe
+        if: steps.marche.outputs.oui == '1'
+        env: {MINUTES: "150", SALLE: "${{ matrix.salle }}"}
+        run: |
+          S=$(find ia/bin -name llama-server | head -1); chmod +x "$S"; export LD_LIBRARY_PATH=$(dirname "$S")
+          "$S" -m ia/m.gguf -c 8192 -np 1 -t $(nproc) --host 127.0.0.1 --port 8080 > /tmp/ia.log 2>&1 &
+          for i in $(seq 1 90); do curl -fs http://127.0.0.1:8080/health > /dev/null && break; sleep 2; done
+          sleep $(( (SALLE - 1) * 6 ))
+          node scripts/ecole.mjs || { tail -30 /tmp/ia.log; exit 1; }

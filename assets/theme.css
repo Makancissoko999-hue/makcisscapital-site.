@@ -869,3 +869,32 @@ button.ligne-prive,a.ligne-prive{cursor:pointer}button.ligne-prive:hover,a.ligne
 .entree-portes button:disabled,.porte-fermee{opacity:.55;cursor:not-allowed}.entree-portes small,.porte-fermee small{font-size:.78rem;font-weight:700}
 @media (prefers-reduced-motion:reduce){.porte i,.porte i::after{transition:none}}
 @media (max-width:26rem){.ligne-prive:has(.porte){gap:.6rem;padding-inline:.7rem}.porte{gap:.45rem;font-size:.86rem}.porte i{width:46px;height:28px}.porte i::after{width:22px;height:22px}.porte[aria-checked="true"] i::after{transform:translateX(18px)}}
+/* Mot de passe, surveillance, école, règles */
+dialog.verrou{width:min(94vw,27rem);border:0;border-radius:20px;padding:1.5rem;color:#0E1433}dialog.verrou::backdrop{background:rgba(14,20,51,.55)}dialog.verrou h2{margin:0;font-size:1.3rem}dialog.verrou input{width:100%}
+.liste-suivi{background:#fff;border:1px solid #E3E6F0;border-radius:16px;overflow:hidden}.liste-suivi>*{border-bottom:1px solid #E3E6F0}.liste-suivi>*:last-child{border-bottom:0}
+.membre-suivi{margin:0;padding:0 1rem;border-radius:0;box-shadow:none;background:none}.membre-suivi>summary{display:flex;align-items:center;justify-content:space-between;gap:1rem;min-height:60px;padding:.7rem 0;cursor:pointer;list-style:none}.membre-suivi>summary::-webkit-details-marker{display:none}.membre-suivi>summary~*{margin-bottom:1rem}.membre-suivi>summary:focus-visible{outline:3px solid #3341D1;outline-offset:2px;border-radius:8px}
+.membre-nom{display:grid;gap:.15rem;min-width:0;overflow-wrap:anywhere}.membre-note{display:grid;gap:.25rem;justify-items:end;flex:none}.membre-note b{font-variant-numeric:tabular-nums}.perte{color:#A32A1E;font-weight:700}
+.jauge{display:block;width:84px;height:6px;border-radius:9px;background:#E3E6F0;overflow:hidden}.jauge i{display:block;height:100%;background:#3341D1}.jauge.haut i{background:#138A63}.jauge.bas i{background:#C2410C}
+.fiche-faits{display:grid;grid-template-columns:1fr auto;gap:.45rem 1rem;margin:0}.fiche-faits dt{color:#5B6285}.fiche-faits dd{margin:0;font-weight:700;text-align:right}
+.constat{padding:.9rem;border-radius:12px;background:#FFF6E5}.constat p{margin:0 0 .6rem}.constat-confirme{background:#FDECEA}.constat-confirme p{margin:0}.agent-suivi{display:grid;gap:.2rem;padding:.8rem 1rem}.filtres-suivi{display:flex;flex-wrap:wrap;gap:.5rem}
+.niveaux-ecole{display:grid;grid-template-columns:repeat(4,1fr);gap:.6rem;list-style:none;margin:0;padding:0}.niveaux-ecole li{display:grid;gap:.1rem;padding:.8rem;background:#fff;border:1px solid #E3E6F0;border-radius:14px}.niveaux-ecole b{font-size:1.4rem}
+.page-regles{max-width:40rem;margin:0 auto;padding-block:1.5rem}.page-regles h1{margin:0;font-size:1.7rem}.regles-liste{display:grid;gap:.7rem;list-style:none;margin:0;padding:0}.regles-liste li{display:flex;gap:.6rem;align-items:flex-start}.regles-liste svg{flex:none;margin-top:.15rem;color:#138A63}.regles-case{display:flex!important;gap:.7rem;align-items:center;min-height:48px;font-weight:700}.regles-case input{width:24px;height:24px;flex:none}
+@media (max-width:40rem){.niveaux-ecole{grid-template-columns:1fr 1fr}}
+/* MAKCISS TV : onglets, page de chaque membre, abonnés */
+.tv-onglets{display:flex;gap:1.4rem;justify-content:center;margin:0 0 1rem;border-bottom:1px solid #E3E6F0}.tv-onglets a{padding:.8rem .2rem;min-height:44px;font-weight:700;color:#5B6285;text-decoration:none;border-bottom:3px solid transparent}.tv-onglets a[aria-current]{color:#0E1433;border-color:#3341D1}
+.tv-profil{display:grid;grid-template-columns:auto 1fr;gap:.8rem 1rem;align-items:center;width:min(100%,440px);margin:0 auto 1.2rem}.tv-profil>:nth-child(n+3){grid-column:1/-1}.tv-profil h2{margin:0;font-size:1.25rem;overflow-wrap:anywhere}.tv-profil p{margin:0}.tv-portrait{display:grid;place-items:center;width:64px;height:64px;border-radius:50%;background:#0E1433;color:#fff;font-size:1.6rem;font-weight:800}
+.tv-compte{display:flex;flex-wrap:wrap;gap:.4rem 1.2rem}.tv-compte strong{font-size:1.1rem}
+.tv-suivre{min-height:36px;padding:.35rem .9rem;border:0;border-radius:999px;background:#3341D1;color:#fff;font:inherit;font-size:.9rem;font-weight:700;cursor:pointer}.tv-suivre.suivi{background:#fff;color:#0E1433;box-shadow:inset 0 0 0 1px #C9CEE3}.tv-profil .tv-suivre{min-height:44px;padding-inline:1.4rem}
+.tv-auteur{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem .7rem}.tv-auteur a{color:#fff;font-weight:800;text-decoration:none;overflow-wrap:anywhere}.tv-etat{color:#fff!important}
+/* Une vidéo de membre : la colonne à droite réunit aimer, commenter, partager, son et signaler */
+.tv-membre .tv-actions{gap:1rem;right:.45rem;bottom:1.1rem;z-index:2}.tv-action{display:grid;justify-items:center;gap:.1rem;min-width:52px;min-height:48px;padding:0;border:0;background:none;color:#fff;font:inherit;cursor:pointer;filter:drop-shadow(0 1px 3px rgba(0,0,0,.6))}.tv-action svg{display:block}.tv-nb{font-size:.75rem;font-weight:700}.tv-action.aime .tv-dessin{color:#FF4D6A}
+.tv-portrait.petit{width:46px;height:46px;font-size:1.15rem;border:2px solid #fff;text-decoration:none}.tv-action:focus-visible,.tv-portrait:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.tv-membre .tv-infos{right:0;padding:4rem 4.8rem 1.1rem 1rem}.tv-membre .tv-vues{color:#E8EAF5;font-size:.8rem;margin:0}
+.tv-eclat{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;color:#fff;opacity:0}.tv-eclat svg{width:110px;height:110px}.tv-eclat.vu{animation:tv-eclat .7s ease-out}@keyframes tv-eclat{0%{opacity:0;transform:scale(.6)}25%{opacity:1;transform:scale(1.05)}70%{opacity:1;transform:scale(1)}100%{opacity:0}}
+.lien-bouton{border:0;background:none;color:#A32A1E;font:inherit;font-weight:700;text-decoration:underline;min-height:44px;cursor:pointer}
+html:has(.tv-flux){scroll-snap-type:y proximity}
+@media (max-width:40rem){.tv-flux{gap:.5rem;margin-inline:calc(50% - 50vw)}.tv-flux .tv-carte{width:100%;border-radius:0;aspect-ratio:auto;height:calc(100dvh - 140px);max-height:none;box-shadow:none}.tv-flux>.vide,.tv-flux>.alerte{margin-inline:1rem}}
+@media (prefers-reduced-motion:reduce){.tv-eclat.vu{animation:none}html:has(.tv-flux){scroll-snap-type:none}}
+.tv-onglets{position:sticky;top:0;z-index:5;background:#fff}
+@media (max-width:40rem){.tv-onglets{top:56px;margin-inline:calc(50% - 50vw);margin-bottom:0}.tv-flux .tv-carte{height:calc(100dvh - 190px);scroll-margin-top:106px;scroll-snap-align:start}}
+.regles-liste svg{width:22px;height:22px}
