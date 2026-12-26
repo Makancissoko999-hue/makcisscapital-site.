@@ -28,11 +28,12 @@ jobs:
   ecole:
     runs-on: ubuntu-24.04
     timeout-minutes: 180
-    # Deux salles de classe en même temps
+    # Six salles de classe en même temps : trois fois plus d'étude (gratuit, dépôt public).
+    # La distribution des tâches est protégée par un verrou côté base : aucune collision entre salles.
     strategy:
       fail-fast: false
       matrix:
-        salle: [1, 2]
+        salle: [1, 2, 3, 4, 5, 6]
     steps:
       - name: Arrêt d'urgence ?
         id: marche
