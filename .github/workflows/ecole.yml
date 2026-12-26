@@ -6,6 +6,11 @@ on:
   schedule:
     - cron: "*/30 * * * *"
   workflow_dispatch:
+    inputs:
+      minutes:
+        description: "Duree d'une classe en minutes (mets 3 pour une tournee de test rapide)"
+        default: "150"
+        required: false
   push:
     branches: [main]
     paths: ["scripts/ecole.mjs", "scripts/bibliotheque.mjs", ".github/workflows/ecole.yml"]
@@ -61,7 +66,7 @@ jobs:
           ls -la . ; find bin -name "llama-server"
       - name: Faire la classe
         if: steps.marche.outputs.oui == '1'
-        env: {MINUTES: "150", SALLE: "${{ matrix.salle }}"}
+        env: {MINUTES: "${{ inputs.minutes || '150' }}", SALLE: "${{ matrix.salle }}"}
         run: |
           S=$(find ia/bin -name llama-server | head -1); chmod +x "$S"; export LD_LIBRARY_PATH=$(dirname "$S")
           "$S" -m ia/m.gguf -c 8192 -np 1 -t $(nproc) --host 127.0.0.1 --port 8080 > /tmp/ia.log 2>&1 &
