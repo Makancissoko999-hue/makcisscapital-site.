@@ -1,5 +1,5 @@
 {
- "le": "2026-12-26T09:03:24+00:00",
+ "le": "2026-12-26T20:05:05+00:00",
  "marches": [
   {
    "n": 161,
@@ -322,35 +322,6 @@
   },
   {
    "n": 41,
-   "p": "DEU",
-   "s": "Machines et équipements",
-   "es": "Alemania",
-   "ex": [
-    {
-     "titre": "Allemagne – Machines pour le traitement thermique de gaz – AZV Hersfeld-Rotenburg: Lieferung und Installation einer Schwachgasbehandlung zur Behandlung von schwachmethanhaltigem Deponiegas",
-     "date_limite": "2027-02-15"
-    },
-    {
-     "titre": "Allemagne – Machines de terrassement et d'excavation et pièces détachées – Ökologischer Ausbau Daxberg Los II - Gewässerausbau und Vorlandgestaltung",
-     "date_limite": "2027-02-02"
-    },
-    {
-     "titre": "Allemagne – Matériel électrique à usage spécifique – Schadstoffbehandlung in Raumluft",
-     "date_limite": null
-    },
-    {
-     "titre": "Allemagne – Trépans industriels – Reallabor Rheinland - Erkundungsbohrung Weisweiler R1 – Ausschreibung zur Lieferung von Bohrmeißeln einschließlich technischer Beratung und Unterstützung",
-     "date_limite": "2027-01-18"
-    },
-    {
-     "titre": "Allemagne – Machines à imprimer – Rollendrucksysteme und Schneidemaschine, DVZ LfSt",
-     "date_limite": "2027-01-25"
-    }
-   ],
-   "fr": "Allemagne"
-  },
-  {
-   "n": 41,
    "p": "CAN",
    "s": "Maison et mobilier",
    "es": "Canadá",
@@ -377,6 +348,35 @@
     }
    ],
    "fr": "Canada"
+  },
+  {
+   "n": 41,
+   "p": "DEU",
+   "s": "Machines et équipements",
+   "es": "Alemania",
+   "ex": [
+    {
+     "titre": "Allemagne – Machines pour le traitement thermique de gaz – AZV Hersfeld-Rotenburg: Lieferung und Installation einer Schwachgasbehandlung zur Behandlung von schwachmethanhaltigem Deponiegas",
+     "date_limite": "2027-02-15"
+    },
+    {
+     "titre": "Allemagne – Machines de terrassement et d'excavation et pièces détachées – Ökologischer Ausbau Daxberg Los II - Gewässerausbau und Vorlandgestaltung",
+     "date_limite": "2027-02-02"
+    },
+    {
+     "titre": "Allemagne – Matériel électrique à usage spécifique – Schadstoffbehandlung in Raumluft",
+     "date_limite": null
+    },
+    {
+     "titre": "Allemagne – Trépans industriels – Reallabor Rheinland - Erkundungsbohrung Weisweiler R1 – Ausschreibung zur Lieferung von Bohrmeißeln einschließlich technischer Beratung und Unterstützung",
+     "date_limite": "2027-01-18"
+    },
+    {
+     "titre": "Allemagne – Machines à imprimer – Rollendrucksysteme und Schneidemaschine, DVZ LfSt",
+     "date_limite": "2027-01-25"
+    }
+   ],
+   "fr": "Allemagne"
   },
   {
    "n": 39,
@@ -641,35 +641,6 @@
   },
   {
    "n": 25,
-   "p": "CZE",
-   "s": "Automobile et pièces",
-   "es": "Chequia",
-   "ex": [
-    {
-     "titre": "Tchéquie – Pièces détachées pour locomotives ou matériel ferroviaire roulant, équipement de commande et de contrôle du trafic ferroviaire – Systém ETCS pro drážní vozidla řady 845 - GWTR – provoz Šumava",
-     "date_limite": null
-    },
-    {
-     "titre": "Tchéquie – Pièces détachées pour locomotives ou matériel ferroviaire roulant, équipement de commande et de contrôle du trafic ferroviaire – Systém ETCS pro drážní vozidla řady 841 - GWTR – provoz Šumava",
-     "date_limite": null
-    },
-    {
-     "titre": "Tchéquie – Véhicules à usage spécial – Komunální čistící vůz",
-     "date_limite": "2027-01-08"
-    },
-    {
-     "titre": "Tchéquie – Pièces détachées pour locomotives ou matériel ferroviaire roulant, équipement de commande et de contrôle du trafic ferroviaire – Systém ETCS pro drážní vozidla řady 818 - GWTR – provoz Šumava",
-     "date_limite": null
-    },
-    {
-     "titre": "Tchéquie – Voitures de police – DAR – Automobil účelový speciální výjezdový pro OSDP KŘP Ostrava",
-     "date_limite": "2027-01-26"
-    }
-   ],
-   "fr": "Tchéquie"
-  },
-  {
-   "n": 25,
    "p": "DEU",
    "s": "Matériaux de construction",
    "es": "Alemania",
@@ -696,6 +667,35 @@
     }
    ],
    "fr": "Allemagne"
+  },
+  {
+   "n": 25,
+   "p": "CZE",
+   "s": "Automobile et pièces",
+   "es": "Chequia",
+   "ex": [
+    {
+     "titre": "Tchéquie – Pièces détachées pour locomotives ou matériel ferroviaire roulant, équipement de commande et de contrôle du trafic ferroviaire – Systém ETCS pro drážní vozidla řady 845 - GWTR – provoz Šumava",
+     "date_limite": null
+    },
+    {
+     "titre": "Tchéquie – Pièces détachées pour locomotives ou matériel ferroviaire roulant, équipement de commande et de contrôle du trafic ferroviaire – Systém ETCS pro drážní vozidla řady 841 - GWTR – provoz Šumava",
+     "date_limite": null
+    },
+    {
+     "titre": "Tchéquie – Véhicules à usage spécial – Komunální čistící vůz",
+     "date_limite": "2027-01-08"
+    },
+    {
+     "titre": "Tchéquie – Pièces détachées pour locomotives ou matériel ferroviaire roulant, équipement de commande et de contrôle du trafic ferroviaire – Systém ETCS pro drážní vozidla řady 818 - GWTR – provoz Šumava",
+     "date_limite": null
+    },
+    {
+     "titre": "Tchéquie – Voitures de police – DAR – Automobil účelový speciální výjezdový pro OSDP KŘP Ostrava",
+     "date_limite": "2027-01-26"
+    }
+   ],
+   "fr": "Tchéquie"
   },
   {
    "n": 24,
@@ -757,148 +757,32 @@
   },
   {
    "n": 22,
-   "p": "ROU",
-   "s": "Agroalimentaire",
-   "es": "Rumanía",
+   "p": "BGR",
+   "s": "Électronique",
+   "es": "Bulgaria",
    "ex": [
     {
-     "titre": "Roumanie – Eau minérale gazeuse – Furnizare produse cu termen lung de conservare, respectiv: apă minerală naturală, băuturi răcoritoare, sucuri naturale, uleiuri, ceai natural, cafea, vin DOC, compoturi",
-     "date_limite": "2027-01-28"
+     "titre": "Bulgarie – Papier pour xérographie – Доставка на копирна хартия за нуждите на органите на изпълнителната власт и техните администрации",
+     "date_limite": "2027-02-09"
     },
     {
-     "titre": "Roumanie – Pâtisserie et gâteaux – Furnizare produse de patiserie si cofetărie",
-     "date_limite": "2027-01-27"
-    },
-    {
-     "titre": "Roumanie – Produits de l'élevage, viande et produits à base de viande – Acord-cadru furnizare carne si preparate din carne",
-     "date_limite": "2027-01-28"
-    },
-    {
-     "titre": "Roumanie – Produits alimentaires, boissons, tabac et produits connexes – “Alimente – 2 loturi : ‘’carne si produse din carne de porc si vita , produse alimentare ambalate “: Lotul 1 : Carne si produse din carne de porc s",
-     "date_limite": "2027-01-25"
-    },
-    {
-     "titre": "Roumanie – Eau minérale – Acord-cadru de furnizare apă minerală naturală, natural carbogazoasă și plată",
-     "date_limite": "2027-01-27"
-    }
-   ],
-   "fr": "Roumanie"
-  },
-  {
-   "n": 22,
-   "p": "BEL",
-   "s": "Automobile et pièces",
-   "es": "Bélgica",
-   "ex": [
-    {
-     "titre": "Belgique – Balayeuses – Aankoop veegwagen met inhoud 5m³",
-     "date_limite": "2027-01-28"
-    },
-    {
-     "titre": "Belgique – Conteneurs et poubelles de déchets – Marché public ayant pour objet la fourniture, le placement et la maintenance de conteneurs enterrés et hors-sol destinés à la collecte de déchets ménagers en points d’appor",
-     "date_limite": "2027-01-25"
-    },
-    {
-     "titre": "Belgique – Véhicules à moteur servant au transport de marchandises – Levering en onderhoud van elektrische vrachtwagens",
-     "date_limite": null
-    },
-    {
-     "titre": "Belgique – Conteneurs mobiles à usage spécifique – Marché public relatif à l'acquisition, la livraison et l'installation de modules cellulaires préfabriqués et sécurisés destinés à la Zone de Police de Huy",
-     "date_limite": "2027-01-26"
-    },
-    {
-     "titre": "Belgique – Cycles à moteur auxiliaire – QMMO26-4490: Raamovereenkomst voor de levering van gepersonaliseerde elektrische dames- en herenfietsen én voor de levering van fietsonderdelen",
-     "date_limite": null
-    }
-   ],
-   "fr": "Belgique"
-  },
-  {
-   "n": 22,
-   "p": "FRA",
-   "s": "Agroalimentaire",
-   "es": "Francia",
-   "ex": [
-    {
-     "titre": "France – Produits surgelés – Fourniture de produits surgelés, à l'exception des poissons",
-     "date_limite": "2027-01-28"
-    },
-    {
-     "titre": "France – Pain – Fourniture de pains et viennoiseries issus de l'agriculture biologique pour la Caisse des écoles du 19e",
-     "date_limite": "2027-01-28"
-    },
-    {
-     "titre": "France – Produits alimentaires divers – Fourniture de produits alimentaires au profit des établissements pénitentiaires de l’Île de La Réunion",
-     "date_limite": "2027-02-22"
-    },
-    {
-     "titre": "France – Produits alimentaires divers – Fourniture de denrées alimentaires et ingrédients nécessaires à la réalisation des repas et prestations d’assistance technique pour le restaurant communal de la Commune d’Eyragues ",
-     "date_limite": "2027-01-19"
-    },
-    {
-     "titre": "France – Repas pour écoles – ACHAT ET LIVRAISON DE DENREES ALIMENTAIRES 2027 - COMMUNE DE SAINTE-ROSE",
+     "titre": "Bulgarie – Matériel et fournitures informatiques – „Доставка на нови мултифункционални устройства, принтери и скенери, периферия и компоненти за компютри и мрежово оборудване, за нуждите на ТУ-София и изнесените звена“",
      "date_limite": "2027-01-22"
-    }
-   ],
-   "fr": "France"
-  },
-  {
-   "n": 22,
-   "p": "SWE",
-   "s": "Électronique",
-   "es": "Suecia",
-   "ex": [
-    {
-     "titre": "Suède – Matériel informatique – Datacenter",
-     "date_limite": "2027-01-25"
     },
     {
-     "titre": "Suède – Matériel informatique – Backuplösning 2026",
-     "date_limite": "2027-01-27"
+     "titre": "Bulgarie – Fournitures de bureau – Доставка на канцеларски материали и принадлежности за Столична община и направление \"Градско планиране и развитие\"",
+     "date_limite": "2027-01-20"
     },
     {
-     "titre": "Suède – Serveurs informatiques – Upphandling Servrar och datalagring",
-     "date_limite": "2027-02-01"
+     "titre": "Bulgarie – Machines, fournitures et équipement de bureau divers – „Доставки на хартия и хартиени изделия, канцеларски материали и принадлежности за офиса, за нуждите на община Пловдив и звената на общинска бюджетна издръ",
+     "date_limite": "2027-01-22"
     },
     {
-     "titre": "Suède – Avertisseurs d'effraction et d'incendie – Avseende drift- service och support samt in-stallation av passagekontroll, inbrottslarm, brandvarning och brandlarm till Trafikverkets byggnader och anläggningar",
+     "titre": "Bulgarie – Système de distribution – Доставка на комплектни разпределителни устройства в газова изолационна среда с обявено напрежение 24kV и въздушно изолирана шинна система с обявен работен ток 1250А за изграждане на н",
      "date_limite": null
-    },
-    {
-     "titre": "Suède – Chargeurs – Portabla laddstolpar (beställning inkom 260226)",
-     "date_limite": "2027-02-02"
     }
    ],
-   "fr": "Suède"
-  },
-  {
-   "n": 22,
-   "p": "LTU",
-   "s": "Électronique",
-   "es": "Lituania",
-   "ex": [
-    {
-     "titre": "Lituanie – Systèmes d'information et serveurs – Virtualių tarnybinių stočių ir kitų infrastruktūros resursų nuoma",
-     "date_limite": "2027-01-19"
-    },
-    {
-     "titre": "Lituanie – Appareils d'enregistrement ou de reproduction vidéo – Vaizdo stebėjimo sistemos įrašymo įrenginių pirkimas (tarptaut. atv.)",
-     "date_limite": "2027-01-27"
-    },
-    {
-     "titre": "Lituanie – Appareils de distribution et de commande électriques – (PU-15955/26) Elektros prekės",
-     "date_limite": "2027-01-05"
-    },
-    {
-     "titre": "Lituanie – Infrastructure de réseau – Ugniasienių valdymo ir administravimo sistemos pirkimas",
-     "date_limite": "2027-01-25"
-    },
-    {
-     "titre": "Lituanie – Équipements et appareils de radio, de télévision, de communication, de télécommunication et équipements connexes – Vaizdo kamerų sistemų ir priedų pirkimas",
-     "date_limite": "2027-02-01"
-    }
-   ],
-   "fr": "Lituanie"
+   "fr": "Bulgarie"
   },
   {
    "n": 22,
@@ -960,6 +844,64 @@
   },
   {
    "n": 22,
+   "p": "ROU",
+   "s": "Agroalimentaire",
+   "es": "Rumanía",
+   "ex": [
+    {
+     "titre": "Roumanie – Eau minérale gazeuse – Furnizare produse cu termen lung de conservare, respectiv: apă minerală naturală, băuturi răcoritoare, sucuri naturale, uleiuri, ceai natural, cafea, vin DOC, compoturi",
+     "date_limite": "2027-01-28"
+    },
+    {
+     "titre": "Roumanie – Pâtisserie et gâteaux – Furnizare produse de patiserie si cofetărie",
+     "date_limite": "2027-01-27"
+    },
+    {
+     "titre": "Roumanie – Produits de l'élevage, viande et produits à base de viande – Acord-cadru furnizare carne si preparate din carne",
+     "date_limite": "2027-01-28"
+    },
+    {
+     "titre": "Roumanie – Produits alimentaires, boissons, tabac et produits connexes – “Alimente – 2 loturi : ‘’carne si produse din carne de porc si vita , produse alimentare ambalate “: Lotul 1 : Carne si produse din carne de porc s",
+     "date_limite": "2027-01-25"
+    },
+    {
+     "titre": "Roumanie – Eau minérale – Acord-cadru de furnizare apă minerală naturală, natural carbogazoasă și plată",
+     "date_limite": "2027-01-27"
+    }
+   ],
+   "fr": "Roumanie"
+  },
+  {
+   "n": 22,
+   "p": "BEL",
+   "s": "Automobile et pièces",
+   "es": "Bélgica",
+   "ex": [
+    {
+     "titre": "Belgique – Balayeuses – Aankoop veegwagen met inhoud 5m³",
+     "date_limite": "2027-01-28"
+    },
+    {
+     "titre": "Belgique – Conteneurs et poubelles de déchets – Marché public ayant pour objet la fourniture, le placement et la maintenance de conteneurs enterrés et hors-sol destinés à la collecte de déchets ménagers en points d’appor",
+     "date_limite": "2027-01-25"
+    },
+    {
+     "titre": "Belgique – Véhicules à moteur servant au transport de marchandises – Levering en onderhoud van elektrische vrachtwagens",
+     "date_limite": null
+    },
+    {
+     "titre": "Belgique – Conteneurs mobiles à usage spécifique – Marché public relatif à l'acquisition, la livraison et l'installation de modules cellulaires préfabriqués et sécurisés destinés à la Zone de Police de Huy",
+     "date_limite": "2027-01-26"
+    },
+    {
+     "titre": "Belgique – Cycles à moteur auxiliaire – QMMO26-4490: Raamovereenkomst voor de levering van gepersonaliseerde elektrische dames- en herenfietsen én voor de levering van fietsonderdelen",
+     "date_limite": null
+    }
+   ],
+   "fr": "Belgique"
+  },
+  {
+   "n": 22,
    "p": "BEL",
    "s": "Électronique",
    "es": "Bélgica",
@@ -989,32 +931,90 @@
   },
   {
    "n": 22,
-   "p": "BGR",
+   "p": "SWE",
    "s": "Électronique",
-   "es": "Bulgaria",
+   "es": "Suecia",
    "ex": [
     {
-     "titre": "Bulgarie – Papier pour xérographie – Доставка на копирна хартия за нуждите на органите на изпълнителната власт и техните администрации",
-     "date_limite": "2027-02-09"
+     "titre": "Suède – Matériel informatique – Datacenter",
+     "date_limite": "2027-01-25"
     },
     {
-     "titre": "Bulgarie – Matériel et fournitures informatiques – „Доставка на нови мултифункционални устройства, принтери и скенери, периферия и компоненти за компютри и мрежово оборудване, за нуждите на ТУ-София и изнесените звена“",
-     "date_limite": "2027-01-22"
+     "titre": "Suède – Matériel informatique – Backuplösning 2026",
+     "date_limite": "2027-01-27"
     },
     {
-     "titre": "Bulgarie – Fournitures de bureau – Доставка на канцеларски материали и принадлежности за Столична община и направление \"Градско планиране и развитие\"",
-     "date_limite": "2027-01-20"
+     "titre": "Suède – Serveurs informatiques – Upphandling Servrar och datalagring",
+     "date_limite": "2027-02-01"
     },
     {
-     "titre": "Bulgarie – Machines, fournitures et équipement de bureau divers – „Доставки на хартия и хартиени изделия, канцеларски материали и принадлежности за офиса, за нуждите на община Пловдив и звената на общинска бюджетна издръ",
-     "date_limite": "2027-01-22"
-    },
-    {
-     "titre": "Bulgarie – Système de distribution – Доставка на комплектни разпределителни устройства в газова изолационна среда с обявено напрежение 24kV и въздушно изолирана шинна система с обявен работен ток 1250А за изграждане на н",
+     "titre": "Suède – Avertisseurs d'effraction et d'incendie – Avseende drift- service och support samt in-stallation av passagekontroll, inbrottslarm, brandvarning och brandlarm till Trafikverkets byggnader och anläggningar",
      "date_limite": null
+    },
+    {
+     "titre": "Suède – Chargeurs – Portabla laddstolpar (beställning inkom 260226)",
+     "date_limite": "2027-02-02"
     }
    ],
-   "fr": "Bulgarie"
+   "fr": "Suède"
+  },
+  {
+   "n": 22,
+   "p": "FRA",
+   "s": "Agroalimentaire",
+   "es": "Francia",
+   "ex": [
+    {
+     "titre": "France – Produits surgelés – Fourniture de produits surgelés, à l'exception des poissons",
+     "date_limite": "2027-01-28"
+    },
+    {
+     "titre": "France – Pain – Fourniture de pains et viennoiseries issus de l'agriculture biologique pour la Caisse des écoles du 19e",
+     "date_limite": "2027-01-28"
+    },
+    {
+     "titre": "France – Produits alimentaires divers – Fourniture de produits alimentaires au profit des établissements pénitentiaires de l’Île de La Réunion",
+     "date_limite": "2027-02-22"
+    },
+    {
+     "titre": "France – Produits alimentaires divers – Fourniture de denrées alimentaires et ingrédients nécessaires à la réalisation des repas et prestations d’assistance technique pour le restaurant communal de la Commune d’Eyragues ",
+     "date_limite": "2027-01-19"
+    },
+    {
+     "titre": "France – Repas pour écoles – ACHAT ET LIVRAISON DE DENREES ALIMENTAIRES 2027 - COMMUNE DE SAINTE-ROSE",
+     "date_limite": "2027-01-22"
+    }
+   ],
+   "fr": "France"
+  },
+  {
+   "n": 22,
+   "p": "LTU",
+   "s": "Électronique",
+   "es": "Lituania",
+   "ex": [
+    {
+     "titre": "Lituanie – Systèmes d'information et serveurs – Virtualių tarnybinių stočių ir kitų infrastruktūros resursų nuoma",
+     "date_limite": "2027-01-19"
+    },
+    {
+     "titre": "Lituanie – Appareils d'enregistrement ou de reproduction vidéo – Vaizdo stebėjimo sistemos įrašymo įrenginių pirkimas (tarptaut. atv.)",
+     "date_limite": "2027-01-27"
+    },
+    {
+     "titre": "Lituanie – Appareils de distribution et de commande électriques – (PU-15955/26) Elektros prekės",
+     "date_limite": "2027-01-05"
+    },
+    {
+     "titre": "Lituanie – Infrastructure de réseau – Ugniasienių valdymo ir administravimo sistemos pirkimas",
+     "date_limite": "2027-01-25"
+    },
+    {
+     "titre": "Lituanie – Équipements et appareils de radio, de télévision, de communication, de télécommunication et équipements connexes – Vaizdo kamerų sistemų ir priedų pirkimas",
+     "date_limite": "2027-02-01"
+    }
+   ],
+   "fr": "Lituanie"
   },
   {
    "n": 21,
@@ -1047,32 +1047,32 @@
   },
   {
    "n": 20,
-   "p": "ITA",
+   "p": "ROU",
    "s": "Électronique",
-   "es": "Italia",
+   "es": "Rumanía",
    "ex": [
     {
-     "titre": "Italie – Système de télécommunications sans fil – Gara a procedura aperta relativa all'Appalto per la realizzazione di un'infrastruttura di radiocopertura cellulare multi-operatore 5G NR mediante sistema DAS di seconda g",
-     "date_limite": "2027-01-29"
+     "titre": "Roumanie – Lecteurs de cartes à puce – Furnizarea de dispozitive electronice tip swipe pentru citire cărți de identitate, pentru terminalele SILOR",
+     "date_limite": "2027-02-15"
     },
     {
-     "titre": "Italie – Radios portables – Procedura aperta per l’affidamento della fornitura di radio portatili e veicolari ed accessori per le esigenze della Protezione civile secondo il criterio del minor prezzo.",
-     "date_limite": "2027-02-12"
-    },
-    {
-     "titre": "Italie – Logiciels et systèmes informatiques divers – FORNITURA IN MODALIT&#192; SAAS, E SERVIZI COLLEGATI, DI UN'ARCHITETTURA INFORMATICA INTEGRATA INTERATTIVA PER LA GESTIONE DIRETTA DELLE ENTRATE TRIBUTARIE ED EXTRATR",
-     "date_limite": "2027-02-05"
-    },
-    {
-     "titre": "Italie – Fournitures et accessoires électriques – PROCEDURA APERTA AI SENSI DELL’ART. 71 DEL D.LGS. 36/2023 PER LA FORNITURA FRAZIONATA DI MATERIALE ELETTRICO E MATERIALE DI FERRAMENTA E TERMOIDRAULICA SUDDIVISI IN LOTTI",
-     "date_limite": "2027-01-27"
-    },
-    {
-     "titre": "Italie – Fournitures de bureau – App 251_26 - Procedura aperta per l affidamento di un accordo quadro con un unico operatore economico avente ad oggetto la fornitura di cancelleria e simili per le esigenze dell UNICAL",
+     "titre": "Roumanie – Pièces pour appareils de distribution ou de commande électrique – Piese de schimb pentru mecanismul oleopneumatic tip MOP si servicii de reparatii",
      "date_limite": "2027-02-02"
+    },
+    {
+     "titre": "Roumanie – Rechargeurs – Contract de achiziţie publică de Furnizare, Construcție și Montaj – Stații de reîncărcare pentru vehicule electrice în județul Iași",
+     "date_limite": "2027-02-01"
+    },
+    {
+     "titre": "Roumanie – Équipements médicaux – PROIECTARE, EXECUȚIE LUCRĂRI, FURNIZARE, INSTALARE ȘI PUNERE ÎN FUNCȚIUNE ECHIPAMENTE MEDICALE PENTRU OBIECTIVUL AMPLASARE CONTAINER SPITALE-SANITARE (COMPUTER TOMOGRAF), PE DURATA DESFĂ",
+     "date_limite": "2027-01-18"
+    },
+    {
+     "titre": "Roumanie – Unités de mémoire à accès sélectif (MAS) – Furnizare ” Echipamente pentru cresterea capacitatii de stocare a centrului de date de la PMB”",
+     "date_limite": "2027-01-27"
     }
    ],
-   "fr": "Italie"
+   "fr": "Roumanie"
   },
   {
    "n": 20,
@@ -1105,35 +1105,6 @@
   },
   {
    "n": 20,
-   "p": "ROU",
-   "s": "Électronique",
-   "es": "Rumanía",
-   "ex": [
-    {
-     "titre": "Roumanie – Lecteurs de cartes à puce – Furnizarea de dispozitive electronice tip swipe pentru citire cărți de identitate, pentru terminalele SILOR",
-     "date_limite": "2027-02-15"
-    },
-    {
-     "titre": "Roumanie – Pièces pour appareils de distribution ou de commande électrique – Piese de schimb pentru mecanismul oleopneumatic tip MOP si servicii de reparatii",
-     "date_limite": "2027-02-02"
-    },
-    {
-     "titre": "Roumanie – Rechargeurs – Contract de achiziţie publică de Furnizare, Construcție și Montaj – Stații de reîncărcare pentru vehicule electrice în județul Iași",
-     "date_limite": "2027-02-01"
-    },
-    {
-     "titre": "Roumanie – Équipements médicaux – PROIECTARE, EXECUȚIE LUCRĂRI, FURNIZARE, INSTALARE ȘI PUNERE ÎN FUNCȚIUNE ECHIPAMENTE MEDICALE PENTRU OBIECTIVUL AMPLASARE CONTAINER SPITALE-SANITARE (COMPUTER TOMOGRAF), PE DURATA DESFĂ",
-     "date_limite": "2027-01-18"
-    },
-    {
-     "titre": "Roumanie – Unités de mémoire à accès sélectif (MAS) – Furnizare ” Echipamente pentru cresterea capacitatii de stocare a centrului de date de la PMB”",
-     "date_limite": "2027-01-27"
-    }
-   ],
-   "fr": "Roumanie"
-  },
-  {
-   "n": 20,
    "p": "HRV",
    "s": "Électronique",
    "es": "Croacia",
@@ -1162,33 +1133,33 @@
    "fr": "Croatie"
   },
   {
-   "n": 19,
-   "p": "HRV",
-   "s": "Maison et mobilier",
-   "es": "Croacia",
+   "n": 20,
+   "p": "ITA",
+   "s": "Électronique",
+   "es": "Italia",
    "ex": [
     {
-     "titre": "Croatie – Mobilier scolaire – Opremanje Osnovne škole Petra Preradovića u Pitomači",
-     "date_limite": "2027-01-07"
+     "titre": "Italie – Système de télécommunications sans fil – Gara a procedura aperta relativa all'Appalto per la realizzazione di un'infrastruttura di radiocopertura cellulare multi-operatore 5G NR mediante sistema DAS di seconda g",
+     "date_limite": "2027-01-29"
     },
     {
-     "titre": "Croatie – Produits d'information et de promotion – Nabava i tisak promotivnih materijala i dizajn materijala i priprema za tisak",
-     "date_limite": "2027-01-05"
+     "titre": "Italie – Radios portables – Procedura aperta per l’affidamento della fornitura di radio portatili e veicolari ed accessori per le esigenze della Protezione civile secondo il criterio del minor prezzo.",
+     "date_limite": "2027-02-12"
     },
     {
-     "titre": "Croatie – Aménagements divers – Opremanje osnovnih škola za potrebe jednosmjenskog rada i cjelodnevne škole - namještaj i školska oprema za 10 škola",
-     "date_limite": "2027-01-05"
+     "titre": "Italie – Logiciels et systèmes informatiques divers – FORNITURA IN MODALIT&#192; SAAS, E SERVIZI COLLEGATI, DI UN'ARCHITETTURA INFORMATICA INTEGRATA INTERATTIVA PER LA GESTIONE DIRETTA DELLE ENTRATE TRIBUTARIE ED EXTRATR",
+     "date_limite": "2027-02-05"
     },
     {
-     "titre": "Croatie – Mobilier de maison – Nabava, isporuka i montaža opreme i namještaja za opremanje 33 stambene jedinice za smještaj osoba sa odobrenom međunarodnom zaštitom - ponovljeni postupak",
-     "date_limite": "2027-01-28"
+     "titre": "Italie – Fournitures et accessoires électriques – PROCEDURA APERTA AI SENSI DELL’ART. 71 DEL D.LGS. 36/2023 PER LA FORNITURA FRAZIONATA DI MATERIALE ELETTRICO E MATERIALE DI FERRAMENTA E TERMOIDRAULICA SUDDIVISI IN LOTTI",
+     "date_limite": "2027-01-27"
     },
     {
-     "titre": "Croatie – Aménagements divers – Društveno-kulturni i turističko-informativni centar Vitezićev dom - Multimedijalno opremanje - ponovljeni postupak",
-     "date_limite": "2027-01-04"
+     "titre": "Italie – Fournitures de bureau – App 251_26 - Procedura aperta per l affidamento di un accordo quadro con un unico operatore economico avente ad oggetto la fornitura di cancelleria e simili per le esigenze dell UNICAL",
+     "date_limite": "2027-02-02"
     }
    ],
-   "fr": "Croatie"
+   "fr": "Italie"
   },
   {
    "n": 19,
@@ -1218,6 +1189,35 @@
     }
    ],
    "fr": "Bulgarie"
+  },
+  {
+   "n": 19,
+   "p": "HRV",
+   "s": "Maison et mobilier",
+   "es": "Croacia",
+   "ex": [
+    {
+     "titre": "Croatie – Mobilier scolaire – Opremanje Osnovne škole Petra Preradovića u Pitomači",
+     "date_limite": "2027-01-07"
+    },
+    {
+     "titre": "Croatie – Produits d'information et de promotion – Nabava i tisak promotivnih materijala i dizajn materijala i priprema za tisak",
+     "date_limite": "2027-01-05"
+    },
+    {
+     "titre": "Croatie – Aménagements divers – Opremanje osnovnih škola za potrebe jednosmjenskog rada i cjelodnevne škole - namještaj i školska oprema za 10 škola",
+     "date_limite": "2027-01-05"
+    },
+    {
+     "titre": "Croatie – Mobilier de maison – Nabava, isporuka i montaža opreme i namještaja za opremanje 33 stambene jedinice za smještaj osoba sa odobrenom međunarodnom zaštitom - ponovljeni postupak",
+     "date_limite": "2027-01-28"
+    },
+    {
+     "titre": "Croatie – Aménagements divers – Društveno-kulturni i turističko-informativni centar Vitezićev dom - Multimedijalno opremanje - ponovljeni postupak",
+     "date_limite": "2027-01-04"
+    }
+   ],
+   "fr": "Croatie"
   },
   {
    "n": 19,
@@ -1308,35 +1308,6 @@
   },
   {
    "n": 17,
-   "p": "BGR",
-   "s": "Automobile et pièces",
-   "es": "Bulgaria",
-   "ex": [
-    {
-     "titre": "Bulgarie – Pneus pour charges légères et lourdes – „Доставка, монтаж, демонтаж и баланс на гуми за леки, лекотоварни и товарни автомобили за нуждите на ТП „ДГС Карнобат” за срок от 24 месеца“",
-     "date_limite": "2027-01-26"
-    },
-    {
-     "titre": "Bulgarie – Voitures particulières – Доставка на нови автомобили за нуждите на ВиК ООД- Русе, по четири обособени позиции",
-     "date_limite": "2027-01-25"
-    },
-    {
-     "titre": "Bulgarie – Services de réparation de voitures – „Услуга по извънгаранционен ремонт и техническо обслужване на служебните автомобили, включително и доставката на резервни части и аксесоари за МПС, за срок от 24 месеца, за",
-     "date_limite": "2027-01-13"
-    },
-    {
-     "titre": "Bulgarie – Véhicules à quatre roues motrices – Доставка на високопроходими автомобили тип SUV със задвижване 4х4",
-     "date_limite": "2027-01-25"
-    },
-    {
-     "titre": "Bulgarie – Pièces pour navires de guerre – „Доставка на резервни части и материали за машините, механизмите и електрооборудването на ГПК и корабните лодки към тях”.",
-     "date_limite": "2027-01-29"
-    }
-   ],
-   "fr": "Bulgarie"
-  },
-  {
-   "n": 17,
    "p": "HRV",
    "s": "Automobile et pièces",
    "es": "Croacia",
@@ -1365,33 +1336,33 @@
    "fr": "Croatie"
   },
   {
-   "n": 16,
-   "p": "NLD",
+   "n": 17,
+   "p": "BGR",
    "s": "Automobile et pièces",
-   "es": "Países Bajos",
+   "es": "Bulgaria",
    "ex": [
     {
-     "titre": "Pays-Bas – Véhicules pour handicapés physiques, fauteuils roulants et dispositifs assimilés – Wmo 2015 Hulpmiddelen",
-     "date_limite": "2027-03-03"
+     "titre": "Bulgarie – Pneus pour charges légères et lourdes – „Доставка, монтаж, демонтаж и баланс на гуми за леки, лекотоварни и товарни автомобили за нуждите на ТП „ДГС Карнобат” за срок от 24 месеца“",
+     "date_limite": "2027-01-26"
     },
     {
-     "titre": "Pays-Bas – Voitures particulières – Levering en ombouw van elektrische en hybride dienstvoertuigen voor handhaving",
-     "date_limite": "2027-02-23"
+     "titre": "Bulgarie – Voitures particulières – Доставка на нови автомобили за нуждите на ВиК ООД- Русе, по четири обособени позиции",
+     "date_limite": "2027-01-25"
     },
     {
-     "titre": "Pays-Bas – Véhicules à moteur – Levering inzamelvoertuigen - Zijladers t.b.v. de gemeente Súdwest-Fryslân",
-     "date_limite": "2027-03-03"
+     "titre": "Bulgarie – Services de réparation de voitures – „Услуга по извънгаранционен ремонт и техническо обслужване на служебните автомобили, включително и доставката на резервни части и аксесоари за МПС, за срок от 24 месеца, за",
+     "date_limite": "2027-01-13"
     },
     {
-     "titre": "Pays-Bas – Simulateurs de formation – VTS simulator",
-     "date_limite": null
+     "titre": "Bulgarie – Véhicules à quatre roues motrices – Доставка на високопроходими автомобили тип SUV със задвижване 4х4",
+     "date_limite": "2027-01-25"
     },
     {
-     "titre": "Pays-Bas – Conteneurs et poubelles de déchets – Levering van containerbehuizingen voor GFE-containers",
-     "date_limite": "2027-02-09"
+     "titre": "Bulgarie – Pièces pour navires de guerre – „Доставка на резервни части и материали за машините, механизмите и електрооборудването на ГПК и корабните лодки към тях”.",
+     "date_limite": "2027-01-29"
     }
    ],
-   "fr": "Pays-Bas"
+   "fr": "Bulgarie"
   },
   {
    "n": 16,
@@ -1424,6 +1395,35 @@
   },
   {
    "n": 16,
+   "p": "ITA",
+   "s": "Maison et mobilier",
+   "es": "Italia",
+   "ex": [
+    {
+     "titre": "Italie – Mobilier et équipements divers – Accordo Quadro quadriennale per la fornitura e posa in opera di arredi, attrezzature e complementi di arredo per aule, uffici, biblioteche, sale lettura, residenze universitarie ",
+     "date_limite": "2027-03-30"
+    },
+    {
+     "titre": "Italie – Mobilier – Procedura Aperta, ai sensi dell'art. 71 e dell'art. 141 del D.Lgs 36/2023, per l'affidamento dell'appalto per la fornitura con posa in opera di arredi e complementi per ufficio presso tutte le sedi az",
+     "date_limite": "2027-02-04"
+    },
+    {
+     "titre": "Italie – Mobilier – Appalto 54/2026 - Affidamento della fornitura con posa in opera di arredi, complementi di arredo e attrezzature per lo spazio Imaginarium della BEIC - Biblioteca Europea di Informazione e Cultura",
+     "date_limite": "2027-02-10"
+    },
+    {
+     "titre": "Italie – Mobilier scolaire – Procedura aperta suddivisa in lotti finalizzata alla conclusione di un accordo quadro della durata di n. 38 mesi per l’affidamento della fornitura di arredo scolastico, arredo per interni, at",
+     "date_limite": "2027-02-04"
+    },
+    {
+     "titre": "Italie – Mobilier – FORNITURA CON POSA IN OPERA DI ARREDI PRESSO IL COMPENDIO DI FORTE SANTA CATERINA IN VIA DEL PESTRINO IN COMUNE DI VERONA",
+     "date_limite": "2027-02-08"
+    }
+   ],
+   "fr": "Italie"
+  },
+  {
+   "n": 16,
    "p": "HUN",
    "s": "Électronique",
    "es": "Hungría",
@@ -1453,32 +1453,32 @@
   },
   {
    "n": 16,
-   "p": "ITA",
-   "s": "Maison et mobilier",
-   "es": "Italia",
+   "p": "NLD",
+   "s": "Automobile et pièces",
+   "es": "Países Bajos",
    "ex": [
     {
-     "titre": "Italie – Mobilier et équipements divers – Accordo Quadro quadriennale per la fornitura e posa in opera di arredi, attrezzature e complementi di arredo per aule, uffici, biblioteche, sale lettura, residenze universitarie ",
-     "date_limite": "2027-03-30"
+     "titre": "Pays-Bas – Véhicules pour handicapés physiques, fauteuils roulants et dispositifs assimilés – Wmo 2015 Hulpmiddelen",
+     "date_limite": "2027-03-03"
     },
     {
-     "titre": "Italie – Mobilier – Procedura Aperta, ai sensi dell'art. 71 e dell'art. 141 del D.Lgs 36/2023, per l'affidamento dell'appalto per la fornitura con posa in opera di arredi e complementi per ufficio presso tutte le sedi az",
-     "date_limite": "2027-02-04"
+     "titre": "Pays-Bas – Voitures particulières – Levering en ombouw van elektrische en hybride dienstvoertuigen voor handhaving",
+     "date_limite": "2027-02-23"
     },
     {
-     "titre": "Italie – Mobilier – Appalto 54/2026 - Affidamento della fornitura con posa in opera di arredi, complementi di arredo e attrezzature per lo spazio Imaginarium della BEIC - Biblioteca Europea di Informazione e Cultura",
-     "date_limite": "2027-02-10"
+     "titre": "Pays-Bas – Véhicules à moteur – Levering inzamelvoertuigen - Zijladers t.b.v. de gemeente Súdwest-Fryslân",
+     "date_limite": "2027-03-03"
     },
     {
-     "titre": "Italie – Mobilier scolaire – Procedura aperta suddivisa in lotti finalizzata alla conclusione di un accordo quadro della durata di n. 38 mesi per l’affidamento della fornitura di arredo scolastico, arredo per interni, at",
-     "date_limite": "2027-02-04"
+     "titre": "Pays-Bas – Simulateurs de formation – VTS simulator",
+     "date_limite": null
     },
     {
-     "titre": "Italie – Mobilier – FORNITURA CON POSA IN OPERA DI ARREDI PRESSO IL COMPENDIO DI FORTE SANTA CATERINA IN VIA DEL PESTRINO IN COMUNE DI VERONA",
-     "date_limite": "2027-02-08"
+     "titre": "Pays-Bas – Conteneurs et poubelles de déchets – Levering van containerbehuizingen voor GFE-containers",
+     "date_limite": "2027-02-09"
     }
    ],
-   "fr": "Italie"
+   "fr": "Pays-Bas"
   },
   {
    "n": 15,
@@ -1508,6 +1508,35 @@
     }
    ],
    "fr": "Slovaquie"
+  },
+  {
+   "n": 14,
+   "p": "HUN",
+   "s": "Automobile et pièces",
+   "es": "Hungría",
+   "ex": [
+    {
+     "titre": "Hongrie – Matériaux de construction ferroviaire ferrées – Lapos és átmeneti hajlított hevederek beszerzése",
+     "date_limite": "2027-02-16"
+    },
+    {
+     "titre": "Hongrie – Véhicules à moteur – Elektromos gépjárművek beszerzése 2026",
+     "date_limite": "2027-01-22"
+    },
+    {
+     "titre": "Hongrie – Matériaux de construction ferroviaire ferrées – Szöghevederek beszerzése",
+     "date_limite": "2027-02-17"
+    },
+    {
+     "titre": "Hongrie – Rails et accessoires – STRAIL típusú kiselemes gumi útátjáró alkatrészek",
+     "date_limite": "2027-01-26"
+    },
+    {
+     "titre": "Hongrie – Voitures de police – Speciális kialakítású gépjármű beszerzése",
+     "date_limite": "2027-02-08"
+    }
+   ],
+   "fr": "Hongrie"
   },
   {
    "n": 14,
@@ -1568,62 +1597,33 @@
    "fr": "Belgique"
   },
   {
-   "n": 14,
-   "p": "HUN",
-   "s": "Automobile et pièces",
-   "es": "Hungría",
-   "ex": [
-    {
-     "titre": "Hongrie – Matériaux de construction ferroviaire ferrées – Lapos és átmeneti hajlított hevederek beszerzése",
-     "date_limite": "2027-02-16"
-    },
-    {
-     "titre": "Hongrie – Véhicules à moteur – Elektromos gépjárművek beszerzése 2026",
-     "date_limite": "2027-01-22"
-    },
-    {
-     "titre": "Hongrie – Matériaux de construction ferroviaire ferrées – Szöghevederek beszerzése",
-     "date_limite": "2027-02-17"
-    },
-    {
-     "titre": "Hongrie – Rails et accessoires – STRAIL típusú kiselemes gumi útátjáró alkatrészek",
-     "date_limite": "2027-01-26"
-    },
-    {
-     "titre": "Hongrie – Voitures de police – Speciális kialakítású gépjármű beszerzése",
-     "date_limite": "2027-02-08"
-    }
-   ],
-   "fr": "Hongrie"
-  },
-  {
    "n": 13,
-   "p": "POL",
-   "s": "Matériaux de construction",
-   "es": "Polonia",
+   "p": "EST",
+   "s": "Électronique",
+   "es": "Estonia",
    "ex": [
     {
-     "titre": "Pologne – Appareils respiratoires – Zakup respiratorów stacjonarnych i transportowych przeznaczone na różne jednostki szpitalne",
-     "date_limite": "2026-12-30"
-    },
-    {
-     "titre": "Pologne – Produits d'enrobage – Dostawa okładzin górniczych żelbetowych do obudowy chodnikowej dla Oddziałów Polskiej Grupy Górniczej S.A. – nr grupy 288-5",
-     "date_limite": "2027-01-13"
-    },
-    {
-     "titre": "Pologne – Acier – „Dostawy materiałów hutniczych: część 1 – stal czarna i metale nieżelazne”",
+     "titre": "Estonie – Matériel de réseau – Võrguseadmed",
      "date_limite": "2027-01-29"
     },
     {
-     "titre": "Pologne – Gravier, sable, pierre concassée et agrégats – Dostawa załadunek, ważenie, transport i rozładunek kruszywa do miejscowości Hrubieszów ul. Dwernickiego 4, w zakresie 2 części (w tym powiat tomaszowski, hrubieszo",
-     "date_limite": "2027-01-21"
+     "titre": "Estonie – Serveurs – GPU serveri ja GPU-de ostmine teadusarvutuste keskusesse",
+     "date_limite": "2027-01-28"
     },
     {
-     "titre": "Pologne – Sable et argile – Dostawa kruszyw naturalnych dla Polskiej Grupy Górniczej S.A. Oddział KWK w Likwidacji Ruch Bielszowice, nr grupy 142-2, 142.",
-     "date_limite": "2027-01-08"
+     "titre": "Estonie – Matériel de réseau – Võrgutaristu uuendamine ja võrguhaldusteenus",
+     "date_limite": "2027-01-22"
+    },
+    {
+     "titre": "Estonie – Systèmes d'information et serveurs – IT-taristu komponentide hange (Ida-Virumaa Kutsehariduskeskus)",
+     "date_limite": "2027-01-27"
+    },
+    {
+     "titre": "Estonie – Matériel et fournitures informatiques – IT-väikevahendid ja võrguseadmed",
+     "date_limite": "2027-01-18"
     }
    ],
-   "fr": "Pologne"
+   "fr": "Estonie"
   },
   {
    "n": 13,
@@ -1656,35 +1656,6 @@
   },
   {
    "n": 13,
-   "p": "EST",
-   "s": "Électronique",
-   "es": "Estonia",
-   "ex": [
-    {
-     "titre": "Estonie – Matériel de réseau – Võrguseadmed",
-     "date_limite": "2027-01-29"
-    },
-    {
-     "titre": "Estonie – Serveurs – GPU serveri ja GPU-de ostmine teadusarvutuste keskusesse",
-     "date_limite": "2027-01-28"
-    },
-    {
-     "titre": "Estonie – Matériel de réseau – Võrgutaristu uuendamine ja võrguhaldusteenus",
-     "date_limite": "2027-01-22"
-    },
-    {
-     "titre": "Estonie – Systèmes d'information et serveurs – IT-taristu komponentide hange (Ida-Virumaa Kutsehariduskeskus)",
-     "date_limite": "2027-01-27"
-    },
-    {
-     "titre": "Estonie – Matériel et fournitures informatiques – IT-väikevahendid ja võrguseadmed",
-     "date_limite": "2027-01-18"
-    }
-   ],
-   "fr": "Estonie"
-  },
-  {
-   "n": 13,
    "p": "LTU",
    "s": "Textile et mode",
    "es": "Lituania",
@@ -1713,149 +1684,33 @@
    "fr": "Lituanie"
   },
   {
-   "n": 12,
-   "p": "LVA",
-   "s": "Électronique",
-   "es": "Letonia",
-   "ex": [
-    {
-     "titre": "Lettonie – Générateurs – Ģeneratoru un ūdens sūkņu iegāde plūdu risku mazināšanai un novēršanai Jēkabpils novadā",
-     "date_limite": "2027-01-25"
-    },
-    {
-     "titre": "Lettonie – Machines, appareils, équipements et consommables électriques; éclairage – Nepārtrauktās elektroapgādes iekārtu iegāde",
-     "date_limite": "2027-01-25"
-    },
-    {
-     "titre": "Lettonie – Appareils d'éclairage et lampes électriques – LED gaismekļu piegāde un uzstādīšana Tukuma novada pašvaldības ēkās",
-     "date_limite": "2027-01-12"
-    },
-    {
-     "titre": "Lettonie – Matériel informatique – Portatīvo datoru iegāde",
-     "date_limite": "2027-01-18"
-    },
-    {
-     "titre": "Lettonie – Matériel et fournitures informatiques – Virtuālās realitātes briļļu un web kameras piegāde projekta “Daugavpils Universitātes studiju vides modernizācija 2.kārta” ietvaros",
-     "date_limite": "2027-01-21"
-    }
-   ],
-   "fr": "Lettonie"
-  },
-  {
-   "n": 12,
-   "p": "LTU",
+   "n": 13,
+   "p": "POL",
    "s": "Matériaux de construction",
-   "es": "Lituania",
+   "es": "Polonia",
    "ex": [
     {
-     "titre": "Lituanie – Matériaux de construction – 32647 Statybinės prekės, įrankiai ir kitos veiklos užtikrinimui būtinos prekės",
-     "date_limite": null
+     "titre": "Pologne – Appareils respiratoires – Zakup respiratorów stacjonarnych i transportowych przeznaczone na różne jednostki szpitalne",
+     "date_limite": "2026-12-30"
     },
     {
-     "titre": "Lituanie – Bâtiments modulaires préfabriqués – Modulių nuoma Vilniaus r. sav., Avižienių sen., Avižienių mstl., Sudervės g. 8",
-     "date_limite": "2027-02-01"
-    },
-    {
-     "titre": "Lituanie – Machines à empiler – 5 t teleskopinis krautuvas",
-     "date_limite": "2027-02-01"
-    },
-    {
-     "titre": "Lituanie – Autres matériaux de construction divers – Įvairios buitinės, statybinės ir kitos veiklos užtikrinimui būtinos prekės",
-     "date_limite": null
-    },
-    {
-     "titre": "Lituanie – Peintures – Miškininkystei skirti purškiami dažai",
-     "date_limite": "2027-01-07"
-    }
-   ],
-   "fr": "Lituanie"
-  },
-  {
-   "n": 12,
-   "p": "CAN",
-   "s": "Agroalimentaire",
-   "es": "Canadá",
-   "ex": [
-    {
-     "titre": "23240-270530 - Systèmes d'alimentation et enceintes pour stations géophysiques",
+     "titre": "Pologne – Produits d'enrobage – Dostawa okładzin górniczych żelbetowych do obudowy chodnikowej dla Oddziałów Polskiej Grupy Górniczej S.A. – nr grupy 288-5",
      "date_limite": "2027-01-13"
     },
     {
-     "titre": "Ensemble d’outils de sauvetage hydrauliques alimentés par batterie (cisailles, écarteur et bélier)",
-     "date_limite": "2027-01-13"
+     "titre": "Pologne – Acier – „Dostawy materiałów hutniczych: część 1 – stal czarna i metale nieżelazne”",
+     "date_limite": "2027-01-29"
     },
     {
-     "titre": "E6MON-26PQEP - Période 03 - OCPR Produits d’Épicerie, Divers",
-     "date_limite": "2027-02-04"
+     "titre": "Pologne – Gravier, sable, pierre concassée et agrégats – Dostawa załadunek, ważenie, transport i rozładunek kruszywa do miejscowości Hrubieszów ul. Dwernickiego 4, w zakresie 2 części (w tym powiat tomaszowski, hrubieszo",
+     "date_limite": "2027-01-21"
     },
     {
-     "titre": "50100-269599B Produits Frais CSC",
-     "date_limite": "2027-02-04"
-    },
-    {
-     "titre": "E6MON- 26PQFL - Période 10 - OCPR Alimentation - Fruits et légumes frais",
-     "date_limite": "2027-01-06"
+     "titre": "Pologne – Sable et argile – Dostawa kruszyw naturalnych dla Polskiej Grupy Górniczej S.A. Oddział KWK w Likwidacji Ruch Bielszowice, nr grupy 142-2, 142.",
+     "date_limite": "2027-01-08"
     }
    ],
-   "fr": "Canada"
-  },
-  {
-   "n": 12,
-   "p": "NOR",
-   "s": "Électronique",
-   "es": "Noruega",
-   "ex": [
-    {
-     "titre": "Norvège – Jeux de câblage – Electrical and installation materials",
-     "date_limite": "2027-01-28"
-    },
-    {
-     "titre": "Norvège – Serveurs – Framework agreement X86 servers (NEW)",
-     "date_limite": "2027-01-25"
-    },
-    {
-     "titre": "Norvège – Machines, appareils, équipements et consommables électriques; éclairage – 26009 - Procurement of a New Intercom System",
-     "date_limite": null
-    },
-    {
-     "titre": "Norvège – Imprimantes et traceurs – Procurement of hire/leasing of multi-function machines.",
-     "date_limite": "2027-01-07"
-    },
-    {
-     "titre": "Norvège – Matériel électrique – 2026/0045 Framework agreement electrical materials",
-     "date_limite": "2027-01-15"
-    }
-   ],
-   "fr": "Norvège"
-  },
-  {
-   "n": 12,
-   "p": "CHE",
-   "s": "Électronique",
-   "es": "Suiza",
-   "ex": [
-    {
-     "titre": "Suisse – Unités de mémoire – Renouvellement et extension de la plateforme Dell Technologies ECS/ObjectScale",
-     "date_limite": "2027-02-02"
-    },
-    {
-     "titre": "Suisse – Ordinateurs portables – Beschaffung von Windows Notebooks und Monitoren sowie Zubehör",
-     "date_limite": "2027-02-08"
-    },
-    {
-     "titre": "Suisse – Appareils de distribution et de commande électriques – Nicht-begehbare Trafostationen",
-     "date_limite": "2027-02-15"
-    },
-    {
-     "titre": "Suisse – Transformateurs – Transformateurs 130 / 18 kV de 63 MVA",
-     "date_limite": "2027-02-23"
-    },
-    {
-     "titre": "Suisse – Transformateurs à diélectrique liquide – Beschaffung 80-MVA-Transformator",
-     "date_limite": "2027-02-26"
-    }
-   ],
-   "fr": "Suisse"
+   "fr": "Pologne"
   },
   {
    "n": 12,
@@ -1888,6 +1743,64 @@
   },
   {
    "n": 12,
+   "p": "CHE",
+   "s": "Électronique",
+   "es": "Suiza",
+   "ex": [
+    {
+     "titre": "Suisse – Unités de mémoire – Renouvellement et extension de la plateforme Dell Technologies ECS/ObjectScale",
+     "date_limite": "2027-02-02"
+    },
+    {
+     "titre": "Suisse – Ordinateurs portables – Beschaffung von Windows Notebooks und Monitoren sowie Zubehör",
+     "date_limite": "2027-02-08"
+    },
+    {
+     "titre": "Suisse – Appareils de distribution et de commande électriques – Nicht-begehbare Trafostationen",
+     "date_limite": "2027-02-15"
+    },
+    {
+     "titre": "Suisse – Transformateurs – Transformateurs 130 / 18 kV de 63 MVA",
+     "date_limite": "2027-02-23"
+    },
+    {
+     "titre": "Suisse – Transformateurs à diélectrique liquide – Beschaffung 80-MVA-Transformator",
+     "date_limite": "2027-02-26"
+    }
+   ],
+   "fr": "Suisse"
+  },
+  {
+   "n": 12,
+   "p": "LVA",
+   "s": "Électronique",
+   "es": "Letonia",
+   "ex": [
+    {
+     "titre": "Lettonie – Générateurs – Ģeneratoru un ūdens sūkņu iegāde plūdu risku mazināšanai un novēršanai Jēkabpils novadā",
+     "date_limite": "2027-01-25"
+    },
+    {
+     "titre": "Lettonie – Machines, appareils, équipements et consommables électriques; éclairage – Nepārtrauktās elektroapgādes iekārtu iegāde",
+     "date_limite": "2027-01-25"
+    },
+    {
+     "titre": "Lettonie – Appareils d'éclairage et lampes électriques – LED gaismekļu piegāde un uzstādīšana Tukuma novada pašvaldības ēkās",
+     "date_limite": "2027-01-12"
+    },
+    {
+     "titre": "Lettonie – Matériel informatique – Portatīvo datoru iegāde",
+     "date_limite": "2027-01-18"
+    },
+    {
+     "titre": "Lettonie – Matériel et fournitures informatiques – Virtuālās realitātes briļļu un web kameras piegāde projekta “Daugavpils Universitātes studiju vides modernizācija 2.kārta” ietvaros",
+     "date_limite": "2027-01-21"
+    }
+   ],
+   "fr": "Lettonie"
+  },
+  {
+   "n": 12,
    "p": "GRC",
    "s": "Automobile et pièces",
    "es": "Grecia",
@@ -1917,6 +1830,64 @@
   },
   {
    "n": 12,
+   "p": "LTU",
+   "s": "Matériaux de construction",
+   "es": "Lituania",
+   "ex": [
+    {
+     "titre": "Lituanie – Matériaux de construction – 32647 Statybinės prekės, įrankiai ir kitos veiklos užtikrinimui būtinos prekės",
+     "date_limite": null
+    },
+    {
+     "titre": "Lituanie – Bâtiments modulaires préfabriqués – Modulių nuoma Vilniaus r. sav., Avižienių sen., Avižienių mstl., Sudervės g. 8",
+     "date_limite": "2027-02-01"
+    },
+    {
+     "titre": "Lituanie – Machines à empiler – 5 t teleskopinis krautuvas",
+     "date_limite": "2027-02-01"
+    },
+    {
+     "titre": "Lituanie – Autres matériaux de construction divers – Įvairios buitinės, statybinės ir kitos veiklos užtikrinimui būtinos prekės",
+     "date_limite": null
+    },
+    {
+     "titre": "Lituanie – Peintures – Miškininkystei skirti purškiami dažai",
+     "date_limite": "2027-01-07"
+    }
+   ],
+   "fr": "Lituanie"
+  },
+  {
+   "n": 12,
+   "p": "NOR",
+   "s": "Électronique",
+   "es": "Noruega",
+   "ex": [
+    {
+     "titre": "Norvège – Jeux de câblage – Electrical and installation materials",
+     "date_limite": "2027-01-28"
+    },
+    {
+     "titre": "Norvège – Serveurs – Framework agreement X86 servers (NEW)",
+     "date_limite": "2027-01-25"
+    },
+    {
+     "titre": "Norvège – Machines, appareils, équipements et consommables électriques; éclairage – 26009 - Procurement of a New Intercom System",
+     "date_limite": null
+    },
+    {
+     "titre": "Norvège – Imprimantes et traceurs – Procurement of hire/leasing of multi-function machines.",
+     "date_limite": "2027-01-07"
+    },
+    {
+     "titre": "Norvège – Matériel électrique – 2026/0045 Framework agreement electrical materials",
+     "date_limite": "2027-01-15"
+    }
+   ],
+   "fr": "Norvège"
+  },
+  {
+   "n": 12,
    "p": "ESP",
    "s": "Textile et mode",
    "es": "España",
@@ -1943,6 +1914,35 @@
     }
    ],
    "fr": "Espagne"
+  },
+  {
+   "n": 12,
+   "p": "CAN",
+   "s": "Agroalimentaire",
+   "es": "Canadá",
+   "ex": [
+    {
+     "titre": "23240-270530 - Systèmes d'alimentation et enceintes pour stations géophysiques",
+     "date_limite": "2027-01-13"
+    },
+    {
+     "titre": "Ensemble d’outils de sauvetage hydrauliques alimentés par batterie (cisailles, écarteur et bélier)",
+     "date_limite": "2027-01-13"
+    },
+    {
+     "titre": "E6MON-26PQEP - Période 03 - OCPR Produits d’Épicerie, Divers",
+     "date_limite": "2027-02-04"
+    },
+    {
+     "titre": "50100-269599B Produits Frais CSC",
+     "date_limite": "2027-02-04"
+    },
+    {
+     "titre": "E6MON- 26PQFL - Période 10 - OCPR Alimentation - Fruits et légumes frais",
+     "date_limite": "2027-01-06"
+    }
+   ],
+   "fr": "Canada"
   },
   {
    "n": 12,
@@ -2004,32 +2004,32 @@
   },
   {
    "n": 11,
-   "p": "AUT",
+   "p": "NLD",
    "s": "Maison et mobilier",
-   "es": "Austria",
+   "es": "Países Bajos",
    "ex": [
     {
-     "titre": "Autriche – Appareils ménagers électriques – Therapiezentrum Buchenberg: Zu- und Umbau - Lieferung und Montage von Elektrogroßgeräten (Waschmaschinen und Trockner)",
-     "date_limite": "2027-01-22"
+     "titre": "Pays-Bas – Sèche-mains – Europese aanbesteding Elektrische Handdrogers",
+     "date_limite": "2027-02-12"
     },
     {
-     "titre": "Autriche – Plateaux – KU_RV_Heiztabletts vom Typ CL-MMEURO MM-Contact Line Tablett Euronorm -2027",
-     "date_limite": "2026-12-30"
+     "titre": "Pays-Bas – Appareils ménagers – Witgoed en bruingoed GOO-locaties",
+     "date_limite": "2027-02-24"
     },
     {
-     "titre": "Autriche – Mobilier et équipements divers – RVB Lieferung von Guiding Maßnahmen",
-     "date_limite": "2027-01-19"
+     "titre": "Pays-Bas – Matériel pédagogique – EA Leermiddelen VO Notre Dame",
+     "date_limite": "2027-01-25"
     },
     {
-     "titre": "Autriche – Mobilier médical, excepté lits et tables – KFN_XXX_5450 Medizinisches Mobiliar",
-     "date_limite": null
+     "titre": "Pays-Bas – Mobilier médical, excepté lits et tables – Gynaecologische stoelen",
+     "date_limite": "2027-03-11"
     },
     {
-     "titre": "Autriche – Produits de nettoyage – Reinigungsmittel",
-     "date_limite": "2027-01-29"
+     "titre": "Pays-Bas – Mobilier scolaire – EA Onderwijsmeubilair",
+     "date_limite": "2027-01-25"
     }
    ],
-   "fr": "Autriche"
+   "fr": "Pays-Bas"
   },
   {
    "n": 11,
@@ -2062,90 +2062,61 @@
   },
   {
    "n": 11,
-   "p": "HRV",
+   "p": "BEL",
    "s": "Machines et équipements",
-   "es": "Croacia",
+   "es": "Bélgica",
    "ex": [
     {
-     "titre": "Croatie – Pièces pour scies articulées – Nabava dijelova i usluga servisa motornih agregata STIHL",
-     "date_limite": "2027-01-18"
-    },
-    {
-     "titre": "Croatie – Machines spécialisées à usage agricole ou sylvicole – Nabava robe putem financijskogleasinga_HARVESTERI",
-     "date_limite": "2027-01-12"
-    },
-    {
-     "titre": "Croatie – Tracteurs – Nabava robe putem financijskog leasinga_Adaptirani poljoprivredni traktori",
-     "date_limite": "2027-01-26"
-    },
-    {
-     "titre": "Croatie – Crics et appareils de levage pour véhicules – RADIONIČKE DIZALICE S UGRADNJOM",
-     "date_limite": "2027-01-08"
-    },
-    {
-     "titre": "Croatie – Crics et appareils de levage pour véhicules – RADIONIČKE DIZALICE S UGRADNJOM",
-     "date_limite": "2026-12-30"
-    }
-   ],
-   "fr": "Croatie"
-  },
-  {
-   "n": 11,
-   "p": "NLD",
-   "s": "Maison et mobilier",
-   "es": "Países Bajos",
-   "ex": [
-    {
-     "titre": "Pays-Bas – Sèche-mains – Europese aanbesteding Elektrische Handdrogers",
-     "date_limite": "2027-02-12"
-    },
-    {
-     "titre": "Pays-Bas – Appareils ménagers – Witgoed en bruingoed GOO-locaties",
-     "date_limite": "2027-02-24"
-    },
-    {
-     "titre": "Pays-Bas – Matériel pédagogique – EA Leermiddelen VO Notre Dame",
-     "date_limite": "2027-01-25"
-    },
-    {
-     "titre": "Pays-Bas – Mobilier médical, excepté lits et tables – Gynaecologische stoelen",
-     "date_limite": "2027-03-11"
-    },
-    {
-     "titre": "Pays-Bas – Mobilier scolaire – EA Onderwijsmeubilair",
-     "date_limite": "2027-01-25"
-    }
-   ],
-   "fr": "Pays-Bas"
-  },
-  {
-   "n": 11,
-   "p": "LTU",
-   "s": "Automobile et pièces",
-   "es": "Lituania",
-   "ex": [
-    {
-     "titre": "Lituanie – Armes, munitions et pièces associées – Automatinių šautuvų G36KA4 ugnies ir garso slopintuvai",
+     "titre": "Belgique – Machines industrielles – MARCHÉ PUBLIC DE FOURNITURE AYANT POUR OBJET LA CONCEPTION, L’ÉTUDE, LA FOURNITURE ET LA CONSTRUCTION D’UNE LIGNE DE TRI ET DE CONDITIONNEMENT DE PAPIER, INCLUANT LA MISE EN SERVICE ET",
      "date_limite": null
     },
     {
-     "titre": "Lituanie – Véhicules automobiles à usage spécifique – Gatvių įvažų vakuuminė valymo mašina",
-     "date_limite": "2027-01-26"
+     "titre": "Belgique – Matériel de jardinage divers – Achat et entretien de machines pour les espaces verts au profit de la Police Fédérale pour une période de quatre (4) ans pour l’achat des machines et pour une période de dix (10)",
+     "date_limite": "2027-01-12"
     },
     {
-     "titre": "Lituanie – Fourgons cellulaires – Konvojavimo automobilis",
+     "titre": "Belgique – Machines industrielles – MARCHÉ PUBLIC DE FOURNITURE AYANT POUR OBJET LA CONCEPTION, L’ÉTUDE, LA FOURNITURE ET LA CONSTRUCTION D’UNE LIGNE DE TRI ET DE CONDITIONNEMENT DE PAPIER, INCLUANT LA MISE EN SERVICE ET",
+     "date_limite": null
+    },
+    {
+     "titre": "Belgique – Machines d'emballage ou de conditionnement – Fourniture, transport, installation, mise en service, qualification et maintenance d’un système automatisé de préparation de doses unitaires traçables de médicament",
+     "date_limite": "2027-02-11"
+    },
+    {
+     "titre": "Belgique – Équipements médicaux – Procurement of equipment for Chernigiv Blood Center",
      "date_limite": "2027-01-27"
-    },
-    {
-     "titre": "Lituanie – Lampes d'éclairage public – Gatvės apšvietimo įrangos – LED šviestuvų įsigijimas",
-     "date_limite": "2027-01-07"
-    },
-    {
-     "titre": "Lituanie – Caméras de contrôle de la vitesse – Transporto priemonių greičio ir raudonosios šviesos pažeidimų Klaipėdos miesto gatvėse fiksavimo įrangos nuoma ir techninės priežiūros paslaugos.",
-     "date_limite": "2027-01-28"
     }
    ],
-   "fr": "Lituanie"
+   "fr": "Belgique"
+  },
+  {
+   "n": 11,
+   "p": "CZE",
+   "s": "Textile et mode",
+   "es": "Chequia",
+   "ex": [
+    {
+     "titre": "Tchéquie – Vêtements, articles chaussants, bagages et accessoires – Dodávka oděvních ochranných a pracovních prostředků pro období 2027 - 2028",
+     "date_limite": "2027-01-18"
+    },
+    {
+     "titre": "Tchéquie – Uniformes de police – Rámcová dohoda - Bunda černá 23 PČR nepromokavá a Expandér do Bundy černé 23 PČR nepromokavé",
+     "date_limite": "2027-03-15"
+    },
+    {
+     "titre": "Tchéquie – Képis – Dodávky stejnokrojových součástek – čepice stejnokrojové – 2027 - 2029",
+     "date_limite": "2027-03-17"
+    },
+    {
+     "titre": "Tchéquie – Vêtements professionnels, vêtements de travail spéciaux et accessoires – Služební oblečení celoroční membránové",
+     "date_limite": "2027-02-01"
+    },
+    {
+     "titre": "Tchéquie – Vêtements professionnels – VZ 92026 – Dodávky zimních bund pro potřeby Městské policie hl. m. Prahy na 4 roky",
+     "date_limite": "2027-02-03"
+    }
+   ],
+   "fr": "Tchéquie"
   },
   {
    "n": 11,
@@ -2172,64 +2143,6 @@
     {
      "titre": "Belgique – Peintures, vernis et mastics – Raamovereenkomst voor het aankopen van verven en schildersmaterialen",
      "date_limite": "2027-01-29"
-    }
-   ],
-   "fr": "Belgique"
-  },
-  {
-   "n": 11,
-   "p": "ROU",
-   "s": "Matériaux de construction",
-   "es": "Rumanía",
-   "ex": [
-    {
-     "titre": "Roumanie – Chaînes – LANŢ EXCAVARE PENTRU MAŞINA DE CIURUIT RM 80 – PLASSER & THEURER",
-     "date_limite": "2027-01-27"
-    },
-    {
-     "titre": "Roumanie – Matériaux de réparation routière – Emulsie bituminoasa cu rupere rapida cu bitum modificat si polimeri - DRDP-Constanta –Acord Cadru 2 ani - DRDP-Constanta",
-     "date_limite": "2027-02-05"
-    },
-    {
-     "titre": "Roumanie – Réservoirs – Rezervor mobil containerizat JET A1",
-     "date_limite": "2027-01-25"
-    },
-    {
-     "titre": "Roumanie – Asphalte – ACHIZITIE MIXTURI ASFALTICE BAPC16 , BAPC8 SI EMULSIE DE BITUM",
-     "date_limite": "2027-02-26"
-    },
-    {
-     "titre": "Roumanie – Abris d'autobus – Furnizare, montaj și punere în funcțiune stații de călători (20 buc.) în Comuna Valu lui Traian, în cadrul proiectului: «Achiziția de autobuze cu emisii de carbon scăzute, destinate transport",
-     "date_limite": "2027-02-01"
-    }
-   ],
-   "fr": "Roumanie"
-  },
-  {
-   "n": 11,
-   "p": "BEL",
-   "s": "Machines et équipements",
-   "es": "Bélgica",
-   "ex": [
-    {
-     "titre": "Belgique – Machines industrielles – MARCHÉ PUBLIC DE FOURNITURE AYANT POUR OBJET LA CONCEPTION, L’ÉTUDE, LA FOURNITURE ET LA CONSTRUCTION D’UNE LIGNE DE TRI ET DE CONDITIONNEMENT DE PAPIER, INCLUANT LA MISE EN SERVICE ET",
-     "date_limite": null
-    },
-    {
-     "titre": "Belgique – Matériel de jardinage divers – Achat et entretien de machines pour les espaces verts au profit de la Police Fédérale pour une période de quatre (4) ans pour l’achat des machines et pour une période de dix (10)",
-     "date_limite": "2027-01-12"
-    },
-    {
-     "titre": "Belgique – Machines industrielles – MARCHÉ PUBLIC DE FOURNITURE AYANT POUR OBJET LA CONCEPTION, L’ÉTUDE, LA FOURNITURE ET LA CONSTRUCTION D’UNE LIGNE DE TRI ET DE CONDITIONNEMENT DE PAPIER, INCLUANT LA MISE EN SERVICE ET",
-     "date_limite": null
-    },
-    {
-     "titre": "Belgique – Machines d'emballage ou de conditionnement – Fourniture, transport, installation, mise en service, qualification et maintenance d’un système automatisé de préparation de doses unitaires traçables de médicament",
-     "date_limite": "2027-02-11"
-    },
-    {
-     "titre": "Belgique – Équipements médicaux – Procurement of equipment for Chernigiv Blood Center",
-     "date_limite": "2027-01-27"
     }
    ],
    "fr": "Belgique"
@@ -2265,32 +2178,119 @@
   },
   {
    "n": 11,
-   "p": "CZE",
-   "s": "Textile et mode",
-   "es": "Chequia",
+   "p": "ROU",
+   "s": "Matériaux de construction",
+   "es": "Rumanía",
    "ex": [
     {
-     "titre": "Tchéquie – Vêtements, articles chaussants, bagages et accessoires – Dodávka oděvních ochranných a pracovních prostředků pro období 2027 - 2028",
+     "titre": "Roumanie – Chaînes – LANŢ EXCAVARE PENTRU MAŞINA DE CIURUIT RM 80 – PLASSER & THEURER",
+     "date_limite": "2027-01-27"
+    },
+    {
+     "titre": "Roumanie – Matériaux de réparation routière – Emulsie bituminoasa cu rupere rapida cu bitum modificat si polimeri - DRDP-Constanta –Acord Cadru 2 ani - DRDP-Constanta",
+     "date_limite": "2027-02-05"
+    },
+    {
+     "titre": "Roumanie – Réservoirs – Rezervor mobil containerizat JET A1",
+     "date_limite": "2027-01-25"
+    },
+    {
+     "titre": "Roumanie – Asphalte – ACHIZITIE MIXTURI ASFALTICE BAPC16 , BAPC8 SI EMULSIE DE BITUM",
+     "date_limite": "2027-02-26"
+    },
+    {
+     "titre": "Roumanie – Abris d'autobus – Furnizare, montaj și punere în funcțiune stații de călători (20 buc.) în Comuna Valu lui Traian, în cadrul proiectului: «Achiziția de autobuze cu emisii de carbon scăzute, destinate transport",
+     "date_limite": "2027-02-01"
+    }
+   ],
+   "fr": "Roumanie"
+  },
+  {
+   "n": 11,
+   "p": "AUT",
+   "s": "Maison et mobilier",
+   "es": "Austria",
+   "ex": [
+    {
+     "titre": "Autriche – Appareils ménagers électriques – Therapiezentrum Buchenberg: Zu- und Umbau - Lieferung und Montage von Elektrogroßgeräten (Waschmaschinen und Trockner)",
+     "date_limite": "2027-01-22"
+    },
+    {
+     "titre": "Autriche – Plateaux – KU_RV_Heiztabletts vom Typ CL-MMEURO MM-Contact Line Tablett Euronorm -2027",
+     "date_limite": "2026-12-30"
+    },
+    {
+     "titre": "Autriche – Mobilier et équipements divers – RVB Lieferung von Guiding Maßnahmen",
+     "date_limite": "2027-01-19"
+    },
+    {
+     "titre": "Autriche – Mobilier médical, excepté lits et tables – KFN_XXX_5450 Medizinisches Mobiliar",
+     "date_limite": null
+    },
+    {
+     "titre": "Autriche – Produits de nettoyage – Reinigungsmittel",
+     "date_limite": "2027-01-29"
+    }
+   ],
+   "fr": "Autriche"
+  },
+  {
+   "n": 11,
+   "p": "LTU",
+   "s": "Automobile et pièces",
+   "es": "Lituania",
+   "ex": [
+    {
+     "titre": "Lituanie – Armes, munitions et pièces associées – Automatinių šautuvų G36KA4 ugnies ir garso slopintuvai",
+     "date_limite": null
+    },
+    {
+     "titre": "Lituanie – Véhicules automobiles à usage spécifique – Gatvių įvažų vakuuminė valymo mašina",
+     "date_limite": "2027-01-26"
+    },
+    {
+     "titre": "Lituanie – Fourgons cellulaires – Konvojavimo automobilis",
+     "date_limite": "2027-01-27"
+    },
+    {
+     "titre": "Lituanie – Lampes d'éclairage public – Gatvės apšvietimo įrangos – LED šviestuvų įsigijimas",
+     "date_limite": "2027-01-07"
+    },
+    {
+     "titre": "Lituanie – Caméras de contrôle de la vitesse – Transporto priemonių greičio ir raudonosios šviesos pažeidimų Klaipėdos miesto gatvėse fiksavimo įrangos nuoma ir techninės priežiūros paslaugos.",
+     "date_limite": "2027-01-28"
+    }
+   ],
+   "fr": "Lituanie"
+  },
+  {
+   "n": 11,
+   "p": "HRV",
+   "s": "Machines et équipements",
+   "es": "Croacia",
+   "ex": [
+    {
+     "titre": "Croatie – Pièces pour scies articulées – Nabava dijelova i usluga servisa motornih agregata STIHL",
      "date_limite": "2027-01-18"
     },
     {
-     "titre": "Tchéquie – Uniformes de police – Rámcová dohoda - Bunda černá 23 PČR nepromokavá a Expandér do Bundy černé 23 PČR nepromokavé",
-     "date_limite": "2027-03-15"
+     "titre": "Croatie – Machines spécialisées à usage agricole ou sylvicole – Nabava robe putem financijskogleasinga_HARVESTERI",
+     "date_limite": "2027-01-12"
     },
     {
-     "titre": "Tchéquie – Képis – Dodávky stejnokrojových součástek – čepice stejnokrojové – 2027 - 2029",
-     "date_limite": "2027-03-17"
+     "titre": "Croatie – Tracteurs – Nabava robe putem financijskog leasinga_Adaptirani poljoprivredni traktori",
+     "date_limite": "2027-01-26"
     },
     {
-     "titre": "Tchéquie – Vêtements professionnels, vêtements de travail spéciaux et accessoires – Služební oblečení celoroční membránové",
-     "date_limite": "2027-02-01"
+     "titre": "Croatie – Crics et appareils de levage pour véhicules – RADIONIČKE DIZALICE S UGRADNJOM",
+     "date_limite": "2027-01-08"
     },
     {
-     "titre": "Tchéquie – Vêtements professionnels – VZ 92026 – Dodávky zimních bund pro potřeby Městské policie hl. m. Prahy na 4 roky",
-     "date_limite": "2027-02-03"
+     "titre": "Croatie – Crics et appareils de levage pour véhicules – RADIONIČKE DIZALICE S UGRADNJOM",
+     "date_limite": "2026-12-30"
     }
    ],
-   "fr": "Tchéquie"
+   "fr": "Croatie"
   },
   {
    "n": 10,
@@ -2323,35 +2323,6 @@
   },
   {
    "n": 10,
-   "p": "GRC",
-   "s": "Agroalimentaire",
-   "es": "Grecia",
-   "ex": [
-    {
-     "titre": "Grèce – Huile diesel – ΠΡΟΜΗΘΕΙΑ ΚΑΥΣΙΜΩΝ ΕΤΟΥΣ 2027 ΓΙΑ ΤΑ ΟΧΗΜΑΤΑ, ΤΑ ΜΗΧΑΝΗΜΑΤΑ ΕΡΓΟΥ ΚΑΙ ΤΑ ΣΧΟΛΙΚΑ ΚΤΗΡΙΑ ΤΟΥ ΔΗΜΟΥ ΒΟΡΕΙΑΣ ΚΕΡΚΥΡΑΣ",
-     "date_limite": "2027-01-27"
-    },
-    {
-     "titre": "Grèce – Produits alimentaires, boissons, tabac et produits connexes – ΠΡΟΜΗΘΕΙΑ ΤΡΟΦΙΜΩΝ ΓΙΑ ΤΙΣ ΑΝΑΓΚΕΣ ΤΩΝ ΔΟΜΩΝ ΤΟΥ ΔΗΜΟΥ ΚΑΙ ΤΟΥ ΔΗΜΟΤΙΚΟΥ ΟΡΓΑΝΙΣΜΟΥ ΠΡΟΣΝΟΙΑΣ (ΔΟΠ) ΔΗΜΟΥ ΡΟΔΟΥ",
-     "date_limite": "2026-12-30"
-    },
-    {
-     "titre": "Grèce – Produits alimentaires, boissons, tabac et produits connexes – Προμήθεια τροφίμων για τις ανάγκες του Δήμου Διονύσου (παιδικοί σταθμοί , ΚΑΠΗ, κοινωνικό παντοπωλείο)",
-     "date_limite": "2027-02-04"
-    },
-    {
-     "titre": "Grèce – Produits alimentaires, boissons, tabac et produits connexes – «ΔΙΑΚΗΡΥΞΗ.43964/2026",
-     "date_limite": "2027-01-26"
-    },
-    {
-     "titre": "Grèce – Produits alimentaires, boissons, tabac et produits connexes – Αρ.Διακήρυξης 92573/22-12-2026 Προμήθεια ειδών τροφίμων για τη λειτουργία δομών του Δήμου για δύο έτη.",
-     "date_limite": "2027-02-04"
-    }
-   ],
-   "fr": "Grèce"
-  },
-  {
-   "n": 10,
    "p": "BGR",
    "s": "Machines et équipements",
    "es": "Bulgaria",
@@ -2378,6 +2349,35 @@
     }
    ],
    "fr": "Bulgarie"
+  },
+  {
+   "n": 10,
+   "p": "GRC",
+   "s": "Agroalimentaire",
+   "es": "Grecia",
+   "ex": [
+    {
+     "titre": "Grèce – Huile diesel – ΠΡΟΜΗΘΕΙΑ ΚΑΥΣΙΜΩΝ ΕΤΟΥΣ 2027 ΓΙΑ ΤΑ ΟΧΗΜΑΤΑ, ΤΑ ΜΗΧΑΝΗΜΑΤΑ ΕΡΓΟΥ ΚΑΙ ΤΑ ΣΧΟΛΙΚΑ ΚΤΗΡΙΑ ΤΟΥ ΔΗΜΟΥ ΒΟΡΕΙΑΣ ΚΕΡΚΥΡΑΣ",
+     "date_limite": "2027-01-27"
+    },
+    {
+     "titre": "Grèce – Produits alimentaires, boissons, tabac et produits connexes – ΠΡΟΜΗΘΕΙΑ ΤΡΟΦΙΜΩΝ ΓΙΑ ΤΙΣ ΑΝΑΓΚΕΣ ΤΩΝ ΔΟΜΩΝ ΤΟΥ ΔΗΜΟΥ ΚΑΙ ΤΟΥ ΔΗΜΟΤΙΚΟΥ ΟΡΓΑΝΙΣΜΟΥ ΠΡΟΣΝΟΙΑΣ (ΔΟΠ) ΔΗΜΟΥ ΡΟΔΟΥ",
+     "date_limite": "2026-12-30"
+    },
+    {
+     "titre": "Grèce – Produits alimentaires, boissons, tabac et produits connexes – Προμήθεια τροφίμων για τις ανάγκες του Δήμου Διονύσου (παιδικοί σταθμοί , ΚΑΠΗ, κοινωνικό παντοπωλείο)",
+     "date_limite": "2027-02-04"
+    },
+    {
+     "titre": "Grèce – Produits alimentaires, boissons, tabac et produits connexes – «ΔΙΑΚΗΡΥΞΗ.43964/2026",
+     "date_limite": "2027-01-26"
+    },
+    {
+     "titre": "Grèce – Produits alimentaires, boissons, tabac et produits connexes – Αρ.Διακήρυξης 92573/22-12-2026 Προμήθεια ειδών τροφίμων για τη λειτουργία δομών του Δήμου για δύο έτη.",
+     "date_limite": "2027-02-04"
+    }
+   ],
+   "fr": "Grèce"
   },
   {
    "n": 10,
@@ -2439,119 +2439,32 @@
   },
   {
    "n": 9,
-   "p": "ITA",
-   "s": "Textile et mode",
-   "es": "Italia",
+   "p": "LTU",
+   "s": "Machines et équipements",
+   "es": "Lituania",
    "ex": [
     {
-     "titre": "Italie – Gants jetables – Procedura aperta per la conclusione di un accordo quadro avente ad oggetto la fornitura di plasticheria da laboratorio con il criterio dell'offerta economicamente più vantaggiosa sulla base del ",
-     "date_limite": "2027-02-01"
+     "titre": "Lituanie – Machines et appareils de filtration ou de purification des gaz – Aerozoliniai (HEPA) filtrai",
+     "date_limite": "2027-01-28"
     },
     {
-     "titre": "Italie – Vêtements professionnels, vêtements de travail spéciaux et accessoires – ACCORDO QUADRO, MEDIANTE PROCEDURA APERTA TELEMATICA, PER L’AFFIDAMENTO DELLA FORNITURA DI VESTIARIO PER IL PERSONALE OPERATIVO, GIARDINIE",
-     "date_limite": "2027-02-13"
-    },
-    {
-     "titre": "Italie – T-shirts – Fornitura di n. 120.000 magliette di tipo polo certificati come DPI di II categoria conformemente al regolamento UE 2016/425",
-     "date_limite": "2027-02-15"
-    },
-    {
-     "titre": "Italie – Robes – PROCEDURA APERTA N° 19/2026 – ACCORDO QUADRO PER LA FORNITURA BIENNALE DI VESTIARIO UNIFORME AL PERSONALE DI MOVIMENTO E DELLA SOSTA",
-     "date_limite": "2027-02-09"
-    },
-    {
-     "titre": "Italie – Sacs et sachets à ordures en polyéthylène – Procedura aperta per la fornitura di sacchetti per la raccolta domiciliare di rifiuti urbani-2026",
-     "date_limite": "2027-02-01"
-    }
-   ],
-   "fr": "Italie"
-  },
-  {
-   "n": 9,
-   "p": "PRT",
-   "s": "Automobile et pièces",
-   "es": "Portugal",
-   "ex": [
-    {
-     "titre": "Portugal – Locomotives et matériel roulant de chemin de fer et de tramway et pièces détachées – Fornecimento e Manutenção de Comboios de Alta Velocidade",
-     "date_limite": null
-    },
-    {
-     "titre": "Portugal – Véhicules à moteur – CPUB011DGA2026 - Aquisição de três viaturas pesadas especiais de limpeza urbana, por lotes",
-     "date_limite": "2027-01-18"
-    },
-    {
-     "titre": "Portugal – Véhicules à moteur – Aquisição de viaturas novas para reforço da frota municipal, por lotes.",
-     "date_limite": "2027-01-22"
-    },
-    {
-     "titre": "Portugal – Véhicules de commandement et de liaison – Aquisição de módulo móvel de vigilância e deteção florestal (MMVDF)",
-     "date_limite": "2027-01-18"
-    },
-    {
-     "titre": "Portugal – Dépanneuses – Aquisição de Veículo Tanque Tático Florestal (VTTF) para operações de combate a incêndios e socorro",
-     "date_limite": "2027-01-15"
-    }
-   ],
-   "fr": "Portugal"
-  },
-  {
-   "n": 9,
-   "p": "CZE",
-   "s": "Cosmétiques et beauté",
-   "es": "Chequia",
-   "ex": [
-    {
-     "titre": "Tchéquie – Dispositifs de stérilisation, de désinfection et d'hygiène – Myčka endoskopická 2ks, včetně úpravny vody",
-     "date_limite": "2027-01-07"
-    },
-    {
-     "titre": "Tchéquie – Dispositifs de stérilisation, de désinfection et d'hygiène – Vybavení endoskopie nemocnice Náchod – část 2: Automatické dezinfektory",
-     "date_limite": "2027-01-22"
-    },
-    {
-     "titre": "Tchéquie – Dispositifs de stérilisation, de désinfection et d'hygiène – FN HK – modernizace chirurgických oborů – parní sterilizátory včetně full servisu",
-     "date_limite": "2027-01-26"
-    },
-    {
-     "titre": "Tchéquie – Dispositifs de stérilisation, de désinfection et d'hygiène – Dezinfektor endoskopů 2 ks",
+     "titre": "Lituanie – Filtres à air – Aukštos temperatūros EPA ir HEPA filtrai",
      "date_limite": "2027-01-25"
     },
     {
-     "titre": "Tchéquie – Dispositifs de stérilisation, de désinfection et d'hygiène – FN HK – modernizace chirurgických oborů – velkokapacitní mycí a dezinfekční automaty včetně pozáručních činností",
-     "date_limite": "2027-01-25"
+     "titre": "Lituanie – Installations de climatisation – Tikslios kontrolės oro kondicionieriai su montavimo darbais",
+     "date_limite": "2027-01-29"
+    },
+    {
+     "titre": "Lituanie – Matériel de réfrigération et de ventilation – Oro kondicionavimo įranga (Atviras konkursas, ID 10996543)",
+     "date_limite": "2027-01-27"
+    },
+    {
+     "titre": "Lituanie – Machines et équipement pour la construction – Inžinerinė technika (Kranas, Buldozeris, Ekskavatorius)",
+     "date_limite": "2027-02-02"
     }
    ],
-   "fr": "Tchéquie"
-  },
-  {
-   "n": 9,
-   "p": "ESP",
-   "s": "Agroalimentaire",
-   "es": "España",
-   "ex": [
-    {
-     "titre": "Espagne – Huile diesel – Suministro de gasóleo C de calefacción para el CRMF IMSERSO en Salamanca",
-     "date_limite": "2027-02-03"
-    },
-    {
-     "titre": "Espagne – Huiles lubrifiantes et agents lubrifiants – Establecimiento de un Acuerdo Marco para la selección de empresas suministradoras de lubricantes y otros fluidos destinados al mantenimiento y funcionamiento de la fl",
-     "date_limite": "2027-01-21"
-    },
-    {
-     "titre": "Espagne – Huile diesel – Suministro de gasóleo C de calefacción para el Centro de Promoción de la Autonomía Personal de Bergondo",
-     "date_limite": "2027-02-03"
-    },
-    {
-     "titre": "Espagne – Repas préparés – SUMINISTRO DE MENÚS PREPARADOS PARA EL AVITUALLAMIENTO DEL PERSONAL DEL PLAN INFOCA PARTICIPANTE EN EMERGENCIAS DE LARGA DURACIÓN EN LA COMUNIDAD AUTÓNOMA DE ANDALUCÍA",
-     "date_limite": "2027-01-22"
-    },
-    {
-     "titre": "Espagne – Produits alimentaires divers – Suministro de alimentos y productos de limpieza e higiene para las Escuelas Municipales de Educación Infantil de la Fundación Granada Educa",
-     "date_limite": "2027-01-30"
-    }
-   ],
-   "fr": "Espagne"
+   "fr": "Lituanie"
   },
   {
    "n": 9,
@@ -2584,32 +2497,61 @@
   },
   {
    "n": 9,
-   "p": "AUT",
-   "s": "Électronique",
-   "es": "Austria",
+   "p": "ESP",
+   "s": "Agroalimentaire",
+   "es": "España",
    "ex": [
     {
-     "titre": "Autriche – Machines, appareils, équipements et consommables électriques; éclairage – Lieferung von Bühnenscheinwerfern - Vorarlberger Landestheater, Bregenz - Technische Sanierung",
-     "date_limite": "2027-02-02"
+     "titre": "Espagne – Huile diesel – Suministro de gasóleo C de calefacción para el CRMF IMSERSO en Salamanca",
+     "date_limite": "2027-02-03"
     },
     {
-     "titre": "Autriche – Machines, appareils, équipements et consommables électriques; éclairage – Rahmenvereinbarung LL E-Ladestationen - Lieferleistung E-Ladestationen, österreichweit auf ASFINAG Standorten",
+     "titre": "Espagne – Huiles lubrifiantes et agents lubrifiants – Establecimiento de un Acuerdo Marco para la selección de empresas suministradoras de lubricantes y otros fluidos destinados al mantenimiento y funcionamiento de la fl",
      "date_limite": "2027-01-21"
     },
     {
-     "titre": "Autriche – Système de télématique – Lieferung von Software und Hardware und Einbau für ein Georeferenziertes Fuhrparkmanagement",
-     "date_limite": "2027-01-12"
+     "titre": "Espagne – Huile diesel – Suministro de gasóleo C de calefacción para el Centro de Promoción de la Autonomía Personal de Bergondo",
+     "date_limite": "2027-02-03"
     },
     {
-     "titre": "Autriche – Machines, appareils, équipements et consommables électriques; éclairage – Rahmenvereinbarung LL E-Ladestationen - Lieferleistung E-Ladestationen, österreichweit auf ASFINAG Standorten",
-     "date_limite": "2027-01-14"
+     "titre": "Espagne – Repas préparés – SUMINISTRO DE MENÚS PREPARADOS PARA EL AVITUALLAMIENTO DEL PERSONAL DEL PLAN INFOCA PARTICIPANTE EN EMERGENCIAS DE LARGA DURACIÓN EN LA COMUNIDAD AUTÓNOMA DE ANDALUCÍA",
+     "date_limite": "2027-01-22"
     },
     {
-     "titre": "Autriche – Stations terrestres de satellites – „Optical Ground Station“",
-     "date_limite": null
+     "titre": "Espagne – Produits alimentaires divers – Suministro de alimentos y productos de limpieza e higiene para las Escuelas Municipales de Educación Infantil de la Fundación Granada Educa",
+     "date_limite": "2027-01-30"
     }
    ],
-   "fr": "Autriche"
+   "fr": "Espagne"
+  },
+  {
+   "n": 9,
+   "p": "PRT",
+   "s": "Automobile et pièces",
+   "es": "Portugal",
+   "ex": [
+    {
+     "titre": "Portugal – Locomotives et matériel roulant de chemin de fer et de tramway et pièces détachées – Fornecimento e Manutenção de Comboios de Alta Velocidade",
+     "date_limite": null
+    },
+    {
+     "titre": "Portugal – Véhicules à moteur – CPUB011DGA2026 - Aquisição de três viaturas pesadas especiais de limpeza urbana, por lotes",
+     "date_limite": "2027-01-18"
+    },
+    {
+     "titre": "Portugal – Véhicules à moteur – Aquisição de viaturas novas para reforço da frota municipal, por lotes.",
+     "date_limite": "2027-01-22"
+    },
+    {
+     "titre": "Portugal – Véhicules de commandement et de liaison – Aquisição de módulo móvel de vigilância e deteção florestal (MMVDF)",
+     "date_limite": "2027-01-18"
+    },
+    {
+     "titre": "Portugal – Dépanneuses – Aquisição de Veículo Tanque Tático Florestal (VTTF) para operações de combate a incêndios e socorro",
+     "date_limite": "2027-01-15"
+    }
+   ],
+   "fr": "Portugal"
   },
   {
    "n": 9,
@@ -2642,32 +2584,90 @@
   },
   {
    "n": 9,
-   "p": "LTU",
-   "s": "Machines et équipements",
-   "es": "Lituania",
+   "p": "CZE",
+   "s": "Cosmétiques et beauté",
+   "es": "Chequia",
    "ex": [
     {
-     "titre": "Lituanie – Machines et appareils de filtration ou de purification des gaz – Aerozoliniai (HEPA) filtrai",
-     "date_limite": "2027-01-28"
+     "titre": "Tchéquie – Dispositifs de stérilisation, de désinfection et d'hygiène – Myčka endoskopická 2ks, včetně úpravny vody",
+     "date_limite": "2027-01-07"
     },
     {
-     "titre": "Lituanie – Filtres à air – Aukštos temperatūros EPA ir HEPA filtrai",
+     "titre": "Tchéquie – Dispositifs de stérilisation, de désinfection et d'hygiène – Vybavení endoskopie nemocnice Náchod – část 2: Automatické dezinfektory",
+     "date_limite": "2027-01-22"
+    },
+    {
+     "titre": "Tchéquie – Dispositifs de stérilisation, de désinfection et d'hygiène – FN HK – modernizace chirurgických oborů – parní sterilizátory včetně full servisu",
+     "date_limite": "2027-01-26"
+    },
+    {
+     "titre": "Tchéquie – Dispositifs de stérilisation, de désinfection et d'hygiène – Dezinfektor endoskopů 2 ks",
      "date_limite": "2027-01-25"
     },
     {
-     "titre": "Lituanie – Installations de climatisation – Tikslios kontrolės oro kondicionieriai su montavimo darbais",
-     "date_limite": "2027-01-29"
-    },
-    {
-     "titre": "Lituanie – Matériel de réfrigération et de ventilation – Oro kondicionavimo įranga (Atviras konkursas, ID 10996543)",
-     "date_limite": "2027-01-27"
-    },
-    {
-     "titre": "Lituanie – Machines et équipement pour la construction – Inžinerinė technika (Kranas, Buldozeris, Ekskavatorius)",
-     "date_limite": "2027-02-02"
+     "titre": "Tchéquie – Dispositifs de stérilisation, de désinfection et d'hygiène – FN HK – modernizace chirurgických oborů – velkokapacitní mycí a dezinfekční automaty včetně pozáručních činností",
+     "date_limite": "2027-01-25"
     }
    ],
-   "fr": "Lituanie"
+   "fr": "Tchéquie"
+  },
+  {
+   "n": 9,
+   "p": "AUT",
+   "s": "Électronique",
+   "es": "Austria",
+   "ex": [
+    {
+     "titre": "Autriche – Machines, appareils, équipements et consommables électriques; éclairage – Lieferung von Bühnenscheinwerfern - Vorarlberger Landestheater, Bregenz - Technische Sanierung",
+     "date_limite": "2027-02-02"
+    },
+    {
+     "titre": "Autriche – Machines, appareils, équipements et consommables électriques; éclairage – Rahmenvereinbarung LL E-Ladestationen - Lieferleistung E-Ladestationen, österreichweit auf ASFINAG Standorten",
+     "date_limite": "2027-01-21"
+    },
+    {
+     "titre": "Autriche – Système de télématique – Lieferung von Software und Hardware und Einbau für ein Georeferenziertes Fuhrparkmanagement",
+     "date_limite": "2027-01-12"
+    },
+    {
+     "titre": "Autriche – Machines, appareils, équipements et consommables électriques; éclairage – Rahmenvereinbarung LL E-Ladestationen - Lieferleistung E-Ladestationen, österreichweit auf ASFINAG Standorten",
+     "date_limite": "2027-01-14"
+    },
+    {
+     "titre": "Autriche – Stations terrestres de satellites – „Optical Ground Station“",
+     "date_limite": null
+    }
+   ],
+   "fr": "Autriche"
+  },
+  {
+   "n": 9,
+   "p": "ITA",
+   "s": "Textile et mode",
+   "es": "Italia",
+   "ex": [
+    {
+     "titre": "Italie – Gants jetables – Procedura aperta per la conclusione di un accordo quadro avente ad oggetto la fornitura di plasticheria da laboratorio con il criterio dell'offerta economicamente più vantaggiosa sulla base del ",
+     "date_limite": "2027-02-01"
+    },
+    {
+     "titre": "Italie – Vêtements professionnels, vêtements de travail spéciaux et accessoires – ACCORDO QUADRO, MEDIANTE PROCEDURA APERTA TELEMATICA, PER L’AFFIDAMENTO DELLA FORNITURA DI VESTIARIO PER IL PERSONALE OPERATIVO, GIARDINIE",
+     "date_limite": "2027-02-13"
+    },
+    {
+     "titre": "Italie – T-shirts – Fornitura di n. 120.000 magliette di tipo polo certificati come DPI di II categoria conformemente al regolamento UE 2016/425",
+     "date_limite": "2027-02-15"
+    },
+    {
+     "titre": "Italie – Robes – PROCEDURA APERTA N° 19/2026 – ACCORDO QUADRO PER LA FORNITURA BIENNALE DI VESTIARIO UNIFORME AL PERSONALE DI MOVIMENTO E DELLA SOSTA",
+     "date_limite": "2027-02-09"
+    },
+    {
+     "titre": "Italie – Sacs et sachets à ordures en polyéthylène – Procedura aperta per la fornitura di sacchetti per la raccolta domiciliare di rifiuti urbani-2026",
+     "date_limite": "2027-02-01"
+    }
+   ],
+   "fr": "Italie"
   },
   {
    "n": 8,
@@ -2694,6 +2694,151 @@
     {
      "titre": "Norvège – Produits alimentaires divers – Framework agreement for food articles - birds, poultry and eggs.",
      "date_limite": "2027-02-01"
+    }
+   ],
+   "fr": "Norvège"
+  },
+  {
+   "n": 8,
+   "p": "CAN",
+   "s": "Agriculture et matières premières",
+   "es": "Canadá",
+   "ex": [
+    {
+     "titre": "5P404-260309 - Fagots de bois de chauffage",
+     "date_limite": "2027-01-22"
+    },
+    {
+     "titre": "PIÈCES D'ÉPARGNE POMPE À AIR DÉPOSABLE SAR",
+     "date_limite": "2027-01-06"
+    },
+    {
+     "titre": "DOC 21C31-252748 T-shirts pour hommes bleu royal",
+     "date_limite": "2027-01-29"
+    },
+    {
+     "titre": "Galon Doré - 3mm et 5mm",
+     "date_limite": "2027-01-21"
+    },
+    {
+     "titre": "21C31-268293 DOC Tissu denim",
+     "date_limite": "2027-01-15"
+    }
+   ],
+   "fr": "Canada"
+  },
+  {
+   "n": 8,
+   "p": "DEU",
+   "s": "Textile et mode",
+   "es": "Alemania",
+   "ex": [
+    {
+     "titre": "Allemagne – Gants – Einsatzhandschuhe Feldjäger, Rahmenvereinbarungen",
+     "date_limite": null
+    },
+    {
+     "titre": "Allemagne – Équipements de protection – Beschaffung von bis zu 2000 SE Exoskelette unterer Rücken und bis zu 500 SE Exoskelette Schulter-,Nacken-,Armbereich",
+     "date_limite": "2027-01-27"
+    },
+    {
+     "titre": "Allemagne – Produits en cuir et textiles, matériaux en plastique et en caoutchouc – Namensbänder mit Klett",
+     "date_limite": "2027-02-18"
+    },
+    {
+     "titre": "Allemagne – Vêtements professionnels, vêtements de travail spéciaux et accessoires – Rahmenvertrag über den Abruf von Arbeitsschuhen (Los 1) und Arbeitskleidung (Los 2) für die Stadtservice Wiesbaden",
+     "date_limite": "2027-02-01"
+    },
+    {
+     "titre": "Allemagne – Sacs et sachets à ordures en polyéthylène – EU BSR Kehrichtsäcke",
+     "date_limite": "2027-02-16"
+    }
+   ],
+   "fr": "Allemagne"
+  },
+  {
+   "n": 8,
+   "p": "SWE",
+   "s": "Maison et mobilier",
+   "es": "Suecia",
+   "ex": [
+    {
+     "titre": "Suède – Produits de nettoyage – Städ och rengöringsprodukter SLL 731, tilläggsupphandling",
+     "date_limite": "2027-01-22"
+    },
+    {
+     "titre": "Suède – Ventilateurs – Ramavtal PPV-fläktar",
+     "date_limite": null
+    },
+    {
+     "titre": "Suède – Équipements de bibliothèque – Kompaktarkiv till bibliotek",
+     "date_limite": "2027-01-22"
+    },
+    {
+     "titre": "Suède – Mobilier scolaire – Skolmöbler 2026",
+     "date_limite": "2027-01-31"
+    },
+    {
+     "titre": "Suède – Équipement de chauffage – Dieselvärmare med tillhörande elverk",
+     "date_limite": "2027-01-19"
+    }
+   ],
+   "fr": "Suède"
+  },
+  {
+   "n": 8,
+   "p": "SWE",
+   "s": "Matériaux de construction",
+   "es": "Suecia",
+   "ex": [
+    {
+     "titre": "Suède – Matériaux de construction divers – Byggvaror",
+     "date_limite": "2027-01-23"
+    },
+    {
+     "titre": "Suède – Citernes, réservoirs, conteneurs et cuves sous pression – Ramavtal Markbehållare",
+     "date_limite": "2027-01-24"
+    },
+    {
+     "titre": "Suède – Enduit superficiel – Varmförzinkning",
+     "date_limite": "2027-01-25"
+    },
+    {
+     "titre": "Suède – Gravier, sable, pierre concassée et agrégats – Grus, sand, jord och krossprodukter",
+     "date_limite": "2027-01-29"
+    },
+    {
+     "titre": "Suède – Matériaux de bâtiment – Trä- och byggnadsmaterial",
+     "date_limite": "2027-02-01"
+    }
+   ],
+   "fr": "Suède"
+  },
+  {
+   "n": 8,
+   "p": "NOR",
+   "s": "Matériaux de construction",
+   "es": "Noruega",
+   "ex": [
+    {
+     "titre": "Norvège – Matériaux et structures de construction; produits auxiliaires pour la construction (à l'exception des appareils électriques) – Locks and fittings for Vestre Viken HF",
+     "date_limite": "2027-02-04"
+    },
+    {
+     "titre": "Norvège – Pipelines, tuyauterie, conduites, gainage, tubage et articles connexes – Water and sewage pipes and pipe fittings for municipalities and IKS in the Kongsvinger region 2027 - 2031.",
+     "date_limite": "2027-01-29"
+    },
+    {
+     "titre": "Norvège – Bennes à déchets – Framework agreement for container systems",
+     "date_limite": "2027-01-18"
+    },
+    {
+     "titre": "Norvège – Gravier, sable, pierre concassée et agrégats – Framework agreement for the procurement of matter",
+     "date_limite": "2027-02-04"
+    },
+    {
+     "titre": "Norvège – Gravier, sable, pierre concassée et agrégats – 2027 Framework agreement for rock and gravel masses (2)",
+     "date_limite": "2027-01-22"
     }
    ],
    "fr": "Norvège"
@@ -2758,32 +2903,32 @@
   },
   {
    "n": 8,
-   "p": "SWE",
-   "s": "Maison et mobilier",
-   "es": "Suecia",
+   "p": "CHE",
+   "s": "Automobile et pièces",
+   "es": "Suiza",
    "ex": [
     {
-     "titre": "Suède – Produits de nettoyage – Städ och rengöringsprodukter SLL 731, tilläggsupphandling",
-     "date_limite": "2027-01-22"
+     "titre": "Suisse – Équipement de commande et de contrôle du trafic ferroviaire – PES Sicherungsanlagen",
+     "date_limite": "2027-03-29"
     },
     {
-     "titre": "Suède – Ventilateurs – Ramavtal PPV-fläktar",
-     "date_limite": null
+     "titre": "Suisse – Équipement routier – Kontrollschilder für Strassenfahrzeuge",
+     "date_limite": "2027-02-01"
     },
     {
-     "titre": "Suède – Équipements de bibliothèque – Kompaktarkiv till bibliotek",
-     "date_limite": "2027-01-22"
+     "titre": "Suisse – Équipement ferroviaire – Plaque tournante",
+     "date_limite": "2027-02-09"
     },
     {
-     "titre": "Suède – Mobilier scolaire – Skolmöbler 2026",
-     "date_limite": "2027-01-31"
+     "titre": "Suisse – Véhicules à moteur – Ersatz Schweissfahrzeuge",
+     "date_limite": "2027-02-25"
     },
     {
-     "titre": "Suède – Équipement de chauffage – Dieselvärmare med tillhörande elverk",
-     "date_limite": "2027-01-19"
+     "titre": "Suisse – Véhicules à moteur – Lastwagen 6x2 mit 26t Gesamtgewicht, mit 3-Seiten Kippbrücke und Heckkonsole für Ladekran",
+     "date_limite": "2027-01-27"
     }
    ],
-   "fr": "Suède"
+   "fr": "Suisse"
   },
   {
    "n": 8,
@@ -2816,6 +2961,35 @@
   },
   {
    "n": 8,
+   "p": "ITA",
+   "s": "Machines et équipements",
+   "es": "Italia",
+   "ex": [
+    {
+     "titre": "Italie – Appareils et instruments médicaux divers – Procedura di gara aperta ai sensi dell’art. 71 del D. Lgs. 36/2023, per l’aggiudicazione della fornitura di deflussori con pompe infusionali in comodato d’uso gratuito ",
+     "date_limite": "2027-02-17"
+    },
+    {
+     "titre": "Italie – Pompes à perfusion – POMPE PER NUTRIZIONE ENTERALE DOMICILIARE ED OSPEDALIERA E RELATIVO MATERIALE DI CONSUMO",
+     "date_limite": "2027-02-03"
+    },
+    {
+     "titre": "Italie – Robinets, vannes et dispositifs similaires – APPALTO MISTO DI PROGETTAZIONE ESECUTIVA, FORNITURA E POSA IN OPERA PER IL RIFACIMENTO DELLA CABINA DI PRIMO SALTO REMI 34296501 CASALE MONFERRATO, VIA CADUTI SUL LAV",
+     "date_limite": "2027-01-12"
+    },
+    {
+     "titre": "Italie – Machines de production et d'utilisation de la puissance mécanique – Gara Orti In Filiera",
+     "date_limite": "2027-01-27"
+    },
+    {
+     "titre": "Italie – Distributeurs – Fornitura E Posa In Opera Di Casette Dell’acqua Sul Territorio Della Provincia Di Monza E Della Brianza",
+     "date_limite": "2027-02-01"
+    }
+   ],
+   "fr": "Italie"
+  },
+  {
+   "n": 8,
    "p": "CZE",
    "s": "Matériaux de construction",
    "es": "Chequia",
@@ -2844,178 +3018,91 @@
    "fr": "Tchéquie"
   },
   {
-   "n": 8,
-   "p": "NOR",
-   "s": "Matériaux de construction",
-   "es": "Noruega",
+   "n": 7,
+   "p": "BEL",
+   "s": "Maison et mobilier",
+   "es": "Bélgica",
    "ex": [
     {
-     "titre": "Norvège – Matériaux et structures de construction; produits auxiliaires pour la construction (à l'exception des appareils électriques) – Locks and fittings for Vestre Viken HF",
-     "date_limite": "2027-02-04"
+     "titre": "Belgique – Poubelles – Aankoop van duurzame afvalbakken",
+     "date_limite": "2027-02-10"
     },
     {
-     "titre": "Norvège – Pipelines, tuyauterie, conduites, gainage, tubage et articles connexes – Water and sewage pipes and pipe fittings for municipalities and IKS in the Kongsvinger region 2027 - 2031.",
-     "date_limite": "2027-01-29"
+     "titre": "Belgique – Matériel d'enseignement – Marché public de fournitures relatif à la livraison, installation et formation sur les Équipements et Matériels Pédagogiques pour les filières de chimie, géologie et autres, au profit",
+     "date_limite": "2027-02-11"
     },
     {
-     "titre": "Norvège – Bennes à déchets – Framework agreement for container systems",
-     "date_limite": "2027-01-18"
-    },
-    {
-     "titre": "Norvège – Gravier, sable, pierre concassée et agrégats – Framework agreement for the procurement of matter",
-     "date_limite": "2027-02-04"
-    },
-    {
-     "titre": "Norvège – Gravier, sable, pierre concassée et agrégats – 2027 Framework agreement for rock and gravel masses (2)",
-     "date_limite": "2027-01-22"
-    }
-   ],
-   "fr": "Norvège"
-  },
-  {
-   "n": 8,
-   "p": "SWE",
-   "s": "Matériaux de construction",
-   "es": "Suecia",
-   "ex": [
-    {
-     "titre": "Suède – Matériaux de construction divers – Byggvaror",
-     "date_limite": "2027-01-23"
-    },
-    {
-     "titre": "Suède – Citernes, réservoirs, conteneurs et cuves sous pression – Ramavtal Markbehållare",
-     "date_limite": "2027-01-24"
-    },
-    {
-     "titre": "Suède – Enduit superficiel – Varmförzinkning",
+     "titre": "Belgique – Équipements médicaux – Marché public relatif à un accord-cadre pour la fourniture et la livraison de chaises pour la « méthode kangourou »",
      "date_limite": "2027-01-25"
     },
     {
-     "titre": "Suède – Gravier, sable, pierre concassée et agrégats – Grus, sand, jord och krossprodukter",
-     "date_limite": "2027-01-29"
+     "titre": "Belgique – Sièges, chaises et articles assimilés, et pièces connexes – Achat et livraison de sièges, flex office et solutions décoratives et accoustiques",
+     "date_limite": "2027-02-16"
     },
     {
-     "titre": "Suède – Matériaux de bâtiment – Trä- och byggnadsmaterial",
-     "date_limite": "2027-02-01"
+     "titre": "Belgique – Mobilier – PPC Pittem - Masterplan fase 1 - Perceel 12 Losse uitrusting U4/U5",
+     "date_limite": "2027-02-03"
+    }
+   ],
+   "fr": "Belgique"
+  },
+  {
+   "n": 7,
+   "p": "SWE",
+   "s": "Machines et équipements",
+   "es": "Suecia",
+   "ex": [
+    {
+     "titre": "Suède – Système de contrôle des accès – Passersystem Återvinningscentral",
+     "date_limite": "2027-02-05"
+    },
+    {
+     "titre": "Suède – Électricité, chauffage, énergie solaire et nucléaire – Värmeaggregat till trygghetspunkter",
+     "date_limite": "2027-01-07"
+    },
+    {
+     "titre": "Suède – Système de contrôle des accès – Ramavtal för automatiska spärrar inklusive reservdelsförsörjning",
+     "date_limite": null
+    },
+    {
+     "titre": "Suède – Machines de production et d'utilisation de la puissance mécanique – Mobil värmepanna",
+     "date_limite": "2027-01-28"
+    },
+    {
+     "titre": "Suède – Appareils de purification de l'eau – Vattenförsörjningssystem",
+     "date_limite": "2027-02-08"
     }
    ],
    "fr": "Suède"
   },
   {
-   "n": 8,
-   "p": "DEU",
-   "s": "Textile et mode",
-   "es": "Alemania",
-   "ex": [
-    {
-     "titre": "Allemagne – Gants – Einsatzhandschuhe Feldjäger, Rahmenvereinbarungen",
-     "date_limite": null
-    },
-    {
-     "titre": "Allemagne – Équipements de protection – Beschaffung von bis zu 2000 SE Exoskelette unterer Rücken und bis zu 500 SE Exoskelette Schulter-,Nacken-,Armbereich",
-     "date_limite": "2027-01-27"
-    },
-    {
-     "titre": "Allemagne – Produits en cuir et textiles, matériaux en plastique et en caoutchouc – Namensbänder mit Klett",
-     "date_limite": "2027-02-18"
-    },
-    {
-     "titre": "Allemagne – Vêtements professionnels, vêtements de travail spéciaux et accessoires – Rahmenvertrag über den Abruf von Arbeitsschuhen (Los 1) und Arbeitskleidung (Los 2) für die Stadtservice Wiesbaden",
-     "date_limite": "2027-02-01"
-    },
-    {
-     "titre": "Allemagne – Sacs et sachets à ordures en polyéthylène – EU BSR Kehrichtsäcke",
-     "date_limite": "2027-02-16"
-    }
-   ],
-   "fr": "Allemagne"
-  },
-  {
-   "n": 8,
-   "p": "CHE",
+   "n": 7,
+   "p": "DNK",
    "s": "Automobile et pièces",
-   "es": "Suiza",
+   "es": "Dinamarca",
    "ex": [
     {
-     "titre": "Suisse – Équipement de commande et de contrôle du trafic ferroviaire – PES Sicherungsanlagen",
-     "date_limite": "2027-03-29"
-    },
-    {
-     "titre": "Suisse – Équipement routier – Kontrollschilder für Strassenfahrzeuge",
-     "date_limite": "2027-02-01"
-    },
-    {
-     "titre": "Suisse – Équipement ferroviaire – Plaque tournante",
-     "date_limite": "2027-02-09"
-    },
-    {
-     "titre": "Suisse – Véhicules à moteur – Ersatz Schweissfahrzeuge",
-     "date_limite": "2027-02-25"
-    },
-    {
-     "titre": "Suisse – Véhicules à moteur – Lastwagen 6x2 mit 26t Gesamtgewicht, mit 3-Seiten Kippbrücke und Heckkonsole für Ladekran",
-     "date_limite": "2027-01-27"
-    }
-   ],
-   "fr": "Suisse"
-  },
-  {
-   "n": 8,
-   "p": "CAN",
-   "s": "Agriculture et matières premières",
-   "es": "Canadá",
-   "ex": [
-    {
-     "titre": "5P404-260309 - Fagots de bois de chauffage",
-     "date_limite": "2027-01-22"
-    },
-    {
-     "titre": "PIÈCES D'ÉPARGNE POMPE À AIR DÉPOSABLE SAR",
-     "date_limite": "2027-01-06"
-    },
-    {
-     "titre": "DOC 21C31-252748 T-shirts pour hommes bleu royal",
+     "titre": "Danemark – Services de réparation et d'entretien de véhicules et d'équipements associés et services connexes – Dækservice, Breakdownservice mm",
      "date_limite": "2027-01-29"
     },
     {
-     "titre": "Galon Doré - 3mm et 5mm",
-     "date_limite": "2027-01-21"
-    },
-    {
-     "titre": "21C31-268293 DOC Tissu denim",
-     "date_limite": "2027-01-15"
-    }
-   ],
-   "fr": "Canada"
-  },
-  {
-   "n": 8,
-   "p": "ITA",
-   "s": "Machines et équipements",
-   "es": "Italia",
-   "ex": [
-    {
-     "titre": "Italie – Appareils et instruments médicaux divers – Procedura di gara aperta ai sensi dell’art. 71 del D. Lgs. 36/2023, per l’aggiudicazione della fornitura di deflussori con pompe infusionali in comodato d’uso gratuito ",
-     "date_limite": "2027-02-17"
-    },
-    {
-     "titre": "Italie – Pompes à perfusion – POMPE PER NUTRIZIONE ENTERALE DOMICILIARE ED OSPEDALIERA E RELATIVO MATERIALE DI CONSUMO",
-     "date_limite": "2027-02-03"
-    },
-    {
-     "titre": "Italie – Robinets, vannes et dispositifs similaires – APPALTO MISTO DI PROGETTAZIONE ESECUTIVA, FORNITURA E POSA IN OPERA PER IL RIFACIMENTO DELLA CABINA DI PRIMO SALTO REMI 34296501 CASALE MONFERRATO, VIA CADUTI SUL LAV",
-     "date_limite": "2027-01-12"
-    },
-    {
-     "titre": "Italie – Machines de production et d'utilisation de la puissance mécanique – Gara Orti In Filiera",
+     "titre": "Danemark – Pneus pour camions – Udbud af Lastvognsdæk og serviceydelser til Nordværk I/S",
      "date_limite": "2027-01-27"
     },
     {
-     "titre": "Italie – Distributeurs – Fornitura E Posa In Opera Di Casette Dell’acqua Sul Territorio Della Provincia Di Monza E Della Brianza",
-     "date_limite": "2027-02-01"
+     "titre": "Danemark – Bateaux spécialisés – Rammeaftale om anskaffelse af trailerbaserede fartøjer til Marinehjemmeværnet inkl. service og vedligeholdelse",
+     "date_limite": null
+    },
+    {
+     "titre": "Danemark – Équipement de transport et produits auxiliaires pour le transport – Indkøb af el-bus, el-ladestander og montering - AMU FYN",
+     "date_limite": "2027-01-29"
+    },
+    {
+     "titre": "Danemark – Bateaux spécialisés – Rammeaftale om anskaffelse af RHIB (Rigid Hull Inflatable Boats) til Søværnets DIANA-klasse inkl. service og vedligeholdelse",
+     "date_limite": null
     }
    ],
-   "fr": "Italie"
+   "fr": "Danemark"
   },
   {
    "n": 7,
@@ -3045,6 +3132,64 @@
     }
    ],
    "fr": "Pologne"
+  },
+  {
+   "n": 7,
+   "p": "HRV",
+   "s": "Matériaux de construction",
+   "es": "Croacia",
+   "ex": [
+    {
+     "titre": "Croatie – Matériel de plomberie – Nabavka repromaterijala po grupama",
+     "date_limite": "2027-01-07"
+    },
+    {
+     "titre": "Croatie – Peinture de marquage routier – HLADNA DVOKOMPONENTNA PLASTIKA ZA IZRADU OZNAKA NA KOLNIKU",
+     "date_limite": "2027-01-18"
+    },
+    {
+     "titre": "Croatie – Bitume et asphalte – Asfalt i bitumen",
+     "date_limite": "2027-01-21"
+    },
+    {
+     "titre": "Croatie – Conduites à vapeur et à eau – Kondenzatorske cijevi",
+     "date_limite": "2027-01-26"
+    },
+    {
+     "titre": "Croatie – Conducteurs – Zamjena provodnika (ODVOJENA NABAVA PO GRUPAMA - čl. 23. ZJN)",
+     "date_limite": "2027-01-26"
+    }
+   ],
+   "fr": "Croatie"
+  },
+  {
+   "n": 7,
+   "p": "SWE",
+   "s": "Agroalimentaire",
+   "es": "Suecia",
+   "ex": [
+    {
+     "titre": "Suède – Viande – Färskt kött och chark för matlagning exkl. fågel",
+     "date_limite": "2027-01-28"
+    },
+    {
+     "titre": "Suède – Produits surgelés – Livsmedel grossist",
+     "date_limite": "2027-02-26"
+    },
+    {
+     "titre": "Suède – Produits alimentaires divers – Huvudgrossist Livsmedel",
+     "date_limite": "2027-02-20"
+    },
+    {
+     "titre": "Suède – Produits alimentaires, boissons, tabac et produits connexes – Livsmedel",
+     "date_limite": null
+    },
+    {
+     "titre": "Suède – Produits alimentaires, boissons, tabac et produits connexes – Lilla koloniala varukorgen",
+     "date_limite": "2027-01-19"
+    }
+   ],
+   "fr": "Suède"
   },
   {
    "n": 7,
@@ -3106,35 +3251,6 @@
   },
   {
    "n": 7,
-   "p": "DNK",
-   "s": "Automobile et pièces",
-   "es": "Dinamarca",
-   "ex": [
-    {
-     "titre": "Danemark – Services de réparation et d'entretien de véhicules et d'équipements associés et services connexes – Dækservice, Breakdownservice mm",
-     "date_limite": "2027-01-29"
-    },
-    {
-     "titre": "Danemark – Pneus pour camions – Udbud af Lastvognsdæk og serviceydelser til Nordværk I/S",
-     "date_limite": "2027-01-27"
-    },
-    {
-     "titre": "Danemark – Bateaux spécialisés – Rammeaftale om anskaffelse af trailerbaserede fartøjer til Marinehjemmeværnet inkl. service og vedligeholdelse",
-     "date_limite": null
-    },
-    {
-     "titre": "Danemark – Équipement de transport et produits auxiliaires pour le transport – Indkøb af el-bus, el-ladestander og montering - AMU FYN",
-     "date_limite": "2027-01-29"
-    },
-    {
-     "titre": "Danemark – Bateaux spécialisés – Rammeaftale om anskaffelse af RHIB (Rigid Hull Inflatable Boats) til Søværnets DIANA-klasse inkl. service og vedligeholdelse",
-     "date_limite": null
-    }
-   ],
-   "fr": "Danemark"
-  },
-  {
-   "n": 7,
    "p": "SVN",
    "s": "Agroalimentaire",
    "es": "Eslovenia",
@@ -3161,151 +3277,6 @@
     }
    ],
    "fr": "Slovénie"
-  },
-  {
-   "n": 7,
-   "p": "BEL",
-   "s": "Maison et mobilier",
-   "es": "Bélgica",
-   "ex": [
-    {
-     "titre": "Belgique – Poubelles – Aankoop van duurzame afvalbakken",
-     "date_limite": "2027-02-10"
-    },
-    {
-     "titre": "Belgique – Matériel d'enseignement – Marché public de fournitures relatif à la livraison, installation et formation sur les Équipements et Matériels Pédagogiques pour les filières de chimie, géologie et autres, au profit",
-     "date_limite": "2027-02-11"
-    },
-    {
-     "titre": "Belgique – Équipements médicaux – Marché public relatif à un accord-cadre pour la fourniture et la livraison de chaises pour la « méthode kangourou »",
-     "date_limite": "2027-01-25"
-    },
-    {
-     "titre": "Belgique – Sièges, chaises et articles assimilés, et pièces connexes – Achat et livraison de sièges, flex office et solutions décoratives et accoustiques",
-     "date_limite": "2027-02-16"
-    },
-    {
-     "titre": "Belgique – Mobilier – PPC Pittem - Masterplan fase 1 - Perceel 12 Losse uitrusting U4/U5",
-     "date_limite": "2027-02-03"
-    }
-   ],
-   "fr": "Belgique"
-  },
-  {
-   "n": 7,
-   "p": "SWE",
-   "s": "Agroalimentaire",
-   "es": "Suecia",
-   "ex": [
-    {
-     "titre": "Suède – Viande – Färskt kött och chark för matlagning exkl. fågel",
-     "date_limite": "2027-01-28"
-    },
-    {
-     "titre": "Suède – Produits surgelés – Livsmedel grossist",
-     "date_limite": "2027-02-26"
-    },
-    {
-     "titre": "Suède – Produits alimentaires divers – Huvudgrossist Livsmedel",
-     "date_limite": "2027-02-20"
-    },
-    {
-     "titre": "Suède – Produits alimentaires, boissons, tabac et produits connexes – Livsmedel",
-     "date_limite": null
-    },
-    {
-     "titre": "Suède – Produits alimentaires, boissons, tabac et produits connexes – Lilla koloniala varukorgen",
-     "date_limite": "2027-01-19"
-    }
-   ],
-   "fr": "Suède"
-  },
-  {
-   "n": 7,
-   "p": "SWE",
-   "s": "Machines et équipements",
-   "es": "Suecia",
-   "ex": [
-    {
-     "titre": "Suède – Système de contrôle des accès – Passersystem Återvinningscentral",
-     "date_limite": "2027-02-05"
-    },
-    {
-     "titre": "Suède – Électricité, chauffage, énergie solaire et nucléaire – Värmeaggregat till trygghetspunkter",
-     "date_limite": "2027-01-07"
-    },
-    {
-     "titre": "Suède – Système de contrôle des accès – Ramavtal för automatiska spärrar inklusive reservdelsförsörjning",
-     "date_limite": null
-    },
-    {
-     "titre": "Suède – Machines de production et d'utilisation de la puissance mécanique – Mobil värmepanna",
-     "date_limite": "2027-01-28"
-    },
-    {
-     "titre": "Suède – Appareils de purification de l'eau – Vattenförsörjningssystem",
-     "date_limite": "2027-02-08"
-    }
-   ],
-   "fr": "Suède"
-  },
-  {
-   "n": 7,
-   "p": "HRV",
-   "s": "Matériaux de construction",
-   "es": "Croacia",
-   "ex": [
-    {
-     "titre": "Croatie – Matériel de plomberie – Nabavka repromaterijala po grupama",
-     "date_limite": "2027-01-07"
-    },
-    {
-     "titre": "Croatie – Peinture de marquage routier – HLADNA DVOKOMPONENTNA PLASTIKA ZA IZRADU OZNAKA NA KOLNIKU",
-     "date_limite": "2027-01-18"
-    },
-    {
-     "titre": "Croatie – Bitume et asphalte – Asfalt i bitumen",
-     "date_limite": "2027-01-21"
-    },
-    {
-     "titre": "Croatie – Conduites à vapeur et à eau – Kondenzatorske cijevi",
-     "date_limite": "2027-01-26"
-    },
-    {
-     "titre": "Croatie – Conducteurs – Zamjena provodnika (ODVOJENA NABAVA PO GRUPAMA - čl. 23. ZJN)",
-     "date_limite": "2027-01-26"
-    }
-   ],
-   "fr": "Croatie"
-  },
-  {
-   "n": 6,
-   "p": "HRV",
-   "s": "Textile et mode",
-   "es": "Croacia",
-   "ex": [
-    {
-     "titre": "Croatie – Chaussures spéciales – Obuća za jedinice policije specijalnih namjena",
-     "date_limite": "2027-01-15"
-    },
-    {
-     "titre": "Croatie – Tissu non-tissé – Proizvodi od netkanog tekstila 1",
-     "date_limite": "2027-01-20"
-    },
-    {
-     "titre": "Croatie – Tissu non-tissé – Proizvodi od netkanog tekstila 2",
-     "date_limite": "2027-01-20"
-    },
-    {
-     "titre": "Croatie – Sous-vêtements – Donje rublje negorivo za potrebe pripadnika OS RH",
-     "date_limite": null
-    },
-    {
-     "titre": "Croatie – Équipements de protection – Osobna zaštitna oprema",
-     "date_limite": "2027-01-26"
-    }
-   ],
-   "fr": "Croatie"
   },
   {
    "n": 6,
@@ -3338,32 +3309,32 @@
   },
   {
    "n": 6,
-   "p": "DNK",
-   "s": "Électronique",
-   "es": "Dinamarca",
+   "p": "FRA",
+   "s": "Agriculture et matières premières",
+   "es": "Francia",
    "ex": [
     {
-     "titre": "Danemark – Accélérateurs de particules – Cyclotron, incl. associated door system",
-     "date_limite": "2027-02-12"
+     "titre": "France – Bois – 26GPT03 – ACCORD-CADRE A BONS DE COMMANDE POUR LA FOURNITURE DE BOIS ET DERIVES POUR LA METROPOLE TPM EN GROUPEMENT DE COMMANDE AVEC L'ESAD",
+     "date_limite": "2027-01-15"
     },
     {
-     "titre": "Danemark – Équipement de distribution – 10 kV Fordelingsanlæg",
-     "date_limite": null
+     "titre": "France – Poissons, crustacés et produits aquatiques – Achat de poissons, crustacés, coquillages et produits de la mer",
+     "date_limite": "2027-02-01"
     },
     {
-     "titre": "Danemark – Transformateurs – Fællesudbud af 60/10 kV Transformere",
-     "date_limite": null
+     "titre": "France – Poissons, crustacés et produits aquatiques – Fourniture de poissons frais et de produits de la mer",
+     "date_limite": "2027-02-02"
     },
     {
-     "titre": "Danemark – Matériel de réseau – Udbud vedr. indkøb af Netværksudstyr 2027-2031",
-     "date_limite": null
+     "titre": "France – Plantes – Fourniture de végétaux pour les services de la Métropole de Lyon et des adhérents de la Centrale d'achat - 2 lots",
+     "date_limite": "2027-01-29"
     },
     {
-     "titre": "Danemark – Machines, appareils, équipements et consommables électriques; éclairage – Kvalifikationsordning på højspændingskomponenter",
-     "date_limite": null
+     "titre": "France – Poissons, crustacés et produits aquatiques – Fourniture de poissons frais et de produits de la mer",
+     "date_limite": "2027-02-02"
     }
    ],
-   "fr": "Danemark"
+   "fr": "France"
   },
   {
    "n": 6,
@@ -3396,35 +3367,6 @@
   },
   {
    "n": 6,
-   "p": "FRA",
-   "s": "Agriculture et matières premières",
-   "es": "Francia",
-   "ex": [
-    {
-     "titre": "France – Bois – 26GPT03 – ACCORD-CADRE A BONS DE COMMANDE POUR LA FOURNITURE DE BOIS ET DERIVES POUR LA METROPOLE TPM EN GROUPEMENT DE COMMANDE AVEC L'ESAD",
-     "date_limite": "2027-01-15"
-    },
-    {
-     "titre": "France – Poissons, crustacés et produits aquatiques – Achat de poissons, crustacés, coquillages et produits de la mer",
-     "date_limite": "2027-02-01"
-    },
-    {
-     "titre": "France – Poissons, crustacés et produits aquatiques – Fourniture de poissons frais et de produits de la mer",
-     "date_limite": "2027-02-02"
-    },
-    {
-     "titre": "France – Plantes – Fourniture de végétaux pour les services de la Métropole de Lyon et des adhérents de la Centrale d'achat - 2 lots",
-     "date_limite": "2027-01-29"
-    },
-    {
-     "titre": "France – Poissons, crustacés et produits aquatiques – Fourniture de poissons frais et de produits de la mer",
-     "date_limite": "2027-02-02"
-    }
-   ],
-   "fr": "France"
-  },
-  {
-   "n": 6,
    "p": "LVA",
    "s": "Matériaux de construction",
    "es": "Letonia",
@@ -3454,6 +3396,64 @@
   },
   {
    "n": 6,
+   "p": "DNK",
+   "s": "Électronique",
+   "es": "Dinamarca",
+   "ex": [
+    {
+     "titre": "Danemark – Accélérateurs de particules – Cyclotron, incl. associated door system",
+     "date_limite": "2027-02-12"
+    },
+    {
+     "titre": "Danemark – Équipement de distribution – 10 kV Fordelingsanlæg",
+     "date_limite": null
+    },
+    {
+     "titre": "Danemark – Transformateurs – Fællesudbud af 60/10 kV Transformere",
+     "date_limite": null
+    },
+    {
+     "titre": "Danemark – Matériel de réseau – Udbud vedr. indkøb af Netværksudstyr 2027-2031",
+     "date_limite": null
+    },
+    {
+     "titre": "Danemark – Machines, appareils, équipements et consommables électriques; éclairage – Kvalifikationsordning på højspændingskomponenter",
+     "date_limite": null
+    }
+   ],
+   "fr": "Danemark"
+  },
+  {
+   "n": 6,
+   "p": "HRV",
+   "s": "Textile et mode",
+   "es": "Croacia",
+   "ex": [
+    {
+     "titre": "Croatie – Chaussures spéciales – Obuća za jedinice policije specijalnih namjena",
+     "date_limite": "2027-01-15"
+    },
+    {
+     "titre": "Croatie – Tissu non-tissé – Proizvodi od netkanog tekstila 1",
+     "date_limite": "2027-01-20"
+    },
+    {
+     "titre": "Croatie – Tissu non-tissé – Proizvodi od netkanog tekstila 2",
+     "date_limite": "2027-01-20"
+    },
+    {
+     "titre": "Croatie – Sous-vêtements – Donje rublje negorivo za potrebe pripadnika OS RH",
+     "date_limite": null
+    },
+    {
+     "titre": "Croatie – Équipements de protection – Osobna zaštitna oprema",
+     "date_limite": "2027-01-26"
+    }
+   ],
+   "fr": "Croatie"
+  },
+  {
+   "n": 6,
    "p": "AUT",
    "s": "Machines et équipements",
    "es": "Austria",
@@ -3477,209 +3477,6 @@
     {
      "titre": "Autriche – Machines-outils – PRÄZISIONS- RUNDSCHLEIFMASCHINE",
      "date_limite": "2027-01-29"
-    }
-   ],
-   "fr": "Autriche"
-  },
-  {
-   "n": 5,
-   "p": "GRC",
-   "s": "Textile et mode",
-   "es": "Grecia",
-   "ex": [
-    {
-     "titre": "Grèce – Gants de travail – ΠΡΟΜΗΘΕΙΑ ΜΕΣΩΝ ΑΤΟΜΙΚΗΣ ΠΡΟΣΤΑΣΙΑΣ",
-     "date_limite": "2027-02-08"
-    },
-    {
-     "titre": "Grèce – Vêtements spéciaux et accessoires – Προμήθεια Μέσων Ατομικής Προστασίας για τους εργαζόμενους του Δήμου Ηρακλείου Κρήτης για δύο χρόνια",
-     "date_limite": "2027-02-02"
-    },
-    {
-     "titre": "Grèce – Sacs et sachets à ordures en polyéthylène – Προμήθεια Πλαστικών Σάκων Απορριμμάτων για τις ανάγκες του Δήμου Πετρούπολης για διάστημα 19 μηνών",
-     "date_limite": "2027-01-29"
-    },
-    {
-     "titre": "Grèce – Vêtements spéciaux et accessoires – Προμήθεια Μέσων Ατομικής Προστασίας για τους εργαζόμενους του Δήμου Ηρακλείου Κρήτης για δύο χρόνια",
-     "date_limite": "2027-01-12"
-    },
-    {
-     "titre": "Grèce – Sacs et sachets à ordures en polyéthylène – ΠΡΟΜΗΘΕΙΑ ΕΙΔΩΝ ΚΑΘΑΡΙΟΤΗΤΑΣ ΚΑΙ ΕΥΠΡΕΠΙΣΜΟΥ ΚΑΙ ΛΟΙΠΩΝ ΕΙΔΩΝ ΥΓΙΕΙΝΗΣ ΚΑΙ ΚΑΘΑΡΙΟΤΗΤΑΣ",
-     "date_limite": "2027-01-22"
-    }
-   ],
-   "fr": "Grèce"
-  },
-  {
-   "n": 5,
-   "p": "LUX",
-   "s": "Électronique",
-   "es": "Luxemburgo",
-   "ex": [
-    {
-     "titre": "Luxembourg – Matériel informatique – Fourniture de matériel « pre-owned » pour serveurs et stockage ainsi que fourniture de la maintenance",
-     "date_limite": "2027-01-14"
-    },
-    {
-     "titre": "Luxembourg – Équipements et appareils de radio, de télévision, de communication, de télécommunication et équipements connexes – Contract related to the supply, integration, operation and maintenance of a turnkey quantum ",
-     "date_limite": "2027-02-10"
-    },
-    {
-     "titre": "Luxembourg – Superordinateur – PIAST AI-Optimised Supercomputer",
-     "date_limite": null
-    },
-    {
-     "titre": "Luxembourg – Imprimantes et traceurs – CRE_2026_038 Impression & Multi-fonction Services",
-     "date_limite": null
-    },
-    {
-     "titre": "Luxembourg – Superordinateur – PIAST AI-Optimised Supercomputer",
-     "date_limite": null
-    }
-   ],
-   "fr": "Luxembourg"
-  },
-  {
-   "n": 5,
-   "p": "NOR",
-   "s": "Machines et équipements",
-   "es": "Noruega",
-   "ex": [
-    {
-     "titre": "Norvège – Matériel hydraulique – Framework agreement for service and spare parts for hydraulic systems",
-     "date_limite": "2027-01-25"
-    },
-    {
-     "titre": "Norvège – Excavateurs mécaniques – Procurement of six second hand battery electrical excavators, with a teaching and competence platform for the National Line for site engineering and site machine mechanics.",
-     "date_limite": "2027-01-25"
-    },
-    {
-     "titre": "Norvège – Produits pétroliers, combustibles, électricité et autres sources d'énergie – 2026/6225 Framework agreement for off-road diesel for emergency power generators in Statsbygg's area Oslo and Sør-Øst",
-     "date_limite": "2027-01-25"
-    },
-    {
-     "titre": "Norvège – Équipements médicaux – Medical furniture and major medical equipment",
-     "date_limite": "2027-01-25"
-    },
-    {
-     "titre": "Norvège, Svalbard et Jan Mayen – Cibles de tir – Shooting range training materials and weapon cleaning equipment",
-     "date_limite": "2027-02-04"
-    }
-   ],
-   "fr": "Norvège"
-  },
-  {
-   "n": 5,
-   "p": "NOR",
-   "s": "Textile et mode",
-   "es": "Noruega",
-   "ex": [
-    {
-     "titre": "Norvège – Vêtements professionnels, vêtements de travail spéciaux et accessoires – Uniforms and workwear - framework agreements",
-     "date_limite": "2027-01-28"
-    },
-    {
-     "titre": "Norvège – Sacs et sachets à ordures en polyéthylène – Framework agreement for waste sacks and cornposar",
-     "date_limite": "2027-01-26"
-    },
-    {
-     "titre": "Norvège – Vêtements professionnels, vêtements de travail spéciaux et accessoires – Framework agreement for vocational clothing - Cooperating municipalities.",
-     "date_limite": "2027-01-15"
-    },
-    {
-     "titre": "Norvège – Vêtements professionnels, vêtements de travail spéciaux et accessoires – Textiles",
-     "date_limite": "2027-01-27"
-    },
-    {
-     "titre": "Norvège – Vêtements en tissu enduit ou imprégné – Framework agreement for work clothes, protective equipment and shoes.",
-     "date_limite": "2027-01-15"
-    }
-   ],
-   "fr": "Norvège"
-  },
-  {
-   "n": 5,
-   "p": "IRL",
-   "s": "Machines et équipements",
-   "es": "Irlanda",
-   "ex": [
-    {
-     "titre": "Irlande – Machines agricoles – Republication and Extension of Dynamic Purchasing System for the Supply of Agricultural Related Machinery",
-     "date_limite": null
-    },
-    {
-     "titre": "Irlande – Équipements de laboratoire, d'optique et de précision (excepté les lunettes) – Supply, Delivery, Installation/Assembly and Commissioning of School Equipment required for Beech Hill College",
-     "date_limite": "2027-01-27"
-    },
-    {
-     "titre": "Irlande – Tickets – 10041 ICT Revenue Equipment Tickets",
-     "date_limite": null
-    },
-    {
-     "titre": "Irlande – Machines industrielles – The Establishment of a Multi-Supplier Framework Agreement for Industrial Equipment for Longford and Westmeath Education and Training Board",
-     "date_limite": "2027-01-21"
-    },
-    {
-     "titre": "Irlande – Machines industrielles – To Purchase a Biodigester for processing biodegradable food waste",
-     "date_limite": "2027-01-14"
-    }
-   ],
-   "fr": "Irlande"
-  },
-  {
-   "n": 5,
-   "p": "GRC",
-   "s": "Maison et mobilier",
-   "es": "Grecia",
-   "ex": [
-    {
-     "titre": "Grèce – Produits de nettoyage – Προμήθεια ειδών καθαριότητας για τις ανάγκες του Δήμου Κατερίνης πλην των Σχολικών Μονάδων",
-     "date_limite": "2027-01-25"
-    },
-    {
-     "titre": "Grèce – Appareils de conditionnement d'air – ΠΡΟΜΗΘΕΙΑ  ΚΑΙ  ΤΟΠΟΘΕΤΗΣΗ  ΚΛΙΜΑΤΙΣΤΙΚΩΝ  ΜΗΧΑΝΗΜΑΤΩΝ  ΣΕ  ΣΧΟΛΙΚΕΣ  ΜΟΝΑΔΕΣ  ΚΑΙ  ΔΗΜΟΤΙΚΑ ΚΤΙΡΙΑ  ΤΟΥ  ΔΗΜΟΥ  ΦΥΛΗΣ",
-     "date_limite": "2027-01-25"
-    },
-    {
-     "titre": "Grèce – Matelas – Αρ. Διακήρυξης 017/2026",
-     "date_limite": "2027-02-01"
-    },
-    {
-     "titre": "Grèce – Détergents – Προμήθεια απολυμαντικών, καθαριστικών, αναλώσιμων υλικών καθαριότητας και λοιπών ειδών ευπρεπισμού, χαρτικών ειδών, βρεφικών πανών, ειδικών καθαριστικών αμαξοστασίου και χημικών επεξεργασίας νερού» γ",
-     "date_limite": "2027-01-27"
-    },
-    {
-     "titre": "Grèce – Produits de nettoyage – ΣΥΜΦΩΝΙΑ -ΠΛΑΙΣΙΟ ΓΙΑ ΤΗΝ «ΠΡΟΜΗΘΕΙΑ ΕΙΔΩΝ ΚΑΘΑΡΙΟΤΗΤΑΣ»",
-     "date_limite": "2027-01-25"
-    }
-   ],
-   "fr": "Grèce"
-  },
-  {
-   "n": 5,
-   "p": "AUT",
-   "s": "Automobile et pièces",
-   "es": "Austria",
-   "ex": [
-    {
-     "titre": "Autriche – Châssis avec carrosseries – 4 Stück LKW-Fahrgestelle mit Aufbauten",
-     "date_limite": null
-    },
-    {
-     "titre": "Autriche – Éclairage public – Produktions-, Liefer- und Montageleistungen (in Form einer Totalunternehmer*innenleistung) für das Projekt Lichtinstallation im Sinne einer Weihnachts(Winter)beleuchtung für die Linzer Innen",
-     "date_limite": null
-    },
-    {
-     "titre": "Autriche – Motos – Einspurige, geländegängige Kraftfahrzeuge",
-     "date_limite": "2027-01-12"
-    },
-    {
-     "titre": "Autriche – Pièces détachées pour locomotives ou matériel ferroviaire roulant – - Beschaffung von Hauptschalter für ÖBB Lokomotiven",
-     "date_limite": null
-    },
-    {
-     "titre": "Autriche – Autobus à plancher surbaissé – RV VIP-Niederflurpassagierbusse",
-     "date_limite": null
     }
    ],
    "fr": "Autriche"
@@ -3744,90 +3541,119 @@
   },
   {
    "n": 5,
-   "p": "FIN",
-   "s": "Électronique",
-   "es": "Finlandia",
+   "p": "NOR",
+   "s": "Textile et mode",
+   "es": "Noruega",
    "ex": [
     {
-     "titre": "Finlande – Moteurs, générateurs et transformateurs électriques – Yhteishankinta: päämuuntajat",
-     "date_limite": "2027-02-12"
+     "titre": "Norvège – Vêtements professionnels, vêtements de travail spéciaux et accessoires – Uniforms and workwear - framework agreements",
+     "date_limite": "2027-01-28"
     },
     {
-     "titre": "Finlande – Appareils de distribution et de commande électriques – Vallilan syöttöaseman toisiosaneeraus",
-     "date_limite": "2027-02-05"
-    },
-    {
-     "titre": "Finlande – Équipement multimédia – Esitystekniikan hankinta, Suomussalmen kunta",
+     "titre": "Norvège – Sacs et sachets à ordures en polyéthylène – Framework agreement for waste sacks and cornposar",
      "date_limite": "2027-01-26"
     },
     {
-     "titre": "Finlande – Équipement audiovisuel – AV-järjestelmä Taideyliopiston Sörnäisten kampuksen Tori-tilaan",
-     "date_limite": "2027-01-29"
+     "titre": "Norvège – Vêtements professionnels, vêtements de travail spéciaux et accessoires – Framework agreement for vocational clothing - Cooperating municipalities.",
+     "date_limite": "2027-01-15"
     },
     {
-     "titre": "Finlande – Machines, matériel et fourniture informatique et de bureau, excepté les meubles et logiciels – Turun kaupunginmuseon ja WAM nykytaiteen museon kokoelmien pakkaus- ja säilytysmateriaalit",
+     "titre": "Norvège – Vêtements professionnels, vêtements de travail spéciaux et accessoires – Textiles",
+     "date_limite": "2027-01-27"
+    },
+    {
+     "titre": "Norvège – Vêtements en tissu enduit ou imprégné – Framework agreement for work clothes, protective equipment and shoes.",
      "date_limite": "2027-01-15"
     }
    ],
-   "fr": "Finlande"
+   "fr": "Norvège"
   },
   {
    "n": 5,
-   "p": "NLD",
+   "p": "IRL",
    "s": "Machines et équipements",
-   "es": "Países Bajos",
+   "es": "Irlanda",
    "ex": [
     {
-     "titre": "Pays-Bas – Machines agricoles – Levering en onderhoud Tuin- en Parkmachines",
-     "date_limite": "2027-03-08"
+     "titre": "Irlande – Machines agricoles – Republication and Extension of Dynamic Purchasing System for the Supply of Agricultural Related Machinery",
+     "date_limite": null
     },
     {
-     "titre": "Pays-Bas – Grues, portiques mobiles et chariots équipés d'une grue – Levering drie (3) kraanvoertuigen met autolaadkraan",
-     "date_limite": "2027-02-22"
+     "titre": "Irlande – Équipements de laboratoire, d'optique et de précision (excepté les lunettes) – Supply, Delivery, Installation/Assembly and Commissioning of School Equipment required for Beech Hill College",
+     "date_limite": "2027-01-27"
     },
     {
-     "titre": "Pays-Bas – Machines pour le travail du plastique – Turnkey delivery and maintenance of a combined multilayer blown and cast film system",
-     "date_limite": "2027-01-15"
+     "titre": "Irlande – Tickets – 10041 ICT Revenue Equipment Tickets",
+     "date_limite": null
     },
     {
-     "titre": "Pays-Bas – Équipements de laboratoire, d'optique et de précision (excepté les lunettes) – Sparke Plasma Sintering machine",
-     "date_limite": "2027-02-03"
-    },
-    {
-     "titre": "Pays-Bas – Système de contrôle des accès – IRDC-systemen verzamelcontainers restafval en PBD gemeente Arnhem",
-     "date_limite": "2027-03-10"
-    }
-   ],
-   "fr": "Pays-Bas"
-  },
-  {
-   "n": 5,
-   "p": "PRT",
-   "s": "Agroalimentaire",
-   "es": "Portugal",
-   "ex": [
-    {
-     "titre": "Portugal – Boissons spiritueuses – Formação do Acordo Quadro Singular para o Fornecimento de Material Alfandegado (Tabaco e Bebidas Espirituosas) destinado ao abastecimento das Unidades Navais e disponibilização onerosa ",
+     "titre": "Irlande – Machines industrielles – The Establishment of a Multi-Supplier Framework Agreement for Industrial Equipment for Longford and Westmeath Education and Training Board",
      "date_limite": "2027-01-21"
     },
     {
-     "titre": "Portugal – Fruits, légumes et produits connexes – Aquisição de frutas frescas para as Unidades Hoteleiras e Restaurante de Sant'Ana da Fundação INATEL em Portugal Continental e na Região Autónoma da Madeira",
-     "date_limite": "2027-01-17"
-    },
-    {
-     "titre": "Portugal – Huiles lubrifiantes et agents lubrifiants – Aquisição de lubrificantes para a TTSL",
-     "date_limite": "2027-01-16"
-    },
-    {
-     "titre": "Portugal – Légumes frais ou congelés – Aquisição de Produtos Hortícolas para o Restaurante de SantAna e para as Unidades Hoteleiras da Fundação INATEL em Portugal Continental e na Região Autónoma da Madeira",
-     "date_limite": "2027-01-16"
-    },
-    {
-     "titre": "Portugal – Lait – Aquisição de leite e produtos lácteos para as Unidades Hoteleiras e Sede da Fundação INATEL em Portugal Continental e na Região Autónoma da Madeira",
-     "date_limite": "2027-01-15"
+     "titre": "Irlande – Machines industrielles – To Purchase a Biodigester for processing biodegradable food waste",
+     "date_limite": "2027-01-14"
     }
    ],
-   "fr": "Portugal"
+   "fr": "Irlande"
+  },
+  {
+   "n": 5,
+   "p": "AUT",
+   "s": "Automobile et pièces",
+   "es": "Austria",
+   "ex": [
+    {
+     "titre": "Autriche – Châssis avec carrosseries – 4 Stück LKW-Fahrgestelle mit Aufbauten",
+     "date_limite": null
+    },
+    {
+     "titre": "Autriche – Éclairage public – Produktions-, Liefer- und Montageleistungen (in Form einer Totalunternehmer*innenleistung) für das Projekt Lichtinstallation im Sinne einer Weihnachts(Winter)beleuchtung für die Linzer Innen",
+     "date_limite": null
+    },
+    {
+     "titre": "Autriche – Motos – Einspurige, geländegängige Kraftfahrzeuge",
+     "date_limite": "2027-01-12"
+    },
+    {
+     "titre": "Autriche – Pièces détachées pour locomotives ou matériel ferroviaire roulant – - Beschaffung von Hauptschalter für ÖBB Lokomotiven",
+     "date_limite": null
+    },
+    {
+     "titre": "Autriche – Autobus à plancher surbaissé – RV VIP-Niederflurpassagierbusse",
+     "date_limite": null
+    }
+   ],
+   "fr": "Autriche"
+  },
+  {
+   "n": 5,
+   "p": "NOR",
+   "s": "Machines et équipements",
+   "es": "Noruega",
+   "ex": [
+    {
+     "titre": "Norvège – Matériel hydraulique – Framework agreement for service and spare parts for hydraulic systems",
+     "date_limite": "2027-01-25"
+    },
+    {
+     "titre": "Norvège – Excavateurs mécaniques – Procurement of six second hand battery electrical excavators, with a teaching and competence platform for the National Line for site engineering and site machine mechanics.",
+     "date_limite": "2027-01-25"
+    },
+    {
+     "titre": "Norvège – Produits pétroliers, combustibles, électricité et autres sources d'énergie – 2026/6225 Framework agreement for off-road diesel for emergency power generators in Statsbygg's area Oslo and Sør-Øst",
+     "date_limite": "2027-01-25"
+    },
+    {
+     "titre": "Norvège – Équipements médicaux – Medical furniture and major medical equipment",
+     "date_limite": "2027-01-25"
+    },
+    {
+     "titre": "Norvège, Svalbard et Jan Mayen – Cibles de tir – Shooting range training materials and weapon cleaning equipment",
+     "date_limite": "2027-02-04"
+    }
+   ],
+   "fr": "Norvège"
   },
   {
    "n": 5,
@@ -3860,32 +3686,61 @@
   },
   {
    "n": 5,
-   "p": "EST",
+   "p": "GRC",
    "s": "Maison et mobilier",
-   "es": "Estonia",
+   "es": "Grecia",
    "ex": [
     {
-     "titre": "Estonie – Aménagements divers – \"Iisaku uue põhikooli õppehoone sisustushange.\"",
+     "titre": "Grèce – Produits de nettoyage – Προμήθεια ειδών καθαριότητας για τις ανάγκες του Δήμου Κατερίνης πλην των Σχολικών Μονάδων",
+     "date_limite": "2027-01-25"
+    },
+    {
+     "titre": "Grèce – Appareils de conditionnement d'air – ΠΡΟΜΗΘΕΙΑ  ΚΑΙ  ΤΟΠΟΘΕΤΗΣΗ  ΚΛΙΜΑΤΙΣΤΙΚΩΝ  ΜΗΧΑΝΗΜΑΤΩΝ  ΣΕ  ΣΧΟΛΙΚΕΣ  ΜΟΝΑΔΕΣ  ΚΑΙ  ΔΗΜΟΤΙΚΑ ΚΤΙΡΙΑ  ΤΟΥ  ΔΗΜΟΥ  ΦΥΛΗΣ",
+     "date_limite": "2027-01-25"
+    },
+    {
+     "titre": "Grèce – Matelas – Αρ. Διακήρυξης 017/2026",
+     "date_limite": "2027-02-01"
+    },
+    {
+     "titre": "Grèce – Détergents – Προμήθεια απολυμαντικών, καθαριστικών, αναλώσιμων υλικών καθαριότητας και λοιπών ειδών ευπρεπισμού, χαρτικών ειδών, βρεφικών πανών, ειδικών καθαριστικών αμαξοστασίου και χημικών επεξεργασίας νερού» γ",
+     "date_limite": "2027-01-27"
+    },
+    {
+     "titre": "Grèce – Produits de nettoyage – ΣΥΜΦΩΝΙΑ -ΠΛΑΙΣΙΟ ΓΙΑ ΤΗΝ «ΠΡΟΜΗΘΕΙΑ ΕΙΔΩΝ ΚΑΘΑΡΙΟΤΗΤΑΣ»",
+     "date_limite": "2027-01-25"
+    }
+   ],
+   "fr": "Grèce"
+  },
+  {
+   "n": 5,
+   "p": "SVN",
+   "s": "Électronique",
+   "es": "Eslovenia",
+   "ex": [
+    {
+     "titre": "Slovénie – Machines, matériel et fourniture informatique et de bureau, excepté les meubles et logiciels – »DOBAVA PISARNIŠKEGA IN POTROŠNEGA MATERIALA za obdobje od 2027 do 2030«",
      "date_limite": null
     },
     {
-     "titre": "Estonie – Mobilier – Sisekaitseakadeemia Väike-Maarja Õppekeskuse sisustuse hankimine",
+     "titre": "Slovénie – Matériel de réseau – Javno naročilo za oddajo naročila blaga po postopku s pogajanji po predhodni objavi za dobavo konzole za upravljanje varnostnih naprav in najem licenc ter implementacija",
+     "date_limite": null
+    },
+    {
+     "titre": "Slovénie – Machines, matériel et fournitures de bureau, excepté ordinateurs, imprimantes et meubles – Nakup potrošnega materiala za tiskanje blagovne znamke HP",
+     "date_limite": "2027-01-28"
+    },
+    {
+     "titre": "Slovénie – Transformateurs – DISTRIBUCIJSKI TRANSFORMATORJI",
+     "date_limite": "2027-01-25"
+    },
+    {
+     "titre": "Slovénie – Matériel de réseau – Nakup omrežne in varnostne opreme, pripadajočih programskih licenc in naročnin ter storitev",
      "date_limite": "2027-01-07"
-    },
-    {
-     "titre": "Estonie – Mobilier scolaire – Tallinna Euroopa Kooli mööbli hankimine",
-     "date_limite": "2027-01-19"
-    },
-    {
-     "titre": "Estonie – Mobilier divers – Jõhvi sotsiaalmaja mööbli ost",
-     "date_limite": "2027-01-19"
-    },
-    {
-     "titre": "Estonie – Mobilier – Heleni Kooli sisustus",
-     "date_limite": "2027-01-05"
     }
    ],
-   "fr": "Estonie"
+   "fr": "Slovénie"
   },
   {
    "n": 5,
@@ -3918,32 +3773,177 @@
   },
   {
    "n": 5,
-   "p": "SVN",
-   "s": "Électronique",
-   "es": "Eslovenia",
+   "p": "EST",
+   "s": "Maison et mobilier",
+   "es": "Estonia",
    "ex": [
     {
-     "titre": "Slovénie – Machines, matériel et fourniture informatique et de bureau, excepté les meubles et logiciels – »DOBAVA PISARNIŠKEGA IN POTROŠNEGA MATERIALA za obdobje od 2027 do 2030«",
+     "titre": "Estonie – Aménagements divers – \"Iisaku uue põhikooli õppehoone sisustushange.\"",
      "date_limite": null
     },
     {
-     "titre": "Slovénie – Matériel de réseau – Javno naročilo za oddajo naročila blaga po postopku s pogajanji po predhodni objavi za dobavo konzole za upravljanje varnostnih naprav in najem licenc ter implementacija",
-     "date_limite": null
-    },
-    {
-     "titre": "Slovénie – Machines, matériel et fournitures de bureau, excepté ordinateurs, imprimantes et meubles – Nakup potrošnega materiala za tiskanje blagovne znamke HP",
-     "date_limite": "2027-01-28"
-    },
-    {
-     "titre": "Slovénie – Transformateurs – DISTRIBUCIJSKI TRANSFORMATORJI",
-     "date_limite": "2027-01-25"
-    },
-    {
-     "titre": "Slovénie – Matériel de réseau – Nakup omrežne in varnostne opreme, pripadajočih programskih licenc in naročnin ter storitev",
+     "titre": "Estonie – Mobilier – Sisekaitseakadeemia Väike-Maarja Õppekeskuse sisustuse hankimine",
      "date_limite": "2027-01-07"
+    },
+    {
+     "titre": "Estonie – Mobilier scolaire – Tallinna Euroopa Kooli mööbli hankimine",
+     "date_limite": "2027-01-19"
+    },
+    {
+     "titre": "Estonie – Mobilier divers – Jõhvi sotsiaalmaja mööbli ost",
+     "date_limite": "2027-01-19"
+    },
+    {
+     "titre": "Estonie – Mobilier – Heleni Kooli sisustus",
+     "date_limite": "2027-01-05"
     }
    ],
-   "fr": "Slovénie"
+   "fr": "Estonie"
+  },
+  {
+   "n": 5,
+   "p": "LUX",
+   "s": "Électronique",
+   "es": "Luxemburgo",
+   "ex": [
+    {
+     "titre": "Luxembourg – Matériel informatique – Fourniture de matériel « pre-owned » pour serveurs et stockage ainsi que fourniture de la maintenance",
+     "date_limite": "2027-01-14"
+    },
+    {
+     "titre": "Luxembourg – Équipements et appareils de radio, de télévision, de communication, de télécommunication et équipements connexes – Contract related to the supply, integration, operation and maintenance of a turnkey quantum ",
+     "date_limite": "2027-02-10"
+    },
+    {
+     "titre": "Luxembourg – Superordinateur – PIAST AI-Optimised Supercomputer",
+     "date_limite": null
+    },
+    {
+     "titre": "Luxembourg – Imprimantes et traceurs – CRE_2026_038 Impression & Multi-fonction Services",
+     "date_limite": null
+    },
+    {
+     "titre": "Luxembourg – Superordinateur – PIAST AI-Optimised Supercomputer",
+     "date_limite": null
+    }
+   ],
+   "fr": "Luxembourg"
+  },
+  {
+   "n": 5,
+   "p": "FIN",
+   "s": "Électronique",
+   "es": "Finlandia",
+   "ex": [
+    {
+     "titre": "Finlande – Moteurs, générateurs et transformateurs électriques – Yhteishankinta: päämuuntajat",
+     "date_limite": "2027-02-12"
+    },
+    {
+     "titre": "Finlande – Appareils de distribution et de commande électriques – Vallilan syöttöaseman toisiosaneeraus",
+     "date_limite": "2027-02-05"
+    },
+    {
+     "titre": "Finlande – Équipement multimédia – Esitystekniikan hankinta, Suomussalmen kunta",
+     "date_limite": "2027-01-26"
+    },
+    {
+     "titre": "Finlande – Équipement audiovisuel – AV-järjestelmä Taideyliopiston Sörnäisten kampuksen Tori-tilaan",
+     "date_limite": "2027-01-29"
+    },
+    {
+     "titre": "Finlande – Machines, matériel et fourniture informatique et de bureau, excepté les meubles et logiciels – Turun kaupunginmuseon ja WAM nykytaiteen museon kokoelmien pakkaus- ja säilytysmateriaalit",
+     "date_limite": "2027-01-15"
+    }
+   ],
+   "fr": "Finlande"
+  },
+  {
+   "n": 5,
+   "p": "PRT",
+   "s": "Agroalimentaire",
+   "es": "Portugal",
+   "ex": [
+    {
+     "titre": "Portugal – Boissons spiritueuses – Formação do Acordo Quadro Singular para o Fornecimento de Material Alfandegado (Tabaco e Bebidas Espirituosas) destinado ao abastecimento das Unidades Navais e disponibilização onerosa ",
+     "date_limite": "2027-01-21"
+    },
+    {
+     "titre": "Portugal – Fruits, légumes et produits connexes – Aquisição de frutas frescas para as Unidades Hoteleiras e Restaurante de Sant'Ana da Fundação INATEL em Portugal Continental e na Região Autónoma da Madeira",
+     "date_limite": "2027-01-17"
+    },
+    {
+     "titre": "Portugal – Huiles lubrifiantes et agents lubrifiants – Aquisição de lubrificantes para a TTSL",
+     "date_limite": "2027-01-16"
+    },
+    {
+     "titre": "Portugal – Légumes frais ou congelés – Aquisição de Produtos Hortícolas para o Restaurante de SantAna e para as Unidades Hoteleiras da Fundação INATEL em Portugal Continental e na Região Autónoma da Madeira",
+     "date_limite": "2027-01-16"
+    },
+    {
+     "titre": "Portugal – Lait – Aquisição de leite e produtos lácteos para as Unidades Hoteleiras e Sede da Fundação INATEL em Portugal Continental e na Região Autónoma da Madeira",
+     "date_limite": "2027-01-15"
+    }
+   ],
+   "fr": "Portugal"
+  },
+  {
+   "n": 5,
+   "p": "GRC",
+   "s": "Textile et mode",
+   "es": "Grecia",
+   "ex": [
+    {
+     "titre": "Grèce – Gants de travail – ΠΡΟΜΗΘΕΙΑ ΜΕΣΩΝ ΑΤΟΜΙΚΗΣ ΠΡΟΣΤΑΣΙΑΣ",
+     "date_limite": "2027-02-08"
+    },
+    {
+     "titre": "Grèce – Vêtements spéciaux et accessoires – Προμήθεια Μέσων Ατομικής Προστασίας για τους εργαζόμενους του Δήμου Ηρακλείου Κρήτης για δύο χρόνια",
+     "date_limite": "2027-02-02"
+    },
+    {
+     "titre": "Grèce – Sacs et sachets à ordures en polyéthylène – Προμήθεια Πλαστικών Σάκων Απορριμμάτων για τις ανάγκες του Δήμου Πετρούπολης για διάστημα 19 μηνών",
+     "date_limite": "2027-01-29"
+    },
+    {
+     "titre": "Grèce – Vêtements spéciaux et accessoires – Προμήθεια Μέσων Ατομικής Προστασίας για τους εργαζόμενους του Δήμου Ηρακλείου Κρήτης για δύο χρόνια",
+     "date_limite": "2027-01-12"
+    },
+    {
+     "titre": "Grèce – Sacs et sachets à ordures en polyéthylène – ΠΡΟΜΗΘΕΙΑ ΕΙΔΩΝ ΚΑΘΑΡΙΟΤΗΤΑΣ ΚΑΙ ΕΥΠΡΕΠΙΣΜΟΥ ΚΑΙ ΛΟΙΠΩΝ ΕΙΔΩΝ ΥΓΙΕΙΝΗΣ ΚΑΙ ΚΑΘΑΡΙΟΤΗΤΑΣ",
+     "date_limite": "2027-01-22"
+    }
+   ],
+   "fr": "Grèce"
+  },
+  {
+   "n": 5,
+   "p": "NLD",
+   "s": "Machines et équipements",
+   "es": "Países Bajos",
+   "ex": [
+    {
+     "titre": "Pays-Bas – Machines agricoles – Levering en onderhoud Tuin- en Parkmachines",
+     "date_limite": "2027-03-08"
+    },
+    {
+     "titre": "Pays-Bas – Grues, portiques mobiles et chariots équipés d'une grue – Levering drie (3) kraanvoertuigen met autolaadkraan",
+     "date_limite": "2027-02-22"
+    },
+    {
+     "titre": "Pays-Bas – Machines pour le travail du plastique – Turnkey delivery and maintenance of a combined multilayer blown and cast film system",
+     "date_limite": "2027-01-15"
+    },
+    {
+     "titre": "Pays-Bas – Équipements de laboratoire, d'optique et de précision (excepté les lunettes) – Sparke Plasma Sintering machine",
+     "date_limite": "2027-02-03"
+    },
+    {
+     "titre": "Pays-Bas – Système de contrôle des accès – IRDC-systemen verzamelcontainers restafval en PBD gemeente Arnhem",
+     "date_limite": "2027-03-10"
+    }
+   ],
+   "fr": "Pays-Bas"
   }
  ]
 }

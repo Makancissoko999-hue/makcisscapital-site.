@@ -80,7 +80,7 @@
 "d": "2026-12-25"
 },
 "https://makcisscapital.com/marches/": {
-"e": "81e67733920e",
+"e": "975db954cf33",
 "d": "2026-12-26"
 },
 "https://makcisscapital.com/marches/automobile-et-pieces-allemagne.html": {
@@ -131,12 +131,12 @@
 "e": "384432f92559",
 "d": "2026-12-26"
 },
-"https://makcisscapital.com/marches/machines-et-equipements-allemagne.html": {
-"e": "483db3230c9f",
-"d": "2026-12-26"
-},
 "https://makcisscapital.com/marches/maison-et-mobilier-canada.html": {
 "e": "2df59c87cd1f",
+"d": "2026-12-26"
+},
+"https://makcisscapital.com/marches/machines-et-equipements-allemagne.html": {
+"e": "483db3230c9f",
 "d": "2026-12-26"
 },
 "https://makcisscapital.com/marches/maison-et-mobilier-allemagne.html": {
@@ -179,12 +179,12 @@
 "e": "641ccd8f6514",
 "d": "2026-12-26"
 },
-"https://makcisscapital.com/marches/automobile-et-pieces-tchequie.html": {
-"e": "397736dc918f",
-"d": "2026-12-26"
-},
 "https://makcisscapital.com/marches/materiaux-de-construction-allemagne.html": {
 "e": "4b0d7914d44c",
+"d": "2026-12-26"
+},
+"https://makcisscapital.com/marches/automobile-et-pieces-tchequie.html": {
+"e": "397736dc918f",
 "d": "2026-12-26"
 },
 "https://makcisscapital.com/marches/machines-et-equipements-roumanie.html": {
@@ -195,24 +195,8 @@
 "e": "d2cdf66262e1",
 "d": "2026-12-26"
 },
-"https://makcisscapital.com/marches/agroalimentaire-roumanie.html": {
-"e": "0c9e9f0cbb33",
-"d": "2026-12-26"
-},
-"https://makcisscapital.com/marches/automobile-et-pieces-belgique.html": {
-"e": "7e1a1ad1f62f",
-"d": "2026-12-26"
-},
-"https://makcisscapital.com/marches/agroalimentaire-france.html": {
-"e": "45602b6a204c",
-"d": "2026-12-26"
-},
-"https://makcisscapital.com/marches/electronique-suede.html": {
-"e": "db363fab38a9",
-"d": "2026-12-26"
-},
-"https://makcisscapital.com/marches/electronique-lituanie.html": {
-"e": "387c7ec5d2a5",
+"https://makcisscapital.com/marches/electronique-bulgarie.html": {
+"e": "d388cbd57773",
 "d": "2026-12-26"
 },
 "https://makcisscapital.com/marches/machines-et-equipements-espagne.html": {
@@ -227,20 +211,36 @@
 "e": "dee2cf586c96",
 "d": "2026-12-26"
 },
+"https://makcisscapital.com/marches/agroalimentaire-roumanie.html": {
+"e": "0c9e9f0cbb33",
+"d": "2026-12-26"
+},
+"https://makcisscapital.com/marches/automobile-et-pieces-belgique.html": {
+"e": "7e1a1ad1f62f",
+"d": "2026-12-26"
+},
 "https://makcisscapital.com/marches/electronique-belgique.html": {
 "e": "d9a4a142d625",
 "d": "2026-12-26"
 },
-"https://makcisscapital.com/marches/electronique-bulgarie.html": {
-"e": "d388cbd57773",
+"https://makcisscapital.com/marches/electronique-suede.html": {
+"e": "db363fab38a9",
+"d": "2026-12-26"
+},
+"https://makcisscapital.com/marches/agroalimentaire-france.html": {
+"e": "45602b6a204c",
+"d": "2026-12-26"
+},
+"https://makcisscapital.com/marches/electronique-lituanie.html": {
+"e": "387c7ec5d2a5",
 "d": "2026-12-26"
 },
 "https://makcisscapital.com/marches/textile-et-mode-france.html": {
 "e": "84b4eff79c34",
 "d": "2026-12-26"
 },
-"https://makcisscapital.com/marches/electronique-italie.html": {
-"e": "abb61ce5afd3",
+"https://makcisscapital.com/marches/electronique-roumanie.html": {
+"e": "b13dbe832097",
 "d": "2026-12-26"
 },
 "https://makcisscapital.com/marches/materiaux-de-construction-espagne.html": {
@@ -251,20 +251,20 @@
 "e": "e210a0241fbc",
 "d": "2026-12-26"
 },
-"https://makcisscapital.com/marches/electronique-roumanie.html": {
-"e": "b13dbe832097",
-"d": "2026-12-26"
-},
 "https://makcisscapital.com/marches/electronique-croatie.html": {
 "e": "681bbf2fed8c",
 "d": "2026-12-26"
 },
-"https://makcisscapital.com/marches/maison-et-mobilier-croatie.html": {
-"e": "f211907b5b84",
+"https://makcisscapital.com/marches/electronique-italie.html": {
+"e": "abb61ce5afd3",
 "d": "2026-12-26"
 },
 "https://makcisscapital.com/marches/agroalimentaire-bulgarie.html": {
 "e": "8d6e2c6580a8",
+"d": "2026-12-26"
+},
+"https://makcisscapital.com/marches/maison-et-mobilier-croatie.html": {
+"e": "f211907b5b84",
 "d": "2026-12-26"
 },
 "https://makcisscapital.com/marches/maison-et-mobilier-espagne.html": {
@@ -283,32 +283,36 @@
 "e": "49a33f8be498",
 "d": "2026-12-26"
 },
-"https://makcisscapital.com/marches/automobile-et-pieces-bulgarie.html": {
-"e": "7a838050ec89",
-"d": "2026-12-26"
-},
 "https://makcisscapital.com/marches/automobile-et-pieces-croatie.html": {
 "e": "e298ce8b562f",
 "d": "2026-12-26"
 },
-"https://makcisscapital.com/marches/automobile-et-pieces-pays-bas.html": {
-"e": "741feb1b8114",
+"https://makcisscapital.com/marches/automobile-et-pieces-bulgarie.html": {
+"e": "7a838050ec89",
 "d": "2026-12-26"
 },
 "https://makcisscapital.com/marches/maison-et-mobilier-tchequie.html": {
 "e": "1b8d8c58c795",
 "d": "2026-12-26"
 },
-"https://makcisscapital.com/marches/electronique-hongrie.html": {
-"e": "215bc2aa4d4c",
-"d": "2026-12-26"
-},
 "https://makcisscapital.com/marches/maison-et-mobilier-italie.html": {
 "e": "d2b7c6bbfc5d",
 "d": "2026-12-26"
 },
+"https://makcisscapital.com/marches/electronique-hongrie.html": {
+"e": "215bc2aa4d4c",
+"d": "2026-12-26"
+},
+"https://makcisscapital.com/marches/automobile-et-pieces-pays-bas.html": {
+"e": "741feb1b8114",
+"d": "2026-12-26"
+},
 "https://makcisscapital.com/marches/electronique-slovaquie.html": {
 "e": "c19f161a9442",
+"d": "2026-12-26"
+},
+"https://makcisscapital.com/marches/automobile-et-pieces-hongrie.html": {
+"e": "ce55bfe75037",
 "d": "2026-12-26"
 },
 "https://makcisscapital.com/marches/automobile-et-pieces-suede.html": {
@@ -319,52 +323,44 @@
 "e": "4c1582443847",
 "d": "2026-12-26"
 },
-"https://makcisscapital.com/marches/automobile-et-pieces-hongrie.html": {
-"e": "ce55bfe75037",
-"d": "2026-12-26"
-},
-"https://makcisscapital.com/marches/materiaux-de-construction-pologne.html": {
-"e": "6668023c1bf6",
+"https://makcisscapital.com/marches/electronique-estonie.html": {
+"e": "e20347540545",
 "d": "2026-12-26"
 },
 "https://makcisscapital.com/marches/electronique-grece.html": {
 "e": "b59108a1f3bf",
 "d": "2026-12-26"
 },
-"https://makcisscapital.com/marches/electronique-estonie.html": {
-"e": "e20347540545",
-"d": "2026-12-26"
-},
 "https://makcisscapital.com/marches/textile-et-mode-lituanie.html": {
 "e": "a33c107eb85a",
 "d": "2026-12-26"
 },
-"https://makcisscapital.com/marches/electronique-lettonie.html": {
-"e": "01e2651350be",
-"d": "2026-12-26"
-},
-"https://makcisscapital.com/marches/materiaux-de-construction-lituanie.html": {
-"e": "f1ab6bba14c9",
-"d": "2026-12-26"
-},
-"https://makcisscapital.com/marches/agroalimentaire-canada.html": {
-"e": "543a25d3efac",
-"d": "2026-12-26"
-},
-"https://makcisscapital.com/marches/electronique-norvege.html": {
-"e": "649715a3f14f",
-"d": "2026-12-26"
-},
-"https://makcisscapital.com/marches/electronique-suisse.html": {
-"e": "4f0e08b9802f",
+"https://makcisscapital.com/marches/materiaux-de-construction-pologne.html": {
+"e": "6668023c1bf6",
 "d": "2026-12-26"
 },
 "https://makcisscapital.com/marches/maison-et-mobilier-bulgarie.html": {
 "e": "7636048c1720",
 "d": "2026-12-26"
 },
+"https://makcisscapital.com/marches/electronique-suisse.html": {
+"e": "4f0e08b9802f",
+"d": "2026-12-26"
+},
+"https://makcisscapital.com/marches/electronique-lettonie.html": {
+"e": "01e2651350be",
+"d": "2026-12-26"
+},
 "https://makcisscapital.com/marches/automobile-et-pieces-grece.html": {
 "e": "5ea2fa5d50a8",
+"d": "2026-12-26"
+},
+"https://makcisscapital.com/marches/materiaux-de-construction-lituanie.html": {
+"e": "f1ab6bba14c9",
+"d": "2026-12-26"
+},
+"https://makcisscapital.com/marches/electronique-norvege.html": {
+"e": "649715a3f14f",
 "d": "2026-12-26"
 },
 "https://makcisscapital.com/marches/textile-et-mode-espagne.html": {
@@ -375,6 +371,10 @@
 "e": "866f1de1f914",
 "d": "2026-12-26"
 },
+"https://makcisscapital.com/marches/agroalimentaire-canada.html": {
+"e": "543a25d3efac",
+"d": "2026-12-26"
+},
 "https://makcisscapital.com/marches/automobile-et-pieces-norvege.html": {
 "e": "b4adfd087965",
 "d": "2026-12-26"
@@ -383,56 +383,56 @@
 "e": "fce25e429b8f",
 "d": "2026-12-26"
 },
-"https://makcisscapital.com/marches/maison-et-mobilier-autriche.html": {
-"e": "f8d3e87a5be3",
+"https://makcisscapital.com/marches/maison-et-mobilier-pays-bas.html": {
+"e": "756906b1c794",
 "d": "2026-12-26"
 },
 "https://makcisscapital.com/marches/maison-et-mobilier-norvege.html": {
 "e": "370918f3e07c",
 "d": "2026-12-26"
 },
-"https://makcisscapital.com/marches/machines-et-equipements-croatie.html": {
-"e": "283ce6f3af91",
-"d": "2026-12-26"
-},
-"https://makcisscapital.com/marches/maison-et-mobilier-pays-bas.html": {
-"e": "756906b1c794",
-"d": "2026-12-26"
-},
-"https://makcisscapital.com/marches/automobile-et-pieces-lituanie.html": {
-"e": "e72e28d7d1f5",
-"d": "2026-12-26"
-},
-"https://makcisscapital.com/marches/materiaux-de-construction-belgique.html": {
-"e": "d3dc7d352775",
-"d": "2026-12-26"
-},
-"https://makcisscapital.com/marches/materiaux-de-construction-roumanie.html": {
-"e": "b22fff879e5d",
-"d": "2026-12-26"
-},
 "https://makcisscapital.com/marches/machines-et-equipements-belgique.html": {
 "e": "e230f165c368",
-"d": "2026-12-26"
-},
-"https://makcisscapital.com/marches/textile-et-mode-pologne.html": {
-"e": "65343730ed93",
 "d": "2026-12-26"
 },
 "https://makcisscapital.com/marches/textile-et-mode-tchequie.html": {
 "e": "0b3154563a4b",
 "d": "2026-12-26"
 },
+"https://makcisscapital.com/marches/materiaux-de-construction-belgique.html": {
+"e": "d3dc7d352775",
+"d": "2026-12-26"
+},
+"https://makcisscapital.com/marches/textile-et-mode-pologne.html": {
+"e": "65343730ed93",
+"d": "2026-12-26"
+},
+"https://makcisscapital.com/marches/materiaux-de-construction-roumanie.html": {
+"e": "b22fff879e5d",
+"d": "2026-12-26"
+},
+"https://makcisscapital.com/marches/maison-et-mobilier-autriche.html": {
+"e": "f8d3e87a5be3",
+"d": "2026-12-26"
+},
+"https://makcisscapital.com/marches/automobile-et-pieces-lituanie.html": {
+"e": "e72e28d7d1f5",
+"d": "2026-12-26"
+},
+"https://makcisscapital.com/marches/machines-et-equipements-croatie.html": {
+"e": "283ce6f3af91",
+"d": "2026-12-26"
+},
 "https://makcisscapital.com/marches/materiaux-de-construction-canada.html": {
 "e": "9396823c4abf",
 "d": "2026-12-26"
 },
-"https://makcisscapital.com/marches/agroalimentaire-grece.html": {
-"e": "9b69319c693b",
-"d": "2026-12-26"
-},
 "https://makcisscapital.com/marches/machines-et-equipements-bulgarie.html": {
 "e": "ae749ca67fd4",
+"d": "2026-12-26"
+},
+"https://makcisscapital.com/marches/agroalimentaire-grece.html": {
+"e": "9b69319c693b",
 "d": "2026-12-26"
 },
 "https://makcisscapital.com/marches/materiaux-de-construction-bulgarie.html": {
@@ -443,16 +443,12 @@
 "e": "5552a8f83bf3",
 "d": "2026-12-26"
 },
-"https://makcisscapital.com/marches/textile-et-mode-italie.html": {
-"e": "474cd1012c52",
+"https://makcisscapital.com/marches/machines-et-equipements-lituanie.html": {
+"e": "85d115e307b0",
 "d": "2026-12-26"
 },
-"https://makcisscapital.com/marches/automobile-et-pieces-portugal.html": {
-"e": "43ac5ad9d59b",
-"d": "2026-12-26"
-},
-"https://makcisscapital.com/marches/cosmetiques-et-beaute-tchequie.html": {
-"e": "da3adcfdcdec",
+"https://makcisscapital.com/marches/materiaux-de-construction-pays-bas.html": {
+"e": "256b01659552",
 "d": "2026-12-26"
 },
 "https://makcisscapital.com/marches/agroalimentaire-espagne.html": {
@@ -463,24 +459,48 @@
 "e": "e7f2d87dec72",
 "d": "2026-12-26"
 },
-"https://makcisscapital.com/marches/materiaux-de-construction-pays-bas.html": {
-"e": "256b01659552",
-"d": "2026-12-26"
-},
-"https://makcisscapital.com/marches/electronique-autriche.html": {
-"e": "1397e0ca7b09",
+"https://makcisscapital.com/marches/automobile-et-pieces-portugal.html": {
+"e": "43ac5ad9d59b",
 "d": "2026-12-26"
 },
 "https://makcisscapital.com/marches/maison-et-mobilier-roumanie.html": {
 "e": "9583db91927e",
 "d": "2026-12-26"
 },
-"https://makcisscapital.com/marches/machines-et-equipements-lituanie.html": {
-"e": "85d115e307b0",
+"https://makcisscapital.com/marches/cosmetiques-et-beaute-tchequie.html": {
+"e": "da3adcfdcdec",
+"d": "2026-12-26"
+},
+"https://makcisscapital.com/marches/electronique-autriche.html": {
+"e": "1397e0ca7b09",
+"d": "2026-12-26"
+},
+"https://makcisscapital.com/marches/textile-et-mode-italie.html": {
+"e": "474cd1012c52",
 "d": "2026-12-26"
 },
 "https://makcisscapital.com/marches/agroalimentaire-norvege.html": {
 "e": "bac63b0f356e",
+"d": "2026-12-26"
+},
+"https://makcisscapital.com/marches/agriculture-et-matieres-premieres-canada.html": {
+"e": "13c7e7372c01",
+"d": "2026-12-26"
+},
+"https://makcisscapital.com/marches/textile-et-mode-allemagne.html": {
+"e": "86170a449e56",
+"d": "2026-12-26"
+},
+"https://makcisscapital.com/marches/maison-et-mobilier-suede.html": {
+"e": "3c7d7b29a893",
+"d": "2026-12-26"
+},
+"https://makcisscapital.com/marches/materiaux-de-construction-suede.html": {
+"e": "0fc9702d510f",
+"d": "2026-12-26"
+},
+"https://makcisscapital.com/marches/materiaux-de-construction-norvege.html": {
+"e": "60ca392e8c2f",
 "d": "2026-12-26"
 },
 "https://makcisscapital.com/marches/materiaux-de-construction-finlande.html": {
@@ -491,44 +511,44 @@
 "e": "486ae9e459d3",
 "d": "2026-12-26"
 },
-"https://makcisscapital.com/marches/maison-et-mobilier-suede.html": {
-"e": "3c7d7b29a893",
+"https://makcisscapital.com/marches/automobile-et-pieces-suisse.html": {
+"e": "6561356f5c67",
 "d": "2026-12-26"
 },
 "https://makcisscapital.com/marches/automobile-et-pieces-lettonie.html": {
 "e": "8f36e15089e9",
 "d": "2026-12-26"
 },
-"https://makcisscapital.com/marches/materiaux-de-construction-tchequie.html": {
-"e": "eca232fd1d94",
-"d": "2026-12-26"
-},
-"https://makcisscapital.com/marches/materiaux-de-construction-norvege.html": {
-"e": "60ca392e8c2f",
-"d": "2026-12-26"
-},
-"https://makcisscapital.com/marches/materiaux-de-construction-suede.html": {
-"e": "0fc9702d510f",
-"d": "2026-12-26"
-},
-"https://makcisscapital.com/marches/textile-et-mode-allemagne.html": {
-"e": "86170a449e56",
-"d": "2026-12-26"
-},
-"https://makcisscapital.com/marches/automobile-et-pieces-suisse.html": {
-"e": "6561356f5c67",
-"d": "2026-12-26"
-},
-"https://makcisscapital.com/marches/agriculture-et-matieres-premieres-canada.html": {
-"e": "13c7e7372c01",
-"d": "2026-12-26"
-},
 "https://makcisscapital.com/marches/machines-et-equipements-italie.html": {
 "e": "e3b7bb8629fa",
 "d": "2026-12-26"
 },
+"https://makcisscapital.com/marches/materiaux-de-construction-tchequie.html": {
+"e": "eca232fd1d94",
+"d": "2026-12-26"
+},
+"https://makcisscapital.com/marches/maison-et-mobilier-belgique.html": {
+"e": "c2ef054afa8b",
+"d": "2026-12-26"
+},
+"https://makcisscapital.com/marches/machines-et-equipements-suede.html": {
+"e": "da2172b1eddf",
+"d": "2026-12-26"
+},
+"https://makcisscapital.com/marches/automobile-et-pieces-danemark.html": {
+"e": "a9009119d4ed",
+"d": "2026-12-26"
+},
 "https://makcisscapital.com/marches/agriculture-et-matieres-premieres-pologne.html": {
 "e": "472979b4d286",
+"d": "2026-12-26"
+},
+"https://makcisscapital.com/marches/materiaux-de-construction-croatie.html": {
+"e": "49f439e828a5",
+"d": "2026-12-26"
+},
+"https://makcisscapital.com/marches/agroalimentaire-suede.html": {
+"e": "00216d8ed625",
 "d": "2026-12-26"
 },
 "https://makcisscapital.com/marches/machines-et-equipements-portugal.html": {
@@ -539,84 +559,36 @@
 "e": "6539dee4f9e6",
 "d": "2026-12-26"
 },
-"https://makcisscapital.com/marches/automobile-et-pieces-danemark.html": {
-"e": "a9009119d4ed",
-"d": "2026-12-26"
-},
 "https://makcisscapital.com/marches/agroalimentaire-slovenie.html": {
 "e": "e54c7558f94c",
-"d": "2026-12-26"
-},
-"https://makcisscapital.com/marches/maison-et-mobilier-belgique.html": {
-"e": "c2ef054afa8b",
-"d": "2026-12-26"
-},
-"https://makcisscapital.com/marches/agroalimentaire-suede.html": {
-"e": "00216d8ed625",
-"d": "2026-12-26"
-},
-"https://makcisscapital.com/marches/machines-et-equipements-suede.html": {
-"e": "da2172b1eddf",
-"d": "2026-12-26"
-},
-"https://makcisscapital.com/marches/materiaux-de-construction-croatie.html": {
-"e": "49f439e828a5",
-"d": "2026-12-26"
-},
-"https://makcisscapital.com/marches/textile-et-mode-croatie.html": {
-"e": "e2aa9b964338",
 "d": "2026-12-26"
 },
 "https://makcisscapital.com/marches/automobile-et-pieces-slovenie.html": {
 "e": "74ed18a73653",
 "d": "2026-12-26"
 },
-"https://makcisscapital.com/marches/electronique-danemark.html": {
-"e": "c59c81c67793",
+"https://makcisscapital.com/marches/agriculture-et-matieres-premieres-france.html": {
+"e": "a29465f2f624",
 "d": "2026-12-26"
 },
 "https://makcisscapital.com/marches/materiaux-de-construction-autriche.html": {
 "e": "b1bf118bc138",
 "d": "2026-12-26"
 },
-"https://makcisscapital.com/marches/agriculture-et-matieres-premieres-france.html": {
-"e": "a29465f2f624",
-"d": "2026-12-26"
-},
 "https://makcisscapital.com/marches/materiaux-de-construction-lettonie.html": {
 "e": "f2a2d2084715",
 "d": "2026-12-26"
 },
+"https://makcisscapital.com/marches/electronique-danemark.html": {
+"e": "c59c81c67793",
+"d": "2026-12-26"
+},
+"https://makcisscapital.com/marches/textile-et-mode-croatie.html": {
+"e": "e2aa9b964338",
+"d": "2026-12-26"
+},
 "https://makcisscapital.com/marches/machines-et-equipements-autriche.html": {
 "e": "d22807333848",
-"d": "2026-12-26"
-},
-"https://makcisscapital.com/marches/textile-et-mode-grece.html": {
-"e": "f754fe76a19c",
-"d": "2026-12-26"
-},
-"https://makcisscapital.com/marches/electronique-luxembourg.html": {
-"e": "ac55dbcf3476",
-"d": "2026-12-26"
-},
-"https://makcisscapital.com/marches/machines-et-equipements-norvege.html": {
-"e": "3c8ba87fb994",
-"d": "2026-12-26"
-},
-"https://makcisscapital.com/marches/textile-et-mode-norvege.html": {
-"e": "7ef893eba4ed",
-"d": "2026-12-26"
-},
-"https://makcisscapital.com/marches/machines-et-equipements-irlande.html": {
-"e": "8cde164a4e7e",
-"d": "2026-12-26"
-},
-"https://makcisscapital.com/marches/maison-et-mobilier-grece.html": {
-"e": "5ea891b7597a",
-"d": "2026-12-26"
-},
-"https://makcisscapital.com/marches/automobile-et-pieces-autriche.html": {
-"e": "ab23a9de8369",
 "d": "2026-12-26"
 },
 "https://makcisscapital.com/marches/cosmetiques-et-beaute-france.html": {
@@ -627,32 +599,60 @@
 "e": "45994e1f1486",
 "d": "2026-12-26"
 },
-"https://makcisscapital.com/marches/electronique-finlande.html": {
-"e": "de9c18794aa7",
+"https://makcisscapital.com/marches/textile-et-mode-norvege.html": {
+"e": "7ef893eba4ed",
 "d": "2026-12-26"
 },
-"https://makcisscapital.com/marches/machines-et-equipements-pays-bas.html": {
-"e": "dfca4eef9ef7",
+"https://makcisscapital.com/marches/machines-et-equipements-irlande.html": {
+"e": "8cde164a4e7e",
 "d": "2026-12-26"
 },
-"https://makcisscapital.com/marches/agroalimentaire-portugal.html": {
-"e": "6cd4c01e451c",
+"https://makcisscapital.com/marches/automobile-et-pieces-autriche.html": {
+"e": "ab23a9de8369",
+"d": "2026-12-26"
+},
+"https://makcisscapital.com/marches/machines-et-equipements-norvege.html": {
+"e": "3c8ba87fb994",
 "d": "2026-12-26"
 },
 "https://makcisscapital.com/marches/automobile-et-pieces-finlande.html": {
 "e": "6abc55069678",
 "d": "2026-12-26"
 },
-"https://makcisscapital.com/marches/maison-et-mobilier-estonie.html": {
-"e": "2b2182cb09c9",
+"https://makcisscapital.com/marches/maison-et-mobilier-grece.html": {
+"e": "5ea891b7597a",
+"d": "2026-12-26"
+},
+"https://makcisscapital.com/marches/electronique-slovenie.html": {
+"e": "5e91ad4a6263",
 "d": "2026-12-26"
 },
 "https://makcisscapital.com/marches/materiaux-de-construction-portugal.html": {
 "e": "aeeb92b9926f",
 "d": "2026-12-26"
 },
-"https://makcisscapital.com/marches/electronique-slovenie.html": {
-"e": "5e91ad4a6263",
+"https://makcisscapital.com/marches/maison-et-mobilier-estonie.html": {
+"e": "2b2182cb09c9",
+"d": "2026-12-26"
+},
+"https://makcisscapital.com/marches/electronique-luxembourg.html": {
+"e": "ac55dbcf3476",
+"d": "2026-12-26"
+},
+"https://makcisscapital.com/marches/electronique-finlande.html": {
+"e": "de9c18794aa7",
+"d": "2026-12-26"
+},
+"https://makcisscapital.com/marches/agroalimentaire-portugal.html": {
+"e": "6cd4c01e451c",
+"d": "2026-12-26"
+},
+"https://makcisscapital.com/marches/textile-et-mode-grece.html": {
+"e": "f754fe76a19c",
+"d": "2026-12-26"
+},
+"https://makcisscapital.com/marches/machines-et-equipements-pays-bas.html": {
+"e": "dfca4eef9ef7",
 "d": "2026-12-26"
 }
 }
