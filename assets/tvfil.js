@@ -4,7 +4,7 @@
 (function () {
   function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
   var MOTEUR = 'https://makcisscapital-site.makancissoko999.workers.dev';
-  var ETIQUETTE = {commerce: 'Commerce mondial', opportunites: 'Le marché cette semaine', produit: 'Nouveau produit', pub: 'Publicité', maison: 'MAKCISS CAPITAL', devises: 'Devises du jour', achat: 'Achat public du jour', mission: 'MAKCISS recrute', vitrine: 'Le marché mondial · EXEMPLE'};
+  var ETIQUETTE = {commerce: 'Commerce mondial', opportunites: 'Le marché cette semaine', produit: 'Nouveau produit', pub: 'Publicité', affilie: 'Publicité', maison: 'MAKCISS CAPITAL', devises: 'Devises du jour', achat: 'Achat public du jour', mission: 'MAKCISS recrute', vitrine: 'Le marché mondial · EXEMPLE'};
 
   // Icônes au trait, sobres (même famille que l'application)
   var SVG = {
@@ -84,8 +84,8 @@
       l = l.filter(function (e) { return e.voix; });
       var a = l.filter(function (e) { return e.langue === lg; }); if (!a.length) a = l.filter(function (e) { return e.langue === 'es'; });
       var g = function (t) { return a.filter(function (e) { return e.type === t; }); };
-      var jt = g('journal').sort(function (x, y) { return x.id < y.id ? 1 : -1; }), p = g('produit'), m = g('maison'), fil = jt.splice(0, 1);
-      while (p.length || m.length || jt.length) { fil = fil.concat(p.splice(0, 2), m.splice(0, 1), jt.splice(0, 1)); }
+      var jt = g('journal').sort(function (x, y) { return x.id < y.id ? 1 : -1; }), p = g('produit'), m = g('maison'), af = g('affilie'), fil = jt.splice(0, 1);
+      while (p.length || m.length || jt.length || af.length) { fil = fil.concat(p.splice(0, 2), af.splice(0, 2), m.splice(0, 1), jt.splice(0, 1)); }
       return fil.map(function (e) {
         var lien = app && e.produit_id ? '#produit/' + e.produit_id : app && /^app\.html/.test(e.lien) ? '#catalogue' : e.lien;
         var k = carte({genre: e.type, cle: e.id, titre: e.titre, texte: e.legende, video: e.video, voix: e.voix, photo: e.image, lien: lien, bouton: e.appel}, app); k.dataset.genre = e.type; return k;
