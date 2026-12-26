@@ -222,8 +222,11 @@ const codeInvite = () => { try { return localStorage.getItem('mk-invite') || '';
 let moi = null;      // profil connecté
 let nonLus = 0;
 let canalPerso = null;
+// Mode aperçu (fondateur qui regarde un espace métier) : on ignore la vraie session, rien ne doit recharger l'adresse.
+const EST_APERCU = (() => { try { return !!new URLSearchParams(location.search).get('apercu'); } catch (e) { return false; } })();
 
 sb.auth.onAuthStateChange((evt, session) => {
+  if (EST_APERCU) return;
   if (evt === 'PASSWORD_RECOVERY') return afficherNouveauMotDePasse();
   // Un écran n'appartient qu'à un seul compte : si le compte change, tout est effacé et rechargé
   if (evt === 'SIGNED_OUT' && moi) return location.replace(location.pathname);
