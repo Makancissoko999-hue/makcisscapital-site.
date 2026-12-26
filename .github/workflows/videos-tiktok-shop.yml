@@ -1,0 +1,28 @@
+name: Agent Vidéos TikTok Shop (prêtes à filmer)
+
+# Chaque jour, l'IA prépare des vidéos TikTok Shop prêtes à filmer (accroche, plans, légende, hashtags)
+# pour les produits de produits_tiktok_shop, et les dépose dans « Textes prêts à poster ».
+# Rien n'est publié automatiquement : le fondateur filme, tague le produit sur TikTok et publie lui-même.
+on:
+  schedule:
+    - cron: "40 9 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: videos-tiktok-shop
+  cancel-in-progress: false
+
+jobs:
+  preparer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Préparer les vidéos TikTok Shop
+        run: |
+          jeton=$(curl -fsS -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=makciss-videos-tiktok-shop" | jq -r .value)
+          echo "::add-mask::$jeton"
+          curl -sS --fail-with-body --max-time 300 -X POST -H "x-github-identite: $jeton" https://enwpmycfpbuavyvihiov.supabase.co/functions/v1/videos-tiktok-shop
