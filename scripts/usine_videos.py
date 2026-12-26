@@ -34,6 +34,7 @@ RACINE = Path(__file__).resolve().parent.parent
 SORTIE = RACINE / "tv" / "ia"
 ECRANS = RACINE / "tv" / "ecrans"
 INDEX = RACINE / "data" / "videos-ia.json"
+FICHES = json.loads((RACINE / "scripts" / "fiches_lr.json").read_text(encoding="utf-8"))   # catalogue LR 2026, par numéro de produit
 MOTEUR = "https://makcisscapital-site.makancissoko999.workers.dev"
 SB = "https://enwpmycfpbuavyvihiov.supabase.co"
 POLICE = Path(__file__).resolve().parent / "polices" / "atkinson-hyperlegible-latin-700-normal.ttf"
@@ -41,7 +42,7 @@ LOGO = RACINE / "assets" / "icone-512.png"
 VOIX_DIR = Path(os.environ.get("VOIX_DIR", "/tmp/voix"))
 L, H, FPS = 1080, 1920, 30
 MAX_PAR_PASSAGE = 60
-MODELE = 9                                                                   # changer ce numéro refait toutes les vidéos de produits
+MODELE = 10                                                                   # changer ce numéro refait toutes les vidéos de produits
 DUREE_PASSAGE = 30 * 60                                                     # on s'arrête avant la limite de GitHub : ce qui est monté est toujours enregistré
 # Qualité : une photo n'est jamais agrandie plus de 1,4 fois, et une photo trop petite n'est pas filmée
 PHOTO_MINI, AGRANDIR_MAX = 500, 1.4
@@ -370,7 +371,7 @@ def lire_etiquette(img):
         p = (img.crop(b) if b else img).convert("L")
         for k in (3, 4):
             p.resize((p.width * k, p.height * k), Image.LANCZOS).save(d / "p.png")
-            x = re.sub(r"\s+", " ", subprocess.run(["tesseract", str(d / "p.png"), "-", "--psm", "11"], capture_output=True, text=True, timeout=60).stdout).upper()
+            x = re.sub(r"\s+", " ", subprocess.run(["tesseract", str(d / "p.png"), "-", "--psm", "11"], capture_output=True, text=True, timeout=60, env={**os.environ, "OMP_THREAD_LIMIT": "1"}).stdout).upper()
             a, s = re.search(r"\b([1-9]\d) ?% ?ALOE VERA", x), re.search(r"\bSPF ?(15|20|30|50)\b", x)
             lus.append({"aloe": a and a.group(1), "spf": s and s.group(1), "allemagne": "MADE IN GERMANY" in x or None})
         return {k: v for k, v in lus[0].items() if v and v == lus[1][k]}
@@ -397,6 +398,27 @@ def comprendre(p, img):
     details += [{"fr": a, "es": b} for m, a, b in SAVEURS if re.search(m, titre, re.I)][:1]
     if lu.get("allemagne"):
         details.append({"fr": "Fabriqué en Allemagne", "es": "Fabricado en Alemania"})
+    # Le catalogue du fabricant : le numéro du produit est dans l'adresse de sa photo
+    num = re.search(r"/product/[^/]+/(\d{5})-", p.get("image") or "")
+    f = FICHES.get(num[1]) if num else None
+    if f:
+        if num[1] == "29032" and "concealer" in titre.lower():
+            raise ValueError("le nom dit correcteur, le catalogue dit rouge à lèvres : nom à corriger avant de filmer")
+        quoi, aloe = f.get("quoi") or quoi, f.get("aloe")
+        if aloe and lu.get("aloe") and int(lu["aloe"]) != aloe:
+            aloe = None   # l'étiquette et le catalogue ne disent pas pareil : on n'écrit aucun chiffre
+        details = [d for d in details if "aloe" not in d["es"].lower()]
+        if f.get("notes"):
+            details.insert(0, {"fr": "Notes : " + f["notes"]["fr"], "es": "Notas: " + f["notes"]["es"]})
+        if aloe:
+            details.insert(0, {"fr": f"{aloe} % d’aloe vera", "es": f"{aloe} % de aloe vera"})
+        if f.get("avec"):
+            details.insert(1 if aloe else 0, {"fr": "Avec : " + f["avec"]["fr"], "es": "Con: " + f["avec"]["es"]})
+        if f.get("fait"):
+            details.insert(0, f["fait"])
+        details = details[:2]
+        if f.get("contenance"):
+            details.append({"fr": "Contenance : " + f["contenance"]["fr"], "es": "Contenido: " + f["contenance"]["es"]})
     return {"quoi": quoi, "details": details, "lu": lu}
 
 
@@ -821,14 +843,14 @@ def affilies(deja, src):
                 sc = [{"texte": acc, "dit": acc + ("" if acc.endswith("?") else ".")}, {"texte": titre, "dit": f"{titre}."}]
                 sc += [{"texte": x, "dit": x + "."} for x in ([cest] if cest else phrases(p.get("description"))) + [d[g] for d in fiche["details"]]]
                 ou = ("sur WhatsApp" if g == "fr" else "por WhatsApp") if "//wa.me/" in lien else (f"chez {part}" if g == "fr" else f"en {part}") if part else ""
-                sc = sc[:5] + [{"texte": (f"{prix_ecrit}. Commandez {ou}" if g == "fr" else f"{prix_ecrit}. Pídelo {ou}").strip(), "dit": (f"{dit_prix}. Commandez {ou}" if g == "fr" else f"{dit_prix}. Pídelo {ou}").strip() + "."}]
+                sc = sc[:6] + [{"texte": (f"{prix_ecrit}. Commandez {ou}" if g == "fr" else f"{prix_ecrit}. Pídelo {ou}").strip(), "dit": (f"{dit_prix}. Commandez {ou}" if g == "fr" else f"{dit_prix}. Pídelo {ou}").strip() + "."}]
                 legende = (f"{titre} — {prix_ecrit}. Publicité · lien partenaire : {lien}" if g == "fr"
                            else f"{titre} — {prix_ecrit}. Publicidad · enlace de socio: {lien}")
                 out.append({"id": ident, "type": "affilie", "affilie": True, "langue": g, "produit_id": None,
                             "titre": titre[:60], "etiquette": "Publicité" if g == "fr" else "Publicidad",
                             "appel": "Voir l’offre" if g == "fr" else "Ver la oferta", "lien": lien,
                             "legende": legende, "hashtags": "#MAKCISSTV #MAKCISS",
-                            "scenes": sc[:6], "images": [im], "prix": prix_ecrit, "partenaire": part, "ambiance": "douce" if cat == "Parfum" else "vive"})
+                            "scenes": sc[:7], "images": [im], "prix": prix_ecrit, "partenaire": part, "ambiance": "douce" if cat == "Parfum" else "vive"})
             except Exception as ex:
                 print("affilié en échec", p.get("id"), g, repr(ex))
     return out

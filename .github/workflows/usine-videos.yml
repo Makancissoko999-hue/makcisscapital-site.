@@ -9,6 +9,7 @@ on:
     branches: [main]
     paths:
       - "scripts/usine_videos.py"
+      - "scripts/fiches_lr.json"
       - "tv/ecrans/**"
       - ".github/workflows/usine-videos.yml"
 

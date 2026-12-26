@@ -1,0 +1,1403 @@
+{
+ "20420": {
+  "contenance": {
+   "fr": "200 ml",
+   "es": "200 ml"
+  },
+  "aloe": 30
+ },
+ "20421": {
+  "contenance": {
+   "fr": "100 ml",
+   "es": "100 ml"
+  },
+  "aloe": 50,
+  "avec": {
+   "fr": "thé blanc bio",
+   "es": "té blanco ecológico"
+  }
+ },
+ "20422": {
+  "contenance": {
+   "fr": "100 ml",
+   "es": "100 ml"
+  },
+  "quoi": {
+   "fr": "Crème légère pour le visage",
+   "es": "Crema facial ligera"
+  },
+  "aloe": 50,
+  "avec": {
+   "fr": "thé blanc bio",
+   "es": "té blanco ecológico"
+  }
+ },
+ "20446": {
+  "contenance": {
+   "fr": "150 ml",
+   "es": "150 ml"
+  },
+  "aloe": 50,
+  "avec": {
+   "fr": "acide hyaluronique et provitamine B5",
+   "es": "ácido hialurónico y provitamina B5"
+  }
+ },
+ "20600": {
+  "contenance": {
+   "fr": "400 ml",
+   "es": "400 ml"
+  },
+  "quoi": {
+   "fr": "Spray léger pour tout le corps",
+   "es": "Spray ligero para todo el cuerpo"
+  },
+  "aloe": 83,
+  "avec": {
+   "fr": "propolis et 11 essences de plantes",
+   "es": "propóleo y 11 esencias de hierbas"
+  }
+ },
+ "20601": {
+  "contenance": {
+   "fr": "100 ml",
+   "es": "100 ml"
+  },
+  "quoi": {
+   "fr": "Gel rafraîchissant pour la peau",
+   "es": "Gel refrescante para la piel"
+  },
+  "aloe": 90
+ },
+ "20602": {
+  "contenance": {
+   "fr": "100 ml",
+   "es": "100 ml"
+  },
+  "quoi": {
+   "fr": "Crème pour la peau à la propolis",
+   "es": "Crema para la piel con propóleo"
+  },
+  "aloe": 79,
+  "avec": {
+   "fr": "propolis",
+   "es": "propóleo"
+  }
+ },
+ "20603": {
+  "contenance": {
+   "fr": "100 ml",
+   "es": "100 ml"
+  },
+  "quoi": {
+   "fr": "Lotion corporelle à effet chaleur",
+   "es": "Loción corporal con efecto térmico"
+  },
+  "aloe": 45,
+  "avec": {
+   "fr": "huiles essentielles",
+   "es": "aceites esenciales"
+  }
+ },
+ "20604": {
+  "contenance": {
+   "fr": "200 ml",
+   "es": "200 ml"
+  },
+  "aloe": 60,
+  "avec": {
+   "fr": "MSM et extrait de saule",
+   "es": "MSM y extracto de sauce"
+  }
+ },
+ "20606": {
+  "contenance": {
+   "fr": "50 ml",
+   "es": "50 ml"
+  },
+  "quoi": {
+   "fr": "Crème riche pour la peau",
+   "es": "Crema extra rica para la piel"
+  },
+  "aloe": 20,
+  "avec": {
+   "fr": "vitamine B12 et extrait de mahonia",
+   "es": "vitamina B12 y extracto de mahonia"
+  }
+ },
+ "20610": {
+  "contenance": {
+   "fr": "75 ml",
+   "es": "75 ml"
+  },
+  "aloe": 35,
+  "avec": {
+   "fr": "calendula bio",
+   "es": "caléndula ecológica"
+  }
+ },
+ "20611": {
+  "contenance": {
+   "fr": "250 ml",
+   "es": "250 ml"
+  },
+  "aloe": 38,
+  "avec": {
+   "fr": "calendula bio",
+   "es": "caléndula ecológica"
+  }
+ },
+ "20612": {
+  "contenance": {
+   "fr": "500 ml",
+   "es": "500 ml"
+  }
+ },
+ "20630": {
+  "contenance": {
+   "fr": "250 ml",
+   "es": "250 ml"
+  },
+  "aloe": 35,
+  "avec": {
+   "fr": "kiwi bio",
+   "es": "kiwi ecológico"
+  }
+ },
+ "20631": {
+  "contenance": {
+   "fr": "100 ml",
+   "es": "100 ml"
+  },
+  "aloe": 35,
+  "avec": {
+   "fr": "magnolia bio",
+   "es": "magnolia ecológica"
+  }
+ },
+ "20633": {
+  "contenance": {
+   "fr": "250 ml",
+   "es": "250 ml"
+  },
+  "aloe": 35,
+  "avec": {
+   "fr": "bambou bio",
+   "es": "bambú ecológico"
+  }
+ },
+ "20639": {
+  "contenance": {
+   "fr": "200 ml",
+   "es": "200 ml"
+  },
+  "aloe": 69,
+  "avec": {
+   "fr": "magnolia bio",
+   "es": "magnolia ecológica"
+  }
+ },
+ "20643": {
+  "contenance": {
+   "fr": "50 ml",
+   "es": "50 ml"
+  },
+  "aloe": 15,
+  "avec": {
+   "fr": "coton bio",
+   "es": "algodón ecológico"
+  }
+ },
+ "20647": {
+  "contenance": {
+   "fr": "150 ml",
+   "es": "150 ml"
+  },
+  "aloe": 60,
+  "avec": {
+   "fr": "bambou bio",
+   "es": "bambú ecológico"
+  }
+ },
+ "20648": {
+  "contenance": {
+   "fr": "200 ml",
+   "es": "200 ml"
+  },
+  "aloe": 45,
+  "avec": {
+   "fr": "bambou bio",
+   "es": "bambú ecológico"
+  }
+ },
+ "20649": {
+  "contenance": {
+   "fr": "200 ml",
+   "es": "200 ml"
+  },
+  "aloe": 15,
+  "avec": {
+   "fr": "7 huiles",
+   "es": "7 aceites"
+  }
+ },
+ "20672": {
+  "contenance": {
+   "fr": "25 lingettes",
+   "es": "25 toallitas"
+  }
+ },
+ "20673": {
+  "contenance": {
+   "fr": "75 ml",
+   "es": "75 ml"
+  }
+ },
+ "20674": {
+  "contenance": {
+   "fr": "50 ml",
+   "es": "50 ml"
+  },
+  "aloe": 50,
+  "avec": {
+   "fr": "olive bio et pépins de raisin",
+   "es": "aceituna ecológica y pepitas de uva"
+  }
+ },
+ "20675": {
+  "contenance": {
+   "fr": "50 ml",
+   "es": "50 ml"
+  },
+  "aloe": 50,
+  "avec": {
+   "fr": "olive bio et huile d’olive",
+   "es": "aceituna ecológica y aceite de oliva"
+  }
+ },
+ "20676": {
+  "contenance": {
+   "fr": "4,8 g",
+   "es": "4,8 g"
+  },
+  "aloe": 40,
+  "avec": {
+   "fr": "huiles végétales",
+   "es": "aceites vegetales"
+  }
+ },
+ "20677": {
+  "contenance": {
+   "fr": "15 ml",
+   "es": "15 ml"
+  },
+  "aloe": 50,
+  "avec": {
+   "fr": "olive bio et huile d’olive",
+   "es": "aceituna ecológica y aceite de oliva"
+  }
+ },
+ "20689": {
+  "contenance": null,
+  "aloe": 50,
+  "avec": {
+   "fr": "rose sauvage bio",
+   "es": "rosa silvestre ecológica"
+  }
+ },
+ "20690": {
+  "contenance": {
+   "fr": "100 ml",
+   "es": "100 ml"
+  },
+  "aloe": 43,
+  "avec": {
+   "fr": "échinacée",
+   "es": "equinácea"
+  }
+ },
+ "20813": {
+  "contenance": {
+   "fr": "150 ml",
+   "es": "150 ml"
+  },
+  "aloe": 50,
+  "avec": {
+   "fr": "magnolia bio",
+   "es": "magnolia ecológica"
+  }
+ },
+ "20826": {
+  "contenance": {
+   "fr": "50 ml",
+   "es": "50 ml"
+  },
+  "quoi": {
+   "fr": "Roll-on de massage au CBD",
+   "es": "Roll-on de masaje con CBD"
+  }
+ },
+ "20905": {
+  "contenance": null
+ },
+ "20910": {
+  "contenance": {
+   "fr": "30 ml",
+   "es": "30 ml"
+  },
+  "aloe": 15,
+  "avec": {
+   "fr": "algue rouge et mandarine bio",
+   "es": "alga roja y mandarina ecológica"
+  }
+ },
+ "20915": {
+  "contenance": {
+   "fr": "30 ml",
+   "es": "30 ml"
+  },
+  "quoi": {
+   "fr": "Gel-crème léger pour la peau",
+   "es": "Gel crema ligero para la piel"
+  },
+  "aloe": 15,
+  "avec": {
+   "fr": "micro-algues et reishi",
+   "es": "microalgas y reishi"
+  }
+ },
+ "20920": {
+  "contenance": {
+   "fr": "150 ml",
+   "es": "150 ml"
+  },
+  "quoi": {
+   "fr": "Lotion pour le corps",
+   "es": "Loción corporal"
+  },
+  "aloe": 15
+ },
+ "25130": {
+  "contenance": {
+   "fr": "300 ml",
+   "es": "300 ml"
+  },
+  "avec": {
+   "fr": "aloe vera et menthe",
+   "es": "aloe vera y menta"
+  }
+ },
+ "27003": {
+  "contenance": {
+   "fr": "200 ml",
+   "es": "200 ml"
+  }
+ },
+ "27517": {
+  "contenance": {
+   "fr": "100 ml",
+   "es": "100 ml"
+  },
+  "aloe": 30,
+  "avec": {
+   "fr": "magnolia bio",
+   "es": "magnolia ecológica"
+  }
+ },
+ "28002": {
+  "contenance": {
+   "fr": "200 ml",
+   "es": "200 ml"
+  },
+  "avec": {
+   "fr": "acide hyaluronique, panthénol et vitamine E",
+   "es": "ácido hialurónico, pantenol y vitamina E"
+  }
+ },
+ "28100": {
+  "contenance": {
+   "fr": "30 ml",
+   "es": "30 ml"
+  },
+  "avec": {
+   "fr": "acide hyaluronique et peptides d’avoine",
+   "es": "ácido hialurónico y péptidos de avena"
+  }
+ },
+ "28191": {
+  "contenance": {
+   "fr": "30 ml",
+   "es": "30 ml"
+  }
+ },
+ "28250": {
+  "contenance": {
+   "fr": "30 ml",
+   "es": "30 ml"
+  },
+  "quoi": {
+   "fr": "Soin perfecteur du teint",
+   "es": "Perfeccionador de la piel"
+  }
+ },
+ "28280": {
+  "contenance": {
+   "fr": "30 ml",
+   "es": "30 ml"
+  }
+ },
+ "28314": {
+  "contenance": {
+   "fr": "30 ml",
+   "es": "30 ml"
+  },
+  "avec": {
+   "fr": "huiles d’argan, d’avocat et de jojoba",
+   "es": "aceites de argán, aguacate y jojoba"
+  }
+ },
+ "28317": {
+  "contenance": {
+   "fr": "50 ml",
+   "es": "50 ml"
+  },
+  "avec": {
+   "fr": "extrait d’argousier",
+   "es": "extracto de espino amarillo"
+  }
+ },
+ "28318": {
+  "contenance": {
+   "fr": "50 ml",
+   "es": "50 ml"
+  },
+  "avec": {
+   "fr": "huile de pistache et pépins de raisin",
+   "es": "aceite de pistacho y semillas de uva"
+  }
+ },
+ "28319": {
+  "contenance": {
+   "fr": "30 ml",
+   "es": "30 ml"
+  },
+  "avec": {
+   "fr": "aubépine et jasmin d’Arabie",
+   "es": "espino blanco y jazmín de Arabia"
+  }
+ },
+ "28449": {
+  "contenance": {
+   "fr": "50 ml",
+   "es": "50 ml"
+  },
+  "avec": {
+   "fr": "vitamine E et huile de jojoba",
+   "es": "vitamina E y aceite de jojoba"
+  }
+ },
+ "28500": {
+  "contenance": {
+   "fr": "50 ml",
+   "es": "50 ml"
+  },
+  "avec": {
+   "fr": "coenzyme Q10, algues et vitamine E",
+   "es": "coenzima Q10, algas y vitamina E"
+  }
+ },
+ "28501": {
+  "contenance": {
+   "fr": "50 ml",
+   "es": "50 ml"
+  },
+  "avec": {
+   "fr": "coenzyme Q10, jojoba et karité",
+   "es": "coenzima Q10, jojoba y karité"
+  }
+ },
+ "28502": {
+  "contenance": {
+   "fr": "15 ml",
+   "es": "15 ml"
+  },
+  "avec": {
+   "fr": "coenzyme Q10 et algues",
+   "es": "coenzima Q10 y algas"
+  }
+ },
+ "28504": {
+  "contenance": {
+   "fr": "30 ml",
+   "es": "30 ml"
+  },
+  "avec": {
+   "fr": "collagène pur",
+   "es": "colágeno puro"
+  }
+ },
+ "29022": {
+  "contenance": {
+   "fr": "32 ml",
+   "es": "32 ml"
+  },
+  "fait": {
+   "fr": "Fini lumineux naturel, SPF 20",
+   "es": "Acabado luminoso natural, FPS 20"
+  }
+ },
+ "29023": {
+  "contenance": {
+   "fr": "9 g",
+   "es": "9 g"
+  }
+ },
+ "29024": {
+  "contenance": {
+   "fr": "10 ml",
+   "es": "10 ml"
+  },
+  "fait": {
+   "fr": "Fini soyeux, toucher velouté",
+   "es": "Acabado sedoso, tacto aterciopelado"
+  }
+ },
+ "29026": {
+  "contenance": {
+   "fr": "10 ml",
+   "es": "10 ml"
+  },
+  "fait": {
+   "fr": "Couvrance modulable, toucher velouté",
+   "es": "Cobertura modulable, tacto aterciopelado"
+  }
+ },
+ "29027": {
+  "contenance": {
+   "fr": "5,5 ml",
+   "es": "5,5 ml"
+  }
+ },
+ "29028": {
+  "contenance": {
+   "fr": "6,5 g",
+   "es": "6,5 g"
+  }
+ },
+ "29029": {
+  "contenance": {
+   "fr": "8 ml",
+   "es": "8 ml"
+  }
+ },
+ "29030": {
+  "contenance": {
+   "fr": "3,5 ml",
+   "es": "3,5 ml"
+  },
+  "fait": {
+   "fr": "Pour donner forme et fixer les sourcils",
+   "es": "Para dar forma y fijar las cejas"
+  }
+ },
+ "29031": {
+  "contenance": {
+   "fr": "0,2 g",
+   "es": "0,2 g"
+  },
+  "fait": {
+   "fr": "Contour précis, couleur intense",
+   "es": "Contorno preciso, color intenso"
+  }
+ },
+ "29032": {
+  "contenance": {
+   "fr": "4 g",
+   "es": "4 g"
+  },
+  "quoi": {
+   "fr": "Rouge à lèvres mat",
+   "es": "Barra de labios mate"
+  },
+  "fait": {
+   "fr": "Mat soyeux, couleur intense",
+   "es": "Mate sedoso, color intenso"
+  }
+ },
+ "29033": {
+  "contenance": {
+   "fr": "5 ml",
+   "es": "5 ml"
+  },
+  "fait": {
+   "fr": "Fini ultra brillant",
+   "es": "Acabado ultrabrillante"
+  }
+ },
+ "29035": {
+  "contenance": {
+   "fr": "32 ml",
+   "es": "32 ml"
+  },
+  "fait": {
+   "fr": "Fini mat, haute couvrance",
+   "es": "Acabado mate, alta cobertura"
+  }
+ },
+ "29036": {
+  "contenance": null
+ },
+ "30700": {
+  "contenance": {
+   "fr": "50 ml",
+   "es": "50 ml"
+  },
+  "notes": {
+   "fr": "bergamote, géranium et vanille",
+   "es": "bergamota, geranio y vainilla"
+  }
+ },
+ "30701": {
+  "contenance": {
+   "fr": "50 ml",
+   "es": "50 ml"
+  },
+  "notes": {
+   "fr": "orange, muguet et patchouli",
+   "es": "naranja, lirio de los valles y pachulí"
+  }
+ },
+ "30702": {
+  "contenance": {
+   "fr": "50 ml",
+   "es": "50 ml"
+  },
+  "notes": {
+   "fr": "citron vert, lavande et musc",
+   "es": "lima, lavanda y almizcle"
+  }
+ },
+ "30703": {
+  "contenance": {
+   "fr": "50 ml",
+   "es": "50 ml"
+  },
+  "notes": {
+   "fr": "pomme, ambre et bois de santal",
+   "es": "manzana, ámbar y sándalo"
+  }
+ },
+ "30704": {
+  "contenance": {
+   "fr": "50 ml",
+   "es": "50 ml"
+  },
+  "notes": {
+   "fr": "citron, thé, rose et musc",
+   "es": "limón, té, rosa y almizcle"
+  }
+ },
+ "30705": {
+  "contenance": {
+   "fr": "50 ml",
+   "es": "50 ml"
+  },
+  "quoi": {
+   "fr": "Parfum pour elle",
+   "es": "Perfume para ella"
+  },
+  "notes": {
+   "fr": "mandarine, iris et bois de santal",
+   "es": "mandarina, iris y sándalo"
+  }
+ },
+ "30706": {
+  "contenance": {
+   "fr": "50 ml",
+   "es": "50 ml"
+  },
+  "quoi": {
+   "fr": "Parfum pour elle",
+   "es": "Perfume para ella"
+  },
+  "notes": {
+   "fr": "bergamote, fleur d’oranger et vanille",
+   "es": "bergamota, azahar y vainilla"
+  }
+ },
+ "30707": {
+  "contenance": {
+   "fr": "50 ml",
+   "es": "50 ml"
+  },
+  "quoi": {
+   "fr": "Parfum pour elle",
+   "es": "Perfume para ella"
+  },
+  "notes": {
+   "fr": "bergamote, fruit de la passion et cèdre",
+   "es": "bergamota, fruta de la pasión y cedro"
+  }
+ },
+ "30708": {
+  "contenance": {
+   "fr": "50 ml",
+   "es": "50 ml"
+  },
+  "notes": {
+   "fr": "pêche, jasmin, violette et musc",
+   "es": "melocotón, jazmín, violeta y almizcle"
+  }
+ },
+ "30709": {
+  "contenance": {
+   "fr": "50 ml",
+   "es": "50 ml"
+  },
+  "notes": {
+   "fr": "orange sanguine, cassis et pivoine",
+   "es": "naranja sanguina, grosella negra y peonía"
+  }
+ },
+ "30710": {
+  "contenance": {
+   "fr": "50 ml",
+   "es": "50 ml"
+  },
+  "notes": {
+   "fr": "mandarine, tubéreuse et vanille",
+   "es": "mandarina, nardo y vainilla"
+  }
+ },
+ "30711": {
+  "contenance": {
+   "fr": "50 ml",
+   "es": "50 ml"
+  },
+  "notes": {
+   "fr": "menthe, lavande et bois de santal",
+   "es": "menta, lavanda y sándalo"
+  }
+ },
+ "30712": {
+  "contenance": {
+   "fr": "50 ml",
+   "es": "50 ml"
+  },
+  "notes": {
+   "fr": "citron, poivre rose et fève tonka",
+   "es": "limón, pimienta rosa y haba tonka"
+  }
+ },
+ "30713": {
+  "contenance": {
+   "fr": "50 ml",
+   "es": "50 ml"
+  },
+  "notes": {
+   "fr": "bergamote, freesia et musc",
+   "es": "bergamota, fresia y almizcle"
+  }
+ },
+ "30714": {
+  "contenance": {
+   "fr": "50 ml",
+   "es": "50 ml"
+  },
+  "notes": {
+   "fr": "orange sanguine, rose et vétiver",
+   "es": "naranja sanguina, rosa y vetiver"
+  }
+ },
+ "30715": {
+  "contenance": {
+   "fr": "50 ml",
+   "es": "50 ml"
+  },
+  "notes": {
+   "fr": "bergamote, poivre, cèdre et ambre",
+   "es": "bergamota, pimienta, cedro y ámbar"
+  }
+ },
+ "30716": {
+  "contenance": {
+   "fr": "50 ml",
+   "es": "50 ml"
+  },
+  "notes": {
+   "fr": "pamplemousse, bergamote et cèdre",
+   "es": "pomelo, bergamota y cedro"
+  }
+ },
+ "30717": {
+  "contenance": {
+   "fr": "50 ml",
+   "es": "50 ml"
+  },
+  "notes": {
+   "fr": "citron vert, cuir et patchouli",
+   "es": "lima, cuero y pachulí"
+  }
+ },
+ "31010": {
+  "contenance": {
+   "fr": "100 ml",
+   "es": "100 ml"
+  },
+  "notes": {
+   "fr": "jasmin, poivre rose et vanille",
+   "es": "jazmín, pimienta rosa y vainilla"
+  }
+ },
+ "31011": {
+  "contenance": {
+   "fr": "100 ml",
+   "es": "100 ml"
+  },
+  "notes": {
+   "fr": "cèdre de Virginie, prune et ambre",
+   "es": "cedro de Virginia, ciruela y ámbar"
+  }
+ },
+ "31012": {
+  "contenance": {
+   "fr": "100 ml",
+   "es": "100 ml"
+  },
+  "notes": {
+   "fr": "fève tonka, amande et musc",
+   "es": "haba tonka, almendra y almizcle"
+  }
+ },
+ "31013": {
+  "contenance": {
+   "fr": "100 ml",
+   "es": "100 ml"
+  },
+  "notes": {
+   "fr": "vétiver, gingembre et lavande",
+   "es": "vetiver, jengibre y lavanda"
+  }
+ },
+ "70102": {
+  "contenance": null
+ },
+ "70103": {
+  "contenance": null
+ },
+ "70104": {
+  "contenance": null
+ },
+ "70105": {
+  "contenance": null,
+  "fait": {
+   "fr": "Brosse de nettoyage avec adaptateur",
+   "es": "Cepillo de limpieza con adaptador"
+  }
+ },
+ "70106": {
+  "contenance": null,
+  "fait": {
+   "fr": "Appareil, station de charge et crème",
+   "es": "Aparato, estación de carga y crema"
+  }
+ },
+ "70107": {
+  "contenance": null,
+  "fait": {
+   "fr": "Brosse de nettoyage du visage",
+   "es": "Cepillo de limpieza facial"
+  }
+ },
+ "70111": {
+  "contenance": null,
+  "fait": {
+   "fr": "Appareil, station de charge et 4 accessoires",
+   "es": "Aparato, estación de carga y 4 accesorios"
+  }
+ },
+ "71011": {
+  "contenance": {
+   "fr": "50 ml",
+   "es": "50 ml"
+  },
+  "avec": {
+   "fr": "huile de jojoba et baies de schisandra",
+   "es": "aceite de jojoba y bayas de schisandra"
+  }
+ },
+ "71060": {
+  "contenance": {
+   "fr": "30 ml",
+   "es": "30 ml"
+  },
+  "avec": {
+   "fr": "spiruline et lotus bleu",
+   "es": "espirulina y loto azul"
+  }
+ },
+ "80102": {
+  "contenance": {
+   "fr": "360 comprimés",
+   "es": "360 comprimidos"
+  },
+  "fait": {
+   "fr": "Sans lactose, 4 comprimés 3 fois par jour",
+   "es": "Sin lactosa, 4 comprimidos 3 veces al día"
+  }
+ },
+ "80190": {
+  "contenance": {
+   "fr": "60 gélules",
+   "es": "60 cápsulas"
+  },
+  "fait": {
+   "fr": "Sans lactose, 1 gélule 2 fois par jour",
+   "es": "Sin lactosa, 1 cápsula 2 veces al día"
+  }
+ },
+ "80205": {
+  "contenance": {
+   "fr": "250 g",
+   "es": "250 g"
+  },
+  "fait": {
+   "fr": "Mélange d’herbes, végane",
+   "es": "Mezcla de hierbas, vegano"
+  }
+ },
+ "80301": {
+  "contenance": {
+   "fr": "150 ml",
+   "es": "150 ml"
+  },
+  "quoi": {
+   "fr": "Vitamines à la cuillère",
+   "es": "Vitaminas en cucharada"
+  },
+  "fait": {
+   "fr": "21 fruits et légumes, 10 vitamines",
+   "es": "21 frutas y verduras, 10 vitaminas"
+  }
+ },
+ "80325": {
+  "contenance": {
+   "fr": "60 gélules",
+   "es": "60 cápsulas"
+  },
+  "fait": {
+   "fr": "Végane, 1 gélule 2 fois par jour",
+   "es": "Vegano, 1 cápsula 2 veces al día"
+  }
+ },
+ "80331": {
+  "contenance": {
+   "fr": "30 gélules",
+   "es": "30 cápsulas"
+  },
+  "fait": {
+   "fr": "Végane, 1 gélule par jour",
+   "es": "Vegano, 1 cápsula al día"
+  }
+ },
+ "80332": {
+  "contenance": {
+   "fr": "90 gélules",
+   "es": "90 cápsulas"
+  },
+  "quoi": {
+   "fr": "Gélules pour femmes, selon la notice",
+   "es": "Cápsulas para mujer, según las instrucciones"
+  },
+  "fait": {
+   "fr": "Trèfle rouge, vitamine D et calcium",
+   "es": "Trébol rojo, vitamina D y calcio"
+  }
+ },
+ "80338": {
+  "contenance": {
+   "fr": "60 gélules",
+   "es": "60 cápsulas"
+  },
+  "fait": {
+   "fr": "1 gélule 3 fois par jour",
+   "es": "1 cápsula 3 veces al día"
+  }
+ },
+ "80360": {
+  "contenance": {
+   "fr": "60 gélules",
+   "es": "60 cápsulas"
+  },
+  "fait": {
+   "fr": "Sans conservateurs, 1 gélule 2 fois par jour",
+   "es": "Sin conservantes, 1 cápsula 2 veces al día"
+  }
+ },
+ "80361": {
+  "contenance": {
+   "fr": "125 ml",
+   "es": "125 ml"
+  },
+  "quoi": {
+   "fr": "Colostrum liquide, à boire",
+   "es": "Calostro líquido bebible"
+  },
+  "fait": {
+   "fr": "Sans colorants, 8 ml par jour",
+   "es": "Sin colorantes, 8 ml al día"
+  }
+ },
+ "80550": {
+  "contenance": {
+   "fr": "375 g",
+   "es": "375 g"
+  },
+  "quoi": {
+   "fr": "Protéines en poudre",
+   "es": "Proteína en polvo"
+  },
+  "fait": {
+   "fr": "Goût vanille, à préparer avec de l’eau ou du lait",
+   "es": "Sabor vainilla, para preparar con agua o leche"
+  }
+ },
+ "80630": {
+  "contenance": {
+   "fr": "210 g",
+   "es": "210 g"
+  },
+  "quoi": {
+   "fr": "Boisson en poudre riche en fibres",
+   "es": "Bebida en polvo alta en fibra"
+  },
+  "fait": {
+   "fr": "Végane, à préparer avec de l’eau ou du lait",
+   "es": "Vegano, para preparar con agua o leche"
+  }
+ },
+ "80700": {
+  "contenance": {
+   "fr": "1000 ml",
+   "es": "1000 ml"
+  },
+  "fait": {
+   "fr": "Dose conseillée : 30 ml, 3 fois par jour",
+   "es": "Consumo recomendado: 30 ml, 3 veces al día"
+  }
+ },
+ "80743": {
+  "contenance": {
+   "fr": "3 × 1000 ml",
+   "es": "3 × 1000 ml"
+  },
+  "fait": {
+   "fr": "Dose conseillée : 30 ml, 3 fois par jour",
+   "es": "Consumo recomendado: 30 ml, 3 veces al día"
+  }
+ },
+ "80750": {
+  "contenance": {
+   "fr": "1000 ml",
+   "es": "1000 ml"
+  },
+  "fait": {
+   "fr": "Dose conseillée : 30 ml, 3 fois par jour",
+   "es": "Consumo recomendado: 30 ml, 3 veces al día"
+  }
+ },
+ "80783": {
+  "contenance": {
+   "fr": "3 × 1000 ml",
+   "es": "3 × 1000 ml"
+  },
+  "fait": {
+   "fr": "Dose conseillée : 30 ml, 3 fois par jour",
+   "es": "Consumo recomendado: 30 ml, 3 veces al día"
+  }
+ },
+ "80800": {
+  "contenance": {
+   "fr": "1000 ml",
+   "es": "1000 ml"
+  },
+  "fait": {
+   "fr": "Dose conseillée : 30 ml, 3 fois par jour",
+   "es": "Consumo recomendado: 30 ml, 3 veces al día"
+  }
+ },
+ "80823": {
+  "contenance": {
+   "fr": "3 × 1000 ml",
+   "es": "3 × 1000 ml"
+  },
+  "fait": {
+   "fr": "Dose conseillée : 30 ml, 3 fois par jour",
+   "es": "Consumo recomendado: 30 ml, 3 veces al día"
+  }
+ },
+ "80850": {
+  "contenance": {
+   "fr": "1000 ml",
+   "es": "1000 ml"
+  },
+  "fait": {
+   "fr": "Dose conseillée : 30 ml, 3 fois par jour",
+   "es": "Consumo recomendado: 30 ml, 3 veces al día"
+  }
+ },
+ "80883": {
+  "contenance": {
+   "fr": "3 × 1000 ml",
+   "es": "3 × 1000 ml"
+  },
+  "fait": {
+   "fr": "Dose conseillée : 30 ml, 3 fois par jour",
+   "es": "Consumo recomendado: 30 ml, 3 veces al día"
+  }
+ },
+ "80935": {
+  "contenance": {
+   "fr": "5 × 500 ml",
+   "es": "5 × 500 ml"
+  },
+  "fait": {
+   "fr": "Dose conseillée : 80 ml par jour",
+   "es": "Consumo recomendado: 80 ml al día"
+  }
+ },
+ "80940": {
+  "contenance": {
+   "fr": "500 ml",
+   "es": "500 ml"
+  },
+  "quoi": {
+   "fr": "Boisson prête à boire",
+   "es": "Bebida lista para tomar"
+  },
+  "fait": {
+   "fr": "Végane, 80 ml par jour",
+   "es": "Vegano, 80 ml al día"
+  }
+ },
+ "80945": {
+  "contenance": {
+   "fr": "5 × 500 ml",
+   "es": "5 × 500 ml"
+  },
+  "fait": {
+   "fr": "Végane, 80 ml par jour",
+   "es": "Vegano, 80 ml al día"
+  }
+ },
+ "80950": {
+  "contenance": {
+   "fr": "500 ml",
+   "es": "500 ml"
+  },
+  "quoi": {
+   "fr": "Boisson prête à boire",
+   "es": "Bebida lista para tomar"
+  },
+  "fait": {
+   "fr": "Dose conseillée : 80 ml par jour",
+   "es": "Consumo recomendado: 80 ml al día"
+  }
+ },
+ "80980": {
+  "contenance": null,
+  "quoi": {
+   "fr": "Poudre à laisser fondre en bouche",
+   "es": "Polvo que se deshace en la boca"
+  },
+  "fait": {
+   "fr": "14 sachets, sans lactose",
+   "es": "14 sobres, sin lactosa"
+  }
+ },
+ "81000": {
+  "contenance": {
+   "fr": "1000 ml",
+   "es": "1000 ml"
+  },
+  "fait": {
+   "fr": "Dose conseillée : 30 ml, 3 fois par jour",
+   "es": "Consumo recomendado: 30 ml, 3 veces al día"
+  }
+ },
+ "81003": {
+  "contenance": {
+   "fr": "3 × 1000 ml",
+   "es": "3 × 1000 ml"
+  },
+  "fait": {
+   "fr": "Dose conseillée : 30 ml, 3 fois par jour",
+   "es": "Consumo recomendado: 30 ml, 3 veces al día"
+  }
+ },
+ "81103": {
+  "contenance": {
+   "fr": "3 × 1000 ml",
+   "es": "3 × 1000 ml"
+  },
+  "fait": {
+   "fr": "Dose conseillée : 30 ml, 3 fois par jour",
+   "es": "Consumo recomendado: 30 ml, 3 veces al día"
+  }
+ },
+ "81140": {
+  "contenance": {
+   "fr": "30 × 25 ml",
+   "es": "30 × 25 ml"
+  },
+  "quoi": {
+   "fr": "Boisson beauté, 30 doses",
+   "es": "Bebida de belleza, 30 dosis"
+  },
+  "fait": {
+   "fr": "Sans lactose ni gluten, 1 dose par jour",
+   "es": "Sin lactosa ni gluten, 1 dosis al día"
+  }
+ },
+ "81170": {
+  "contenance": {
+   "fr": "30 × 25 ml",
+   "es": "30 × 25 ml"
+  },
+  "quoi": {
+   "fr": "Boisson pour homme, 30 doses",
+   "es": "Bebida para hombre, 30 dosis"
+  },
+  "fait": {
+   "fr": "Sans lactose, 1 dose par jour",
+   "es": "Sin lactosa, 1 dosis al día"
+  }
+ },
+ "81180": {
+  "contenance": {
+   "fr": "30 gélules",
+   "es": "30 cápsulas"
+  },
+  "fait": {
+   "fr": "1 gélule par jour, le soir",
+   "es": "1 cápsula al día, por la noche"
+  }
+ },
+ "81240": {
+  "contenance": {
+   "fr": "496 g",
+   "es": "496 g"
+  },
+  "fait": {
+   "fr": "3 cuillères à soupe dans 300 ml de boisson de soja",
+   "es": "3 cucharadas en 300 ml de bebida de soja"
+  }
+ },
+ "81241": {
+  "contenance": {
+   "fr": "496 g",
+   "es": "496 g"
+  },
+  "fait": {
+   "fr": "3 cuillères à soupe dans 300 ml de boisson de soja",
+   "es": "3 cucharadas en 300 ml de bebida de soja"
+  }
+ },
+ "81242": {
+  "contenance": {
+   "fr": "496 g",
+   "es": "496 g"
+  },
+  "fait": {
+   "fr": "3 cuillères à soupe dans 300 ml de boisson de soja",
+   "es": "3 cucharadas en 300 ml de bebida de soja"
+  }
+ },
+ "81243": {
+  "contenance": {
+   "fr": "496 g",
+   "es": "496 g"
+  },
+  "fait": {
+   "fr": "3 cuillères à soupe dans 300 ml de boisson de soja",
+   "es": "3 cucharadas en 300 ml de bebida de soja"
+  }
+ },
+ "81244": {
+  "contenance": {
+   "fr": "488 g",
+   "es": "488 g"
+  },
+  "fait": {
+   "fr": "7 cuillères à soupe dans 350 ml d’eau chaude",
+   "es": "7 cucharadas en 350 ml de agua caliente"
+  }
+ },
+ "81245": {
+  "contenance": {
+   "fr": "488 g",
+   "es": "488 g"
+  },
+  "fait": {
+   "fr": "7 cuillères à soupe dans 350 ml d’eau chaude",
+   "es": "7 cucharadas en 350 ml de agua caliente"
+  }
+ },
+ "81246": {
+  "contenance": {
+   "fr": "488 g",
+   "es": "488 g"
+  },
+  "fait": {
+   "fr": "7 cuillères à soupe dans 350 ml d’eau chaude",
+   "es": "7 cucharadas en 350 ml de agua caliente"
+  }
+ },
+ "81250": {
+  "contenance": {
+   "fr": "496 g",
+   "es": "496 g"
+  },
+  "fait": {
+   "fr": "3 cuillères à soupe dans 300 ml de boisson de soja",
+   "es": "3 cucharadas en 300 ml de bebida de soja"
+  }
+ },
+ "81251": {
+  "contenance": {
+   "fr": "488 g",
+   "es": "488 g"
+  },
+  "fait": {
+   "fr": "7 cuillères à soupe dans 350 ml d’eau chaude",
+   "es": "7 cucharadas en 350 ml de agua caliente"
+  }
+ },
+ "81255": {
+  "contenance": {
+   "fr": "450 g",
+   "es": "450 g"
+  },
+  "fait": {
+   "fr": "Baies et flocons d’avoine, 100 % végane",
+   "es": "Bayas y copos de avena, 100 % vegano"
+  }
+ },
+ "81260": {
+  "contenance": null
+ },
+ "81330": {
+  "contenance": {
+   "fr": "30 gélules",
+   "es": "30 cápsulas"
+  },
+  "quoi": {
+   "fr": "Gélules, à prendre selon la notice",
+   "es": "Cápsulas, según las instrucciones"
+  },
+  "fait": {
+   "fr": "Sans gluten, 1 gélule le soir",
+   "es": "Sin gluten, 1 cápsula por la noche"
+  }
+ }
+}
