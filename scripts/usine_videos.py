@@ -586,28 +586,44 @@ def affilies(deja, src):
             prix = float(p["prix"])
         except Exception:
             continue
-        g = "fr"
-        ident = f"affilie-{cle_affilie(p)}-{g}"
-        if ident in deja:
-            continue
-        try:
-            im = telecharger_image(img_url)
-        except Exception as e:
-            print("image affiliée illisible", p.get("id"), repr(e))
-            continue
         titre = (p.get("titre") or "").strip()
-        e, c = int(prix), round(prix % 1 * 100)
-        dit_prix = f"{e} euros" + (f" {c:02d}" if c else "")
-        prix_ecrit = f"{e},{c:02d} €" if c else f"{e} €"
-        acc = accroche(titre, g)
-        sc = [{"texte": acc, "dit": acc + "."}, {"texte": titre, "dit": f"{titre}. {dit_prix}."}]
-        for x in phrases(p.get("description")):
-            sc.append({"texte": x, "dit": x + "."})
+        eur, cent = int(prix), round(prix % 1 * 100)
+        prix_ecrit = f"{eur},{cent:02d} €" if cent else f"{eur} €"
         part = (p.get("partenaire_nom") or "").strip()
-        out.append({"id": ident, "type": "affilie", "affilie": True, "langue": g, "produit_id": None,
-                    "titre": titre[:60], "etiquette": "Publicité", "appel": "Voir l’offre", "lien": lien,
-                    "legende": f"{titre} — {prix_ecrit}. Publicité · lien partenaire : {lien}", "hashtags": "#MAKCISSTV #MAKCISS",
-                    "scenes": sc[:5], "images": [im], "prix": prix_ecrit, "partenaire": part})
+        cat = (p.get("categorie") or "").strip()
+        # LR Health & Beauty : version française ET espagnole (nos comptes publics parlent espagnol).
+        # Les autres partenaires (eSIM Simbye) : français comme avant.
+        langues = ("fr", "es") if part == "LR Health & Beauty" else ("fr",)
+        im = None
+        for g in langues:
+            ident = f"affilie-{cle_affilie(p)}-{g}"
+            if ident in deja:
+                continue
+            try:
+                if im is None:
+                    im = telecharger_image(img_url)
+                dit_prix = f"{eur} euros" + ((f" {cent:02d}" if g == "fr" else f" con {cent:02d}") if cent else "")
+                acc = accroche(titre, g)
+                sc = [{"texte": acc, "dit": acc + "."}, {"texte": titre, "dit": f"{titre}. {dit_prix}."}]
+                if g == "fr":
+                    for x in phrases(p.get("description")):
+                        sc.append({"texte": x, "dit": x + "."})
+                else:
+                    # Ligne neutre selon la catégorie : AUCUNE promesse de santé (droit de LR + honnêteté)
+                    ligne = {"Nutrition": "Producto LR Lifetakt.",
+                             "Maquillage": "Maquillaje de la gama LR Zeitgard.",
+                             "Appareils beauté": "Dispositivo de cuidado LR Zeitgard.",
+                             "Parfum": "Eau de parfum de la gama LR."}.get(cat, "De la gama LR Health & Beauty.")
+                    sc.append({"texte": ligne, "dit": ligne})
+                legende = (f"{titre} — {prix_ecrit}. Publicité · lien partenaire : {lien}" if g == "fr"
+                           else f"{titre} — {prix_ecrit}. Publicidad · enlace de socio: {lien}")
+                out.append({"id": ident, "type": "affilie", "affilie": True, "langue": g, "produit_id": None,
+                            "titre": titre[:60], "etiquette": "Publicité" if g == "fr" else "Publicidad",
+                            "appel": "Voir l’offre" if g == "fr" else "Ver la oferta", "lien": lien,
+                            "legende": legende, "hashtags": "#MAKCISSTV #MAKCISS",
+                            "scenes": sc[:5], "images": [im], "prix": prix_ecrit, "partenaire": part})
+            except Exception as ex:
+                print("affilié en échec", p.get("id"), g, repr(ex))
     return out
 
 
