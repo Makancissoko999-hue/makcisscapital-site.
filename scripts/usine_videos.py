@@ -24,7 +24,7 @@ from zoneinfo import ZoneInfo
 
 import numpy as np
 import soundfile as sf
-from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageFont
+from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageFilter, ImageFont
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from commun import lire, maintenant  # noqa: E402
@@ -40,7 +40,7 @@ LOGO = RACINE / "assets" / "icone-512.png"
 VOIX_DIR = Path(os.environ.get("VOIX_DIR", "/tmp/voix"))
 L, H, FPS = 1080, 1920, 30
 MAX_PAR_PASSAGE = 60
-MODELE = 7                                                                   # changer ce numéro refait toutes les vidéos de produits
+MODELE = 8                                                                   # changer ce numéro refait toutes les vidéos de produits
 DUREE_PASSAGE = 65 * 60                                                     # on s'arrête avant la limite de GitHub : ce qui est monté est toujours enregistré
 # Qualité : une photo n'est jamais agrandie plus de 1,4 fois, et une photo trop petite n'est pas filmée
 PHOTO_MINI, AGRANDIR_MAX = 500, 1.4
@@ -55,8 +55,8 @@ CREDIT = "Chee Zee Jungle, Kevin MacLeod, incompetech.com (CC BY 3.0)"
 NUIT, OR = (14, 22, 56), (245, 183, 0)
 VOIX = {"fr": ("ff_siwis", "fr-fr", 1.0), "es": ("ef_dora", "es", 1.0)}
 VOIX_PUB = {"fr": ("ff_siwis", "fr-fr", 1.06), "es": ("em_alex", "es", 1.04)}
-MOTS = {"fr": {"fin": "Rendez-vous sur makciss capital point com.", "pub": "Pour commander, allez sur makciss capital point com. L'adresse est sur notre profil.", "pub_aff": "Le lien est en description, chez notre partenaire. Ceci est une publicité.", "ia": "Voix créée par IA", "ill": "Image d’illustration", "source": "Source : "},
-        "es": {"fin": "Te esperamos en makciss capital punto com.", "pub": "Para pedirlo, entra en makciss capital punto com. Tienes la dirección en nuestro perfil.", "pub_aff": "El enlace está en la descripción, en nuestro socio. Esto es publicidad.", "ia": "Voz creada con IA", "ill": "Imagen ilustrativa", "source": "Fuente: "}}
+MOTS = {"fr": {"fin": "Rendez-vous sur makciss capital point com.", "pub": "Pour commander, allez sur makciss capital point com. L'adresse est sur notre profil.", "pub_aff": "Le lien est en description, chez notre partenaire. Ceci est une publicité.", "pub_wa": "Le lien est en description : écrivez-nous sur WhatsApp. Ceci est une publicité.", "ia": "Voix créée par IA", "ill": "Image d’illustration", "source": "Source : "},
+        "es": {"fin": "Te esperamos en makciss capital punto com.", "pub": "Para pedirlo, entra en makciss capital punto com. Tienes la dirección en nuestro perfil.", "pub_aff": "El enlace está en la descripción, en nuestro socio. Esto es publicidad.", "pub_wa": "El enlace está en la descripción: escríbenos por WhatsApp. Esto es publicidad.", "ia": "Voz creada con IA", "ill": "Imagen ilustrativa", "source": "Fuente: "}}
 
 
 def cle_publique():
@@ -117,13 +117,23 @@ def bandeau_marque(calque, droite=""):
         d.text((L - 68, 113), droite, font=police(32), fill="white", anchor="rm")
 
 
+def fond_or(k=1):
+    """Le fond doré de MAKCISS CAPITAL, plein écran : clair au centre, plus sombre en bas, où la TV écrit le titre."""
+    w, h = L * k, H * k
+    y, x = np.mgrid[0:h, 0:w].astype(np.float32)
+    d = np.clip(np.hypot((x / w - .5) * .9, (y / h - .4)) / .72, 0, 1)[..., None] ** 1.5
+    img = np.array((246, 186, 20), np.float32) * (1 - d) + np.array((196, 136, 0), np.float32) * d
+    bas = np.clip((y / h - .74) / .26, 0, 1)[..., None] ** 1.3 * .82
+    return Image.fromarray((img * (1 - bas) + np.array(NUIT, np.float32) * bas).round().astype(np.uint8))
+
+
 def fond_scene(image, genre):
     """Produit et écran : l'image entière, nette, sur un fond calme. Illustration : plein cadre."""
     if image is None:
-        return Image.new("RGB", (L, H), NUIT)
+        return fond_or()
     if genre == "plein":
         return couvrir(image, L, H)
-    fond = ImageEnhance.Brightness(couvrir(image, L // 6, H // 6).filter(ImageFilter.GaussianBlur(14)).resize((L, H), Image.BICUBIC)).enhance(0.45) if genre == "photo" else Image.new("RGB", (L, H), NUIT)
+    fond = ImageEnhance.Brightness(couvrir(image, L // 6, H // 6).filter(ImageFilter.GaussianBlur(14)).resize((L, H), Image.BICUBIC)).enhance(0.45) if genre == "photo" else fond_or()
     wmax, hmax = (960, 1040) if genre == "photo" else (600, 1130)
     r = min(wmax / image.width, hmax / image.height)
     im = image.convert("RGB").resize((round(image.width * r), round(image.height * r)), Image.LANCZOS)
@@ -160,18 +170,18 @@ def calque_scene(sc, numero, total, etiquette, langue):
 
 
 def image_fin(titre, appel, langue):
-    fond = Image.new("RGBA", (L, H), NUIT + (255,))
+    fond = fond_or().convert("RGBA")
     logo = Image.open(LOGO).convert("RGBA").resize((300, 300), Image.LANCZOS)
     fond.alpha_composite(logo, ((L - 300) // 2, 480))
     d = ImageDraw.Draw(fond)
     y = 900
     for ligne in equilibrer(titre, police(70), L - 160)[:3]:
-        d.text((L // 2, y), ligne, font=police(70), fill="white", anchor="mm")
+        d.text((L // 2, y), ligne, font=police(70), fill=NUIT, anchor="mm")
         y += 88
-    d.rounded_rectangle((140, y + 50, L - 140, y + 180), 65, fill="white")
-    d.text((L // 2, y + 115), appel, font=police(52), fill=NUIT, anchor="mm")
-    d.text((L // 2, y + 270), "makcisscapital.com", font=police(52), fill="white", anchor="mm")
-    d.text((L // 2, H - 150), MOTS[langue]["ia"], font=police(32), fill=(170, 176, 210), anchor="mm")
+    d.rounded_rectangle((140, y + 50, L - 140, y + 180), 65, fill=NUIT)
+    d.text((L // 2, y + 115), appel, font=police(52), fill="white", anchor="mm")
+    d.text((L // 2, y + 270), "makcisscapital.com", font=police(52), fill=NUIT, anchor="mm")
+    d.text((L // 2, H - 150), MOTS[langue]["ia"], font=police(32), fill="white", anchor="mm")
     return fond.convert("RGB")
 
 
@@ -258,26 +268,39 @@ def photos_propres(images):
     return bonnes or [min(notes, key=lambda x: (x[0], x[1]))[2]]
 
 
-def carre(img, zoom=1.0, cx=0.5, cy=0.5):
-    """Photo carrée. Une photo très allongée reste entière sur fond blanc."""
+def poser_produit(fond, img, boite, k):
+    """Le produit entier et net sur le fond doré. Photo sur fond blanc : le blanc devient une lumière douce, sans cadre. Autre photo : coins ronds."""
     img = img.convert("RGB")
-    if max(img.width, img.height) / min(img.width, img.height) > 1.4:
-        c = max(img.width, img.height)
-        f = Image.new("RGB", (c, c), "white")
-        f.paste(img, ((c - img.width) // 2, (c - img.height) // 2))
-        img = f
-    c, mini = min(img.width, img.height) / zoom, round(L / AGRANDIR_MAX)
-    if c < mini:                                                            # petite photo : entière et nette sur fond blanc, plutôt que grande et floue
-        c = max(img.width, img.height, mini)
-        f = Image.new("RGB", (c, c), "white")
-        f.paste(img, ((c - img.width) // 2, (c - img.height) // 2))
-        return f.resize((L * 2, L * 2), Image.LANCZOS)
-    x, y = (img.width - c) * cx, (img.height - c) * cy
-    return img.crop((round(x), round(y), round(x + c), round(y + c))).resize((L * 2, L * 2), Image.LANCZOS)
+    p = np.asarray(img).astype(np.int16)
+    bord = np.concatenate([p[:3].reshape(-1, 3), p[-3:].reshape(-1, 3), p[:, :3].reshape(-1, 3), p[:, -3:].reshape(-1, 3)])
+    blanc = (bord.min(axis=1) > 240).mean() > .9
+    if blanc:
+        b = Image.fromarray(((255 - p.min(axis=2)) > 10).astype(np.uint8) * 255).getbbox()
+        img = img.crop(b) if b else img
+    x0, y0, x1, y1 = (v * k for v in boite)
+    e = min((x1 - x0) / img.width, (y1 - y0) / img.height, AGRANDIR_MAX * k)
+    im = img.resize((max(1, round(img.width * e)), max(1, round(img.height * e))), Image.LANCZOS)
+    x, y = (x0 + x1 - im.width) // 2, (y0 + y1 - im.height) // 2
+    m = Image.new("L", fond.size, 0)
+    if blanc:
+        marge, flou = 90 * k, 42 * k
+        # le flou se calcule en petit : même résultat, bien plus vite
+        q = 8 * k
+        pm = Image.new("L", (fond.width // q, fond.height // q), 0)
+        ImageDraw.Draw(pm).rounded_rectangle([v // q for v in (x - marge, y - marge, x + im.width + marge, y + im.height + marge)], 90 * k // q, fill=255)
+        m = pm.filter(ImageFilter.GaussianBlur(flou / q)).resize(fond.size, Image.BICUBIC)
+        fond.paste((255, 255, 255), (0, 0), m)
+        zone = (x, y, x + im.width, y + im.height)
+        fond.paste(ImageChops.multiply(fond.crop(zone), im), (x, y))
+    else:
+        c = Image.new("L", im.size, 0)
+        ImageDraw.Draw(c).rounded_rectangle((0, 0, im.width - 1, im.height - 1), 44 * k, fill=255)
+        fond.paste(im, (x, y), c)
+    return fond
 
 
 # TikTok, Instagram et Facebook posent leurs boutons à droite et leur texte sur les 400 derniers points : rien d'important là-bas
-HAUT_PHOTO, BAS_PHOTO = 430, 430 + L
+BOITE_PRODUIT = (110, 480, 970, 1190)
 ACCROCHES = [
     (r"esim|\bsim\b|\bgo\b|data|datos|internet|roaming|forfait|móvil|movil", {"fr": "Internet partout en voyage", "es": "Internet en tus viajes"}),
     (r"tente|tienda|tenda|terreno|terrain|camping|piquet", {"fr": "Une tente qui tient bien", "es": "Tu tienda, bien sujeta"}),
@@ -294,22 +317,16 @@ def accroche(titre, langue):
     return {"fr": "Pour votre maison", "es": "Para tu casa"}[langue]
 
 
-def fond_pub(image):
-    """La photo du produit remplit tout l'écran, floue et sombre, derrière la photo nette."""
-    f = couvrir(image.convert("RGB"), L // 6, H // 6).filter(ImageFilter.GaussianBlur(9)).resize((L, H), Image.BICUBIC)
-    return ImageEnhance.Brightness(f).enhance(0.42)
-
-
 def cadre_pub(prix, etiquette):
     c = Image.new("RGBA", (L, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(c)
     c.alpha_composite(Image.open(LOGO).convert("RGBA").resize((60, 60), Image.LANCZOS), (50, 140))
-    d.text((126, 170), "MAKCISS CAPITAL", font=police(34), fill="white", anchor="lm")
-    d.text((L - 50, 170), etiquette, font=police(28), fill=(225, 229, 246), anchor="rm")
+    d.text((126, 170), "MAKCISS CAPITAL", font=police(34), fill=NUIT, anchor="lm")
+    d.text((L - 50, 170), etiquette, font=police(30), fill=NUIT, anchor="rm")
     f = police(112)
     w = int(f.getlength(prix))
-    d.rounded_rectangle((44, BAS_PHOTO - 190, 44 + w + 90, BAS_PHOTO - 36), 36, fill=OR)
-    d.text((89, BAS_PHOTO - 115), prix, font=f, fill=NUIT, anchor="lm")
+    d.rounded_rectangle((50, 1290, 50 + w + 90, 1444), 36, fill=NUIT)
+    d.text((95, 1365), prix, font=f, fill="white", anchor="lm")
     return c
 
 
@@ -328,16 +345,16 @@ def texte_pub(texte, numero, total):
     while len(couper(texte, f, L - 100)) > 2 and f.size > 44:
         f = police(f.size - 4)
     lignes = equilibrer(texte, f, L - 100)[:3]
-    y = 312 - (len(lignes) * (f.size + 10)) // 2
+    y = 325 - (len(lignes) * (f.size + 10)) // 2
     for ligne in lignes:
-        d.text((50, y), ligne, font=f, fill="white", stroke_width=2, stroke_fill=NUIT)
+        d.text((50, y), ligne, font=f, fill=NUIT)
         y += f.size + 10
     return c
 
 
 def credit_musique(d):
     if MUSIQUE.exists():
-        d.text((L // 2, 1480), CREDIT, font=police(26), fill=(205, 210, 235), anchor="mm")
+        d.text((L // 2, 1468), CREDIT, font=police(26), fill=NUIT, anchor="mm")
 
 
 def ajouter_musique(audio, durees, ident, tmp):
@@ -362,13 +379,9 @@ def chercher_musique():
 
 def fin_pub(titre, langue, image, prix):
     """Dernière image : où aller et quoi faire, en trois gestes."""
-    c = fond_pub(image).convert("RGBA")
+    c = poser_produit(fond_or(), image, (290, 170, 790, 600), 1)
     d = ImageDraw.Draw(c)
-    p = image.convert("RGB").resize((420, 420), Image.LANCZOS)
-    m = Image.new("L", p.size, 0)
-    ImageDraw.Draw(m).rounded_rectangle((0, 0, 419, 419), 40, fill=255)
-    c.paste(p, ((L - 420) // 2, 230), m)
-    d.text((L // 2, 730), prix, font=police(100), fill=OR, anchor="mm")
+    d.text((L // 2, 750), prix, font=police(100), fill=NUIT, anchor="mm")
     d.rounded_rectangle((60, 820, L - 60, 980), 40, fill="white")
     f = police(84)
     while f.getlength("makcisscapital.com") > L - 200:
@@ -377,26 +390,22 @@ def fin_pub(titre, langue, image, prix):
     pas = {"es": ["Abre nuestro perfil: ahí está la dirección", "Elige tu producto en la tienda", "Haz tu pedido en nuestra web"], "fr": ["Ouvrez notre profil : l’adresse est là", "Choisissez votre produit", "Commandez sur notre site"]}[langue]
     for k, t in enumerate(pas):
         y = 1080 + k * 116
-        d.ellipse((70, y - 38, 146, y + 38), fill=OR)
-        d.text((108, y), str(k + 1), font=police(46), fill=NUIT, anchor="mm")
+        d.ellipse((70, y - 38, 146, y + 38), fill=NUIT)
+        d.text((108, y), str(k + 1), font=police(46), fill="white", anchor="mm")
         f = police(48)
         while f.getlength(t) > L - 330:
             f = police(f.size - 2)
-        d.text((176, y), t, font=f, fill="white", anchor="lm")
-    d.text((L // 2, 1430), MOTS[langue]["ia"], font=police(26), fill=(205, 210, 235), anchor="mm")
+        d.text((176, y), t, font=f, fill=NUIT, anchor="lm")
+    d.text((L // 2, 1430), MOTS[langue]["ia"], font=police(26), fill=NUIT, anchor="mm")
     credit_musique(d)
     return c.convert("RGB")
 
 
-def fin_pub_aff(titre, langue, image, prix, partenaire):
+def fin_pub_aff(titre, langue, image, prix, partenaire, whatsapp=False):
     """Dernière image d'une pub affiliée : le lien est en description, chez le partenaire. Honnête : « Publicité »."""
-    c = fond_pub(image).convert("RGBA")
+    c = poser_produit(fond_or(), image, (290, 170, 790, 600), 1)
     d = ImageDraw.Draw(c)
-    p = image.convert("RGB").resize((420, 420), Image.LANCZOS)
-    m = Image.new("L", p.size, 0)
-    ImageDraw.Draw(m).rounded_rectangle((0, 0, 419, 419), 40, fill=255)
-    c.paste(p, ((L - 420) // 2, 230), m)
-    d.text((L // 2, 730), prix, font=police(100), fill=OR, anchor="mm")
+    d.text((L // 2, 750), prix, font=police(100), fill=NUIT, anchor="mm")
     d.rounded_rectangle((60, 820, L - 60, 980), 40, fill="white")
     titre_cta = {"fr": "Lien en description", "es": "Enlace en la descripción"}[langue]
     f = police(72)
@@ -406,16 +415,19 @@ def fin_pub_aff(titre, langue, image, prix, partenaire):
     part = partenaire or ({"fr": "notre partenaire", "es": "nuestro socio"}[langue])
     pas = {"fr": ["Ouvrez le lien en description", f"Vous allez chez {part}", "Commandez là-bas, en sécurité"],
            "es": [f"Abre el enlace de la descripción", f"Vas a {part}", "Pide allí, con seguridad"]}[langue]
+    if whatsapp:
+        pas = {"fr": ["Ouvrez le lien en description", "Écrivez-nous sur WhatsApp", "Nous confirmons avec vous"],
+               "es": ["Abre el enlace de la descripción", "Escríbenos por WhatsApp", "Te confirmamos el pedido"]}[langue]
     for k, t in enumerate(pas):
         y = 1080 + k * 116
-        d.ellipse((70, y - 38, 146, y + 38), fill=OR)
-        d.text((108, y), str(k + 1), font=police(46), fill=NUIT, anchor="mm")
+        d.ellipse((70, y - 38, 146, y + 38), fill=NUIT)
+        d.text((108, y), str(k + 1), font=police(46), fill="white", anchor="mm")
         f = police(48)
         while f.getlength(t) > L - 330:
             f = police(f.size - 2)
-        d.text((176, y), t, font=f, fill="white", anchor="lm")
+        d.text((176, y), t, font=f, fill=NUIT, anchor="lm")
     bas = {"fr": "Publicité · lien partenaire", "es": "Publicidad · enlace de socio"}[langue]
-    d.text((L // 2, 1430), bas + " · " + MOTS[langue]["ia"], font=police(26), fill=(205, 210, 235), anchor="mm")
+    d.text((L // 2, 1430), bas + " · " + MOTS[langue]["ia"], font=police(26), fill=NUIT, anchor="mm")
     credit_musique(d)
     return c.convert("RGB")
 
@@ -424,15 +436,17 @@ def monter_pub(s, video, audio, poster):
     langue, voix = s["langue"], VOIX_PUB[s["langue"]]
     tmp = Path(tempfile.mkdtemp())
     try:
-        scenes = s["scenes"] + [{"dit": MOTS[langue]["pub_aff" if s.get("affilie") else "pub"], "fin": True}]
+        whatsapp = "//wa.me/" in s.get("lien", "")
+        scenes = s["scenes"] + [{"dit": MOTS[langue]["pub_wa" if whatsapp else "pub_aff" if s.get("affilie") else "pub"], "fin": True}]
         photos, vues, sons, durees, hz = photos_propres(s["images"]), [], [], [], 24000
-        # Chaque scène montre une autre photo, ou un autre détail de la même
-        ANGLES = [(1.0, .5, .5), (1.35, .3, .4), (1.35, .7, .6), (1.18, .5, .3), (1.5, .5, .55)]
+        # Chaque scène montre une autre photo, toujours entière, plein écran sur le fond doré
+        faites = {}
         for i in range(len(s["scenes"])):
-            tour = i // len(photos)
-            vues.append(carre(photos[i % len(photos)], *ANGLES[tour % len(ANGLES)]))
-        for i, v in enumerate(vues):
-            fond_pub(v).save(tmp / f"g{i}.png", compress_level=1)
+            j = i % len(photos)
+            if j not in faites:
+                faites[j] = tmp / f"f{j}.png"
+                poser_produit(fond_or(2), photos[j], BOITE_PRODUIT, 2).save(faites[j], compress_level=1)
+            vues.append(faites[j])
         for sc in scenes:
             son, hz = parler(sc["dit"], voix)
             n = int(np.ceil(max(len(son) / hz + 0.3, 1.9) * FPS))
@@ -444,15 +458,14 @@ def monter_pub(s, video, audio, poster):
         for i, (sc, n) in enumerate(zip(scenes, durees)):
             sortie = tmp / f"s{i}.mp4"
             if sc.get("fin"):
-                (fin_pub_aff(s["titre"], langue, vues[0], s["prix"], s.get("partenaire", "")) if s.get("affilie") else fin_pub(s["titre"], langue, vues[0], s["prix"])).save(tmp / "fin.png")
+                (fin_pub_aff(s["titre"], langue, photos[0], s["prix"], s.get("partenaire", ""), whatsapp) if s.get("affilie") else fin_pub(s["titre"], langue, photos[0], s["prix"])).save(tmp / "fin.png")
                 entrees, filtre = ["-loop", "1", "-i", str(tmp / "fin.png")], f"[0:v]fps={FPS},fade=t=in:st=0:d=0.25,{COULEURS}[v]"
             else:
-                vues[i].save(tmp / f"f{i}.png", compress_level=1)
                 texte_pub(sc["texte"], i, len(scenes) - 1).save(tmp / f"t{i}.png")
                 # Un petit élan au début, puis un mouvement lent
-                z = f"1.16-0.10*min(1,on/9)+0.05*on/{n}" if i % 2 == 0 else f"1.02+0.10*min(1,on/9)-0.05*on/{n}"
-                entrees = ["-i", str(tmp / f"f{i}.png"), "-i", str(tmp / "cadre.png"), "-loop", "1", "-framerate", str(FPS), "-i", str(tmp / f"t{i}.png"), "-loop", "1", "-framerate", str(FPS), "-i", str(tmp / f"g{i}.png")]
-                filtre = (f"[0:v]zoompan=z='{z}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d={n}:s={L}x{L}:fps={FPS}[q];[3:v][q]overlay=0:{HAUT_PHOTO}:shortest=1:format=gbrp[p];[p][1:v]overlay=0:0:format=gbrp[a];"
+                z = f"1.08-0.07*min(1,on/9)+0.05*on/{n}" if i % 2 == 0 else f"1.0+0.07*min(1,on/9)-0.05*on/{n}"
+                entrees = ["-i", str(vues[i]), "-i", str(tmp / "cadre.png"), "-loop", "1", "-framerate", str(FPS), "-i", str(tmp / f"t{i}.png")]
+                filtre = (f"[0:v]zoompan=z='{z}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d={n}:s={L}x{H}:fps={FPS}[p];[p][1:v]overlay=0:0:format=gbrp[a];"
                           f"[2:v]format=rgba,fade=t=in:st=0:d=0.25:alpha=1[t];[a][t]overlay=0:'if(lt(t,0.3),46*(1-t/0.3),0)':shortest=0:format=gbrp,{COULEURS}[v]")
             subprocess.run(["ffmpeg", "-y", "-loglevel", "error", *entrees, "-filter_complex", filtre, "-map", "[v]", "-frames:v", str(n), *QUALITE, str(sortie)], check=True, timeout=400)
             morceaux.append(f"file '{sortie}'")
@@ -460,8 +473,7 @@ def monter_pub(s, video, audio, poster):
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(tmp / "voix.wav"), "-af", "highpass=f=70,acompressor=threshold=-20dB:ratio=3:attack=8:release=160,loudnorm=I=-15:TP=-1.5:LRA=7", "-ar", "44100", "-c:a", "aac", "-b:a", "96k", "-movflags", "+faststart", str(audio)], check=True, timeout=200)
         ajouter_musique(audio, durees, s["id"], tmp)
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", str(tmp / "liste.txt"), "-i", str(audio), "-map", "0:v", "-map", "1:a", "-c", "copy", "-movflags", "+faststart", str(video)], check=True, timeout=200)
-        une = fond_pub(vues[0]).convert("RGBA")
-        une.paste(vues[0].resize((L, L), Image.LANCZOS), (0, HAUT_PHOTO))
+        une = poser_produit(fond_or(), photos[0], BOITE_PRODUIT, 1).convert("RGBA")
         une.alpha_composite(cadre_pub(s["prix"], s["etiquette"]))
         une.alpha_composite(texte_pub(s["titre"], 0, 1))
         une.convert("RGB").save(poster, "JPEG", quality=88)
