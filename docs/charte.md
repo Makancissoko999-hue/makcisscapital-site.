@@ -8,5 +8,6 @@ Référence vivante : scripts/video_pro/scene.html (vidéos) et scripts/video_pr
 - Montrer le vrai produit : les vrais écrans du site, dans un téléphone. Jamais de faux écran, de faux avis, de faux chiffre.
 - Une seule langue par image, vidéo ou page : français, espagnol ou anglais.
 - Photos de produits : la photo du marché, telle quelle, dans sa plus grande taille. Entière, nette, sur fond blanc ; on doit pouvoir lire l'étiquette. Jamais floue, coupée, teintée ni trop agrandie. Une photo trop petite n'est pas utilisée.
+- Chaque publicité suit ses tâches dans l'ordre : comprendre le produit (nom, type, étiquette lue deux fois), écrire avec des faits prouvés, monter, contrôler. Une vidéo qui rate un contrôle n'est pas publiée.
 - Publicités : de vrais produits, présentés comme un professionnel. Une phrase d'envie selon le rayon, le nom, ce que c'est, le prix, où commander. Une musique libre adaptée, l'artiste toujours cité. Aucune promesse de santé, rien d'inventé.
 - Vidéos : 1080×1920, 30 images par seconde, titres animés, 3 étapes au plus, voix, écran de fin avec makcisscapital.com.

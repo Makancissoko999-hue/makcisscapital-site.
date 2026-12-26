@@ -41,7 +41,7 @@ LOGO = RACINE / "assets" / "icone-512.png"
 VOIX_DIR = Path(os.environ.get("VOIX_DIR", "/tmp/voix"))
 L, H, FPS = 1080, 1920, 30
 MAX_PAR_PASSAGE = 60
-MODELE = 8                                                                   # changer ce numéro refait toutes les vidéos de produits
+MODELE = 9                                                                   # changer ce numéro refait toutes les vidéos de produits
 DUREE_PASSAGE = 65 * 60                                                     # on s'arrête avant la limite de GitHub : ce qui est monté est toujours enregistré
 # Qualité : une photo n'est jamais agrandie plus de 1,4 fois, et une photo trop petite n'est pas filmée
 PHOTO_MINI, AGRANDIR_MAX = 500, 1.4
@@ -59,7 +59,6 @@ MUSIQUES = [
     ("Carefree", LIBRES + "Carefree.mp3", "CC BY 4.0", "vive"),
     ("Life of Riley", LIBRES + "Life%20of%20Riley.mp3", "CC BY 4.0", "vive"),
     ("Funkorama", LIBRES + "Funkorama.mp3", "CC BY 4.0", "vive"),
-    ("Gymnopédie n°1", SONS + "biblio-gymnopedie-1.mp3", "CC BY 3.0", "douce"),
     ("Bossa Antigua", LIBRES + "Bossa%20Antigua.mp3", "CC BY 4.0", "douce"),
     ("Wallpaper", LIBRES + "Wallpaper.mp3", "CC BY 4.0", "douce"),
 ]
@@ -331,6 +330,107 @@ RAYONS = {
 }
 
 
+# ---------- Tâche 1 : comprendre le produit avant d'écrire quoi que ce soit ----------
+# Ce que c'est, d'après son nom (premier motif trouvé). On dit ce qu'est le produit, jamais ce qu'il guérirait.
+TYPES = [
+    (r"discovery box", "Coffret découverte de parfums", "Caja de descubrimiento de perfumes"),
+    (r"bougie|vela", "Bougie parfumée", "Vela perfumada"),
+    (r"peeling tool", "Appareil d’exfoliation du visage", "Aparato de exfoliación facial"), (r"cleansing tool", "Appareil de nettoyage du visage", "Aparato de limpieza facial"),
+    (r"smoothing tool", "Appareil de soin du visage", "Aparato de cuidado facial"), (r"body skin care tool", "Appareil de soin du corps", "Aparato de cuidado corporal"),
+    (r"zeitgard pro set", "Coffret avec appareil de soin", "Set con aparato de cuidado"),
+    (r"t[óo]nico y champ", "Coffret tonique et shampooing", "Set de tónico y champú"), (r"acondicionador", "Après-shampooing", "Acondicionador"), (r"cabello y cuerpo", "Shampooing et gel douche 2 en 1", "Champú y gel 2 en 1"), (r"champ[úu]", "Shampooing", "Champú"), (r"sin aclarado", "Soin des cheveux sans rinçage", "Tratamiento capilar sin aclarado"),
+    (r"desodorante", "Déodorant à bille", "Desodorante roll-on"), (r"gel de ducha", "Gel douche", "Gel de ducha"), (r"gel dental", "Dentifrice en gel", "Gel dental"), (r"enjuague", "Bain de bouche", "Enjuague bucal"),
+    (r"barra de labios", "Baume à lèvres", "Bálsamo labial"), (r"crema de manos", "Crème pour les mains", "Crema de manos"), (r"jab[óo]n.*recarga", "Savon pour les mains, recharge", "Jabón de manos, recarga"), (r"jab[óo]n", "Savon doux pour les mains", "Jabón suave de manos"),
+    (r"para pies", "Crème pour les pieds", "Crema para los pies"), (r"gel de rasage", "Gel de rasage", "Gel de afeitar"), (r"espuma de afeitar", "Mousse à raser", "Espuma de afeitar"), (r"after shave", "Baume après-rasage", "Bálsamo para después del afeitado"),
+    (r"concealer", "Correcteur de teint", "Corrector"), (r"foundation", "Fond de teint", "Base de maquillaje"), (r"lip gloss", "Brillant à lèvres", "Brillo de labios"), (r"lip liner", "Crayon à lèvres", "Perfilador de labios"), (r"lipstick", "Rouge à lèvres", "Barra de labios"),
+    (r"blush", "Fard à joues", "Colorete"), (r"enlumineur|highlighter", "Enlumineur", "Iluminador"), (r"fixing powder", "Poudre de finition", "Polvos fijadores"), (r"mascara deep", "Mascara noir", "Máscara de pestañas negra"), (r"eyeshadow", "Palette de fards à paupières", "Paleta de sombras de ojos"),
+    (r"eyebrow gel", "Gel pour les sourcils", "Gel para cejas"), (r"lash serum", "Sérum pour les cils", "Sérum para pestañas"), (r"finish duo", "Duo de maquillage", "Dúo de maquillaje"), (r"set completo lr signature", "Coffret de maquillage complet", "Set completo de maquillaje"),
+    (r"after sun", "Gel-crème après-soleil", "Gel crema para después del sol"), (r"kids.*solar", "Spray solaire pour enfants", "Spray solar para niños"), (r"solar", "Lotion solaire", "Loción solar"),
+    (r"toallitas", "Lingettes nettoyantes", "Toallitas limpiadoras"), (r"espuma limpiadora", "Mousse nettoyante douce", "Espuma limpiadora suave"), (r"exfoliante", "Exfoliant pour le visage", "Exfoliante facial"), (r"crema y mascarilla de ojos", "Crème et masque pour les yeux", "Crema y mascarilla de ojos"),
+    (r"mascarilla nocturna", "Masque de nuit", "Mascarilla de noche"), (r"mascarilla facial", "Masque pour le visage", "Mascarilla facial"), (r"crema de ojos", "Crème pour le contour des yeux", "Crema para el contorno de ojos"), (r"crema de d[íi]a", "Crème de jour", "Crema de día"), (r"crema de noche|cr[èe]me de nuit", "Crème de nuit", "Crema de noche"),
+    (r"crema facial|platinum crema", "Crème pour le visage", "Crema facial"), (r"crema corporal|baume corps", "Crème pour le corps", "Crema corporal"), (r"gel corporal", "Gel pour le corps", "Gel corporal"), (r"coffret 2 s[ée]rums", "Coffret de deux sérums", "Set de dos sérums"), (r"s[ée]rum", "Sérum pour la peau", "Sérum para la piel"), (r"aceite", "Huile pour la peau", "Aceite para la piel"),
+    (r"special care|all-in-one", "Coffret de soins à l’aloe vera", "Set de cuidado con aloe vera"),
+    (r"5 t[ée]s", "Coffret de cinq tisanes", "Set de cinco tés de hierbas"), (r"t[ée] de hierbas", "Tisane aux herbes", "Té de hierbas"), (r"batido", "Boisson en poudre à préparer", "Batido en polvo para preparar"), (r"sopa|soup", "Soupe à préparer", "Sopa para preparar"), (r"berry dream bowl", "Bol gourmand à préparer", "Bowl para preparar"),
+    (r"(triple|pack de 3).*|gel set triple", "Lot de trois gels d’aloe vera à boire", "Pack de tres geles de aloe vera bebibles"), (r"gel bebible", "Gel d’aloe vera à boire", "Gel de aloe vera bebible"),
+    (r"c[áa]psulas", "Gélules, à prendre selon la notice", "Cápsulas, según las instrucciones"), (r"pastillas", "Comprimés, à prendre selon la notice", "Pastillas, según las instrucciones"), (r"mind master.*(set|pack) de 5", "Lot de cinq boissons", "Pack de cinco bebidas"),
+]
+# Ce que l'étiquette ou le nom disent vraiment : saveur, public, indice
+SAVEURS = [(r"melocot", "Goût pêche", "Sabor melocotón"), (r"a[çc]a[íi]", "Goût açaí", "Sabor açaí"), (r"\bmiel\b", "Au miel", "Con miel"), (r"strawberry", "Goût fraise", "Sabor fresa"), (r"coffee", "Goût café", "Sabor café"), (r"cocoa", "Goût cacao", "Sabor cacao"), (r"vanilla", "Goût vanille", "Sabor vainilla"),
+           (r"caramel(?! kiss)", "Goût caramel", "Sabor caramelo"), (r"tomato", "À la tomate", "De tomate"), (r"spicy curry", "Au curry", "De curry"), (r"veggie", "Aux légumes", "De verduras"), (r"sweet potato", "À la patate douce", "De boniato"), (r"frutos rojos", "Aux fruits rouges", "De frutos rojos"), (r"lavanda", "Senteur lavande", "Aroma de lavanda")]
+
+
+def lire_etiquette(img):
+    """Lit l'étiquette deux fois, à deux tailles. On ne garde que ce qui est lu pareil : un chiffre mal lu ne passe jamais."""
+    if not shutil.which("tesseract"):
+        return {}
+    d, lus = Path(tempfile.mkdtemp()), []
+    try:
+        g = np.asarray(img.convert("RGB"))
+        b = Image.fromarray(((255 - g.min(axis=2)) > 10).astype(np.uint8) * 255).getbbox()
+        p = (img.crop(b) if b else img).convert("L")
+        for k in (3, 4):
+            p.resize((p.width * k, p.height * k), Image.LANCZOS).save(d / "p.png")
+            x = re.sub(r"\s+", " ", subprocess.run(["tesseract", str(d / "p.png"), "-", "--psm", "11"], capture_output=True, text=True, timeout=60).stdout).upper()
+            a, s = re.search(r"\b([1-9]\d) ?% ?ALOE VERA", x), re.search(r"\bSPF ?(15|20|30|50)\b", x)
+            lus.append({"aloe": a and a.group(1), "spf": s and s.group(1), "allemagne": "MADE IN GERMANY" in x or None})
+        return {k: v for k, v in lus[0].items() if v and v == lus[1][k]}
+    except Exception as e:
+        print("étiquette illisible :", repr(e))
+        return {}
+    finally:
+        shutil.rmtree(d, ignore_errors=True)
+
+
+def comprendre(p, img):
+    """La fiche du produit : ce que c'est, pour qui, et les détails prouvés par son nom ou son étiquette."""
+    titre, cat, lu = p.get("titre") or "", p.get("categorie") or "", lire_etiquette(img)
+    quoi = next(({"fr": a, "es": b} for m, a, b in TYPES if re.search(m, titre, re.I)), None)
+    qui = "her" if re.search(r"for her\b", titre, re.I) else "him" if re.search(r"for him\b", titre, re.I) else None
+    if cat == "Parfum" and not re.search("discovery", titre, re.I):
+        quoi = {None: {"fr": "Parfum de la marque LR", "es": "Perfume de la marca LR"}, "her": {"fr": "Parfum pour elle", "es": "Perfume para ella"}, "him": {"fr": "Parfum pour lui", "es": "Perfume para él"}}[qui]
+    details = []
+    fps = re.search(r"FPS ?(\d+)", titre)
+    if fps:
+        details.append({"fr": f"Indice de protection {fps[1]}", "es": f"Factor de protección {fps[1]}"})
+    if lu.get("aloe") and cat != "Nutrition":
+        details.append({"fr": f"{lu['aloe']} % de gel d’aloe vera", "es": f"{lu['aloe']} % de gel de aloe vera"})
+    details += [{"fr": a, "es": b} for m, a, b in SAVEURS if re.search(m, titre, re.I)][:1]
+    if lu.get("allemagne"):
+        details.append({"fr": "Fabriqué en Allemagne", "es": "Fabricado en Alemania"})
+    return {"quoi": quoi, "details": details, "lu": lu}
+
+
+# ---------- Dernière tâche : contrôler son travail. Une vidéo qui rate un point n'est pas publiée. ----------
+def controler(s, video, poster):
+    i = json.loads(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "stream=codec_type,codec_name,width,height,duration:format=duration", "-of", "json", str(video)], capture_output=True, text=True, check=True, timeout=60).stdout)
+    v, a = (next((x for x in i["streams"] if x["codec_type"] == k), {}) for k in ("video", "audio"))
+    duree = float(i["format"]["duration"])
+    son = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(video), "-vn", "-af", "volumedetect", "-f", "null", "-"], capture_output=True, text=True, timeout=120).stderr
+    volume = float((re.search(r"mean_volume: (-?[\d.]+)", son) or [0, "-99"])[1])
+    brut = subprocess.run(["ffmpeg", "-v", "error", "-ss", "1.2", "-i", str(video), "-frames:v", "1", "-f", "rawvideo", "-pix_fmt", "gray", "-"], capture_output=True, check=True, timeout=60).stdout
+    nettete = lambda g: float(np.abs(4 * g[1:-1, 1:-1] - g[:-2, 1:-1] - g[2:, 1:-1] - g[1:-1, :-2] - g[1:-1, 2:]).mean())
+    zone = (slice(440, 1160), slice(90, 990))
+    image = np.frombuffer(brut, np.uint8).reshape(H, L).astype(np.float32)[zone]
+    modele = np.asarray(Image.open(poster).convert("L")).astype(np.float32)[zone]
+    points = {
+        "Full HD vertical": (v.get("width"), v.get("height")) == (L, H),
+        "durée correcte": 5 <= duree <= 75,
+        "voix et musique présentes": a.get("codec_name") == "aac" and volume > -30,
+        "son aussi long que l'image": abs(float(a.get("duration") or 0) - float(v.get("duration") or 0)) < 0.6,
+        "image nette": nettete(image) > 0.45 * nettete(modele),
+        "textes courts": all(len(x["texte"]) <= 95 for x in s["scenes"]),
+    }
+    if s["type"] in ("produit", "affilie"):
+        points["prix affiché"] = bool(s.get("prix")) and s["prix"].split()[0] in s["legende"]
+        points["publicité annoncée"] = s["etiquette"] in ("Publicité", "Publicidad")
+    if PISTES:
+        points["artiste cité"] = "Kevin MacLeod" in CREDIT
+    rates = [k for k, ok in points.items() if not ok]
+    if rates:
+        raise ValueError("contrôle refusé : " + ", ".join(rates))
+    return len(points)
+
+
 def accroche(titre, langue):
     for motif, t in ACCROCHES:
         if re.search(motif, titre, re.I):
@@ -405,7 +505,7 @@ def chercher_musique():
 
 
 def choisir_musique(s):
-    """Une musique par vidéo, toujours la même pour un produit : douce pour les soins et parfums, vive pour le reste. Nos publicités gardent celle du fondateur."""
+    """Une musique par vidéo, toujours la même pour un produit : motivante, plus douce pour les parfums. Nos publicités gardent celle du fondateur."""
     global MUSIQUE, CREDIT
     if not PISTES:
         return
@@ -696,7 +796,7 @@ def affilies(deja, src):
         # LR Health & Beauty : version française ET espagnole (nos comptes publics parlent espagnol).
         # Les autres partenaires (eSIM Simbye) : français comme avant.
         langues = ("fr", "es") if part == "LR Health & Beauty" else ("fr",)
-        im = None
+        im = fiche = None
         for g in langues:
             ident = f"affilie-{cle_affilie(p)}-{g}"
             if ident in deja:
@@ -709,18 +809,21 @@ def affilies(deja, src):
                     break
                 dit_prix = f"{eur} euros" + ((f" {cent:02d}" if g == "fr" else f" con {cent:02d}") if cent else "")
                 # Quatre temps : l'envie, le nom du produit, ce que c'est, le prix et où commander
+                fiche = fiche or comprendre(p, im)
                 acc, cest = (x[g] for x in RAYONS.get(cat, SOIN)) if part == "LR Health & Beauty" else (accroche(titre, g), None)
+                if cest and fiche["quoi"]:
+                    cest = fiche["quoi"][g]
                 sc = [{"texte": acc, "dit": acc + ("" if acc.endswith("?") else ".")}, {"texte": titre, "dit": f"{titre}."}]
-                sc += [{"texte": x, "dit": x + "."} for x in ([cest] if cest else phrases(p.get("description")))]
+                sc += [{"texte": x, "dit": x + "."} for x in ([cest] if cest else phrases(p.get("description"))) + [d[g] for d in fiche["details"]]]
                 ou = ("sur WhatsApp" if g == "fr" else "por WhatsApp") if "//wa.me/" in lien else (f"chez {part}" if g == "fr" else f"en {part}") if part else ""
-                sc = sc[:4] + [{"texte": (f"{prix_ecrit}. Commandez {ou}" if g == "fr" else f"{prix_ecrit}. Pídelo {ou}").strip(), "dit": (f"{dit_prix}. Commandez {ou}" if g == "fr" else f"{dit_prix}. Pídelo {ou}").strip() + "."}]
+                sc = sc[:5] + [{"texte": (f"{prix_ecrit}. Commandez {ou}" if g == "fr" else f"{prix_ecrit}. Pídelo {ou}").strip(), "dit": (f"{dit_prix}. Commandez {ou}" if g == "fr" else f"{dit_prix}. Pídelo {ou}").strip() + "."}]
                 legende = (f"{titre} — {prix_ecrit}. Publicité · lien partenaire : {lien}" if g == "fr"
                            else f"{titre} — {prix_ecrit}. Publicidad · enlace de socio: {lien}")
                 out.append({"id": ident, "type": "affilie", "affilie": True, "langue": g, "produit_id": None,
                             "titre": titre[:60], "etiquette": "Publicité" if g == "fr" else "Publicidad",
                             "appel": "Voir l’offre" if g == "fr" else "Ver la oferta", "lien": lien,
                             "legende": legende, "hashtags": "#MAKCISSTV #MAKCISS",
-                            "scenes": sc[:5], "images": [im], "prix": prix_ecrit, "partenaire": part, "ambiance": "vive" if cat in ("Nutrition", "Solaire", "Rasage", "Maison", "Douche") or part != "LR Health & Beauty" else "douce"})
+                            "scenes": sc[:6], "images": [im], "prix": prix_ecrit, "partenaire": part, "ambiance": "douce" if cat == "Parfum" else "vive"})
             except Exception as ex:
                 print("affilié en échec", p.get("id"), g, repr(ex))
     return out
@@ -784,10 +887,11 @@ def main():
         try:
             choisir_musique(s)
             duree = (monter_pub if s["type"] in ("produit", "affilie") else monter)(s, SORTIE / f"{nom}.mp4", SORTIE / f"{nom}.m4a", SORTIE / f"{nom}.jpg")
+            points = controler(s, SORTIE / f"{nom}.mp4", SORTIE / f"{nom}.jpg")
             index = [e for e in index if e["id"] != s["id"]]
             index.insert(0, {**{k: s[k] for k in ("id", "type", "langue", "titre", "lien", "appel", "legende", "hashtags")}, "produit_id": s.get("produit_id"), "modele": MODELE, "video": f"tv/ia/{nom}.mp4", "voix": f"tv/ia/{nom}.m4a", "image": f"tv/ia/{nom}.jpg", "musique": CREDIT if MUSIQUE.exists() else None, "duree": duree, "cree": maintenant()})
             faits += 1
-            print("monté :", s["id"], duree, "s")
+            print("monté :", s["id"], duree, "s |", points, "contrôles réussis | musique :", CREDIT.split(",")[0])
         except Exception as e:
             print("échec", s["id"], ":", repr(e))
     gardes = {Path(e[k]).name for e in index for k in ("video", "voix", "image")}
