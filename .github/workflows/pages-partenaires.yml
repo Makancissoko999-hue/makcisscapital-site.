@@ -1,0 +1,40 @@
+name: Agent Pages Partenaires (une page par produit LR)
+
+# Une page indexable par produit LR, dans /pa/, pour que Google trouve chaque produit.
+on:
+  schedule:
+    - cron: "23 */3 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/pages_partenaires.py"
+      - ".github/workflows/pages-partenaires.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pages-partenaires
+  cancel-in-progress: false
+
+jobs:
+  pages:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Écrire les pages
+        run: python scripts/pages_partenaires.py
+      - name: Enregistrer
+        run: |
+          git config user.name "Agents MAKCISS"
+          git config user.email "agents@makcisscapital.com"
+          git add -A pa sitemap-partenaires.xml
+          git diff --cached --quiet && exit 0
+          git commit -m "Agent Pages Partenaires : pages LR à jour"
+          for i in 1 2 3; do git pull --rebase -q && git push && exit 0; sleep 5; done
+          exit 1
