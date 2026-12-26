@@ -1,5 +1,6 @@
-// Porte de l'École des agents : donne une leçon à préparer ou un élève à faire travailler, et reçoit le résultat.
-// Aucune clé partagée : GitHub signe l'identité du programme (OIDC). On vérifie la signature, le dépôt, la branche et le fichier exact.
+// Porte de l'École des agents : donne une leçon à préparer ou un élève à faire travailler, reçoit le résultat,
+// et sert le Bibliothécaire (choisir de vrais sujets, ranger une vraie leçon). Aucune règle d'écriture n'est exposée au public :
+// seul ce programme écrit, et seulement après avoir vérifié la signature GitHub (OIDC), le dépôt, la branche et le fichier exact.
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { createRemoteJWKSet, jwtVerify } from "npm:jose@5";
 const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
@@ -19,5 +20,32 @@ Deno.serve(async (req) => {
   if (d.action === "prendre") { const { data, error } = await sb.rpc("ecole_prendre"); return rep(data, error); }
   if (d.action === "lecon") { const { data, error } = await sb.rpc("ecole_rendre_lecon", { p_id: d.id, p_utile: d.utile === true, p_branches: Array.isArray(d.branches) ? d.branches.map(Number).filter(Number.isInteger) : [], p_titre: String(d.titre ?? ""), p_contenu: String(d.contenu ?? ""), p_questions: Array.isArray(d.questions) ? d.questions : [] }); return rep(data, error); }
   if (d.action === "eleve") { const { data, error } = await sb.rpc("ecole_rendre_eleve", { p_examen: d.examen, p_lecon: d.lecon ?? null, p_note: String(d.note ?? ""), p_reponses: d.reponses && typeof d.reponses === "object" ? d.reponses : {} }); return rep(data, error); }
+  // --- Bibliothécaire : choisir les sujets à chercher, branches les plus pauvres en leçons d'abord ---
+  if (d.action === "sources") {
+    const n = Math.min(Math.max(Number(d.n) || 20, 1), 40);
+    const { data: libres, error: e1 } = await sb.from("ecole_sources").select("id,branche,recherche").eq("finie", false).limit(400);
+    if (e1) return rep(null, e1);
+    const { data: faites, error: e2 } = await sb.from("prive_academie").select("ecole_branche").eq("theme", "Bibliothèque");
+    if (e2) return rep(null, e2);
+    const compte = new Map<number, number>();
+    for (const r of faites ?? []) compte.set(r.ecole_branche, (compte.get(r.ecole_branche) || 0) + 1);
+    const tri = (libres ?? []).sort((a, b) => (compte.get(a.branche) || 0) - (compte.get(b.branche) || 0) || Math.random() - 0.5);
+    return rep(tri.slice(0, n), null);
+  }
+  // --- Bibliothécaire : ranger une vraie leçon (règle anti-doublon : une source = un article unique) ---
+  if (d.action === "ranger") {
+    const branche = Number(d.branche), lien = String(d.lien ?? ""), contenu = String(d.contenu ?? "");
+    let range = false;
+    if (lien.length > 5 && contenu.length >= 180) {
+      const { error } = await sb.from("prive_academie").insert({
+        theme: "Bibliothèque", titre: String(d.titre ?? "").slice(0, 190), contenu, source: lien, auteur: "Bibliothécaire",
+        ecole_branche: Number.isInteger(branche) && branche >= 1 && branche <= 100 ? branche : null,
+      });
+      if (error && String(error.code) !== "23505" && !String(error.message).toLowerCase().includes("duplicate")) return rep(null, error);
+      range = !error;
+    }
+    if (d.source_id != null) await sb.from("ecole_sources").update({ finie: true, vu_le: new Date().toISOString() }).eq("id", d.source_id);
+    return rep({ range }, null);
+  }
   return new Response("Action inconnue", { status: 400 });
 });

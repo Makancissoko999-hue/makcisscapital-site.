@@ -1,13 +1,14 @@
 name: École des agents
 
-# 249 élèves, dans 17 classes, apprennent et passent un examen chaque jour, avec une IA libre qui tourne ici : aucun abonnement.
+# 749 élèves, dans 100 classes, apprennent presque sans arrêt avec une IA libre qui tourne ici : aucun abonnement.
+# Un Bibliothécaire va chercher de vraies sources (Wikipédia) et remplit la bibliothèque, pour ne jamais manquer de matière.
 on:
   schedule:
-    - cron: "37 */3 * * *"
+    - cron: "*/30 * * * *"
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["scripts/ecole.mjs", ".github/workflows/ecole.yml"]
+    paths: ["scripts/ecole.mjs", "scripts/bibliotheque.mjs", ".github/workflows/ecole.yml"]
 
 permissions:
   contents: read
@@ -35,6 +36,9 @@ jobs:
           [ "$r" = "true" ] && echo "oui=1" >> "$GITHUB_OUTPUT" || true
       - uses: actions/checkout@v4
         if: steps.marche.outputs.oui == '1'
+      - name: Remplir la bibliothèque (Wikipédia, résilient — une seule salle)
+        if: steps.marche.outputs.oui == '1' && matrix.salle == 1
+        run: node scripts/bibliotheque.mjs || echo "Bibliothèque : sautée cette fois (sans bloquer la classe)"
       - uses: actions/cache@v4
         if: steps.marche.outputs.oui == '1'
         id: ia
@@ -63,8 +67,8 @@ jobs:
           for i in $(seq 1 90); do curl -fs http://127.0.0.1:8080/health > /dev/null && break; sleep 2; done
           sleep $(( (SALLE - 1) * 6 ))
           node scripts/ecole.mjs || { tail -30 /tmp/ia.log; exit 1; }
-  # L'horloge de GitHub saute des départs : une classe finie appelle la suivante.
-  # Si la classe a duré moins de 30 minutes, tous les élèves sont à jour : on attend l'heure normale, sans tourner à vide.
+  # Presque non-stop : dès qu'une classe a travaillé, elle rappelle tout de suite la suivante.
+  # Si la classe a duré moins de 2 minutes, il n'y avait rien à faire : on laisse l'horloge reprendre, sans tourner à vide.
   suite:
     needs: ecole
     if: needs.ecole.result == 'success'
@@ -76,5 +80,5 @@ jobs:
           r=$(curl -fsS --retry 3 -X POST -H "apikey: sb_publishable_SpeotWapYAw7NnPf1fwngw_2QrM_8Ei" -H "Content-Type: application/json" -d '{}' https://enwpmycfpbuavyvihiov.supabase.co/rest/v1/rpc/agents_autorises || echo inconnu)
           [ "$r" = "true" ] || { echo "Agents à l'arrêt : pas de suite"; exit 0; }
           d=$(gh api "repos/$R/actions/runs/${{ github.run_id }}" --jq '.run_started_at'); m=$(( ($(date +%s) - $(date -d "$d" +%s)) / 60 ))
-          echo "Classe de $m minutes"; [ "$m" -ge 30 ] || exit 0
+          echo "Classe de $m minutes"; [ "$m" -ge 2 ] || exit 0
           gh workflow run ecole.yml -R "$R" --ref main
