@@ -5952,7 +5952,8 @@ const PAGES_PRIVE = [
     ['menu-produits', 'Produits', '', []],
     ['mes-produits', 'Mes produits', 'Les produits de vos boutiques partenaires.', ['Ma vitrine TikTok sur le site', 'Produits CJ (vente sans stock)', 'Boutiques partenaires (vente sans stock)', 'Matériel confié : trouver l’acheteur']],
     ['connexions', 'Connexions', 'Les boutiques et les réseaux reliés à votre site.', ['Centre des revenus (sans stock)', 'Mes réseaux : Facebook et Instagram', 'Mes plateformes']],
-    ['publications', 'Publications', 'Vos vidéos et vos annonces, sur chaque réseau.', ['TikTok automatique', 'Vidéos et affiches de l’IA', 'Textes prêts à poster', 'Ventes et publicités', 'Créateurs : produits et vidéos', 'Règles et monétisation', 'Actualités']]]],
+    ['publications', 'Publier', 'Vos vidéos et annonces, prêtes à poster.', ['TikTok automatique', 'Vidéos et affiches de l’IA', 'Textes prêts à poster', 'Ventes et publicités']],
+    ['createurs-regles', 'Créateurs et règles', 'Les créateurs, la monétisation et les actualités.', ['Créateurs : produits et vidéos', 'Règles et monétisation', 'Actualités']]]],
   ['Clients', 'accord', [
     ['menu-clients', 'Clients', '', []],
     ['acheteurs', 'Acheteurs', 'Ceux qui cherchent un produit.', ['Affaires du Négociateur', 'Recherches des acheteurs', 'Ce que les gens cherchent', 'Radar privé', 'Radars VIP']],
@@ -5967,7 +5968,8 @@ const PAGES_PRIVE = [
     ['menu-agents', 'Agents', '', []],
     ['les-agents', 'Les agents', 'Qui ils sont et comment ils apprennent.', ['Mes 1000 agents', 'École des agents', 'Résultats des agents', 'Agents']],
     ['travail-agents', 'Leur travail', 'Ce qu’ils font en ce moment : missions, équipe, chaîne et occasions.', ['Missions des agents aujourd’hui', 'L’équipe au travail', 'La chaîne des agents', 'Radars, Académie, Exécution']],
-    ['securite', 'Sécurité', 'Les alertes, les membres et l’historique.', ['Bouclier contre les attaques', 'Mes portes', 'Surveillance des membres', 'Alertes des agents', 'Gardien : sécurité des commandes', 'Centre de contrôle', 'Journal des actions sensibles', 'Sauvegarde de mon compte']],
+    ['securite', 'Sécurité', 'Vos protections et vos portes.', ['Bouclier contre les attaques', 'Mes portes', 'Gardien : sécurité des commandes', 'Centre de contrôle']],
+    ['securite-journal', 'Surveillance et journal', 'Les membres, les alertes, l’historique et la sauvegarde.', ['Surveillance des membres', 'Alertes des agents', 'Journal des actions sensibles', 'Sauvegarde de mon compte']],
     ['les-reglages', 'Réglages', 'L’IA, les envois et le savoir des agents.', ['Envois et budget de l’IA', 'IA générative', 'Académie', 'Atelier de construction']]]]];
 // Les écrans qui existent hors de l'espace privé gardent aussi une place fixe
 const ECRANS_PRIVE = {'mes-produits': [['Voir le marché', 'catalogue', 'sac'], ['Prix du marché', 'catalogue/infos', 'etiquette'], ['Mon stock', 'stock', 'boite'], ['Ma boutique', 'vendeur', 'boutique']], publications: [['MAKCISS TV', 'tv', 'ecran']], questions: [['Messages', 'messages', 'bulle']],
