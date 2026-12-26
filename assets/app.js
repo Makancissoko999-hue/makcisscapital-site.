@@ -2918,15 +2918,16 @@ async function vueSon(id) {
       : h('p', {class: 'meta'}, 'Pas encore de vidéo avec ce son. Soyez le premier !'));
 }
 // Les vidéos des robots (journal, publicités), dans la même forme que celles des membres, avec leurs vrais compteurs
-let SON_MAISON = null; const sonMaison = () => SON_MAISON || (SON_MAISON = sb.from('sons').select('id,titre,artiste').eq('titre', 'Chee Zee Jungle').eq('statut', 'publie').limit(1).then(r => (r.data || [])[0] || null, () => null));
+let SONS_LIBRES = null; const sonsLibres = () => SONS_LIBRES || (SONS_LIBRES = sb.from('sons').select('id,titre,artiste').eq('genre', 'bibliotheque').eq('statut', 'publie').limit(200).then(r => r.data || [], () => []));
 async function videosRobots(onglet) {
   const l = (await window.MakTV.liste(sb)).filter(e => onglet === 'pour-vous' ? e.type !== 'produit' : (e.type === 'journal') === (onglet === 'actus'));
   if (!l.length) return [];
-  const [auteur, son, {data: c}] = await Promise.all([maisonTV(), sonMaison(), sb.rpc('tv_ia_infos', {p_ids: l.map(e => e.id)}).then(r => r, () => ({data: null}))]);
+  const [auteur, sons, {data: c}] = await Promise.all([maisonTV(), sonsLibres(), sb.rpc('tv_ia_infos', {p_ids: l.map(e => e.id)}).then(r => r, () => ({data: null}))]);
   return l.map(e => {
+    const [titreSon, artiste] = String(e.musique || '').split(', '), son = sons.find(s => s.titre === titreSon) || {titre: titreSon, artiste};
     const k = (c || {})[e.id] || {}, propre = String(e.legende || '').replace(/\s*:?\s*https?:\/\/\S+/g, '').trim();
     return {id: e.id, robot: true, source: e.video, affiche: e.image, titre: e.titre, legende: [propre.startsWith(e.titre) ? propre.slice(e.titre.length).replace(/^[\s.—–-]+/, '') : propre, e.hashtags].filter(Boolean).join(' '), auteur_id: auteur || '@makcisscapital', auteur_affiche: 'MAKCISS CAPITAL', statut: 'publie', cree_le: e.cree,
-      nb_vues: k.vues || 0, nb_jaime: k.jaime || 0, nb_commentaires: k.commentaires || 0, aimee: !!k.moi, son: e.musique ? son || {titre: 'Chee Zee Jungle', artiste: 'Kevin MacLeod'} : {titre: 'Son original', artiste: 'MAKCISS CAPITAL'},
+      nb_vues: k.vues || 0, nb_jaime: k.jaime || 0, nb_commentaires: k.commentaires || 0, aimee: !!k.moi, son: e.musique ? son : {titre: 'Son original', artiste: 'MAKCISS CAPITAL'},
       bouton: e.lien ? {texte: e.appel || 'Voir', pub: e.type === 'affilie', href: e.produit_id ? '#produit/' + e.produit_id : /^app\.html/.test(e.lien) ? (e.lien.split('#')[1] ? '#' + e.lien.split('#')[1] : '#catalogue') : e.lien} : null};
   });
 }

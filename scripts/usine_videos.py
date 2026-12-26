@@ -7,6 +7,7 @@
 Voix : Kokoro-82M (libre, licence Apache 2.0), calculée ici : ni abonnement ni clé. La mention « voix créée par IA » est écrite à la fin.
 Le son est aussi donné à part (.m4a) pour que MAKCISS TV le joue sur iPhone.
 """
+import hashlib
 import io
 import json
 import os
@@ -40,7 +41,7 @@ LOGO = RACINE / "assets" / "icone-512.png"
 VOIX_DIR = Path(os.environ.get("VOIX_DIR", "/tmp/voix"))
 L, H, FPS = 1080, 1920, 30
 MAX_PAR_PASSAGE = 60
-MODELE = 7                                                                   # changer ce numéro refait toutes les vidéos de produits
+MODELE = 8                                                                   # changer ce numéro refait toutes les vidéos de produits
 DUREE_PASSAGE = 65 * 60                                                     # on s'arrête avant la limite de GitHub : ce qui est monté est toujours enregistré
 # Qualité : une photo n'est jamais agrandie plus de 1,4 fois, et une photo trop petite n'est pas filmée
 PHOTO_MINI, AGRANDIR_MAX = 500, 1.4
@@ -50,7 +51,19 @@ QUALITE = ["-c:v", "libx264", "-preset", "fast", "-crf", "19", "-pix_fmt", "yuv4
 COULEURS = "scale=out_range=tv:out_color_matrix=bt709:flags=accurate_rnd+full_chroma_int,format=yuv420p"
 # Musique libre, usage commercial permis avec le nom de l'auteur : la même que sur le profil MAKCISS CAPITAL
 MUSIQUE = Path(os.environ.get("MUSIQUE", "/tmp/musique.mp3"))
-MUSIQUE_URL = SB + "/storage/v1/object/public/sons/59969a14-e3f8-4923-b8ca-ea8e789196b3/biblio-chee-zee-jungle.mp3"
+SONS = SB + "/storage/v1/object/public/sons/59969a14-e3f8-4923-b8ca-ea8e789196b3/"
+LIBRES = "https://incompetech.com/music/royalty-free/mp3-royaltyfree/"
+# Musiques libres, utilisables en publicité si l'artiste est cité (toujours écrit à la fin de la vidéo) : (titre, adresse, licence, ambiance)
+MUSIQUES = [
+    ("Chee Zee Jungle", SONS + "biblio-chee-zee-jungle.mp3", "CC BY 3.0", "vive"),
+    ("Carefree", LIBRES + "Carefree.mp3", "CC BY 4.0", "vive"),
+    ("Life of Riley", LIBRES + "Life%20of%20Riley.mp3", "CC BY 4.0", "vive"),
+    ("Funkorama", LIBRES + "Funkorama.mp3", "CC BY 4.0", "vive"),
+    ("Gymnopédie n°1", SONS + "biblio-gymnopedie-1.mp3", "CC BY 3.0", "douce"),
+    ("Bossa Antigua", LIBRES + "Bossa%20Antigua.mp3", "CC BY 4.0", "douce"),
+    ("Wallpaper", LIBRES + "Wallpaper.mp3", "CC BY 4.0", "douce"),
+]
+PISTES = []                                                                  # celles vraiment téléchargées : (fichier, crédit, ambiance)
 CREDIT = "Chee Zee Jungle, Kevin MacLeod, incompetech.com (CC BY 3.0)"
 NUIT, OR = (14, 22, 56), (245, 183, 0)
 VOIX = {"fr": ("ff_siwis", "fr-fr", 1.0), "es": ("ef_dora", "es", 1.0)}
@@ -298,6 +311,26 @@ ACCROCHES = [
 ]
 
 
+# Une publicité parle du vrai produit : la première phrase dépend de son rayon. Jamais de promesse de santé.
+SOIN = ({"fr": "Prenez soin de votre peau", "es": "Cuida tu piel"}, {"fr": "Soin cosmétique de la marque LR", "es": "Cosmética de la marca LR"})
+RAYONS = {
+    "Parfum": ({"fr": "Trouvez votre parfum", "es": "Encuentra tu perfume"}, {"fr": "Eau de parfum de la marque LR", "es": "Eau de parfum de la marca LR"}),
+    "Maquillage": ({"fr": "Votre touche maquillage", "es": "Tu toque de maquillaje"}, {"fr": "Maquillage LR Zeitgard", "es": "Maquillaje LR Zeitgard"}),
+    "Nutrition": ({"fr": "Découvrez la gamme LR Lifetakt", "es": "Descubre la gama LR Lifetakt"}, {"fr": "Produit de la marque LR. Suivez la notice", "es": "Producto de la marca LR. Sigue las instrucciones"}),
+    "Appareils beauté": ({"fr": "Votre rituel beauté à la maison", "es": "Tu ritual de belleza en casa"}, {"fr": "Appareil de soin LR Zeitgard", "es": "Aparato de cuidado LR Zeitgard"}),
+    "Cheveux": ({"fr": "Prenez soin de vos cheveux", "es": "Cuida tu cabello"}, {"fr": "Soin des cheveux de la marque LR", "es": "Cuidado del cabello de la marca LR"}),
+    "Hygiène dentaire": ({"fr": "Votre sourire, chaque jour", "es": "Tu sonrisa, cada día"}, {"fr": "Soin dentaire de la marque LR", "es": "Cuidado dental de la marca LR"}),
+    "Solaire": ({"fr": "Prêt pour le soleil ?", "es": "¿Listo para el sol?"}, {"fr": "Protection solaire de la marque LR", "es": "Protección solar de la marca LR"}),
+    "Maison": ({"fr": "Une belle ambiance chez vous", "es": "Un ambiente bonito en casa"}, {"fr": "Pour la maison, de la marque LR", "es": "Para el hogar, de la marca LR"}),
+    "Rasage": ({"fr": "Le moment du rasage", "es": "El momento del afeitado"}, SOIN[1]),
+    "Mains": ({"fr": "Prenez soin de vos mains", "es": "Cuida tus manos"}, SOIN[1]),
+    "Pieds": ({"fr": "Prenez soin de vos pieds", "es": "Cuida tus pies"}, SOIN[1]),
+    "Lèvres": ({"fr": "Prenez soin de vos lèvres", "es": "Cuida tus labios"}, SOIN[1]),
+    "Douche": ({"fr": "Le plaisir de la douche", "es": "El placer de la ducha"}, SOIN[1]),
+    "Déodorant": ({"fr": "La fraîcheur au quotidien", "es": "Frescor cada día"}, SOIN[1]),
+}
+
+
 def accroche(titre, langue):
     for motif, t in ACCROCHES:
         if re.search(motif, titre, re.I):
@@ -358,12 +391,29 @@ def ajouter_musique(audio, durees, ident, tmp):
 
 
 def chercher_musique():
-    if MUSIQUE.exists():
+    for k, (titre, url, licence, ambiance) in enumerate(MUSIQUES):
+        f = MUSIQUE.with_name(f"musique-{k}.mp3")
+        try:
+            f.write_bytes(lire(url, timeout=60))
+            duree = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(f)], capture_output=True, text=True, check=True, timeout=60).stdout)
+            if duree < 70:
+                raise ValueError(f"trop courte : {duree} s")
+            PISTES.append((f, f"{titre}, Kevin MacLeod, incompetech.com ({licence})", ambiance))
+        except Exception as e:
+            print("musique absente :", titre, repr(e))
+    print("musiques prêtes :", ", ".join(c.split(",")[0] for _, c, _ in PISTES))
+
+
+def choisir_musique(s):
+    """Une musique par vidéo, toujours la même pour un produit : douce pour les soins et parfums, vive pour le reste. Nos publicités gardent celle du fondateur."""
+    global MUSIQUE, CREDIT
+    if not PISTES:
         return
-    try:
-        MUSIQUE.write_bytes(lire(MUSIQUE_URL, timeout=60))
-    except Exception as e:
-        print("musique absente :", repr(e))
+    if s["type"] == "maison":
+        choix = PISTES[:1]
+    else:
+        choix = [p for p in PISTES if p[2] == s.get("ambiance", "vive")] or PISTES
+    MUSIQUE, CREDIT, _ = choix[int(hashlib.md5(s["id"].rsplit("-", 1)[0].encode()).hexdigest(), 16) % len(choix)]
 
 
 def fin_pub(titre, langue, image, prix):
@@ -658,25 +708,19 @@ def affilies(deja, src):
                     print("photo trop petite :", p["id"], im.size); TROP_PETITES.add(p["id"])
                     break
                 dit_prix = f"{eur} euros" + ((f" {cent:02d}" if g == "fr" else f" con {cent:02d}") if cent else "")
-                acc = accroche(titre, g)
-                sc = [{"texte": acc, "dit": acc + "."}, {"texte": titre, "dit": f"{titre}. {dit_prix}."}]
-                if g == "fr":
-                    for x in phrases(p.get("description")):
-                        sc.append({"texte": x, "dit": x + "."})
-                else:
-                    # Ligne neutre selon la catégorie : AUCUNE promesse de santé (droit de LR + honnêteté)
-                    ligne = {"Nutrition": "Producto LR Lifetakt.",
-                             "Maquillage": "Maquillaje de la gama LR Zeitgard.",
-                             "Appareils beauté": "Dispositivo de cuidado LR Zeitgard.",
-                             "Parfum": "Eau de parfum de la gama LR."}.get(cat, "De la gama LR Health & Beauty.")
-                    sc.append({"texte": ligne, "dit": ligne})
+                # Quatre temps : l'envie, le nom du produit, ce que c'est, le prix et où commander
+                acc, cest = (x[g] for x in RAYONS.get(cat, SOIN)) if part == "LR Health & Beauty" else (accroche(titre, g), None)
+                sc = [{"texte": acc, "dit": acc + ("" if acc.endswith("?") else ".")}, {"texte": titre, "dit": f"{titre}."}]
+                sc += [{"texte": x, "dit": x + "."} for x in ([cest] if cest else phrases(p.get("description")))]
+                ou = ("sur WhatsApp" if g == "fr" else "por WhatsApp") if "//wa.me/" in lien else (f"chez {part}" if g == "fr" else f"en {part}") if part else ""
+                sc = sc[:4] + [{"texte": (f"{prix_ecrit}. Commandez {ou}" if g == "fr" else f"{prix_ecrit}. Pídelo {ou}").strip(), "dit": (f"{dit_prix}. Commandez {ou}" if g == "fr" else f"{dit_prix}. Pídelo {ou}").strip() + "."}]
                 legende = (f"{titre} — {prix_ecrit}. Publicité · lien partenaire : {lien}" if g == "fr"
                            else f"{titre} — {prix_ecrit}. Publicidad · enlace de socio: {lien}")
                 out.append({"id": ident, "type": "affilie", "affilie": True, "langue": g, "produit_id": None,
                             "titre": titre[:60], "etiquette": "Publicité" if g == "fr" else "Publicidad",
                             "appel": "Voir l’offre" if g == "fr" else "Ver la oferta", "lien": lien,
                             "legende": legende, "hashtags": "#MAKCISSTV #MAKCISS",
-                            "scenes": sc[:5], "images": [im], "prix": prix_ecrit, "partenaire": part})
+                            "scenes": sc[:5], "images": [im], "prix": prix_ecrit, "partenaire": part, "ambiance": "vive" if cat in ("Nutrition", "Solaire", "Rasage", "Maison", "Douche") or part != "LR Health & Beauty" else "douce"})
             except Exception as ex:
                 print("affilié en échec", p.get("id"), g, repr(ex))
     return out
@@ -738,6 +782,7 @@ def main():
             break
         nom = re.sub(r"[^a-z0-9-]", "", s["id"].lower())[:80] + (f"-m{MODELE}" if s["type"] != "journal" else "")
         try:
+            choisir_musique(s)
             duree = (monter_pub if s["type"] in ("produit", "affilie") else monter)(s, SORTIE / f"{nom}.mp4", SORTIE / f"{nom}.m4a", SORTIE / f"{nom}.jpg")
             index = [e for e in index if e["id"] != s["id"]]
             index.insert(0, {**{k: s[k] for k in ("id", "type", "langue", "titre", "lien", "appel", "legende", "hashtags")}, "produit_id": s.get("produit_id"), "modele": MODELE, "video": f"tv/ia/{nom}.mp4", "voix": f"tv/ia/{nom}.m4a", "image": f"tv/ia/{nom}.jpg", "musique": CREDIT if MUSIQUE.exists() else None, "duree": duree, "cree": maintenant()})
