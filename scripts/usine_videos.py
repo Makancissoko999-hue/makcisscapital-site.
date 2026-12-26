@@ -46,8 +46,8 @@ CREDIT = "Momentum, Beat Mekanik (CC BY 4.0)"
 NUIT, OR = (14, 22, 56), (245, 183, 0)
 VOIX = {"fr": ("ff_siwis", "fr-fr", 1.0), "es": ("ef_dora", "es", 1.0)}
 VOIX_PUB = {"fr": ("ff_siwis", "fr-fr", 1.06), "es": ("em_alex", "es", 1.04)}
-MOTS = {"fr": {"fin": "Rendez-vous sur makciss capital point com.", "pub": "Pour commander, allez sur makciss capital point com. L'adresse est sur notre profil.", "ia": "Voix créée par IA", "ill": "Image d’illustration", "source": "Source : "},
-        "es": {"fin": "Te esperamos en makciss capital punto com.", "pub": "Para pedirlo, entra en makciss capital punto com. Tienes la dirección en nuestro perfil.", "ia": "Voz creada con IA", "ill": "Imagen ilustrativa", "source": "Fuente: "}}
+MOTS = {"fr": {"fin": "Rendez-vous sur makciss capital point com.", "pub": "Pour commander, allez sur makciss capital point com. L'adresse est sur notre profil.", "pub_aff": "Le lien est en description, chez notre partenaire. Ceci est une publicité.", "ia": "Voix créée par IA", "ill": "Image d’illustration", "source": "Source : "},
+        "es": {"fin": "Te esperamos en makciss capital punto com.", "pub": "Para pedirlo, entra en makciss capital punto com. Tienes la dirección en nuestro perfil.", "pub_aff": "El enlace está en la descripción, en nuestro socio. Esto es publicidad.", "ia": "Voz creada con IA", "ill": "Imagen ilustrativa", "source": "Fuente: "}}
 
 
 def cle_publique():
@@ -260,6 +260,7 @@ def carre(img, zoom=1.0, cx=0.5, cy=0.5):
 # TikTok, Instagram et Facebook posent leurs boutons à droite et leur texte sur les 400 derniers points : rien d'important là-bas
 HAUT_PHOTO, BAS_PHOTO = 430, 430 + L
 ACCROCHES = [
+    (r"esim|\bsim\b|\bgo\b|data|datos|internet|roaming|forfait|móvil|movil", {"fr": "Internet partout en voyage", "es": "Internet en tus viajes"}),
     (r"tente|tienda|tenda|terreno|terrain|camping|piquet", {"fr": "Une tente qui tient bien", "es": "Tu tienda, bien sujeta"}),
     (r"tournevis|outil|clou|pince|bricol|destorn|herramient|clavo|alicate|balai|jardin|jardín|escoba", {"fr": "Tout faire soi-même ?", "es": "¿Lo arreglas tú?"}),
     (r"range|étag|etag|boîte|boite|sac|bocal|organis|rack|estante|caja|almacen|bolsa|tarro|frutero|support", {"fr": "Plus de place chez vous", "es": "Más orden en casa"}),
@@ -342,11 +343,42 @@ def fin_pub(titre, langue, image, prix):
     return c.convert("RGB")
 
 
+def fin_pub_aff(titre, langue, image, prix, partenaire):
+    """Dernière image d'une pub affiliée : le lien est en description, chez le partenaire. Honnête : « Publicité »."""
+    c = fond_pub(image).convert("RGBA")
+    d = ImageDraw.Draw(c)
+    p = image.convert("RGB").resize((420, 420), Image.LANCZOS)
+    m = Image.new("L", p.size, 0)
+    ImageDraw.Draw(m).rounded_rectangle((0, 0, 419, 419), 40, fill=255)
+    c.paste(p, ((L - 420) // 2, 230), m)
+    d.text((L // 2, 730), prix, font=police(100), fill=OR, anchor="mm")
+    d.rounded_rectangle((60, 820, L - 60, 980), 40, fill="white")
+    titre_cta = {"fr": "Lien en description", "es": "Enlace en la descripción"}[langue]
+    f = police(72)
+    while f.getlength(titre_cta) > L - 200:
+        f = police(f.size - 2)
+    d.text((L // 2, 900), titre_cta, font=f, fill=NUIT, anchor="mm")
+    part = partenaire or ({"fr": "notre partenaire", "es": "nuestro socio"}[langue])
+    pas = {"fr": ["Ouvrez le lien en description", f"Vous allez chez {part}", "Commandez là-bas, en sécurité"],
+           "es": [f"Abre el enlace de la descripción", f"Vas a {part}", "Pide allí, con seguridad"]}[langue]
+    for k, t in enumerate(pas):
+        y = 1080 + k * 116
+        d.ellipse((70, y - 38, 146, y + 38), fill=OR)
+        d.text((108, y), str(k + 1), font=police(46), fill=NUIT, anchor="mm")
+        f = police(48)
+        while f.getlength(t) > L - 330:
+            f = police(f.size - 2)
+        d.text((176, y), t, font=f, fill="white", anchor="lm")
+    bas = {"fr": "Publicité · lien partenaire", "es": "Publicidad · enlace de socio"}[langue]
+    d.text((L // 2, 1430), bas + " · " + MOTS[langue]["ia"], font=police(26), fill=(205, 210, 235), anchor="mm")
+    return c.convert("RGB")
+
+
 def monter_pub(s, video, audio, poster):
     langue, voix = s["langue"], VOIX_PUB[s["langue"]]
     tmp = Path(tempfile.mkdtemp())
     try:
-        scenes = s["scenes"] + [{"dit": MOTS[langue]["pub"], "fin": True}]
+        scenes = s["scenes"] + [{"dit": MOTS[langue]["pub_aff" if s.get("affilie") else "pub"], "fin": True}]
         photos, vues, sons, durees, hz = photos_propres(s["images"]), [], [], [], 24000
         # Chaque scène montre une autre photo, ou un autre détail de la même
         ANGLES = [(1.0, .5, .5), (1.35, .3, .4), (1.35, .7, .6), (1.18, .5, .3), (1.5, .5, .55)]
@@ -366,7 +398,7 @@ def monter_pub(s, video, audio, poster):
         for i, (sc, n) in enumerate(zip(scenes, durees)):
             sortie = tmp / f"s{i}.mp4"
             if sc.get("fin"):
-                fin_pub(s["titre"], langue, vues[0], s["prix"]).save(tmp / "fin.png")
+                (fin_pub_aff(s["titre"], langue, vues[0], s["prix"], s.get("partenaire", "")) if s.get("affilie") else fin_pub(s["titre"], langue, vues[0], s["prix"])).save(tmp / "fin.png")
                 entrees, filtre = ["-loop", "1", "-i", str(tmp / "fin.png")], f"[0:v]fps={FPS},format=yuv420p,fade=t=in:st=0:d=0.25[v]"
             else:
                 vues[i].save(tmp / f"f{i}.jpg", quality=92)
@@ -539,6 +571,46 @@ def produits(deja, en_vente):
     return out
 
 
+# ---------- 2 bis. Les produits affiliés (lien à commission) : même pub, mais la fin envoie chez le partenaire ----------
+def cle_affilie(p):
+    return f"{p['id']}-{round(float(p['prix']) * 100)}"
+
+
+def affilies(deja, src):
+    out = []
+    for p in src:
+        img_url, lien = (p.get("image") or "").strip(), (p.get("lien") or "").strip()
+        if not img_url or not lien or p.get("devise") != "EUR":
+            continue
+        try:
+            prix = float(p["prix"])
+        except Exception:
+            continue
+        g = "fr"
+        ident = f"affilie-{cle_affilie(p)}-{g}"
+        if ident in deja:
+            continue
+        try:
+            im = telecharger_image(img_url)
+        except Exception as e:
+            print("image affiliée illisible", p.get("id"), repr(e))
+            continue
+        titre = (p.get("titre") or "").strip()
+        e, c = int(prix), round(prix % 1 * 100)
+        dit_prix = f"{e} euros" + (f" {c:02d}" if c else "")
+        prix_ecrit = f"{e},{c:02d} €" if c else f"{e} €"
+        acc = accroche(titre, g)
+        sc = [{"texte": acc, "dit": acc + "."}, {"texte": titre, "dit": f"{titre}. {dit_prix}."}]
+        for x in phrases(p.get("description")):
+            sc.append({"texte": x, "dit": x + "."})
+        part = (p.get("partenaire_nom") or "").strip()
+        out.append({"id": ident, "type": "affilie", "affilie": True, "langue": g, "produit_id": None,
+                    "titre": titre[:60], "etiquette": "Publicité", "appel": "Voir l’offre", "lien": lien,
+                    "legende": f"{titre} — {prix_ecrit}. Publicité · lien partenaire : {lien}", "hashtags": "#MAKCISSTV #MAKCISS",
+                    "scenes": sc[:5], "images": [im], "prix": prix_ecrit, "partenaire": part})
+    return out
+
+
 # ---------- 3. Nos publicités, avec de vrais écrans ----------
 MAISON = [
     ("vendre", "app.html#inscription-vendeur", {"fr": ("Vendez avec MAKCISS", "Ouvrir ma boutique", [("accueil", "Votre espace vendeur", "Vous avez des produits, mais pas assez de clients ?"), ("ajouter", "Une photo, un prix", "Ajoutez une photo, un prix, et votre boutique est prête."), ("ventes", "Payé avant l’envoi", "Le client vous paie directement. Vous confirmez l’argent, puis vous envoyez."), ("accueil", "Gratuit pour commencer", "C’est gratuit pour commencer. La commission vient seulement quand la vente est livrée.")]),
@@ -566,9 +638,11 @@ def main():
     SORTIE.mkdir(parents=True, exist_ok=True)
     index = json.loads(INDEX.read_text(encoding="utf-8")) if INDEX.exists() else []
     en_vente = lire_sb("produits?select=id,titre,description,prix,devise,photos,pays_livraison,vendeur_type&statut=eq.publie&order=cree_le.desc&limit=60")
+    affilies_src = lire_sb("produits_partenaires?select=id,titre,description,image,prix,devise,lien,categorie,partenaire_nom,rayon&statut=eq.publie&order=importe_le.desc&limit=80")
     # Ce qui n'est plus vrai s'en va : anciennes vidéos sans voix, produit retiré, ancien prix, journal de plus de 7 jours
     vivants, limite = {cle_produit(p) for p in en_vente}, f"journal-{datetime.now(ZoneInfo('Europe/Madrid')) - timedelta(days=7):%Y-%m-%d}"
-    vrai = lambda e: bool(e.get("voix")) and "MAXIS" not in e.get("hashtags", "") and (e["type"] == "maison" or (e["type"] == "journal" and e["id"] >= limite) or (e["type"] == "produit" and e.get("modele") == MODELE and e["id"][8:-3] in vivants))
+    vivants_aff = {cle_affilie(p) for p in affilies_src if (p.get("image") or "").strip() and (p.get("lien") or "").strip() and p.get("devise") == "EUR"}
+    vrai = lambda e: bool(e.get("voix")) and "MAXIS" not in e.get("hashtags", "") and (e["type"] == "maison" or (e["type"] == "journal" and e["id"] >= limite) or (e["type"] == "produit" and e.get("modele") == MODELE and e["id"][8:-3] in vivants) or (e["type"] == "affilie" and e.get("modele") == MODELE and e["id"][8:-3] in vivants_aff))
     # Décision du fondateur (24/12) : pas de nouvelle vidéo de produit sans lien à commission. Les produits déjà filmés restent refaits et publiés.
     filmes = {e.get("produit_id") for e in index if e["type"] == "produit"}
     try:
@@ -578,16 +652,16 @@ def main():
         print("liens à commission illisibles :", repr(e)); avec_lien = set()
     index = [e for e in index if vrai(e)]
     deja, a_faire = {e["id"] for e in index}, []
-    for source in (lambda: journaux(deja), lambda: maison(deja), lambda: produits(deja, [p for p in en_vente if p["id"] in filmes or p["id"] in avec_lien])):
+    for source in (lambda: journaux(deja), lambda: maison(deja), lambda: produits(deja, [p for p in en_vente if p["id"] in filmes or p["id"] in avec_lien]), lambda: affilies(deja, affilies_src)):
         try:
             a_faire += source()
         except Exception as e:
             print("source en échec :", repr(e))
     faits = 0
     for s in a_faire[:MAX_PAR_PASSAGE]:
-        nom = re.sub(r"[^a-z0-9-]", "", s["id"].lower())[:80] + (f"-m{MODELE}" if s["type"] == "produit" else "")
+        nom = re.sub(r"[^a-z0-9-]", "", s["id"].lower())[:80] + (f"-m{MODELE}" if s["type"] in ("produit", "affilie") else "")
         try:
-            duree = (monter_pub if s["type"] == "produit" else monter)(s, SORTIE / f"{nom}.mp4", SORTIE / f"{nom}.m4a", SORTIE / f"{nom}.jpg")
+            duree = (monter_pub if s["type"] in ("produit", "affilie") else monter)(s, SORTIE / f"{nom}.mp4", SORTIE / f"{nom}.m4a", SORTIE / f"{nom}.jpg")
             index.insert(0, {**{k: s[k] for k in ("id", "type", "langue", "titre", "lien", "appel", "legende", "hashtags")}, "produit_id": s.get("produit_id"), "modele": MODELE, "video": f"tv/ia/{nom}.mp4", "voix": f"tv/ia/{nom}.m4a", "image": f"tv/ia/{nom}.jpg", "duree": duree, "cree": maintenant()})
             faits += 1
             print("monté :", s["id"], duree, "s")
