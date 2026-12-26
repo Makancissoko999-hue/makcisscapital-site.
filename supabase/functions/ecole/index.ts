@@ -32,6 +32,19 @@ Deno.serve(async (req) => {
     const tri = (libres ?? []).sort((a, b) => (compte.get(a.branche) || 0) - (compte.get(b.branche) || 0) || Math.random() - 0.5);
     return rep(tri.slice(0, n), null);
   }
+  // --- Bibliothécaire : les branches les plus pauvres en leçons d'abord (pour ne jamais manquer, chercher sans fin) ---
+  if (d.action === "branches_pauvres") {
+    const n = Math.min(Math.max(Number(d.n) || 12, 1), 100);
+    const { data: branches, error: e1 } = await sb.from("ecole_branches").select("id,nom,sujet");
+    if (e1) return rep(null, e1);
+    const { data: faites, error: e2 } = await sb.from("prive_academie").select("ecole_branche").eq("theme", "Bibliothèque");
+    if (e2) return rep(null, e2);
+    const compte = new Map<number, number>();
+    for (const r of faites ?? []) compte.set(r.ecole_branche, (compte.get(r.ecole_branche) || 0) + 1);
+    const tri = (branches ?? []).map((b) => ({ id: b.id, nom: b.nom, sujet: b.sujet, deja: compte.get(b.id) || 0 }))
+      .sort((a, b) => a.deja - b.deja || Math.random() - 0.5);
+    return rep(tri.slice(0, n), null);
+  }
   // --- Bibliothécaire : ranger une vraie leçon (règle anti-doublon : une source = un article unique) ---
   if (d.action === "ranger") {
     const branche = Number(d.branche), lien = String(d.lien ?? ""), contenu = String(d.contenu ?? "");
