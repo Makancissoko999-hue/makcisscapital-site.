@@ -1,5 +1,22 @@
 [
  {
+  "id": "journal-2026-12-26-fr",
+  "type": "journal",
+  "langue": "fr",
+  "titre": "Le journal du marché, samedi 26 décembre",
+  "lien": "radar-vip.html",
+  "appel": "Vendre à ces acheteurs",
+  "legende": "Le journal du marché, samedi 26 décembre. Achats publics et devises, sources officielles.",
+  "hashtags": "#MAKCISSTV #MAKCISS",
+  "produit_id": null,
+  "modele": 6,
+  "video": "tv/ia/journal-2026-12-26-fr.mp4",
+  "voix": "tv/ia/journal-2026-12-26-fr.m4a",
+  "image": "tv/ia/journal-2026-12-26-fr.jpg",
+  "duree": 27.7,
+  "cree": "2026-12-26T05:53:01Z"
+ },
+ {
   "id": "guide-inscription-fr",
   "type": "maison",
   "langue": "fr",
