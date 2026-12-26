@@ -5127,6 +5127,23 @@ function blocSurveillance() {
   }
   lire(); return z;
 }
+// Courbe sobre : la moyenne des examens, jour après jour (donnée déjà calculée par la base). Un seul accent, traits fins.
+function courbeProgres(progres) {
+  const pts = (progres || []).filter(p => p.note != null);
+  if (pts.length < 2) return '';
+  const W = 320, H = 92, px = 6, py = 10, n = pts.length;
+  const fx = i => px + i * (W - 2 * px) / (n - 1), fy = v => H - py - Math.max(0, Math.min(100, v)) / 100 * (H - 2 * py);
+  const ligne = pts.map((p, i) => fx(i).toFixed(1) + ',' + fy(p.note).toFixed(1)).join(' ');
+  const aire = 'M' + fx(0).toFixed(1) + ',' + (H - py) + ' L' + ligne.replace(/ /g, ' L') + ' L' + fx(n - 1).toFixed(1) + ',' + (H - py) + ' Z';
+  const dernier = Math.round(pts[n - 1].note), jour = t => new Date(t).toLocaleDateString(LOC, {day: '2-digit', month: 'short'});
+  const c = h('div', {class: 'courbe-ecole'});
+  c.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" role="img" aria-label="Moyenne des examens par jour sur ' + n + ' jours. Dernière : ' + dernier + ' %.">' +
+    '<line x1="' + px + '" y1="' + fy(50).toFixed(1) + '" x2="' + (W - px) + '" y2="' + fy(50).toFixed(1) + '" class="courbe-grille"/>' +
+    '<path d="' + aire + '" class="courbe-aire"/><polyline points="' + ligne + '" class="courbe-ligne"/>' +
+    '<circle cx="' + fx(n - 1).toFixed(1) + '" cy="' + fy(pts[n - 1].note).toFixed(1) + '" r="3" class="courbe-point"/></svg>';
+  return h('div', {class: 'carte courbe-bloc'}, h('p', {class: 'meta'}, 'Progression · moyenne des examens par jour'), c,
+    h('div', {class: 'courbe-pieds'}, h('span', {class: 'meta'}, jour(pts[0].jour)), h('strong', {}, dernier + ' %'), h('span', {class: 'meta'}, jour(pts[n - 1].jour))));
+}
 // L'école : les notes viennent de vrais examens, corrigés par la base. Rien n'est estimé.
 function blocEcole() {
   const z = h('div', {class: 'pile'}, h('p', {class: 'meta'}, 'Chargement…')), pc = v => v == null ? '—' : v + ' %';
@@ -5142,6 +5159,7 @@ function blocEcole() {
         h('summary', {}, h('span', {class: 'membre-nom'}, h('strong', {}, b.nom), h('span', {class: 'meta'}, b.eleves + ' élèves · ' + b.lecons + ' leçon(s)' + (b.prets ? ' · ' + b.prets + ' prêt(s)' : ''))), h('span', {class: 'membre-note'}, h('b', {}, pc(b.note)), jauge(b.note, 'Moyenne'))), corps); return f; };
     z.replaceChildren(d.examens ? '' : alerte('L’école est installée. Les premiers examens n’ont pas encore eu lieu.', 'info'), chiffres([[d.eleves, 'élèves'], [pc(d.moyenne), 'moyenne'], [d.jour, 'examens en 24 h'], [d.reserve, 'en réserve']]),
       h('ol', {class: 'niveaux-ecole'}, [['Recrue', 'pas encore d’examen'], ['Élève', 'il apprend'], ['Confirmé', 'un examen fort réussi'], ['Avancé', '5 forts, 60 leçons'], ['Prêt', '400 leçons, 15 forts de suite'], ['Maître', '2000 leçons'], ['Inventeur', '5000 leçons, peut inventer']].map(([n, t]) => h('li', {}, h('b', {}, String(N[n] || 0)), h('strong', {}, n), h('span', {class: 'meta'}, t)))),
+      courbeProgres(d.progres),
       h('p', {class: 'aide'}, 'Une leçon a toujours une source. L’élève écrit ce qu’il retient, puis répond vrai, faux ou « je ne sais pas » à dix questions, avec sa mémoire seulement. Bonne réponse +1, mauvaise −1, « je ne sais pas » 0 : deviner ne rapporte rien, seul le vrai savoir fait monter la note. Dernier examen : ' + quandCourt(d.dernier) + '.'), h('div', {class: 'liste-suivi'}, (d.branches || []).map(branche)));
   })(); return z;
 }

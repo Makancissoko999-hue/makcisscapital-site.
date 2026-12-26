@@ -275,6 +275,15 @@ body{background:var(--fond);color:var(--encre);-webkit-font-smoothing:antialiase
 .carte-video-ia .etat,.etat-service,.etat-construction,.etat-reserve{background:var(--accent-doux)!important;color:var(--encre)!important}
 .tuile-prive,.raccourcis-marche a,.action-argent,.profil-stats a{color:var(--encre)!important}
 .tuile-prive-ico,.menu-ico,.action-ico,.vide-ico,.etape-ico{color:var(--accent)}
+.courbe-bloc{padding:.9rem 1rem}
+.courbe-ecole{margin:.4rem 0}
+.courbe-ecole svg{display:block;width:100%;height:auto}
+.courbe-ligne{fill:none;stroke:var(--accent);stroke-width:2;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.courbe-aire{fill:var(--accent);opacity:.1;stroke:none}
+.courbe-grille{stroke:var(--trait);stroke-width:1;stroke-dasharray:3 4;vector-effect:non-scaling-stroke}
+.courbe-point{fill:var(--accent)}
+.courbe-pieds{display:flex;justify-content:space-between;align-items:center;gap:.5rem;margin-top:.2rem}
+.courbe-pieds strong{color:var(--accent);font-family:var(--titre)}
 .vide-ico{font-size:2.6rem}
 .tuile-prive-ico{font-size:1.9rem!important}
 .menu-ico{font-size:1.3rem!important}
