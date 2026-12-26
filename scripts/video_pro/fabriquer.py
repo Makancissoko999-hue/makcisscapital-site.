@@ -224,7 +224,7 @@ def fabriquer(sujet, lg, sortie, nav):
         page.evaluate("d=>charger(d)", donnees)
         ff = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "image2pipe", "-framerate", str(FPS), "-i", "-", "-i", str(tmp / "voix.wav"),
                                "-af", "highpass=f=70,acompressor=threshold=-20dB:ratio=3:attack=8:release=160,loudnorm=I=-15:TP=-1.5:LRA=7", "-ar", "44100",
-                               "-c:v", "libx264", "-preset", "medium", "-crf", "22", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "128k", "-shortest",
+                               "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "128k", "-shortest",
                                "-movflags", "+faststart", str(sortie)], stdin=subprocess.PIPE)
         images = int(total * FPS)
         for n in range(images):
@@ -254,7 +254,7 @@ def main():
                 fabriquer(sujet, lg, provisoire, nav)
                 provisoire.rename(video)
                 subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(video), "-vn", "-c:a", "copy", str(video.with_suffix(".m4a"))], check=True)
-                subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-ss", "1.6", "-i", str(video), "-frames:v", "1", "-vf", "scale=720:1280", "-q:v", "3", str(video.with_suffix(".jpg"))], check=True)
+                subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-ss", "1.6", "-i", str(video), "-frames:v", "1", "-vf", "scale=1080:1920", "-q:v", "3", str(video.with_suffix(".jpg"))], check=True)
         nav.close()
 
 

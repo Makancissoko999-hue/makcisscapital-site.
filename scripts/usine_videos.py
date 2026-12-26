@@ -15,6 +15,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import urllib.parse
 import urllib.request
 from datetime import datetime, timedelta
@@ -39,10 +40,18 @@ LOGO = RACINE / "assets" / "icone-512.png"
 VOIX_DIR = Path(os.environ.get("VOIX_DIR", "/tmp/voix"))
 L, H, FPS = 1080, 1920, 30
 MAX_PAR_PASSAGE = 60
-MODELE = 6                                                                   # changer ce numéro refait toutes les vidéos de produits
-# Musique libre, usage commercial permis avec le nom de l'auteur
+MODELE = 7                                                                   # changer ce numéro refait toutes les vidéos de produits
+DUREE_PASSAGE = 65 * 60                                                     # on s'arrête avant la limite de GitHub : ce qui est monté est toujours enregistré
+# Qualité : une photo n'est jamais agrandie plus de 1,4 fois, et une photo trop petite n'est pas filmée
+PHOTO_MINI, AGRANDIR_MAX = 500, 1.4
+TROP_PETITES = set()
+QUALITE = ["-c:v", "libx264", "-preset", "fast", "-crf", "19", "-pix_fmt", "yuv420p", "-color_range", "tv", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709"]
+# Images en PNG et couleurs écrites clairement : le blanc reste blanc sur tous les écrans
+COULEURS = "scale=out_range=tv:out_color_matrix=bt709:flags=accurate_rnd+full_chroma_int,format=yuv420p"
+# Musique libre, usage commercial permis avec le nom de l'auteur : la même que sur le profil MAKCISS CAPITAL
 MUSIQUE = Path(os.environ.get("MUSIQUE", "/tmp/musique.mp3"))
-CREDIT = "Momentum, Beat Mekanik (CC BY 4.0)"
+MUSIQUE_URL = SB + "/storage/v1/object/public/sons/59969a14-e3f8-4923-b8ca-ea8e789196b3/biblio-chee-zee-jungle.mp3"
+CREDIT = "Chee Zee Jungle, Kevin MacLeod, incompetech.com (CC BY 3.0)"
 NUIT, OR = (14, 22, 56), (245, 183, 0)
 VOIX = {"fr": ("ff_siwis", "fr-fr", 1.0), "es": ("ef_dora", "es", 1.0)}
 VOIX_PUB = {"fr": ("ff_siwis", "fr-fr", 1.06), "es": ("em_alex", "es", 1.04)}
@@ -195,23 +204,28 @@ def monter(s, video, audio, poster):
         for i, (sc, n) in enumerate(zip(scenes, durees)):
             sortie = tmp / f"s{i}.mp4"
             if sc.get("fin"):
-                image_fin(s["titre"], s["appel"], langue).save(tmp / "fin.png")
-                filtre, entrees = f"[0:v]fps={FPS},format=yuv420p,fade=t=in:st=0:d=0.25[v]", ["-loop", "1", "-i", str(tmp / "fin.png")]
+                fin = image_fin(s["titre"], s["appel"], langue)
+                if s["type"] == "maison":
+                    credit_musique(ImageDraw.Draw(fin))
+                fin.save(tmp / "fin.png")
+                filtre, entrees = f"[0:v]fps={FPS},fade=t=in:st=0:d=0.25,{COULEURS}[v]", ["-loop", "1", "-i", str(tmp / "fin.png")]
             else:
-                fond_scene(sc.get("image"), sc.get("genre", "photo")).resize((L * 2, H * 2), Image.LANCZOS).save(tmp / f"f{i}.jpg", quality=92)
+                fond_scene(sc.get("image"), sc.get("genre", "photo")).resize((L * 2, H * 2), Image.LANCZOS).save(tmp / f"f{i}.png", compress_level=1)
                 calque_scene(sc, i, len(scenes) - 1, s["etiquette"], langue).save(tmp / f"c{i}.png")
                 z = f"1+0.05*on/{n}" if i % 2 == 0 else f"1.05-0.05*on/{n}"
-                filtre = (f"[0:v]zoompan=z='{z}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d={n}:s={L}x{H}:fps={FPS}[z];[z][1:v]overlay=0:0,format=yuv420p,fade=t=in:st=0:d=0.2[v]")
-                entrees = ["-i", str(tmp / f"f{i}.jpg"), "-i", str(tmp / f"c{i}.png")]
-            subprocess.run(["ffmpeg", "-y", "-loglevel", "error", *entrees, "-filter_complex", filtre, "-map", "[v]", "-frames:v", str(n), "-c:v", "libx264", "-preset", "veryfast", "-crf", "26", "-pix_fmt", "yuv420p", str(sortie)], check=True, timeout=400)
+                filtre = (f"[0:v]zoompan=z='{z}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d={n}:s={L}x{H}:fps={FPS}[z];[z][1:v]overlay=0:0:format=gbrp,fade=t=in:st=0:d=0.2,{COULEURS}[v]")
+                entrees = ["-i", str(tmp / f"f{i}.png"), "-i", str(tmp / f"c{i}.png")]
+            subprocess.run(["ffmpeg", "-y", "-loglevel", "error", *entrees, "-filter_complex", filtre, "-map", "[v]", "-frames:v", str(n), *QUALITE, str(sortie)], check=True, timeout=400)
             morceaux.append(f"file '{sortie}'")
         (tmp / "liste.txt").write_text("\n".join(morceaux))
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(tmp / "voix.wav"), "-af", "highpass=f=70,acompressor=threshold=-20dB:ratio=3:attack=8:release=160,loudnorm=I=-15:TP=-1.5:LRA=7", "-ar", "44100", "-c:a", "aac", "-b:a", "96k", "-movflags", "+faststart", str(audio)], check=True, timeout=200)
+        if s["type"] == "maison":
+            ajouter_musique(audio, durees, s["id"], tmp)
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", str(tmp / "liste.txt"), "-i", str(audio), "-map", "0:v", "-map", "1:a", "-c", "copy", "-movflags", "+faststart", str(video)], check=True, timeout=200)
         sc = s["scenes"][0]
         fond = fond_scene(sc.get("image"), sc.get("genre", "photo")).convert("RGBA")
         fond.alpha_composite(calque_scene({**sc, "texte": s["titre"]}, 0, 1, s["etiquette"], langue))
-        fond.convert("RGB").resize((720, 1280), Image.LANCZOS).save(poster, "JPEG", quality=82)
+        fond.convert("RGB").save(poster, "JPEG", quality=88)
         return round(sum(durees) / FPS, 1)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
@@ -252,7 +266,12 @@ def carre(img, zoom=1.0, cx=0.5, cy=0.5):
         f = Image.new("RGB", (c, c), "white")
         f.paste(img, ((c - img.width) // 2, (c - img.height) // 2))
         img = f
-    c = min(img.width, img.height) / zoom
+    c, mini = min(img.width, img.height) / zoom, round(L / AGRANDIR_MAX)
+    if c < mini:                                                            # petite photo : entière et nette sur fond blanc, plutôt que grande et floue
+        c = max(img.width, img.height, mini)
+        f = Image.new("RGB", (c, c), "white")
+        f.paste(img, ((c - img.width) // 2, (c - img.height) // 2))
+        return f.resize((L * 2, L * 2), Image.LANCZOS)
     x, y = (img.width - c) * cx, (img.height - c) * cy
     return img.crop((round(x), round(y), round(x + c), round(y + c))).resize((L * 2, L * 2), Image.LANCZOS)
 
@@ -316,6 +335,31 @@ def texte_pub(texte, numero, total):
     return c
 
 
+def credit_musique(d):
+    if MUSIQUE.exists():
+        d.text((L // 2, 1480), CREDIT, font=police(26), fill=(205, 210, 235), anchor="mm")
+
+
+def ajouter_musique(audio, durees, ident, tmp):
+    """La musique est forte et baisse toute seule quand la voix parle."""
+    if not MUSIQUE.exists():
+        return
+    long, depart = sum(durees) / FPS, (sum(map(ord, ident)) % 5) * 16
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(audio), "-ss", str(depart), "-stream_loop", "-1", "-i", str(MUSIQUE), "-filter_complex",
+                    f"[0:a]asplit[v1][v2];[1:a]loudnorm=I=-15:TP=-2,afade=t=in:d=0.2,afade=t=out:st={long - 0.8:.2f}:d=0.8[m];[m][v1]sidechaincompress=threshold=0.04:ratio=5:attack=15:release=260[md];[v2][md]amix=inputs=2:normalize=0,alimiter=limit=0.9[o]",
+                    "-map", "[o]", "-t", f"{long:.2f}", "-ar", "44100", "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", str(tmp / "mix.m4a")], check=True, timeout=200)
+    shutil.copy(tmp / "mix.m4a", audio)
+
+
+def chercher_musique():
+    if MUSIQUE.exists():
+        return
+    try:
+        MUSIQUE.write_bytes(lire(MUSIQUE_URL, timeout=60))
+    except Exception as e:
+        print("musique absente :", repr(e))
+
+
 def fin_pub(titre, langue, image, prix):
     """Dernière image : où aller et quoi faire, en trois gestes."""
     c = fond_pub(image).convert("RGBA")
@@ -339,7 +383,8 @@ def fin_pub(titre, langue, image, prix):
         while f.getlength(t) > L - 330:
             f = police(f.size - 2)
         d.text((176, y), t, font=f, fill="white", anchor="lm")
-    d.text((L // 2, 1430), MOTS[langue]["ia"] + (" · " + CREDIT if MUSIQUE.exists() else ""), font=police(26), fill=(205, 210, 235), anchor="mm")
+    d.text((L // 2, 1430), MOTS[langue]["ia"], font=police(26), fill=(205, 210, 235), anchor="mm")
+    credit_musique(d)
     return c.convert("RGB")
 
 
@@ -371,6 +416,7 @@ def fin_pub_aff(titre, langue, image, prix, partenaire):
         d.text((176, y), t, font=f, fill="white", anchor="lm")
     bas = {"fr": "Publicité · lien partenaire", "es": "Publicidad · enlace de socio"}[langue]
     d.text((L // 2, 1430), bas + " · " + MOTS[langue]["ia"], font=police(26), fill=(205, 210, 235), anchor="mm")
+    credit_musique(d)
     return c.convert("RGB")
 
 
@@ -386,7 +432,7 @@ def monter_pub(s, video, audio, poster):
             tour = i // len(photos)
             vues.append(carre(photos[i % len(photos)], *ANGLES[tour % len(ANGLES)]))
         for i, v in enumerate(vues):
-            fond_pub(v).save(tmp / f"g{i}.jpg", quality=90)
+            fond_pub(v).save(tmp / f"g{i}.png", compress_level=1)
         for sc in scenes:
             son, hz = parler(sc["dit"], voix)
             n = int(np.ceil(max(len(son) / hz + 0.3, 1.9) * FPS))
@@ -399,31 +445,26 @@ def monter_pub(s, video, audio, poster):
             sortie = tmp / f"s{i}.mp4"
             if sc.get("fin"):
                 (fin_pub_aff(s["titre"], langue, vues[0], s["prix"], s.get("partenaire", "")) if s.get("affilie") else fin_pub(s["titre"], langue, vues[0], s["prix"])).save(tmp / "fin.png")
-                entrees, filtre = ["-loop", "1", "-i", str(tmp / "fin.png")], f"[0:v]fps={FPS},format=yuv420p,fade=t=in:st=0:d=0.25[v]"
+                entrees, filtre = ["-loop", "1", "-i", str(tmp / "fin.png")], f"[0:v]fps={FPS},fade=t=in:st=0:d=0.25,{COULEURS}[v]"
             else:
-                vues[i].save(tmp / f"f{i}.jpg", quality=92)
+                vues[i].save(tmp / f"f{i}.png", compress_level=1)
                 texte_pub(sc["texte"], i, len(scenes) - 1).save(tmp / f"t{i}.png")
                 # Un petit élan au début, puis un mouvement lent
                 z = f"1.16-0.10*min(1,on/9)+0.05*on/{n}" if i % 2 == 0 else f"1.02+0.10*min(1,on/9)-0.05*on/{n}"
-                entrees = ["-i", str(tmp / f"f{i}.jpg"), "-i", str(tmp / "cadre.png"), "-loop", "1", "-framerate", str(FPS), "-i", str(tmp / f"t{i}.png"), "-loop", "1", "-framerate", str(FPS), "-i", str(tmp / f"g{i}.jpg")]
-                filtre = (f"[0:v]zoompan=z='{z}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d={n}:s={L}x{L}:fps={FPS}[q];[3:v][q]overlay=0:{HAUT_PHOTO}:shortest=1[p];[p][1:v]overlay=0:0[a];"
-                          f"[2:v]format=rgba,fade=t=in:st=0:d=0.25:alpha=1[t];[a][t]overlay=0:'if(lt(t,0.3),46*(1-t/0.3),0)':shortest=0,format=yuv420p[v]")
-            subprocess.run(["ffmpeg", "-y", "-loglevel", "error", *entrees, "-filter_complex", filtre, "-map", "[v]", "-frames:v", str(n), "-c:v", "libx264", "-preset", "veryfast", "-crf", "23", "-pix_fmt", "yuv420p", str(sortie)], check=True, timeout=400)
+                entrees = ["-i", str(tmp / f"f{i}.png"), "-i", str(tmp / "cadre.png"), "-loop", "1", "-framerate", str(FPS), "-i", str(tmp / f"t{i}.png"), "-loop", "1", "-framerate", str(FPS), "-i", str(tmp / f"g{i}.png")]
+                filtre = (f"[0:v]zoompan=z='{z}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d={n}:s={L}x{L}:fps={FPS}[q];[3:v][q]overlay=0:{HAUT_PHOTO}:shortest=1:format=gbrp[p];[p][1:v]overlay=0:0:format=gbrp[a];"
+                          f"[2:v]format=rgba,fade=t=in:st=0:d=0.25:alpha=1[t];[a][t]overlay=0:'if(lt(t,0.3),46*(1-t/0.3),0)':shortest=0:format=gbrp,{COULEURS}[v]")
+            subprocess.run(["ffmpeg", "-y", "-loglevel", "error", *entrees, "-filter_complex", filtre, "-map", "[v]", "-frames:v", str(n), *QUALITE, str(sortie)], check=True, timeout=400)
             morceaux.append(f"file '{sortie}'")
         (tmp / "liste.txt").write_text("\n".join(morceaux))
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(tmp / "voix.wav"), "-af", "highpass=f=70,acompressor=threshold=-20dB:ratio=3:attack=8:release=160,loudnorm=I=-15:TP=-1.5:LRA=7", "-ar", "44100", "-c:a", "aac", "-b:a", "96k", "-movflags", "+faststart", str(audio)], check=True, timeout=200)
-        if MUSIQUE.exists():                                                 # la musique est forte et baisse toute seule quand la voix parle
-            long, depart = sum(durees) / FPS, (sum(map(ord, s["id"])) % 5) * 16
-            subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(audio), "-ss", str(depart), "-stream_loop", "-1", "-i", str(MUSIQUE), "-filter_complex",
-                            f"[0:a]asplit[v1][v2];[1:a]loudnorm=I=-15:TP=-2,afade=t=in:d=0.2,afade=t=out:st={long - 0.8:.2f}:d=0.8[m];[m][v1]sidechaincompress=threshold=0.04:ratio=5:attack=15:release=260[md];[v2][md]amix=inputs=2:normalize=0,alimiter=limit=0.9[o]",
-                            "-map", "[o]", "-t", f"{long:.2f}", "-ar", "44100", "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", str(tmp / "mix.m4a")], check=True, timeout=200)
-            shutil.copy(tmp / "mix.m4a", audio)
+        ajouter_musique(audio, durees, s["id"], tmp)
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", str(tmp / "liste.txt"), "-i", str(audio), "-map", "0:v", "-map", "1:a", "-c", "copy", "-movflags", "+faststart", str(video)], check=True, timeout=200)
         une = fond_pub(vues[0]).convert("RGBA")
         une.paste(vues[0].resize((L, L), Image.LANCZOS), (0, HAUT_PHOTO))
         une.alpha_composite(cadre_pub(s["prix"], s["etiquette"]))
         une.alpha_composite(texte_pub(s["titre"], 0, 1))
-        une.convert("RGB").resize((720, 1280), Image.LANCZOS).save(poster, "JPEG", quality=84)
+        une.convert("RGB").save(poster, "JPEG", quality=88)
         return round(sum(durees) / FPS, 1)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
@@ -557,6 +598,10 @@ def produits(deja, en_vente):
             pp = pays if fr else PAYS_ES.get(pays, pays)
             compris = p.get("vendeur_type") == "proprietaire"
             im = [telecharger_image(SB + "/storage/v1/object/public/produits/" + urllib.parse.quote(x)) for x in photos[:5]]
+            im = [i for i in im if max(i.size) >= PHOTO_MINI]
+            if not im:
+                print("photos trop petites :", p["id"]); TROP_PETITES.add(p["id"])
+                break
             prix_ecrit = f"{e},{c:02d} €" if c else f"{e} €"
             acc = accroche(titre + " " + p["titre"], g)
             sc = [{"texte": acc, "dit": acc + "."}, {"texte": titre, "dit": f"{titre}. {dit}."}]
@@ -602,6 +647,9 @@ def affilies(deja, src):
             try:
                 if im is None:
                     im = telecharger_image(img_url)
+                if max(im.size) < PHOTO_MINI:
+                    print("photo trop petite :", p["id"], im.size); TROP_PETITES.add(p["id"])
+                    break
                 dit_prix = f"{eur} euros" + ((f" {cent:02d}" if g == "fr" else f" con {cent:02d}") if cent else "")
                 acc = accroche(titre, g)
                 sc = [{"texte": acc, "dit": acc + "."}, {"texte": titre, "dit": f"{titre}. {dit_prix}."}]
@@ -658,7 +706,7 @@ def main():
     # Ce qui n'est plus vrai s'en va : anciennes vidéos sans voix, produit retiré, ancien prix, journal de plus de 7 jours
     vivants, limite = {cle_produit(p) for p in en_vente}, f"journal-{datetime.now(ZoneInfo('Europe/Madrid')) - timedelta(days=7):%Y-%m-%d}"
     vivants_aff = {cle_affilie(p) for p in affilies_src if (p.get("image") or "").strip() and (p.get("lien") or "").strip() and p.get("devise") == "EUR"}
-    vrai = lambda e: bool(e.get("voix")) and "MAXIS" not in e.get("hashtags", "") and (e["type"] == "maison" or (e["type"] == "journal" and e["id"] >= limite) or (e["type"] == "produit" and e.get("modele") == MODELE and e["id"][8:-3] in vivants) or (e["type"] == "affilie" and e.get("modele") == MODELE and e["id"][8:-3] in vivants_aff))
+    vrai = lambda e: bool(e.get("voix")) and "MAXIS" not in e.get("hashtags", "") and (e["type"] == "maison" or (e["type"] == "journal" and e["id"] >= limite) or (e["type"] == "produit" and e["id"][8:-3] in vivants) or (e["type"] == "affilie" and e["id"][8:-3] in vivants_aff))
     # Décision du fondateur (24/12) : pas de nouvelle vidéo de produit sans lien à commission. Les produits déjà filmés restent refaits et publiés.
     filmes = {e.get("produit_id") for e in index if e["type"] == "produit"}
     try:
@@ -667,18 +715,25 @@ def main():
     except Exception as e:
         print("liens à commission illisibles :", repr(e)); avec_lien = set()
     index = [e for e in index if vrai(e)]
-    deja, a_faire = {e["id"] for e in index}, []
+    deja, a_faire = {e["id"] for e in index if e["type"] == "journal" or e.get("modele") == MODELE}, []
+    chercher_musique()
+    debut = time.monotonic()
     for source in (lambda: journaux(deja), lambda: maison(deja), lambda: produits(deja, [p for p in en_vente if p["id"] in filmes or p["id"] in avec_lien]), lambda: affilies(deja, affilies_src)):
         try:
             a_faire += source()
         except Exception as e:
             print("source en échec :", repr(e))
+    index = [e for e in index if not any(i in e["id"] for i in TROP_PETITES)]   # leur ancienne vidéo, floue, s'en va aussi
     faits = 0
     for s in a_faire[:MAX_PAR_PASSAGE]:
-        nom = re.sub(r"[^a-z0-9-]", "", s["id"].lower())[:80] + (f"-m{MODELE}" if s["type"] in ("produit", "affilie") else "")
+        if time.monotonic() - debut > DUREE_PASSAGE:
+            print("temps écoulé : la suite au prochain passage")
+            break
+        nom = re.sub(r"[^a-z0-9-]", "", s["id"].lower())[:80] + (f"-m{MODELE}" if s["type"] != "journal" else "")
         try:
             duree = (monter_pub if s["type"] in ("produit", "affilie") else monter)(s, SORTIE / f"{nom}.mp4", SORTIE / f"{nom}.m4a", SORTIE / f"{nom}.jpg")
-            index.insert(0, {**{k: s[k] for k in ("id", "type", "langue", "titre", "lien", "appel", "legende", "hashtags")}, "produit_id": s.get("produit_id"), "modele": MODELE, "video": f"tv/ia/{nom}.mp4", "voix": f"tv/ia/{nom}.m4a", "image": f"tv/ia/{nom}.jpg", "duree": duree, "cree": maintenant()})
+            index = [e for e in index if e["id"] != s["id"]]
+            index.insert(0, {**{k: s[k] for k in ("id", "type", "langue", "titre", "lien", "appel", "legende", "hashtags")}, "produit_id": s.get("produit_id"), "modele": MODELE, "video": f"tv/ia/{nom}.mp4", "voix": f"tv/ia/{nom}.m4a", "image": f"tv/ia/{nom}.jpg", "musique": CREDIT if MUSIQUE.exists() and s["type"] != "journal" else None, "duree": duree, "cree": maintenant()})
             faits += 1
             print("monté :", s["id"], duree, "s")
         except Exception as e:

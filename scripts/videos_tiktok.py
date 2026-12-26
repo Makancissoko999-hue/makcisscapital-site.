@@ -242,7 +242,7 @@ def monter(video, photo, base):
         ff.stdin.close()
         if ff.wait(timeout=300):
             raise RuntimeError("le montage a échoué")
-        film.image(coupes[1] + 0.6).resize((720, 1280), Image.LANCZOS).save(str(base) + ".jpg", "JPEG", quality=86)
+        film.image(coupes[1] + 0.6).save(str(base) + ".jpg", "JPEG", quality=88)
         return round(total, 1)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)

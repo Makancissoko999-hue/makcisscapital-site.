@@ -80,15 +80,17 @@
   // Nos vidéos avec voix, dans la langue du visiteur : le journal du jour d'abord, puis produits et publicités alternés
   function autres(sb, app) {
     var lg = (window.MakLangue && window.MakLangue.langue) || 'fr';
-    return fetch('data/videos-ia.json', {cache: 'no-store'}).then(function (x) { return x.ok ? x.json() : []; }).then(function (l) {
-      l = l.filter(function (e) { return e.voix; });
+    // Les vidéos que le fondateur a cachées (Contrôle de la TV) ne passent pas à l'antenne
+    var cachees = sb ? Promise.resolve(sb.from('tv_ia_cachees').select('video')).then(function (r) { return (r.data || []).map(function (x) { return x.video; }); }, function () { return []; }) : Promise.resolve([]);
+    return Promise.all([fetch('data/videos-ia.json', {cache: 'no-store'}).then(function (x) { return x.ok ? x.json() : []; }), cachees]).then(function (r) {
+      var l = r[0].filter(function (e) { return e.voix && r[1].indexOf(e.id) < 0; });
       var a = l.filter(function (e) { return e.langue === lg; }); if (!a.length) a = l.filter(function (e) { return e.langue === 'es'; });
       var g = function (t) { return a.filter(function (e) { return e.type === t; }); };
       var jt = g('journal').sort(function (x, y) { return x.id < y.id ? 1 : -1; }), p = g('produit'), m = g('maison'), af = g('affilie'), fil = jt.splice(0, 1);
       while (p.length || m.length || jt.length || af.length) { fil = fil.concat(p.splice(0, 2), af.splice(0, 2), m.splice(0, 1), jt.splice(0, 1)); }
       return fil.map(function (e) {
         var lien = app && e.produit_id ? '#produit/' + e.produit_id : app && /^app\.html/.test(e.lien) ? '#catalogue' : e.lien;
-        var k = carte({genre: e.type, cle: e.id, titre: e.titre, texte: e.legende, video: e.video, voix: e.voix, photo: e.image, lien: lien, bouton: e.appel}, app); k.dataset.genre = e.type; return k;
+        var k = carte({genre: e.type, cle: e.id, titre: e.titre, texte: e.legende + (e.musique ? '\n🎵 ' + e.musique : ''), video: e.video, voix: e.voix, photo: e.image, lien: lien, bouton: e.appel}, app); k.dataset.genre = e.type; return k;
       });
     }).catch(function () { return []; });
   }

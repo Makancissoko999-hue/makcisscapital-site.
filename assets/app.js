@@ -2227,7 +2227,7 @@ async function vueVendre(onglet) {
     const chemins = [];
     for (const fichier of [...photos.files].slice(0, 6)) {
       const chemin = moi.id + '/' + Date.now() + '-' + chemins.length + '.jpg';
-      let corps; try { corps = await compresser(fichier); } catch (e) { bouton.disabled = false; return msg.replaceChildren(alerte('Photo illisible : ' + fichier.name)); }
+      let corps; try { corps = await compresser(fichier, PHOTO_MINI); } catch (e) { bouton.disabled = false; return msg.replaceChildren(alerte(/trop petite/.test(e.message) ? fichier.name + ' : ' + e.message : 'Photo illisible : ' + fichier.name)); }
       const {error} = await sb.storage.from('produits').upload(chemin, corps, {contentType: 'image/jpeg'});
       if (error) { bouton.disabled = false; return msg.replaceChildren(alerte(error.message)); }
       chemins.push(chemin);
@@ -2928,6 +2928,7 @@ async function vueTV(cible) {
   const retour = page ? [auteur === moi.id ? '#profil' : '#tv/' + auteur, 'Vidéos du profil'] : onglet === 'aimees' ? ['#profil/aimees', 'Vidéos que j’aime'] : mot ? ['#tv', '#' + mot] : null;
   coque('tv', [h('h1', {class: 'tv-invisible'}, 'MAKCISS TV'), h('div', {class: 'tv-barre'}, retour ? h('a', {class: 'tv-retour', href: retour[0]}, '‹ ', retour[1])
     : h('nav', {class: 'tv-onglets', 'aria-label': 'MAKCISS TV'}, [['', 'Marché', 'pour-vous'], ['/actus', 'Actualités', 'actus'], ['/abonnements', 'Abonnements', 'abonnements']].map(([a, t, k]) => h('a', {href: '#tv' + a, 'aria-current': onglet === k ? 'page' : null}, t))),
+    moi.role === 'fondateur' && !retour ? h('a', {class: 'tv-plus', href: '#profil/controle'}, iconePro('ecran'), h('span', {}, 'Contrôle')) : null,
     h('a', {class: 'tv-plus', href: versPublier}, iconePro('plus'), h('span', {}, 'Publier'))), flux]);
   const actuel = document.querySelector('.tv-onglets [aria-current]'); if (actuel) actuel.parentNode.scrollLeft = actuel.offsetLeft - 60;
   if (page && !/^[0-9a-z-]{2,40}$/i.test(auteur)) return flux.replaceChildren(vide('Page introuvable', 'Ce membre n’est plus là.'));
@@ -3326,7 +3327,7 @@ function blocVitrineTikTok() {
     return h('form', {class: 'form', onsubmit: async ev => { ev.preventDefault(); const f = new FormData(ev.target), photo = f.get('photo'); b.disabled = true; m.replaceChildren();
       try {
         if (!photo || !photo.size) throw new Error('Ajoutez la photo du produit');
-        const chemin = moi.id + '/partenaire-tiktok-' + Date.now() + '.jpg', {error: e1} = await sb.storage.from('produits').upload(chemin, await compresser(photo), {contentType: 'image/jpeg'}); if (e1) throw e1;
+        const chemin = moi.id + '/partenaire-tiktok-' + Date.now() + '.jpg', {error: e1} = await sb.storage.from('produits').upload(chemin, await compresser(photo, PHOTO_MINI), {contentType: 'image/jpeg'}); if (e1) throw e1;
         const {error} = await sb.rpc('vitrine_tiktok_ajouter', {p: {lien: f.get('lien'), titre: f.get('titre'), vendeur: f.get('vendeur'), prix: String(num(f.get('prix'))), commission: String(num(f.get('commission'))), stock: String(Math.round(num(f.get('stock')))), image: photoPublique(chemin)}}); if (error) { sb.storage.from('produits').remove([chemin]); throw error; }
         toast('Publié sur le site'); ouvert = true; lire();
       } catch (e) { b.disabled = false; m.replaceChildren(alerte(erreurLisible(e))); } }},
@@ -3974,13 +3975,13 @@ function formVideo(msg) {
     async function ouvrir() {
       fermerCamera();
       try {
-        etat.flux = await navigator.mediaDevices.getUserMedia({video: {facingMode: face, width: {ideal: 720}, height: {ideal: 1280}}, audio: true});
+        etat.flux = await navigator.mediaDevices.getUserMedia({video: {facingMode: face, width: {ideal: 1080}, height: {ideal: 1920}}, audio: true});
         apercu.srcObject = etat.flux; apercu.classList.toggle('miroir', face === 'user');
       } catch (e) { zone.replaceChildren(alerte('La caméra n’est pas accessible : autorisez-la dans les réglages du navigateur, ou choisissez une vidéo dans la galerie.'), h('button', {class: 'bouton bouton-ligne', type: 'button', onclick: choisir}, 'Retour')); }
     }
     function demarrer() {
       morceaux = []; const type = typeEnregistrement();
-      enreg = new MediaRecorder(etat.flux, type ? {mimeType: type, videoBitsPerSecond: 2500000} : undefined);
+      enreg = new MediaRecorder(etat.flux, type ? {mimeType: type, videoBitsPerSecond: 8000000} : undefined);
       enreg.ondataavailable = e => e.data.size && morceaux.push(e.data);
       enreg.onstop = () => {
         clearInterval(minuteur); fermerCamera();
@@ -4004,14 +4005,14 @@ function formVideo(msg) {
     let source;
     try { source = await chargerSource(etat); } catch (e) { return zone.replaceChildren(alerte(e.message), h('button', {class: 'bouton bouton-ligne', type: 'button', onclick: choisir}, 'Retour')); }
     if (etat.genre === 'video' && etat.fin == null) etat.fin = Math.min(source.video.duration || DUREE_MAX_VIDEO, DUREE_MAX_VIDEO);
-    const cv = h('canvas', {width: 360, height: 640, class: 'studio-toile'}), g = cv.getContext('2d');
+    const cv = h('canvas', {width: 540, height: 960, class: 'studio-toile'}), g = cv.getContext('2d');
     let anime = true, t0 = performance.now();
     if (source.video) { const v = source.video; v.muted = true; v.loop = false; v.currentTime = etat.debut; v.playbackRate = etat.vitesse; v.play().catch(() => {}); }
     const boucle = () => {
       if (!anime || !document.body.contains(cv)) { anime = false; source.video?.pause(); return; }
       if (window.__studioSansApercu) return; // réservé aux tests automatiques
       if (source.video) { const v = source.video; if (v.currentTime >= etat.fin || v.ended) { v.currentTime = etat.debut; v.play().catch(() => {}); } }
-      dessinerImage(g, 360, 640, source, etat, (performance.now() - t0) / 1000);
+      dessinerImage(g, 540, 960, source, etat, (performance.now() - t0) / 1000);
       setTimeout(boucle, 40); // 25 images par seconde suffisent pour l'aperçu
     };
     const outils = h('div', {class: 'studio-outil'});
@@ -4172,7 +4173,7 @@ function formVideo(msg) {
 
 function typeEnregistrement() {
   if (!window.MediaRecorder) return '';
-  return ['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4;codecs=avc1,mp4a.40.2', 'video/mp4;codecs=avc1.42E01E', 'video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'].find(t => MediaRecorder.isTypeSupported(t)) || '';
+  return ['video/mp4;codecs=avc1.640028,mp4a.40.2', 'video/mp4;codecs=avc1.4D0028,mp4a.40.2', 'video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4;codecs=avc1,mp4a.40.2', 'video/mp4;codecs=avc1.42E01E', 'video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'].find(t => MediaRecorder.isTypeSupported(t)) || '';
 }
 
 async function chargerSource(etat) {
@@ -4188,10 +4189,10 @@ async function chargerSource(etat) {
   const images = [];
   for (const f of etat.fichiers) {
     try {
-      // Réduites une fois pour toutes (1280 px au plus) : l'aperçu reste fluide même sur un petit téléphone
-      const im = await chargerImage(url(f)), e = Math.min(1, 1280 / Math.max(im.naturalWidth, im.naturalHeight));
+      // Réduites une fois pour toutes (1920 px au plus, la hauteur de la vidéo) : l'aperçu reste fluide même sur un petit téléphone
+      const im = await chargerImage(url(f)), e = Math.min(1, 1920 / Math.max(im.naturalWidth, im.naturalHeight));
       const c = document.createElement('canvas'); c.width = Math.round(im.naturalWidth * e); c.height = Math.round(im.naturalHeight * e);
-      c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); images.push(c);
+      const k = c.getContext('2d'); k.imageSmoothingQuality = 'high'; k.drawImage(im, 0, 0, c.width, c.height); images.push(c);
     } catch (e) {}
   }
   if (!images.length) throw new Error('aucune photo lisible');
@@ -4258,11 +4259,13 @@ function dessinerImage(g, W, H, source, etat, t) {
   g.restore();
 }
 
-// Fabrique la vidéo finale (720 × 1280) dans le navigateur
+// Fabrique la vidéo finale dans le navigateur : 1080 × 1920 (Full HD). 720 × 1280 si l'appareil a peu de mémoire ou si la vidéo filmée est plus petite.
+const POIDS_MAX_VIDEO = 45e6; // octets : au-delà, l'envoi serait refusé
 async function exporterVideo(source, etat, progres) {
   if (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) throw new Error('enregistrement vidéo non pris en charge par ce navigateur');
-  const W = 720, H = 1280, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
-  const g = cv.getContext('2d'), flux = cv.captureStream(30);
+  const sv = source.video, petite = navigator.deviceMemory <= 2 || (sv && sv.videoWidth && Math.max(sv.videoWidth, sv.videoHeight) <= 1280);
+  const W = petite ? 720 : 1080, H = petite ? 1280 : 1920, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const g = cv.getContext('2d'), flux = cv.captureStream(30); g.imageSmoothingQuality = 'high';
   let audio = null, musEl = null;
   const v = source.video;
   if (window.AudioContext && ((v && etat.son) || etat.musique)) {
@@ -4277,10 +4280,11 @@ async function exporterVideo(source, etat, progres) {
     } catch (e) { audio = null; musEl = null; }
   }
   const type = typeEnregistrement();
-  const rec = new MediaRecorder(flux, type ? {mimeType: type, videoBitsPerSecond: 2500000} : undefined), morceaux = [];
+  const duree = v ? (etat.fin - etat.debut) / etat.vitesse : Math.min(source.images.length * etat.parPhoto, DUREE_MAX_VIDEO);
+  const debit = Math.round(Math.min(petite ? 5e6 : 8e6, POIDS_MAX_VIDEO * 8 / Math.max(1, duree) - 2e5));
+  const rec = new MediaRecorder(flux, type ? {mimeType: type, videoBitsPerSecond: debit} : undefined), morceaux = [];
   rec.ondataavailable = e => e.data.size && morceaux.push(e.data);
   const fini = new Promise(ok => rec.onstop = ok);
-  const duree = v ? (etat.fin - etat.debut) / etat.vitesse : Math.min(source.images.length * etat.parPhoto, DUREE_MAX_VIDEO);
   if (v) { v.pause(); v.currentTime = etat.debut; await new Promise(r => { v.onseeked = r; setTimeout(r, 1500); }); v.playbackRate = etat.vitesse; }
   rec.start(500);
   if (v) await v.play().catch(() => {});
@@ -4439,13 +4443,15 @@ function listePays() {
   for (const a of L) for (const b of L) { const c = a + b; if (exclus.has(c)) continue; try { const n = noms.of(c); if (n && n !== c) res.push(n); } catch (e) {} }
   return PAYS = [...new Set(res)].sort((x, y) => x.localeCompare(y, 'fr'));
 }
-// Réduit la photo (max 1600 px, JPEG) pour qu'elle passe vite, même sur un petit réseau.
-async function compresser(fichier) {
+// Garde une photo nette (max 2048 px, JPEG) sans envoyer un fichier trop lourd. « mini » : refuse une photo trop petite, qui serait floue une fois agrandie.
+const PHOTO_MINI = 800;
+async function compresser(fichier, mini = 0) {
   const img = await createImageBitmap(fichier);
-  const r = Math.min(1, 1600 / Math.max(img.width, img.height));
+  if (Math.max(img.width, img.height) < mini) throw new Error('Photo trop petite (' + img.width + ' × ' + img.height + ') : elle serait floue. Choisissez une photo d’au moins ' + mini + ' pixels.');
+  const r = Math.min(1, 2048 / Math.max(img.width, img.height));
   const c = document.createElement('canvas'); c.width = Math.round(img.width * r); c.height = Math.round(img.height * r);
-  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-  return new Promise((ok, ko) => c.toBlob(b => b ? ok(b) : ko(new Error('Photo illisible')), 'image/jpeg', 0.85));
+  const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(img, 0, 0, c.width, c.height);
+  return new Promise((ok, ko) => c.toBlob(b => b ? ok(b) : ko(new Error('Photo illisible')), 'image/jpeg', 0.9));
 }
 function champPhoto(nom, titre, aide, iconeNom, camera, requis) {
   const apercu = h('div', {class: 'photo-apercu'}, icone(iconeNom));
@@ -6675,9 +6681,9 @@ async function vuePrive(cible) {
 const photoProfil = chemin => sb.storage.from('avatars').getPublicUrl(chemin).data.publicUrl;
 async function changerPhoto(f) {
   const bitmap = await createImageBitmap(f);
-  const c = Math.min(bitmap.width, bitmap.height), cv = document.createElement('canvas'); cv.width = cv.height = 512;
-  cv.getContext('2d').drawImage(bitmap, (bitmap.width - c) / 2, (bitmap.height - c) / 2, c, c, 0, 0, 512, 512);
-  const blob = await new Promise(r => cv.toBlob(r, 'image/jpeg', .86));
+  const c = Math.min(bitmap.width, bitmap.height), cv = document.createElement('canvas'); cv.width = cv.height = 800;
+  cv.getContext('2d').drawImage(bitmap, (bitmap.width - c) / 2, (bitmap.height - c) / 2, c, c, 0, 0, 800, 800);
+  const blob = await new Promise(r => cv.toBlob(r, 'image/jpeg', .9));
   const chemin = moi.id + '/photo-' + Date.now() + '.jpg';
   const {error: eu} = await sb.storage.from('avatars').upload(chemin, blob, {contentType: 'image/jpeg', upsert: true});
   if (eu) throw eu;
@@ -6786,19 +6792,25 @@ async function vueCollaborations() {
 async function vueControleTV() {
   if (moi.role !== 'fondateur') { location.replace('#profil'); return; }
   let ici = 'en_verification', cherche = ''; const nb = h('div', {class: 'controle-chiffres'}), liste = h('div', {class: 'pile'}), nav = h('nav', {class: 'liens-onglets controle', 'aria-label': 'Contrôle'});
-  pageRegl('Contrôle de la TV', nb, nav, h('input', {type: 'search', placeholder: 'Chercher un titre ou un membre', 'aria-label': 'Chercher', oninput: e => { cherche = e.currentTarget.value.trim().toLowerCase(); peindre(); }}), liste, h('a', {class: 'bouton', href: ancreRubrique('Surveillance des membres')}, 'Tous les comptes des membres'));
-  let vids = [], coms = [];
+  pageRegl('Contrôle de la TV', nb, h('div', {class: 'actions'}, h('a', {class: 'bouton bouton-plein', href: '#tv/publier'}, iconePro('plus'), 'Publier une vidéo'), h('a', {class: 'bouton', href: '#profil/videos'}, 'Mes vidéos')), nav, h('input', {type: 'search', placeholder: 'Chercher un titre ou un membre', 'aria-label': 'Chercher', oninput: e => { cherche = e.currentTarget.value.trim().toLowerCase(); peindre(); }}), liste, h('a', {class: 'bouton', href: ancreRubrique('Surveillance des membres')}, 'Tous les comptes des membres'));
+  let vids = [], coms = [], robots = [], cachees = new Set();
+  // Les vidéos faites toutes seules (journal, produits, publicités) : le fondateur les cache ou les remet
+  const cacherRobot = async (v, oui) => { const {error} = oui ? await sb.from('tv_ia_cachees').insert({video: v.id}) : await sb.from('tv_ia_cachees').delete().eq('video', v.id); if (error) return toast(erreurLisible(error)); oui ? cachees.add(v.id) : cachees.delete(v.id); toast(oui ? 'Vidéo cachée' : 'Vidéo en ligne'); peindre(); };
+  const GENRES_ROBOT = {journal: 'Journal', maison: 'Notre publicité', produit: 'Produit', affilie: 'Produit partenaire'};
+  const carteRobot = v => h('div', {class: 'tv-gerer'}, h('video', {src: v.video, poster: v.image, controls: true, playsinline: true, preload: 'none'}), h('div', {}, h('strong', {}, v.titre), h('span', {class: 'meta'}, (GENRES_ROBOT[v.type] || 'Vidéo') + ' · ' + String(v.langue || '').toUpperCase() + ' · ' + date(v.cree)), h('span', {class: 'meta'}, cachees.has(v.id) ? 'Cachée' : 'En ligne')),
+    h('div', {class: 'actions'}, h('button', {type: 'button', class: 'bouton bouton-petit' + (cachees.has(v.id) ? ' bouton-plein' : ''), onclick: () => cacherRobot(v, !cachees.has(v.id))}, cachees.has(v.id) ? 'Remettre en ligne' : 'Cacher')));
   const changer = async (v, statut) => { const {error} = await sb.from('videos').update({statut}).eq('id', v.id); if (error) return toast(erreurLisible(error)); v.statut = statut; toast(statut === 'publie' ? 'Vidéo en ligne' : 'Vidéo cachée'); peindre(); };
   const carte = v => h('div', {class: 'tv-gerer'}, h('video', {src: videoPublique(v.chemin) + '#t=0.5', controls: v.statut !== 'publie', playsinline: true, preload: 'metadata'}), h('div', {}, h('strong', {}, v.titre), h('a', {class: 'meta', href: '#tv/' + v.auteur_id}, v.auteur_affiche || 'Membre'), h('span', {class: 'meta'}, date(v.cree_le) + ' · ' + compteTV(v.nb_vues) + ' vues'), v.legende ? h('p', {}, v.legende) : null),
     h('div', {class: 'actions'}, v.statut !== 'publie' ? h('button', {type: 'button', class: 'bouton bouton-petit bouton-plein', onclick: () => changer(v, 'publie')}, v.statut === 'retire' ? 'Remettre en ligne' : 'Publier') : null, v.statut !== 'retire' ? h('button', {type: 'button', class: 'bouton bouton-petit', onclick: () => changer(v, 'retire')}, v.statut === 'publie' ? 'Cacher' : 'Refuser') : null, v.auteur_id !== moi.id ? h('button', {type: 'button', class: 'bouton bouton-petit tv-danger', onclick: () => suspendreMembre(v.auteur_id, v.auteur_affiche)}, 'Suspendre le compte') : null));
   const ligneCom = c => h('div', {class: 'tv-reglage'}, h('span', {}, h('strong', {}, c.auteur_affiche || 'Membre'), h('small', {}, date(c.cree_le)), h('span', {}, c.texte)), h('button', {type: 'button', class: 'bouton bouton-petit', onclick: async () => { const {error} = await sb.from('commentaires').delete().eq('id', c.id); if (error) return toast(erreurLisible(error)); coms = coms.filter(x => x !== c); toast('Commentaire effacé'); peindre(); }}, 'Effacer'));
   function peindre() {
-    const n = s => vids.filter(v => v.statut === s).length, L = [['en_verification', 'À vérifier', n('en_verification')], ['publie', 'En ligne', n('publie')], ['retire', 'Cachées', n('retire')], ['commentaires', 'Commentaires', coms.length]];
+    const n = s => vids.filter(v => v.statut === s).length, L = [['en_verification', 'À vérifier', n('en_verification')], ['publie', 'En ligne', n('publie')], ['retire', 'Cachées', n('retire')], ['robots', 'Vidéos des robots', robots.length], ['commentaires', 'Commentaires', coms.length]];
     nav.replaceChildren(...L.map(([k, t, x]) => h('button', {type: 'button', 'aria-pressed': String(k === ici), onclick: () => { ici = k; peindre(); }}, t, ' ', h('b', {}, x))));
-    const ok = x => !cherche || ((x.titre || '') + ' ' + (x.texte || '') + ' ' + (x.auteur_affiche || '')).toLowerCase().includes(cherche), l = ici === 'commentaires' ? coms.filter(ok) : vids.filter(v => v.statut === ici && ok(v));
-    liste.replaceChildren(...(l.length ? ici === 'commentaires' ? [h('div', {class: 'liste-suivi'}, l.map(ligneCom))] : l.map(carte) : [vide('Rien ici', cherche ? 'Essayez un autre mot.' : ici === 'en_verification' ? 'Aucune vidéo n’attend votre accord.' : 'La liste est vide.')]));
+    const ok = x => !cherche || ((x.titre || '') + ' ' + (x.texte || '') + ' ' + (x.auteur_affiche || '')).toLowerCase().includes(cherche), l = ici === 'commentaires' ? coms.filter(ok) : ici === 'robots' ? robots.filter(ok) : vids.filter(v => v.statut === ici && ok(v));
+    liste.replaceChildren(...(l.length ? ici === 'commentaires' ? [h('div', {class: 'liste-suivi'}, l.map(ligneCom))] : l.map(ici === 'robots' ? carteRobot : carte) : [vide('Rien ici', cherche ? 'Essayez un autre mot.' : ici === 'en_verification' ? 'Aucune vidéo n’attend votre accord.' : 'La liste est vide.')]));
   }
-  const [a, b] = await Promise.all([sb.from('videos').select('*').order('cree_le', {ascending: false}).limit(300), sb.from('commentaires').select('*').order('cree_le', {ascending: false}).limit(100)]);
+  const [a, b, r, m] = await Promise.all([sb.from('videos').select('*').order('cree_le', {ascending: false}).limit(300), sb.from('commentaires').select('*').order('cree_le', {ascending: false}).limit(100), videosIA(), sb.from('tv_ia_cachees').select('video')]);
+  robots = r.filter(e => e.voix); cachees = new Set((m.data || []).map(x => x.video));
   if (a.error || b.error) return liste.replaceChildren(alerte(erreurLisible(a.error || b.error))); vids = a.data || []; coms = (b.data || []).filter(c => c.video_id); peindre();
 }
 async function suspendreMembre(id, nom) {
