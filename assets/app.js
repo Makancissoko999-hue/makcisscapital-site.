@@ -288,7 +288,19 @@ function retourAchat() {
     location.replace(r.ou); return true;
   } catch (e) { return false; }
 }
+// Aperçu fondateur : voir chaque espace métier sans s'y connecter. Données vides, ne touche jamais aux vrais comptes.
+function apercuEspace(role) {
+  const M = {acheteur: {role: 'client'}, vendeur: {role: 'vendeur'}, livreur: {role: 'livreur'},
+    fournisseur: {role: 'vendeur', type_compte: 'fournisseur'}, usine: {role: 'vendeur', type_compte: 'usine'},
+    partenaire: {role: 'vendeur', type_compte: 'partenaire'}};
+  const base = M[role] || M.acheteur;
+  moi = {id: 'apercu-00000000-0000-0000-0000-000000000000', nom: 'Aperçu', statut: 'actif', role: base.role, type_compte: base.type_compte || null, apercu: true};
+  document.body.classList.add('mode-apercu');
+  afficher();
+}
 async function demarrer() {
+  const apr = new URLSearchParams(location.search).get('apercu');
+  if (apr) return apercuEspace(apr);
   const {data: {session}} = await sb.auth.getSession();
   if (location.hash.startsWith('#exemple/')) {
     if (session && !moi) { const {data} = await sb.from('profils').select('*').eq('id', session.user.id).single(); moi = data; }
@@ -384,8 +396,25 @@ function afficher() {
   if (vue === 'exemple') return vueExemple(id);
   if ((PAS_ICI[espace()] || []).includes(vue)) { history.replaceState(null, '', '#' + maison); return afficher(); }
   if (moi.role !== 'fondateur' && moi.statut !== 'actif' && !['profil', 'notifications'].includes(vue) && !(moi.statut === 'a_verifier' && ['outils', 'catalogue', 'offre', 'produit', 'tv', 'vendeur'].includes(vue))) return vueVerification();
-  const vues = {outils: vueOutils, accueil: vueAccueil, assistance: vueAssistance, vendeur: vueVendeur, panier: vuePanier, demandes: vueDemandes, notifications: vueNotifications, catalogue: vueCatalogue, stock: vueStock, offre: vueOffre, produit: vueProduit, commandes: vueCommandes, messages: vueMessages, conversation: vueConversation, vendre: vueVendre, prive: vuePrive, profil: vueProfil, argent: vueArgent, portefeuille: vuePortefeuille, tv: vueTV, son: vueSon, affaires: vueAffaires, studio: vueStudio, createurs: vueCreateurs, piece: vueVerification};
+  const vues = {outils: vueOutils, accueil: vueAccueil, assistance: vueAssistance, vendeur: vueVendeur, panier: vuePanier, demandes: vueDemandes, notifications: vueNotifications, catalogue: vueCatalogue, stock: vueStock, offre: vueOffre, produit: vueProduit, commandes: vueCommandes, messages: vueMessages, conversation: vueConversation, vendre: vueVendre, prive: vuePrive, profil: vueProfil, argent: vueArgent, portefeuille: vuePortefeuille, tv: vueTV, son: vueSon, affaires: vueAffaires, studio: vueStudio, createurs: vueCreateurs, piece: vueVerification, apercu: vueApercu};
   (vues[vue] || vueCatalogue)(id);
+}
+
+// Poste de contrôle du fondateur : chaque métier en téléphone + ordinateur, cliquable, sans données réelles.
+function vueApercu(role) {
+  const ROLESAP = [['acheteur', 'Acheteur', 'sac'], ['vendeur', 'Vendeur', 'boutique'], ['livreur', 'Livreur', 'scooter'], ['fournisseur', 'Fournisseur', 'boite'], ['usine', 'Usine', 'usine'], ['partenaire', 'Collaborateur', 'accord']];
+  const r = ROLESAP.some(x => x[0] === role) ? role : 'acheteur';
+  const src = 'app.html?apercu=' + r + (r === 'acheteur' ? '' : '#accueil');
+  const choix = h('div', {class: 'apercu-choix', style: 'display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 18px'},
+    ROLESAP.map(([id, nom, ico]) => h('a', {class: 'bouton bouton-petit' + (id === r ? ' bouton-plein' : ''), href: '#apercu/' + id}, iconePro(ico), nom)));
+  const cadre = (titre, flex, w) => h('div', {style: 'background:#fff;border:1px solid rgba(0,0,0,.12);border-radius:16px;overflow:hidden;flex:' + flex},
+    h('div', {style: 'padding:8px 12px;font-weight:600;border-bottom:1px solid rgba(0,0,0,.08)'}, titre),
+    h('iframe', {src, title: titre, loading: 'lazy', style: 'display:block;border:0;background:#fff;height:720px;width:' + (w || '100%')}));
+  coque('apercu', [
+    h('div', {class: 'titre-vue'}, h('h1', {}, 'Aperçu des espaces'),
+      h('p', {class: 'meta'}, 'Voyez chaque métier comme lui le voit — téléphone et ordinateur. Cliquez dans les cadres pour naviguer. Rien n’est modifié chez les vrais membres (données vides).')),
+    choix,
+    h('div', {style: 'display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start'}, cadre('📱 Téléphone', '0 0 390px', '390px'), cadre('💻 Ordinateur', '1 1 960px'))]);
 }
 
 // ---------- Accueil de chaque espace : ce qui compte pour CE membre, avec de vrais chiffres ----------
@@ -5975,7 +6004,7 @@ const PAGES_PRIVE = [
     ['les-reglages', 'Réglages', 'L’IA, les envois et le savoir des agents.', ['Envois et budget de l’IA', 'IA générative', 'Académie', 'Atelier de construction']]]]];
 // Les écrans qui existent hors de l'espace privé gardent aussi une place fixe
 const ECRANS_PRIVE = {'mes-produits': [['Voir le marché', 'catalogue', 'sac'], ['Prix du marché', 'catalogue/infos', 'etiquette'], ['Mon stock', 'stock', 'boite'], ['Ma boutique', 'vendeur', 'boutique']], publications: [['MAKCISS TV', 'tv', 'ecran']], questions: [['Messages', 'messages', 'bulle']],
-  gains: [['Commandes', 'commandes', 'colis'], ['Portefeuille', 'portefeuille', 'billet']], 'les-reglages': [['Mon profil', 'profil', 'personne'], ['Mes outils', 'outils', 'engrenage']]};
+  gains: [['Commandes', 'commandes', 'colis'], ['Portefeuille', 'portefeuille', 'billet']], 'les-reglages': [['Aperçu des espaces', 'apercu', 'oeil'], ['Mon profil', 'profil', 'personne'], ['Mes outils', 'outils', 'engrenage']]};
 // Les mots que l'on tape quand on ne connaît pas le nom exact de la rubrique
 const MOTS_RUBRIQUES = {'Bouclier contre les attaques': 'sécurité pirate attaque couper bloquer niveau protection', 'Surveillance des membres': 'points suspendre installer faute compte potentiel', 'École des agents': 'élèves apprendre examen note niveau', 'Mes portes': 'fermer ouvrir inscription accueillir membres fermeture', 'Mon entreprise': 'facture devis société document logo', 'Mes finances': 'gagné revenu commission bilan', 'Caisse : tout ce qui passe': 'commande paiement encaisser facture', 'Carte, Apple Pay et Google Pay': 'stripe bancaire paiement', 'Argent': 'iban paypal bizum commission paiement',
   'Centre des revenus (sans stock)': 'awin temu tradedoubler travelpayouts printful amazon aliexpress ebay affiliation catalogue', 'Mes plateformes': 'awin temu tradedoubler amazon affiliation', 'Mes réseaux : Facebook et Instagram': 'telegram réseau page', 'Ma vitrine TikTok sur le site': 'lien produit boutique',
