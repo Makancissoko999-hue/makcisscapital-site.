@@ -19,8 +19,7 @@
    "video": "tv/essais/n02-fr.mp4",
    "image": "tv/essais/n02-fr.jpg",
    "refus": [
-    "La photo est trop petite.",
-    "Il manque le lien direct du produit."
+    "Le produit n’est plus en vente."
    ],
    "prete": false
   },
@@ -43,8 +42,7 @@
    "video": "tv/essais/n02-es.mp4",
    "image": "tv/essais/n02-es.jpg",
    "refus": [
-    "La photo est trop petite.",
-    "Il manque le lien direct du produit."
+    "Le produit n’est plus en vente."
    ],
    "prete": false
   },
@@ -67,8 +65,7 @@
    "video": "tv/essais/n04-es.mp4",
    "image": "tv/essais/n04-es.jpg",
    "refus": [
-    "La photo est trop petite.",
-    "Il manque le lien direct du produit."
+    "Le produit n’est plus en vente."
    ],
    "prete": false
   },
@@ -91,8 +88,7 @@
    "video": "tv/essais/n05-es.mp4",
    "image": "tv/essais/n05-es.jpg",
    "refus": [
-    "La photo est trop petite.",
-    "Il manque le lien direct du produit."
+    "Le produit n’est plus en vente."
    ],
    "prete": false
   }
