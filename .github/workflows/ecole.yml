@@ -28,12 +28,12 @@ jobs:
   ecole:
     runs-on: ubuntu-24.04
     timeout-minutes: 180
-    # Dix salles de classe en même temps : cinq fois plus d'étude (gratuit, dépôt public ; GitHub autorise 20 jobs en parallèle).
+    # Dix-huit salles de classe en même temps : le maximum raisonnable (GitHub autorise 20 jobs en parallèle ; on garde une marge + le job "suite").
     # La distribution des tâches est protégée par un verrou côté base : aucune collision entre salles.
     strategy:
       fail-fast: false
       matrix:
-        salle: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+        salle: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18]
     steps:
       - name: Arrêt d'urgence ?
         id: marche
