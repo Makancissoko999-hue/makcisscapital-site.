@@ -1,0 +1,103 @@
+// Agent Annonceur affiliés : pour chaque produit affilié publié, l'IA écrit une vraie publicité
+// (TikTok/Instagram, Facebook, WhatsApp, hashtags) à partir des VRAIES informations du produit, avec le
+// lien de commission, et la dépose dans « Textes prêts à poster » (prive_brouillons_pub). Le fondateur
+// copie, publie et valide lui-même : RIEN n'est posté automatiquement, rien n'est dépensé, personne n'est contacté.
+// Appelé par GitHub seulement (identité OIDC signée : dépôt, branche et fichier exacts).
+import { createClient } from "npm:@supabase/supabase-js@2";
+import { createRemoteJWKSet, jwtVerify } from "npm:jose@5";
+
+const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
+const CLES = createRemoteJWKSet(new URL("https://token.actions.githubusercontent.com/.well-known/jwks"));
+const DEPOT = "Makancissoko999-hue/makcisscapital-site.";
+const CF_COMPTE = Deno.env.get("CLOUDFLARE_ACCOUNT_ID") ?? "";
+const CF_JETON = Deno.env.get("CLOUDFLARE_API_TOKEN") ?? "";
+const CF = Boolean(CF_COMPTE && CF_JETON);
+const CLE_TEXTE = Deno.env.get("ANTHROPIC_API_KEY") ?? "";
+const PAR_TOUR = 4; // peu par passage : on reste dans la partie gratuite de l'IA
+type O = Record<string, any>;
+
+async function verifie(j: string | null): Promise<boolean> {
+  if (!j) return false;
+  try {
+    const { payload: p } = await jwtVerify(j, CLES, { issuer: "https://token.actions.githubusercontent.com", audience: "makciss-annonceur-affilies" });
+    return p.repository === DEPOT && p.ref === "refs/heads/main" &&
+      p.job_workflow_ref === DEPOT + "/.github/workflows/annonceur-affilies.yml@refs/heads/main" &&
+      ["schedule", "workflow_dispatch"].includes(String(p.event_name));
+  } catch { return false; }
+}
+async function cloudflare(modele: string, entree: unknown): Promise<O> {
+  const r = await fetch(`https://api.cloudflare.com/client/v4/accounts/${CF_COMPTE}/ai/run/${modele}`, {
+    method: "POST", headers: { Authorization: "Bearer " + CF_JETON, "Content-Type": "application/json" },
+    body: JSON.stringify(entree), signal: AbortSignal.timeout(90000),
+  });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok || d.success === false) throw new Error("IA Cloudflare : " + r.status + " " + JSON.stringify(d.errors ?? "").slice(0, 120));
+  return d.result ?? {};
+}
+async function redacteur(systeme: string, demande: string, max = 1200): Promise<string> {
+  if (CF) {
+    const res = await cloudflare("@cf/meta/llama-3.1-8b-instruct", { messages: [{ role: "system", content: systeme }, { role: "user", content: demande }], max_tokens: Math.min(max, 1024) });
+    return String(res.response ?? "").trim();
+  }
+  const r = await fetch("https://api.anthropic.com/v1/messages", {
+    method: "POST",
+    headers: { "x-api-key": CLE_TEXTE, "anthropic-version": "2023-06-01", "content-type": "application/json" },
+    body: JSON.stringify({ model: "claude-sonnet-5-5", max_tokens: max, system: systeme, messages: [{ role: "user", content: demande }] }),
+    signal: AbortSignal.timeout(60000),
+  });
+  if (!r.ok) throw new Error("Service de textes : " + r.status);
+  const d = await r.json();
+  return (d.content ?? []).map((c: { text?: string }) => c.text ?? "").join("").trim();
+}
+const SYSTEME =
+  "Tu es le rédacteur publicitaire de MAKCISS CAPITAL. Tu écris la publicité d'un produit PARTENAIRE : le client achète chez le partenaire " +
+  "et MAKCISS peut toucher une commission. Tes textes sont courts, vivants et honnêtes : jamais de promesse ni de prix qui ne sont pas dans la fiche, " +
+  "jamais de faux avis. Écris en français. Réponds UNIQUEMENT en JSON valide.";
+
+Deno.serve(async (req) => {
+  if (req.method !== "POST") return new Response("Méthode refusée", { status: 405 });
+  if (!(await verifie(req.headers.get("x-github-identite")))) return new Response("Refusé", { status: 401 });
+  if (!CF && !CLE_TEXTE) return Response.json({ arret: "IA non branchée" });
+  try {
+    const { data: ok } = await sb.rpc("agents_autorises");
+    if (ok !== true) return Response.json({ arret: true });
+
+    // Produits affiliés publiés qui n'ont pas encore de texte écrit par l'IA
+    const { data: prods } = await sb.from("produits_partenaires")
+      .select("titre, description, prix, devise, lien, image, partenaire_nom, categorie, pays")
+      .eq("statut", "publie").not("lien", "is", null).limit(80);
+    if (!prods?.length) return Response.json({ rien: "aucun produit affilié publié" });
+
+    const { data: dejaIa } = await sb.from("prive_brouillons_pub").select("texte").is("produit_id", null).eq("source", "ia").eq("statut", "a_publier");
+    const faits = new Set((dejaIa ?? []).map((b: O) => String(b.texte)));
+    const aFaire = prods.filter((p: O) => p.lien && ![...faits].some((t) => t.includes(p.lien))).slice(0, PAR_TOUR);
+    if (!aFaire.length) return Response.json({ rien: "tout est déjà rédigé par l'IA" });
+
+    let ecrits = 0;
+    const pannes: string[] = [];
+    for (const p of aFaire) {
+      try {
+        const prix = p.prix != null ? `${p.prix} ${p.devise ?? "EUR"}` : "voir chez le partenaire";
+        const fiche = `Produit : ${p.titre}\nDescription : ${(p.description ?? "").slice(0, 500)}\nPrix : ${prix}\nPartenaire : ${p.partenaire_nom ?? "partenaire"}\nCatégorie : ${p.categorie ?? ""}\nPays : ${(p.pays ?? []).join(", ")}`;
+        const brut = await redacteur(SYSTEME,
+          `Écris la publicité de ce produit partenaire :\n${fiche}\n\nRéponds en JSON : {"tiktok": "texte TikTok/Instagram avec emojis, accroche forte, 3 à 5 lignes", "facebook": "texte Facebook un peu plus complet", "whatsapp": "message WhatsApp court", "hashtags": "8 hashtags séparés par des espaces, ciblés (voyage si c'est une eSIM)"}`,
+          1200);
+        const json = JSON.parse(brut.slice(brut.indexOf("{"), brut.lastIndexOf("}") + 1)) as O;
+        const texte = String(json.tiktok ?? "").trim() + "\n\n" +
+          "Commander ici : " + p.lien + "\n\n" +
+          String(json.hashtags ?? "").trim() + "\n\n" +
+          "Publicité · lien partenaire (" + (p.partenaire_nom ?? "partenaire") + ")\n" +
+          "Visuel à joindre : " + (p.image ?? "(aucune image)");
+        // Remplace l'ancien brouillon « manuel » de ce produit, s'il y en a un
+        const { data: vieux } = await sb.from("prive_brouillons_pub").select("id, texte").is("produit_id", null).eq("statut", "a_publier");
+        const aEffacer = (vieux ?? []).filter((b: O) => String(b.texte).includes(p.lien)).map((b: O) => b.id);
+        if (aEffacer.length) await sb.from("prive_brouillons_pub").delete().in("id", aEffacer);
+        const { error } = await sb.from("prive_brouillons_pub").insert({ produit_id: null, plateforme: "TikTok · Instagram · Facebook · WhatsApp", texte, source: "ia" });
+        if (error) { pannes.push(p.titre + " : " + error.message); continue; }
+        ecrits++;
+      } catch (e) { pannes.push((p.titre ?? "?") + " : " + String((e as Error).message).slice(0, 100)); }
+    }
+    if (pannes.length) await sb.rpc("alerter", { p_agent: "annonceur-affilies", p_gravite: "attention", p_titre: "Annonceur affiliés : " + pannes.length + " texte(s) en échec", p_detail: pannes.join(" · ").slice(0, 900), p_type: "annonces", p_id: null, p_empreinte: "annonceur-affilies-" + new Date().toISOString().slice(0, 10) }).catch(() => {});
+    return Response.json({ ecrits, restants: prods.length - faits.size - ecrits, pannes: pannes.length });
+  } catch (e) { console.error("annonceur-affilies", (e as Error).message.slice(0, 150)); return new Response("Erreur", { status: 500 }); }
+});

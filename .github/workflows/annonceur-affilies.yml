@@ -1,0 +1,27 @@
+name: Agent Annonceur affiliés (textes de pub IA)
+
+# Chaque jour, l'IA écrit la publicité de quelques produits affiliés et la dépose dans « Textes prêts à poster ».
+# Rien n'est publié automatiquement : le fondateur copie, poste et valide lui-même.
+on:
+  schedule:
+    - cron: "20 9 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: annonceur-affilies
+  cancel-in-progress: false
+
+jobs:
+  rediger:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Rédiger les pubs des produits affiliés
+        run: |
+          jeton=$(curl -fsS -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=makciss-annonceur-affilies" | jq -r .value)
+          echo "::add-mask::$jeton"
+          curl -sS --fail-with-body --max-time 300 -X POST -H "x-github-identite: $jeton" https://enwpmycfpbuavyvihiov.supabase.co/functions/v1/annonceur-affilies
