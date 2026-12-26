@@ -38,7 +38,8 @@ jobs:
         if: steps.marche.outputs.oui == '1'
       - name: Remplir la bibliothèque (Wikipédia, résilient — une seule salle)
         if: steps.marche.outputs.oui == '1' && matrix.salle == 1
-        run: node scripts/bibliotheque.mjs || echo "Bibliothèque : sautée cette fois (sans bloquer la classe)"
+        run: |
+          node scripts/bibliotheque.mjs || echo "Bibliotheque sautee cette fois (sans bloquer la classe)"
       - uses: actions/cache@v4
         if: steps.marche.outputs.oui == '1'
         id: ia
