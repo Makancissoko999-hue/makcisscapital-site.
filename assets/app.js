@@ -7,7 +7,9 @@ const racine = document.getElementById('app');
 const FORM = 'contact.html';
 const CATEGORIES = ['Agroalimentaire', 'Agriculture et matières premières', 'Textile et mode', 'Électronique', 'Matériaux de construction', 'Machines et équipements', 'Cosmétiques et beauté', 'Automobile et pièces', 'Maison et mobilier', 'Autre'];
 const DEVISES = ['EUR', 'XOF', 'USD', 'GBP', 'CNY', 'XAF'];
-const ROLES = {client: 'Client', vendeur: 'Vendeur', livreur: 'Livreur', fondateur: 'Fondateur'};
+const ROLES = {client: 'Client', vendeur: 'Vendeur', livreur: 'Livreur', fondateur: 'Fondateur', fournisseur: 'Fournisseur', usine: 'Usine', partenaire: 'Collaborateur'};
+// Le bon nom du rôle, selon role ET type_compte (même logique que espace()) : un fournisseur/usine/collaborateur n'est pas « Vendeur ».
+const libelleRole = m => !m ? '' : m.role === 'fondateur' ? ROLES.fondateur : (['fournisseur', 'usine', 'partenaire'].includes(m.type_compte) ? ROLES[m.type_compte] : ROLES[m.role]) || ROLES.client;
 const ETAPES_SUIVI = {commandee: 'Commande passée', acceptee: 'Paiement reçu par le vendeur', refusee: 'Refusée par le vendeur', annulee: 'Annulée', livreur: 'Livreur désigné', telephone_confirme: 'Téléphone du client confirmé', pris_en_charge: 'Colis parti', en_route: 'En route', position: 'Position du livreur', arrive_ville: 'Arrivé dans votre ville', tentative: 'Tentative de livraison (absent)', incident: 'Souci signalé', livree: 'Livré'};
 // Où en est l'argent d'une commande : null (rien), 'declare' (le client dit avoir payé), 'confirme' (le vendeur l'a reçu)
 const paieCmd = c => { const l = (c.paiements || []).map(p => p.statut); return l.includes('confirme') ? 'confirme' : l.includes('declare') ? 'declare' : null; };
@@ -3698,7 +3700,7 @@ function centreControle() {
   }
   const carteMembre = m => h('article', {class: 'carte cc-carte'},
     h('div', {class: 'ligne'}, h('strong', {}, m.entreprise || m.nom || '—'), h('span', {class: 'etat etat-' + (m.statut === 'actif' ? 'ok' : m.statut === 'suspendu' ? 'refus' : 'attente')}, STATUT_CPT[m.statut] || m.statut)),
-    h('p', {class: 'meta'}, [ROLES[m.role] || m.role, m.entreprise ? m.nom : null, m.ville, m.pays].filter(Boolean).join(' · ')),
+    h('p', {class: 'meta'}, [libelleRole(m), m.entreprise ? m.nom : null, m.ville, m.pays].filter(Boolean).join(' · ')),
     h('p', {class: 'meta'}, [m.email, m.telephone].filter(Boolean).join(' · ')),
     h('p', {class: 'meta'}, 'Inscrit le ' + date(m.cree_le) + ' · dernière connexion ' + date(m.derniere_connexion) + ' · ' + m.produits + ' produit(s) · ' + m.ventes + ' vente(s) · ' + m.achats + ' achat(s) · ' + m.invites + ' invité(s)'),
     m.role === 'fondateur' ? null : h('div', {class: 'boutons'}, wa(m.telephone), m.email ? h('a', {class: 'bouton bouton-petit bouton-ligne', href: 'mailto:' + m.email}, 'Email') : null,
@@ -4320,7 +4322,7 @@ async function blocInviter(bloc) {
       }}, navigator.share ? 'Partager…' : 'Copier'), etat),
     h('h3', {style: 'margin-top:1rem;font-size:1rem'}, 'Mes invités'), liste));
   const {data} = await sb.rpc('mes_invites');
-  liste.replaceChildren(...(data && data.length ? data.map(i => h('div', {class: 'ligne'}, h('span', {}, i.nom + ' · ' + (ROLES[i.role] || i.role)), h('span', {class: 'etat ' + (i.verifie ? 'etat-service' : 'etat-construction')}, i.verifie ? 'Vérifié' : 'En vérification')))
+  liste.replaceChildren(...(data && data.length ? data.map(i => h('div', {class: 'ligne'}, h('span', {}, i.nom + ' · ' + libelleRole(i)), h('span', {class: 'etat ' + (i.verifie ? 'etat-service' : 'etat-construction')}, i.verifie ? 'Vérifié' : 'En vérification')))
     : [h('p', {class: 'meta'}, 'Personne pour l’instant. Envoyez votre lien à 5 personnes de confiance pour commencer.')]));
 }
 
@@ -6387,7 +6389,7 @@ async function vuePrive(cible) {
   sb.rpc('meilleurs_ambassadeurs').then(({data, error}) => ambassadeurs.replaceChildren(error ? alerte(error.message) : !data || !data.length
     ? h('p', {class: 'meta'}, 'Personne n’a encore fait venir de membre avec son lien. Chaque membre trouve son lien dans Profil > Inviter.')
     : h('div', {class: 'carte defile'}, h('table', {class: 'tableau'}, h('thead', {}, h('tr', {}, ['Membre', 'Rôle', 'Invités', 'Vérifiés'].map(t => h('th', {}, t)))),
-        h('tbody', {}, data.map(a => h('tr', {}, h('td', {}, a.nom || '—'), h('td', {}, ROLES[a.role] || a.role), h('td', {}, a.invites), h('td', {}, a.verifies))))))));
+        h('tbody', {}, data.map(a => h('tr', {}, h('td', {}, a.nom || '—'), h('td', {}, libelleRole(a)), h('td', {}, a.invites), h('td', {}, a.verifies))))))));
   // Identités
   const [{data: vs, error: ev}, {data: sans}] = await Promise.all([
     sb.from('verifications').select('*, profil:profils!verifications_profil_id_fkey(nom, role, telephone, pays, ville, entreprise)').eq('statut', 'en_attente').order('cree_le'),
@@ -6412,7 +6414,7 @@ async function vuePrive(cible) {
         relirePrive();
       }
       return h('article', {class: 'carte'},
-        h('div', {class: 'ligne'}, h('h3', {}, v.profil.nom || 'Sans nom'), h('span', {class: 'etat etat-construction'}, ROLES[v.profil.role])),
+        h('div', {class: 'ligne'}, h('h3', {}, v.profil.nom || 'Sans nom'), h('span', {class: 'etat etat-construction'}, libelleRole(v.profil)),
         h('p', {class: 'meta'}, NOM_DOC[v.type_document] + ' · ' + v.pays + ' · nom sur la pièce : ' + v.nom_document + (nes && nes[v.profil_id] ? ' · né(e) le ' + new Date(nes[v.profil_id]).toLocaleDateString(LOC) : '')),
         h('p', {class: 'meta'}, [v.profil.telephone, v.profil.ville, v.profil.pays, v.profil.entreprise].filter(Boolean).join(' · ') + ' · envoyé le ' + date(v.cree_le)),
         h('div', {class: 'photos-controle'}, [['recto', 'Devant'], ['verso', 'Dos'], ['selfie', 'Selfie']].filter(([k]) => v[k]).map(([k, l]) =>
