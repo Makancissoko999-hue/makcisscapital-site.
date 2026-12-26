@@ -2,9 +2,16 @@
 // La base corrige. Ce programme ne connaît jamais les bonnes réponses pendant l'examen.
 const BASE = "https://enwpmycfpbuavyvihiov.supabase.co/functions/v1/ecole", IA = "http://127.0.0.1:8080/v1/chat/completions", debut = Date.now(), LIMITE = Number(process.env.MINUTES || 150) * 60000;
 async function identite() { const r = await fetch(process.env.ACTIONS_ID_TOKEN_REQUEST_URL + "&audience=makciss-ecole", { headers: { Authorization: "Bearer " + process.env.ACTIONS_ID_TOKEN_REQUEST_TOKEN } }); return (await r.json()).value; }
-async function base(corps) {
-  const r = await fetch(BASE, { method: "POST", headers: { "Content-Type": "application/json", "x-github-identite": await identite() }, body: JSON.stringify(corps), signal: AbortSignal.timeout(60000) });
-  if (!r.ok) throw new Error("base " + r.status + " " + (await r.text()).slice(0, 200)); return (await r.json()).donnee;
+async function base(corps) { // la porte peut broncher une seconde (redéploiement) : on réessaie avant d'abandonner
+  let dernier;
+  for (let essai = 0; essai < 3; essai++) {
+    try {
+      const r = await fetch(BASE, { method: "POST", headers: { "Content-Type": "application/json", "x-github-identite": await identite() }, body: JSON.stringify(corps), signal: AbortSignal.timeout(60000) });
+      if (!r.ok) throw new Error("base " + r.status + " " + (await r.text()).slice(0, 200));
+      return (await r.json()).donnee;
+    } catch (e) { dernier = e; if (essai < 2) await new Promise((s) => setTimeout(s, 3000 * (essai + 1))); }
+  }
+  throw dernier;
 }
 async function penser(systeme, demande, max, schema) {
   const r = await fetch(IA, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: [{ role: "system", content: systeme }, { role: "user", content: demande }], max_tokens: max, temperature: 0.2, response_format: { type: "json_schema", json_schema: { name: "r", schema } } }), signal: AbortSignal.timeout(900000) });
@@ -35,7 +42,9 @@ async function eleve(t) {
 }
 let faits = 0, pannes = 0;
 while (Date.now() - debut < LIMITE && pannes < 4) {
-  const t = await base({ action: "prendre" }); if (!t || t.genre === "fini" || t.genre === "repos") { console.log("Fin :", t?.genre); break; }
-  try { await (t.genre === "lecon" ? lecon(t) : eleve(t)); faits++; pannes = 0; } catch (e) { pannes++; console.log("panne |", String(e.message).slice(0, 200)); }
+  try { // tout l'essai est dans le filet : un raté de la porte devient une panne comptée, la classe ne plante jamais d'un coup
+    const t = await base({ action: "prendre" }); if (!t || t.genre === "fini" || t.genre === "repos") { console.log("Fin :", t?.genre); break; }
+    await (t.genre === "lecon" ? lecon(t) : eleve(t)); faits++; pannes = 0;
+  } catch (e) { pannes++; console.log("panne |", String(e.message).slice(0, 200)); await new Promise((s) => setTimeout(s, 2000)); }
 }
 console.log("Bilan :", faits, "travail(aux)"); if (!faits && pannes) process.exit(1);
