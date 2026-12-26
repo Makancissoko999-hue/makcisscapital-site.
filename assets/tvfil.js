@@ -78,7 +78,7 @@
   }
 
   // Nos vidéos avec voix, dans la langue du visiteur : le journal du jour d'abord, puis produits et publicités alternés
-  function autres(sb, app) {
+  function liste(sb) {
     var lg = (window.MakLangue && window.MakLangue.langue) || 'fr';
     // Les vidéos que le fondateur a cachées (Contrôle de la TV) ne passent pas à l'antenne
     var cachees = sb ? Promise.resolve(sb.from('tv_ia_cachees').select('video')).then(function (r) { return (r.data || []).map(function (x) { return x.video; }); }, function () { return []; }) : Promise.resolve([]);
@@ -88,6 +88,11 @@
       var g = function (t) { return a.filter(function (e) { return e.type === t; }); };
       var jt = g('journal').sort(function (x, y) { return x.id < y.id ? 1 : -1; }), p = g('produit'), m = g('maison'), af = g('affilie'), fil = jt.splice(0, 1);
       while (p.length || m.length || jt.length || af.length) { fil = fil.concat(p.splice(0, 2), af.splice(0, 2), m.splice(0, 1), jt.splice(0, 1)); }
+      return fil;
+    });
+  }
+  function autres(sb, app) {
+    return liste(sb).then(function (fil) {
       return fil.map(function (e) {
         var lien = app && e.produit_id ? '#produit/' + e.produit_id : app && /^app\.html/.test(e.lien) ? '#catalogue' : e.lien;
         var k = carte({genre: e.type, cle: e.id, titre: e.titre, texte: e.legende + (e.musique ? '\n🎵 ' + e.musique : ''), video: e.video, voix: e.voix, photo: e.image, lien: lien, bouton: e.appel}, app); k.dataset.genre = e.type; return k;
@@ -230,5 +235,5 @@
     }, 800);
     document.addEventListener('visibilitychange', function () { if (document.hidden) { courante = null; arreter(); } else if (visible) { courante = null; jouerCarte(visible); } });
   }
-  window.MakTV = {autres: autres, melanger: melanger, antenne: antenne, detail: ajouterDetail, action: boutonAction, ico: ico, partager: partager};
+  window.MakTV = {liste: liste, autres: autres, melanger: melanger, antenne: antenne, detail: ajouterDetail, action: boutonAction, ico: ico, partager: partager};
 })();
