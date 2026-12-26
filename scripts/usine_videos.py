@@ -42,7 +42,7 @@ VOIX_DIR = Path(os.environ.get("VOIX_DIR", "/tmp/voix"))
 L, H, FPS = 1080, 1920, 30
 MAX_PAR_PASSAGE = 60
 MODELE = 9                                                                   # changer ce numéro refait toutes les vidéos de produits
-DUREE_PASSAGE = 65 * 60                                                     # on s'arrête avant la limite de GitHub : ce qui est monté est toujours enregistré
+DUREE_PASSAGE = 30 * 60                                                     # on s'arrête avant la limite de GitHub : ce qui est monté est toujours enregistré
 # Qualité : une photo n'est jamais agrandie plus de 1,4 fois, et une photo trop petite n'est pas filmée
 PHOTO_MINI, AGRANDIR_MAX = 500, 1.4
 TROP_PETITES = set()
@@ -407,17 +407,22 @@ def controler(s, video, poster):
     duree = float(i["format"]["duration"])
     son = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(video), "-vn", "-af", "volumedetect", "-f", "null", "-"], capture_output=True, text=True, timeout=120).stderr
     volume = float((re.search(r"mean_volume: (-?[\d.]+)", son) or [0, "-99"])[1])
-    brut = subprocess.run(["ffmpeg", "-v", "error", "-ss", "1.2", "-i", str(video), "-frames:v", "1", "-f", "rawvideo", "-pix_fmt", "gray", "-"], capture_output=True, check=True, timeout=60).stdout
+    if (v.get("width"), v.get("height")) != (L, H):
+        raise ValueError("contrôle refusé : taille de l'image")
     nettete = lambda g: float(np.abs(4 * g[1:-1, 1:-1] - g[:-2, 1:-1] - g[2:, 1:-1] - g[1:-1, :-2] - g[1:-1, 2:]).mean())
     zone = (slice(440, 1160), slice(90, 990))
-    image = np.frombuffer(brut, np.uint8).reshape(H, L).astype(np.float32)[zone]
+    # Une publicité garde la même photo jusqu'à l'écran de fin : on la regarde trois fois. Les autres vidéos changent d'image : on compare la première.
+    moments, notes = (1.2, duree * .35, duree * .6) if s["type"] == "affilie" else (1.2,), []
+    for quand in moments:
+        brut = subprocess.run(["ffmpeg", "-v", "error", "-ss", f"{quand:.2f}", "-i", str(video), "-frames:v", "1", "-f", "rawvideo", "-pix_fmt", "gray", "-"], capture_output=True, check=True, timeout=60).stdout
+        notes.append(nettete(np.frombuffer(brut, np.uint8).reshape(H, L).astype(np.float32)[zone]))
     modele = np.asarray(Image.open(poster).convert("L")).astype(np.float32)[zone]
     points = {
         "Full HD vertical": (v.get("width"), v.get("height")) == (L, H),
         "durée correcte": 5 <= duree <= 75,
         "voix et musique présentes": a.get("codec_name") == "aac" and volume > -30,
         "son aussi long que l'image": abs(float(a.get("duration") or 0) - float(v.get("duration") or 0)) < 0.6,
-        "image nette": nettete(image) > 0.45 * nettete(modele),
+        "image nette": min(notes) > 0.45 * nettete(modele),
         "textes courts": all(len(x["texte"]) <= 95 for x in s["scenes"]),
     }
     if s["type"] in ("produit", "affilie"):
@@ -886,8 +891,15 @@ def main():
         nom = re.sub(r"[^a-z0-9-]", "", s["id"].lower())[:80] + (f"-m{MODELE}" if s["type"] != "journal" else "")
         try:
             choisir_musique(s)
-            duree = (monter_pub if s["type"] in ("produit", "affilie") else monter)(s, SORTIE / f"{nom}.mp4", SORTIE / f"{nom}.m4a", SORTIE / f"{nom}.jpg")
-            points = controler(s, SORTIE / f"{nom}.mp4", SORTIE / f"{nom}.jpg")
+            for essai in (1, 2):
+                try:
+                    duree = (monter_pub if s["type"] in ("produit", "affilie") else monter)(s, SORTIE / f"{nom}.mp4", SORTIE / f"{nom}.m4a", SORTIE / f"{nom}.jpg")
+                    points = controler(s, SORTIE / f"{nom}.mp4", SORTIE / f"{nom}.jpg")
+                    break
+                except Exception as e:
+                    if essai == 2:
+                        raise
+                    print("à refaire", s["id"], ":", repr(e))
             index = [e for e in index if e["id"] != s["id"]]
             index.insert(0, {**{k: s[k] for k in ("id", "type", "langue", "titre", "lien", "appel", "legende", "hashtags")}, "produit_id": s.get("produit_id"), "modele": MODELE, "video": f"tv/ia/{nom}.mp4", "voix": f"tv/ia/{nom}.m4a", "image": f"tv/ia/{nom}.jpg", "musique": CREDIT if MUSIQUE.exists() else None, "duree": duree, "cree": maintenant()})
             faits += 1
