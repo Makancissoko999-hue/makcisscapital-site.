@@ -299,9 +299,9 @@ function apercuEspace(role) {
   afficher();
 }
 async function demarrer() {
+  const {data: {session}} = await sb.auth.getSession();
   const apr = new URLSearchParams(location.search).get('apercu');
   if (apr) return apercuEspace(apr);
-  const {data: {session}} = await sb.auth.getSession();
   if (location.hash.startsWith('#exemple/')) {
     if (session && !moi) { const {data} = await sb.from('profils').select('*').eq('id', session.user.id).single(); moi = data; }
     return vueExemple(location.hash.split('/')[1]);
