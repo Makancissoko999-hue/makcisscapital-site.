@@ -5965,7 +5965,8 @@ const PAGES_PRIVE = [
     ['papiers', 'Entreprise', 'Vos documents, pour la banque et l’administration.', ['Mon entreprise', 'D’où vient l’argent (pour la banque)']]]],
   ['Agents', 'robot', [
     ['menu-agents', 'Agents', '', []],
-    ['les-agents', 'Équipe', 'Quinze métiers. Chaque agent appartient à un seul, et n’arrête jamais d’apprendre.', ['Mes 1000 agents', 'École des agents', 'Résultats des agents', 'Missions des agents aujourd’hui', 'L’équipe au travail', 'La chaîne des agents', 'Radars, Académie, Exécution', 'Agents']],
+    ['les-agents', 'Les agents', 'Qui ils sont et comment ils apprennent.', ['Mes 1000 agents', 'École des agents', 'Résultats des agents', 'Agents']],
+    ['travail-agents', 'Leur travail', 'Ce qu’ils font en ce moment : missions, équipe, chaîne et occasions.', ['Missions des agents aujourd’hui', 'L’équipe au travail', 'La chaîne des agents', 'Radars, Académie, Exécution']],
     ['securite', 'Sécurité', 'Les alertes, les membres et l’historique.', ['Bouclier contre les attaques', 'Mes portes', 'Surveillance des membres', 'Alertes des agents', 'Gardien : sécurité des commandes', 'Centre de contrôle', 'Journal des actions sensibles', 'Sauvegarde de mon compte']],
     ['les-reglages', 'Réglages', 'L’IA, les envois et le savoir des agents.', ['Envois et budget de l’IA', 'IA générative', 'Académie', 'Atelier de construction']]]]];
 // Les écrans qui existent hors de l'espace privé gardent aussi une place fixe
