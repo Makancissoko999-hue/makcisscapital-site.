@@ -13,6 +13,18 @@ const SOURCES = ["fr.wikipedia.org", "fr.wikiversity.org", "fr.wikibooks.org", "
 const debut = Date.now();
 const dort = (ms) => new Promise((r) => setTimeout(r, ms));
 const tempsFini = () => Date.now() - debut > MINUTES * 60000;
+// Pertinence : un article n'est rangé que s'il parle VRAIMENT du métier de la branche (fini le hors-sujet).
+const sansAccent = (s) => String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+const PETITS = new Set("avec sans pour dans plus moins leur leurs cette votre entre vrai vraie vraies quand selon chaque autre autres savoir faire sont elle ceux cela aussi tout tous".split(" "));
+// Les mots utiles de la branche (sans les petits mots), pour reconnaître un article du sujet.
+const motsCle = (b) => [...new Set((sansAccent([b.nom, b.sujet].filter(Boolean).join(" ")).match(/[a-z0-9]{4,}/g) || []).filter((m) => !PETITS.has(m)))];
+// L'article parle-t-il vraiment de la branche ? Il doit contenir assez de mots-clés dans le titre ou le début.
+const pertinent = (titre, contenu, mots) => {
+  if (!mots.length) return true;
+  const t = sansAccent(titre + " " + String(contenu).slice(0, 600));
+  let n = 0; for (const m of mots) if (t.includes(m)) n++;
+  return n >= Math.min(2, mots.length);
+};
 
 async function identite() {
   const r = await fetch(process.env.ACTIONS_ID_TOKEN_REQUEST_URL + "&audience=makciss-ecole",
@@ -58,10 +70,12 @@ async function intros(hote, titres) {
 }
 
 const branches = await base({ action: "branches_pauvres", n: BRANCHES });
-let ranges = 0, vus = 0, pannes = 0;
+let ranges = 0, vus = 0, pannes = 0, horsSujet = 0;
 for (const b of branches || []) {
   if (tempsFini()) break;
-  const q = [b.nom, b.sujet].filter(Boolean).join(" ").slice(0, 300);
+  // On cherche d'abord le métier lui-même (nom en phrase exacte), le sujet aide à cibler.
+  const mots = motsCle(b);
+  const q = ('"' + b.nom + '" ' + (b.sujet || "")).slice(0, 300);
   let prisBranche = 0;
   for (const hote of SOURCES) {
     if (prisBranche >= PAR_BRANCHE || tempsFini()) break;
@@ -73,6 +87,7 @@ for (const b of branches || []) {
       for (const a of arts) {
         if (prisBranche >= PAR_BRANCHE || tempsFini()) break;
         vus++;
+        if (!pertinent(a.titre, a.contenu, mots)) { horsSujet++; continue; } // hors-sujet : on ne range pas
         try {
           const res = await base({ action: "ranger", branche: b.id, titre: a.titre, contenu: a.contenu, lien: a.lien });
           if (res?.range) { ranges++; prisBranche++; console.log("rangé | branche", b.id, "|", hote, "|", a.titre); }
@@ -84,4 +99,4 @@ for (const b of branches || []) {
   }
   if (prisBranche === 0) console.log("rien trouvé cette fois | branche", b.id, "|", q.slice(0, 60));
 }
-console.log("Bibliothèque :", ranges, "nouvelle(s) leçon(s) rangée(s),", vus, "article(s) vus,", pannes, "panne(s)");
+console.log("Bibliothèque :", ranges, "nouvelle(s) leçon(s) rangée(s),", vus, "article(s) vus,", horsSujet, "hors-sujet écarté(s),", pannes, "panne(s)");
