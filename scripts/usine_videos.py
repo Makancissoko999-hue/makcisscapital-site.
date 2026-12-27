@@ -675,7 +675,9 @@ def journaux(deja):
     a_faire = [g for g in LANGUES if f"journal-{auj:%Y-%m-%d}-{g}" not in deja]
     if not a_faire:
         return []
-    actus = lire_sb("tv_actus?select=type,titre,texte,source,cree_le&order=cree_le.desc&limit=120")
+    actus = lire_sb("tv_actus?select=type,titre,texte,source,cree_le&type=eq.achat&order=cree_le.desc&limit=120")
+    # Le résumé par secteur sort une fois par semaine : lu à part, sinon les achats du jour le cachent et il n'y a plus de journal espagnol ni anglais
+    actus += lire_sb(f"tv_actus?select=type,titre,texte,source,cree_le&type=eq.opportunites&cree_le=gte.{datetime.now(ZoneInfo('UTC')) - timedelta(days=7):%Y-%m-%dT%H:%M:%SZ}&order=cree_le.desc&limit=40")
     taux = json.loads((RACINE / "data" / "devises.json").read_text(encoding="utf-8"))
     opps = []
     for a in actus:
