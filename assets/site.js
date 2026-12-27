@@ -250,18 +250,51 @@ var codeCreateur = null; try { var qc = new URLSearchParams(location.search), cc
     }
     function carte(x) {
       var a = el('a', 'carte-produit'); a.href = x.lien; a.target = '_blank'; a.rel = 'sponsored nofollow noopener'; var compter = function () { sb.rpc('clic_partenaire', {p_id: x.id}).then(function () {}, function () {}); }; a.addEventListener('click', function (e) { if (/sur TikTok$/.test(x.partenaire_nom || '') && /tiktok\.com\/@[^\/]+\/?$/.test(x.lien) && window.HTMLDialogElement) { e.preventDefault(); guideVitrine(x, compter); } else compter(); });
-      if (x.image && /^https:\/\//.test(x.image)) { var c = el('div', 'carte-produit-image'), i = el('img'); i.src = x.image; i.alt = ''; i.loading = 'lazy'; i.referrerPolicy = 'no-referrer'; i.onerror = function () { c.remove(); }; c.appendChild(i); a.appendChild(c); } else { var v = el('div', 'carte-produit-image carte-sans-photo'); v.appendChild(el('strong', null, x.partenaire_nom || 'Partenaire')); v.appendChild(el('span', null, 'Voir les photos chez ' + (x.partenaire_nom || 'le partenaire'))); a.appendChild(v); }
+      var dessin = RY && RY.esim(x.titre, x.image); if (dessin) { var ce = el('div', 'carte-produit-image'); ce.appendChild(dessin); a.appendChild(ce); }
+      else if (x.image && /^https:\/\//.test(x.image)) { var c = el('div', 'carte-produit-image'), i = el('img'); i.src = x.image; i.alt = ''; i.loading = 'lazy'; i.referrerPolicy = 'no-referrer'; i.onerror = function () { c.remove(); }; c.appendChild(i); a.appendChild(c); } else { var v = el('div', 'carte-produit-image carte-sans-photo'); v.appendChild(el('strong', null, x.partenaire_nom || 'Partenaire')); v.appendChild(el('span', null, 'Voir les photos chez ' + (x.partenaire_nom || 'le partenaire'))); a.appendChild(v); }
       var wa = /^https:\/\/wa\.me\//.test(x.lien); var b = el('div', 'carte-produit-corps'); b.appendChild(el('p', 'meta', (wa ? '' : 'Publicité · ') + (x.partenaire_nom || 'Partenaire'))); b.appendChild(el('h3', null, x.titre));
       if (x.prix != null) b.appendChild(el('p', 'prix', prixNet(x.prix, x.devise || 'EUR'))); if (x.pays && x.pays.length) b.appendChild(el('p', 'meta', 'Vend en : ' + x.pays.join(', '))); var vp = /^Vendu par .+? sur TikTok Shop/.exec(x.description || ''); if (vp) b.appendChild(el('p', 'meta', vp[0])); var tk = /sur TikTok$/.test(x.partenaire_nom || ''); b.appendChild(el('p', 'bouton bouton-plein bouton-petit' + (wa ? ' bouton-whatsapp' : ''), wa ? 'Acheter' : tk ? (/tiktok\.com\/@[^\/]+\/?$/.test(x.lien) ? 'Voir sur TikTok' : 'Acheter sur TikTok') : 'Acheter dans la boutique ↗')); a.appendChild(b); return a;
     }
+    // Avec la liste des rayons, tout est lu une fois puis trié ici : recherche dans les trois langues, sans accents
+    var RY = window.MAK_RAYONS, lg = (window.MakLangue && window.MakLangue.langue) || 'fr', lus = {}, zr = document.getElementById('rayons-publics'), ici = null;
+    function parler(x) { var t = x['titre_' + lg]; if (t) { x.titre_source = x.titre; x.titre = t; } return x; }
+    function tousLire() {
+      var k = choix.value || '*'; if (lus[k]) return lus[k];
+      var q = sb.from('produits_partenaires').select('id,titre,titre_fr,titre_es,titre_en,description,prix,devise,image,lien,partenaire_nom,pays,categorie,rayon').eq('statut', 'publie').eq('complet', true).order('id').limit(1000);
+      if (choix.value) q = q.or('pays.is.null,pays.cs.{"' + choix.value + '"}');
+      return lus[k] = q.then(function (r) { if (r.error) { delete lus[k]; return null; } return (r.data || []).filter(function (x) { return /^https:\/\//.test(x.lien); }).map(function (x) { x.place = RY.ranger(x); return parler(x); }); });
+    }
+    function dessinerRayons(l) {
+      if (!zr) return; var n = {}; l.forEach(function (x) { n[x.place.rayon] = (n[x.place.rayon] || 0) + 1; });
+      var b = zr.querySelector('.rayons-barre'), ouvert = zr.classList.contains('ouvert'); b.textContent = '';
+      var bouton = function (cle, nom, court) { var a = el('a', cle === (ici || '') ? 'ici' : ''); a.href = 'catalogue.html' + (cle ? '?rayon=' + cle : ''); if (cle === (ici || '')) a.setAttribute('aria-current', 'page'); var i = el('span', 'rayon-ico'); i.innerHTML = RY.svg(cle || 'autre', 24); a.appendChild(i); a.appendChild(el('span', null, court)); a.title = nom; a.addEventListener('click', function (e) { if (e.metaKey || e.ctrlKey) return; e.preventDefault(); ici = cle || null; champ.value = ''; history.replaceState(null, '', a.href); lire(true); z.scrollIntoView({block: 'start'}); }); b.appendChild(a); };
+      bouton('', 'Tout', 'Tout'); RY.liste.slice().sort(function (x, y) { return (n[y.cle] || 0) - (n[x.cle] || 0); }).forEach(function (r) { if (r.cle !== 'autre' || n.autre) bouton(r.cle, r.nom, r.court); });
+      var p = zr.querySelector('button'); p.textContent = ouvert ? 'Voir moins' : 'Toutes les catégories'; p.setAttribute('aria-expanded', String(ouvert)); p.onclick = function () { zr.classList.toggle('ouvert'); dessinerRayons(l); }; zr.hidden = false;
+    }
+    function lireRayons(neuf) {
+      var t = ++tour, mot = champ.value.trim(); if (neuf) n = 0; plus.disabled = true;
+      tousLire().then(function (tous) {
+        if (t !== tour) return; plus.disabled = false; if (!tous) return;
+        if (!tous.length && choix.value && !choix.touche) { choix.value = ''; return lireRayons(true); }
+        if (neuf) dessinerRayons(tous);
+        var r = ici && RY.parCle[ici], l = RY.chercher(mot ? tous : r ? tous.filter(function (x) { return x.place.rayon === ici; }) : tous, mot);
+        // Sans choix, chaque rayon passe à son tour : la page montre de tout
+        if (!mot && !r) { var piles = {}, m = []; l.forEach(function (x) { (piles[x.place.rayon] = piles[x.place.rayon] || []).push(x); }); for (var i = 0; m.length < l.length; i++) Object.keys(piles).forEach(function (k) { if (piles[k][i]) m.push(piles[k][i]); }); l = m; }
+        if (neuf) grille.textContent = ''; var h2 = z.querySelector('h2'); if (zr && h2) h2.textContent = mot || !r ? 'Chez nos partenaires' : r.nom;
+        l.slice(n, n + PAGE).forEach(function (x) { grille.appendChild(carte(x)); }); n += PAGE; plus.hidden = l.length <= n; boite.hidden = false; choix.parentNode.hidden = false; z.hidden = false;
+        if (neuf && !l.length) { var v = el('div', 'rayon-vide'); v.appendChild(el('strong', null, mot ? 'Nous ne l’avons pas encore' : 'Pas encore de produit ici')); v.appendChild(el('p', null, 'Dites-nous ce que vous cherchez : nous prévenons les vendeurs.')); var a = el('a', 'bouton bouton-plein', 'Je le cherche'), s = el('a', 'bouton bouton-ligne-sombre', 'Vendre dans ce rayon'); a.href = 'je-cherche.html' + (mot ? '#' + encodeURIComponent(mot) : ''); s.href = 'vendre.html'; var d = el('div', 'boutons'); d.appendChild(a); if (!mot) d.appendChild(s); v.appendChild(d); grille.appendChild(v); }
+      });
+    }
+    if (zr && RY) { var pr = new URLSearchParams(location.search); ici = RY.parCle[pr.get('rayon')] ? pr.get('rayon') : (RY.parNom[pr.get('categorie')] || {}).cle || null; if (pr.get('q')) champ.value = pr.get('q').slice(0, 60); }
     function lire(neuf) {
+      if (zr && RY) return lireRayons(neuf);
       var t = ++tour, mot = champ.value.trim().replace(/[%_,()*\\]/g, ' '); if (neuf) n = 0; plus.disabled = true;
-      var q = sb.from('produits_partenaires').select('id,titre,description,prix,devise,image,lien,partenaire_nom,pays').eq('statut', 'publie').eq('complet', true).order('id').range(n, n + PAGE);
+      var q = sb.from('produits_partenaires').select('id,titre,titre_fr,titre_es,titre_en,description,prix,devise,image,lien,partenaire_nom,pays').eq('statut', 'publie').eq('complet', true).order('id').range(n, n + PAGE);
       if (choix.value) q = q.or('pays.is.null,pays.cs.{"' + choix.value + '"}');
       if (mot.length > 1) q = q.ilike('titre', '%' + mot + '%');
       q.then(function (r) {
         if (t !== tour) return; plus.disabled = false; if (r.error) return; var l = r.data || [], reste = l.length > PAGE; if (neuf) grille.textContent = '';
-        l.slice(0, PAGE).forEach(function (x) { if (/^https:\/\//.test(x.lien)) grille.appendChild(carte(x)); }); n += PAGE; plus.hidden = !reste; if (reste) boite.hidden = false;
+        l.slice(0, PAGE).forEach(function (x) { if (/^https:\/\//.test(x.lien)) grille.appendChild(carte(parler(x))); }); n += PAGE; plus.hidden = !reste; if (reste) boite.hidden = false;
         if (neuf && !l.length && !mot && choix.value && !choix.touche) { choix.value = ''; return lire(true); }
         if (l.length) choix.parentNode.hidden = false;
         if (neuf && !l.length && (mot || choix.touche)) grille.appendChild(el('p', 'meta', 'Rien trouvé chez nos partenaires.')); if (l.length) z.hidden = false;

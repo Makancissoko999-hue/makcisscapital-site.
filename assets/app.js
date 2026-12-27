@@ -6,6 +6,8 @@ const CFG = window.MAKCISS_CONFIG || {};
 const racine = document.getElementById('app');
 const FORM = 'contact.html';
 const CATEGORIES = ['Agroalimentaire', 'Agriculture et matières premières', 'Textile et mode', 'Électronique', 'Matériaux de construction', 'Machines et équipements', 'Cosmétiques et beauté', 'Automobile et pièces', 'Maison et mobilier', 'Autre'];
+// Les rayons du marché (assets/rayons.js) ; les dix noms ci-dessus restent les secteurs larges des agents
+const RAYONS = window.MAK_RAYONS;
 const DEVISES = ['EUR', 'XOF', 'USD', 'GBP', 'CNY', 'XAF'];
 const ROLES = {client: 'Client', vendeur: 'Vendeur', livreur: 'Livreur', fondateur: 'Fondateur', fournisseur: 'Fournisseur', usine: 'Usine', partenaire: 'Collaborateur'};
 // Le bon nom du rôle, selon role ET type_compte (même logique que espace()) : un fournisseur/usine/collaborateur n'est pas « Vendeur ».
@@ -111,7 +113,8 @@ function icone(nom) {
 }
 const remise = p => p.prix_barre && Number(p.prix_barre) > Number(p.prix) ? Math.round((1 - p.prix / p.prix_barre) * 100) : 0;
 const LOC = ({fr: 'fr-FR', es: 'es-ES', en: 'en-GB'})[(window.MakLangue && window.MakLangue.langue) || 'fr'];
-const argent = (m, d) => Number(m).toLocaleString(LOC, {maximumFractionDigits: 2}) + ' ' + d;
+// « 29,49 € » ; les centimes s'écrivent toujours à deux chiffres
+const argent = (m, d) => Number(m).toLocaleString(LOC, {minimumFractionDigits: Number(m) % 1 ? 2 : 0, maximumFractionDigits: 2}) + ' ' + (d === 'EUR' ? '€' : d);
 const date = iso => new Date(iso).toLocaleString(LOC, {dateStyle: 'medium', timeStyle: 'short'});
 const heure = iso => new Date(iso).toLocaleTimeString(LOC, {hour: '2-digit', minute: '2-digit'});
 function alerte(texte, type = 'erreur') { return h('div', {class: 'alerte alerte-' + type, role: type === 'erreur' ? 'alert' : 'status'}, texte); }
@@ -226,6 +229,25 @@ let nonLus = 0;
 let canalPerso = null;
 // Mode aperçu (fondateur qui regarde un espace métier) : on ignore la vraie session, rien ne doit recharger l'adresse.
 const EST_APERCU = (() => { try { return !!new URLSearchParams(location.search).get('apercu'); } catch (e) { return false; } })();
+// ---------- Toujours la dernière version ----------
+// Une application restée ouverte se met à jour seule, à un moment qui ne coupe rien : ni saisie, ni appel, ni vidéo
+const MA_VERSION = (/app\.([0-9a-f]{8,})\.js/.exec((document.querySelector('script[src*="min/app."]') || {src: ''}).src) || [])[1];
+const versionEnLigne = async () => { const t = await (await fetch('app.html?maj=' + Date.now(), {cache: 'no-store'})).text(); return (/min\/app\.([0-9a-f]{8,})\.js/.exec(t) || [])[1] || null; };
+(function () {
+  if (!MA_VERSION || EST_APERCU) return;
+  let neuve = null, lue = Date.now(), touche = Date.now();
+  ['pointerdown', 'keydown'].forEach(e => addEventListener(e, () => { touche = Date.now(); }, {passive: true, capture: true}));
+  const occupe = () => !!document.querySelector('dialog[open]') || [...document.querySelectorAll('video,audio')].some(v => !v.paused && (v.srcObject || !v.muted))
+    || [...document.querySelectorAll('input,textarea')].some(e => e.type === 'file' ? e.files.length : !/checkbox|radio|hidden|range|button|submit/.test(e.type) && e.value !== e.defaultValue) || document.activeElement?.isContentEditable;
+  // Une seule fois par version : jamais de rechargement en boucle
+  const passer = () => { try { if (sessionStorage.getItem('mk-maj') === neuve) return; sessionStorage.setItem('mk-maj', neuve); } catch (e) { return; } location.reload(); };
+  const essayer = () => { if (neuve && !occupe() && (document.hidden || Date.now() - touche > 20000)) passer(); };
+  const verifier = async ev => { if (neuve || Date.now() - lue < (ev && ev.type ? 60000 : 300000) || !navigator.onLine) return; lue = Date.now(); try { const v = await versionEnLigne(); if (v && v !== MA_VERSION) { neuve = v; essayer(); } } catch (e) {} };
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) verifier({type: 'retour'}); essayer(); }); addEventListener('focus', verifier); addEventListener('online', verifier);
+  setInterval(() => { verifier(); essayer(); }, 30000);
+  // Changer de page est le bon moment : la nouvelle page s'ouvre déjà à jour
+  addEventListener('hashchange', () => { if (neuve && !occupe()) passer(); });
+})();
 
 sb.auth.onAuthStateChange((evt, session) => {
   if (EST_APERCU) return;
@@ -677,7 +699,9 @@ async function vueInfosMarche() {
 
 // ---------- Fiches du marché : qui vend, quoi, où, et comment on paie ----------
 const vendeurOffre = x => (/^Vendu par (.+?) sur TikTok Shop/.exec(x.description || '') || [])[1] || x.partenaire_nom || 'Partenaire';
-const imageOffre = x => x.image ? h('img', {src: x.image, alt: '', loading: 'lazy', decoding: 'async', referrerpolicy: 'no-referrer', onerror: ev => ev.target.replaceWith(sansPhoto(x))}) : sansPhoto(x);
+const enMaLangue = x => { const t = x['titre_' + ((window.MakLangue && window.MakLangue.langue) || 'fr')]; if (t) { x.titre_source = x.titre; x.titre = t; } return x; };
+const imageOffre = x => RAYONS.esim(x.titre, x.image) || photoVendeur(x);
+const photoVendeur = x => x.image ? h('img', {src: x.image, alt: '', loading: 'lazy', decoding: 'async', referrerpolicy: 'no-referrer', onerror: ev => ev.target.replaceWith(sansPhoto(x))}) : sansPhoto(x);
 const carteOffre = x => h('a', {class: 'produit produit-partenaire', href: '#offre/' + x.id}, h('div', {class: 'produit-image'}, imageOffre(x)),
   h('div', {class: 'produit-corps'}, h('h3', {}, x.titre), x.prix != null ? h('span', {class: 'prix'}, argent(x.prix, x.devise || 'EUR')) : null, h('span', {class: 'meta'}, 'Publicité · ' + vendeurOffre(x))));
 const infosFiche = l => h('dl', {class: 'fiche-infos'}, l.filter(x => x && x[1]).map(([t, v]) => h('div', {}, h('dt', {}, t), h('dd', {}, v))));
@@ -686,39 +710,106 @@ const carteBoutique = ({nom, photo, logo, sous, note, chiffres, lien}) => h(lien
 async function vueOffre(id) {
   window.scrollTo(0, 0);
   coque('catalogue', h('p', {class: 'meta'}, 'Chargement…'));
-  const champs = 'id, titre, description, prix, devise, image, categorie, rayon, partenaire_nom, pays, maj_le';
+  const champs = 'id, titre, titre_fr, titre_en, titre_es, description, prix, devise, image, categorie, rayon, partenaire_nom, pays, maj_le';
   const {data: x, error} = await sb.from('produits_partenaires').select(champs).eq('id', id).eq('statut', 'publie').maybeSingle();
   if (error || !x) return coque('catalogue', vide('Ce produit n’est plus en vente', 'Le marché a d’autres produits.', h('a', {class: 'bouton bouton-plein', href: '#catalogue'}, 'Voir le marché')));
+  const place = RAYONS.ranger(x), leRayon = RAYONS.parCle[place.rayon]; enMaLangue(x);
   const boutique = vendeurOffre(x), tiktok = /TikTok/.test((x.description || '') + (x.partenaire_nom || '')), ou = tiktok ? 'TikTok Shop' : (x.partenaire_nom || 'le partenaire'), autres = h('div');
   const vu = (/Prix vu le ([\d/]+)/.exec(x.description || '') || [])[1] || (x.maj_le ? new Date(x.maj_le).toLocaleDateString(LOC) : null);
   const acheter = () => h('button', {type: 'button', class: 'bouton bouton-plein', onclick: () => ouvrirPartenaire(x)}, 'Acheter');
-  coque('catalogue', [h('div', {class: 'fiche-v2'}, h('div', {class: 'galerie-v2 galerie-offre'}, imageOffre(x)),
-    h('div', {class: 'fiche-corps'}, h('p', {class: 'fiche-cat'}, 'Publicité' + (x.categorie ? ' · ' + x.categorie : '')), h('h1', {class: 'fiche-titre'}, x.titre), x.prix != null ? h('div', {class: 'fiche-prix'}, h('strong', {}, argent(x.prix, x.devise || 'EUR'))) : null,
+  coque('catalogue', [h('nav', {class: 'marche-fil', 'aria-label': 'Chemin'}, h('a', {href: '#catalogue'}, 'Marché'), h('span', {'aria-hidden': 'true'}, '›'), h('a', {href: lienRayon(leRayon)}, leRayon.court)), h('div', {class: 'fiche-v2'}, h('div', {class: 'galerie-v2 galerie-offre'}, imageOffre(x)),
+    h('div', {class: 'fiche-corps'}, h('p', {class: 'fiche-cat'}, h('span', {}, 'Publicité'), ' · ', h('span', {}, place.sous || leRayon.nom)), h('h1', {class: 'fiche-titre'}, x.titre), x.prix != null ? h('div', {class: 'fiche-prix'}, h('strong', {}, argent(x.prix, x.devise || 'EUR'))) : null,
       carteBoutique({nom: boutique, sous: tiktok ? 'Boutique sur TikTok Shop' : 'Marque partenaire'}),
       !tiktok && x.description ? h('p', {class: 'fiche-desc'}, x.description) : null,
       infosFiche([['Livré en', (x.pays || []).join(', ')], ['Paiement et livraison', 'Par ' + ou], ['Prix vu le', vu ? vu + '. Le prix final est celui de ' + ou + '.' : null], ['Retour ou problème', 'Avec la boutique, sur ' + ou], ['Publicité', 'MAKCISS CAPITAL peut recevoir une commission sur cet achat.']]))),
     autres, h('div', {class: 'barre-achat seule'}, acheter())]);
-  let r = sb.from('produits_partenaires').select(champs).eq('statut', 'publie').eq('complet', true).neq('id', x.id).limit(60); if (moi.pays) r = r.or('pays.is.null,pays.cs.{"' + moi.pays.replace(/["\\{},()]/g, '') + '"}');
-  const l = (await r).data || [], meme = l.filter(y => vendeurOffre(y) === boutique), rayon = l.filter(y => vendeurOffre(y) !== boutique && y.rayon === x.rayon).slice(0, 6), bloc = (t, k) => k.length ? h('section', {}, h('h2', {class: 'marche-titre'}, t), h('div', {class: 'grille-produits'}, k.map(carteOffre))) : null;
-  autres.replaceChildren(...[bloc('Dans la même boutique', meme), bloc('Dans le même rayon', rayon)].filter(Boolean));
+  let r = sb.from('produits_partenaires').select(champs).eq('statut', 'publie').eq('complet', true).neq('id', x.id).limit(300); if (moi.pays) r = r.or('pays.is.null,pays.cs.{"' + moi.pays.replace(/["\\{},()]/g, '') + '"}');
+  const l = (await r).data || [], pl = new Map(l.map(y => [y, RAYONS.ranger(y)])), proche = l.filter(y => pl.get(y).rayon === place.rayon).sort((a, b) => (pl.get(b).sous === place.sous) - (pl.get(a).sous === place.sous)), meme = l.filter(y => vendeurOffre(y) === boutique && pl.get(y).rayon !== place.rayon).slice(0, 6), rayon = proche.slice(0, 12); l.forEach(enMaLangue); const bloc = (t, k) => k.length ? h('section', {}, h('h2', {class: 'marche-titre'}, t), h('div', {class: 'grille-produits'}, k.map(carteOffre))) : null;
+  autres.replaceChildren(...[bloc('Dans le même rayon', rayon), bloc('Dans la même boutique', meme)].filter(Boolean));
 }
 
 // ---------- Catalogue ----------
+// Une seule lecture du marché, gardée une minute : passer d'un rayon à l'autre est immédiat
+let marcheLu = null;
+async function lireMarche(frais) {
+  if (!frais && marcheLu && marcheLu.qui === moi.id && Date.now() - marcheLu.le < 6e4) return marcheLu;
+  let P = sb.from('produits_partenaires').select('id,titre,titre_fr,titre_en,titre_es,description,prix,devise,image,categorie,rayon,partenaire_nom,pays').eq('statut', 'publie').eq('complet', true).order('maj_le', {ascending: false}).limit(1000);
+  // Les marques qui vendent dans le pays du membre
+  if (moi.pays) P = P.or('pays.is.null,pays.cs.{"' + moi.pays.replace(/["\\{},()]/g, '') + '"}');
+  const [a, b, c] = await Promise.all([sb.from('produits').select('id,titre,prix,prix_barre,devise,unite,photos,categorie,rayon,pays_livraison,vendeur_id,vendeur_type,quantite_min').eq('statut', 'publie').order('cree_le', {ascending: false}).limit(1000), P,
+    sb.from('produits_partenaires').select('id,titre,partenaire_nom').eq('statut', 'publie').eq('complet', false).order('maj_le', {ascending: false}).limit(6)]);
+  if (a.error || b.error) return {erreur: a.error || b.error};
+  const ranger = x => Object.assign(x, {place: RAYONS.ranger(x)});
+  // Chaque marque passe à son tour : une seule ne remplit jamais la page
+  const parMarque = new Map(); for (const x of b.data || []) { ranger(x); enMaLangue(x); const k = vendeurOffre(x); parMarque.set(k, [...(parMarque.get(k) || []), x]); }
+  const offres = [], piles = [...parMarque.values()]; for (let i = 0; piles.some(p => p[i]); i++) piles.forEach(p => { if (p[i]) offres.push(p[i]); });
+  const membres = (a.data || []).map(x => Object.assign(ranger(x), {membre: true, photos: x.photos || [], pays_livraison: x.pays_livraison || []}));
+  return marcheLu = {qui: moi.id, le: Date.now(), membres, offres, boutiques: c.data || [], tout: [...membres.filter(p => p.photos[0]), ...offres, ...membres.filter(p => !p.photos[0])]};
+}
+const carteMembre = p => h('a', {class: 'produit', href: '#produit/' + p.id},
+  h('div', {class: 'produit-image'}, p.photos[0] ? h('img', {src: photoPublique(p.photos[0]), alt: '', loading: 'lazy', decoding: 'async'}) : h('span', {class: 'pas-photo'}, iconePro('colis'), 'Photo à venir'), p.photos[0] && /\/ia-/.test(p.photos[0]) ? h('span', {class: 'marque-ia'}, 'Illustration IA') : null, remise(p) ? h('span', {class: 'badge-promo'}, '-' + remise(p) + ' %') : null,
+    p.vendeur_id !== moi.id && peutAcheter(p) ? boutonPanierRapide(() => ajouterAuPanier(p.id)) : null),
+  h('div', {class: 'produit-corps'}, h('h3', {}, p.titre), h('span', {class: 'prix'}, argent(p.prix, p.devise), h('span', {class: 'meta'}, ' / ' + p.unite)), (p.quantite_min || 1) > 1 ? h('span', {class: 'badge-gros'}, 'En gros · min. ' + p.quantite_min + ' ' + p.unite) : null, remise(p) ? h('s', {class: 'prix-barre'}, argent(p.prix_barre, p.devise)) : null,
+    h('span', {class: 'meta'}, h('span', {}, RAYONS.parCle[p.place.rayon].court), p.pays_livraison.length ? ' · livre : ' + p.pays_livraison.join(', ') : '')));
+const carteMarche = x => x.membre ? carteMembre(x) : carteOffre(x);
+const iconeRayon = (cle, t) => { const s = h('span', {class: 'rayon-ico', 'aria-hidden': 'true'}); s.innerHTML = RAYONS.svg(cle, t || 24); return s; };
+const lienRayon = (r, i) => '#catalogue/r-' + r.cle + (i == null ? '' : '--' + i);
+const enLangue = t => (window.MakLangue && window.MakLangue.t(t)) || t;
+const attenteMarche = () => Array.from({length: 6}, () => h('div', {class: 'produit squelette'}, h('div', {class: 'produit-image'}), h('div', {class: 'produit-corps'}, h('span'), h('span'))));
+// Le choix du rayon dans un formulaire : tous les rayons, rangés par univers
+function choixRayon() {
+  let prevu = null; try { prevu = sessionStorage.getItem('mk-rayon'); sessionStorage.removeItem('mk-rayon'); } catch (e) {}
+  return h('select', {name: 'rayon', required: true}, h('option', {value: ''}, 'Choisissez une catégorie'), RAYONS.univers.map(u => h('optgroup', {label: enLangue(u.nom)}, RAYONS.liste.filter(r => r.univers === u.cle).map(r => h('option', {value: r.nom, selected: r.cle === prevu}, r.nom)))));
+}
+// Le secteur large, lu par les agents qui rapprochent acheteurs et vendeurs
+const secteurDe = nom => (RAYONS.parNom[nom] || RAYONS.parCle.autre).base;
+// Un rayon sans produit le dit, et propose à chacun ce qu'il peut faire
+function rayonVide(r, sous) {
+  const E = espace(), retenir = () => { try { sessionStorage.setItem('mk-rayon', r.cle); } catch (e) {} };
+  const action = E === 'acheteur' ? h('a', {class: 'bouton bouton-plein', href: '#demandes', onclick: retenir}, iconePro('loupe'), 'Demander un produit') : ['vendeur', 'fournisseur', 'usine'].includes(E) ? h('a', {class: 'bouton bouton-plein', href: '#vendre/ajouter', onclick: retenir}, iconePro('plus'), 'Vendre dans ce rayon')
+    : E === 'proprietaire' ? h('a', {class: 'bouton bouton-plein', href: '#prive/connexions'}, iconePro('lien'), 'Relier une boutique') : h('a', {class: 'bouton bouton-plein', href: '#catalogue/rayons'}, 'Voir les autres rayons');
+  return h('div', {class: 'rayon-vide carte'}, iconeRayon(r.cle, 34), h('strong', {}, 'Pas encore de produit ici'), h('p', {}, E === 'acheteur' ? 'Dites-nous ce que vous cherchez : nous prévenons les vendeurs.' : E === 'proprietaire' ? 'Le rayon est prêt. Reliez une boutique ou invitez un vendeur pour le remplir.' : 'Ce rayon est ouvert. Les produits arrivent dès qu’un vendeur les publie.'),
+    h('div', {class: 'actions'}, action, sous ? h('a', {class: 'bouton', href: lienRayon(r)}, 'Voir tout le rayon') : null));
+}
+const TRIS = {defaut: ['Les plus récents', null], moins: ['Prix : du moins cher au plus cher', (a, b) => a.prix - b.prix], plus: ['Prix : du plus cher au moins cher', (a, b) => b.prix - a.prix], nom: ['Nom, de A à Z', (a, b) => a.titre.localeCompare(b.titre)]};
+const combien = n => n + (n > 1 ? ' produits' : ' produit');
+// Une grille avec son tri ; elle s'allonge sur demande
+function grilleMarche(l) {
+  let n = 60, tri = 'defaut';
+  const grille = h('div', {class: 'grille-produits'}), pied = h('p', {class: 'marche-plus'}, h('button', {type: 'button', class: 'bouton', onclick: () => { n += 60; montrer(); }}, 'Voir plus de produits'));
+  // Deux monnaies ne se comparent pas : le tri par prix les range l'une après l'autre
+  const montrer = () => { const f = TRIS[tri][1], m = f ? [...l].sort((a, b) => /moins|plus/.test(tri) && a.devise !== b.devise ? String(a.devise).localeCompare(String(b.devise)) : f(a, b)) : l; grille.replaceChildren(...m.slice(0, n).map(carteMarche)); pied.hidden = l.length <= n; };
+  const s = h('select', {'aria-label': 'Trier les produits', onchange: () => { tri = s.value; montrer(); }}, Object.entries(TRIS).map(([k, x]) => h('option', {value: k}, x[0])));
+  montrer(); return [h('div', {class: 'marche-outils'}, h('span', {class: 'meta', role: 'status'}, combien(l.length)), l.length > 1 ? s : null), grille, pied];
+}
+const compterRayons = l => { const C = {rayons: {}, sous: {}}; l.forEach(x => { const p = x.place; C.rayons[p.rayon] = (C.rayons[p.rayon] || 0) + 1; if (p.sous) C.sous[p.rayon + '/' + p.sous] = (C.sous[p.rayon + '/' + p.sous] || 0) + 1; }); return C; };
+// Toutes les catégories, même celles qui attendent leurs premiers produits
+function vueRayons(C) {
+  const zone = h('div', {class: 'rayons-univers'}), q = h('input', {type: 'search', id: 'chercher-rayon', placeholder: 'Chercher une catégorie', 'aria-label': 'Chercher une catégorie', oninput: () => montrer()});
+  const dedans = (r, m) => RAYONS.net([r.nom, r.court, ...r.sous.map(s => s.nom)].flatMap(t => [t, enLangue(t)]).join(' ')).includes(m);
+  const carte = r => h('article', {class: 'rayon-carte'}, h('a', {class: 'rayon-tete', href: lienRayon(r)}, iconeRayon(r.cle), h('span', {}, h('strong', {}, r.nom), h('small', {}, C.rayons[r.cle] ? combien(C.rayons[r.cle]) : 'Pas encore de produit'))),
+    r.sous.length ? h('ul', {}, r.sous.map((s, i) => h('li', {}, h('a', {href: lienRayon(r, i)}, s.nom)))) : null);
+  const montrer = () => { const m = RAYONS.net(q.value.trim()), l = RAYONS.liste.filter(r => !m || dedans(r, m));
+    zone.replaceChildren(...(l.length ? RAYONS.univers.map(u => { const k = l.filter(r => r.univers === u.cle); return k.length ? h('section', {}, h('h2', {class: 'marche-titre'}, u.nom), h('div', {class: 'rayons-grille'}, k.map(carte))) : null; }).filter(Boolean) : [vide('Aucune catégorie trouvée', 'Essayez un autre mot.')])); };
+  montrer(); return [h('div', {class: 'marche-tete'}, h('h1', {}, 'Catégories'), h('label', {for: 'chercher-rayon'}, icone('chercher')), q), zone];
+}
 async function vueCatalogue(mode) {
   if (mode === 'infos' && !['acheteur', 'livreur'].includes(espace())) return vueInfosMarche();
-  const deGros = FOURNISSEURS_DE[espace()], gros = !!deGros && mode === 'gros';
-  const liste = h('div', {class: 'grille-produits'}), listeEx = h('div', {class: 'grille-produits'});
-  const q = h('input', {type: 'search', placeholder: 'Chercher un produit', 'aria-label': 'Rechercher un produit', id: 'chercher-marche'});
-  const boutiques = h('div');
-  const noteEx = h('div', {class: 'marche-exemples', hidden: true}, h('h2', {class: 'marche-titre'}, 'Exemples'), h('p', {class: 'meta'}, 'Ils ne sont pas en vente. Touchez-en un pour apprendre à acheter.'));
-  const debutant = h('div');
-  liste.replaceChildren(...Array.from({length: 6}, () => h('div', {class: 'produit squelette'}, h('div', {class: 'produit-image'}), h('div', {class: 'produit-corps'}, h('span'), h('span')))));
+  const deGros = FOURNISSEURS_DE[espace()], gros = !!deGros && mode === 'gros', [, cleR, numS] = /^r-([a-z]+)(?:--(\d+))?$/.exec(mode || '') || [], R = RAYONS.parCle[cleR], S = R && numS != null ? R.sous[+numS] : null;
+  const corps = h('div', {class: 'marche-corps'}, h('div', {class: 'grille-produits'}, attenteMarche()));
+  const large = () => racine.querySelector('.app-corps > .contenu')?.classList.add('large-marche'), fleche = () => h('span', {'aria-hidden': 'true'}, '›'), bout = t => h('b', {'aria-current': 'page'}, t);
+  const fil = h('nav', {class: 'marche-fil', 'aria-label': 'Chemin'}, h('a', {href: '#catalogue'}, 'Marché'), fleche(), R ? [h('a', {href: '#catalogue/rayons'}, 'Catégories'), fleche(), ...(S ? [h('a', {href: lienRayon(R)}, R.court), fleche(), bout(S.nom)] : [bout(R.court)])] : bout('Catégories'));
+  if (mode === 'rayons') {
+    coque('catalogue', [fil, corps]); large(); const M = await lireMarche(); if (!corps.isConnected) return;
+    return corps.replaceChildren(...(M.erreur ? [alerte(erreurLisible(M.erreur))] : vueRayons(compterRayons(M.tout))));
+  }
+  const q = h('input', {type: 'search', placeholder: 'Chercher un produit', 'aria-label': 'Rechercher un produit', id: 'chercher-marche'}), debutant = h('div');
   const raccourcisMarche = h('nav', {class: 'raccourcis-marche', 'aria-label': 'Raccourcis'},
-    espace() === 'acheteur' ? h('a', {href: '#demandes'}, h('span', {'aria-hidden': 'true'}, '🔎'), 'Je cherche') : null,
-    espace() === 'acheteur' || deGros ? h('a', {href: '#panier'}, h('span', {'aria-hidden': 'true'}, '🛒'), 'Panier') : null,
-    h('a', {href: '#profil/favoris'}, h('span', {'aria-hidden': 'true'}, '❤️'), 'Favoris'));
-  coque('catalogue', [h('div', {class: 'marche-tete'}, h('h1', {}, gros ? 'En gros' : 'Le marché'), h('label', {for: 'chercher-marche'}, icone('chercher')), q), liste, noteEx, listeEx, boutiques, debutant, raccourcisMarche,
-    !['acheteur', 'proprietaire'].includes(espace()) && !gros ? h('p', {class: 'meta'}, 'Vous regardez les prix du marché. Pour acheter pour vous, il faut un compte acheteur.') : null]);
+    espace() === 'acheteur' ? h('a', {href: '#demandes'}, iconePro('loupe'), 'Je cherche') : null,
+    espace() === 'acheteur' || deGros ? h('a', {href: '#panier'}, iconePro('chariot'), 'Panier') : null,
+    h('a', {href: '#profil/favoris'}, iconePro('coeur'), 'Favoris'));
+  coque('catalogue', [R ? fil : null, h('div', {class: 'marche-tete'}, h('h1', {}, gros ? 'En gros' : 'Le marché'), h('label', {for: 'chercher-marche'}, icone('chercher')), q), corps, debutant, raccourcisMarche,
+    !['acheteur', 'proprietaire'].includes(espace()) && !gros ? h('p', {class: 'meta'}, 'Vous regardez les prix du marché. Pour acheter pour vous, il faut un compte acheteur.') : null].filter(Boolean)); large();
   (async () => {
     if (moi.role === 'fondateur') return;
     const table = moi.role === 'vendeur' ? 'produits' : 'commandes', col = moi.role === 'vendeur' ? 'vendeur_id' : moi.role === 'livreur' ? 'livreur_id' : 'client_id';
@@ -728,64 +819,50 @@ async function vueCatalogue(mode) {
     const texte = {acheter: 'Nouveau ? Regardez comment acheter, en images, en 1 minute.', vendre: 'Nouveau ? Regardez comment vendre votre premier produit.', livrer: 'Nouveau ? Regardez comment se passe une livraison.'}[cle];
     debutant.replaceChildren(h('button', {class: 'bandeau-debutant', type: 'button', onclick: () => ouvrirGuide(cle)}, h('span', {class: 'grand-picto petit'}, icone('aide')), h('span', {}, texte), h('strong', {}, '›')));
   })();
-  async function charger() {
-    let req = sb.from('produits').select('id,titre,prix,prix_barre,devise,unite,photos,categorie,pays_livraison,vendeur_id,vendeur_type,quantite_min').eq('statut', 'publie').limit(60);
-    if (gros) req = req.in('vendeur_type', deGros);
-    req = req.order('cree_le', {ascending: false});
-    // La recherche trouve aussi par rayon : « vêtements », « maison »
-    const mot = q.value.replace(/["\\{},()%*]/g, ' ').trim(), dans = (...c) => c.map(k => k + '.ilike."%' + mot + '%"').join(',');
-    if (mot) req = req.or(dans('titre', 'categorie'));
-    const {data, error} = await req;
-    if (error) return liste.replaceChildren(alerte(error.message));
-    if (gros) { noteEx.hidden = true; listeEx.replaceChildren(); if (!data.length) return liste.replaceChildren(vide('Pas encore de produit en gros', 'Les produits des fournisseurs et des usines vérifiés apparaîtront ici.')); }
-    let reqP = sb.from('produits_partenaires').select('id,titre,description,prix,devise,image,categorie,partenaire_nom,pays').eq('statut', 'publie').eq('complet', true).order('maj_le', {ascending: false}).limit(300);
-    // Les marques qui vendent dans le pays du membre
-    const paysP = moi.pays; if (paysP) reqP = reqP.or('pays.is.null,pays.cs.{"' + paysP.replace(/["\\{},()]/g, '') + '"}');
-    if (mot) reqP = reqP.or(dans('titre', 'categorie', 'rayon'));
-    // Chaque marque passe à son tour : une seule ne remplit jamais la page
-    const parMarque = new Map(); if (!gros) for (const x of (await reqP).data || []) { const k = vendeurOffre(x); parMarque.set(k, [...(parMarque.get(k) || []), x]); }
-    const partenairesP = [], piles = [...parMarque.values()]; for (let i = 0; partenairesP.length < 60 && piles.some(p => p[i]); i++) piles.forEach(p => { if (p[i] && partenairesP.length < 60) partenairesP.push(p[i]); });
-    const boutiquesP = gros || q.value.trim() ? [] : (await sb.from('produits_partenaires').select('id,titre,partenaire_nom').eq('statut', 'publie').eq('complet', false).order('maj_le', {ascending: false}).limit(6)).data || [];
-    boutiques.replaceChildren(...(boutiquesP.length ? [h('div', {class: 'boutiques-partenaires'}, h('strong', {}, iconePro('boutique'), 'Boutiques partenaires'), h('span', {class: 'meta'}, 'Publicité'), h('div', {}, boutiquesP.map(x => h('button', {type: 'button', class: 'bouton bouton-petit', onclick: () => ouvrirPartenaire(x)}, x.titre, iconePro('fleche')))))] : []));
-    clearTimeout(charger.note); if (q.value.trim().length > 2 && moi.role !== 'fondateur') { const motR = q.value.trim(), nR = data.length + partenairesP.length; charger.note = setTimeout(() => sb.rpc('noter_recherche', {p_mot: motR, p_trouves: nR}).then(() => {}), 2500); }
-    const exemples = !gros && !q.value.trim() && window.MakExemples ? window.MakExemples.choisir(data.length, '', 24) : [];
-    // La galerie mondiale (les mêmes produits que sur MAKCISS TV), avec la recherche
-    let galerie = [];
-    try {
-      const g = await (await fetch(MOTEUR_BASE + '/api/exemples?n=120' + (q.value.trim() ? '&q=' + encodeURIComponent(q.value.trim()) : ''))).json();
-      const dejaLa = new Set(exemples.map(e => e.ia).filter(Boolean));
-      galerie = (g.items || []).filter(x => !dejaLa.has(x.id)).slice(0, Math.max(0, 24 - exemples.length - data.length - partenairesP.length)); // chaque vrai produit prend la place d'un exemple
-    } catch (e) {}
-    if (!data.length && !partenairesP.length && !exemples.length && !galerie.length) return noteEx.hidden = true, listeEx.replaceChildren(), liste.replaceChildren(q.value.trim() ? vide('Nous ne l’avons pas encore', 'Dites-nous ce que vous cherchez : nos agents cherchent pour vous.', h('a', {class: 'bouton bouton-plein', href: 'je-cherche.html#' + encodeURIComponent(q.value.trim())}, iconePro('loupe'), 'Je le cherche')) : vide('Aucun produit pour le moment', 'Les produits apparaissent ici dès qu’un vendeur vérifié les publie.'));
-    noteEx.hidden = !exemples.length && !galerie.length;
-    // Les fiches avec photo d'abord ; celles qui attendent leur photo viennent après
-    const carte = p => h('a', {class: 'produit', href: '#produit/' + p.id},
-      h('div', {class: 'produit-image'}, p.photos[0] ? h('img', {src: photoPublique(p.photos[0]), alt: '', loading: 'lazy', decoding: 'async'}) : h('span', {class: 'pas-photo'}, iconePro('colis'), 'Photo à venir'), p.photos[0] && /\/ia-/.test(p.photos[0]) ? h('span', {class: 'marque-ia'}, 'Illustration IA') : null, remise(p) ? h('span', {class: 'badge-promo'}, '-' + remise(p) + ' %') : null,
-        p.vendeur_id !== moi.id && peutAcheter(p) ? boutonPanierRapide(() => ajouterAuPanier(p.id)) : null),
-      h('div', {class: 'produit-corps'}, h('h3', {}, p.titre), h('span', {class: 'prix'}, argent(p.prix, p.devise), h('span', {class: 'meta'}, ' / ' + p.unite)), (p.quantite_min || 1) > 1 ? h('span', {class: 'badge-gros'}, 'En gros · min. ' + p.quantite_min + ' ' + p.unite) : null, remise(p) ? h('s', {class: 'prix-barre'}, argent(p.prix_barre, p.devise)) : null,
-        h('span', {class: 'meta'}, p.categorie + (p.pays_livraison.length ? ' · livre : ' + p.pays_livraison.join(', ') : ''))));
-    liste.replaceChildren(...data.filter(p => p.photos[0]).map(carte), ...partenairesP.map(carteOffre), ...data.filter(p => !p.photos[0]).map(carte));
-    listeEx.replaceChildren(...galerie.map(x => {
-        const e = depuisGalerie(x);
-        const image = h('div', {class: 'produit-image image-exemple'}, h('span', {class: 'ruban-exemple'}, 'EXEMPLE'), x.livrable ? h('span', {class: 'badge-livrable'}, '🚚 Livrable chez vous') : null, boutonPanierRapide(() => ajouterPanierDemo(e)));
-        image.insertAdjacentHTML('afterbegin', window.MakExemples ? window.MakExemples.dessin(e) : '');
-        return h('button', {class: 'produit produit-exemple', type: 'button', 'aria-label': 'Exemple : ' + e.titre + ', ' + x.ville + ', ' + x.pays, onclick: () => { location.hash = 'exemple/' + x.id; }},
-          image, h('div', {class: 'produit-corps'}, h('h3', {}, e.titre), h('span', {class: 'prix'}, argent(e.prix, e.devise), h('span', {class: 'meta'}, ' / ' + e.unite)),
-            x.prix_visiteur ? h('span', {class: 'meta'}, '≈ ' + argent(x.prix_visiteur, x.devise_visiteur)) : null,
-            h('span', {class: 'meta'}, '📍 ' + x.ville + ', ' + x.pays)));
-      }),
-      ...exemples.map(e => {
-        const image = h('div', {class: 'produit-image image-exemple'}, h('span', {class: 'ruban-exemple'}, 'EXEMPLE'), espace() === 'acheteur' ? boutonPanierRapide(() => ajouterPanierDemo(e)) : null);
-        image.insertAdjacentHTML('afterbegin', window.MakExemples.dessin(e));
-        return h('button', {class: 'produit produit-exemple', type: 'button', 'aria-label': 'Exemple : ' + e.titre + '. Voir comment acheter.', onclick: () => { location.hash = 'exemple/' + e.id; }},
-          image, h('div', {class: 'produit-corps'}, h('h3', {}, e.titre), h('span', {class: 'prix'}, argent(e.prix, e.devise), h('span', {class: 'meta'}, ' / ' + e.unite)),
-            h('span', {class: 'meta'}, 'Livre : ' + e.pays.join(', '))));
-      }));
+  let tour = 0, note;
+  async function charger(frais) {
+    const t = ++tour, M = await lireMarche(frais), mot = q.value.trim(); if (t !== tour || !corps.isConnected) return;
+    if (M.erreur) return corps.replaceChildren(alerte(erreurLisible(M.erreur)));
+    const fonds = gros ? M.membres.filter(p => deGros.includes(p.vendeur_type)) : M.tout, poser = l => corps.replaceChildren(...l.filter(Boolean));
+    clearTimeout(note);
+    if (mot) {
+      const l = RAYONS.chercher(fonds, mot), m = RAYONS.net(mot), cats = gros || m.length < 3 ? [] : RAYONS.liste.filter(r => RAYONS.net([r.nom, r.court, enLangue(r.nom)].join(' ')).includes(m)).slice(0, 4);
+      if (mot.length > 2 && moi.role !== 'fondateur') note = setTimeout(() => sb.rpc('noter_recherche', {p_mot: mot, p_trouves: l.length}).then(() => {}), 2500);
+      return poser([cats.length ? h('nav', {class: 'sous-rayons', 'aria-label': 'Catégories'}, cats.map(r => h('a', {href: lienRayon(r)}, r.nom))) : null, ...(l.length ? grilleMarche(l) : [vide('Nous ne l’avons pas encore', 'Dites-nous ce que vous cherchez : nos agents cherchent pour vous.', h('a', {class: 'bouton bouton-plein', href: 'je-cherche.html#' + encodeURIComponent(mot)}, iconePro('loupe'), 'Je le cherche'))])]);
+    }
+    if (gros) return poser(fonds.length ? grilleMarche(fonds) : [vide('Pas encore de produit en gros', 'Les produits des fournisseurs et des usines vérifiés apparaîtront ici.')]);
+    const C = compterRayons(M.tout), nb = (r, s) => C.sous[r.cle + '/' + s.nom] || 0;
+    if (R) {
+      const dedans = M.tout.filter(x => x.place.rayon === R.cle), l = S ? dedans.filter(x => x.place.sous === S.nom) : dedans;
+      const puce = (nom, href, n, ici) => h('a', {href, class: n ? null : 'sans', 'aria-current': ici ? 'page' : null}, h('span', {}, nom), n ? h('small', {}, String(n)) : null);
+      const ordre = R.sous.map((s, i) => [s, i]).sort((a, b) => !!nb(R, b[0]) - !!nb(R, a[0]));
+      poser([h('div', {class: 'rayon-titre'}, iconeRayon(R.cle, 28), h('h2', {}, S ? S.nom : R.nom)), R.sous.length ? h('nav', {class: 'sous-rayons', 'aria-label': 'Sous-catégories'}, puce('Tout', lienRayon(R), dedans.length, !S), ordre.map(([s, i]) => puce(s.nom, lienRayon(R, i), nb(R, s), s === S))) : null, ...(l.length ? grilleMarche(l) : [rayonVide(R, S && dedans.length)])]);
+      const choisi = corps.querySelector('.sous-rayons [aria-current]'); if (choisi) choisi.parentNode.scrollLeft = choisi.offsetLeft - choisi.parentNode.offsetLeft - 60;
+      if (!l.length && !S && CATEGORIES.includes(R.nom)) exemplesMarche(corps, R.nom, 12);
+      return;
+    }
+    // L'accueil du marché : les rayons, puis les produits rangés par rayon
+    const pleins = RAYONS.liste.filter(r => C.rayons[r.cle]).sort((a, b) => C.rayons[b.cle] - C.rayons[a.cle]), autres = RAYONS.liste.filter(r => !C.rayons[r.cle] && r.cle !== 'autre');
+    poser([h('nav', {class: 'rayons-barre', 'aria-label': 'Catégories'}, h('a', {class: 'toutes', href: '#catalogue/rayons'}, iconeRayon('autre'), h('span', {}, 'Toutes les catégories')), [...pleins, ...autres].map(r => h('a', {href: lienRayon(r)}, iconeRayon(r.cle), h('span', {}, r.court)))),
+      ...pleins.map(r => { const l = M.tout.filter(x => x.place.rayon === r.cle); return h('section', {class: 'rayon-rangee'}, h('div', {class: 'rayon-rangee-tete'}, h('h2', {class: 'marche-titre'}, r.nom), h('a', {href: lienRayon(r)}, h('span', {}, 'Tout voir'), h('small', {}, String(l.length)))), h('div', {class: 'rayon-file'}, l.slice(0, 12).map(carteMarche))); }),
+      M.boutiques.length ? h('div', {class: 'boutiques-partenaires'}, h('strong', {}, iconePro('boutique'), 'Boutiques partenaires'), h('span', {class: 'meta'}, 'Publicité'), h('div', {}, M.boutiques.map(x => h('button', {type: 'button', class: 'bouton bouton-petit', onclick: () => ouvrirPartenaire(x)}, x.titre, iconePro('fleche'))))) : null]);
+    if (M.tout.length < 24) exemplesMarche(corps, '', 24 - M.tout.length);
   }
-  let minuterie; q.addEventListener('input', () => { clearTimeout(minuterie); minuterie = setTimeout(charger, 300); });
+  let minuterie; q.addEventListener('input', () => { clearTimeout(minuterie); minuterie = setTimeout(charger, 250); });
   charger();
   // Le marché ouvert reste à jour : nouvelle lecture toutes les cinq minutes, sans toucher à une recherche en cours
-  const relire = setInterval(() => { if (!liste.isConnected) return clearInterval(relire); if (!document.hidden && !q.value.trim() && scrollY < 200) charger(); }, 3e5);
+  const relire = setInterval(() => { if (!corps.isConnected) return clearInterval(relire); if (!document.hidden && !q.value.trim() && scrollY < 200) charger(true); }, 3e5);
+}
+// Les exemples dessinés, toujours marqués EXEMPLE : seulement là où il manque de vrais produits
+async function exemplesMarche(corps, categorie, n) {
+  const locaux = window.MakExemples ? window.MakExemples.choisir(0, '', 24).filter(e => !categorie || e.categorie === categorie).slice(0, n) : []; let galerie = [];
+  try { const g = await (await fetch(MOTEUR_BASE + '/api/exemples?n=120' + (categorie ? '&categorie=' + encodeURIComponent(categorie) : ''))).json(), deja = new Set(locaux.map(e => e.ia).filter(Boolean)); galerie = (g.items || []).filter(x => !deja.has(x.id)).slice(0, Math.max(0, n - locaux.length)); } catch (e) {}
+  if (!corps.isConnected || corps.querySelector('.marche-exemples') || !(locaux.length + galerie.length)) return;
+  const dessin = (e, plus) => { const i = h('div', {class: 'produit-image image-exemple'}, h('span', {class: 'ruban-exemple'}, 'EXEMPLE'), plus || null); i.insertAdjacentHTML('afterbegin', window.MakExemples ? window.MakExemples.dessin(e) : ''); return i; };
+  const carte = (e, id, image, meta) => h('button', {class: 'produit produit-exemple', type: 'button', 'aria-label': 'Exemple : ' + e.titre, onclick: () => { location.hash = 'exemple/' + id; }}, image, h('div', {class: 'produit-corps'}, h('h3', {}, e.titre), h('span', {class: 'prix'}, argent(e.prix, e.devise), h('span', {class: 'meta'}, ' / ' + e.unite)), h('span', {class: 'meta'}, meta)));
+  corps.append(h('section', {class: 'marche-exemples'}, h('h2', {class: 'marche-titre'}, 'Exemples'), h('p', {class: 'meta'}, 'Ils ne sont pas en vente. Touchez-en un pour apprendre à acheter.'), h('div', {class: 'grille-produits'},
+    galerie.map(x => { const e = depuisGalerie(x); return carte(e, x.id, dessin(e, boutonPanierRapide(() => ajouterPanierDemo(e))), x.ville + ', ' + x.pays); }),
+    locaux.map(e => carte(e, e.id, dessin(e, espace() === 'acheteur' ? boutonPanierRapide(() => ajouterPanierDemo(e)) : null), 'Livre : ' + e.pays.join(', '))))));
 }
 const SANS_COMPTE = ['Simbye']; // Partenaires dont les règles permettent d'acheter en invité (lu dans leurs conditions le 25/12/2026)
 async function partirChez(x) {
@@ -2235,7 +2312,7 @@ async function vueVendre(onglet) {
       chemins.push(chemin);
     }
     chemins.push(...imagesIA.slice(0, Math.max(0, 6 - chemins.length)));
-    const {error} = await sb.from('produits').insert({vendeur_id: moi.id, titre: f.get('titre'), description: f.get('description'), categorie: f.get('categorie'),
+    const {error} = await sb.from('produits').insert({vendeur_id: moi.id, titre: f.get('titre'), description: f.get('description'), rayon: f.get('rayon'), categorie: secteurDe(f.get('rayon')),
       prix: +f.get('prix'), devise: f.get('devise'), unite: f.get('unite'), stock_disponible: f.get('stock') ? +f.get('stock') : null, quantite_min: Math.max(1, +f.get('quantite_min') || 1),
       pays_livraison: String(f.get('pays')).split(',').map(s => s.trim()).filter(Boolean), photos: chemins,
       livraison_mode: f.get('livraison_mode'), livraison_prix: Math.max(0, Number(String(f.get('livraison_prix') || '0').replace(',', '.')) || 0), delai_min: f.get('delai_min') ? +f.get('delai_min') : null, delai_max: f.get('delai_max') ? +f.get('delai_max') : null});
@@ -2246,7 +2323,7 @@ async function vueVendre(onglet) {
     h('h2', {style: 'font-size:1.3rem'}, gros ? 'Ajouter au catalogue en gros' : 'Ajouter un produit'),
     h('label', {}, 'Titre', h('input', {name: 'titre', required: true, minlength: 3, maxlength: 140})),
     h('label', {}, 'Description', h('textarea', {name: 'description', rows: 4})),
-    h('label', {}, 'Catégorie', h('select', {name: 'categorie'}, CATEGORIES.map(c => h('option', {}, c)))),
+    h('label', {}, 'Catégorie', choixRayon()),
     h('div', {style: 'display:grid;grid-template-columns:1fr 1fr 1fr;gap:.6rem'},
       h('label', {}, 'Prix', h('input', {name: 'prix', type: 'number', min: 0, step: '0.01', required: true})),
       h('label', {}, 'Devise', h('select', {name: 'devise'}, DEVISES.map(d => h('option', {}, d)))),
@@ -2271,7 +2348,7 @@ async function vueVendre(onglet) {
           if (form.titre.value.trim().length < 3) return retour.replaceChildren(alerte('Écrivez d’abord le nom du produit.'));
           e.target.disabled = true; retour.replaceChildren(alerte('L’IA écrit votre fiche…', 'info'));
           try {
-            const r = await ia('fiche_produit', {titre: form.titre.value, categorie: form.categorie.value, notes: form.description.value, langue: window.MakLangue?.langue || 'fr'});
+            const r = await ia('fiche_produit', {titre: form.titre.value, categorie: form.rayon.value, notes: form.description.value, langue: window.MakLangue?.langue || 'fr'});
             if (r.titre) form.titre.value = r.titre; if (r.description) form.description.value = r.description;
             retour.replaceChildren(alerte('Proposition de l’IA : relisez-la et complétez ce qui est entre crochets.', 'ok'));
           } catch (err) { retour.replaceChildren(alerte(err.message)); }
@@ -2440,14 +2517,14 @@ async function vueDemandes() {
   const msg = h('div'), liste = h('div', {class: 'pile'});
   const form = h('form', {class: 'form carte', onsubmit: async ev => {
     ev.preventDefault(); const f = new FormData(form), b = form.querySelector('button[type=submit]'); b.disabled = true;
-    const {error} = await sb.from('demandes').insert({client_id: moi.id, titre: f.get('titre'), details: f.get('details') || '', categorie: f.get('categorie'),
+    const {error} = await sb.from('demandes').insert({client_id: moi.id, titre: f.get('titre'), details: f.get('details') || '', categorie: secteurDe(f.get('rayon')),
       quantite: f.get('quantite') || '', budget: f.get('budget') ? +f.get('budget') : null, devise: f.get('devise'), pays: f.get('pays') || ''});
     b.disabled = false;
     if (error) return msg.replaceChildren(alerte(erreurLisible(error)));
     form.reset(); msg.replaceChildren(alerte('C’est noté. Le Courtier MAKCISS cherche pour vous et prévient les vendeurs. Vous recevrez une notification.', 'ok')); charger();
   }}, h('div', {class: 'ligne'}, h('h2', {style: 'font-size:1.3rem'}, 'Dites ce que vous cherchez'), h('span', {class: 'grand-picto petit'}, icone('chercher'))), msg,
     h('label', {}, 'Je cherche', h('input', {name: 'titre', required: true, minlength: 3, maxlength: 120, placeholder: 'Ex. riz parfumé, moto Jakarta, ciment…'})),
-    h('label', {}, 'Catégorie', h('select', {name: 'categorie'}, CATEGORIES.map(c => h('option', {}, c)))),
+    h('label', {}, 'Catégorie', choixRayon()),
     h('div', {style: 'display:grid;grid-template-columns:1fr 1fr;gap:.6rem'},
       h('label', {}, 'Quantité', h('input', {name: 'quantite', placeholder: 'Ex. 10 sacs'})),
       h('label', {}, 'Pays de livraison', h('input', {name: 'pays', value: moi.pays || ''}))),

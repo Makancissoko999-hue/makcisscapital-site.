@@ -2,6 +2,15 @@
 // La langue du téléphone est détectée ; le choix du visiteur est gardé. Les textes non traduits restent en français.
 (function () {
   var T = [
+    // Les rayons du marché
+    ['Vous regardez les prix du marché. Pour acheter pour vous, il faut un compte acheteur.', 'Estás viendo los precios del mercado. Para comprar para ti, necesitas una cuenta de comprador.', 'You are viewing market prices. To buy for yourself, you need a buyer account.'],
+    ['Chercher un produit', 'Buscar un producto', 'Search for a product'], ['Chercher une catégorie', 'Buscar una categoría', 'Search for a category'], ['Choisissez une catégorie', 'Elige una categoría', 'Choose a category'], ['Catégories', 'Categorías', 'Categories'], ['Sous-catégories', 'Subcategorías', 'Subcategories'],
+    ['Les plus récents', 'Los más recientes', 'Newest first'], ['Prix : du moins cher au plus cher', 'Precio: de menor a mayor', 'Price: low to high'], ['Prix : du plus cher au moins cher', 'Precio: de mayor a menor', 'Price: high to low'], ['Nom, de A à Z', 'Nombre, de la A a la Z', 'Name, A to Z'], ['Trier les produits', 'Ordenar los productos', 'Sort products'],
+    ['Pas encore de produit', 'Aún sin productos', 'No products yet'], ['Pas encore de produit ici', 'Aún no hay productos aquí', 'No products here yet'], ['Dites-nous ce que vous cherchez : nous prévenons les vendeurs.', 'Dinos qué buscas: avisamos a los vendedores.', 'Tell us what you are looking for: we let sellers know.'], ['Demander un produit', 'Pedir un producto', 'Request a product'],
+    ['Le rayon est prêt. Reliez une boutique ou invitez un vendeur pour le remplir.', 'La sección está lista. Conecta una tienda o invita a un vendedor para llenarla.', 'The section is ready. Link a shop or invite a seller to fill it.'], ['Ce rayon est ouvert. Les produits arrivent dès qu’un vendeur les publie.', 'Esta sección está abierta. Los productos llegan en cuanto un vendedor los publica.', 'This section is open. Products appear as soon as a seller publishes them.'],
+    ['Relier une boutique', 'Conectar una tienda', 'Link a shop'], ['Vendre dans ce rayon', 'Vender en esta sección', 'Sell in this section'], ['Voir les autres rayons', 'Ver las otras secciones', 'See other sections'], ['Voir tout le rayon', 'Ver toda la sección', 'See the whole section'], ['Voir plus de produits', 'Ver más productos', 'Show more products'],
+    ['Aucune catégorie trouvée', 'Ninguna categoría encontrada', 'No category found'], ['Essayez un autre mot.', 'Prueba con otra palabra.', 'Try another word.'], ['Tout voir', 'Ver todo', 'See all'], ['Tout', 'Todo', 'All'], ['Voir moins', 'Ver menos', 'Show less'], ['Chemin', 'Ruta', 'Path'], ['Marque partenaire', 'Marca asociada', 'Partner brand'], ['Dans le même rayon', 'En la misma sección', 'In the same section'], ['Dans la même boutique', 'En la misma tienda', 'From the same shop'],
+    ['Nous ne l’avons pas encore', 'Aún no lo tenemos', 'We don’t have it yet'], ['Dites-nous ce que vous cherchez : nos agents cherchent pour vous.', 'Dinos qué buscas: nuestros agentes lo buscan por ti.', 'Tell us what you are looking for: our agents will search for you.'], ['Je le cherche', 'Lo busco', 'I’m looking for it'],
     ['Confidentialité et données', 'Privacidad y datos', 'Privacy and data'],
     ['Affichage et langue', 'Pantalla e idioma', 'Display and language'],
     ['Vidéos et TV', 'Vídeos y TV', 'Videos and TV'],
@@ -1596,7 +1605,7 @@
     [/^Commande (\S+) envoyée au vendeur\. Suivez-la dans « Commandes »\.$/, 'Pedido $1 enviado al vendedor. Síguelo en «Pedidos».', 'Order $1 sent to the seller. Track it in “Orders”.'],
     [/^Commande (\S+) acceptée tout de suite par le vendeur\. Un livreur va être désigné : suivez-la dans « Commandes »\.$/, 'Pedido $1 aceptado al momento por el vendedor. Se asignará un repartidor: síguelo en «Pedidos».', 'Order $1 accepted right away by the seller. A courier will be assigned: track it in “Orders”.'],
     [/^Quantité \((.+)\)$/, 'Cantidad ($1)', 'Quantity ($1)'],
-    [/^Total : (.+), livraison comprise$/, 'Total: $1, envío incluido', 'Total: $1, delivery included'], [/^([\d.,\s]+ EUR), livraison comprise$/, '$1, envío incluido', '$1, delivery included'],
+    [/^Total : (.+), livraison comprise$/, 'Total: $1, envío incluido', 'Total: $1, delivery included'], [/^([\d.,\s]+ (?:EUR|€)), livraison comprise$/, '$1, envío incluido', '$1, delivery included'],
     [/^Réservation n° (\d+)$/, 'Reserva n.º $1', 'Reservation no. $1'], [/^Écrivez « Réservation (\d+) » avec votre paiement\.$/, 'Escribe «Reserva $1» con tu pago.', 'Write “Reservation $1” with your payment.'], [/^Numéro de suivi : (.+)$/, 'Número de seguimiento: $1', 'Tracking number: $1'],
     [/^Vendeur : (.+)\. Vous avez 14 jours après réception pour changer d’avis\.$/, 'Vendedor: $1. Tienes 14 días desde la recepción para cambiar de opinión.', 'Seller: $1. You have 14 days after delivery to change your mind.'],
     [/^Client : (.+)$/, 'Cliente: $1', 'Customer: $1'], [/^Vendeur : (.+)$/, 'Vendedor: $1', 'Seller: $1'], [/^Livreur : (.+)$/, 'Repartidor: $1', 'Courier: $1'],
@@ -1636,13 +1645,14 @@
   var L = langue(), col = L === 'es' ? 1 : 2, D = {};
   document.documentElement.lang = L;
   window.MakLangue = {langue: L, t: function (x) { return tr(x); }, choisir: function (l) { try { localStorage.setItem('mk-langue', l); } catch (e) {} var u = new URL(location.href); if (u.searchParams.has('l')) { u.searchParams.delete('l'); history.replaceState(null, '', u.href); } if (/^\/p\/[0-9a-f-]{36}-es\.html$/.test(location.pathname) && l !== 'es') { location.href = location.pathname.replace('-es.html', '.html'); return; } location.reload(); }};
+  if (L !== 'fr' && window.MAK_RAYONS) window.MAK_RAYONS.mots.forEach(function (x) { D[x[0]] = x[col]; });
   if (L !== 'fr') T.forEach(function (x) { D[x[0]] = x[col]; });
 
   function tr(txt) {
     var s = txt.replace(/\s+/g, ' ').trim();
     if (!s) return null;
     if (D[s]) return D[s];
-    var m = s.match(/^([\d\s ,.]+ [A-Z]{3}) \/ (.+)$/);
+    var m = s.match(/^([\d\s ,.]+ (?:[A-Z]{3}|€)) \/ (.+)$/);
     if (m && UNITES[m[2]]) return m[1] + ' / ' + UNITES[m[2]][col - 1];
     if (/^(Livre|Livraison|Livraison possible|Vend en) : /.test(s)) s = s.replace(/: (.+)$/, function (x, l) { return ': ' + l.split(', ').map(function (p) { return PAYS[p] ? PAYS[p][col - 1] : D[p] || p; }).join(', '); });
     for (var i = 0; i < MOTIFS.length; i++) if (MOTIFS[i][0].test(s)) return s.replace(MOTIFS[i][0], MOTIFS[i][col]);

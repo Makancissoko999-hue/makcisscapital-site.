@@ -231,6 +231,7 @@ def page(fichier, titre, description, corps):
   </div>
 </footer>
 {'<script src="' + A("config.js") + '" defer></script><script src="assets/vendor/supabase-2.120.1.js" defer></script><script src="' + A("exemples.js") + '" defer></script>' if fichier in ("catalogue.html", "index.html", "partenaires.html", "produit.html", "reservation.html", "boutique.html", "tv.html", "vendre.html", "desinscription.html", "materiel.html", "outils.html", "accord.html", "je-cherche.html", "radar-vip.html", "dette.html", "vu-sur-tiktok.html") else ""}
+{'<script src="' + A("rayons.js") + '" defer></script>' if fichier in ("catalogue.html", "index.html") else ""}
 <script src="{A("langues.js")}" defer></script>
 {'<script src="' + A("tvfil.js") + '" defer></script>' if fichier == "tv.html" else ""}
 {'<script src="' + A("outils.js") + '" defer></script>' if fichier == "outils.html" else ""}
@@ -454,6 +455,7 @@ f"""<section class="heros heros-sobre heros-pro heros-catalogue">
     </div>
   </div>
 </section>
+<section class="section" id="rayons-publics" hidden><div class="contenu"><h2>Catégories</h2><nav class="rayons-barre" aria-label="Catégories"></nav><p class="titre-centre"><button class="bouton bouton-ligne-sombre" type="button">Toutes les catégories</button></p></div></section>
 <section class="section"><div class="contenu"><div id="vrais-produits" class="grille-publique" aria-live="polite"></div></div></section>
 <section class="section" id="chez-partenaires" hidden><div class="contenu"><p class="meta"><strong>Publicité</strong> · liens d’affilié</p><h2>Chez nos partenaires</h2><p class="meta">Ces produits sont vendus par le partenaire, sur son site. MAKCISS CAPITAL peut recevoir une commission.</p><p class="meta">Le prix final est celui affiché chez le vendeur.</p><div class="boutiques-publiques"></div><label class="cherche-partenaires" hidden>Livré dans quel pays ?<select><option value="">Le monde entier</option><option value="Espagne">Espagne</option><option value="France">France</option><option value="Allemagne">Allemagne</option><option value="Italie">Italie</option><option value="Portugal">Portugal</option><option value="Belgique">Belgique</option><option value="Pays-Bas">Pays-Bas</option><option value="Autriche">Autriche</option><option value="Suisse">Suisse</option><option value="Royaume-Uni">Royaume-Uni</option><option value="Irlande">Irlande</option><option value="Pologne">Pologne</option><option value="Suède">Suède</option><option value="Danemark">Danemark</option><option value="Norvège">Norvège</option><option value="Finlande">Finlande</option><option value="États-Unis">États-Unis</option><option value="Canada">Canada</option><option value="Brésil">Brésil</option><option value="Mexique">Mexique</option><option value="Australie">Australie</option></select></label><label class="cherche-partenaires" hidden>Chercher chez nos partenaires<input type="search" maxlength="60" placeholder="Chaise, lampe, cuisine…"></label><div class="grille-publique" aria-live="polite"></div><p class="titre-centre"><button class="bouton" type="button" hidden>Voir plus</button></p></div></section>
 <section class="section section-claire">
