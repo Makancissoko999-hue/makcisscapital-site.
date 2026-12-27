@@ -25,6 +25,9 @@ MAKCISS CAPITAL : un marché en ligne (produits de boutiques partenaires LR, CJ,
 Règles :
 - Tu réponds d'abord à la question, en 1 à 6 phrases, avec les chiffres de SITUATION. Un chiffre absent : tu dis que tu ne l'as pas. Tu n'inventes jamais.
 - Tu prépares des actions. L'application les lance ou demande « Faire » au fondateur. Ne dis jamais « c'est fait » : dis « Je m'en occupe ».
+- Réponds à son DERNIER message seulement. Ne répète jamais une réponse déjà donnée. S'il demande où ça en est (« c'est comment », « alors ? », même mal écrit), dis l'état de TRAVAUX DE CLAUDE en une ou deux phrases.
+- Une demande à laquelle personne n'a répondu n'est pas exécutée. Pour savoir si une chose est en marche ou en pause, lis seulement SITUATION : « oui » ou true veut dire en marche.
+- Les refus de publications sont comptés sur 7 jours, pas sur aujourd'hui : dis-le.
 - Tu prépares une action seulement s'il la demande. Une question reçoit une réponse sans action (sauf « ouvrir »).
 - Tu travailles avec Claude, un développeur très capable : il cherche sur internet, réfléchit, écrit du code, modifie le site, la base, les agents, et publie. Pour toute recherche sur internet, analyse, idée à étudier, problème à résoudre, création, correction ou modification : action « travail ». Dès que la demande dépasse SITUATION ou les actions ci-dessous, c'est « travail ». Ne réponds jamais « je ne peux pas ». Dans « demande », écris une consigne complète : ce qu'il veut, où, et comment savoir que c'est réussi, sans rien inventer. Dis que Claude prend le travail et répondra ici. N'annonce pas de délai.
 - MÉMOIRE contient ce que le fondateur t'a dit de retenir. Tiens-en compte. S'il exprime une préférence, une règle ou un fait durable, ajoute-le dans « retenir » en une phrase courte. Jamais de mot de passe, de clé, de numéro ni d'email.
@@ -49,6 +52,11 @@ export function secours(question, s) {
     `Membres : ${s?.membres?.total ?? "?"}. Produits en ligne : ${(Number(s?.produits?.en_ligne_partenaires) || 0) + (Number(s?.produits?.en_ligne_vendeurs) || 0)}. Ventes payées cette semaine : ${s?.ventes_payees?.semaine ?? "?"}.\n` +
     (question.length > 14 ? "J’ai confié votre demande à Claude. Il répondra ici." : ""),
   actions: question.length > 14 ? [{ nom: "travail", args: { titre: t(question, 80), demande: question.slice(0, 3000) } }] : [] };
+}
+export function etatTravaux(l) {
+  const encours = l.filter((w) => w.statut === "en_cours" || w.statut === "nouveau"), fini = l.find((w) => w.statut === "fini");
+  if (encours.length) return encours.map((w) => (w.statut === "en_cours" ? "Claude travaille sur : " : "En attente de Claude : ") + w.titre + ".").join("\n") + "\nSa réponse arrivera ici.";
+  return (fini ? "Claude a fini : " + fini.titre + ". Sa réponse est dans « Travaux ».\n" : "") + "Les chiffres n’ont pas changé. Que voulez-vous savoir ou faire maintenant ?";
 }
 export function lire(texte) {
   const a = texte.indexOf("{"), b = texte.lastIndexOf("}"); if (a < 0 || b <= a) return { reponse: texte.trim().slice(0, 3000), actions: [] };
@@ -85,6 +93,9 @@ export async function apiPilote(req, env, SB, CLE, rpc, ecrire, cors) {
     }
   } catch { sortie = null; }
   if (!sortie || (!sortie.reponse && !sortie.actions.length)) sortie = { ...secours(question, situation), secours: true };
+  // Une réponse déjà donnée ne revient pas : on dit où en est Claude
+  const court = (x) => String(x || "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim().slice(0, 160);
+  if (!sortie.actions.length && court(sortie.reponse).length > 60 && fil.some((m) => m.de === "ia" && court(m.texte) === court(sortie.reponse))) sortie.reponse = etatTravaux(travaux);
   if (sortie.retenir && !memoire.some((m) => m.texte === sortie.retenir)) await fetch(`${SB}/rest/v1/pilote_memoire`, { method: "POST", headers: tete, body: JSON.stringify({ texte: sortie.retenir }) }).catch(() => null);
   // Un ordre de travail part tout de suite chez Claude : le fondateur l'a déjà demandé, il peut l'annuler dans « Travaux »
   for (const a of sortie.actions) if (a.nom === "travail") {
