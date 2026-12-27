@@ -802,9 +802,37 @@ def cle_affilie(p):
     return f"{p['id']}-{round(float(p['prix']) * 100)}"
 
 
+def carte_esim(im, titre, langue):
+    """L'image du vendeur est écrite en anglais (« 5GB, 30 days ») : on dessine la même carte dans la langue de la vidéo, avec son drapeau."""
+    pays, go, jours = re.match(r"eSIM (.+?) ?: (\d+ G[oB]), (\d+ \S+)$", titre).groups()
+    c = 1200
+    y, x = np.mgrid[0:c, 0:c] / c
+    t = ((x + y) / 2)[..., None]
+    carte = Image.fromarray(((1 - t) * np.array([30, 52, 140]) + t * np.array(NUIT)).astype("uint8"))
+    d = ImageDraw.Draw(carte)
+    place = 1060
+    if im.width == im.height:   # le drapeau rond, en haut à droite de l'image du vendeur
+        e = im.width / 600
+        rond = im.crop([round(v * e) for v in (499, 30, 566, 97)]).resize((190, 190), Image.LANCZOS)
+        masque = Image.new("L", (760, 760), 0)
+        ImageDraw.Draw(masque).ellipse((12, 12, 747, 747), fill=255)
+        carte.paste(rond, (940, 70), masque.resize((190, 190), Image.LANCZOS))
+        place = 830
+    n = 130
+    while police(n).getlength(pays) > place and n > 60:
+        n -= 4
+    d.text((70, 165), pays, font=police(n), fill="white", anchor="lm")
+    d.text((70, 290), "eSIM", font=police(72), fill=OR, anchor="lm")
+    d.text((c // 2, 660), go, font=police(330), fill="white", anchor="mm")
+    d.text((c // 2, 960), jours, font=police(130), fill="white", anchor="mm")
+    return carte
+
+
 def affilies(deja, src):
     out = []
     for p in src:
+        if len(out) >= MAX_PAR_PASSAGE:   # assez pour ce passage : inutile de télécharger les autres photos
+            break
         img_url, lien = (p.get("image") or "").strip(), (p.get("lien") or "").strip()
         if not img_url or not lien or p.get("devise") != "EUR":
             continue
@@ -854,7 +882,7 @@ def affilies(deja, src):
                             "titre": titre[:60], "etiquette": {"fr": "Publicité", "es": "Publicidad", "en": "Ad"}[g],
                             "appel": {"fr": "Voir l’offre", "es": "Ver la oferta", "en": "See the offer"}[g], "lien": lien,
                             "legende": legende, "hashtags": "#MAKCISSTV #MAKCISS",
-                            "scenes": sc[:7], "images": [im], "prix": prix_ecrit, "partenaire": part, "ambiance": "douce" if cat == "Parfum" else "vive"})
+                            "scenes": sc[:7], "images": [carte_esim(im, titre, g) if esim else im], "prix": prix_ecrit, "partenaire": part, "ambiance": "douce" if cat == "Parfum" else "vive"})
             except Exception as ex:
                 print("affilié en échec", p.get("id"), g, repr(ex))
     return out
@@ -887,7 +915,7 @@ def main():
     SORTIE.mkdir(parents=True, exist_ok=True)
     index = json.loads(INDEX.read_text(encoding="utf-8")) if INDEX.exists() else []
     en_vente = lire_sb("produits?select=id,titre,description,prix,devise,photos,pays_livraison,vendeur_type&statut=eq.publie&order=cree_le.desc&limit=60")
-    affilies_src = lire_sb("produits_partenaires?select=id,titre,description,image,prix,devise,lien,categorie,partenaire_nom,rayon,titre_fr,titre_en,titre_es&statut=eq.publie&order=importe_le.desc&limit=80")
+    affilies_src = lire_sb("produits_partenaires?select=id,titre,description,image,prix,devise,lien,categorie,partenaire_nom,rayon,titre_fr,titre_en,titre_es&statut=eq.publie&order=importe_le.desc&limit=400")
     # Ce qui n'est plus vrai s'en va : anciennes vidéos sans voix, produit retiré, ancien prix, journal de plus de 7 jours
     vivants, limite = {cle_produit(p) for p in en_vente}, f"journal-{datetime.now(ZoneInfo('Europe/Madrid')) - timedelta(days=7):%Y-%m-%d}"
     vivants_aff = {cle_affilie(p) for p in affilies_src if (p.get("image") or "").strip() and (p.get("lien") or "").strip() and p.get("devise") == "EUR"}

@@ -87,6 +87,11 @@
       var a = l.filter(function (e) { return e.langue === lg; }); if (!a.length) a = l.filter(function (e) { return e.langue === 'es'; });
       var g = function (t) { return a.filter(function (e) { return e.type === t; }); };
       var jt = g('journal').sort(function (x, y) { return x.id < y.id ? 1 : -1; }), p = g('produit'), m = g('maison'), af = g('affilie'), fil = jt.splice(0, 1);
+      // Trop de publicités d'un coup alourdit le téléphone : 80 par jour, et la suite le lendemain. Une vidéo ouverte par un lien partagé reste toujours là.
+      if (af.length > 80) {
+        var d = Math.floor(Date.now() / 864e5) * 80 % af.length, demandee = new URLSearchParams(location.search).get('v'), tour = af.slice(d).concat(af.slice(0, d));
+        af = tour.filter(function (e, i) { return i < 80 || e.id === demandee; });
+      }
       while (p.length || m.length || jt.length || af.length) { fil = fil.concat(p.splice(0, 2), af.splice(0, 2), m.splice(0, 1), jt.splice(0, 1)); }
       return fil;
     });
