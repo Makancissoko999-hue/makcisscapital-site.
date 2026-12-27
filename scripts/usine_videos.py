@@ -49,6 +49,8 @@ DUREE_PASSAGE = 30 * 60                                                     # on
 # Qualité : une photo n'est jamais agrandie plus de 1,4 fois, et une photo trop petite n'est pas filmée
 PHOTO_MINI, AGRANDIR_MAX = 500, 1.4
 TROP_PETITES = set()
+# Vidéos à refaire une fois : celles montées avant cette date (UTC) s'en vont. Émirats : le drapeau était caché par le nom du pays
+A_REFAIRE = {"6d62c836-5374-44b1-bc8b-065962c5d88d": "2026-12-27T15:00"}
 QUALITE = ["-c:v", "libx264", "-preset", "fast", "-crf", "19", "-pix_fmt", "yuv420p", "-color_range", "tv", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709"]
 # Images en PNG et couleurs écrites clairement : le blanc reste blanc sur tous les écrans
 COULEURS = "scale=out_range=tv:out_color_matrix=bt709:flags=accurate_rnd+full_chroma_int,format=yuv420p"
@@ -91,7 +93,7 @@ def police(taille):
 
 def couper(texte, f, largeur):
     # Les deux-points, le « ? » et le « € » restent collés au mot d'avant : jamais seuls en début de ligne
-    mots, lignes, ligne = [m for m in re.sub(r"\s+([:;?!€%])", "\u00a0\\1", texte).split(" ") if m], [], ""
+    mots, lignes, ligne = [m for m in re.sub(r"(\d) (G[oB]|ml|g)\b", "\\1\u00a0\\2", re.sub(r"\s+([:;?!€%])", "\u00a0\\1", texte)).split(" ") if m], [], ""
     for m in mots:
         essai = (ligne + " " + m).strip()
         if f.getlength(essai) <= largeur or not ligne:
@@ -814,6 +816,11 @@ def carte_esim(im, titre, langue):
     if im.width == im.height:   # le drapeau rond, en haut à droite de l'image du vendeur
         e = im.width / 600
         rond = im.crop([round(v * e) for v in (499, 30, 566, 97)]).resize((190, 190), Image.LANCZOS)
+        if "mirat" in pays:   # sur l'image du vendeur, le nom du pays recouvre ce drapeau : on le dessine
+            f = ImageDraw.Draw(rond)
+            for h, couleur in ((0, (0, 132, 61)), (63, (255, 255, 255)), (127, (0, 0, 0))):
+                f.rectangle((0, h, 190, 190), fill=couleur)
+            f.rectangle((0, 0, 52, 190), fill=(200, 16, 46))
         masque = Image.new("L", (760, 760), 0)
         ImageDraw.Draw(masque).ellipse((12, 12, 747, 747), fill=255)
         carte.paste(rond, (940, 70), masque.resize((190, 190), Image.LANCZOS))
@@ -927,7 +934,7 @@ def main():
         avec_lien = set(json.loads(urllib.request.urlopen(req, timeout=60).read()))
     except Exception as e:
         print("liens à commission illisibles :", repr(e)); avec_lien = set()
-    index = [e for e in index if vrai(e)]
+    index = [e for e in index if vrai(e) and not any(i in e["id"] and e.get("cree", "") < d for i, d in A_REFAIRE.items())]
     deja, a_faire = {e["id"] for e in index if e["type"] == "journal" or e.get("modele") == MODELE}, []
     chercher_musique()
     debut = time.monotonic()
