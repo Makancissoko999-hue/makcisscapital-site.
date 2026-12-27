@@ -28,6 +28,7 @@ import soundfile as sf
 from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageFont
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from anglais import EN, contenance, dire  # noqa: E402
 from commun import lire, maintenant  # noqa: E402
 
 RACINE = Path(__file__).resolve().parent.parent
@@ -67,10 +68,12 @@ MUSIQUES = [
 PISTES = []                                                                  # celles vraiment téléchargées : (fichier, crédit, ambiance)
 CREDIT = "Chee Zee Jungle, Kevin MacLeod, incompetech.com (CC BY 3.0)"
 NUIT, OR = (14, 22, 56), (245, 183, 0)
-VOIX = {"fr": ("ff_siwis", "fr-fr", 1.0), "es": ("ef_dora", "es", 1.0)}
-VOIX_PUB = {"fr": ("ff_siwis", "fr-fr", 1.06), "es": ("em_alex", "es", 1.04)}
+LANGUES = ("fr", "es", "en")                                                # décision du fondateur (27/12) : trois langues partout
+VOIX = {"fr": ("ff_siwis", "fr-fr", 1.0), "es": ("ef_dora", "es", 1.0), "en": ("af_heart", "en-us", 1.0)}
+VOIX_PUB = {"fr": ("ff_siwis", "fr-fr", 1.06), "es": ("em_alex", "es", 1.04), "en": ("af_heart", "en-us", 1.04)}
 MOTS = {"fr": {"fin": "Rendez-vous sur makciss capital point com.", "pub": "Pour commander, allez sur makciss capital point com. L'adresse est sur notre profil.", "pub_aff": "Le lien est en description, chez notre partenaire. Ceci est une publicité.", "pub_site": "Rendez-vous sur makciss capital point com. Ceci est une publicité.", "ia": "Voix créée par IA", "ill": "Image d’illustration", "source": "Source : "},
-        "es": {"fin": "Te esperamos en makciss capital punto com.", "pub": "Para pedirlo, entra en makciss capital punto com. Tienes la dirección en nuestro perfil.", "pub_aff": "El enlace está en la descripción, en nuestro socio. Esto es publicidad.", "pub_site": "Te esperamos en makciss capital punto com. Esto es publicidad.", "ia": "Voz creada con IA", "ill": "Imagen ilustrativa", "source": "Fuente: "}}
+        "es": {"fin": "Te esperamos en makciss capital punto com.", "pub": "Para pedirlo, entra en makciss capital punto com. Tienes la dirección en nuestro perfil.", "pub_aff": "El enlace está en la descripción, en nuestro socio. Esto es publicidad.", "pub_site": "Te esperamos en makciss capital punto com. Esto es publicidad.", "ia": "Voz creada con IA", "ill": "Imagen ilustrativa", "source": "Fuente: "},
+        "en": {"fin": "See you on makciss capital dot com.", "pub": "To order, go to makciss capital dot com. The address is on our profile.", "pub_aff": "The link is in the description, at our partner. This is an ad.", "pub_site": "See you on makciss capital dot com. This is an ad.", "ia": "AI-generated voice", "ill": "Illustration", "source": "Source: "}}
 
 
 def cle_publique():
@@ -393,9 +396,9 @@ def comprendre(p, img):
     details = []
     fps = re.search(r"FPS ?(\d+)", titre)
     if fps:
-        details.append({"fr": f"Indice de protection {fps[1]}", "es": f"Factor de protección {fps[1]}"})
+        details.append({"fr": f"Indice de protection {fps[1]}", "es": f"Factor de protección {fps[1]}", "en": f"Sun protection factor {fps[1]}"})
     if lu.get("aloe") and cat != "Nutrition":
-        details.append({"fr": f"{lu['aloe']} % de gel d’aloe vera", "es": f"{lu['aloe']} % de gel de aloe vera"})
+        details.append({"fr": f"{lu['aloe']} % de gel d’aloe vera", "es": f"{lu['aloe']} % de gel de aloe vera", "en": f"{lu['aloe']}% aloe vera gel"})
     details += [{"fr": a, "es": b} for m, a, b in SAVEURS if re.search(m, titre, re.I)][:1]
     if lu.get("allemagne"):
         details.append({"fr": "Fabriqué en Allemagne", "es": "Fabricado en Alemania"})
@@ -410,16 +413,16 @@ def comprendre(p, img):
             aloe = None   # l'étiquette et le catalogue ne disent pas pareil : on n'écrit aucun chiffre
         details = [d for d in details if "aloe" not in d["es"].lower()]
         if f.get("notes"):
-            details.insert(0, {"fr": "Notes : " + f["notes"]["fr"], "es": "Notas: " + f["notes"]["es"]})
+            details.insert(0, {"fr": "Notes : " + f["notes"]["fr"], "es": "Notas: " + f["notes"]["es"], "en": "Notes: " + EN[f["notes"]["fr"]]})
         if aloe:
-            details.insert(0, {"fr": f"{aloe} % d’aloe vera", "es": f"{aloe} % de aloe vera"})
+            details.insert(0, {"fr": f"{aloe} % d’aloe vera", "es": f"{aloe} % de aloe vera", "en": f"{aloe}% aloe vera"})
         if f.get("avec"):
-            details.insert(1 if aloe else 0, {"fr": "Avec : " + f["avec"]["fr"], "es": "Con: " + f["avec"]["es"]})
+            details.insert(1 if aloe else 0, {"fr": "Avec : " + f["avec"]["fr"], "es": "Con: " + f["avec"]["es"], "en": "With: " + EN[f["avec"]["fr"]]})
         if f.get("fait"):
             details.insert(0, f["fait"])
         details = details[:2]
         if f.get("contenance"):
-            details.append({"fr": "Contenance : " + f["contenance"]["fr"], "es": "Contenido: " + f["contenance"]["es"]})
+            details.append({"fr": "Contenance : " + f["contenance"]["fr"], "es": "Contenido: " + f["contenance"]["es"], "en": "Contents: " + contenance(f["contenance"]["fr"])})
     return {"quoi": quoi, "details": details, "lu": lu}
 
 
@@ -450,7 +453,7 @@ def controler(s, video, poster):
     }
     if s["type"] in ("produit", "affilie"):
         points["prix affiché"] = bool(s.get("prix")) and s["prix"].split()[0] in s["legende"]
-        points["publicité annoncée"] = s["etiquette"] in ("Publicité", "Publicidad")
+        points["publicité annoncée"] = s["etiquette"] in ("Publicité", "Publicidad", "Ad")
         points["WhatsApp jamais cité"] = not re.search(r"whatsapp|wa\.me", s["legende"] + s["lien"] + " ".join(x["texte"] + x["dit"] for x in s["scenes"]), re.I)
     if PISTES:
         points["artiste cité"] = "Kevin MacLeod" in CREDIT
@@ -463,8 +466,8 @@ def controler(s, video, poster):
 def accroche(titre, langue):
     for motif, t in ACCROCHES:
         if re.search(motif, titre, re.I):
-            return t[langue]
-    return {"fr": "Pour votre maison", "es": "Para tu casa"}[langue]
+            return dire(t, langue)
+    return dire({"fr": "Pour votre maison", "es": "Para tu casa"}, langue)
 
 
 def cadre_pub(prix, etiquette):
@@ -556,7 +559,7 @@ def fin_pub(langue, image, prix, partenaire="", affilie=False):
     c.paste(p, ((L - 420) // 2, 140), m)
     d.text((L // 2, 640), prix, font=police(100), fill=OR, anchor="mm")
     d.rounded_rectangle((60, 730, L - 60, 890), 40, fill="white")
-    adresse = {"fr": "Lien en description", "es": "Enlace en la descripción"}[langue] if partenaire else "makcisscapital.com"
+    adresse = {"fr": "Lien en description", "es": "Enlace en la descripción", "en": "Link in description"}[langue] if partenaire else "makcisscapital.com"
     f = police(84)
     while f.getlength(adresse) > L - 200:
         f = police(f.size - 2)
@@ -564,8 +567,8 @@ def fin_pub(langue, image, prix, partenaire="", affilie=False):
     c.alpha_composite(Image.open(LOGO).convert("RGBA").resize((150, 150), Image.LANCZOS), ((L - 150) // 2, 950))
     d.text((L // 2, 1170), "MAKCISS CAPITAL", font=police(84), fill="white", anchor="mm")
     if partenaire:
-        d.text((L // 2, 1250), {"fr": "avec ", "es": "con "}[langue] + partenaire, font=police(44), fill="white", anchor="mm")
-    bas = {"fr": "Publicité · lien partenaire · ", "es": "Publicidad · enlace de socio · "}[langue] if affilie else ""
+        d.text((L // 2, 1250), {"fr": "avec ", "es": "con ", "en": "with "}[langue] + partenaire, font=police(44), fill="white", anchor="mm")
+    bas = {"fr": "Publicité · lien partenaire · ", "es": "Publicidad · enlace de socio · ", "en": "Ad · affiliate link · "}[langue] if affilie else ""
     d.text((L // 2, 1322), bas + MOTS[langue]["ia"], font=police(26), fill=(205, 210, 235), anchor="mm")
     credit_musique(d)
     return c.convert("RGB")
@@ -631,10 +634,12 @@ def lire_sb(chemin):
 
 
 # ---------- 1. Le journal du marché ----------
-JOURS = {"fr": ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"], "es": ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"]}
-MOIS = {"fr": "janvier février mars avril mai juin juillet août septembre octobre novembre décembre".split(), "es": "enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre".split()}
+JOURS = {"fr": ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"], "es": ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"], "en": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]}
+MOIS = {"fr": "janvier février mars avril mai juin juillet août septembre octobre novembre décembre".split(), "es": "enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre".split(), "en": "January February March April May June July August September October November December".split()}
 SECTEUR_ES = {"machines et équipements": "maquinaria y equipos", "agriculture et matières premières": "agricultura y materias primas", "maison et mobilier": "hogar y mobiliario", "agroalimentaire": "alimentación", "textile et mode": "textil y moda",
               "cosmétiques et beauté": "cosmética y belleza", "électronique": "electrónica", "automobile et pièces": "automóvil y recambios", "matériaux de construction": "materiales de construcción"}
+SECTEUR_EN = {"machines et équipements": "machinery and equipment", "agriculture et matières premières": "farming and raw materials", "maison et mobilier": "home and furniture", "agroalimentaire": "food", "textile et mode": "textiles and fashion",
+              "cosmétiques et beauté": "cosmetics and beauty", "électronique": "electronics", "automobile et pièces": "cars and parts", "matériaux de construction": "building materials"}
 ILL = {"une": 17, "achats": 21, "avis": 20, "change": 27, "omc": 16}
 INTERDIT = re.compile(r"arme|munition|militaire|blind|missile|explosi|défense|police", re.I)
 
@@ -655,7 +660,7 @@ def journaux(deja):
     auj = datetime.now(ZoneInfo("Europe/Madrid"))
     if auj.hour < 5:
         return []
-    a_faire = [g for g in ("fr", "es") if f"journal-{auj:%Y-%m-%d}-{g}" not in deja]
+    a_faire = [g for g in LANGUES if f"journal-{auj:%Y-%m-%d}-{g}" not in deja]
     if not a_faire:
         return []
     actus = lire_sb("tv_actus?select=type,titre,texte,source,cree_le&order=cree_le.desc&limit=120")
@@ -680,6 +685,19 @@ def journaux(deja):
             qui = qui[0].upper() + qui[1:]
             avis.append((m.group(1), qui, m.group(3), f"{int(q[1])} {MOIS['fr'][int(q[2]) - 1]}" if q else ""))
     t, out = taux["taux"], []
+    if "en" in a_faire:
+        a_faire.remove("en")
+        d, usd, xof = f"{JOURS['en'][auj.weekday()]}, {MOIS['en'][auj.month - 1]} {auj.day}", t["USD"], t["XOF"]
+        sc = [{"texte": "The market news", "sur": d, "genre": "plein", "image": ill("une"), "dit": f"Welcome to Maxis TV. Here is the market news for {d}."}]
+        for nb, sect, pays in opps[:3]:
+            s2 = SECTEUR_EN.get(sect.lower())
+            if s2:
+                sc.append({"texte": f"{nb} public tenders: {s2}", "sur": f"{pays} countries", "genre": "plein", "image": ill("achats"), "source": "Official journals, 7 days", "dit": f"This week, our radars found {nb} public tenders for {s2}, in {pays} countries."})
+        sc.append({"texte": f"€1 = ${usd:.3f}  ·  {xof:.0f} CFA francs", "sur": "Today's exchange rates", "genre": "plein", "image": ill("change"), "source": "European Central Bank, " + taux.get("date_bce", ""),
+                   "dit": f"Exchange rates: one euro is worth {int(usd)} dollar {round(usd % 1 * 100):02d}, and {int(round(xof))} CFA francs."})
+        if len(sc) >= 4:
+            titre = f"The market news, {d}"
+            out.append({"id": f"journal-{auj:%Y-%m-%d}-en", "type": "journal", "langue": "en", "titre": titre, "etiquette": "News", "appel": "Sell to these buyers", "lien": "radar-vip.html", "legende": titre + ". Public tenders and exchange rates, official sources.", "hashtags": "#MAKCISSTV #MAKCISS", "scenes": sc, "dit_fin": "Do you sell these products? " + MOTS["en"]["fin"]})
     for g in a_faire:
         d = f"{JOURS[g][auj.weekday()]} {auj.day} {'de ' if g == 'es' else ''}{MOIS[g][auj.month - 1]}"
         fr, sc = g == "fr", []
@@ -785,9 +803,10 @@ def affilies(deja, src):
         prix_ecrit = f"{eur},{cent:02d} €" if cent else f"{eur} €"
         part = (p.get("partenaire_nom") or "").strip()
         cat = (p.get("categorie") or "").strip()
-        # LR Health & Beauty : version française ET espagnole (nos comptes publics parlent espagnol).
-        # Les autres partenaires (eSIM Simbye) : français comme avant.
-        langues = ("fr", "es") if part == "LR Health & Beauty" else ("fr",)
+        # LR et les eSIM : français, espagnol et anglais, avec le nom du produit dans chaque langue. Les autres : français.
+        esim = titre.startswith("eSIM ")
+        langues = LANGUES if part == "LR Health & Beauty" or (esim and p.get("titre_en")) else ("fr",)
+        origine = titre
         im = fiche = None
         for g in langues:
             ident = f"affilie-{cle_affilie(p)}-{g}"
@@ -799,25 +818,27 @@ def affilies(deja, src):
                 if max(im.size) < PHOTO_MINI:
                     print("photo trop petite :", p["id"], im.size); TROP_PETITES.add(p["id"])
                     break
-                dit_prix = f"{eur} euros" + ((f" {cent:02d}" if g == "fr" else f" con {cent:02d}") if cent else "")
+                titre = (p.get("titre_" + g) or origine).strip()
+                prix_ecrit = (f"€{eur}.{cent:02d}" if cent else f"€{eur}") if g == "en" else f"{eur},{cent:02d} €" if cent else f"{eur} €"
+                dit_prix = f"{eur} euros" + ({"fr": f" {cent:02d}", "es": f" con {cent:02d}", "en": f" {cent:02d}"}[g] if cent else "")
                 # Quatre temps : l'envie, le nom du produit, ce que c'est, le prix et où commander
                 fiche = fiche or comprendre(p, im)
-                acc, cest = (x[g] for x in RAYONS.get(cat, SOIN)) if part == "LR Health & Beauty" else (accroche(titre, g), None)
+                acc, cest = (dire(x, g) for x in RAYONS.get(cat, SOIN)) if part == "LR Health & Beauty" else (accroche(titre, g), {"fr": "Carte eSIM de voyage, reçue par email", "es": "eSIM de viaje, llega por email", "en": "Travel eSIM, sent by email"}[g] if esim else None)
                 if cest and fiche["quoi"]:
-                    cest = fiche["quoi"][g]
+                    cest = dire(fiche["quoi"], g)
                 sc = [{"texte": acc, "dit": acc + ("" if acc.endswith("?") else ".")}, {"texte": titre, "dit": f"{titre}."}]
-                sc += [{"texte": x, "dit": x + "."} for x in ([cest] if cest else phrases(p.get("description"))) + [d[g] for d in fiche["details"]]]
+                sc += [{"texte": x, "dit": x + "."} for x in ([cest] if cest else phrases(p.get("description"))) + [dire(d, g) for d in fiche["details"]]]
                 # Commande chez nous : la publicité dit notre nom et mène à la page du produit. WhatsApp n'apparaît qu'au moment d'acheter, sur le site.
                 chez_nous = "//wa.me/" in lien or lien.startswith(SITE)
                 if chez_nous:
-                    lien = f"{SITE}/pa/{p['id']}{'-es' if g == 'es' else ''}.html"
-                ou = ("sur MAKCISS CAPITAL" if g == "fr" else "en MAKCISS CAPITAL") if chez_nous else (f"chez {part}" if g == "fr" else f"en {part}") if part else ""
-                sc = sc[:6] + [{"texte": (f"{prix_ecrit}. Achetez {ou}" if g == "fr" else f"{prix_ecrit}. Cómpralo {ou}").strip(), "dit": (f"{dit_prix}. Achetez {ou}" if g == "fr" else f"{dit_prix}. Cómpralo {ou}").strip().replace("MAKCISS CAPITAL", "Makciss Capital") + "."}]
-                legende = (f"{titre} — {prix_ecrit}. Publicité · lien partenaire : {lien}" if g == "fr"
-                           else f"{titre} — {prix_ecrit}. Publicidad · enlace de socio: {lien}")
+                    lien = f"{SITE}/pa/{p['id']}{'' if g == 'fr' else '-' + g}.html"
+                ou = {"fr": "sur MAKCISS CAPITAL", "es": "en MAKCISS CAPITAL", "en": "on MAKCISS CAPITAL"}[g] if chez_nous else {"fr": "chez ", "es": "en ", "en": "at "}[g] + part if part else ""
+                achat = {"fr": "Achetez ", "es": "Cómpralo ", "en": "Buy it "}[g] + ou
+                sc = sc[:6] + [{"texte": f"{prix_ecrit}. {achat}".strip(), "dit": f"{dit_prix}. {achat}".strip().replace("MAKCISS CAPITAL", "Makciss Capital") + "."}]
+                legende = f"{titre} — {prix_ecrit}. " + {"fr": "Publicité · lien partenaire : ", "es": "Publicidad · enlace de socio: ", "en": "Ad · affiliate link: "}[g] + lien
                 out.append({"id": ident, "type": "affilie", "affilie": True, "langue": g, "produit_id": None,
-                            "titre": titre[:60], "etiquette": "Publicité" if g == "fr" else "Publicidad",
-                            "appel": "Voir l’offre" if g == "fr" else "Ver la oferta", "lien": lien,
+                            "titre": titre[:60], "etiquette": {"fr": "Publicité", "es": "Publicidad", "en": "Ad"}[g],
+                            "appel": {"fr": "Voir l’offre", "es": "Ver la oferta", "en": "See the offer"}[g], "lien": lien,
                             "legende": legende, "hashtags": "#MAKCISSTV #MAKCISS",
                             "scenes": sc[:7], "images": [im], "prix": prix_ecrit, "partenaire": part, "ambiance": "douce" if cat == "Parfum" else "vive"})
             except Exception as ex:
@@ -852,7 +873,7 @@ def main():
     SORTIE.mkdir(parents=True, exist_ok=True)
     index = json.loads(INDEX.read_text(encoding="utf-8")) if INDEX.exists() else []
     en_vente = lire_sb("produits?select=id,titre,description,prix,devise,photos,pays_livraison,vendeur_type&statut=eq.publie&order=cree_le.desc&limit=60")
-    affilies_src = lire_sb("produits_partenaires?select=id,titre,description,image,prix,devise,lien,categorie,partenaire_nom,rayon&statut=eq.publie&order=importe_le.desc&limit=80")
+    affilies_src = lire_sb("produits_partenaires?select=id,titre,description,image,prix,devise,lien,categorie,partenaire_nom,rayon,titre_fr,titre_en,titre_es&statut=eq.publie&order=importe_le.desc&limit=80")
     # Ce qui n'est plus vrai s'en va : anciennes vidéos sans voix, produit retiré, ancien prix, journal de plus de 7 jours
     vivants, limite = {cle_produit(p) for p in en_vente}, f"journal-{datetime.now(ZoneInfo('Europe/Madrid')) - timedelta(days=7):%Y-%m-%d}"
     vivants_aff = {cle_affilie(p) for p in affilies_src if (p.get("image") or "").strip() and (p.get("lien") or "").strip() and p.get("devise") == "EUR"}

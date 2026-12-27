@@ -47,9 +47,17 @@ async function relier(u: URL) {
     const { error } = await sb.rpc("diffuseur_relier", { p_pages: pages }); return aller(error ? "erreur" : "ok");
   } catch (e) { await sb.rpc("diffuseur_note", { p_statut: "echec", p_texte: "Liaison refusée : " + String((e as Error).message) }); return aller("erreur"); }
 }
-// La vidéo du produit (usine à vidéos) : même langue et même prix que l'annonce, sinon la photo
+// La vidéo (usine à vidéos) : produit du fondateur via /p/uuid.html, ou produit partenaire LR via son id + prix (vidéo dans la langue du texte). Sinon la photo.
 let videos: O[] | null = null;
 async function videoDe(d: O): Promise<O | null> {
+  if (d.ppid && d.prix != null) {
+    try {
+      if (!videos) videos = await (await fetch("https://makcisscapital.com/data/videos-ia.json", { signal: AbortSignal.timeout(12000) })).json();
+      const cent = String(Math.round(Number(d.prix) * 100));
+      const v = (videos ?? []).find((x) => x.type === "affilie" && x.langue === (d.langue ?? "es") && String(x.id) === "affilie-" + d.ppid + "-" + cent + "-" + (d.langue ?? "es")); if (!v) return null;
+      const url = "https://makcisscapital.com/" + v.video, t = await fetch(url, { method: "HEAD", signal: AbortSignal.timeout(12000) }); return t.ok ? { url, titre: v.titre } : null;
+    } catch { return null; }
+  }
   const m = String(d.lien ?? "").match(/\/p\/([0-9a-f-]{36})(-es)?\.html/); if (!m) return null;
   try {
     if (!videos) videos = await (await fetch("https://makcisscapital.com/data/videos-ia.json", { signal: AbortSignal.timeout(12000) })).json();
@@ -82,7 +90,7 @@ async function telegram(methode: string, corps: O): Promise<O> {
   const d = await r?.json().catch(() => null); if (!d?.ok) throw new Error(String(d?.description ?? "Telegram ne répond pas").slice(0, 150)); return d.result;
 }
 async function versTelegram(d: O) {
-  if (!await secret("telegram")) return; const texte = String(d.texte).replaceAll("?s=facebook", "?s=telegram").slice(0, 1000), v = await videoDe(d); let maj: O;
+  if (!await secret("telegram")) return; const texte = String(d.texte).replaceAll("s=facebook", "s=telegram").slice(0, 1000), v = await videoDe(d); let maj: O;
   try { const m = v ? await telegram("sendVideo", { video: v.url, caption: texte, supports_streaming: true }) : d.image ? await telegram("sendPhoto", { photo: d.image, caption: texte }) : await telegram("sendMessage", { text: texte }); maj = { telegram_post: String(m.message_id) }; }
   catch (e) { maj = { telegram_erreur: (e as Error).message }; }
   await sb.from("diffusions").update(maj).eq("id", d.id);

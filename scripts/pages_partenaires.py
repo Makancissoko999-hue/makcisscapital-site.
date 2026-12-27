@@ -1,7 +1,7 @@
 """Agent Pages Partenaires : une vraie page indexable par produit LR (photo, prix public, description honnête,
-bouton « Commander par WhatsApp », données Google Product), pour que Google trouve chaque produit.
+bouton « Acheter » : WhatsApp n'apparaît qu'au moment de terminer la commande, données Google Product), pour que Google trouve chaque produit.
 
-Les pages vont dans /pa/<id>.html (fr) et /pa/<id>-es.html (es), un dossier à part : l'agent des produits
+Les pages vont dans /pa/<id>.html (fr), /pa/<id>-es.html (es) et /pa/<id>-en.html (en), un dossier à part : l'agent des produits
 du fondateur (pages_produits.py, dossier /p/) ne les touche jamais. Sitemap dédié : sitemap-partenaires.xml.
 Aucune promesse de santé. Si la base ne répond pas, rien n'est changé.
 """
@@ -31,14 +31,20 @@ LIGNE = {
     "es": {"Nutrition": "Producto LR Lifetakt.", "Maquillage": "Maquillaje de la gama LR Zeitgard.",
            "Appareils beauté": "Dispositivo de cuidado LR Zeitgard.", "Parfum": "Eau de parfum de la gama LR.",
            "_": "Producto de cuidado de la gama LR Health & Beauty."},
+    "en": {"Nutrition": "LR Lifetakt product.", "Maquillage": "Makeup from the LR Zeitgard range.",
+           "Appareils beauté": "LR Zeitgard care device.", "Parfum": "Eau de parfum from the LR range.",
+           "_": "Care product from the LR Health & Beauty range."},
 }
 MOTS = {
-    "fr": {"retour": "‹ Retour au marché", "cta": "Commander par WhatsApp",
-           "note": "Prix public, TVA incluse. MAKCISS CAPITAL peut recevoir une commission.",
-           "resume": "Commandez par WhatsApp chez MAKCISS CAPITAL."},
-    "es": {"retour": "‹ Volver al mercado", "cta": "Pedir por WhatsApp",
-           "note": "Precio público, IVA incluido. MAKCISS CAPITAL puede recibir una comisión.",
-           "resume": "Pídelo por WhatsApp en MAKCISS CAPITAL."},
+    "fr": {"retour": "‹ Retour au marché", "cta": "Acheter",
+           "note": "Prix public, TVA incluse. Vous terminez votre commande avec nous sur WhatsApp. MAKCISS CAPITAL peut recevoir une commission.",
+           "resume": "Achetez-le sur MAKCISS CAPITAL."},
+    "es": {"retour": "‹ Volver al mercado", "cta": "Comprar",
+           "note": "Precio público, IVA incluido. Terminas tu pedido con nosotros por WhatsApp. MAKCISS CAPITAL puede recibir una comisión.",
+           "resume": "Cómpralo en MAKCISS CAPITAL."},
+    "en": {"retour": "‹ Back to the market", "cta": "Buy",
+           "note": "Public price, VAT included. You complete your order with us on WhatsApp. MAKCISS CAPITAL may earn a commission.",
+           "resume": "Buy it on MAKCISS CAPITAL."},
 }
 
 
@@ -50,19 +56,19 @@ def lire(chemin, corps=None):
 
 
 def relire():
-    champs = "id,titre,prix,devise,image,lien,categorie,partenaire_nom"
+    champs = "id,titre,titre_fr,titre_es,titre_en,prix,devise,image,lien,categorie,partenaire_nom"
     produits = lire(f"produits_partenaires?select={champs}&statut=eq.publie&devise=eq.EUR&limit=2000")
     return [p for p in produits if (p.get("partenaire_nom") == PARTENAIRE
             and (p.get("image") or "").strip() and (p.get("lien") or "").strip().startswith("https://"))]
 
 
 def une_page(p, langue):
-    es = langue == "es"
+    suite = "" if langue == "fr" else "-" + langue
     m = MOTS[langue]
-    titre = (p.get("titre") or "").strip()
-    fichier = f"pa/{p['id']}{'-es' if es else ''}.html"
+    titre = (p.get("titre_" + langue) or p.get("titre") or "").strip()
+    fichier = f"pa/{p['id']}{suite}.html"
     prix = f"{float(p['prix']):.2f}"
-    montre = prix.replace(".", ",") + " €"
+    montre = "€" + prix if langue == "en" else prix.replace(".", ",") + " €"
     ligne = LIGNE[langue].get((p.get("categorie") or "").strip(), LIGNE[langue]["_"])
     lien = p["lien"].strip()
     image = p["image"].strip()
@@ -80,10 +86,10 @@ def une_page(p, langue):
   </div>
 </section>"""
     h = site.page("produit.html", e(titre) + " — MAKCISS CAPITAL", e(resume), corps)
-    h = h.replace("<head>", '<head>\n<base href="/">', 1).replace('<html lang="fr">', f'<html lang="{langue}"{" data-langue=\"es\"" if es else ""}>', 1)
+    h = h.replace("<head>", '<head>\n<base href="/">', 1).replace('<html lang="fr">', f'<html lang="{langue}"{f' data-langue="{langue}"' if suite else ""}>', 1)
     h = h.replace(f"{site.SITE}/produit.html", f"{site.SITE}/{fichier}").replace('href="#principal"', f'href="{fichier}#principal"')
     h = h.replace(f'{site.SITE}/assets/partage-2.png', e(image))
-    autres = f'<link rel="alternate" hreflang="fr" href="{site.SITE}/pa/{p["id"]}.html">\n<link rel="alternate" hreflang="es" href="{site.SITE}/pa/{p["id"]}-es.html">\n'
+    autres = f'<link rel="alternate" hreflang="fr" href="{site.SITE}/pa/{p["id"]}.html">\n<link rel="alternate" hreflang="es" href="{site.SITE}/pa/{p["id"]}-es.html">\n<link rel="alternate" hreflang="en" href="{site.SITE}/pa/{p["id"]}-en.html">\n'
     ld = json.dumps(donnees, ensure_ascii=False).replace("<", "\\u003c")
     h = h.replace('<meta property="og:type" content="website">', f'<meta property="og:type" content="product">\n<meta property="product:price:amount" content="{prix}">\n<meta property="product:price:currency" content="{e(p["devise"])}">', 1)
     h = h.replace("</head>", f'{autres}<script type="application/ld+json">{ld}</script>\n</head>', 1)
@@ -97,8 +103,7 @@ def ecrire(produits):
     for p in produits:
         if not UUID.match(str(p.get("id"))):
             continue
-        faits.append(une_page(p, "fr"))
-        faits.append(une_page(p, "es"))
+        faits += [une_page(p, langue) for langue in MOTS]
     # Nettoyage : une page LR dont le produit a disparu est retirée (dossier /pa/ à nous seuls)
     gardes = {Path(x).name for x in faits}
     for f in DOSSIER.glob("*.html"):

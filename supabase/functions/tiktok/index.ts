@@ -54,6 +54,24 @@ async function publierMarque(cle: string, m: O): Promise<O> {
   if (r.buffer_id) { await new Promise((k) => setTimeout(k, 20000)); return { envoi: r, suivi: await suivre(cle, { id: ligne.id, buffer_id: r.buffer_id }) }; }
   return { envoi: r };
 }
+// Une vidéo LR (partenaire affilié) par jour : même créneau que les produits du fondateur, en repli.
+// On parcourt la liste et on prend le PREMIER produit dont la vidéo est déjà prête : la base range les langues à tour de rôle (fr, en, es).
+// produit_id reste vide (clé étrangère vers produits) ; anti-doublon par le texte.
+async function publierPartenaire(cle: string, films: O[]): Promise<O | null> {
+  const { data: liste } = await sb.rpc("tiktok_partenaire_suivant"); if (!liste?.length) return null;
+  for (const x of liste) {
+    const v = (films ?? []).find((f) => f.type === "affilie" && f.langue === x.langue && String(f.id) === "affilie-" + x.produit + "-" + centimes(x.prix) + "-" + x.langue);
+    if (!v) continue;
+    const url = "https://makcisscapital.com/" + v.video, t = await fetch(url, { method: "HEAD", signal: AbortSignal.timeout(12000) }).catch(() => null); if (!t?.ok) continue;
+    const { data: deja } = await sb.from("tiktok_envois").select("id").eq("texte", x.texte).neq("statut", "refusee").limit(1); if (deja?.length) continue;
+    let canal: O; try { canal = await canalTikTok(cle); } catch (e) { return { erreur: (e as Error).message }; }
+    const { data: ligne, error } = await sb.from("tiktok_envois").insert({ texte: x.texte, langue: x.langue, partenaire_produit_id: x.produit }).select("id").single(); if (error) return { erreur: "registre : " + error.message };
+    const r = await envoyer(cle, canal.id, x.texte, url); await sb.rpc("tiktok_rendre", { p_id: ligne.id, p: r });
+    if (r.buffer_id) { await new Promise((k) => setTimeout(k, 20000)); return { envoiLR: r, suivi: await suivre(cle, { id: ligne.id, buffer_id: r.buffer_id }) }; }
+    return { envoiLR: r };
+  }
+  return { attente: "aucune vidéo LR prête" };
+}
 const centimes = (p: unknown) => String(Math.round(Number(p) * 100));
 Deno.serve(async (req) => {
   if (req.method !== "POST") return new Response("Méthode refusée", { status: 405 });
@@ -69,19 +87,22 @@ Deno.serve(async (req) => {
   // 1. Les vidéos déjà confiées à Buffer : TikTok les a-t-il vraiment publiées ?
   const out: O[] = [], { data: suivis } = await sb.from("tiktok_envois").select("id,buffer_id").eq("statut", "en_envoi").not("buffer_id", "is", null);
   for (const e of suivis ?? []) out.push(await suivre(cle, e));
-  // 2. La vidéo du jour : même produit, même langue et même prix que l'annonce
-  const { data: liste } = await sb.rpc("tiktok_candidats"); if (!liste?.length) return Response.json({ suivis: out });
   const films: O[] = await fetch("https://makcisscapital.com/data/videos-ia.json", { signal: AbortSignal.timeout(12000) }).then((r) => r.json()).catch(() => []);
-  for (const x of liste) {
+  // 2. La vidéo du jour : produit du fondateur en priorité (même produit, même langue, même prix que l'annonce)
+  let poste = false;
+  const { data: liste } = await sb.rpc("tiktok_candidats");
+  for (const x of liste ?? []) {
     const v = films.find((f) => f.type === "produit" && f.langue === "es" && f.produit_id === x.produit && String(f.id).endsWith("-" + centimes(x.prix) + "-v2-es")); if (!v) continue;
     const url = "https://makcisscapital.com/" + v.video, t = await fetch(url, { method: "HEAD", signal: AbortSignal.timeout(12000) }).catch(() => null); if (!t?.ok) continue;
     let canal: O; try { canal = await canalTikTok(cle); } catch (e) { const f = e as Refus; if (f.sur) await sb.rpc("buffer_note", { p: { etat: "echec", erreur: f.message } }); return Response.json({ erreur: f.message }); }
     const { data: id } = await sb.rpc("tiktok_reserver", { p_produit: x.produit, p_texte: x.texte }); if (!id) break;
     const r = await envoyer(cle, canal.id, x.texte, url);
-    await sb.rpc("tiktok_rendre", { p_id: id, p: r }); out.push({ envoi: r });
+    await sb.rpc("tiktok_rendre", { p_id: id, p: r }); out.push({ envoi: r }); poste = true;
     if (r.buffer_id) { await new Promise((k) => setTimeout(k, 20000)); out.push(await suivre(cle, { id, buffer_id: r.buffer_id })); }
     break;
   }
+  // 3. Sinon, une vidéo LR (partenaire) sur le même créneau du jour
+  if (!poste) { const p = await publierPartenaire(cle, films); if (p) out.push(p); }
   return Response.json({ suivis: out });
 });
 async function envoyer(cle: string, canal: string, texte: string, url: string): Promise<O> {
