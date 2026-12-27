@@ -13,7 +13,7 @@ const CF_COMPTE = Deno.env.get("CLOUDFLARE_ACCOUNT_ID") ?? "";
 const CF_JETON = Deno.env.get("CLOUDFLARE_API_TOKEN") ?? "";
 const CF = Boolean(CF_COMPTE && CF_JETON);
 const CLE_TEXTE = Deno.env.get("ANTHROPIC_API_KEY") ?? "";
-const PAR_TOUR = 4; // peu par passage : on reste dans la partie gratuite de l'IA
+const PAR_TOUR = 25; // on écrit tout le catalogue affilié en un passage (rattrapage) ; l'IA gratuite suffit largement
 type O = Record<string, any>;
 
 async function verifie(j: string | null): Promise<boolean> {
@@ -52,7 +52,7 @@ async function redacteur(systeme: string, demande: string, max = 1200): Promise<
 const SYSTEME =
   "Tu es le rédacteur publicitaire de MAKCISS CAPITAL. Tu écris la publicité d'un produit PARTENAIRE : le client achète chez le partenaire " +
   "et MAKCISS peut toucher une commission. Tes textes sont courts, vivants et honnêtes : jamais de promesse ni de prix qui ne sont pas dans la fiche, " +
-  "jamais de faux avis. Écris en français. Réponds UNIQUEMENT en JSON valide.";
+  "jamais de faux avis. N'écris jamais le mot WhatsApp dans un texte : pour commander, on dit MAKCISS CAPITAL. Écris en français. Réponds UNIQUEMENT en JSON valide.";
 
 Deno.serve(async (req) => {
   if (req.method !== "POST") return new Response("Méthode refusée", { status: 405 });
@@ -64,9 +64,11 @@ Deno.serve(async (req) => {
 
     // Produits affiliés publiés qui n'ont pas encore de texte écrit par l'IA
     const { data: prods } = await sb.from("produits_partenaires")
-      .select("titre, description, prix, devise, lien, image, partenaire_nom, categorie, pays")
+      .select("id, titre, description, prix, devise, lien, image, partenaire_nom, categorie, pays")
       .eq("statut", "publie").not("lien", "is", null).limit(80);
     if (!prods?.length) return Response.json({ rien: "aucun produit affilié publié" });
+    // Commande chez nous : la publicité mène à la page du produit sur makcisscapital.com, jamais à WhatsApp (décision du fondateur, 27/12)
+    for (const p of prods as O[]) if (/\/\/wa\.me\//.test(p.lien)) p.lien = `https://makcisscapital.com/pa/${p.id}.html`;
 
     const { data: dejaIa } = await sb.from("prive_brouillons_pub").select("texte").is("produit_id", null).eq("source", "ia").eq("statut", "a_publier");
     const faits = new Set((dejaIa ?? []).map((b: O) => String(b.texte)));

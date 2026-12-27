@@ -35,6 +35,7 @@ SORTIE = RACINE / "tv" / "ia"
 ECRANS = RACINE / "tv" / "ecrans"
 INDEX = RACINE / "data" / "videos-ia.json"
 FICHES = json.loads((RACINE / "scripts" / "fiches_lr.json").read_text(encoding="utf-8"))   # catalogue LR 2026, par numéro de produit
+SITE = "https://makcisscapital.com"
 MOTEUR = "https://makcisscapital-site.makancissoko999.workers.dev"
 SB = "https://enwpmycfpbuavyvihiov.supabase.co"
 POLICE = Path(__file__).resolve().parent / "polices" / "atkinson-hyperlegible-latin-700-normal.ttf"
@@ -42,7 +43,7 @@ LOGO = RACINE / "assets" / "icone-512.png"
 VOIX_DIR = Path(os.environ.get("VOIX_DIR", "/tmp/voix"))
 L, H, FPS = 1080, 1920, 30
 MAX_PAR_PASSAGE = 60
-MODELE = 10                                                                   # changer ce numéro refait toutes les vidéos de produits
+MODELE = 11                                                                   # changer ce numéro refait toutes les vidéos de produits
 DUREE_PASSAGE = 30 * 60                                                     # on s'arrête avant la limite de GitHub : ce qui est monté est toujours enregistré
 # Qualité : une photo n'est jamais agrandie plus de 1,4 fois, et une photo trop petite n'est pas filmée
 PHOTO_MINI, AGRANDIR_MAX = 500, 1.4
@@ -68,8 +69,8 @@ CREDIT = "Chee Zee Jungle, Kevin MacLeod, incompetech.com (CC BY 3.0)"
 NUIT, OR = (14, 22, 56), (245, 183, 0)
 VOIX = {"fr": ("ff_siwis", "fr-fr", 1.0), "es": ("ef_dora", "es", 1.0)}
 VOIX_PUB = {"fr": ("ff_siwis", "fr-fr", 1.06), "es": ("em_alex", "es", 1.04)}
-MOTS = {"fr": {"fin": "Rendez-vous sur makciss capital point com.", "pub": "Pour commander, allez sur makciss capital point com. L'adresse est sur notre profil.", "pub_aff": "Le lien est en description, chez notre partenaire. Ceci est une publicité.", "pub_wa": "Le lien est en description : écrivez-nous sur WhatsApp. Ceci est une publicité.", "ia": "Voix créée par IA", "ill": "Image d’illustration", "source": "Source : "},
-        "es": {"fin": "Te esperamos en makciss capital punto com.", "pub": "Para pedirlo, entra en makciss capital punto com. Tienes la dirección en nuestro perfil.", "pub_aff": "El enlace está en la descripción, en nuestro socio. Esto es publicidad.", "pub_wa": "El enlace está en la descripción: escríbenos por WhatsApp. Esto es publicidad.", "ia": "Voz creada con IA", "ill": "Imagen ilustrativa", "source": "Fuente: "}}
+MOTS = {"fr": {"fin": "Rendez-vous sur makciss capital point com.", "pub": "Pour commander, allez sur makciss capital point com. L'adresse est sur notre profil.", "pub_aff": "Le lien est en description, chez notre partenaire. Ceci est une publicité.", "pub_site": "Rendez-vous sur makciss capital point com. Ceci est une publicité.", "ia": "Voix créée par IA", "ill": "Image d’illustration", "source": "Source : "},
+        "es": {"fin": "Te esperamos en makciss capital punto com.", "pub": "Para pedirlo, entra en makciss capital punto com. Tienes la dirección en nuestro perfil.", "pub_aff": "El enlace está en la descripción, en nuestro socio. Esto es publicidad.", "pub_site": "Te esperamos en makciss capital punto com. Esto es publicidad.", "ia": "Voz creada con IA", "ill": "Imagen ilustrativa", "source": "Fuente: "}}
 
 
 def cle_publique():
@@ -450,6 +451,7 @@ def controler(s, video, poster):
     if s["type"] in ("produit", "affilie"):
         points["prix affiché"] = bool(s.get("prix")) and s["prix"].split()[0] in s["legende"]
         points["publicité annoncée"] = s["etiquette"] in ("Publicité", "Publicidad")
+        points["WhatsApp jamais cité"] = not re.search(r"whatsapp|wa\.me", s["legende"] + s["lien"] + " ".join(x["texte"] + x["dit"] for x in s["scenes"]), re.I)
     if PISTES:
         points["artiste cité"] = "Kevin MacLeod" in CREDIT
     rates = [k for k, ok in points.items() if not ok]
@@ -543,8 +545,9 @@ def choisir_musique(s):
     MUSIQUE, CREDIT, _ = choix[int(hashlib.md5(s["id"].rsplit("-", 1)[0].encode()).hexdigest(), 16) % len(choix)]
 
 
-def fin_pub(titre, langue, image, prix):
-    """Dernière image : où aller et quoi faire, en trois gestes."""
+def fin_pub(langue, image, prix, partenaire="", affilie=False):
+    """Dernière image : le produit, le prix, notre adresse et notre nom. Rien d'autre (décision du fondateur, 27/12 : ni WhatsApp, ni mode d'emploi).
+    partenaire : la boutique d'un autre (eSIM), où l'on achète vraiment ; vide quand on achète chez nous."""
     c = Image.new("RGBA", (L, H), NUIT + (255,))
     d = ImageDraw.Draw(c)
     p = scene_produit(image).crop((90, 350, 990, 1250)).resize((420, 420), Image.LANCZOS)
@@ -553,55 +556,17 @@ def fin_pub(titre, langue, image, prix):
     c.paste(p, ((L - 420) // 2, 140), m)
     d.text((L // 2, 640), prix, font=police(100), fill=OR, anchor="mm")
     d.rounded_rectangle((60, 730, L - 60, 890), 40, fill="white")
+    adresse = {"fr": "Lien en description", "es": "Enlace en la descripción"}[langue] if partenaire else "makcisscapital.com"
     f = police(84)
-    while f.getlength("makcisscapital.com") > L - 200:
+    while f.getlength(adresse) > L - 200:
         f = police(f.size - 2)
-    d.text((L // 2, 810), "makcisscapital.com", font=f, fill=NUIT, anchor="mm")
-    pas = {"es": ["Abre nuestro perfil: ahí está la dirección", "Elige tu producto en la tienda", "Haz tu pedido en nuestra web"], "fr": ["Ouvrez notre profil : l’adresse est là", "Choisissez votre produit", "Commandez sur notre site"]}[langue]
-    for k, t in enumerate(pas):
-        y = 985 + k * 114
-        d.ellipse((70, y - 38, 146, y + 38), fill=OR)
-        d.text((108, y), str(k + 1), font=police(46), fill=NUIT, anchor="mm")
-        f = police(48)
-        while f.getlength(t) > L - 330:
-            f = police(f.size - 2)
-        d.text((176, y), t, font=f, fill="white", anchor="lm")
-    d.text((L // 2, 1322), MOTS[langue]["ia"], font=police(26), fill=(205, 210, 235), anchor="mm")
-    credit_musique(d)
-    return c.convert("RGB")
-
-
-def fin_pub_aff(titre, langue, image, prix, partenaire, whatsapp=False):
-    """Dernière image d'une pub affiliée : le lien est en description, chez le partenaire. Honnête : « Publicité »."""
-    c = Image.new("RGBA", (L, H), NUIT + (255,))
-    d = ImageDraw.Draw(c)
-    p = scene_produit(image).crop((90, 350, 990, 1250)).resize((420, 420), Image.LANCZOS)
-    m = Image.new("L", p.size, 0)
-    ImageDraw.Draw(m).rounded_rectangle((0, 0, 419, 419), 40, fill=255)
-    c.paste(p, ((L - 420) // 2, 140), m)
-    d.text((L // 2, 640), prix, font=police(100), fill=OR, anchor="mm")
-    d.rounded_rectangle((60, 730, L - 60, 890), 40, fill="white")
-    titre_cta = {"fr": "Lien en description", "es": "Enlace en la descripción"}[langue]
-    f = police(72)
-    while f.getlength(titre_cta) > L - 200:
-        f = police(f.size - 2)
-    d.text((L // 2, 810), titre_cta, font=f, fill=NUIT, anchor="mm")
-    part = partenaire or ({"fr": "notre partenaire", "es": "nuestro socio"}[langue])
-    pas = {"fr": ["Ouvrez le lien en description", f"Vous allez chez {part}", "Commandez là-bas, en sécurité"],
-           "es": [f"Abre el enlace de la descripción", f"Vas a {part}", "Pide allí, con seguridad"]}[langue]
-    if whatsapp:
-        pas = {"fr": ["Ouvrez le lien en description", "Écrivez-nous sur WhatsApp", "Nous confirmons avec vous"],
-               "es": ["Abre el enlace de la descripción", "Escríbenos por WhatsApp", "Te confirmamos el pedido"]}[langue]
-    for k, t in enumerate(pas):
-        y = 985 + k * 114
-        d.ellipse((70, y - 38, 146, y + 38), fill=OR)
-        d.text((108, y), str(k + 1), font=police(46), fill=NUIT, anchor="mm")
-        f = police(48)
-        while f.getlength(t) > L - 330:
-            f = police(f.size - 2)
-        d.text((176, y), t, font=f, fill="white", anchor="lm")
-    bas = {"fr": "Publicité · lien partenaire", "es": "Publicidad · enlace de socio"}[langue]
-    d.text((L // 2, 1322), bas + " · " + MOTS[langue]["ia"], font=police(26), fill=(205, 210, 235), anchor="mm")
+    d.text((L // 2, 810), adresse, font=f, fill=NUIT, anchor="mm")
+    c.alpha_composite(Image.open(LOGO).convert("RGBA").resize((150, 150), Image.LANCZOS), ((L - 150) // 2, 950))
+    d.text((L // 2, 1170), "MAKCISS CAPITAL", font=police(84), fill="white", anchor="mm")
+    if partenaire:
+        d.text((L // 2, 1250), {"fr": "avec ", "es": "con "}[langue] + partenaire, font=police(44), fill="white", anchor="mm")
+    bas = {"fr": "Publicité · lien partenaire · ", "es": "Publicidad · enlace de socio · "}[langue] if affilie else ""
+    d.text((L // 2, 1322), bas + MOTS[langue]["ia"], font=police(26), fill=(205, 210, 235), anchor="mm")
     credit_musique(d)
     return c.convert("RGB")
 
@@ -610,8 +575,8 @@ def monter_pub(s, video, audio, poster):
     langue, voix = s["langue"], VOIX_PUB[s["langue"]]
     tmp = Path(tempfile.mkdtemp())
     try:
-        whatsapp = "//wa.me/" in s.get("lien", "")
-        scenes = s["scenes"] + [{"dit": MOTS[langue]["pub_wa" if whatsapp else "pub_aff" if s.get("affilie") else "pub"], "fin": True}]
+        ailleurs = s.get("partenaire", "") if s.get("affilie") and not s["lien"].startswith(SITE) else ""
+        scenes = s["scenes"] + [{"dit": MOTS[langue]["pub_aff" if ailleurs else "pub_site" if s.get("affilie") else "pub"], "fin": True}]
         photos, vues, sons, durees, hz = photos_propres(s["images"]), [], [], [], 24000
         # Chaque scène montre une autre photo, toujours entière
         for i in range(len(s["scenes"])):
@@ -630,7 +595,7 @@ def monter_pub(s, video, audio, poster):
         for i, (sc, n) in enumerate(zip(scenes, durees)):
             sortie = tmp / f"s{i}.mp4"
             if sc.get("fin"):
-                (fin_pub_aff(s["titre"], langue, photos[0], s["prix"], s.get("partenaire", ""), whatsapp) if s.get("affilie") else fin_pub(s["titre"], langue, photos[0], s["prix"])).save(tmp / "fin.png")
+                fin_pub(langue, photos[0], s["prix"], ailleurs, bool(s.get("affilie"))).save(tmp / "fin.png")
                 entrees, filtre = ["-loop", "1", "-i", str(tmp / "fin.png")], f"[0:v]fps={FPS},fade=t=in:st=0:d=0.25,{COULEURS}[v]"
             else:
                 texte_pub(sc["texte"], i, len(scenes) - 1).save(tmp / f"t{i}.png")
@@ -842,8 +807,12 @@ def affilies(deja, src):
                     cest = fiche["quoi"][g]
                 sc = [{"texte": acc, "dit": acc + ("" if acc.endswith("?") else ".")}, {"texte": titre, "dit": f"{titre}."}]
                 sc += [{"texte": x, "dit": x + "."} for x in ([cest] if cest else phrases(p.get("description"))) + [d[g] for d in fiche["details"]]]
-                ou = ("sur WhatsApp" if g == "fr" else "por WhatsApp") if "//wa.me/" in lien else (f"chez {part}" if g == "fr" else f"en {part}") if part else ""
-                sc = sc[:6] + [{"texte": (f"{prix_ecrit}. Commandez {ou}" if g == "fr" else f"{prix_ecrit}. Pídelo {ou}").strip(), "dit": (f"{dit_prix}. Commandez {ou}" if g == "fr" else f"{dit_prix}. Pídelo {ou}").strip() + "."}]
+                # Commande chez nous : la publicité dit notre nom et mène à la page du produit. WhatsApp n'apparaît qu'au moment d'acheter, sur le site.
+                chez_nous = "//wa.me/" in lien or lien.startswith(SITE)
+                if chez_nous:
+                    lien = f"{SITE}/pa/{p['id']}{'-es' if g == 'es' else ''}.html"
+                ou = ("sur MAKCISS CAPITAL" if g == "fr" else "en MAKCISS CAPITAL") if chez_nous else (f"chez {part}" if g == "fr" else f"en {part}") if part else ""
+                sc = sc[:6] + [{"texte": (f"{prix_ecrit}. Achetez {ou}" if g == "fr" else f"{prix_ecrit}. Cómpralo {ou}").strip(), "dit": (f"{dit_prix}. Achetez {ou}" if g == "fr" else f"{dit_prix}. Cómpralo {ou}").strip().replace("MAKCISS CAPITAL", "Makciss Capital") + "."}]
                 legende = (f"{titre} — {prix_ecrit}. Publicité · lien partenaire : {lien}" if g == "fr"
                            else f"{titre} — {prix_ecrit}. Publicidad · enlace de socio: {lien}")
                 out.append({"id": ident, "type": "affilie", "affilie": True, "langue": g, "produit_id": None,
