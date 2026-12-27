@@ -2,6 +2,27 @@
 // La langue du téléphone est détectée ; le choix du visiteur est gardé. Les textes non traduits restent en français.
 (function () {
   var T = [
+    // Mes clients : fiches et comptes
+    ['Mes clients', 'Mis clientes', 'My customers'], ['Mes fiches', 'Mis fichas', 'My contacts'], ['clients et contacts', 'clientes y contactos', 'customers and contacts'],
+    ['Mes fiches clients', 'Mis fichas de clientes', 'My customer list'], ['Ajouter un client', 'Añadir un cliente', 'Add a customer'], ['Ajouter mes acheteurs', 'Añadir mis compradores', 'Add my buyers'],
+    ['Numéros, notes, et ce que chacun doit', 'Números, notas y lo que debe cada uno', 'Numbers, notes and who owes what'], ['à recevoir', 'por cobrar', 'to receive'], ['Je dois', 'Debo', 'I owe'],
+    ['En retard', 'Con retraso', 'Overdue'], ['À relancer', 'Hay que recordarlo', 'Send a reminder'], ['Rien en retard', 'Nada con retraso', 'Nothing overdue'],
+    ['Nom, numéro, email ou ville', 'Nombre, número, correo o ciudad', 'Name, number, email or city'], ['Tous', 'Todos', 'All'], ['Me doivent', 'Me deben', 'Owe me'],
+    ['Je leur dois', 'Les debo', 'I owe them'], ['À surveiller', 'A vigilar', 'Keep an eye on'], ['Rangés', 'Archivados', 'Archived'],
+    ['Nouveau', 'Nuevo', 'New'], ['Régulier', 'Habitual', 'Regular'], ['Important', 'Importante', 'Important'],
+    ['Connu par', 'Contacto por', 'Met through'], ['Fiche créée', 'Ficha creada', 'Added on'], ['Nos comptes', 'Nuestras cuentas', 'Our accounts'],
+    ['Il me doit', 'Me debe', 'Owes me'], ['Je lui dois', 'Le debo', 'I owe them'], ['Tout payé', 'Todo pagado', 'Fully paid'],
+    ['Réglé', 'Pagado', 'Settled'], ['déjà versé', 'ya pagado', 'already paid'], ['Avant le', 'Antes del', 'Before'],
+    ['Mes notes', 'Mis notas', 'My notes'], ['Enregistrer la note', 'Guardar la nota', 'Save the note'], ['Note enregistrée', 'Nota guardada', 'Note saved'],
+    ['Ranger la fiche', 'Archivar la ficha', 'Archive'], ['Remettre dans la liste', 'Volver a la lista', 'Put back in the list'], ['Toutes les fiches', 'Todas las fichas', 'All contacts'],
+    ['Pour quoi ?', '¿Por qué?', 'What for?'], ['Noter', 'Anotar', 'Save'], ['Une partie est payée', 'Se ha pagado una parte', 'Part of it is paid'],
+    ['Montant reçu ou payé', 'Importe cobrado o pagado', 'Amount received or paid'], ['Nouvelle fiche', 'Nueva ficha', 'New contact'], ['Modifier la fiche', 'Editar la ficha', 'Edit contact'],
+    ['C’est un', 'Es un', 'This is a'], ['Comment vous vous connaissez', 'Cómo os conocéis', 'How you know each other'], ['En boutique', 'En la tienda', 'In the shop'],
+    ['Réseaux sociaux', 'Redes sociales', 'Social media'], ['Recommandé par quelqu’un', 'Recomendado por alguien', 'Recommended by someone'], ['Fiche enregistrée.', 'Ficha guardada.', 'Contact saved.'],
+    ['Compte noté.', 'Cuenta anotada.', 'Account saved.'], ['Compte réglé.', 'Cuenta pagada.', 'Account settled.'], ['Versement noté.', 'Pago anotado.', 'Payment saved.'],
+    ['Fiche effacée.', 'Ficha borrada.', 'Contact deleted.'], ['Ses commandes', 'Sus pedidos', 'Their orders'], ['Choisissez une fiche', 'Elige una ficha', 'Choose a contact'],
+    ['Ajoutez votre premier client', 'Añade tu primer cliente', 'Add your first customer'], ['Son numéro, son adresse, vos notes et ce que chacun doit : tout est au même endroit. Vous seul les voyez.', 'Su número, su dirección, tus notas y lo que debe cada uno: todo en el mismo lugar. Solo tú lo ves.', 'Their number, address, your notes and who owes what: all in one place. Only you can see it.'], ['Aucun nouvel acheteur. Ils arrivent ici après une commande acceptée.', 'No hay compradores nuevos. Llegan aquí después de un pedido aceptado.', 'No new buyers. They appear here after an accepted order.'],
+    ['Personne avec ce choix.', 'Nadie con esta selección.', 'Nobody matches.'], ['À qui devez-vous ?', '¿A quién debes?', 'Who do you owe?'], ['Un client voit votre boutique', 'Un cliente ve tu tienda', 'A customer sees your shop'],
     // Les rayons du marché
     ['Vous regardez les prix du marché. Pour acheter pour vous, il faut un compte acheteur.', 'Estás viendo los precios del mercado. Para comprar para ti, necesitas una cuenta de comprador.', 'You are viewing market prices. To buy for yourself, you need a buyer account.'],
     ['Chercher un produit', 'Buscar un producto', 'Search for a product'], ['Chercher une catégorie', 'Buscar una categoría', 'Search for a category'], ['Choisissez une catégorie', 'Elige una categoría', 'Choose a category'], ['Catégories', 'Categorías', 'Categories'], ['Sous-catégories', 'Subcategorías', 'Subcategories'],

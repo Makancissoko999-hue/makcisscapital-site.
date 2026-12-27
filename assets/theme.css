@@ -1180,3 +1180,44 @@ dialog.verrou{width:min(94vw,27rem);border:0;border-radius:20px;padding:1.5rem;c
 .produit-partenaire .produit-image{background:#fff}.produit-partenaire .produit-image>img{padding:.6rem;box-sizing:border-box;object-fit:contain}
 .marche-outils select{border:1px solid #D5D9E8;border-radius:12px;background-color:#fff;color:#0E1433;font:inherit;font-size:.92rem;font-weight:600}
 .marche-corps+div:not(:empty),.app .marche-corps~.raccourcis-marche{margin-top:1.1rem}.rayons-barre a{padding-inline:.2rem}
+
+/* Gestion : clients, membres, agents, protection. Un seul dessin pour tout ce que l'on dirige. */
+.tc-etat.stop{background:#FCE9E9;color:#9B1C1C}.tc-etat.fort{background:#1B2150;color:#fff}.tc-etat.fait{background:#E8ECFB;color:#26339A}
+a.tc-tuile{text-decoration:none}.tc-tuile>.tc-etat{white-space:nowrap}
+.ge-rond{display:grid;place-items:center;flex:none;width:42px;height:42px;border-radius:50%;background:#E8ECFB;color:#1B2150;font-weight:700;font-size:.95rem;overflow:hidden}.ge-rond img{width:100%;height:100%;object-fit:cover}
+.ge-barre{display:flex;justify-content:flex-end}.ge-actes{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}.ge-actes .bouton{margin:0}
+.ge-duo,.ge-fiche,.ge-deux{display:grid;gap:1rem;align-content:start;min-width:0}.ge-duo>*,.ge-deux>*{min-width:0}
+.ge-gauche .filtres-prive{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-1rem;padding-inline:1rem}.ge-gauche .filtres-prive button{flex:none}
+.ge-ligne{display:flex;align-items:center;gap:.8rem;width:100%;min-height:62px;padding:.55rem 1rem;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}.ge-ligne:hover{background:#FAFBFE}.ge-ligne[aria-current]{background:#EEF1FC;box-shadow:inset 3px 0 0 #1B2150}
+.ge-ligne .tc-texte .meta,.ge-ligne .tc-texte strong{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ge-solde{display:grid;justify-items:end;flex:none;font-size:.9rem;font-variant-numeric:tabular-nums}.ge-solde b{color:#0B6B4D}.ge-solde b.moins{color:#9B1C1C}
+.ge-presence{position:relative;flex:none}.ge-presence.oui::after{content:"";position:absolute;right:0;bottom:0;width:12px;height:12px;border-radius:50%;background:#138A63;border:2px solid #fff}
+.ge-vide{display:grid;justify-items:center;gap:.5rem;padding:3rem 1.5rem;text-align:center}.ge-vide strong{font-family:var(--titre);font-size:1.2rem;color:#0E1433}.ge-vide .meta{margin:0;max-width:38ch}.ge-vide-ico,.ge-etat-ico{display:grid;place-items:center;flex:none;width:48px;height:48px;border-radius:14px;background:#E8ECFB;color:#1B2150}.ge-vide-ico svg,.ge-etat-ico svg{width:24px;height:24px}
+.ge-tete{display:grid;gap:1rem;padding:1.1rem 1rem}.ge-identite{display:flex;align-items:center;gap:.9rem}.ge-identite .ge-rond{width:56px;height:56px;font-size:1.2rem}.ge-identite h2{margin:0;font-size:1.3rem;color:#0E1433;overflow-wrap:anywhere}.ge-badges{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.25rem}
+.ge-faits{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:.8rem 1.4rem;margin:0}.ge-faits dt{color:#5B6285;font-size:.88rem}.ge-faits dd{margin:.1rem 0 0;font-weight:700;color:#0E1433;overflow-wrap:anywhere}
+.ge-cache{display:inline-flex;flex-wrap:wrap;align-items:center;gap:.2rem .6rem}.ge-voir{display:inline-flex;align-items:center;gap:.3rem;min-height:32px;padding:0 .3rem;border:0;background:none;color:#26339A;font:inherit;font-size:.88rem;font-weight:700;cursor:pointer}.ge-voir svg{width:16px;height:16px}
+.ge-comptes{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}.ge-comptes>div{display:grid;gap:.1rem;padding:.8rem 1rem;border-radius:12px;background:#F7F8FC}.ge-comptes span{color:#5B6285}.ge-comptes strong{font-family:var(--titre);font-size:1.35rem;color:#0E1433;overflow-wrap:anywhere}
+.ge-lignes>*+*{border-top:1px solid #EEF0F6}.ge-compte{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem .9rem;padding:.7rem 0}.ge-compte .tc-texte{flex-basis:12rem}.ge-compte.regle{opacity:.65}.ge-compte .meta{margin:0}
+.ge-fiche textarea{width:100%;min-height:110px;padding:.8rem .9rem;border:1.5px solid var(--trait);border-radius:12px;background:#fff;color:var(--encre);font:inherit;resize:vertical}
+.ge-retour{display:inline-flex;align-items:center;gap:.5rem;justify-self:start;min-height:44px;padding:0 .4rem;border:0;background:none;color:#1B2150;font:inherit;font-weight:700;cursor:pointer}.ge-retour span{font-size:1.4rem;line-height:1}
+.ge-fenetre{width:min(620px,calc(100vw - 1.5rem));max-height:calc(100dvh - 2rem);overflow:auto;border:0;border-radius:18px;padding:1.3rem}.ge-fenetre::backdrop{background:rgba(14,20,51,.55)}.ge-fenetre h2{margin:0}.ge-champs{display:grid;gap:.8rem}.ge-champs label{display:grid;gap:.3rem;margin:0;font-weight:700}.ge-champs input,.ge-champs select{width:100%;min-height:46px;margin:0}
+.ge-fenetre .actions{justify-content:flex-end}
+.ge-etat{gap:.1rem}.ge-etat[aria-pressed="true"]{border-color:#1B2150;box-shadow:0 0 0 1px #1B2150}.ge-etat-ico{width:40px;height:40px;border-radius:12px;margin-bottom:.35rem}.ge-etat-nom{font-weight:700;color:#0E1433}.ge-etat .meta{margin:0!important}
+.bien>.ge-etat-ico,.ge-agent.bien .sect-ico{background:#E3F5EE;color:#0B6B4D}.voir>.ge-etat-ico,.ge-agent.voir .sect-ico{background:#FFF0C9;color:#7A5600}.stop>.ge-etat-ico,.ge-agent.stop .sect-ico{background:#FCE9E9;color:#9B1C1C}.neutre>.ge-etat-ico{background:#EEF0F6;color:#5B6285}
+.ge-agent .sect-ico svg,.ge-etat-ico svg{stroke:currentColor!important}
+.ge-outils{display:grid;gap:.6rem}.ge-outils input,.ge-outils select{width:100%;min-height:46px;margin:0;padding:.5rem .9rem;border:1.5px solid var(--trait);border-radius:12px;background-color:#fff;color:var(--encre);font:inherit}
+.ge-agents{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:.8rem}.ge-agent{display:flex;flex-direction:column;gap:.6rem;padding:1rem;border:1px solid var(--trait);border-radius:16px;background:#fff}.ge-agent.voir{border-color:#E9C766}.ge-agent header{display:flex;align-items:center;gap:.7rem}.ge-agent header .meta{margin:0}.ge-agent p{flex:1;margin:0;color:#2B3258;overflow-wrap:anywhere}.ge-agent footer{display:flex;align-items:center;justify-content:space-between;gap:.6rem;min-height:40px;padding-top:.6rem;border-top:1px solid #EEF0F6}.ge-agent footer .meta{margin:0;font-size:.86rem}
+.ge-etat-general{display:flex;align-items:center;gap:1rem;padding:1.2rem;border-radius:16px;background:#1B2150;color:#fff}.ge-etat-general h2{margin:0;font-size:1.25rem;color:#fff}.ge-etat-general .tc-texte span{color:#C6CBE4}
+.ge-controles{display:grid;gap:.7rem;margin:0;padding:0;list-style:none}.ge-controles li{display:grid;grid-template-columns:6.4rem 1fr;gap:.8rem;align-items:center}.ge-controles .tc-etat{justify-self:start}
+.tc-corps>p{margin:0}
+@media (max-width:59.99rem){.ge-duo.ouvert>.ge-gauche,.ge-duo:not(.ouvert)>.ge-fiche:has(.ge-vide):not(:has(.bouton)){display:none}.ge-bas{padding-bottom:.5rem}}
+@media (min-width:40rem){.ge-champs{grid-template-columns:1fr 1fr}.ge-champs .large{grid-column:1/-1}.ge-outils{grid-template-columns:1fr 16rem}}
+@media (min-width:48rem){.tc-tuiles.ge-quatre{grid-template-columns:repeat(4,minmax(0,1fr))}.tc-tuiles.ge-trois{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (min-width:60rem){.ge-duo{grid-template-columns:minmax(300px,380px) minmax(0,1fr);align-items:start}.ge-gauche{position:sticky;top:5rem}.ge-gauche .ge-liste{max-height:calc(100dvh - 17rem);overflow-y:auto}.ge-retour{display:none}.ge-deux{grid-template-columns:1fr 1fr;align-items:start}}
+
+/* gestion : finitions */
+.ge-actes .bouton:not(.bouton-indigo):not(.bouton-danger),.ge-compte>.bouton,.ge-tete .ge-identite .bouton,.ge-agent .bouton,.tc-bloc>header .bouton{background:#fff;color:#1B2150;border:1px solid #C9CEE3;border-radius:99px;text-decoration:none}
+.ge-actes .bouton svg,.ge-compte .bouton svg{flex:none}
+.ge-champs input,.ge-champs select{padding:.5rem .9rem;border:1.5px solid var(--trait);border-radius:12px;background-color:#fff;color:var(--encre);font:inherit;font-weight:400}
+.ge-identite>.tc-texte{flex:1;min-width:0}.ge-fiche{scroll-margin-top:5rem}
+@media (max-width:39.99rem){.ge-faits,.ge-champs{grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem}.ge-champs label.large,.ge-champs label:has([type=email]),.ge-champs label:has([type=tel]),.ge-champs label:has([name=source]){grid-column:1/-1}.ge-quatre .tc-tuile strong,.ge-comptes strong{font-size:1.15rem}.tc-bloc .tc-regle:has(.porte){flex-wrap:wrap}.tc-regle:has(.porte) .tc-texte{flex:1 1 70%}.tc-regle:has(.porte) .porte{margin-left:auto}.ge-duo.ouvert~*{display:none}}

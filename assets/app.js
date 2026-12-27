@@ -378,8 +378,8 @@ const espace = () => !moi ? 'visiteur' : moi.role === 'fondateur' ? 'proprietair
 const VEND_EN_GROS = () => ['fournisseur', 'usine'].includes(espace());
 const FOURNISSEURS_DE = {vendeur: ['fournisseur', 'usine'], fournisseur: ['usine']};
 const peutAcheter = p => espace() === 'acheteur' || (FOURNISSEURS_DE[espace()] || []).includes(p && p.vendeur_type);
-const PAS_ICI = {acheteur: ['accueil', 'stock', 'vendre', 'studio', 'argent', 'prive'], vendeur: ['prive', 'demandes'], fournisseur: ['prive', 'demandes'], usine: ['prive', 'demandes', 'panier'],
-  partenaire: ['prive', 'stock', 'vendre', 'studio', 'argent', 'panier', 'demandes', 'commandes'], livreur: ['prive', 'stock', 'vendre', 'studio', 'argent', 'panier', 'demandes', 'affaires']};
+const PAS_ICI = {acheteur: ['clients', 'accueil', 'stock', 'vendre', 'studio', 'argent', 'prive'], vendeur: ['prive', 'demandes'], fournisseur: ['prive', 'demandes'], usine: ['prive', 'demandes', 'panier'],
+  partenaire: ['prive', 'stock', 'vendre', 'studio', 'argent', 'panier', 'demandes', 'commandes'], livreur: ['clients', 'prive', 'stock', 'vendre', 'studio', 'argent', 'panier', 'demandes', 'affaires']};
 function onglets() {
   if (moi.role !== 'fondateur' && moi.statut !== 'actif') return [...(moi.statut === 'a_verifier' ? [['tv', 'TV'], ['catalogue', 'Marché'], ['outils', 'Outils']] : []), ['verification', 'Identité'], ['profil', 'Profil']];
   return (ESPACES[espace()] || ESPACES.acheteur).onglets;
@@ -389,7 +389,7 @@ function coque(vue, contenu) {
   const proprio = espace() === 'proprietaire';
   const actif = moi.role === 'fondateur' || moi.statut === 'actif';
   // La même barre partout : marché, télé, profil. Une page sans onglet à elle appartient à « Mon espace »
-  const allume = O.some(o => o[0] === vue) || ['profil', 'notifications', 'verification'].includes(vue) ? vue : 'accueil';
+  const allume = O.some(o => o[0] === vue) || ['profil', 'notifications', 'verification'].includes(vue) ? vue : vue === 'clients' ? O.some(o => o[1] === 'Clients') ? 'messages' : 'accueil' : 'accueil';
   const nav = proprio ? navPrive() : h('nav', {class: 'app-nav nav-membre', 'aria-label': 'Navigation de l’application'}, h('a', {class: 'marque-prive', href: '#' + O[0][0]}, h('img', {src: 'assets/logo.svg', alt: ''}), 'MAKCISS CAPITAL'),
     O.map(([id, nom, ico]) => h('a', {href: '#' + id, 'aria-current': (exact ? id === ici : allume === id) ? 'page' : null}, icone(ico || id), nom,
       id === 'messages' && nonLus ? h('span', {class: 'pastille'}, nonLus) : null)));
@@ -422,8 +422,8 @@ function afficher() {
   const [vue, id] = (ancre || maison).split('/');
   if (vue === 'exemple') return vueExemple(id);
   if ((PAS_ICI[espace()] || []).includes(vue)) { history.replaceState(null, '', '#' + maison); return afficher(); }
-  if (moi.role !== 'fondateur' && moi.statut !== 'actif' && !['profil', 'notifications'].includes(vue) && !(moi.statut === 'a_verifier' && ['outils', 'catalogue', 'offre', 'produit', 'tv', 'vendeur'].includes(vue))) return vueVerification();
-  const vues = {outils: vueOutils, accueil: vueAccueil, assistance: vueAssistance, vendeur: vueVendeur, panier: vuePanier, demandes: vueDemandes, notifications: vueNotifications, catalogue: vueCatalogue, stock: vueStock, offre: vueOffre, produit: vueProduit, commandes: vueCommandes, messages: vueMessages, conversation: vueConversation, vendre: vueVendre, prive: vuePrive, profil: vueProfil, argent: vueArgent, portefeuille: vuePortefeuille, tv: vueTV, son: vueSon, affaires: vueAffaires, studio: vueStudio, createurs: vueCreateurs, piece: vueVerification, apercu: vueApercu};
+  if (moi.role !== 'fondateur' && moi.statut !== 'actif' && !['profil', 'notifications'].includes(vue) && !(moi.statut === 'a_verifier' && ['outils', 'clients', 'catalogue', 'offre', 'produit', 'tv', 'vendeur'].includes(vue))) return vueVerification();
+  const vues = {clients: vueClients, outils: vueOutils, accueil: vueAccueil, assistance: vueAssistance, vendeur: vueVendeur, panier: vuePanier, demandes: vueDemandes, notifications: vueNotifications, catalogue: vueCatalogue, stock: vueStock, offre: vueOffre, produit: vueProduit, commandes: vueCommandes, messages: vueMessages, conversation: vueConversation, vendre: vueVendre, prive: vuePrive, profil: vueProfil, argent: vueArgent, portefeuille: vuePortefeuille, tv: vueTV, son: vueSon, affaires: vueAffaires, studio: vueStudio, createurs: vueCreateurs, piece: vueVerification, apercu: vueApercu};
   (vues[vue] || vueCatalogue)(id);
 }
 
@@ -463,13 +463,13 @@ async function vueAccueil() {
       ['Me faire connaître', [TV_LIGNE]],
       ['Mon argent', [['billet', 'Mes gains', 'Courses payées et reçus', '#portefeuille']]], aide],
     vendeur: [['Mes produits', [['plus', 'Ajouter un produit', 'Photos, prix, pays de livraison', '#vendre/ajouter'], ['etiquette', 'Mes produits', 'Prix, stock, promotions', '#vendre/produits'], ['boutique', 'Ma boutique', 'Ce que voient les clients', boutique], ['boite', 'Mon stock', 'Quantités, ventes et clients', '#stock'], ['camion', 'Acheter en gros', 'Chez les fournisseurs et usines', '#catalogue/gros'], ['etiquette', 'Prix du marché', 'Par rayon, et qui cherche à acheter', '#catalogue/infos']]],
-      ['Mes ventes', [['colis', 'Mes commandes', 'Payées, à envoyer', '#commandes'], ['billet', 'Mon argent', 'Paiements à vérifier, reçus', '#portefeuille']]], groupePub,
+      ['Mes ventes', [['colis', 'Mes commandes', 'Payées, à envoyer', '#commandes'], ['personne', 'Mes clients', 'Numéros, notes, et ce que chacun doit', '#clients'], ['billet', 'Mon argent', 'Paiements à vérifier, reçus', '#portefeuille']]], groupePub,
       ['Collaborer', [['affaires', 'Mes affaires', 'Acheteurs présentés par MAKCISS', '#affaires'], ['cloche', 'Opportunités', 'Qui achète ce que je vends ?', '#outils/opportunites']]], aide],
     fournisseur: [['Mon catalogue', [['plus', 'Ajouter un produit', 'Vos produits en gros', '#vendre/ajouter'], ['etiquette', 'Mon catalogue', 'Prix, stock, quantité minimale', '#vendre/produits'], ['boite', 'Mon stock', 'Quantités, ventes et clients', '#stock'], ['boutique', 'Ma vitrine', 'Ce que voient les vendeurs', boutique], ['usine', 'Acheter aux usines', 'Votre stock au prix de l’usine', '#catalogue/gros'], ['etiquette', 'Prix du marché', 'Par rayon, et qui cherche à acheter', '#catalogue/infos']]],
-      ['Mes ventes', [['colis', 'Commandes en gros', 'Payées, à envoyer', '#commandes'], ['billet', 'Mon argent', 'Paiements à vérifier, reçus', '#portefeuille']]], groupePub,
+      ['Mes ventes', [['colis', 'Commandes en gros', 'Payées, à envoyer', '#commandes'], ['personne', 'Mes clients', 'Numéros, notes, et ce que chacun doit', '#clients'], ['billet', 'Mon argent', 'Paiements à vérifier, reçus', '#portefeuille']]], groupePub,
       ['Collaborer', [['loupe', 'Vendeurs qui cherchent', 'À qui vendre en gros', '#vendre/acheteurs'], ['affaires', 'Mes affaires', 'Présentées par MAKCISS', '#affaires'], ['cloche', 'Opportunités', 'Grands achats ouverts', '#outils/opportunites']]], aide],
     usine: [['Ma production', [['plus', 'Ajouter un produit', 'Ce que l’usine fabrique', '#vendre/ajouter'], ['etiquette', 'Ma production', 'Prix usine, stock, quantité minimale', '#vendre/produits'], ['boite', 'Mon stock', 'Quantités, ventes et clients', '#stock'], ['boutique', 'Vitrine de l’usine', 'Ce que voient les professionnels', boutique], ['etiquette', 'Prix du marché', 'Par rayon, et qui cherche à acheter', '#catalogue/infos']]],
-      ['Mes ventes', [['colis', 'Commandes', 'Payées, à fabriquer et envoyer', '#commandes'], ['billet', 'Mon argent', 'Paiements à vérifier, reçus', '#portefeuille']]], groupePub,
+      ['Mes ventes', [['colis', 'Commandes', 'Payées, à fabriquer et envoyer', '#commandes'], ['personne', 'Mes clients', 'Numéros, notes, et ce que chacun doit', '#clients'], ['billet', 'Mon argent', 'Paiements à vérifier, reçus', '#portefeuille']]], groupePub,
       ['Collaborer', [['loupe', 'Fournisseurs et vendeurs', 'Ceux qui cherchent une usine', '#vendre/acheteurs'], ['globe', 'Grands marchés', 'Administrations et projets qui achètent', '#outils/opportunites'], ['affaires', 'Mes affaires', 'Présentées par MAKCISS', '#affaires']]], aide],
     partenaire: [['Collaborer', [['affaires', 'Mes affaires', 'Mises en relation proposées par MAKCISS', '#affaires'], ['cloche', 'Opportunités', 'Les achats ouverts à suivre', '#outils/opportunites'], ['etiquette', 'Prix du marché', 'Par rayon, et qui cherche à acheter', '#catalogue/infos'], ['bulle', 'Messages', 'Discuter avec les membres', '#messages']]],
       ['Publicité', [['film', 'Créateurs', 'Filmer un produit, gagner', '#createurs'], TV_LIGNE]], ['Argent', [['billet', 'Mon argent', 'Paiements et factures', '#portefeuille']]], aide],
@@ -1733,7 +1733,7 @@ async function vueMessages() {
   const zone = h('div', {class: 'pile conversations'});
   const aide = h('a', {class: 'ligne-conv ligne-assistance', href: '#assistance'},
     h('span', {class: 'avatar-conv avatar-makciss', 'aria-hidden': 'true'}, '🆘'), h('div', {}, h('strong', {}, 'Assistance MAKCISS'), h('p', {class: 'meta'}, 'Réponse tout de suite, 24 h/24')), h('span', {class: 'chevron', 'aria-hidden': 'true'}, '›'));
-  coque('messages', [h('div', {class: 'titre-vue'}, h('h1', {}, '💬 Messages')), zone, aide]);
+  coque('messages', [h('div', {class: 'titre-vue'}, h('h1', {}, 'Messages')), ongletsClients('messages'), zone, aide]);
   const {data, error} = await sb.from('conversations').select('id, dernier_message_le, produit:produits(titre), commande:commandes(numero), participants(profil:contacts_profils(id, nom, entreprise, photo))').order('dernier_message_le', {ascending: false});
   if (error) return zone.replaceChildren(alerte(error.message));
   if (!data.length) return zone.replaceChildren(videEspace('messages'));
@@ -6078,7 +6078,7 @@ function marquerVide(z) {
 // ---------- Espace privé rangé comme les réglages d'un téléphone : 5 menus, des groupes, et chaque ligne ouvre une seule page ----------
 const PAGES_PRIVE = [
   ['Accueil', 'accueil', [
-    ['aujourdhui', 'Bonjour', 'Votre espace privé. Vous seul voyez ces pages.', []],
+    ['aujourdhui', 'Bonjour', 'Voici votre entreprise en ce moment.', []],
     ['controle', 'Tableau de contrôle', 'Toute votre entreprise sur un seul écran.', []],
     ['suivi', 'Suivi du marché', 'Où vous en êtes, en chiffres.', ['Vue d’ensemble du marché', 'Vers le premier revenu', 'À refaire chaque jour', 'Porte des revenus', 'Tableau du marché', 'Mission 1020 ventes']],
     ['decider', 'Vos décisions', 'Ce que les membres envoient. Vous dites oui ou non.', ['Identités à contrôler', 'Entreprises à vérifier', 'Produits à valider', 'Publicités à valider', 'Vidéos MAKCISS TV à valider', 'Signalements', 'Comptes à effacer', 'Confiance des comptes', 'Comité : les agents décident']]]],
@@ -6090,6 +6090,8 @@ const PAGES_PRIVE = [
     ['createurs-regles', 'Créateurs et règles', 'Les créateurs, la monétisation et les actualités.', ['Créateurs : produits et vidéos', 'Règles et monétisation', 'Actualités']]]],
   ['Clients', 'accord', [
     ['menu-clients', 'Clients', '', []],
+    ['mes-clients', 'Mes clients', 'Numéros, adresses, notes, et ce que chacun doit.', []],
+    ['membres', 'Membres', 'Ceux qui ont un compte. Vous contrôlez leur accès.', ['Surveillance des membres', 'Centre de contrôle']],
     ['acheteurs', 'Acheteurs', 'Ceux qui cherchent un produit.', ['Affaires du Négociateur', 'Recherches des acheteurs', 'Ce que les gens cherchent', 'Radar privé', 'Radars VIP']],
     ['vendeurs', 'Vendeurs', 'Les commerces, usines, livreurs et partenaires à faire venir.', ['Prospection : commerces et livraison', 'Ma tournée des commerces', 'Partenariats', 'Ambassadeurs (qui fait venir du monde)']],
     ['questions', 'Questions', 'Les messages qui attendent une réponse.', ['Assistance : questions des membres', 'Aides demandées']]]],
@@ -6100,11 +6102,15 @@ const PAGES_PRIVE = [
     ['papiers', 'Entreprise', 'Vos documents, pour la banque et l’administration.', ['Mon entreprise', 'D’où vient l’argent (pour la banque)']]]],
   ['Agents', 'robot', [
     ['menu-agents', 'Agents', '', []],
-    ['les-agents', 'Les agents', 'Qui ils sont et comment ils apprennent.', ['Mes 1000 agents', 'École des agents', 'Résultats des agents', 'Agents']],
+    ['les-agents', 'État des agents', 'Qui travaille, qui a fini, qui a un problème.', ['Mes 1000 agents', 'École des agents', 'Résultats des agents', 'Agents']],
     ['travail-agents', 'Leur travail', 'Ce qu’ils font en ce moment : missions, équipe, chaîne et occasions.', ['Missions des agents aujourd’hui', 'L’équipe au travail', 'La chaîne des agents', 'Radars, Académie, Exécution']],
-    ['securite', 'Sécurité', 'Vos protections et vos portes.', ['Bouclier contre les attaques', 'Mes portes', 'Gardien : sécurité des commandes', 'Centre de contrôle']],
-    ['securite-journal', 'Surveillance et journal', 'Les membres, les alertes, l’historique et la sauvegarde.', ['Surveillance des membres', 'Alertes des agents', 'Journal des actions sensibles', 'Sauvegarde de mon compte']],
-    ['les-reglages', 'Réglages', 'L’IA, les envois et le savoir des agents.', ['Envois et budget de l’IA', 'IA générative', 'Académie', 'Atelier de construction']]]]];
+
+
+    ['les-reglages', 'Réglages', 'L’IA, les envois et le savoir des agents.', ['Envois et budget de l’IA', 'IA générative', 'Académie', 'Atelier de construction']]]],
+  ['Sécurité', 'bouclier', [
+    ['menu-securite', 'Sécurité', '', []],
+    ['protection', 'Protection des données', 'Les informations de vos clients restent chez vous.', ['Journal des actions sensibles', 'Sauvegarde de mon compte']],
+    ['securite', 'Portes et bouclier', 'Qui peut entrer, et qui est coupé.', ['Mes portes', 'Bouclier contre les attaques', 'Gardien : sécurité des commandes', 'Alertes des agents']]]]];
 // Les écrans qui existent hors de l'espace privé gardent aussi une place fixe
 const ECRANS_PRIVE = {'mes-produits': [['Voir le marché', 'catalogue', 'sac'], ['Prix du marché', 'catalogue/infos', 'etiquette'], ['Mon stock', 'stock', 'boite'], ['Ma boutique', 'vendeur', 'boutique']], publications: [['MAKCISS TV', 'tv', 'ecran']], questions: [['Messages', 'messages', 'bulle']],
   gains: [['Commandes', 'commandes', 'colis'], ['Portefeuille', 'portefeuille', 'billet']], 'les-reglages': [['Aperçu des espaces', 'apercu', 'oeil'], ['Mon profil', 'profil', 'personne'], ['Mes outils', 'outils', 'engrenage']]};
@@ -6121,7 +6127,7 @@ const NOM_COURT = {'Vue d’ensemble du marché': 'Vue d’ensemble', 'Vers le p
   'Mes 1000 agents': 'Tous les agents', 'Résultats des agents': 'Résultats', 'Missions des agents aujourd’hui': 'Missions du jour', 'L’équipe au travail': 'Travail en cours', 'La chaîne des agents': 'Chaîne de travail', 'Radars, Académie, Exécution': 'Occasions trouvées', 'Agents': 'État des agents', 'Alertes des agents': 'Alertes', 'Gardien : sécurité des commandes': 'Sécurité des commandes', 'Journal des actions sensibles': 'Historique', 'Sauvegarde de mon compte': 'Sauvegarde', 'Envois et budget de l’IA': 'Envois et budget', 'IA générative': 'Intelligence artificielle', 'Atelier de construction': 'Atelier'};
 const nomCourt = t => NOM_COURT[t] || t;
 // Les pages qui ont leur propre contenu, en plus de leurs rubriques
-const LIGNE_PAGE = {'mes-produits': ['Tous mes produits', 'sac'], connexions: ['État des connexions', 'lien'], 'les-agents': ['Les quinze métiers', 'robot']};
+const LIGNE_PAGE = {'mes-produits': ['Tous mes produits', 'sac'], connexions: ['État des connexions', 'lien'], 'les-agents': ['Tous les agents, en direct', 'robot'], 'mes-clients': ['Mes fiches clients', 'personne'], membres: ['Tous les membres', 'bouclier'], protection: ['État de la protection', 'cadenas']};
 const COMPTEUR_LIGNE = {'Prospection : commerces et livraison': 'vendeurs', 'Affaires du Négociateur': 'acheteurs', 'Assistance : questions des membres': 'questions'};
 const toutesPagesPrive = () => PAGES_PRIVE.flatMap(([menu, , pages]) => pages.map(p => ({menu, cle: p[0], nom: p[1], phrase: p[2], rubriques: p[3]})));
 const pageDeRubrique = titre => (toutesPagesPrive().find(p => p.rubriques.includes(titre)) || {cle: 'aujourdhui'}).cle;
@@ -6181,7 +6187,7 @@ const METIERS_AGENTS = [
   ['Négociation', 'accord', 'Propose, relance et suit les accords', /^(Négociateur|Envoyeur|Facteur|Suivi des accords|Stratège)/],
   ['Commandes', 'sac', 'Suit chaque commande jusqu’au client', /^(Suivi$|Agent (Caissier|Panier|Paiements))/],
   ['Finances', 'carte', 'Compte l’argent gagné et dépensé', /^(Trésorier|Directeur financier|Comptable)/],
-  ['Sécurité', 'bouclier', 'Surveille les comptes, les avis et les chiffres', /^(Vérificateur|Contrôleur|Sentinelle|Auditeur|Traceur|Gouverneur|Agent (Contrôleur|Gardien|Détecteur|Comité))/],
+  ['Sécurité', 'bouclier', 'Surveille les comptes, les avis et les chiffres', /^(Agent Bouclier|Vérificateur|Contrôleur|Sentinelle|Auditeur|Traceur|Gouverneur|Agent (Contrôleur|Gardien|Détecteur|Comité))/],
   ['Direction', 'immeuble', 'Donne le travail et vérifie qu’il est fait', /./]];
 const metierDe = nom => METIERS_AGENTS.find(m => m[3].test(nom))[0];
 // Tableau de contrôle : toute l'entreprise sur un seul écran. Chaque chiffre est lu dans la base ; ce qui ne répond pas est dit « pas lu ».
@@ -6194,7 +6200,7 @@ function tableauControle(z, aller) {
   const heure = h('span', {class: 'meta', 'aria-live': 'off'}), tuiles = h('div', {class: 'tc-tuiles'}), corps = h('div', {class: 'tc-grille'}), mot = h('div', {'aria-live': 'polite'});
   const frais = h('button', {type: 'button', class: 'bouton bouton-petit', onclick: () => charger()}, iconePro('actualiser'), 'Actualiser');
   // Les agents écrivent « 3 message(s) » : ici on lit « 3 messages ». Un refus de Facebook est dit en français.
-  const clair = (t, max) => { t = String(t || '').replace(/\s+/g, ' ').trim(); if (/pages_(read|manage)_/.test(t)) return 'Facebook refuse de publier : il manque une autorisation sur votre page.'; t = t.replace(/(\d+)([^·\d]*)/g, (m, n, r) => n + r.replace(/\((s|x)\)/g, (_, f) => n > 1 ? f : '')); return t.length > max ? t.slice(0, max).replace(/\s+\S*$/, '') + '…' : t; };
+  const clair = texteAgent;
   let mots = '', filtre = 'tous', occupe = false;
   const listeMembres = h('div', {class: 'tc-lignes'}), cherche = h('input', {type: 'search', placeholder: 'Chercher un nom ou un pays', 'aria-label': 'Chercher un membre', maxlength: 60, oninput: () => { mots = cherche.value; membres(); }}), filtres = h('div', {class: 'filtres-prive'});
   let D = {};
@@ -6279,6 +6285,192 @@ function tableauControle(z, aller) {
   // Relu chaque minute, seulement si la page est regardée et si rien n'est en train d'être écrit
   const tour = setInterval(() => { if (!z.isConnected) return clearInterval(tour); if (!document.hidden && z.offsetParent && document.activeElement !== cherche && !document.querySelector('dialog[open]')) charger(); }, 60000);
 }
+// ---------- Mes clients : fiches, notes et comptes. Chacun voit seulement les siennes (règle dans la base). ----------
+// data-langue-fixe : un nom, un numéro ou une note ne part jamais vers le traducteur.
+const GENRES_CLIENT = {client: ['Client', 'personne'], fournisseur: ['Fournisseur', 'usine'], partenaire: ['Partenaire', 'accord'], livreur: ['Livreur', 'scooter'], autre: ['Autre', 'liste']};
+const SUIVIS_CLIENT = {nouveau: ['Nouveau', 'neutre'], regulier: ['Régulier', 'bien'], important: ['Important', 'fort'], a_surveiller: ['À surveiller', 'voir']};
+const SOURCES_CLIENT = {makciss: 'MAKCISS CAPITAL', whatsapp: 'WhatsApp', telephone: 'Téléphone', boutique: 'En boutique', reseaux: 'Réseaux sociaux', recommande: 'Recommandé par quelqu’un', autre: 'Autre'};
+const prive = (t, tag = 'span') => h(tag, {'data-langue-fixe': ''}, t);
+const rondNom = (nom, photo) => h('span', {class: 'ge-rond', 'aria-hidden': 'true', 'data-langue-fixe': ''}, photo ? h('img', {src: photoProfil(photo), alt: ''}) : String(nom || '?').trim().split(/\s+/).slice(0, 2).map(m => m[0]).join('').toUpperCase());
+const etatGe = (type, texte, ico) => h('span', {class: 'tc-etat ' + type}, ico ? iconePro(ico) : null, texte);
+const faitsGe = l => h('dl', {class: 'ge-faits'}, l.filter(x => x && x[1] != null && x[1] !== '' && x[1] !== false).map(([a, b]) => h('div', {}, h('dt', {}, a), h('dd', {}, b))));
+const blocGe = (ico, titre, droite, ...corps) => h('section', {class: 'tc-bloc'}, h('header', {}, h('h2', {}, iconePro(ico), titre), droite || null), h('div', {class: 'tc-corps'}, ...corps));
+const boutonGe = (ico, texte, faire, classe) => h('button', {type: 'button', class: 'bouton bouton-petit ' + (classe || ''), onclick: faire}, ico ? iconePro(ico) : null, texte);
+const lienGe = (ico, texte, href, dehors) => h('a', {class: 'bouton bouton-petit', href, ...(dehors ? {target: '_blank', rel: 'noopener'} : {})}, iconePro(ico), texte);
+const chiffresTel = t => String(t || '').replace(/^\+/, '00').replace(/\D/g, '').replace(/^00/, '');
+const sommesGe = l => { const s = {}; l.forEach(x => { s[x.devise] = (s[x.devise] || 0) + Number(x.montant); }); return Object.entries(s).filter(([, m]) => m).map(([d, m]) => argent(m, d).replace(/ /g, '\u00a0')).join(' + '); };
+const resteDu = x => ({devise: x.devise, montant: Number(x.montant) - Number(x.verse || 0)});
+const tuileGe = (ico, nom, val, sous, attrs) => h(attrs && attrs.href ? 'a' : 'div', {class: 'tc-tuile', ...attrs}, h('span', {class: 'tc-nom'}, iconePro(ico), nom), h('strong', {}, val), sous ? (typeof sous === 'string' ? h('span', {class: 'meta'}, sous) : sous) : null);
+const platGe = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+// Une fenêtre avec un formulaire. « faire » rend un texte d'erreur, ou rien quand c'est réussi.
+function fenetreGe(titre, champs, bouton, faire) {
+  return new Promise(fin => { let fait = false; const m = h('div', {'aria-live': 'polite'}), ok = h('button', {class: 'bouton bouton-indigo', type: 'submit'}, bouton);
+    const d = h('dialog', {class: 'carte ge-fenetre', 'aria-label': titre, onclose: () => { d.remove(); fin(fait); }}, h('form', {class: 'pile', onsubmit: async e => { e.preventDefault(); ok.disabled = true; m.replaceChildren(); const err = await faire(new FormData(e.currentTarget)); ok.disabled = false; if (err) return m.replaceChildren(alerte(err)); fait = true; d.close(); }},
+      h('h2', {}, titre), h('div', {class: 'ge-champs'}, ...champs), m, h('div', {class: 'actions'}, h('button', {type: 'button', class: 'bouton', onclick: () => d.close()}, 'Annuler'), ok)));
+    document.body.append(d); d.showModal(); });
+}
+const champGe = (nom, titre, attrs, large) => h('label', {class: large ? 'large' : ''}, titre, h('input', {name: nom, ...attrs}));
+const choixGe = (nom, titre, options, valeur) => h('label', {}, titre, h('select', {name: nom}, options.map(([v, t]) => h('option', {value: v, ...(v === valeur ? {selected: true} : {})}, t))));
+const DEVISES_GE = [['EUR', 'Euro (€)'], ['XOF', 'Franc CFA (XOF)'], ['XAF', 'Franc CFA (XAF)'], ['USD', 'Dollar (USD)'], ['GBP', 'Livre (GBP)'], ['MAD', 'Dirham (MAD)'], ['GNF', 'Franc guinéen (GNF)']];
+async function blocClients(z, voulu) {
+  let F = [], K = [], choisi = voulu || null, mot = '', filtre = 'tous', combien = 60;
+  z.replaceChildren(h('p', {class: 'meta'}, 'Chargement…'));
+  const tuiles = h('div', {class: 'tc-tuiles ge-quatre'}), filtres = h('div', {class: 'filtres-prive'}), liste = h('div', {class: 'tc-lignes ge-liste'}), droite = h('div', {class: 'ge-fiche'}), dire = h('div', {'aria-live': 'polite'});
+  const cherche = h('input', {type: 'search', placeholder: 'Nom, numéro, email ou ville', 'aria-label': 'Chercher un client', maxlength: 60, oninput: () => { mot = cherche.value; combien = 60; lister(); }});
+  const duo = h('div', {class: 'ge-duo'}, h('div', {class: 'tc-bloc ge-gauche'}, h('div', {class: 'tc-outils'}, cherche, filtres), liste), droite);
+  const ouverts = (id, genre) => K.filter(k => k.client_id === id && k.genre === genre && !k.regle_le), retard = k => k.echeance && new Date(k.echeance + 'T23:59:59') < new Date();
+  const FILTRES = [['tous', 'Tous', f => !f.archive_le], ['doit', 'Me doivent', f => !f.archive_le && ouverts(f.id, 'credit').length], ['dois', 'Je leur dois', f => !f.archive_le && ouverts(f.id, 'dette').length], ['surveiller', 'À surveiller', f => !f.archive_le && f.suivi === 'a_surveiller'], ['ranges', 'Rangés', f => !!f.archive_le]];
+  const lire = async () => {
+    const [a, b] = await Promise.all([sb.from('clients_fiches').select('*').order('nom').limit(5000), sb.from('carnet').select('id, client_id, genre, montant, verse, devise, motif, echeance, regle_le, cree_le').not('client_id', 'is', null).in('genre', ['credit', 'dette']).order('cree_le', {ascending: false}).limit(5000)]);
+    if (a.error || b.error) { z.replaceChildren(alerte(erreurLisible(a.error || b.error))); return false; }
+    F = a.data || []; K = b.data || []; return true; };
+  const refaire = async (texte, type) => { if (!await lire()) return; if (!duo.isConnected) z.replaceChildren(tete, dire, tuiles, duo); dire.replaceChildren(...(texte ? [alerte(texte, type || 'ok')] : [])); compter(); lister(); fiche(); };
+  const compter = () => { const viv = K.filter(k => !k.regle_le), t = viv.filter(retard);
+    tuiles.replaceChildren(tuileGe('personne', 'Mes fiches', F.filter(f => !f.archive_le).length.toLocaleString(LOC), 'clients et contacts'), tuileGe('billet', 'On me doit', sommesGe(viv.filter(k => k.genre === 'credit').map(resteDu)) || '0', 'à recevoir'), tuileGe('main', 'Je dois', sommesGe(viv.filter(k => k.genre === 'dette').map(resteDu)) || '0', 'à payer'),
+      tuileGe('sablier', 'En retard', String(t.length), t.length ? etatGe('voir', 'À relancer', 'alerte') : etatGe('bien', 'Rien en retard', 'ok'))); };
+  const lister = () => { filtres.replaceChildren(...FILTRES.map(([k, t, g]) => h('button', {type: 'button', 'aria-pressed': String(filtre === k), onclick: () => { filtre = k; lister(); }}, t, ' (' + F.filter(g).length + ')')));
+    const m = platGe(mot.trim()), n = m.replace(/\D/g, ''), l = F.filter(FILTRES.find(x => x[0] === filtre)[2]).filter(f => !m || platGe([f.nom, f.email, f.ville, f.pays, f.telephone].join(' ')).includes(m) || (n.length > 3 && chiffresTel(f.telephone).includes(n)));
+    liste.replaceChildren(...(l.length ? l.slice(0, combien).map(f => { const c = ouverts(f.id, 'credit'), d = ouverts(f.id, 'dette');
+      return h('button', {type: 'button', class: 'ge-ligne', 'aria-current': choisi === f.id ? 'true' : null, onclick: () => { choisi = f.id; lister(); fiche(true); }}, rondNom(f.nom), h('span', {class: 'tc-texte'}, prive(f.nom, 'strong'), h('span', {class: 'meta'}, GENRES_CLIENT[f.genre][0], f.ville || f.pays ? prive(' · ' + (f.ville || f.pays)) : null)),
+        c.length || d.length ? h('span', {class: 'ge-solde'}, c.length ? h('b', {}, '+ ' + sommesGe(c.map(resteDu))) : null, d.length ? h('b', {class: 'moins'}, '− ' + sommesGe(d.map(resteDu))) : null) : null); }) : [h('p', {class: 'tc-vide'}, F.length ? 'Personne avec ce choix.' : 'Vos clients seront rangés ici.')]),
+      ...(l.length > combien ? [h('button', {type: 'button', class: 'bouton bouton-ligne', onclick: () => { combien += 60; lister(); }}, 'Voir plus')] : [])); };
+  const ecrire = f => fenetreGe(f ? 'Modifier la fiche' : 'Nouvelle fiche', [champGe('nom', 'Nom', {required: true, maxlength: 80, value: f ? f.nom : '', autocomplete: 'off'}, true),
+      choixGe('genre', 'C’est un', Object.entries(GENRES_CLIENT).map(([k, v]) => [k, v[0]]), f && f.genre), choixGe('suivi', 'Suivi', Object.entries(SUIVIS_CLIENT).map(([k, v]) => [k, v[0]]), f && f.suivi),
+      champGe('telephone', 'Téléphone', {type: 'tel', maxlength: 30, value: (f && f.telephone) || '', placeholder: '+34 600 00 00 00', autocomplete: 'off'}), champGe('email', 'Email', {type: 'email', maxlength: 120, value: (f && f.email) || '', autocomplete: 'off'}),
+      champGe('adresse', 'Adresse', {maxlength: 200, value: (f && f.adresse) || '', autocomplete: 'off'}, true), champGe('ville', 'Ville', {maxlength: 80, value: (f && f.ville) || '', autocomplete: 'off'}), champGe('pays', 'Pays', {maxlength: 60, value: (f && f.pays) || '', autocomplete: 'off'}),
+      choixGe('source', 'Comment vous vous connaissez', Object.entries(SOURCES_CLIENT), f ? f.source : 'telephone')], 'Enregistrer', async d => {
+      const v = Object.fromEntries(['nom', 'genre', 'suivi', 'telephone', 'email', 'adresse', 'ville', 'pays', 'source'].map(k => [k, String(d.get(k) || '').trim() || null])); if (!v.nom) return 'Écrivez un nom.';
+      const r = f ? await sb.from('clients_fiches').update(v).eq('id', f.id).select('id') : await sb.from('clients_fiches').insert(v).select('id'); if (r.error) return erreurLisible(r.error); if (!r.data || !r.data.length) return 'Rien n’a été enregistré. Rouvrez la page.'; choisi = r.data[0].id; }).then(ok => { if (ok) refaire('Fiche enregistrée.').then(() => fiche(true)); });
+  const importer = async e => { const b = e.currentTarget; b.disabled = true; const {data, error} = await sb.rpc('clients_importer'); b.disabled = false; refaire(error ? erreurLisible(error) : data ? data + (data > 1 ? ' acheteurs ajoutés.' : ' acheteur ajouté.') : 'Aucun nouvel acheteur. Ils arrivent ici après une commande acceptée.', error ? 'erreur' : data ? 'ok' : 'info'); };
+  const compte = (f, genre) => fenetreGe(genre === 'credit' ? 'Il me doit' : 'Je lui dois', [champGe('montant', 'Montant', {required: true, inputmode: 'decimal', autocomplete: 'off'}), choixGe('devise', 'Monnaie', DEVISES_GE, 'EUR'), champGe('motif', 'Pour quoi ?', {maxlength: 120, placeholder: '2 sacs de riz', autocomplete: 'off'}, true), champGe('echeance', 'À payer avant le', {type: 'date'})], 'Noter', async d => {
+      const m = Number(String(d.get('montant')).replace(/\s/g, '').replace(',', '.')); if (!(m > 0)) return 'Écrivez un montant.';
+      const {error} = await sb.from('carnet').insert({genre, montant: m, devise: d.get('devise'), libelle: f.nom, telephone: f.telephone, motif: String(d.get('motif')).trim() || null, echeance: d.get('echeance') || null, client_id: f.id}); return error ? erreurLisible(error) : null; }).then(ok => { if (ok) refaire('Compte noté.'); });
+  const payer = (k, tout) => { const {montant, devise} = resteDu(k), envoi = async m => { const {error} = await sb.rpc('carnet_verser', {p_id: k.id, p_montant: m}); return error ? erreurLisible(error) : null; };
+    if (tout) { if (!confirm('Tout est payé : ' + argent(montant, devise) + ' ?')) return; return envoi(montant).then(e => refaire(e || 'Compte réglé.', e ? 'erreur' : 'ok')); }
+    return fenetreGe('Une partie est payée', [champGe('montant', 'Montant reçu ou payé', {required: true, inputmode: 'decimal', autocomplete: 'off'})], 'Noter', d => { const m = Number(String(d.get('montant')).replace(/\s/g, '').replace(',', '.')); return m > 0 ? envoi(m) : Promise.resolve('Écrivez un montant.'); }).then(ok => { if (ok) refaire('Versement noté.'); }); };
+  const ligneCompte = k => h('div', {class: 'ge-compte' + (k.regle_le ? ' regle' : '')}, h('span', {class: 'tc-texte'}, h('strong', {}, k.genre === 'credit' ? 'Il me doit ' : 'Je lui dois ', argent(k.regle_le ? k.montant : resteDu(k).montant, k.devise)), k.motif ? prive(k.motif) : null,
+      h('span', {class: 'meta'}, new Date(k.cree_le).toLocaleDateString(LOC), Number(k.verse) && !k.regle_le ? ' · ' : null, Number(k.verse) && !k.regle_le ? 'déjà versé' : null, Number(k.verse) && !k.regle_le ? ' ' + argent(k.verse, k.devise) : null)), k.regle_le ? etatGe('bien', 'Réglé', 'ok') : retard(k) ? etatGe('voir', 'En retard', 'sablier') : k.echeance ? etatGe('neutre', ['Avant le', ' ' + new Date(k.echeance + 'T12:00:00').toLocaleDateString(LOC)]) : null,
+    k.regle_le ? null : h('span', {class: 'ge-actes'}, boutonGe('ok', 'Tout payé', () => payer(k, true)), boutonGe('plus', 'Une partie', () => payer(k))));
+  async function fiche(monter) {
+    const f = F.find(x => x.id === choisi); duo.classList.toggle('ouvert', !!f);
+    if (!f) return droite.replaceChildren(h('div', {class: 'tc-bloc ge-vide'}, h('span', {class: 'ge-vide-ico'}, iconePro('personne')), h('strong', {}, F.length ? 'Choisissez une fiche' : 'Ajoutez votre premier client'), h('p', {class: 'meta'}, 'Son numéro, son adresse, vos notes et ce que chacun doit : tout est au même endroit. Vous seul les voyez.'), F.length ? null : boutonGe('plus', 'Ajouter un client', () => ecrire(), 'bouton-indigo')));
+    const L = K.filter(k => k.client_id === f.id), c = L.filter(k => k.genre === 'credit' && !k.regle_le), d = L.filter(k => k.genre === 'dette' && !k.regle_le), num = chiffresTel(f.telephone), S = SUIVIS_CLIENT[f.suivi];
+    const note = h('textarea', {rows: 4, maxlength: 2000, 'aria-label': 'Mes notes', placeholder: 'Ce qu’il aime, ce qu’il a demandé, quand le rappeler…'}, f.note || ''), achats = h('div');
+    const ranger = async () => { const {error} = await sb.from('clients_fiches').update({archive_le: f.archive_le ? null : new Date().toISOString()}).eq('id', f.id); refaire(error ? erreurLisible(error) : f.archive_le ? 'Fiche remise dans la liste.' : 'Fiche rangée. Elle est dans « Rangés ».', error ? 'erreur' : 'ok'); };
+    const effacer = async () => { if (c.length || d.length) return dire.replaceChildren(alerte('Il reste un compte ouvert avec cette personne. Réglez-le d’abord.')); if (!confirm('Effacer cette fiche et ses notes pour toujours ?')) return; const {error} = await sb.from('clients_fiches').delete().eq('id', f.id); choisi = null; refaire(error ? erreurLisible(error) : 'Fiche effacée.', error ? 'erreur' : 'ok'); };
+    droite.replaceChildren(h('button', {type: 'button', class: 'ge-retour', onclick: () => { choisi = null; lister(); fiche(); }}, h('span', {'aria-hidden': 'true'}, '‹'), 'Toutes les fiches'),
+      h('section', {class: 'tc-bloc ge-tete'}, h('div', {class: 'ge-identite'}, rondNom(f.nom), h('div', {class: 'tc-texte'}, h('h2', {'data-langue-fixe': ''}, f.nom), h('span', {class: 'ge-badges'}, etatGe('neutre', GENRES_CLIENT[f.genre][0], GENRES_CLIENT[f.genre][1]), etatGe(S[1], S[0]))), boutonGe('stylo', 'Modifier', () => ecrire(f))),
+        num || f.email ? h('div', {class: 'ge-actes'}, num ? lienGe('appel', 'Appeler', 'tel:+' + num) : null, num ? lienGe('bulle', 'WhatsApp', 'https://wa.me/' + num, true) : null, f.email ? lienGe('courrier', 'Email', 'mailto:' + f.email) : null) : null,
+        faitsGe([['Téléphone', f.telephone && prive(f.telephone)], ['Email', f.email && prive(f.email)], ['Adresse', f.adresse && prive(f.adresse)], ['Ville', [f.ville, f.pays].some(Boolean) && prive([f.ville, f.pays].filter(Boolean).join(', '))], ['Connu par', SOURCES_CLIENT[f.source]], ['Fiche créée', new Date(f.cree_le).toLocaleDateString(LOC)]])),
+      blocGe('billet', 'Nos comptes', null, h('div', {class: 'ge-comptes'}, h('div', {}, h('span', {}, 'Il me doit'), h('strong', {}, sommesGe(c.map(resteDu)) || '0')), h('div', {}, h('span', {}, 'Je lui dois'), h('strong', {}, sommesGe(d.map(resteDu)) || '0'))),
+        h('div', {class: 'ge-actes'}, boutonGe('plus', 'Il me doit', () => compte(f, 'credit')), boutonGe('plus', 'Je lui dois', () => compte(f, 'dette'))), L.length ? h('div', {class: 'ge-lignes'}, [...c, ...d, ...L.filter(k => k.regle_le).slice(0, 10)].map(ligneCompte)) : null),
+      blocGe('stylo', 'Mes notes', null, note, h('div', {class: 'ge-actes'}, boutonGe('ok', 'Enregistrer la note', async e => { const b = e.currentTarget; b.disabled = true; const {error} = await sb.from('clients_fiches').update({note: note.value.trim() || null}).eq('id', f.id); b.disabled = false; if (error) return toast(erreurLisible(error)); f.note = note.value.trim(); toast('Note enregistrée'); }))),
+      achats, h('div', {class: 'ge-actes ge-bas'}, moi.role === 'fondateur' && f.profil_id ? lienGe('bouclier', 'Son compte membre', '#prive/membres/' + f.profil_id) : null, boutonGe('dossier', f.archive_le ? 'Remettre dans la liste' : 'Ranger la fiche', ranger), boutonGe('corbeille', 'Effacer', effacer, 'bouton-danger')));
+    if (monter && innerWidth < 960) droite.scrollIntoView({block: 'start'});
+    if (f.profil_id) { const {data} = await sb.from('commandes').select('id, numero, quantite, prix_unitaire, devise, statut, cree_le, produit:produits(titre)').eq('vendeur_id', moi.id).eq('client_id', f.profil_id).order('cree_le', {ascending: false}).limit(10);
+      if (data && data.length && choisi === f.id) achats.replaceChildren(blocGe('colis', 'Ses commandes', null, h('div', {class: 'ge-lignes'}, data.map(o => h('div', {class: 'ge-compte'}, h('span', {class: 'tc-texte'}, h('strong', {}, (o.produit || {}).titre || 'Produit'), h('span', {class: 'meta'}, 'N° ' + o.numero + ' · ' + new Date(o.cree_le).toLocaleDateString(LOC))), h('b', {}, argent(o.quantite * o.prix_unitaire, o.devise)), etatGe(o.statut === 'livree' ? 'bien' : 'neutre', STATUT_CMD[o.statut] || o.statut)))))); }
+  }
+  const tete = h('div', {class: 'ge-barre'}, h('div', {class: 'ge-actes'}, boutonGe('plus', 'Ajouter un client', () => ecrire(), 'bouton-indigo'), boutonGe('actualiser', 'Ajouter mes acheteurs', importer), moi.role === 'fondateur' ? null : lienGe('carte', 'Mon carnet', '#outils/carnet')));
+  await refaire();
+}
+const ongletsClients = ici => ['vendeur', 'fournisseur', 'usine', 'partenaire'].includes(espace()) ? h('nav', {class: 'liens-onglets', 'aria-label': 'Clients'}, h('a', {href: '#messages', 'aria-current': ici === 'messages' ? 'page' : null}, 'Messages'), h('a', {href: '#clients', 'aria-current': ici === 'clients' ? 'page' : null}, 'Mes fiches')) : null;
+function vueClients(id) { if (moi.role === 'fondateur') { location.replace('#prive/mes-clients'); return; } const z = h('div', {class: 'pile'}); coque('clients', [h('div', {class: 'titre-vue'}, h('h1', {}, 'Mes clients')), ongletsClients('clients'), z]); blocClients(z, id); }
+
+// ---------- Le fondateur : les membres et leur accès ----------
+const appareilClair = t => { t = String(t || ''); const s = /iPhone/.test(t) ? 'iPhone' : /iPad/.test(t) ? 'iPad' : /Android/.test(t) ? 'Android' : /Windows/.test(t) ? 'Windows' : /Mac OS/.test(t) ? 'Mac' : /Linux/.test(t) ? 'Linux' : 'Appareil inconnu', n = /Edg\//.test(t) ? 'Edge' : /OPR\//.test(t) ? 'Opera' : /Firefox|FxiOS/.test(t) ? 'Firefox' : /Chrome|CriOS/.test(t) ? 'Chrome' : /Safari/.test(t) ? 'Safari' : ''; return n ? s + ' · ' + n : s; };
+const PORTEES = [['messages', 'Les messages'], ['achats', 'Les achats'], ['boutique', 'La boutique'], ['tv', 'MAKCISS TV'], ['collaborations', 'Les collaborations'], ['tout', 'Tout le site (bannir)']], DUREES = [['1', '1 jour'], ['7', '7 jours'], ['30', '30 jours'], ['toujours', 'Sans date de fin']];
+const CONSEILS = {bannir: ['voir', 'Plusieurs attaques : bannir est conseillé'], couper: ['voir', 'Une attaque a été coupée'], verifier: ['voir', 'Des doutes à vérifier'], rien: ['bien', 'Rien à signaler']};
+async function blocMembres(z, voulu) {
+  let D = null, S = {}, choisi = voulu || null, mot = '', filtre = 'tous'; const METIER = {...Object.fromEntries(PORTES.map(([k, , n]) => [k, n.slice(0, -1)])), fondateur: 'Fondateur'};
+  z.replaceChildren(h('p', {class: 'meta'}, 'Chargement…'));
+  const tuiles = h('div', {class: 'tc-tuiles ge-quatre'}), filtres = h('div', {class: 'filtres-prive'}), liste = h('div', {class: 'tc-lignes ge-liste'}), droite = h('div', {class: 'ge-fiche'}), dire = h('div', {'aria-live': 'polite'}), cherche = h('input', {type: 'search', placeholder: 'Nom ou pays', 'aria-label': 'Chercher un membre', maxlength: 60, oninput: () => { mot = cherche.value; lister(); }});
+  const duo = h('div', {class: 'ge-duo'}, h('div', {class: 'tc-bloc ge-gauche'}, h('div', {class: 'tc-outils'}, cherche, filtres), liste), droite);
+  const FILTRES = [['tous', 'Tous', () => true], ['ligne', 'En ligne', p => p.en_ligne], ['achat', 'Acheteurs', p => p.metier === 'client'], ['vente', 'Professionnels', p => !['client', 'fondateur'].includes(p.metier)], ['verifier', 'À vérifier', p => p.statut === 'a_verifier' || (S[p.id] || {}).doutes], ['limite', 'Limités', p => p.statut === 'suspendu' || (p.limites || []).length]];
+  const refaire = async (texte, type) => { const [a, b] = await Promise.all([sb.rpc('personnes_connexions'), sb.rpc('membres_surveillance')]); if (a.error || !a.data) return z.replaceChildren(alerte(a.error ? erreurLisible(a.error) : 'Les membres ne se chargent pas. Rouvrez la page.'));
+    D = a.data; S = Object.fromEntries((((b.data || {}).membres) || []).map(m => [m.id, m])); if (!duo.isConnected) z.replaceChildren(dire, tuiles, duo); dire.replaceChildren(...(texte ? [alerte(texte, type || 'ok')] : []));
+    const P = D.personnes, v = P.filter(FILTRES[4][2]).length, l = P.filter(FILTRES[5][2]).length;
+    tuiles.replaceChildren(tuileGe('personne', 'Membres', String(P.length), 'comptes ouverts'), tuileGe('globe', 'En ligne', String(P.filter(p => p.en_ligne).length), D.visiteurs + (D.visiteurs > 1 ? ' visiteurs en ce moment' : ' visiteur en ce moment')), tuileGe('oeil', 'À vérifier', String(v), v ? etatGe('voir', 'À regarder', 'alerte') : etatGe('bien', 'Rien à vérifier', 'ok')), tuileGe('cadenas', 'Accès limités', String(l), l ? 'par votre décision' : 'personne')); lister(); fiche(); };
+  const lister = () => { const P = D.personnes; filtres.replaceChildren(...FILTRES.map(([k, t, g]) => h('button', {type: 'button', 'aria-pressed': String(filtre === k), onclick: () => { filtre = k; lister(); }}, t, ' (' + P.filter(g).length + ')')));
+    const l = P.filter(FILTRES.find(f => f[0] === filtre)[2]).filter(p => platGe(p.nom + ' ' + p.pays).includes(platGe(mot.trim())));
+    liste.replaceChildren(...(l.length ? l.slice(0, 200).map(p => h('button', {type: 'button', class: 'ge-ligne', 'aria-current': choisi === p.id ? 'true' : null, onclick: () => { choisi = p.id; lister(); fiche(true); }}, h('span', {class: 'ge-presence' + (p.en_ligne ? ' oui' : '')}, rondNom(p.nom)), h('span', {class: 'tc-texte'}, prive(p.nom, 'strong'), h('span', {class: 'meta'}, METIER[p.metier] || p.metier, ' · ', p.en_ligne ? 'En ligne' : p.vu ? 'Vu ' + quandCourt(p.vu) : 'Jamais revenu')),
+      p.statut === 'suspendu' ? etatGe('stop', 'Désactivé') : (p.limites || []).length ? etatGe('voir', 'Limité') : p.statut === 'a_verifier' ? etatGe('neutre', 'À vérifier') : null)) : [h('p', {class: 'tc-vide'}, 'Personne avec ce choix.')])); };
+  async function fiche(monter) {
+    duo.classList.toggle('ouvert', !!choisi); if (!choisi) return droite.replaceChildren(h('div', {class: 'tc-bloc ge-vide'}, h('span', {class: 'ge-vide-ico'}, iconePro('personne')), h('strong', {}, 'Choisissez un membre'), h('p', {class: 'meta'}, 'Vous verrez son contact, ses connexions, son argent et vos boutons de contrôle. Chaque ouverture est notée dans votre journal.')));
+    const id = choisi; droite.replaceChildren(h('p', {class: 'meta'}, 'Chargement…')); const {data: m, error} = await sb.rpc('membre_dossier', {p_profil: id}); if (choisi !== id) return; if (error || !m) return droite.replaceChildren(alerte(error ? erreurLisible(error) : 'Dossier introuvable.'));
+    const s = S[id] || {}, num = chiffresTel(m.telephone), L = m.liens || {}, actives = (m.limites || []).filter(l => l.active), arret = m.statut === 'suspendu', libre = !m.fondateur && !m.moi, C = CONSEILS[m.conseil] || CONSEILS.rien, cache = (v, court) => { const t = prive(court); return h('span', {class: 'ge-cache'}, t, h('button', {type: 'button', class: 'ge-voir', onclick: e => { t.textContent = v; e.currentTarget.remove(); }}, iconePro('oeil'), 'Montrer')); };
+    const fait = (r, texte) => refaire(r.error ? erreurLisible(r.error) : texte, r.error ? 'erreur' : 'ok');
+    const limiter = () => fenetreGe('Limiter son accès', [choixGe('portee', 'Ce qui est bloqué', PORTEES, 'messages'), choixGe('duree', 'Pendant', DUREES, '7'), champGe('motif', 'La raison (cette personne la lira)', {required: true, minlength: 5, maxlength: 200}, true)], 'Continuer', async d => { const p = {p_profil: id, p_portee: d.get('portee'), p_duree: d.get('duree'), p_motif: d.get('motif')};
+      if (p.p_portee === 'tout') { const ok = await demanderVerrou('Bannir cette personne', 'Elle est déconnectée tout de suite et ne peut plus entrer. Ses produits et ses vidéos sont retirés.', 'Bannir', p_mdp => sb.rpc('personne_limiter', {...p, p_mdp})); return ok ? null : 'Rien n’a changé.'; } const {error: e} = await sb.rpc('personne_limiter', p); return e ? erreurLisible(e) : null; }).then(ok => { if (ok) refaire('Accès limité. La personne est prévenue.'); });
+    droite.replaceChildren(h('button', {type: 'button', class: 'ge-retour', onclick: () => { choisi = null; lister(); fiche(); }}, h('span', {'aria-hidden': 'true'}, '‹'), 'Tous les membres'),
+      h('section', {class: 'tc-bloc ge-tete'}, h('div', {class: 'ge-identite'}, rondNom(m.nom, m.photo), h('div', {class: 'tc-texte'}, h('h2', {'data-langue-fixe': ''}, m.nom), h('span', {class: 'ge-badges'}, etatGe('neutre', METIER[m.metier] || m.metier), etatGe(arret ? 'stop' : m.statut === 'actif' ? 'bien' : 'voir', STATUT_CPT[m.statut] || m.statut), s.note != null ? etatGe(s.note >= 60 ? 'bien' : 'voir', 'Confiance ' + s.note + ' / 100') : null))),
+        num || m.email ? h('div', {class: 'ge-actes'}, num ? lienGe('appel', 'Appeler', 'tel:+' + num) : null, num ? lienGe('bulle', 'WhatsApp', 'https://wa.me/' + num, true) : null, m.email ? lienGe('courrier', 'Email', 'mailto:' + m.email) : null) : null,
+        faitsGe([['Personne', m.personne && m.personne !== m.nom && prive(m.personne)], ['Téléphone', m.telephone && cache(m.telephone, '•••• ' + num.slice(-2))], ['Email', m.email && cache(m.email, m.email.slice(0, 2) + '••••@' + m.email.split('@')[1])], ['Vit à', [m.ville, m.pays].some(Boolean) && prive([m.ville, m.pays].filter(Boolean).join(', '))], ['Inscription', quandCourt(m.inscrit)], ['Invité par', m.invite_par && prive(m.invite_par)], ['Pièce d’identité', {validee: 'Contrôlée', refusee: 'Refusée', en_attente: 'À contrôler'}[m.identite] || 'Pas envoyée']])),
+      blocGe('billet', 'Argent', null, faitsGe([['A acheté', sommesGe(m.achete || []) || '0'], ['A vendu', sommesGe(m.vendu || []) || '0'], ['Doit à MAKCISS', sommesGe(m.doit || []) || '0']]), h('div', {class: 'ge-actes'}, m.moi ? null : m.fiche ? lienGe('personne', 'Sa fiche dans Mes clients', '#prive/mes-clients/' + m.fiche) : boutonGe('plus', 'Ajouter à Mes clients', async () => { const {data, error: e} = await sb.from('clients_fiches').insert({profil_id: id, nom: String(m.nom).slice(0, 80), telephone: m.telephone ? String(m.telephone).slice(0, 30) : null, email: m.email, ville: m.ville, pays: m.pays, source: 'makciss', genre: {fournisseur: 'fournisseur', usine: 'fournisseur', partenaire: 'partenaire', livreur: 'livreur'}[m.metier] || 'client'}).select('id'); if (e || !data) return toast(e ? erreurLisible(e) : 'Réessayez'); location.hash = 'prive/mes-clients/' + data[0].id; }))),
+      blocGe('ecran', 'Connexions', libre && m.connexions.length ? boutonGe('sortie', 'Tout déconnecter', async () => { if (confirm('Déconnecter cette personne partout ? Elle pourra se reconnecter.')) fait(await sb.rpc('personne_deconnecter', {p_profil: id}), 'Personne déconnectée partout.'); }) : null,
+        faitsGe([['Entre avec', {email: 'Email et mot de passe', google: 'Google', apple: 'Apple', facebook: 'Facebook'}[m.par] || 'Email et mot de passe'], ['Email confirmé', m.email_confirme ? 'Oui' : 'Non'], ['Double protection', m.double ? 'Oui' : 'Non'], ['Même connexion que', (m.voisins || []).length ? prive(m.voisins.join(', ')) : null]]),
+        m.connexions.length ? h('div', {class: 'ge-lignes'}, m.connexions.slice(0, 12).map(x => h('div', {class: 'ge-compte'}, h('span', {class: 'tc-texte'}, h('strong', {}, appareilClair(x.appareil)), h('span', {class: 'meta'}, 'Vu ' + quandCourt(x.vu), x.adresse ? prive(' · ' + x.adresse) : null)), x.ici ? etatGe('bien', 'Cet appareil', 'ok') : boutonGe('sortie', 'Déconnecter', async () => fait(await sb.rpc('personne_deconnecter', {p_profil: id, p_session: x.id}), 'Appareil déconnecté.'))))) : h('p', {class: 'meta'}, 'Aucun appareil connecté.')),
+      blocGe('liste', 'Activité', null, faitsGe([['Produits en ligne', L.produits], ['Ventes', L.ventes], ['Achats', L.achats], ['Livraisons', L.livraisons], ['Vidéos', L.videos], ['Abonnés', L.abonnes], ['Messages envoyés', L.messages]].map(([a, b]) => [a, String(b || 0)]))),
+      libre ? blocGe('bouclier', 'Contrôle', etatGe(C[0], C[1]), (m.constats || []).length ? h('div', {class: 'ge-lignes'}, m.constats.slice(0, 8).map(k => h('div', {class: 'ge-compte'}, h('span', {class: 'tc-texte'}, h('strong', {}, k.texte), h('span', {class: 'meta'}, quandCourt(k.le))), etatGe(k.statut === 'confirme' ? 'stop' : 'voir', k.statut === 'confirme' ? 'Faute confirmée' : 'À vérifier')))) : null,
+        actives.length ? h('div', {class: 'ge-lignes'}, actives.map(l => h('div', {class: 'ge-compte'}, h('span', {class: 'tc-texte'}, h('strong', {}, 'Bloqué : ' + (PORTEES.find(p => p[0] === l.portee) || [])[1]), prive(l.motif), h('span', {class: 'meta'}, l.jusqua ? 'Jusqu’au ' + quandCourt(l.jusqua) : 'Sans date de fin')), boutonGe('cadenas-ouvert', 'Rétablir', async () => fait(await sb.rpc('personne_lever', {p_limite: l.id}), 'Accès rétabli.'))))) : null,
+        h('div', {class: 'ge-actes'}, boutonGe('cadenas', 'Limiter son accès', limiter), boutonGe(arret ? 'ok' : 'alerte', arret ? 'Réactiver le compte' : 'Désactiver le compte', async () => { if (confirm(arret ? 'Réactiver ce compte ? La personne sera prévenue.' : 'Désactiver ce compte ? Ses produits quittent le marché et la personne est prévenue.')) fait(await sb.rpc('changer_statut_membre', {p_id: id, p_statut: arret ? 'actif' : 'suspendu'}), arret ? 'Compte réactivé.' : 'Compte désactivé.'); }, arret ? 'bouton-indigo' : 'bouton-danger')),
+        h('p', {class: 'meta'}, 'Une limite prend fin toute seule à sa date. Bannir demande votre mot de passe.')) : null);
+    if (monter && innerWidth < 960) droite.scrollIntoView({block: 'start'});
+  }
+  await refaire();
+}
+
+// ---------- Le fondateur : ce que fait chaque agent, maintenant ----------
+const ETATS_AGENTS = {probleme: ['Problème', 'alerte', 'voir', 'Il a besoin d’aide'], travaille: ['Au travail', 'actualiser', 'bien', 'Passé il y a moins de 15 minutes'], fini: ['Travail fait', 'ok', 'fait', 'A fini, attend son prochain tour'], attend: ['En attente', 'sablier', 'neutre', 'Rien à faire pour le moment'], arrete: ['Arrêtés', 'cadenas', 'stop', 'Par votre décision']};
+// Les agents écrivent « 3 message(s) » : ici on lit « 3 messages »
+const texteAgent = (t, max) => { t = String(t || '').replace(/\s+/g, ' ').trim(); if (/pages_(read|manage)_/.test(t)) return 'Facebook refuse de publier : il manque une autorisation sur votre page.'; t = t.replace(/(\d+)([^·\d]*)/g, (m, n, r) => n + r.replace(/\((s|x)\)/g, (_, f) => n > 1 ? f : '')); return t.length > max ? t.slice(0, max).replace(/\s+\S*$/, '') + '…' : t; };
+const icoMetier = nom => (METIERS_AGENTS.find(m => m[0] === nom) || [])[1] || 'robot';
+function blocAgentsEtat(z, aller) {
+  let D = null, filtre = '', metier = '', mot = '', occupe = false; const ordre = Object.keys(ETATS_AGENTS);
+  const tuiles = h('div', {class: 'tc-tuiles'}), grille = h('div', {class: 'ge-agents'}), heure = h('span', {class: 'meta'}), maitre = h('div', {class: 'tc-bloc'}), dire = h('div', {'aria-live': 'polite'});
+  const cherche = h('input', {type: 'search', placeholder: 'Chercher un agent', 'aria-label': 'Chercher un agent', maxlength: 60, oninput: () => { mot = cherche.value; montrer(); }}), choix = h('select', {'aria-label': 'Métier', onchange: () => { metier = choix.value; montrer(); }}, h('option', {value: ''}, 'Tous les métiers'), METIERS_AGENTS.map(m => h('option', {value: m[0]}, m[0])));
+  const frais = boutonGe('actualiser', 'Actualiser', () => charger());
+  const quand = p => { if (!p) return 'Jamais passé'; const m = Math.max(0, Math.round((Date.now() - new Date(p)) / 6e4)); return m < 2 ? 'À l’instant' : m < 60 ? 'Il y a ' + m + ' min' : m < 1440 ? 'Il y a ' + Math.round(m / 60) + ' h' : quandCourt(p); };
+  const agir = async (a, arreter, b) => { if (arreter && !confirm('Mettre « ' + a.nom + ' » en pause ? Il ne travaille plus jusqu’à votre retour.')) return; b.disabled = true; const {error} = await sb.rpc('agent_commander', {p_id: a.id, p_action: arreter ? 'suspendre' : 'activer'}); dire.replaceChildren(alerte(error ? erreurLisible(error) : arreter ? 'Agent en pause.' : 'Agent remis au travail.', error ? 'erreur' : 'ok')); await charger(); };
+  const tous = async oui => { if (oui) { if (!confirm('Remettre tous les agents au travail ?')) return; const {error} = await sb.rpc('agents_arreter', {p_arret: false}); if (error) toast(erreurLisible(error)); } else await demanderVerrou('Arrêter les agents', 'Les recherches, les emails, les publicités et les vidéos s’arrêtent. La sécurité, les paiements et le contrôle du site continuent.', 'Tout arrêter', p_mdp => sb.rpc('agents_arreter', {p_arret: true, p_mdp})); charger(); };
+  const montrer = () => { const A = D.agents.map(a => ({...a, metier: metierDe(a.nom)}));
+    tuiles.replaceChildren(...ordre.map(k => { const [nom, ico, ton, sous] = ETATS_AGENTS[k], n = A.filter(a => a.etat === k).length; return h('button', {type: 'button', class: 'tc-tuile ge-etat ' + ton, 'aria-pressed': String(filtre === k), onclick: () => { filtre = filtre === k ? '' : k; montrer(); }}, h('span', {class: 'ge-etat-ico'}, iconePro(ico)), h('strong', {}, String(n)), h('span', {class: 'ge-etat-nom'}, nom), h('span', {class: 'meta'}, sous)); }));
+    const l = A.filter(a => (!filtre || a.etat === filtre) && (!metier || a.metier === metier) && platGe(a.nom + ' ' + a.mission).includes(platGe(mot.trim()))).sort((a, b) => ordre.indexOf(a.etat) - ordre.indexOf(b.etat) || String(b.passage).localeCompare(String(a.passage)));
+    grille.replaceChildren(...(l.length ? l.map(a => { const E = ETATS_AGENTS[a.etat]; return h('article', {class: 'ge-agent ' + E[2]}, h('header', {}, h('span', {class: 'sect-ico'}, iconePro(icoMetier(a.metier))), h('span', {class: 'tc-texte'}, h('strong', {}, a.nom), h('span', {class: 'meta'}, a.metier)), etatGe(E[2], a.etat === 'arrete' ? 'Arrêté' : E[0], E[1])),
+      h('p', {}, a.retard ? 'Il aurait dû passer. Le Réparateur le relance.' : texteAgent(a.resultat || a.mission || 'Pas encore de résultat', 150)), h('footer', {}, h('span', {class: 'meta'}, quand(a.passage) + (a.frequence ? ' · ' + a.frequence : '')), D.arret ? null : a.pause ? boutonGe(a.etat === 'arrete' ? 'ok' : 'cadenas', a.etat === 'arrete' ? 'Reprendre' : 'Pause', e => agir(a, a.etat !== 'arrete', e.currentTarget)) : null)); }) : [h('p', {class: 'tc-vide'}, 'Aucun agent avec ce choix.')]));
+    maitre.replaceChildren(h('div', {class: 'tc-regle'}, h('span', {class: 'sect-ico'}, iconePro('robot')), h('span', {class: 'tc-texte'}, h('strong', {}, D.arret ? 'Les agents sont à l’arrêt' : 'Les agents travaillent'), h('span', {class: 'meta'}, 'Arrêter tout demande votre mot de passe. La sécurité et les paiements ne s’arrêtent jamais.')), h('button', {type: 'button', class: 'porte', role: 'switch', 'aria-checked': String(!D.arret), 'aria-label': 'Tous les agents', onclick: () => tous(D.arret)}, h('span', {}, D.arret ? 'À l’arrêt' : 'En marche'), h('i', {'aria-hidden': 'true'})))); };
+  async function charger() { if (occupe) return; occupe = true; frais.disabled = true; const {data, error} = await sb.rpc('agents_tableau'); occupe = false; frais.disabled = false; if (error || !data) return dire.replaceChildren(alerte(error ? erreurLisible(error) : 'Les agents ne se chargent pas. Touchez Actualiser.')); D = data; montrer(); heure.textContent = 'Mis à jour à ' + new Date().toLocaleTimeString(LOC, {hour: '2-digit', minute: '2-digit'}); }
+  z.replaceChildren(h('div', {class: 'tc-tete'}, h('span', {class: 'tc-direct'}, 'Lecture chaque minute'), heure, frais), dire, maitre, tuiles, h('div', {class: 'ge-outils'}, cherche, choix), grille,
+    h('div', {class: 'ge-actes'}, boutonGe('liste', 'Les 1000 agents par service', () => aller('Mes 1000 agents')), boutonGe('livre', 'École des agents', () => aller('École des agents')), boutonGe('billet', 'Leurs résultats', () => aller('Résultats des agents'))));
+  charger(); const tour = setInterval(() => { if (!z.isConnected) return clearInterval(tour); if (!document.hidden && z.offsetParent && document.activeElement !== cherche && !document.querySelector('dialog[open]')) charger(); }, 60000);
+}
+
+// ---------- Le fondateur : les données des clients sont-elles bien fermées ? ----------
+async function telechargerSauvegarde() {
+  let recu = null; const ok = await demanderVerrou('Télécharger toutes les données', 'Ce fichier contient les noms, numéros et emails de vos clients. Gardez-le pour vous, jamais sur WhatsApp ni par email.', 'Télécharger', async p_mdp => { const {data, error} = await sb.rpc('sauvegarde_ouvrir', {p_mdp}); if (data && data.etat === 'ok') recu = data.donnees; return {data: data && data.etat, error}; });
+  if (!ok || !recu) return; const a = h('a', {href: URL.createObjectURL(new Blob([JSON.stringify(recu, null, 1)], {type: 'application/json'})), download: 'sauvegarde-makciss-' + new Date().toISOString().slice(0, 10) + '.json'}); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+async function blocProtection(z, aller) {
+  z.replaceChildren(h('p', {class: 'meta'}, 'Chargement…')); const {data: d, error} = await sb.rpc('protection_tableau'); if (error || !d) return z.replaceChildren(alerte(error ? erreurLisible(error) : 'La protection ne se charge pas. Rouvrez la page.'));
+  const bons = d.controles.filter(c => c.ok).length, tout = d.controles.length, act = (d.attaques || []).filter(a => a.active).length;
+  z.replaceChildren(h('section', {class: 'ge-etat-general ' + (bons === tout ? 'bien' : 'voir')}, h('span', {class: 'ge-etat-ico'}, iconePro('bouclier')), h('div', {class: 'tc-texte'}, h('h2', {}, bons === tout ? 'Les données de vos clients sont protégées' : (tout - bons) + (tout - bons > 1 ? ' protections à finir' : ' protection à finir')), h('span', {}, bons + ' protections sur ' + tout + ' vérifiées à l’instant dans la base.'))),
+    h('div', {class: 'tc-tuiles ge-quatre'}, tuileGe('cadenas', 'Listes fermées', String(d.tables), 'chacune a son verrou'), tuileGe('cle', 'Double protection', d.doubles + ' / ' + d.membres, 'comptes protégés deux fois'), tuileGe('alerte', 'Accès coupés', String(act), act ? 'attaquants dehors en ce moment' : 'aucune attaque en cours'), tuileGe('ecran', 'Vos connexions', String(d.mes_connexions), 'appareils ouverts sur votre compte', {href: '#profil/securite'})),
+    h('div', {class: 'ge-deux'}, blocGe('ok', 'Ce qui protège vos clients', null, h('ul', {class: 'ge-controles'}, d.controles.map(c => h('li', {}, etatGe(c.ok ? 'bien' : 'voir', c.ok ? 'En place' : 'À faire', c.ok ? 'ok' : 'alerte'), h('span', {}, c.t))))),
+      h('div', {class: 'pile'}, blocGe('oeil', 'Qui a ouvert des données', null, d.acces.length ? h('div', {class: 'ge-lignes'}, d.acces.slice(0, 8).map(a => h('div', {class: 'ge-compte'}, h('span', {class: 'tc-texte'}, h('strong', {}, a.action), prive(a.cible)), h('span', {class: 'meta'}, quandCourt(a.le))))) : h('p', {class: 'meta'}, 'Aucun dossier ouvert pour le moment. Chaque ouverture sera notée ici.')),
+        blocGe('alerte', 'Attaques', null, (d.attaques || []).length ? h('div', {class: 'ge-lignes'}, d.attaques.slice(0, 6).map(a => h('div', {class: 'ge-compte'}, h('span', {class: 'tc-texte'}, h('strong', {}, a.motif), h('span', {class: 'meta'}, prive(a.qui), ' · ' + quandCourt(a.le))), etatGe(a.active ? 'stop' : 'neutre', a.active ? 'Coupé' : 'Terminé')))) : h('p', {class: 'meta'}, 'Aucune attaque. Le bouclier regarde chaque minute.')))),
+    blocGe('disquette', 'Sauvegarde', null, h('p', {}, 'Une copie de vos membres, commandes, clients et factures. Elle demande votre mot de passe, et chaque téléchargement est noté.'), h('div', {class: 'ge-actes'}, boutonGe('disquette', 'Télécharger ma sauvegarde', telechargerSauvegarde, 'bouton-indigo'), boutonGe('bouclier', 'Régler le bouclier', () => aller('Bouclier contre les attaques')), boutonGe('cadenas', 'Ouvrir ou fermer les inscriptions', () => aller('Mes portes')))));
+}
+
+// ---------- L'accueil du fondateur : toute l'entreprise en six chiffres ----------
+function blocPilotage(z) {
+  const lire = async p => { try { const {data, error} = await p; return error ? null : data; } catch (e) { return null; } }, nb = v => v == null ? '—' : Number(v).toLocaleString(LOC);
+  const dessiner = ({t, f, a, b, p} = {}) => { const A = a && a.agents, pb = A ? A.filter(x => x.etat === 'probleme').length : 0, pts = b ? b.controles.reduce((n, c) => n + (c.ok ? c.poids : 0), 0) : null, att = f && f.commandes ? f.commandes.attente : 0;
+    z.replaceChildren(tuileGe('personne', 'Membres', nb(t && t.membres), t ? (t.a_verifier ? etatGe('voir', t.a_verifier + ' à vérifier', 'alerte') : etatGe('bien', '+' + nb(t.membres_7j) + ' en 7 jours', 'ok')) : ' ', {href: '#prive/membres'}),
+      tuileGe('billet', 'Ventes payées', nb(f && f.ventes && f.ventes.semaine), 'cette semaine', {href: ancreRubrique('Mes finances')}), tuileGe('colis', 'Commandes', nb(f && att), f ? (att ? etatGe('voir', 'À payer', 'sablier') : etatGe('bien', 'Rien en attente', 'ok')) : ' ', {href: '#commandes'}),
+      tuileGe('etiquette', 'Produits en ligne', nb(t && (t.produits_publies || 0) + (p || 0)), t ? nb(t.vues_7j) + ' visites en 7 jours' : ' ', {href: '#prive/mes-produits'}),
+      tuileGe('robot', 'Agents', A ? nb(A.length) : '—', a ? (a.arret ? etatGe('stop', 'À l’arrêt', 'cadenas') : pb ? etatGe('voir', pb + (pb > 1 ? ' problèmes' : ' problème'), 'alerte') : etatGe('bien', 'Tous à l’heure', 'ok')) : ' ', {href: '#prive/les-agents'}),
+      tuileGe('bouclier', 'Sécurité', pts == null ? '—' : pts + ' / 100', b ? etatGe(pts >= 90 ? 'bien' : 'voir', b.coupes.length ? b.coupes.length + ' accès coupés' : 'Rien à signaler', pts >= 90 ? 'ok' : 'alerte') : ' ', {href: '#prive/protection'})); };
+  dessiner(); Promise.all([lire(sb.rpc('tableau_fondateur')), lire(sb.rpc('finances_fondateur')), lire(sb.rpc('agents_tableau')), lire(sb.rpc('bouclier_tableau')), sb.from('produits_partenaires').select('id', {count: 'exact', head: true}).eq('statut', 'publie').then(r => r.count, () => null)]).then(([t, f, a, b, p]) => dessiner({t, f, a, b, p}));
+}
 let priveMonte = null, pageOuverte = null;
 // Après une décision, les listes sont relues et on reste sur la même page
 const relirePrive = () => { priveMonte = null; vuePrive(pageOuverte); };
@@ -6312,10 +6504,10 @@ async function vuePrive(cible) {
     titrePage.textContent = titre ? nomCourt(titre) : p.nom; phrasePage.textContent = titre ? '' : p.phrase; phrasePage.hidden = !phrasePage.textContent;
     retour.hidden = !titre && p.cle === racineMenu.cle; retour.href = '#prive/' + avant.cle; retour.replaceChildren(h('span', {'aria-hidden': 'true'}, '‹'), avant.cle === 'aujourdhui' ? 'Accueil' : avant.nom);
     [...pagesPrive.children].forEach(x => { x.hidden = x !== zone; });
-    zone.classList.toggle('seul', !!titre); pagesPrive.closest('.contenu')?.classList.toggle('large-controle', p.cle === 'controle' && !titre);
+    zone.classList.toggle('seul', !!titre); pagesPrive.closest('.contenu')?.classList.toggle('large-controle', ['controle', 'aujourdhui', 'mes-clients', 'membres', 'les-agents', 'protection'].includes(p.cle) && !titre);
     zone.querySelectorAll('details.sect-prive').forEach(d => { const vue = d.dataset.titre === titre; d.classList.toggle('vue', vue); d.open = vue; });
     marquerNavPrive(p.cle); pageOuverte = titre ? ancreRubrique(titre).slice(7) : p.cle;
-    if (!titre && !prepares.has(p.cle)) { prepares.add(p.cle); if (hauts[p.cle]) hauts[p.cle](zone.querySelector('.haut-page')); }
+    if (!titre && (!prepares.has(p.cle) || sousAdresse())) { prepares.add(p.cle); if (hauts[p.cle]) hauts[p.cle](zone.querySelector('.haut-page')); }
     const haut = () => window.scrollTo({top: 0, behavior: 'instant'}); haut(); requestAnimationFrame(haut);
   };
   const ouvrirRubrique = titre => { montrerPage(pageDeRubrique(titre), titre); const el = document.getElementById(idSection(titre)); if (el) el.preparer(); };
@@ -6330,6 +6522,8 @@ async function vuePrive(cible) {
   hauts.aujourdhui = async () => { const {liste} = await lireConnexions(), l = liste.filter(x => x.faire); if (!l.length) return;
     const [a, ...suite] = l; prochaine.replaceChildren(h('section', {class: 'une-prive'}, h('div', {}, h('h2', {}, a.faire), h('p', {}, a.texte)), h('button', {type: 'button', class: 'bouton', onclick: () => allerSection(a.rub)}, a.bouton))); autresGestes.hidden = !suite.length; autresGestes.replaceChildren(...suite.map(x => lignePrive(x.ico, x.faire, x.texte, undefined, {onclick: () => allerSection(x.rub)}))); };
   hauts.controle = z => tableauControle(z, allerSection);
+  const sousAdresse = () => location.hash.split('/')[2];
+  hauts['mes-clients'] = z => blocClients(z, sousAdresse()); hauts.membres = z => blocMembres(z, sousAdresse()); hauts['les-agents'] = z => blocAgentsEtat(z, allerSection); hauts.protection = z => blocProtection(z, allerSection);
   hauts.connexions = async z => { attente(z); const {liste, rejoindre} = await lireConnexions();
     z.replaceChildren(...[h('div', {class: 'liste-prive'}, liste.map(x => lignePrive(x.ico, x.nom, x.texte, x.etat === 'attente' ? h('button', {type: 'button', class: 'bouton bouton-petit bouton-ligne', onclick: () => allerSection(x.rub)}, x.bouton || 'Ouvrir') : etatCx(x.etat)))),
       rejoindre.length ? h('details', {class: 'carte'}, h('summary', {}, 'Autres programmes à rejoindre (' + rejoindre.length + ')'), h('p', {class: 'aide'}, 'Vous devez vous inscrire sur le site officiel pour être payé.'), h('div', {class: 'liste-prive'}, rejoindre.map(p => lignePrive('lien', p.nom, p.quoi, undefined, {href: p.inscrire, target: '_blank', rel: 'noopener'})))) : null].filter(Boolean)); };
@@ -6342,16 +6536,6 @@ async function vuePrive(cible) {
           p.prix ? h('span', {class: 'prix-prive'}, h('strong', {}, argent(p.prix, p.devise || 'EUR')), h('span', {class: 'meta'}, p.commission != null ? 'estimé ' + argent(p.commission, 'EUR') : '')) : null))) : h('p', {class: 'meta'}, 'Aucun produit ici.'),
         g.length > vus.length ? h('button', {type: 'button', class: 'bouton bouton-ligne', onclick: () => { entier = true; dessiner(); }}, 'Voir les ' + g.length + ' produits') : null].filter(Boolean)); };
     dessiner(); };
-  hauts['les-agents'] = async z => { attente(z); const {data, error} = await sb.from('prive_agents').select('nom, statut, resultat, dernier_passage').order('nom'); if (error) return z.replaceChildren(alerte(erreurLisible(error)));
-    const l = data || []; z.replaceChildren(h('div', {class: 'liste-prive'}, METIERS_AGENTS.map(([nom, ico, quoi]) => { const g = l.filter(a => metierDe(a.nom) === nom), mal = g.filter(a => a.statut !== 'ok').length;
-      return h('details', {class: 'metier-prive'}, h('summary', {}, h('span', {class: 'sect-ico'}, iconePro(ico)), h('span', {class: 'ligne-prive-texte'}, h('strong', {}, nom), h('span', {class: 'meta'}, quoi)), h('span', {class: 'etat-cx ' + (mal ? 'attente' : '')}, mal ? mal + ' à voir' : String(g.length))),
-        ...g.map(a => h('p', {class: 'agent-prive'}, h('strong', {}, a.nom), h('span', {class: 'meta'}, (a.resultat || 'Pas encore de résultat') + (a.dernier_passage ? ' · ' + new Date(a.dernier_passage).toLocaleString(LOC, {dateStyle: 'short', timeStyle: 'short'}) : ''))))); })),
-      h('button', {type: 'button', class: 'bouton bouton-ligne', onclick: () => allerSection('Mes 1000 agents')}, iconePro('alerte'), 'Arrêt d’urgence')); };
-  // Quatre chiffres vrais, un toucher mène au détail
-  const chiffres = h('div', {class: 'liste-prive', hidden: true});
-  Promise.all([sb.rpc('finances_fondateur'), sb.rpc('tableau_fondateur'), sb.from('produits_partenaires').select('id', {count: 'exact', head: true}).eq('statut', 'publie')]).then(([{data: f}, {data: t}, {count: nbPart}]) => { if (!f || !t) return;
-    const c = (n, nom, quand, lien) => h('a', {class: 'ligne-prive', href: lien}, h('span', {class: 'ligne-prive-texte'}, h('strong', {}, nom), quand ? h('span', {class: 'meta'}, quand) : null), h('span', {class: 'nombre-prive'}, Number(n || 0).toLocaleString(LOC)), h('span', {class: 'chevron', 'aria-hidden': 'true'}, '›'));
-    chiffres.hidden = false; chiffres.replaceChildren(...[c(f.ventes.semaine, 'Ventes payées', 'cette semaine', ancreRubrique('Mes finances')), f.commandes.attente ? c(f.commandes.attente, 'Commandes à payer', null, ancreRubrique('Caisse : tout ce qui passe')) : null, c(t.vues_7j, 'Visites de produits', 'en 7 jours', ancreRubrique('Vue d’ensemble du marché')), c((t.produits_publies || 0) + (nbPart || 0), 'Produits en ligne', null, '#prive/mes-produits')].filter(Boolean)); });
   // « À faire maintenant » : ce qui attend une décision, avec un bouton qui y mène directement.
   const aFaire = h('div', {class: 'carte pile a-faire', hidden: true});
   Promise.all([
@@ -6420,7 +6604,10 @@ async function vuePrive(cible) {
       h('p', {class: 'meta'}, 'Ventes livrées (30 j) : ' + (t.volume_30j || 'aucune') + ' · Commissions à recevoir : ' + (t.commissions_dues || 'aucune') + ' · Encaissé ce mois : ' + (t.encaisse_mois || '0'))));
   });
   const bout = k => h('span', {class: 'bout-prive'}, h('b', {class: 'onglet-nb', hidden: true}), h('span', {class: 'chevron', 'aria-hidden': 'true'}, '›'));
-  const fixes = {aujourdhui: () => [h('a', {class: 'tc-entree', href: '#prive/controle'}, iconePro('ecran'), h('span', {}, h('strong', {}, 'Tableau de contrôle'), h('span', {}, 'Membres, agents, école et sécurité sur un seul écran')), h('span', {class: 'chevron', 'aria-hidden': 'true'}, '›')), prochaine, chiffres, h('div', {class: 'liste-prive'}, lignePrive('ok', 'Vos décisions', 'Rangées, une par une', bout(), {href: '#prive/decider', 'data-k': 'decider'}), lignePrive('boussole', 'Suivi du marché', 'Tous les chiffres', undefined, {href: '#prive/suivi'})),],
+  const pilotage = h('div', {class: 'tc-tuiles ge-trois'}), groupeAccueil = (nom, l) => h('section', {class: 'groupe-reglages'}, h('h2', {class: 'titre-liste-prive'}, nom), h('div', {class: 'liste-prive'}, l));
+  const fixes = {aujourdhui: () => { blocPilotage(pilotage); return [pilotage, prochaine, h('div', {class: 'ge-deux'},
+      groupeAccueil('À faire', [lignePrive('ok', 'Vos décisions', 'Identités, produits et vidéos à valider', bout(), {href: '#prive/decider', 'data-k': 'decider'}), lignePrive('bouee', 'Questions des membres', 'Ils attendent votre réponse', bout(), {href: ancreRubrique('Assistance : questions des membres'), 'data-k': 'questions'}), lignePrive('accord', 'Négociations', 'Messages à valider avant envoi', bout(), {href: ancreRubrique('Affaires du Négociateur'), 'data-k': 'acheteurs'}), lignePrive('courrier', 'Entreprises à contacter', 'Prêtes, il manque votre oui', bout(), {href: ancreRubrique('Prospection : commerces et livraison'), 'data-k': 'vendeurs'})]),
+      groupeAccueil('Diriger', [lignePrive('personne', 'Mes clients', 'Numéros, notes, et ce que chacun doit', undefined, {href: '#prive/mes-clients'}), lignePrive('bouclier', 'Membres', 'Voir, limiter ou désactiver un compte', undefined, {href: '#prive/membres'}), lignePrive('robot', 'État des agents', 'Qui travaille, qui a un problème', undefined, {href: '#prive/les-agents'}), lignePrive('ecran', 'Tableau de contrôle', 'Toute l’entreprise sur un seul écran', undefined, {href: '#prive/controle'}), lignePrive('boussole', 'Suivi du marché', 'Visites, ventes et progrès', undefined, {href: '#prive/suivi'})]))]; },
     decider: () => [autresGestes, aFaire, blocDossiers(t => allerSection(t)), blocPush(), h('h2', {class: 'titre-liste-prive'}, 'Demandes des membres')]};
   // La page d'un menu : des groupes de lignes, une ligne par rubrique
   const groupes = menu => toutesPagesPrive().filter(p => p.menu === menu).slice(1).map(p => h('section', {class: 'groupe-reglages'}, h('h2', {class: 'titre-liste-prive'}, p.nom), h('div', {class: 'liste-prive'},
@@ -6458,14 +6645,7 @@ async function vuePrive(cible) {
     ...section('Boutiques partenaires (vente sans stock)', 'argent', () => blocBoutiquesPartenaires()),
     ...section('Affaires du Négociateur', 'chercher', () => blocAffairesFondateur()),
     ...section('Sauvegarde de mon compte', 'journal', h('div', {class: 'carte pile'}, h('p', {class: 'meta'}, 'Téléchargez toutes vos données (membres, produits, commandes, affaires, factures, fournisseurs, Académie, journal) dans un fichier à garder en lieu sûr.'),
-      h('button', {class: 'bouton bouton-indigo', onclick: async e => {
-        e.target.disabled = true; e.target.textContent = 'Préparation…';
-        const {data, error} = await sb.rpc('sauvegarde_fondateur');
-        e.target.disabled = false; e.target.textContent = 'Télécharger ma sauvegarde';
-        if (error) return alert(error.message);
-        const a = h('a', {href: URL.createObjectURL(new Blob([JSON.stringify(data, null, 1)], {type: 'application/json'})), download: 'sauvegarde-makciss-' + new Date().toISOString().slice(0, 10) + '.json'});
-        document.body.append(a); a.click(); a.remove();
-      }}, 'Télécharger ma sauvegarde'))),
+      h('button', {class: 'bouton bouton-indigo', onclick: telechargerSauvegarde}, 'Télécharger ma sauvegarde'))),
     ...section('Mes portes', 'alerte', () => blocPortes()),
     ...section('Bouclier contre les attaques', 'alerte', () => blocBouclier()),
     ...section('Surveillance des membres', 'alerte', () => blocSurveillance()),
