@@ -90,7 +90,8 @@ def police(taille):
 
 
 def couper(texte, f, largeur):
-    mots, lignes, ligne = texte.split(), [], ""
+    # Les deux-points, le « ? » et le « € » restent collés au mot d'avant : jamais seuls en début de ligne
+    mots, lignes, ligne = [m for m in re.sub(r"\s+([:;?!€%])", "\u00a0\\1", texte).split(" ") if m], [], ""
     for m in mots:
         essai = (ligne + " " + m).strip()
         if f.getlength(essai) <= largeur or not ligne:
