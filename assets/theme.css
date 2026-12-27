@@ -1242,3 +1242,4 @@ a.tc-tuile{text-decoration:none}.tc-tuile>.tc-etat{white-space:nowrap}
 .pi-image{max-width:min(94vw,640px);padding:1rem;border:0;border-radius:18px}.pi-image img{display:block;width:100%;height:auto;border-radius:12px;margin-bottom:.8rem}
 @media (max-width:39.99rem){.pi-tete{flex-wrap:wrap}}
 .pi-travaux h3{margin:1.1rem 0 .3rem;font-size:1rem}
+.pi-direct{display:flex;flex-wrap:wrap;align-items:center;gap:.8rem;margin:.7rem 0;padding:1rem;border:1px solid #1B2150;border-radius:14px;background:#F7F8FC}.pi-direct .tc-texte{flex:1 1 14rem}.pi-direct .tc-texte>*,.pi-souvenir .tc-texte>*{display:block}

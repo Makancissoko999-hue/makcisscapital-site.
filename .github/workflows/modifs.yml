@@ -1,0 +1,40 @@
+name: Modifications de Mon IA
+
+# Le fondateur approuve une modification dans son espace privé. Ici elle est contrôlée, essayée, puis mise en ligne.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "*/10 * * * *"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: modifs
+  cancel-in-progress: false
+
+jobs:
+  publier:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          sparse-checkout: |
+            /*
+            !/tv/
+          sparse-checkout-cone-mode: false
+      - id: voir
+        run: echo "n=$(python3 scripts/publier_modifs.py --compter)" >> "$GITHUB_OUTPUT"
+      - if: steps.voir.outputs.n != '0'
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - if: steps.voir.outputs.n != '0'
+        run: |
+          mkdir -p /tmp/essai && cd /tmp/essai && npm init -y >/dev/null && npm i playwright@1.56.1 >/dev/null && npx playwright install --with-deps chromium >/dev/null
+          cd "$GITHUB_WORKSPACE"
+          git config user.name "Agents MAKCISS"
+          git config user.email "agents@makcisscapital.com"
+          NODE_PATH=/tmp/essai/node_modules python3 scripts/publier_modifs.py
