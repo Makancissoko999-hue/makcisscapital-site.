@@ -104,7 +104,7 @@ Deno.serve(async (req) => {
         ecrits++;
       } catch (e) { pannes.push((p.titre ?? "?") + " : " + String((e as Error).message).slice(0, 100)); }
     }
-    if (pannes.length) await sb.rpc("alerter", { p_agent: "videos-tiktok-shop", p_gravite: "attention", p_titre: "Vidéos TikTok Shop : " + pannes.length + " en échec", p_detail: pannes.join(" · ").slice(0, 900), p_type: "annonces", p_id: null, p_empreinte: "videos-tiktok-shop-" + new Date().toISOString().slice(0, 10) }).catch(() => {});
+    if (pannes.length) await sb.rpc("alerter", { p_agent: "videos-tiktok-shop", p_gravite: "attention", p_titre: "Vidéos TikTok Shop : " + pannes.length + " en échec", p_detail: pannes.join(" · ").slice(0, 900), p_type: "annonces", p_id: null, p_empreinte: "videos-tiktok-shop-" + new Date().toISOString().slice(0, 10) }).then(() => {}, () => {});
     return Response.json({ ecrits, restants: prods.length - faits.length - ecrits, pannes: pannes.length });
   } catch (e) { console.error("videos-tiktok-shop", (e as Error).message.slice(0, 150)); return new Response("Erreur", { status: 500 }); }
 });
