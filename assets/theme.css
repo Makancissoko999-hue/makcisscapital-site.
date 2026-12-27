@@ -1233,3 +1233,7 @@ a.tc-tuile{text-decoration:none}.tc-tuile>.tc-etat{white-space:nowrap}
 @media (max-width:59.99rem){.pi{height:calc(100dvh - 19rem);min-height:380px}}
 /* pi : téléphone */
 @media (max-width:39.99rem){.pi-tete{flex-wrap:nowrap}.pi-tete .filtres-prive{flex-wrap:nowrap;gap:.35rem}.pi-tete .filtres-prive button,.pi-tete>.bouton{padding-inline:.75rem;white-space:nowrap}.pi-fil{padding:.8rem .7rem}.pi-fil .de-ia>.assist-avatar{display:none}.pi-action>.sect-ico{display:none}}
+/* pi : Claude au travail */
+.pi-attente{display:flex;flex-wrap:wrap;align-items:center;gap:.7rem;padding:.7rem .9rem;border:1px dashed #C9CEE3;border-radius:14px;color:#4A5178}
+.pi-liaison{border:1px solid #E1E4F0;border-radius:14px;padding:.8rem .9rem;margin-top:.7rem}div.pi-liaison{display:flex;align-items:center;justify-content:space-between;gap:.7rem}.pi-liaison summary{cursor:pointer;font-weight:700}.pi-liaison ol{margin:.5rem 0;padding-left:1.3rem}.pi-liaison label{display:grid;gap:.3rem;margin:.6rem 0;font-weight:600}.pi-liaison input{width:100%;min-height:44px;padding:.5rem .8rem;border:1px solid #C9CEE3;border-radius:10px;font:inherit}
+.pi-souvenir{display:flex;align-items:center;justify-content:space-between;gap:.7rem;padding:.6rem 0;border-top:1px solid #E1E4F0}
