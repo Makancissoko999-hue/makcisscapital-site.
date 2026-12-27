@@ -3,6 +3,7 @@
   if ('serviceWorker' in navigator) window.addEventListener('load', function () { navigator.serviceWorker.register('/sw.js', {scope: '/'}).catch(function () {}); });
   var installee = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
   if (installee) return;
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); window.MakInstaller = e; });
   var vu = function () { try { return localStorage.getItem('mk-install-ferme'); } catch (e) { return null; } };
   if (vu() && Date.now() - Number(vu()) < 7 * 864e5) return;
   var L = (window.MakLangue && window.MakLangue.langue) || 'fr';

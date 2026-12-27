@@ -2,6 +2,193 @@
 // La langue du téléphone est détectée ; le choix du visiteur est gardé. Les textes non traduits restent en français.
 (function () {
   var T = [
+    ['Confidentialité et données', 'Privacidad y datos', 'Privacy and data'],
+    ['Affichage et langue', 'Pantalla e idioma', 'Display and language'],
+    ['Vidéos et TV', 'Vídeos y TV', 'Videos and TV'],
+    ['Cet appareil', 'Este dispositivo', 'This device'],
+    ['Administration', 'Administración', 'Administration'],
+    ['Modifier', 'Editar', 'Edit'],
+    ['Photo de profil', 'Foto de perfil', 'Profile photo'],
+    ['Présentation', 'Presentación', 'About you'],
+    ['Votre compte est complet', 'Tu cuenta está completa', 'Your account is complete'],
+    ['Présentez-vous en une phrase', 'Preséntate en una frase', 'Introduce yourself in one sentence'],
+    ['Les visiteurs comprennent tout de suite ce que vous faites.', 'Los visitantes entienden enseguida lo que haces.', 'Visitors understand right away what you do.'],
+    ['Ajoutez votre photo', 'Añade tu foto', 'Add your photo'],
+    ['On fait plus confiance à un vrai visage ou à un logo.', 'Una cara real o un logo da más confianza.', 'A real face or a logo builds trust.'],
+    ['Ajoutez votre téléphone', 'Añade tu teléfono', 'Add your phone number'],
+    ['Utile pour les commandes et les livraisons.', 'Útil para los pedidos y las entregas.', 'Useful for orders and deliveries.'],
+    ['Activez la double protection', 'Activa la doble protección', 'Turn on double protection'],
+    ['Sans votre téléphone, personne ne peut entrer dans votre compte.', 'Sin tu teléfono, nadie puede entrar en tu cuenta.', 'Without your phone, nobody can get into your account.'],
+    ['Activez les notifications', 'Activa las notificaciones', 'Turn on notifications'],
+    ['Soyez prévenu d’un message ou d’une commande.', 'Recibe un aviso de cada mensaje o pedido.', 'Get told about messages and orders.'],
+    ['Continuer', 'Continuar', 'Continue'],
+    ['Votre photo, votre nom et vos coordonnées', 'Tu foto, tu nombre y tus datos', 'Your photo, name and details'],
+    ['Mot de passe, double protection, appareils', 'Contraseña, doble protección, dispositivos', 'Password, double protection, devices'],
+    ['Qui peut vous écrire, membres bloqués, copie de vos données', 'Quién puede comentar, bloqueados, copia de tus datos', 'Who can comment, blocked members, copy of your data'],
+    ['Ce qui sonne sur votre téléphone', 'Lo que suena en tu teléfono', 'What rings on your phone'],
+    ['Langue, taille du texte, animations', 'Idioma, tamaño del texto, animaciones', 'Language, text size, animations'],
+    ['Publier, gérer et regarder', 'Publicar, gestionar y ver', 'Post, manage and watch'],
+    ['Commandes, argent et produits', 'Pedidos, dinero y productos', 'Orders, money and products'],
+    ['Ventes, produits, stock et argent', 'Ventas, productos, stock y dinero', 'Sales, products, stock and money'],
+    ['Vos courses et vos gains', 'Tus entregas y tus ganancias', 'Your deliveries and earnings'],
+    ['Vos commandes et vos paiements', 'Tus pedidos y tus pagos', 'Your orders and payments'],
+    ['Installation, autorisations, mémoire, version', 'Instalación, permisos, memoria, versión', 'Installation, permissions, storage, version'],
+    ['Trouver une réponse, inviter, lire les règles', 'Encontrar una respuesta, invitar, leer las normas', 'Find an answer, invite people, read the rules'],
+    ['Réservé au fondateur', 'Solo para el fundador', 'Founder only'],
+    ['Rechercher un paramètre', 'Buscar un ajuste', 'Search settings'],
+    ['Rubriques des paramètres', 'Secciones de los ajustes', 'Settings sections'],
+    ['Compte complété', 'Cuenta completada', 'Account completed'],
+    ['Rien trouvé', 'Nada encontrado', 'Nothing found'],
+    ['Essayez un autre mot, par exemple « langue » ou « photo ».', 'Prueba con otra palabra, por ejemplo «idioma» o «foto».', 'Try another word, such as “language” or “photo”.'],
+    ['Mon identité', 'Mi identidad', 'My identity'],
+    ['Photo, nom, @nom, téléphone, ville', 'Foto, nombre, @nombre, teléfono, ciudad', 'Photo, name, @name, phone, city'],
+    ['Voir mon profil public', 'Ver mi perfil público', 'See my public profile'],
+    ['Ce que les autres voient', 'Lo que ven los demás', 'What others see'],
+    ['Mon activité', 'Mi actividad', 'My business'],
+    ['Modifier la boutique', 'Editar la tienda', 'Edit the shop'],
+    ['La présentation vue par les clients', 'La presentación que ven los clientes', 'The introduction customers see'],
+    ['Quitter', 'Salir', 'Leave'],
+    ['Sur cet appareil seulement', 'Solo en este dispositivo', 'On this device only'],
+    ['Vous êtes ici', 'Estás aquí', 'You are here'],
+    ['Vérification d’identité', 'Verificación de identidad', 'Identity check'],
+    ['Votre identité est vérifiée', 'Tu identidad está verificada', 'Your identity is verified'],
+    ['Vos preuves d’entreprise', 'Tus documentos de empresa', 'Your business documents'],
+    ['Effacer mes données', 'Borrar mis datos', 'Erase my data'],
+    ['La double protection ne se charge pas. Réessayez dans un instant.', 'La doble protección no se carga. Inténtalo en un momento.', 'Double protection isn’t loading. Try again in a moment.'],
+    ['Mes appareils', 'Mis dispositivos', 'My devices'],
+    ['Déconnecter les autres appareils', 'Cerrar sesión en los demás dispositivos', 'Sign out other devices'],
+    ['Les autres appareils sont déconnectés', 'Sesión cerrada en los demás dispositivos', 'Other devices are signed out'],
+    ['Téléphone perdu, ordinateur d’un ami…', 'Teléfono perdido, ordenador de un amigo…', 'Lost phone, a friend’s computer…'],
+    ['Déconnecter', 'Cerrar', 'Sign out'],
+    ['Copie de mes données', 'Copia de mis datos', 'Copy of my data'],
+    ['Profil, commandes, produits, vidéos, factures', 'Perfil, pedidos, productos, vídeos, facturas', 'Profile, orders, products, videos, invoices'],
+    ['La copie n’est pas complète. Réessayez dans un instant.', 'La copia no está completa. Inténtalo en un momento.', 'The copy is not complete. Try again in a moment.'],
+    ['Fichier téléchargé', 'Archivo descargado', 'File downloaded'],
+    ['Ce qui se voit sur mon profil', 'Lo que se ve en mi perfil', 'What shows on my profile'],
+    ['Lieu, métier et présentation', 'Lugar, oficio y presentación', 'Place, job and introduction'],
+    ['Notifications coupées', 'Notificaciones desactivadas', 'Notifications off'],
+    ['Notifications activées', 'Notificaciones activadas', 'Notifications on'],
+    ['Elles arrivent même quand l’application est fermée', 'Llegan aunque la aplicación esté cerrada', 'They arrive even when the app is closed'],
+    ['Vous les voyez seulement en ouvrant l’application', 'Solo las ves al abrir la aplicación', 'You only see them when you open the app'],
+    ['Bloquées par le navigateur : touchez le cadenas à côté de l’adresse pour les autoriser', 'Bloqueadas por el navegador: toca el candado junto a la dirección para permitirlas', 'Blocked by the browser: tap the padlock next to the address to allow them'],
+    ['Couper', 'Desactivar', 'Turn off'],
+    ['Notifications coupées sur cet appareil', 'Notificaciones desactivadas en este dispositivo', 'Notifications turned off on this device'],
+    ['Ce qui sonne', 'Lo que suena', 'What rings'],
+    ['Clients, vendeurs, assistance', 'Clientes, vendedores, asistencia', 'Customers, sellers, support'],
+    ['Commandes et livraisons', 'Pedidos y entregas', 'Orders and deliveries'],
+    ['Chaque étape de vos commandes', 'Cada etapa de tus pedidos', 'Every step of your orders'],
+    ['Paiements, factures, rappels du carnet', 'Pagos, facturas, avisos del cuaderno', 'Payments, invoices, notebook reminders'],
+    ['Vidéos, abonnés, collaborations', 'Vídeos, seguidores, colaboraciones', 'Videos, followers, collaborations'],
+    ['Occasions et affaires', 'Oportunidades y negocios', 'Opportunities and deals'],
+    ['Acheteurs et partenaires trouvés pour vous', 'Compradores y socios encontrados para ti', 'Buyers and partners found for you'],
+    ['La nuit', 'Por la noche', 'At night'],
+    ['Silence de 22 h à 8 h', 'Silencio de 22 h a 8 h', 'Quiet from 10 pm to 8 am'],
+    ['Rien ne sonne, vous lisez tout le matin', 'Nada suena, lo lees todo por la mañana', 'Nothing rings, you read it all in the morning'],
+    ['Quand un membre que je suis publie', 'Cuando publica alguien a quien sigo', 'When a member I follow posts'],
+    ['La sécurité de votre compte sonne toujours. Tout reste lisible dans l’application.', 'La seguridad de tu cuenta suena siempre. Todo se puede leer en la aplicación.', 'Account security always rings. Everything stays readable in the app.'],
+    ['Voir mes notifications', 'Ver mis notificaciones', 'See my notifications'],
+    ['Toute l’application change de langue', 'Toda la aplicación cambia de idioma', 'The whole app changes language'],
+    ['Taille du texte', 'Tamaño del texto', 'Text size'],
+    ['Le changement se voit tout de suite', 'El cambio se ve al instante', 'You see the change right away'],
+    ['Petite', 'Pequeño', 'Small'],
+    ['Normale', 'Normal', 'Normal'],
+    ['Grande', 'Grande', 'Large'],
+    ['Très grande', 'Muy grande', 'Very large'],
+    ['Exemple', 'Ejemplo', 'Example'],
+    ['Voici la taille des textes dans toute l’application.', 'Este es el tamaño de los textos en toda la aplicación.', 'This is the size of text across the app.'],
+    ['Mouvement', 'Movimiento', 'Motion'],
+    ['Réduire les animations', 'Reducir las animaciones', 'Reduce animations'],
+    ['Moins de mouvements à l’écran', 'Menos movimiento en la pantalla', 'Less movement on screen'],
+    ['Ces choix restent sur cet appareil.', 'Estos ajustes se quedan en este dispositivo.', 'These choices stay on this device.'],
+    ['Filmer ou choisir dans la galerie', 'Grabar o elegir de la galería', 'Film or pick from your gallery'],
+    ['Modifier, cacher ou supprimer', 'Editar, ocultar o eliminar', 'Edit, hide or delete'],
+    ['Publier à deux', 'Publicar entre dos', 'Post together'],
+    ['Une commission par vente', 'Una comisión por venta', 'A commission per sale'],
+    ['Lecture automatique, son au démarrage', 'Reproducción automática, sonido al empezar', 'Autoplay, sound at start'],
+    ['Où en est chaque commande', 'Cómo va cada pedido', 'Where each order stands'],
+    ['Paiements et factures', 'Pagos y facturas', 'Payments and invoices'],
+    ['Centre des revenus', 'Centro de ingresos', 'Income centre'],
+    ['Awin, eSIM et autres programmes', 'Awin, eSIM y otros programas', 'Awin, eSIM and other programmes'],
+    ['Mon stock', 'Mi stock', 'My stock'],
+    ['Quantités restantes', 'Cantidades restantes', 'Quantities left'],
+    ['Comme la voient les clients', 'Como la ven los clientes', 'As customers see it'],
+    ['Développer', 'Crecer', 'Grow'],
+    ['Messages à valider', 'Mensajes por validar', 'Messages to approve'],
+    ['Qui achète ce que je vends', 'Quién compra lo que vendo', 'Who buys what I sell'],
+    ['Convertir, calculer, faire un reçu', 'Convertir, calcular, hacer un recibo', 'Convert, calculate, make a receipt'],
+    ['Ma formule et mes moyens de paiement', 'Mi plan y mis medios de pago', 'My plan and payment methods'],
+    ['Comment vos clients vous paient', 'Cómo te pagan tus clientes', 'How customers pay you'],
+    ['Prix, photos, promotions', 'Precios, fotos, promociones', 'Prices, photos, promotions'],
+    ['Créer mes publicités', 'Crear mis anuncios', 'Create my ads'],
+    ['Les personnes que MAKCISS vous présente', 'Las personas que MAKCISS te presenta', 'The people MAKCISS introduces to you'],
+    ['Lecture de l’appareil…', 'Leyendo el dispositivo…', 'Reading the device…'],
+    ['Appareil', 'Dispositivo', 'Device'],
+    ['Ordinateur', 'Ordenador', 'Computer'],
+    ['Ordinateur Windows', 'Ordenador Windows', 'Windows computer'],
+    ['iPhone ou iPad', 'iPhone o iPad', 'iPhone or iPad'],
+    ['Téléphone ou tablette Android', 'Teléfono o tableta Android', 'Android phone or tablet'],
+    ['Navigateur', 'Navegador', 'Browser'],
+    ['Connexion internet', 'Conexión a internet', 'Internet connection'],
+    ['Connecté', 'Conectado', 'Connected'],
+    ['Hors connexion', 'Sin conexión', 'Offline'],
+    ['Application', 'Aplicación', 'App'],
+    ['Installation', 'Instalación', 'Installation'],
+    ['Installée', 'Instalada', 'Installed'],
+    ['Ouverte dans le navigateur', 'Abierta en el navegador', 'Open in the browser'],
+    ['Installer MAKCISS', 'Instalar MAKCISS', 'Install MAKCISS'],
+    ['Une icône sur votre écran, comme les autres applications', 'Un icono en tu pantalla, como las demás aplicaciones', 'An icon on your screen, like other apps'],
+    ['Pour l’installer : ouvrez le menu du navigateur, puis « Installer l’application ».', 'Para instalarla: abre el menú del navegador y elige «Instalar la aplicación».', 'To install it: open the browser menu, then “Install app”.'],
+    ['Pour l’installer : dans Safari, touchez Partager, puis « Sur l’écran d’accueil ».', 'Para instalarla: en Safari, toca Compartir y luego «Añadir a pantalla de inicio».', 'To install it: in Safari, tap Share, then “Add to Home Screen”.'],
+    ['Mise à jour', 'Actualización', 'Update'],
+    ['Vérifier', 'Comprobar', 'Check'],
+    ['Vous avez la dernière version', 'Tienes la última versión', 'You have the latest version'],
+    ['Nouvelle version : l’application se recharge', 'Nueva versión: la aplicación se recarga', 'New version: the app is reloading'],
+    ['Vérification impossible', 'No se puede comprobar', 'Can’t check'],
+    ['Pas de connexion internet', 'Sin conexión a internet', 'No internet connection'],
+    ['Autorisations', 'Permisos', 'Permissions'],
+    ['Autorisé', 'Permitido', 'Allowed'],
+    ['Bloqué', 'Bloqueado', 'Blocked'],
+    ['Caméra', 'Cámara', 'Camera'],
+    ['Pas encore demandé', 'Aún no solicitado', 'Not asked yet'],
+    ['Micro', 'Micrófono', 'Microphone'],
+    ['Pour changer une autorisation, touchez le cadenas à côté de l’adresse du site, ou ouvrez les réglages du téléphone.', 'Para cambiar un permiso, toca el candado junto a la dirección del sitio o abre los ajustes del teléfono.', 'To change a permission, tap the padlock next to the site address, or open your phone settings.'],
+    ['Mémoire utilisée', 'Memoria usada', 'Storage used'],
+    ['moins de 1 Mo', 'menos de 1 MB', 'less than 1 MB'],
+    ['Pas indiquée par cet appareil', 'Este dispositivo no la indica', 'Not reported by this device'],
+    ['Vider', 'Vaciar', 'Clear'],
+    ['Mémoire vidée', 'Memoria vaciada', 'Storage cleared'],
+    ['Vos commandes, vos messages et votre compte ne sont pas effacés.', 'Tus pedidos, tus mensajes y tu cuenta no se borran.', 'Your orders, messages and account are not deleted.'],
+    ['Le guide de votre espace', 'La guía de tu espacio', 'The guide to your space'],
+    ['Questions des membres', 'Preguntas de los miembros', 'Member questions'],
+    ['Répondre', 'Responder', 'Reply'],
+    ['Votre lien personnel', 'Tu enlace personal', 'Your personal link'],
+    ['Règles', 'Normas', 'Rules'],
+    ['Ce qui est permis sur MAKCISS', 'Lo que está permitido en MAKCISS', 'What is allowed on MAKCISS'],
+    ['Vie privée', 'Privacidad', 'Privacy'],
+    ['Comment vos données sont protégées', 'Cómo se protegen tus datos', 'How your data is protected'],
+    ['Une réponse tout de suite', 'Una respuesta al momento', 'An answer right away'],
+    ['Diriger', 'Dirigir', 'Manage'],
+    ['Tableau de contrôle', 'Panel de control', 'Control panel'],
+    ['Membres, agents et sécurité', 'Miembros, agentes y seguridad', 'Members, agents and security'],
+    ['Vos décisions', 'Tus decisiones', 'Your decisions'],
+    ['Ce que les membres envoient', 'Lo que envían los miembros', 'What members send'],
+    ['Contrôle de la TV', 'Control de la TV', 'TV control'],
+    ['Vidéos et commentaires', 'Vídeos y comentarios', 'Videos and comments'],
+    ['Membres et agents', 'Miembros y agentes', 'Members and agents'],
+    ['Comptes des membres', 'Cuentas de los miembros', 'Member accounts'],
+    ['Points, suspension', 'Puntos, suspensión', 'Points, suspension'],
+    ['Les agents', 'Los agentes', 'The agents'],
+    ['Leur état et l’arrêt d’urgence', 'Su estado y la parada de emergencia', 'Their status and the emergency stop'],
+    ['Aperçu des espaces', 'Vista de los espacios', 'Preview of the spaces'],
+    ['Voir l’application comme chaque métier', 'Ver la aplicación como cada oficio', 'See the app as each role does'],
+    ['Boutiques et réseaux reliés', 'Tiendas y redes conectadas', 'Linked shops and networks'],
+    ['Envois et budget de l’IA', 'Envíos y presupuesto de la IA', 'Sending and AI budget'],
+    ['Emails et dépenses', 'Correos y gastos', 'Emails and spending'],
+    ['Sauvegarde', 'Copia de seguridad', 'Backup'],
+    ['Télécharger toutes les données', 'Descargar todos los datos', 'Download all the data'],
+    ['Les actions sensibles', 'Las acciones sensibles', 'Sensitive actions'],
+    ['Réglage enregistré', 'Ajuste guardado', 'Setting saved'],
+    ['Ce téléphone ne garde pas les réglages.', 'Este teléfono no guarda los ajustes.', 'This phone does not keep settings.'],
     ['Ouvrir', 'Abrir', 'Open'],
     ['Ajouter mon produit', 'Añadir mi producto', 'Add my product'],
     ['Vu sur TikTok', 'Visto en TikTok', 'Seen on TikTok'],
@@ -1373,6 +1560,7 @@
     ["Écran de jeu incurvé Gawfolk 27 à 32 pouces", "Monitor gaming curvo Gawfolk de 27 a 32 pulgadas", "Gawfolk curved gaming monitor, 27 to 32 inches"], ["Vélo électrique pliable HillMiles MilePort 1", "Bicicleta eléctrica plegable HillMiles MilePort 1", "HillMiles MilePort 1 folding electric bike"], ["Vélo électrique pliable HillMiles 250 W", "Bicicleta eléctrica plegable HillMiles 250 W", "HillMiles 250 W folding electric bike"], ["Vélo électrique DUOTTS C29, 29 pouces", "Bicicleta eléctrica DUOTTS C29, 29 pulgadas", "DUOTTS C29 electric bike, 29 inches"]
   ];
   var MOTIFS = [
+    [/^Votre compte est prêt à (\d+) %$/, 'Tu cuenta está lista al $1 %', 'Your account is $1% ready'],
     [/^(.+) s’est abonné à vous$/, '$1 te sigue ahora', '$1 is now following you'],
     [/^Publicité · (.+) sur TikTok$/, 'Publicidad · $1 en TikTok', 'Ad · $1 on TikTok'], [/^Publicité · (.+)$/, 'Publicidad · $1', 'Ad · $1'], [/^Vend en : (.+)$/, 'Vende en: $1', 'Sells in: $1'], [/^Voir les photos chez (.+)$/, 'Ver las fotos en $1', 'See the photos at $1'],
     [/^Vendu par (.+) sur TikTok Shop$/, 'Vendido por $1 en TikTok Shop', 'Sold by $1 on TikTok Shop'],
@@ -1447,7 +1635,7 @@
   }
   var L = langue(), col = L === 'es' ? 1 : 2, D = {};
   document.documentElement.lang = L;
-  window.MakLangue = {langue: L, choisir: function (l) { try { localStorage.setItem('mk-langue', l); } catch (e) {} var u = new URL(location.href); if (u.searchParams.has('l')) { u.searchParams.delete('l'); history.replaceState(null, '', u.href); } if (/^\/p\/[0-9a-f-]{36}-es\.html$/.test(location.pathname) && l !== 'es') { location.href = location.pathname.replace('-es.html', '.html'); return; } location.reload(); }};
+  window.MakLangue = {langue: L, t: function (x) { return tr(x); }, choisir: function (l) { try { localStorage.setItem('mk-langue', l); } catch (e) {} var u = new URL(location.href); if (u.searchParams.has('l')) { u.searchParams.delete('l'); history.replaceState(null, '', u.href); } if (/^\/p\/[0-9a-f-]{36}-es\.html$/.test(location.pathname) && l !== 'es') { location.href = location.pathname.replace('-es.html', '.html'); return; } location.reload(); }};
   if (L !== 'fr') T.forEach(function (x) { D[x[0]] = x[col]; });
 
   function tr(txt) {
@@ -1502,6 +1690,22 @@
       ['placeholder', 'aria-label', 'title'].forEach(function (a) { var v = e.getAttribute(a); var r = v && (tr(v) || MEMO[v.trim()]); if (!r && v && aTraduire(v.trim(), null)) signaler(v.trim()); if (r && r !== v) e.setAttribute(a, r); });
     });
   }
+  // « 3 paiement(s) » s'écrit « 3 paiements » et « 1 paiement(s) » s'écrit « 1 paiement » : le nombre est juste avant, ou dans la case d'à côté
+  var PLURIEL = /\((s|x|es)\)/, NOMBRE = /\d[\d\s\u00a0\u202f]*(?:[.,]\d+)?/g;
+  function dernier(txt) { var m = String(txt || '').match(NOMBRE); return m ? parseFloat(m[m.length - 1].replace(/[\s\u00a0\u202f]/g, '').replace(',', '.')) : null; }
+  function accorderTexte(n) {
+    var p = n.parentNode, v = n.nodeValue; if (!p || /^(SCRIPT|STYLE|TEXTAREA)$/.test(p.nodeName) || (p.closest && p.closest(PRIVE))) return;
+    var dehors = null, x = n; for (var i = 0; i < 2 && dehors === null && x; i++, x = x.parentNode) for (var y = x.previousSibling; y && dehors === null; y = y.previousSibling) if ((y.textContent || '').length < 60) dehors = dernier(y.textContent);
+    var r = v.replace(/\((s|x|es)\)/g, function (tout, fin, ou) { var k = dernier(v.slice(0, ou)); if (k === null) k = dehors; if (k === null) return tout; return (L === 'fr' ? k < 2 : k === 1) ? '' : fin; });
+    if (r !== v) n.nodeValue = r;
+  }
+  function accorder(racine) {
+    if (!racine || !PLURIEL.test(racine.textContent || '')) return;
+    if (racine.nodeType === 3) return accorderTexte(racine);
+    if (racine.nodeType !== 1) return;
+    var w = document.createTreeWalker(racine, NodeFilter.SHOW_TEXT, null), n, l = []; while ((n = w.nextNode())) if (PLURIEL.test(n.nodeValue)) l.push(n);
+    l.forEach(accorderTexte);
+  }
   function selecteur() {
     var s = document.createElement('select'); s.className = 'choix-langue'; s.setAttribute('aria-label', 'Langue / Idioma / Language');
     Object.keys(CHOIX).forEach(function (k) { var o = document.createElement('option'); o.value = k; o.textContent = k.toUpperCase(); o.title = CHOIX[k]; if (k === L) o.selected = true; s.appendChild(o); });
@@ -1515,11 +1719,12 @@
     if (app && !app.querySelector('.choix-langue')) app.insertBefore(selecteur(), app.firstChild);
   }
   function demarrer() {
-    placerSelecteur(); traduire(document.body);
+    placerSelecteur(); traduire(document.body); accorder(document.body);
     var attente = null;
     new MutationObserver(function (m) {
+      if (L === 'fr') m.forEach(function (x) { for (var i = 0; i < x.addedNodes.length; i++) accorder(x.addedNodes[i]); if ((x.target.parentNode || x.target).childNodes.length < 6) accorder(x.target.parentNode); });
       if (attente) return;
-      attente = setTimeout(function () { attente = null; placerSelecteur(); traduire(document.body); }, 60);
+      attente = setTimeout(function () { attente = null; placerSelecteur(); traduire(document.body); if (L !== 'fr') accorder(document.body); }, 60);
     }).observe(document.body, {childList: true, subtree: true});
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', demarrer); else demarrer();
