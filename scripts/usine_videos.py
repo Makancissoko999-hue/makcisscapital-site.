@@ -426,6 +426,17 @@ def comprendre(p, img):
     return {"quoi": quoi, "details": details, "lu": lu}
 
 
+# Mots courants qui trahissent une langue. Le nom du produit n'est pas regardé : les marques gardent leur nom anglais.
+MOTS_LANGUE = {"fr": r"pour|avec|votre|vos|vous|sur|chez|et|les|des|du|une|achetez|goût|crème|selon", "es": r"para|con|tu|tus|y|el|los|las|del|una|cómpralo|sabor|crema|según", "en": r"the|with|your|for|and|of|buy|flavour|cream|this"}
+
+
+def melange(s):
+    """Les phrases écrites ou dites dans une autre langue que celle de la vidéo."""
+    noms = {s["titre"], s["titre"] + "."}
+    autres = re.compile(r"\b(" + "|".join(m for g, m in MOTS_LANGUE.items() if g != s["langue"]) + r")\b", re.I)
+    return [x for sc in s["scenes"] for x in (sc["texte"], sc["dit"]) if x[:60] not in noms and x.rstrip(".")[:60] not in noms and autres.search(x)]
+
+
 # ---------- Dernière tâche : contrôler son travail. Une vidéo qui rate un point n'est pas publiée. ----------
 def controler(s, video, poster):
     i = json.loads(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "stream=codec_type,codec_name,width,height,duration:format=duration", "-of", "json", str(video)], capture_output=True, text=True, check=True, timeout=60).stdout)
@@ -455,8 +466,8 @@ def controler(s, video, poster):
         points["prix affiché"] = bool(s.get("prix")) and s["prix"].split()[0] in s["legende"]
         points["publicité annoncée"] = s["etiquette"] in ("Publicité", "Publicidad", "Ad")
         points["WhatsApp jamais cité"] = not re.search(r"whatsapp|wa\.me", s["legende"] + s["lien"] + " ".join(x["texte"] + x["dit"] for x in s["scenes"]), re.I)
-    if PISTES:
-        points["artiste cité"] = "Kevin MacLeod" in CREDIT
+        points["une seule langue"] = not melange(s)
+    points["musique et artiste cité"] = MUSIQUE.exists() and "Kevin MacLeod" in CREDIT
     rates = [k for k, ok in points.items() if not ok]
     if rates:
         raise ValueError("contrôle refusé : " + ", ".join(rates))
@@ -899,6 +910,9 @@ def main():
     for s in a_faire[:MAX_PAR_PASSAGE]:
         if time.monotonic() - debut > DUREE_PASSAGE:
             print("temps écoulé : la suite au prochain passage")
+            break
+        if not PISTES:
+            print("aucune musique disponible : on attend le prochain passage")
             break
         nom = re.sub(r"[^a-z0-9-]", "", s["id"].lower())[:80] + (f"-m{MODELE}" if s["type"] != "journal" else "")
         try:
