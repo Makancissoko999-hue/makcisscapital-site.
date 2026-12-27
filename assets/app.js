@@ -6079,6 +6079,7 @@ function marquerVide(z) {
 const PAGES_PRIVE = [
   ['Accueil', 'accueil', [
     ['aujourdhui', 'Bonjour', 'Voici votre entreprise en ce moment.', []],
+    ['mon-ia', 'Mon IA', 'Demandez, commandez, faites développer.', []],
     ['controle', 'Tableau de contrôle', 'Toute votre entreprise sur un seul écran.', []],
     ['suivi', 'Suivi du marché', 'Où vous en êtes, en chiffres.', ['Vue d’ensemble du marché', 'Vers le premier revenu', 'À refaire chaque jour', 'Porte des revenus', 'Tableau du marché', 'Mission 1020 ventes']],
     ['decider', 'Vos décisions', 'Ce que les membres envoient. Vous dites oui ou non.', ['Identités à contrôler', 'Entreprises à vérifier', 'Produits à valider', 'Publicités à valider', 'Vidéos MAKCISS TV à valider', 'Signalements', 'Comptes à effacer', 'Confiance des comptes', 'Comité : les agents décident']]]],
@@ -6127,7 +6128,7 @@ const NOM_COURT = {'Vue d’ensemble du marché': 'Vue d’ensemble', 'Vers le p
   'Mes 1000 agents': 'Tous les agents', 'Résultats des agents': 'Résultats', 'Missions des agents aujourd’hui': 'Missions du jour', 'L’équipe au travail': 'Travail en cours', 'La chaîne des agents': 'Chaîne de travail', 'Radars, Académie, Exécution': 'Occasions trouvées', 'Agents': 'État des agents', 'Alertes des agents': 'Alertes', 'Gardien : sécurité des commandes': 'Sécurité des commandes', 'Journal des actions sensibles': 'Historique', 'Sauvegarde de mon compte': 'Sauvegarde', 'Envois et budget de l’IA': 'Envois et budget', 'IA générative': 'Intelligence artificielle', 'Atelier de construction': 'Atelier'};
 const nomCourt = t => NOM_COURT[t] || t;
 // Les pages qui ont leur propre contenu, en plus de leurs rubriques
-const LIGNE_PAGE = {'mes-produits': ['Tous mes produits', 'sac'], connexions: ['État des connexions', 'lien'], 'les-agents': ['Tous les agents, en direct', 'robot'], 'mes-clients': ['Mes fiches clients', 'personne'], membres: ['Tous les membres', 'bouclier'], protection: ['État de la protection', 'cadenas']};
+const LIGNE_PAGE = {'mes-produits': ['Tous mes produits', 'sac'], connexions: ['État des connexions', 'lien'], 'les-agents': ['Tous les agents, en direct', 'robot'], 'mon-ia': ['Parler à mon IA', 'etincelle'], 'mes-clients': ['Mes fiches clients', 'personne'], membres: ['Tous les membres', 'bouclier'], protection: ['État de la protection', 'cadenas']};
 const COMPTEUR_LIGNE = {'Prospection : commerces et livraison': 'vendeurs', 'Affaires du Négociateur': 'acheteurs', 'Assistance : questions des membres': 'questions'};
 const toutesPagesPrive = () => PAGES_PRIVE.flatMap(([menu, , pages]) => pages.map(p => ({menu, cle: p[0], nom: p[1], phrase: p[2], rubriques: p[3]})));
 const pageDeRubrique = titre => (toutesPagesPrive().find(p => p.rubriques.includes(titre)) || {cle: 'aujourdhui'}).cle;
@@ -6471,6 +6472,71 @@ function blocPilotage(z) {
       tuileGe('bouclier', 'Sécurité', pts == null ? '—' : pts + ' / 100', b ? etatGe(pts >= 90 ? 'bien' : 'voir', b.coupes.length ? b.coupes.length + ' accès coupés' : 'Rien à signaler', pts >= 90 ? 'ok' : 'alerte') : ' ', {href: '#prive/protection'})); };
   dessiner(); Promise.all([lire(sb.rpc('tableau_fondateur')), lire(sb.rpc('finances_fondateur')), lire(sb.rpc('agents_tableau')), lire(sb.rpc('bouclier_tableau')), sb.from('produits_partenaires').select('id', {count: 'exact', head: true}).eq('statut', 'publie').then(r => r.count, () => null)]).then(([t, f, a, b, p]) => dessiner({t, f, a, b, p}));
 }
+// ---------- Mon IA : le fondateur parle, l'IA répond et prépare, il touche « Faire » ----------
+// L'IA n'exécute jamais seule : chaque action passe par les mêmes commandes que les boutons, avec les mêmes contrôles de la base.
+const SUGGESTIONS_PILOTE = [['graphique', 'Fais-moi le point de la journée'], ['robot', 'Quels agents ont un problème ?'], ['billet', 'Où en sont les ventes ?'], ['porte-voix', 'Mets les publications Facebook et Instagram en pause'], ['personne', 'Note un nouveau client'], ['engrenage', 'Je veux modifier quelque chose dans l’application']];
+async function trouverPilote(quoi, nom) {
+  const {data, error} = await sb.rpc('pilote_chercher', {p_quoi: quoi, p_mot: nom}); if (error) throw error; const l = data || [], n = platGe(nom), juste = l.filter(x => platGe(x.nom) === n), un = juste.length === 1 ? juste[0] : l.length === 1 ? l[0] : null;
+  if (un) return un; throw new Error(l.length ? 'Plusieurs noms ressemblent : ' + l.slice(0, 5).map(x => x.nom).join(', ') + '. Écrivez le nom complet.' : 'Je ne trouve pas « ' + nom + ' ».');
+}
+const okPilote = r => { if (r.error) throw r.error; return r.data; };
+const statutProduit = async (nom, statut) => { const p = await trouverPilote('produits', nom); if (!confirm((statut === 'retire' ? 'Retirer du marché : ' : 'Remettre sur le marché : ') + p.nom + ' ?')) return null; const d = okPilote(await sb.from(p.genre === 'partenaire' ? 'produits_partenaires' : 'produits').update({statut}).eq('id', p.id).select('id')); if (!d.length) throw new Error('Rien n’a changé. Ouvrez la page des produits.'); return p.nom; };
+const statutMembre = async (nom, p_statut) => { const m = await trouverPilote('membres', nom); if (!confirm((p_statut === 'suspendu' ? 'Désactiver le compte de ' : 'Réactiver le compte de ') + m.nom + ' ? La personne sera prévenue.')) return null; okPilote(await sb.rpc('changer_statut_membre', {p_id: m.id, p_statut})); return m.nom; };
+const agentPilote = async (nom, p_action) => { const a = await trouverPilote('agents', nom); if (a.id == null || !a.pause) throw new Error('« ' + a.nom + ' » ne s’arrête pas seul : il protège le site ou partage son travail.'); okPilote(await sb.rpc('agent_commander', {p_id: a.id, p_action})); return a.nom; };
+const autoPilote = (oui, quoi) => (oui ? 'Mettre en marche : ' : 'Mettre en pause : ') + quoi;
+// Pour chaque action : icône, phrase claire, exécution. L'exécution rend null si le fondateur annule.
+const ACTIONS_PILOTE = {
+  agent_pause: ['cadenas', a => ['Mettre en pause l’agent', a.nom], a => agentPilote(a.nom, 'suspendre')],
+  agent_reprendre: ['robot', a => ['Remettre au travail l’agent', a.nom], a => agentPilote(a.nom, 'activer')],
+  agents_arreter: ['alerte', () => ['Arrêter tous les agents', 'Votre mot de passe est demandé'], async () => await demanderVerrou('Arrêter les agents', 'Les recherches, les emails, les publicités et les vidéos s’arrêtent. La sécurité, les paiements et le contrôle du site continuent.', 'Tout arrêter', p_mdp => sb.rpc('agents_arreter', {p_arret: true, p_mdp})) ? 'Tous les agents sont à l’arrêt' : null],
+  agents_relancer: ['robot', () => ['Remettre tous les agents au travail'], async () => { okPilote(await sb.rpc('agents_arreter', {p_arret: false})); return 'Les agents reprennent'; }],
+  membre_desactiver: ['alerte', a => ['Désactiver le compte de', a.nom], a => statutMembre(a.nom, 'suspendu')],
+  membre_reactiver: ['ok', a => ['Réactiver le compte de', a.nom], a => statutMembre(a.nom, 'actif')],
+  membre_ecrire: ['courrier', a => ['Écrire à ' + a.nom, a.texte], async a => { const m = await trouverPilote('membres', a.nom); if (!confirm('Envoyer ce message à ' + m.nom + ' ?\n\n' + a.texte)) return null; okPilote(await sb.rpc('assistance_repondre_fondateur', {p_profil: m.id, p_texte: a.texte})); return 'Message envoyé à ' + m.nom; }],
+  client_ajouter: ['personne', a => ['Ajouter à Mes clients', [a.nom, a.telephone, a.email, a.ville, a.note].filter(Boolean).join(' · ')], async a => { okPilote(await sb.from('clients_fiches').insert({nom: a.nom, telephone: a.telephone, email: a.email, ville: a.ville, note: a.note})); return a.nom; }],
+  compte_noter: ['billet', a => [a.sens === 'je_dois' ? 'Noter : je dois ' + argent(a.montant, a.devise) + ' à' : 'Noter ' + argent(a.montant, a.devise) + ' que me doit', a.nom + (a.motif ? ' · ' + a.motif : '')], async a => { const c = await trouverPilote('clients', a.nom); okPilote(await sb.from('carnet').insert({genre: a.sens === 'je_dois' ? 'dette' : 'credit', montant: a.montant, devise: a.devise, libelle: c.nom, motif: a.motif, client_id: c.id})); return c.nom; }],
+  produit_retirer: ['boutique', a => ['Retirer du marché', a.nom], a => statutProduit(a.nom, 'retire')],
+  produit_remettre: ['boutique', a => ['Remettre sur le marché', a.nom], a => statutProduit(a.nom, 'publie')],
+  reseaux_automatiques: ['porte-voix', a => [autoPilote(a.marche, 'Facebook et Instagram')], async a => { okPilote(await sb.rpc('diffuseur_regler', {p_action: a.marche ? 'marche' : 'pause'})); return a.marche ? 'En marche' : 'En pause'; }],
+  tiktok_automatique: ['porte-voix', a => [autoPilote(a.marche, 'TikTok')], async a => { okPilote(await sb.rpc('buffer_regler', {p_action: a.marche ? 'marche' : 'pause'})); return a.marche ? 'En marche' : 'En pause'; }],
+  emails_automatiques: ['courrier', a => [autoPilote(a.marche, 'les emails aux entreprises')], async a => { const e = okPilote(await sb.rpc('lire_envoi_auto')); okPilote(await sb.rpc('regler_envoi_auto', {p_actif: a.marche, p_quota: e.quota})); return a.marche ? 'En marche' : 'En pause'; }],
+  ouvrir: ['fleche', () => ['Ouvrir la page'], async a => { location.hash = a.lien; return 'Page ouverte'; }],
+  travail: ['engrenage', a => [a.titre, a.demande], async a => { okPilote(await sb.from('pilote_travaux').insert({titre: a.titre, demande: a.demande})); return 'Envoyé au développeur'; }],
+};
+const ETATS_TRAVAUX = {nouveau: ['neutre', 'Envoyé'], en_cours: ['fait', 'En cours'], fini: ['bien', 'Fini'], refuse: ['stop', 'Pas possible'], annule: ['neutre', 'Annulé']};
+function blocPilote(z) {
+  let conv = sessionStorage.getItem('mk-pilote'), envoi = false, onglet = 'parler'; const neuf = () => { conv = crypto.randomUUID(); sessionStorage.setItem('mk-pilote', conv); };
+  const fil = h('div', {class: 'pi-fil', 'aria-live': 'polite'}), etat = h('div', {'aria-live': 'polite'}), travaux = h('div', {class: 'pi-travaux', hidden: true});
+  const texte = h('textarea', {rows: 1, maxlength: 3000, class: 'assist-saisie', placeholder: 'Demandez ou commandez…', 'aria-label': 'Votre demande à l’IA'}), bouton = h('button', {class: 'assist-envoyer', type: 'submit', 'aria-label': 'Envoyer', title: 'Envoyer'}, iconePro('fleche'));
+  const ajuster = () => { texte.style.height = 'auto'; texte.style.height = Math.min(texte.scrollHeight, 160) + 'px'; }; texte.addEventListener('input', ajuster);
+  texte.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && matchMedia('(pointer:fine)').matches) { e.preventDefault(); forme.requestSubmit(); } });
+  const avatar = () => h('span', {class: 'assist-avatar', 'aria-hidden': 'true'}, iconePro('etincelle')), enBas = () => requestAnimationFrame(() => fil.scrollTo({top: fil.scrollHeight}));
+  const carte = (m, i) => { const a = m.actions[i], D = ACTIONS_PILOTE[a.nom]; if (!D) return null; const [titre, detail] = D[1](a.args), dire = h('div', {'aria-live': 'polite'});
+    const noter = async (e, info) => { m.actions[i] = {...a, etat: e, info: info ? String(info).slice(0, 160) : null}; const {error} = await sb.from('pilote_messages').update({actions: m.actions}).eq('id', m.id); c.replaceWith(carte(m, i)); if (error) toast(erreurLisible(error)); };
+    const faire = async e => { const b = e.currentTarget; b.disabled = true; dire.replaceChildren(); try { const r = await D[2](a.args); if (r == null) { b.disabled = false; return; } await noter('fait', r); } catch (x) { b.disabled = false; dire.replaceChildren(alerte(erreurLisible(x))); } };
+    const c = h('div', {class: 'pi-action' + (a.etat ? ' ' + a.etat : '')}, h('span', {class: 'sect-ico'}, iconePro(D[0])), h('div', {class: 'tc-texte'}, h('strong', {}, titre), detail ? prive(detail) : null),
+      a.etat ? etatGe(a.etat === 'fait' ? 'bien' : 'neutre', a.etat === 'fait' ? 'Fait' : 'Annulé', a.etat === 'fait' ? 'ok' : null) : h('div', {class: 'ge-actes'}, boutonGe('ok', a.nom === 'travail' ? 'Envoyer au développeur' : a.nom === 'ouvrir' ? 'Ouvrir' : 'Faire', faire, 'bouton-indigo'), boutonGe(null, 'Non', () => noter('annule'))), dire); return c; };
+  const bulle = m => h('div', {class: 'assist-ligne de-' + (m.de === 'ia' ? 'ia' : 'membre')}, m.de === 'ia' ? avatar() : null, h('div', {class: 'pi-corps'}, h('div', {class: 'assist-bulle'}, prive(m.texte, 'p'), h('div', {class: 'assist-pied'}, h('time', {}, heure(m.cree_le)), m.de === 'ia' ? boutonLire(m.texte) : null)), (m.actions || []).map((_, i) => carte(m, i))));
+  const accueil = () => h('div', {class: 'assist-accueil'}, h('span', {class: 'assist-avatar grand', 'aria-hidden': 'true'}, iconePro('etincelle')), h('h2', {}, 'Que voulez-vous faire ?'), h('p', {class: 'meta'}, 'Je connais votre entreprise en ce moment. Je réponds, je prépare, et rien ne part sans votre accord.'),
+    h('div', {class: 'assist-suggestions'}, SUGGESTIONS_PILOTE.map(([i, t]) => h('button', {type: 'button', class: 'assist-suggestion', onclick: () => { texte.value = t; if (/^(Note|Je veux)/.test(t)) { texte.value += ' : '; texte.focus(); ajuster(); } else forme.requestSubmit(); }}, iconePro(i === 'graphique' ? 'barres' : i), h('span', {}, t)))));
+  const charger = async () => { if (!conv) { const {data, error} = await sb.from('pilote_messages').select('conversation').order('id', {ascending: false}).limit(1); if (error) return fil.replaceChildren(alerte(erreurLisible(error))); if (data && data.length) { conv = data[0].conversation; sessionStorage.setItem('mk-pilote', conv); } else neuf(); }
+    const {data, error} = await sb.from('pilote_messages').select('id, de, texte, actions, cree_le').eq('conversation', conv).order('id', {ascending: false}).limit(80); if (error) return fil.replaceChildren(alerte(erreurLisible(error)));
+    const l = (data || []).reverse(); fil.replaceChildren(...(l.length ? l.map(bulle) : [accueil()])); if (envoi) fil.append(h('div', {class: 'assist-ligne de-ia'}, avatar(), h('div', {class: 'assist-bulle'}, h('span', {class: 'assist-points', 'aria-label': 'L’IA réfléchit'}, h('i'), h('i'), h('i'))))); if (l.length) enBas(); };
+  const envoyer = async e => { e.preventDefault(); const t = texte.value.trim(); if (!t || envoi) return; envoi = true; bouton.disabled = true; etat.replaceChildren(); if (!conv) neuf();
+    try { okPilote(await sb.from('pilote_messages').insert({conversation: conv, de: 'fondateur', texte: t})); texte.value = ''; ajuster(); await charger(); const {data: {session}} = await sb.auth.getSession();
+      const r = await fetch(MOTEUR_IA.replace('/api/ia', '/api/pilote'), {method: 'POST', headers: {Authorization: 'Bearer ' + ((session || {}).access_token || ''), 'Content-Type': 'application/json'}, body: JSON.stringify({conversation: conv})}), d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.erreur || 'L’IA ne répond pas. Réessayez dans un instant.');
+    } catch (x) { etat.replaceChildren(alerte(erreurLisible(x))); }
+    envoi = false; bouton.disabled = false; await charger(); if (matchMedia('(pointer:fine)').matches) texte.focus({preventScroll: true}); };
+  const forme = h('form', {class: 'assist-composer', onsubmit: envoyer}, texte, bouton);
+  const voirTravaux = async () => { const {data, error} = await sb.from('pilote_travaux').select('*').order('id', {ascending: false}).limit(50); if (error) return travaux.replaceChildren(alerte(erreurLisible(error))); const l = data || [];
+    travaux.replaceChildren(l.length ? h('div', {class: 'ge-lignes'}, l.map(w => { const E = ETATS_TRAVAUX[w.statut]; return h('details', {class: 'pi-travail'}, h('summary', {}, h('span', {class: 'tc-texte'}, prive(w.titre, 'strong'), h('span', {class: 'meta'}, quandCourt(w.cree_le))), etatGe(E[0], E[1])), prive(w.demande, 'p'), w.reponse ? h('div', {class: 'pi-reponse'}, h('strong', {}, 'Réponse du développeur'), prive(w.reponse, 'p')) : null,
+      h('div', {class: 'ge-actes'}, boutonGe('partage', 'Copier la demande', async () => { try { await navigator.clipboard.writeText(w.titre + '\n\n' + w.demande); toast('Demande copiée'); } catch (x) { toast('Copie impossible sur cet appareil'); } }), w.statut === 'nouveau' ? boutonGe('croix', 'Annuler', async () => { const {error: x} = await sb.from('pilote_travaux').update({statut: 'annule', maj_le: new Date().toISOString()}).eq('id', w.id); if (x) toast(erreurLisible(x)); voirTravaux(); }) : null)); }))
+      : h('div', {class: 'ge-vide'}, h('span', {class: 'ge-vide-ico'}, iconePro('engrenage')), h('strong', {}, 'Aucun travail envoyé'), h('p', {class: 'meta'}, 'Demandez un changement dans la discussion. L’IA écrit la consigne, vous l’envoyez, et vous suivez l’avancement ici.'))); };
+  const O = [['parler', 'Discussion'], ['travaux', 'Travaux']].map(([k, t]) => h('button', {type: 'button', 'aria-pressed': String(k === onglet), onclick: () => { onglet = k; O.forEach((b, i) => b.setAttribute('aria-pressed', String(i === (k === 'parler' ? 0 : 1)))); fil.hidden = forme.hidden = etat.hidden = k !== 'parler'; travaux.hidden = k === 'parler'; if (k === 'travaux') voirTravaux(); }}, t));
+  z.replaceChildren(h('section', {class: 'tc-bloc pi'}, h('header', {class: 'pi-tete'}, h('div', {class: 'filtres-prive'}, O), boutonGe('plus', 'Nouvelle', () => { neuf(); O[0].click(); charger(); texte.focus(); })), fil, travaux, etat, forme), h('p', {class: 'meta pi-note'}, iconePro('cadenas'), h('span', {}, 'Vous seul voyez cette page. N’écrivez jamais de mot de passe ici.')));
+  charger();
+}
+
 let priveMonte = null, pageOuverte = null;
 // Après une décision, les listes sont relues et on reste sur la même page
 const relirePrive = () => { priveMonte = null; vuePrive(pageOuverte); };
@@ -6504,7 +6570,7 @@ async function vuePrive(cible) {
     titrePage.textContent = titre ? nomCourt(titre) : p.nom; phrasePage.textContent = titre ? '' : p.phrase; phrasePage.hidden = !phrasePage.textContent;
     retour.hidden = !titre && p.cle === racineMenu.cle; retour.href = '#prive/' + avant.cle; retour.replaceChildren(h('span', {'aria-hidden': 'true'}, '‹'), avant.cle === 'aujourdhui' ? 'Accueil' : avant.nom);
     [...pagesPrive.children].forEach(x => { x.hidden = x !== zone; });
-    zone.classList.toggle('seul', !!titre); pagesPrive.closest('.contenu')?.classList.toggle('large-controle', ['controle', 'aujourdhui', 'mes-clients', 'membres', 'les-agents', 'protection'].includes(p.cle) && !titre);
+    zone.classList.toggle('seul', !!titre); pagesPrive.closest('.contenu')?.classList.toggle('large-controle', ['controle', 'aujourdhui', 'mon-ia', 'mes-clients', 'membres', 'les-agents', 'protection'].includes(p.cle) && !titre);
     zone.querySelectorAll('details.sect-prive').forEach(d => { const vue = d.dataset.titre === titre; d.classList.toggle('vue', vue); d.open = vue; });
     marquerNavPrive(p.cle); pageOuverte = titre ? ancreRubrique(titre).slice(7) : p.cle;
     if (!titre && (!prepares.has(p.cle) || sousAdresse())) { prepares.add(p.cle); if (hauts[p.cle]) hauts[p.cle](zone.querySelector('.haut-page')); }
@@ -6523,6 +6589,7 @@ async function vuePrive(cible) {
     const [a, ...suite] = l; prochaine.replaceChildren(h('section', {class: 'une-prive'}, h('div', {}, h('h2', {}, a.faire), h('p', {}, a.texte)), h('button', {type: 'button', class: 'bouton', onclick: () => allerSection(a.rub)}, a.bouton))); autresGestes.hidden = !suite.length; autresGestes.replaceChildren(...suite.map(x => lignePrive(x.ico, x.faire, x.texte, undefined, {onclick: () => allerSection(x.rub)}))); };
   hauts.controle = z => tableauControle(z, allerSection);
   const sousAdresse = () => location.hash.split('/')[2];
+  hauts['mon-ia'] = z => blocPilote(z);
   hauts['mes-clients'] = z => blocClients(z, sousAdresse()); hauts.membres = z => blocMembres(z, sousAdresse()); hauts['les-agents'] = z => blocAgentsEtat(z, allerSection); hauts.protection = z => blocProtection(z, allerSection);
   hauts.connexions = async z => { attente(z); const {liste, rejoindre} = await lireConnexions();
     z.replaceChildren(...[h('div', {class: 'liste-prive'}, liste.map(x => lignePrive(x.ico, x.nom, x.texte, x.etat === 'attente' ? h('button', {type: 'button', class: 'bouton bouton-petit bouton-ligne', onclick: () => allerSection(x.rub)}, x.bouton || 'Ouvrir') : etatCx(x.etat)))),
@@ -6605,7 +6672,7 @@ async function vuePrive(cible) {
   });
   const bout = k => h('span', {class: 'bout-prive'}, h('b', {class: 'onglet-nb', hidden: true}), h('span', {class: 'chevron', 'aria-hidden': 'true'}, '›'));
   const pilotage = h('div', {class: 'tc-tuiles ge-trois'}), groupeAccueil = (nom, l) => h('section', {class: 'groupe-reglages'}, h('h2', {class: 'titre-liste-prive'}, nom), h('div', {class: 'liste-prive'}, l));
-  const fixes = {aujourdhui: () => { blocPilotage(pilotage); return [pilotage, prochaine, h('div', {class: 'ge-deux'},
+  const fixes = {aujourdhui: () => { blocPilotage(pilotage); return [h('a', {class: 'tc-entree', href: '#prive/mon-ia'}, iconePro('etincelle'), h('span', {}, h('strong', {}, 'Mon IA'), h('span', {}, 'Posez une question ou donnez un ordre')), h('span', {class: 'chevron', 'aria-hidden': 'true'}, '›')), pilotage, prochaine, h('div', {class: 'ge-deux'},
       groupeAccueil('À faire', [lignePrive('ok', 'Vos décisions', 'Identités, produits et vidéos à valider', bout(), {href: '#prive/decider', 'data-k': 'decider'}), lignePrive('bouee', 'Questions des membres', 'Ils attendent votre réponse', bout(), {href: ancreRubrique('Assistance : questions des membres'), 'data-k': 'questions'}), lignePrive('accord', 'Négociations', 'Messages à valider avant envoi', bout(), {href: ancreRubrique('Affaires du Négociateur'), 'data-k': 'acheteurs'}), lignePrive('courrier', 'Entreprises à contacter', 'Prêtes, il manque votre oui', bout(), {href: ancreRubrique('Prospection : commerces et livraison'), 'data-k': 'vendeurs'})]),
       groupeAccueil('Diriger', [lignePrive('personne', 'Mes clients', 'Numéros, notes, et ce que chacun doit', undefined, {href: '#prive/mes-clients'}), lignePrive('bouclier', 'Membres', 'Voir, limiter ou désactiver un compte', undefined, {href: '#prive/membres'}), lignePrive('robot', 'État des agents', 'Qui travaille, qui a un problème', undefined, {href: '#prive/les-agents'}), lignePrive('ecran', 'Tableau de contrôle', 'Toute l’entreprise sur un seul écran', undefined, {href: '#prive/controle'}), lignePrive('boussole', 'Suivi du marché', 'Visites, ventes et progrès', undefined, {href: '#prive/suivi'})]))]; },
     decider: () => [autresGestes, aFaire, blocDossiers(t => allerSection(t)), blocPush(), h('h2', {class: 'titre-liste-prive'}, 'Demandes des membres')]};

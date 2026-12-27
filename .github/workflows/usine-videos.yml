@@ -3,7 +3,7 @@ name: Usine à vidéos (IA)
 # Toutes les heures : le journal du jour, les produits en vente et nos publicités, avec la voix. Elles passent directement sur MAKCISS TV.
 on:
   schedule:
-    - cron: "17 * * * *"
+    - cron: "17 6 * * *"   # une fois par jour : peu de vidéos, seulement utiles
   workflow_dispatch:
   push:
     branches: [main]

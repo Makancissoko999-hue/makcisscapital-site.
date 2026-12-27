@@ -11,6 +11,7 @@ import { apiTraduireLot, apiTraduirePublic } from "./traduire.js";
 import { apiComprendre } from "./comprendre.js";
 import { apiJuger } from "./juger.js";
 import { apiAssistant } from "./assistant.js";
+import { apiPilote } from "./pilote.js";
 import { apiWhatsApp } from "./whatsapp.js";
 import { enrichirActus, apiActus, imageActu } from "./actus.js";
 
@@ -49,7 +50,7 @@ async function rpc(jeton, nom, args) {
 // Les travaux de fond (galerie, vidéos, actualités) s'arrêtent dès 6 000 : le reste est gardé pour les membres (assistant, traduction, aide à la vente).
 // L'Analyste d'entreprises a sa propre réserve : comprendre un vendeur passe avant une vidéo de plus.
 const BUDGET_FOND = 5000, BUDGET_ANALYSTE = 2500, PLAFOND_JOUR = 9000, BUDGET_TRAD = 1500, BUDGET_LOT = 1500, BUDGET_JUGE = 1800;
-const USAGES = ['fond', 'analyste', 'veille', 'trad', 'lot', 'assistant', 'whatsapp', 'ia', 'controle', 'autre'];
+const USAGES = ['fond', 'analyste', 'veille', 'trad', 'lot', 'assistant', 'pilote', 'whatsapp', 'ia', 'controle', 'autre'];
 function coutEstime(modele, entree) {
   if (/flux/.test(modele)) return 10 + 8 * (entree?.steps || 4); // une image : ~42 à 58
   const lu = JSON.stringify(entree?.messages || entree?.prompt || "").length / 4; // jetons lus (environ)
@@ -547,7 +548,7 @@ async function sante(req, env) {
 export default {
   async fetch(req, envBrut, ctx) {
     const chemin = new URL(req.url).pathname;
-    const env = avecBudget(envBrut, false, chemin === '/api/trad' ? 'trad' : chemin === '/api/traduire-lot' ? 'lot' : chemin === '/api/assistant' ? 'assistant' : chemin === '/api/whatsapp' ? 'whatsapp' : chemin === '/api/ia' ? 'ia' : 'autre'); // les membres passent toujours ; leur usage compte dans le budget du jour
+    const env = avecBudget(envBrut, false, chemin === '/api/trad' ? 'trad' : chemin === '/api/traduire-lot' ? 'lot' : chemin === '/api/assistant' ? 'assistant' : chemin === '/api/pilote' ? 'pilote' : chemin === '/api/whatsapp' ? 'whatsapp' : chemin === '/api/ia' ? 'ia' : 'autre'); // les membres passent toujours ; leur usage compte dans le budget du jour
     const u = new URL(req.url);
     if (u.pathname === "/api/ia") return ia(req, env);
     if (u.pathname === "/api/sante") return sante(req, env);
@@ -563,6 +564,7 @@ export default {
     if (u.pathname === "/api/traduire-lot") return apiTraduireLot(req, env, SB, CLE_PUBLIQUE, ecrire);
     if (u.pathname === "/api/trad") return apiTraduirePublic(req, env, ecrire, cors(req));
     if (u.pathname === "/api/whatsapp") return apiWhatsApp(req, env, ctx, SB, CLE_PUBLIQUE, ecrire);
+    if (u.pathname === "/api/pilote") return apiPilote(req, env, SB, CLE_PUBLIQUE, rpc, ecrire, cors(req));
     if (u.pathname === "/api/assistant") return apiAssistant(req, env, rpc, ecrire, cors(req));
     if (u.pathname === "/api/usine-etat") return new Response(JSON.stringify({...JSON.parse((await env.EXEMPLES.get("cron:dernier")) || "{}"), budget: {jour: new Date().toISOString().slice(0, 10), utilise_estime: Number(await env.EXEMPLES.get("budget:" + new Date().toISOString().slice(0, 10))) || 0, limite_fond: BUDGET_FOND, total_gratuit: 10000, par_usage: Object.fromEntries(await Promise.all(USAGES.map(async q => [q, Number(await env.EXEMPLES.get("budget:" + new Date().toISOString().slice(0, 10) + ":u:" + q)) || 0])))}}), {headers: {"Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "Access-Control-Allow-Origin": "*"}});
     if (u.pathname === "/api/actus") return apiActus(req, env, SB, CLE_PUBLIQUE);

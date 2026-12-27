@@ -44,6 +44,9 @@ LOGO = RACINE / "assets" / "icone-512.png"
 VOIX_DIR = Path(os.environ.get("VOIX_DIR", "/tmp/voix"))
 L, H, FPS = 1080, 1920, 30
 MAX_PAR_PASSAGE = 60
+# Décision du fondateur (27/12) : on publie d'abord ce qui existe. Au plus 3 vidéos de produits par jour (un produit, trois langues),
+# seulement pour un produit nouveau ou un prix changé. Le journal sort une fois par semaine, le lundi.
+PRODUITS_PAR_JOUR, JOUR_DU_JOURNAL = 3, 0
 MODELE = 11                                                                   # changer ce numéro refait toutes les vidéos de produits
 DUREE_PASSAGE = 30 * 60                                                     # on s'arrête avant la limite de GitHub : ce qui est monté est toujours enregistré
 # Qualité : une photo n'est jamais agrandie plus de 1,4 fois, et une photo trop petite n'est pas filmée
@@ -672,7 +675,7 @@ def nombre(x, langue, d=2):
 
 def journaux(deja):
     auj = datetime.now(ZoneInfo("Europe/Madrid"))
-    if auj.hour < 5:
+    if auj.hour < 5 or auj.weekday() != JOUR_DU_JOURNAL:
         return []
     a_faire = [g for g in LANGUES if f"journal-{auj:%Y-%m-%d}-{g}" not in deja]
     if not a_faire:
@@ -838,7 +841,7 @@ def carte_esim(im, titre, langue):
 def affilies(deja, src):
     out = []
     for p in src:
-        if len(out) >= MAX_PAR_PASSAGE:   # assez pour ce passage : inutile de télécharger les autres photos
+        if len(out) >= PRODUITS_PAR_JOUR:   # assez pour ce passage : inutile de télécharger les autres photos
             break
         img_url, lien = (p.get("image") or "").strip(), (p.get("lien") or "").strip()
         if not img_url or not lien or p.get("devise") != "EUR":
@@ -935,7 +938,10 @@ def main():
     except Exception as e:
         print("liens à commission illisibles :", repr(e)); avec_lien = set()
     index = [e for e in index if vrai(e) and not any(i in e["id"] and e.get("cree", "") < d for i, d in A_REFAIRE.items())]
-    deja, a_faire = {e["id"] for e in index if e["type"] == "journal" or e.get("modele") == MODELE}, []
+    # Une vidéo bonne reste, même si le modèle change : on ne refait plus jamais tout le stock
+    deja, a_faire = {e["id"] for e in index}, []
+    auj = maintenant()[:10]
+    reste = max(0, PRODUITS_PAR_JOUR - sum(e["type"] in ("produit", "affilie") and e.get("cree", "")[:10] == auj for e in index))
     chercher_musique()
     debut = time.monotonic()
     for source in (lambda: journaux(deja), lambda: maison(deja), lambda: produits(deja, [p for p in en_vente if p["id"] in filmes or p["id"] in avec_lien]), lambda: affilies(deja, affilies_src)):
@@ -945,7 +951,9 @@ def main():
             print("source en échec :", repr(e))
     index = [e for e in index if not any(i in e["id"] for i in TROP_PETITES)]   # leur ancienne vidéo, floue, s'en va aussi
     faits = 0
-    for s in a_faire[:MAX_PAR_PASSAGE]:
+    pubs = [s for s in a_faire if s["type"] in ("produit", "affilie")]
+    print(len(pubs), "vidéo(s) de produits en attente,", reste, "permise(s) aujourd’hui")
+    for s in [s for s in a_faire if s["type"] not in ("produit", "affilie")][:MAX_PAR_PASSAGE] + pubs[:reste]:
         if time.monotonic() - debut > DUREE_PASSAGE:
             print("temps écoulé : la suite au prochain passage")
             break
