@@ -6280,6 +6280,7 @@ const PAGES_PRIVE = [
     ['mes-produits', 'Mes produits', 'Les produits de vos boutiques partenaires.', ['Ma vitrine TikTok sur le site', 'Produits CJ (vente sans stock)', 'Boutiques partenaires (vente sans stock)', 'Matériel confié : trouver l’acheteur']],
     ['connexions', 'Mes sites', 'Tous les sites avec qui on travaille, au même endroit.', ['Centre des revenus (sans stock)', 'Mes réseaux : Facebook et Instagram', 'Mes plateformes']],
     ['publications', 'Publier', 'Vos vidéos et annonces, prêtes à poster.', ['TikTok automatique', 'Vidéos et affiches de l’IA', 'Textes prêts à poster', 'Ventes et publicités']],
+    ['live', 'Mon LIVE TikTok', 'Un produit, un titre et le texte à dire.', []],
     ['createurs-regles', 'Créateurs et règles', 'Les créateurs, la monétisation et les actualités.', ['Créateurs : produits et vidéos', 'Règles et monétisation', 'Actualités']]]],
   ['Clients', 'accord', [
     ['menu-clients', 'Clients', '', []],
@@ -6884,6 +6885,31 @@ function blocMoteur(z) {
   addEventListener('mk-moteur', function ecoute() { if (!z.isConnected) return removeEventListener('mk-moteur', ecoute); recevoir(); }); charger(); recevoir();
 }
 
+// ---------- Mon LIVE TikTok : un seul vrai produit, un titre court et le texte à dire. Rien n'est envoyé ni publié ----------
+const LIVE_TEXTES = {
+  fr: (n, p) => ({titre: (p + ' : ' + n), etapes: [['Bonjour', 'Bonjour à tous ! Aujourd’hui, je vous montre un seul produit : ' + n + '. Dites-moi en commentaire de quelle ville vous regardez.'], ['Montrer', 'Regardez bien. (Montrez le produit ou sa photo de près. Dites seulement ce que vous voyez.)'], ['Le prix', 'Le prix vu sur le site est de ' + p + '. Le prix final est toujours celui du vendeur.'], ['Où le trouver', 'Allez sur makcisscapital point com et cherchez : ' + n + '.'], ['La question', 'Vous l’achèteriez pour vous, ou pour offrir ? Écrivez « moi » ou « cadeau ».'], ['Être honnête', 'Je peux recevoir une commission si vous achetez. Cela ne change pas votre prix.']]}),
+  es: (n, p) => ({titre: (p + ': ' + n), etapes: [['Hola', '¡Hola a todos! Hoy os enseño un solo producto: ' + n + '. Decidme en los comentarios desde qué ciudad me veis.'], ['Enseñar', 'Mirad bien. (Enseña el producto o su foto de cerca. Di solo lo que ves.)'], ['El precio', 'El precio visto en la web es de ' + p + '. El precio final es siempre el del vendedor.'], ['Dónde encontrarlo', 'Entrad en makcisscapital punto com y buscad: ' + n + '.'], ['La pregunta', '¿Lo compraríais para vosotros o para regalar? Escribid «yo» o «regalo».'], ['Ser honesto', 'Puedo recibir una comisión si compráis. No cambia vuestro precio.']]})
+};
+const couperTitre = (t, max) => { if (t.length <= max) return t; const c = t.slice(0, max - 1), i = c.lastIndexOf(' '); return (i > max / 2 ? c.slice(0, i) : c).replace(/[\s:,–-]+$/, '') + '…'; };
+async function blocLive(z) {
+  z.replaceChildren(h('p', {class: 'meta'}, 'Chargement…'));
+  const {data, error} = await sb.from('produits_partenaires').select('id,titre,titre_fr,titre_es,prix,devise,image,partenaire_nom').eq('statut', 'publie').eq('complet', true).gt('prix', 0).order('prix').limit(1000);
+  if (error) return z.replaceChildren(alerte(erreurLisible(error)));
+  if (!data.length) return z.replaceChildren(vide('Aucun produit en vente', 'Ajoutez un produit avant votre LIVE.'));
+  let langue = 'fr', choisi = null; const liste = h('div', {class: 'live-liste'}), texte = h('div', {'aria-live': 'polite'}), cherche = h('input', {type: 'search', placeholder: 'Chercher un produit', 'aria-label': 'Chercher un produit', oninput: () => lister()});
+  const nom = p => (langue === 'es' ? p.titre_es : p.titre_fr) || p.titre, photo = p => /^https:\/\//.test(p.image || '') ? h('img', {src: p.image, alt: '', loading: 'lazy', referrerpolicy: 'no-referrer'}) : null;
+  const copier = async (t, dit) => { try { await navigator.clipboard.writeText(t); toast(dit); } catch (x) { toast('Copie impossible sur cet appareil'); } };
+  const lister = () => { const mots = motsNus(cherche.value).split(' ').filter(Boolean), l = data.filter(p => { const t = motsNus([p.titre, p.titre_fr, p.titre_es, p.partenaire_nom].join(' ')); return mots.every(m => t.includes(m)); }).slice(0, 12);
+    liste.replaceChildren(...(l.length ? l.map(p => h('button', {type: 'button', class: 'live-produit', onclick: () => { choisi = p; montrer(); texte.scrollIntoView({block: 'start'}); }}, photo(p), h('span', {}, prive(nom(p), 'strong'), prive(argent(p.prix, p.devise))))) : [h('p', {class: 'meta'}, 'Aucun produit trouvé.')])); };
+  const montrer = () => { const n = nom(choisi), d = LIVE_TEXTES[langue](n, argent(choisi.prix, choisi.devise)), titre = couperTitre(d.titre, 32);
+    texte.replaceChildren(h('article', {class: 'live-texte'}, h('div', {class: 'live-tete'}, photo(choisi), h('div', {}, h('span', {class: 'meta'}, 'Le titre du LIVE'), prive(titre, 'h3'))),
+      h('div', {class: 'ge-actes'}, boutonGe('partage', 'Copier le titre', () => copier(titre, 'Titre copié'), 'bouton-indigo'), boutonGe('partage', 'Copier le texte', () => copier(d.etapes.map(e => e[1]).join('\n\n'), 'Texte copié')), boutonGe('loupe', 'Un autre produit', () => { choisi = null; texte.replaceChildren(); choix.hidden = false; cherche.focus(); })),
+      h('ol', {}, d.etapes.map(([t, v]) => h('li', {}, prive(t, 'strong'), prive(v, 'p')))), h('p', {class: 'live-conseil'}, 'Des personnes arrivent tout le temps : recommencez depuis le début toutes les 5 minutes. Ne promettez jamais un effet sur la santé.'))); choix.hidden = true; };
+  const langues = h('div', {class: 'filtres-prive', role: 'group', 'aria-label': 'Langue du LIVE'}), dessiner = () => { langues.replaceChildren(...[['fr', 'Français'], ['es', 'Español']].map(([k, t]) => h('button', {type: 'button', 'aria-pressed': String(k === langue), 'data-langue-fixe': '', onclick: () => { langue = k; dessiner(); }}, t))); lister(); if (choisi) montrer(); };
+  const choix = h('div', {class: 'pile live-choix'}, h('strong', {}, 'Choisissez un seul produit'), cherche, liste);
+  z.replaceChildren(langues, choix, texte); dessiner();
+}
+
 // ---------- Couleurs et message : le fondateur change le site lui-même, sans IA ----------
 const COULEURS_SITE = [['#1B2150', 'Nuit (origine)'], ['#0B5D4B', 'Forêt'], ['#7A1F3D', 'Bordeaux'], ['#5B21B6', 'Violet'], ['#1D4ED8', 'Bleu'], ['#8A3B12', 'Terre'], ['#111827', 'Noir']];
 const LIENS_ANNONCE = [['', 'Sans lien'], ['catalogue.html', 'Le marché'], ['tv.html', 'MAKCISS TV'], ['outils.html', 'Les outils gratuits'], ['app.html', 'L’application'], ['contact.html', 'Contact']];
@@ -6991,7 +7017,7 @@ async function vuePrive(cible) {
     const [a, ...suite] = l; prochaine.replaceChildren(h('section', {class: 'une-prive'}, h('div', {}, h('h2', {}, a.faire), h('p', {}, a.texte)), h('button', {type: 'button', class: 'bouton', onclick: () => allerSection(a.rub)}, a.bouton))); autresGestes.hidden = !suite.length; autresGestes.replaceChildren(...suite.map(x => lignePrive(x.ico, x.faire, x.texte, undefined, {onclick: () => allerSection(x.rub)}))); };
   hauts.controle = z => tableauControle(z, allerSection);
   const sousAdresse = () => location.hash.split('/')[2];
-  hauts['mon-ia'] = z => blocPilote(z); hauts.moteur = z => blocMoteur(z); hauts.direct = z => blocMouvements(z); hauts.apparence = z => blocApparence(z);
+  hauts['mon-ia'] = z => blocPilote(z); hauts.moteur = z => blocMoteur(z); hauts.live = z => blocLive(z); hauts.direct = z => blocMouvements(z); hauts.apparence = z => blocApparence(z);
   hauts['mes-clients'] = z => blocClients(z, sousAdresse()); hauts.membres = z => blocMembres(z, sousAdresse()); hauts['les-agents'] = z => blocAgentsEtat(z, allerSection); hauts.protection = z => blocProtection(z, allerSection);
   hauts.connexions = async z0 => { const sites = h('div', {class: 'pile'}), z = h('div', {class: 'pile'}); blocSites(sites); z0.replaceChildren(sites, h('h2', {class: 'titre-liste-prive'}, 'Ce que font mes agents'), z); attente(z); const {liste, rejoindre} = await lireConnexions();
     z.replaceChildren(...[h('div', {class: 'liste-prive'}, liste.map(x => lignePrive(x.ico, x.nom, x.texte, x.etat === 'attente' ? h('button', {type: 'button', class: 'bouton bouton-petit bouton-ligne', onclick: () => allerSection(x.rub)}, x.bouton || 'Ouvrir') : etatCx(x.etat)))),

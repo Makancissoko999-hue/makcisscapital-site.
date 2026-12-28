@@ -345,7 +345,7 @@ var codeCreateur = null; try { var qc = new URLSearchParams(location.search), cc
     }).then(function (r) {
       if (r.error) throw r.error; var par = {}; r.data.forEach(function (x) { if (/^https:\/\//.test(x.lien)) par[x.id] = x; });
       liste = liste.map(function (y) { var x = par[y.id] || {}; return {n: y.n, id: y.id, vivant: !!x.id, nom: (lg !== 'fr' && y[lg]) || x.titre, prix: x.prix, devise: x.devise, image: x.image, lien: x.lien, description: x.description}; });
-      g.textContent = ''; var visibles = liste.filter(function (x) { return x.vivant; }); if (!visibles.length) g.appendChild(el('p', 'meta', 'Aucun produit pour le moment.'));
+      g.textContent = ''; var visibles = liste.filter(function (x) { return x.vivant; }); if (!visibles.length) { var rien = el('div'), vers = el('a', 'bouton bouton-plein', 'Voir les produits en vente'); vers.href = 'catalogue.html'; rien.style.gridColumn = '1 / -1'; rien.appendChild(el('p', null, 'Pas de produit TikTok en ce moment.')); rien.appendChild(vers); g.appendChild(rien); f.hidden = true; }
       visibles.forEach(function (x) { var b = el('button', 'carte-produit vt-carte'), i = el('div', 'carte-produit-image'), c = el('div', 'carte-produit-corps'); b.type = 'button'; if (/^https:\/\//.test(x.image || '')) { var p = photo(x); p.loading = 'lazy'; i.appendChild(p); }
         c.appendChild(el('p', 'meta', num(x.n))); c.appendChild(el('h3', null, x.nom)); if (x.prix != null) c.appendChild(el('p', 'prix', prixNet(x.prix, x.devise || 'EUR'))); b.appendChild(i); b.appendChild(c); b.addEventListener('click', function () { ouvrir(x); }); g.appendChild(b); });
       f.addEventListener('submit', function (e) { e.preventDefault(); chercher(f.n.value); });
