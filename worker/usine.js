@@ -63,7 +63,7 @@ export const SUJETS = [
   {id: "pub", titre: "Faites votre publicité", lien: "app.html#vendre", icone: "📣",
     scenes: [["L'IA écrit vos textes de pub", "laptop and smartphone on a creative desk with plants, bright and modern"],
       ["Elle prépare vos images", "beautiful product photo setup with lights around a handbag"],
-      ["Partagez sur TikTok et WhatsApp", "hand holding a smartphone ready to share, colourful background"],
+      ["Partagez sur vos réseaux", "hand holding a smartphone ready to share, colourful background"],
       ["Plus de clients pour vous", "busy happy shop with customers at the counter"]]},
   {id: "inviter", titre: "Invitez vos proches", lien: "app.html#profil", icone: "🤝",
     scenes: [["Votre lien d'invitation", "two friends looking at one smartphone and smiling, outdoor terrace"],

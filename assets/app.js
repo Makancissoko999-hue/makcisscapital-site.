@@ -717,14 +717,14 @@ async function vueOffre(id) {
   const {data: x, error} = await sb.from('produits_partenaires').select(champs).eq('id', id).eq('statut', 'publie').maybeSingle();
   if (error || !x) return coque('catalogue', vide('Ce produit n’est plus en vente', 'Le marché a d’autres produits.', h('a', {class: 'bouton bouton-plein', href: '#catalogue'}, 'Voir le marché')));
   const place = RAYONS.ranger(x), leRayon = RAYONS.parCle[place.rayon]; enMaLangue(x);
-  const boutique = vendeurOffre(x), tiktok = /TikTok/.test((x.description || '') + (x.partenaire_nom || '')), ou = tiktok ? 'TikTok Shop' : (x.partenaire_nom || 'le partenaire'), autres = h('div');
+  const boutique = vendeurOffre(x), tiktok = /TikTok/.test((x.description || '') + (x.partenaire_nom || '')), ou = tiktok ? 'la boutique' : (x.partenaire_nom || 'le partenaire'), autres = h('div');
   const vu = (/Prix vu le ([\d/]+)/.exec(x.description || '') || [])[1] || (x.maj_le ? new Date(x.maj_le).toLocaleDateString(LOC) : null);
   const acheter = () => h('button', {type: 'button', class: 'bouton bouton-plein', onclick: () => ouvrirPartenaire(x)}, 'Acheter');
   coque('catalogue', [h('nav', {class: 'marche-fil', 'aria-label': 'Chemin'}, h('a', {href: '#catalogue'}, 'Marché'), h('span', {'aria-hidden': 'true'}, '›'), h('a', {href: lienRayon(leRayon)}, leRayon.court)), h('div', {class: 'fiche-v2'}, h('div', {class: 'galerie-v2 galerie-offre'}, imageOffre(x)),
     h('div', {class: 'fiche-corps'}, h('p', {class: 'fiche-cat'}, h('span', {}, 'Publicité'), ' · ', h('span', {}, place.sous || leRayon.nom)), h('h1', {class: 'fiche-titre'}, x.titre), x.prix != null ? h('div', {class: 'fiche-prix'}, h('strong', {}, argent(x.prix, x.devise || 'EUR'))) : null,
-      carteBoutique({nom: boutique, sous: tiktok ? 'Boutique sur TikTok Shop' : 'Marque partenaire'}),
+      carteBoutique({nom: boutique, sous: tiktok ? 'Boutique partenaire' : 'Marque partenaire'}),
       !tiktok && x.description ? h('p', {class: 'fiche-desc'}, x.description) : null,
-      infosFiche([['Livré en', (x.pays || []).join(', ')], ['Paiement et livraison', 'Par ' + ou], ['Prix vu le', vu ? vu + '. Le prix final est celui de ' + ou + '.' : null], ['Retour ou problème', 'Avec la boutique, sur ' + ou], ['Publicité', 'MAKCISS CAPITAL peut recevoir une commission sur cet achat.']]))),
+      infosFiche([['Livré en', (x.pays || []).join(', ')], ['Paiement et livraison', 'Par ' + ou], ['Prix vu le', vu ? vu + '. Le prix final est celui de ' + ou + '.' : null], ['Retour ou problème', tiktok ? 'Avec la boutique' : 'Avec la boutique, sur ' + ou], ['Publicité', 'MAKCISS CAPITAL peut recevoir une commission sur cet achat.']]))),
     autres, h('div', {class: 'barre-achat seule'}, acheter())]);
   let r = sb.from('produits_partenaires').select(champs).eq('statut', 'publie').eq('complet', true).neq('id', x.id).limit(300); if (moi.pays) r = r.or('pays.is.null,pays.cs.{"' + moi.pays.replace(/["\\{},()]/g, '') + '"}');
   const l = (await r).data || [], pl = new Map(l.map(y => [y, RAYONS.ranger(y)])), proche = l.filter(y => pl.get(y).rayon === place.rayon).sort((a, b) => (pl.get(b).sous === place.sous) - (pl.get(a).sous === place.sous)), meme = l.filter(y => vendeurOffre(y) === boutique && pl.get(y).rayon !== place.rayon).slice(0, 6), rayon = proche.slice(0, 12); l.forEach(enMaLangue); const bloc = (t, k) => k.length ? h('section', {}, h('h2', {class: 'marche-titre'}, t), h('div', {class: 'grille-produits'}, k.map(carteOffre))) : null;
@@ -1752,7 +1752,7 @@ async function vueMessages() {
       h('div', {}, h('strong', {}, autres), h('p', {class: 'meta'}, c.commande ? '📦 Commande ' + c.commande.numero : c.produit ? '🏷️ ' + c.produit.titre : '💬 Discussion'), apercu ? h('p', {class: 'apercu-conv'}, apercu) : null),
       h('span', {class: 'fin-conv'}, h('span', {class: 'meta heure-conv'}, quand(c.dernier_message_le)), nb ? h('span', {class: 'nb-conv', 'aria-label': nb + ' message(s) non lu(s)'}, nb > 99 ? '99+' : nb) : null));
   });
-  // Comme TikTok : chercher une personne, ou ne voir que les messages non lus
+  // chercher une personne, ou ne voir que les messages non lus
   let seulement = false; const rien = h('p', {class: 'meta', hidden: true}, 'Aucune conversation ici.'), rech = h('input', {type: 'search', placeholder: 'Chercher une personne', 'aria-label': 'Chercher une personne', oninput: () => trier()});
   const nbNon = lignes.filter(l => l.classList.contains('non-lue')).length, puces = h('div', {class: 'studio-puces'}, [[false, 'Tous'], [true, 'Non lus']].map(([v, t]) => h('button', {type: 'button', class: 'puce' + (v ? '' : ' actif'), 'aria-pressed': String(!v), onclick: e => { seulement = v; [...puces.children].forEach(b => { const oui = b === e.currentTarget; b.classList.toggle('actif', oui); b.setAttribute('aria-pressed', String(oui)); }); trier(); }}, h('span', {}, t), v && nbNon ? ' ' + nbNon : null)));
   const trier = () => { const q = motsNus(rech.value).trim(); let vus = 0; lignes.forEach(l => { const oui = (!seulement || l.classList.contains('non-lue')) && (!q || motsNus(l.textContent).includes(q)); l.hidden = !oui; if (oui) vus++; }); rien.hidden = vus > 0; };
@@ -3053,7 +3053,7 @@ async function vueTV(cible) {
   if (!toutes.length && !robots.length) return flux.replaceChildren(onglet === 'aimees' ? vide('Pas encore de vidéo aimée', 'Touchez le cœur sur une vidéo pour la retrouver ici.') : onglet === 'tendances' ? vide('Bientôt ici', 'Les vidéos les plus aimées par les membres seront ici.', bouton('Publier une vidéo')) : onglet === 'actus' ? vide('Pas d’actualité pour l’instant', 'Le prochain journal arrive bientôt.') : onglet === 'pubs' ? vide('Pas de publicité pour l’instant', 'Les produits présentés en vidéo seront ici.') : onglet === 'abonnements' ? vide(SUIVIS_TV.size ? 'Pas encore de vidéo' : 'Vous ne suivez personne', 'Suivez un membre : ses vidéos arrivent ici.', h('a', {class: 'bouton', href: '#tv'}, 'Découvrir des vidéos'))
     : vide('Vidéo introuvable', 'Elle a peut-être été retirée.', h('a', {class: 'bouton', href: '#tv'}, 'Voir MAKCISS TV')));
   const jaime = new Set([...(aimes || []).map(a => a.video_id), ...robots.filter(v => v.aimee).map(v => v.id)]), vues = new Set();
-  // Comme TikTok : la vidéo la plus visible joue, seule. Les autres se taisent et reviennent au début
+  // la vidéo la plus visible joue, seule. Les autres se taisent et reviennent au début
   VIDEO_TV = null; const vus = new Map();
   const obs = new IntersectionObserver(entrees => {
     entrees.forEach(e => vus.set(e.target, e.isIntersecting ? e.intersectionRatio : 0));
@@ -3276,7 +3276,7 @@ async function vueStudio() {
       e.target.disabled = true; iaZone.replaceChildren(alerte('L’IA écrit vos textes…', 'info'));
       try {
         const r = await ia('texte_pub', {produit_id: prod().id, langue: langue.value});
-        iaZone.replaceChildren(h('h2', {class: 'titre-section-prive'}, '✨ Écrit par l’IA'), bloc('TikTok / Instagram', r.tiktok), bloc('Facebook', r.facebook), bloc('WhatsApp', r.whatsapp), bloc('Hashtags', r.hashtags),
+        iaZone.replaceChildren(h('h2', {class: 'titre-section-prive'}, '✨ Écrit par l’IA'), bloc('Vidéo courte', r.tiktok), bloc('Facebook', r.facebook), bloc('WhatsApp', r.whatsapp), bloc('Hashtags', r.hashtags),
           bloc('Prompt pour un outil d’images IA', r.promptImage), bloc('Prompt pour un outil de vidéo IA', r.promptVideo));
       } catch (err) { iaZone.replaceChildren(alerte(err.message)); }
       e.target.disabled = false;
@@ -3298,12 +3298,12 @@ async function vueStudio() {
     zone.replaceChildren(
       h('div', {class: 'boutons'}, iaBoutons, h('button', {class: 'bouton bouton-indigo', onclick: () => { tour++; dessiner(); }}, '🔄 Autre proposition'), h('a', {class: 'bouton bouton-ligne', href: '#tv'}, '🎬 Créer la vidéo pub')),
       iaZone,
-      bloc('TikTok / Instagram', r.tiktok), bloc('Facebook', r.facebook), bloc('WhatsApp', r.whatsapp, h('a', {class: 'bouton bouton-petit bouton-whatsapp', href: lienWa, target: '_blank', rel: 'noopener'}, 'Envoyer')),
+      bloc('Vidéo courte', r.tiktok), bloc('Facebook', r.facebook), bloc('WhatsApp', r.whatsapp, h('a', {class: 'bouton bouton-petit bouton-whatsapp', href: lienWa, target: '_blank', rel: 'noopener'}, 'Envoyer')),
       bloc('Hashtags', r.hashtags),
       bloc('Prompt pour un outil d’images IA', r.promptImage), bloc('Prompt pour un outil de vidéo IA', r.promptVideo),
       h('h2', {class: 'titre-section-prive'}, icone('pub'), 'Images de pub prêtes à poster'), images);
     const faites = [];
-    for (const [f, nom] of [['carre', 'Carré (Instagram, Facebook)'], ['story', 'Story (TikTok, WhatsApp, Instagram)']]) {
+    for (const [f, nom] of [['carre', 'Carré (Instagram, Facebook)'], ['story', 'Story (WhatsApp, Instagram)']]) {
       const blob = await imagePub(p, f, L); if (!blob) continue;
       const url = URL.createObjectURL(blob), fichier = 'pub-' + f + '-' + p.titre.normalize('NFD').replace(/[^A-Za-z0-9]+/g, '-').slice(0, 30) + '.png';
       faites.push(h('figure', {class: 'studio-image'}, h('img', {src: url, alt: nom}), h('figcaption', {class: 'meta'}, nom),
@@ -3345,7 +3345,7 @@ async function vueCreateurs(onglet) {
     }) : [vide('Aucun produit ouvert pour l’instant', 'Dès qu’un vendeur ouvre un produit aux créateurs, il apparaît ici.')]));
   }
   if (ici === 'videos') return zone.replaceChildren(identite || '', ...(d.videos.length ? d.videos.map(v => {
-    const lien = lienCreateur(v), champ = h('input', {type: 'url', required: true, placeholder: 'https://www.tiktok.com/…', value: v.statut === 'a_corriger' ? v.video || '' : ''}), regle = caseRegle('Je montre le vrai produit et son vrai prix, j’ai écrit « Publicité », et j’ai le droit d’utiliser les images et la musique.');
+    const lien = lienCreateur(v), champ = h('input', {type: 'url', required: true, placeholder: 'https://…', value: v.statut === 'a_corriger' ? v.video || '' : ''}), regle = caseRegle('Je montre le vrai produit et son vrai prix, j’ai écrit « Publicité », et j’ai le droit d’utiliser les images et la musique.');
     const src = photoOffre(v.photo);
     return h('article', {class: 'carte offre-createur'}, h('div', {class: 'offre-tete'}, src ? h('img', {src, alt: '', loading: 'lazy'}) : null, h('div', {}, h('strong', {}, v.titre), h('p', {}, h('span', {class: 'etat ' + (v.statut === 'acceptee' ? 'etat-service' : 'etat-construction')}, ETAT_VIDEO[v.statut])), h('p', {class: 'meta'}, v.clics + ' visite(s) · ' + v.ventes + ' commande(s) · ' + Number(v.pct) + ' %'))),
       v.motif ? alerte(v.motif, 'info') : null,
@@ -4044,7 +4044,7 @@ function ouvrirCommentairesVideo(v) {
     h('div', {class: 'feuille-comm-corps'}, h('button', {class: 'guide-fermer', type: 'button', 'aria-label': 'Fermer', onclick: fermer}, '✕'), h('p', {class: 'meta'}, '📺 ' + v.titre), blocCommentaires({video_id: v.id}, v.robot ? 'tv_ia_commentaires' : 'commentaires'))));
 }
 
-// ---------- Publier une vidéo, façon TikTok : galerie ou caméra → montage → publication ----------
+// ---------- Publier une vidéo : galerie ou caméra → montage → publication ----------
 // Tout se fait dans le téléphone ou l'ordinateur (aucun service payant) : la vidéo finale est fabriquée par le navigateur.
 const FILTRES_VIDEO = [
   ['normal', 'Normal', 'none'], ['lumineux', 'Lumineux', 'brightness(1.12) contrast(1.05) saturate(1.1)'],
@@ -4078,7 +4078,7 @@ function formVideo(msg) {
       h('div', {class: 'studio-choix'},
         h('label', {class: 'studio-tuile'}, galerie, h('span', {class: 'studio-tuile-ico'}, icone('image')), h('strong', {}, 'Galerie'), h('span', {class: 'meta'}, 'Une vidéo, ou plusieurs photos')),
         tuile('ecran', 'Filmer', 'Vidéo ou photo, avec la caméra', camera)),
-      h('details', {class: 'studio-plus'}, h('summary', {}, 'Ma vidéo est dans CapCut ou TikTok'), h('p', {class: 'aide'}, 'Enregistrez-la d’abord sur votre appareil, puis touchez Galerie.')));
+      h('details', {class: 'studio-plus'}, h('summary', {}, 'Ma vidéo est dans une autre application'), h('p', {class: 'aide'}, 'Enregistrez-la d’abord sur votre appareil, puis touchez Galerie.')));
   }
 
   // Caméra : filmer directement
@@ -4088,7 +4088,7 @@ function formVideo(msg) {
       const i = h('input', {type: 'file', accept: 'video/*', capture: 'environment', class: 'fichier-cache', onchange: () => { if (i.files[0]) { etat.genre = 'video'; etat.fichiers = [i.files[0]]; finir(); } }});
       zone.append(i); return i.click();
     }
-    // Comme TikTok : compte à rebours, texte qui défile, lampe, musique choisie avant de filmer, photo
+    // compte à rebours, texte qui défile, lampe, musique choisie avant de filmer, photo
     let face = 'user', enreg = null, morceaux = [], debutEnreg = 0, minuteur = null, max = 30, attente = 0, rebours = null, texteLu = '', allure = 34, lampe = false, annule = false, musique = null, ecoute = null;
     const apercu = h('video', {autoplay: true, muted: true, playsinline: true, class: 'studio-camera'}); apercu.muted = true;
     const temps = h('span', {class: 'studio-temps'}, '0 s'), compte = h('div', {class: 'cam-compte', 'aria-live': 'assertive', hidden: true}), prompteur = h('div', {class: 'cam-prompteur', hidden: true});
@@ -4233,7 +4233,7 @@ function formVideo(msg) {
       if (nom === 'duree') outils.replaceChildren(puces([[2, '2 s par photo'], [3, '3 s'], [4, '4 s']], etat.parPhoto, v => etat.parPhoto = v));
       if (nom === 'son') outilSon();
     }
-    // Onglet Son : garder le son, couper le son, ou ajouter une musique réutilisable (comme TikTok)
+    // Onglet Son : garder le son, couper le son, ou ajouter une musique réutilisable
     let lecteurSon = null;
     const arreterLecteur = () => { if (lecteurSon) { lecteurSon.pause(); lecteurSon = null; } };
     window.addEventListener('hashchange', arreterLecteur, {once: true});
@@ -4267,7 +4267,7 @@ function formVideo(msg) {
       const estVideo = etat.genre === 'video';
       outils.replaceChildren(...[
         estVideo ? puces([[true, 'Garder le son'], [false, 'Sans son']], etat.musique ? null : etat.son, v => { etat.son = v; }) : null,
-        h('p', {class: 'meta'}, estVideo ? 'Ou ajoutez une musique — et le son que vous gardez devient réutilisable par les autres, comme sur TikTok.' : 'Ajoutez une musique à vos photos, comme sur TikTok.'),
+        h('p', {class: 'meta'}, estVideo ? 'Ou ajoutez une musique — et le son que vous gardez devient réutilisable par les autres.' : 'Ajoutez une musique à vos photos.'),
         choisie, rech, liste].filter(Boolean));
       charger('');
     }
@@ -4340,7 +4340,7 @@ function formVideo(msg) {
     const fichier = new File([blob], 'makciss-video.' + (blob.type.includes('mp4') ? 'mp4' : 'webm'), {type: blob.type}), partage = !!(navigator.canShare && navigator.canShare({files: [fichier]})), F = moi.role === 'fondateur';
     zone.replaceChildren(h('div', {class: 'carte studio-fini', role: 'status'}, iconePro('ok'), h('h2', {}, F ? 'Votre vidéo est en ligne' : 'Votre vidéo est envoyée'), h('p', {}, F ? 'Tout le monde peut la voir sur MAKCISS TV.' : 'Elle est sur votre profil. Les autres la verront après vérification.'), fait.suite ? h('p', {class: 'meta'}, fait.suite) : null,
       h('a', {class: 'bouton bouton-plein studio-grand', href: '#tv/' + moi.id + '/' + fait.id}, 'Voir ma vidéo'),
-      h('button', {class: 'bouton bouton-ligne', type: 'button', onclick: async () => { if (!partage) return enregistrerFichier(blob); try { await navigator.share({files: [fichier], title: titre}); } catch (e) { if (e.name !== 'AbortError') enregistrerFichier(blob); } }}, iconePro(partage ? 'partage' : 'film'), partage ? 'Envoyer sur TikTok, WhatsApp…' : 'Enregistrer pour TikTok ou WhatsApp'),
+      h('button', {class: 'bouton bouton-ligne', type: 'button', onclick: async () => { if (!partage) return enregistrerFichier(blob); try { await navigator.share({files: [fichier], title: titre}); } catch (e) { if (e.name !== 'AbortError') enregistrerFichier(blob); } }}, iconePro(partage ? 'partage' : 'film'), partage ? 'Envoyer sur mes réseaux…' : 'Enregistrer pour mes réseaux'),
       h('button', {class: 'bouton bouton-ligne', type: 'button', onclick: () => zone.replaceWith(formVideo(msg))}, 'Publier une autre vidéo')));
   }
 
@@ -4499,7 +4499,7 @@ async function envoyerVideo(blob, titre, legende, produitId, etat, form, duo, mo
   if (e1) { etat.replaceChildren(alerte(erreurLisible(e1))); return null; }
   const {data: creee, error: e2} = await sb.from('videos').insert({auteur_id: moi.id, titre: titre.trim(), legende: legende.trim(), chemin, ...(moi.role === 'fondateur' ? {statut: 'publie'} : {}), ...(montage.musique ? {son_id: montage.musique.id, son_debut: montage.musique.debut || 0} : {}), ...(String(produitId || '').startsWith('p:') ? {partenaire_produit_id: produitId.slice(2)} : {produit_id: produitId})}).select('id').single();
   if (e2) { await sb.storage.from('videos').remove([chemin]); etat.replaceChildren(alerte(erreurLisible(e2))); return null; }
-  // Son original : le son gardé de cette vidéo devient réutilisable par les autres (comme sur TikTok)
+  // Son original : le son gardé de cette vidéo devient réutilisable par les autres
   if (creee && montage.genre === 'video' && !montage.musique && montage.son) {
     const {data: sonCree} = await sb.from('sons').insert({titre: 'Son original · ' + (moi.nom || 'Membre'), artiste: moi.nom || '', genre: 'original', video_origine_id: creee.id, auteur_id: moi.id, statut: moi.role === 'fondateur' ? 'publie' : 'en_verification'}).select('id').single();
     if (sonCree) await sb.from('videos').update({son_id: sonCree.id}).eq('id', creee.id);
@@ -5808,9 +5808,9 @@ function blocVideosIA() {
       try {
         const f = new File([await (await fetch(e.video)).blob()], 'makciss-' + nomVideoIA(e) + '.mp4', {type: 'video/mp4'});
         if (navigator.canShare && navigator.canShare({files: [f]})) await navigator.share({files: [f], text: texte.value});
-        else { await navigator.clipboard?.writeText(texte.value); const a = h('a', {href: e.video, download: f.name}); document.body.append(a); a.click(); a.remove(); msg.replaceChildren(alerte('Vidéo téléchargée et texte copié : collez-le sur TikTok, Instagram ou WhatsApp.', 'info')); }
+        else { await navigator.clipboard?.writeText(texte.value); const a = h('a', {href: e.video, download: f.name}); document.body.append(a); a.click(); a.remove(); msg.replaceChildren(alerte('Vidéo téléchargée et texte copié : collez-le sur vos réseaux.', 'info')); }
       } catch (x) { if (x.name !== 'AbortError') msg.replaceChildren(alerte(x.message || String(x))); }
-    }}, '📤 Partager (TikTok, WhatsApp…)');
+    }}, '📤 Partager');
     return h('article', {class: 'carte pile carte-video-ia'},
       h('div', {class: 'ligne'}, h('h3', {}, e.titre), h('span', {class: 'etat etat-service'}, ({journal: 'Journal', produit: 'Produit', maison: 'MAKCISS'}[e.type] || '') + ' · ' + String(e.langue || '').toUpperCase())),
       h('video', {src: e.video, poster: e.image, controls: true, playsinline: true, preload: 'none', class: 'video-ia'}),
@@ -5824,7 +5824,7 @@ function blocVideosIA() {
   }
   charger();
   return h('div', {class: 'pile'}, h('details', {class: 'explication'}, h('summary', {}, 'Comment ça marche ?'),
-    h('p', {}, 'Toutes les 2 heures, la fabrique prépare le journal du jour, une publicité pour chaque produit réellement en vente et nos propres publicités, en français et en espagnol, avec une voix créée par IA. Elles passent seules sur MAKCISS TV. Un produit retiré perd sa vidéo. Vous pouvez aussi les partager sur TikTok et WhatsApp.')), etat, zone);
+    h('p', {}, 'Toutes les 2 heures, la fabrique prépare le journal du jour, une publicité pour chaque produit réellement en vente et nos propres publicités, en français et en espagnol, avec une voix créée par IA. Elles passent seules sur MAKCISS TV. Un produit retiré perd sa vidéo. Vous pouvez aussi les partager sur vos réseaux.')), etat, zone);
 }
 
 // ---------- Chasseur de marques : la marque, le message prêt, la réponse, puis les produits ----------
@@ -6277,11 +6277,11 @@ const PAGES_PRIVE = [
     ['decider', 'Vos décisions', 'Ce que les membres envoient. Vous dites oui ou non.', ['Identités à contrôler', 'Entreprises à vérifier', 'Produits à valider', 'Publicités à valider', 'Vidéos MAKCISS TV à valider', 'Signalements', 'Comptes à effacer', 'Confiance des comptes', 'Comité : les agents décident']]]],
   ['Produits', 'boutique', [
     ['menu-produits', 'Produits', '', []],
-    ['mes-produits', 'Mes produits', 'Les produits de vos boutiques partenaires.', ['Ma vitrine TikTok sur le site', 'Produits CJ (vente sans stock)', 'Boutiques partenaires (vente sans stock)', 'Matériel confié : trouver l’acheteur']],
-    ['connexions', 'Mes sites', 'Tous les sites avec qui on travaille, au même endroit.', ['Centre des revenus (sans stock)', 'Mes réseaux : Facebook et Instagram', 'Mes plateformes']],
-    ['publications', 'Publier', 'Vos vidéos et annonces, prêtes à poster.', ['TikTok automatique', 'Vidéos et affiches de l’IA', 'Textes prêts à poster', 'Ventes et publicités']],
-    ['live', 'Mon LIVE TikTok', 'Un produit, un titre et le texte à dire.', []],
-    ['createurs-regles', 'Créateurs et règles', 'Les créateurs, la monétisation et les actualités.', ['Créateurs : produits et vidéos', 'Règles et monétisation', 'Actualités']]]],
+    ['mes-produits', 'Mes produits', 'Les produits de vos boutiques partenaires.', ['Produits CJ (vente sans stock)', 'Boutiques partenaires (vente sans stock)', 'Matériel confié : trouver l’acheteur']],
+    ['connexions', 'Mes sites', 'Tous les sites avec qui on travaille, au même endroit.', ['Centre des revenus (sans stock)', 'Mes réseaux : Facebook et Instagram', 'TikTok automatique', 'Ma vitrine TikTok sur le site', 'Mes plateformes', 'Règles et monétisation']],
+    ['publications', 'Publier', 'Vos vidéos et annonces, prêtes à poster.', ['Vidéos et affiches de l’IA', 'Textes prêts à poster', 'Ventes et publicités']],
+    ['live', 'Mon LIVE', 'Un produit, un titre et le texte à dire.', []],
+    ['createurs-regles', 'Créateurs et actualités', 'Les créateurs et les actualités.', ['Créateurs : produits et vidéos', 'Actualités']]]],
   ['Clients', 'accord', [
     ['menu-clients', 'Clients', '', []],
     ['mes-clients', 'Mes clients', 'Numéros, adresses, notes, et ce que chacun doit.', []],
@@ -6315,7 +6315,7 @@ const MOTS_RUBRIQUES = {'Bouclier contre les attaques': 'sécurité pirate attaq
   'Envois et budget de l’IA': 'email mail coût', 'Sauvegarde de mon compte': 'télécharger données copie', 'Comptes à effacer': 'supprimer suppression', 'Identités à contrôler': 'passeport pièce selfie', 'D’où vient l’argent (pour la banque)': 'justificatif relevé', 'Ventes et publicités': 'réservation annonce whatsapp', 'Journal des actions sensibles': 'historique sécurité'};
 const NOM_COURT = {'Vue d’ensemble du marché': 'Vue d’ensemble', 'Vers le premier revenu': 'Premier revenu', 'À refaire chaque jour': 'Chaque jour', 'Porte des revenus': 'Sources de revenus', 'Tableau du marché': 'Classement', 'Mission 1020 ventes': 'Objectif de ventes',
   'Identités à contrôler': 'Identités', 'Entreprises à vérifier': 'Entreprises', 'Produits à valider': 'Produits', 'Publicités à valider': 'Publicités', 'Vidéos MAKCISS TV à valider': 'Vidéos', 'Comité : les agents décident': 'Avis des agents',
-  'Ma vitrine TikTok sur le site': 'Vitrine TikTok', 'Produits CJ (vente sans stock)': 'CJ Dropshipping', 'Boutiques partenaires (vente sans stock)': 'Boutiques partenaires', 'Matériel confié : trouver l’acheteur': 'Matériel confié', 'Centre des revenus (sans stock)': 'Awin et programmes', 'Mes réseaux : Facebook et Instagram': 'Facebook et Instagram',
+  'Ma vitrine TikTok sur le site': 'Vitrine vidéo', 'TikTok automatique': 'Vidéos automatiques', 'Produits CJ (vente sans stock)': 'CJ Dropshipping', 'Boutiques partenaires (vente sans stock)': 'Boutiques partenaires', 'Matériel confié : trouver l’acheteur': 'Matériel confié', 'Centre des revenus (sans stock)': 'Awin et programmes', 'Mes réseaux : Facebook et Instagram': 'Facebook et Instagram',
   'Vidéos et affiches de l’IA': 'Vidéos et affiches', 'Créateurs : produits et vidéos': 'Créateurs', 'Règles et monétisation': 'Règles', 'Affaires du Négociateur': 'Négociations', 'Recherches des acheteurs': 'Demandes d’achat', 'Ce que les gens cherchent': 'Recherches sur le site',
   'Prospection : commerces et livraison': 'Entreprises à contacter', 'Ma tournée des commerces': 'Ma tournée', 'Ambassadeurs (qui fait venir du monde)': 'Ambassadeurs', 'Assistance : questions des membres': 'Assistance', 'Caisse : tout ce qui passe': 'Caisse', 'Argent': 'IBAN et commissions', 'Carte, Apple Pay et Google Pay': 'Carte et Apple Pay', 'D’où vient l’argent (pour la banque)': 'Papiers pour la banque',
   'Mes 1000 agents': 'Tous les agents', 'Résultats des agents': 'Résultats', 'Missions des agents aujourd’hui': 'Missions du jour', 'L’équipe au travail': 'Travail en cours', 'La chaîne des agents': 'Chaîne de travail', 'Radars, Académie, Exécution': 'Occasions trouvées', 'Agents': 'État des agents', 'Alertes des agents': 'Alertes', 'Gardien : sécurité des commandes': 'Sécurité des commandes', 'Journal des actions sensibles': 'Historique', 'Sauvegarde de mon compte': 'Sauvegarde', 'Envois et budget de l’IA': 'Envois et budget', 'IA générative': 'Intelligence artificielle', 'Atelier de construction': 'Atelier'};
@@ -6377,12 +6377,14 @@ const METIERS_AGENTS = [
   ['Vendeurs et fournisseurs', 'usine', 'Trouve ceux qui peuvent vendre ou fabriquer', /^(Chasseur|Prospecteur|Chercheur|Analyste d’entreprises|Agent Tournée)/],
   ['Produits', 'colis', 'Choisit, contrôle et met en vente les produits', /^(Sélectionneur|Agent (CJ|Juge|Publieur|Affiliation|Contrôleur Partenaires|Fiches|Vitrines))/],
   ['Rédaction', 'stylo', 'Écrit les fiches, les annonces et les actualités', /^(Rédacteur|Journaliste|Annonceur|Agent Publicitaire)/],
-  ['Réseaux et vidéos', 'film', 'Publie sur les réseaux et les moteurs de recherche', /^Agent (Diffuseur|TikTok|Vitrine TikTok|Créateurs|Indexeur)/],
+  ['Réseaux et vidéos', 'film', 'Publie sur les réseaux et les moteurs de recherche', /^Agent (Diffuseur|TikTok|vidéo|Vitrine (TikTok|vidéo)|Créateurs|Indexeur)/],
   ['Négociation', 'accord', 'Propose, relance et suit les accords', /^(Négociateur|Envoyeur|Facteur|Suivi des accords|Stratège)/],
   ['Commandes', 'sac', 'Suit chaque commande jusqu’au client', /^(Suivi$|Agent (Caissier|Panier|Paiements))/],
   ['Finances', 'carte', 'Compte l’argent gagné et dépensé', /^(Trésorier|Directeur financier|Comptable)/],
   ['Sécurité', 'bouclier', 'Surveille les comptes, les avis et les chiffres', /^(Agent Bouclier|Vérificateur|Contrôleur|Sentinelle|Auditeur|Traceur|Gouverneur|Agent (Contrôleur|Gardien|Détecteur|Comité))/],
   ['Direction', 'immeuble', 'Donne le travail et vérifie qu’il est fait', /./]];
+// Le nom d'un réseau ne se montre que dans « Mes sites » : ailleurs, l'agent dit « vidéo »
+const sansNomReseau = d => d == null ? d : JSON.parse(JSON.stringify(d).replace(/TikTok/g, 'vidéo'));
 const metierDe = nom => METIERS_AGENTS.find(m => m[3].test(nom))[0];
 // Tableau de contrôle : toute l'entreprise sur un seul écran. Chaque chiffre est lu dans la base ; ce qui ne répond pas est dit « pas lu ».
 const CLASSE_DU_METIER = {'Mémoire des revenus': [11], Connaissance: [12], Innovation: [7, 10], 'Développement': [13], 'Marchés': [14], Acheteurs: [8], 'Vendeurs et fournisseurs': [5], Produits: [4, 6], 'Rédaction': [3], 'Réseaux et vidéos': [9], 'Négociation': [15], Commandes: [1], Finances: [2], 'Sécurité': [16], Direction: [17]};
@@ -6469,7 +6471,7 @@ function tableauControle(z, aller) {
   }
   async function charger() {
     if (occupe) return; occupe = true; frais.disabled = true;
-    const [Q, L, m, T, F, C, E, B, A, P, G, portes, acad, mem, conn, v, part] = await Promise.all([lire(sb.rpc('equipe_fondateur')), lire(sb.rpc('equipe_salon')), lire(sb.rpc('membres_surveillance')), lire(sb.rpc('tableau_fondateur')), lire(sb.rpc('finances_fondateur')), lire(sb.rpc('centre_controle', {p_onglet: 'compteurs'})), lire(sb.rpc('ecole_tableau')), lire(sb.rpc('bouclier_tableau')), lire(sb.from('prive_agents').select('nom, statut, resultat, dernier_passage')), lire(sb.from('prive_postes').select('nom, mission, frequence')), lire(sb.rpc('organisation_fondateur')),
+    const [Q, L, m, T, F, C, E, B, A, P, G, portes, acad, mem, conn, v, part] = await Promise.all([lire(sb.rpc('equipe_fondateur')), lire(sb.rpc('equipe_salon')), lire(sb.rpc('membres_surveillance')), lire(sb.rpc('tableau_fondateur')), lire(sb.rpc('finances_fondateur')), lire(sb.rpc('centre_controle', {p_onglet: 'compteurs'})), lire(sb.rpc('ecole_tableau')), lire(sb.rpc('bouclier_tableau')), lire(sb.from('prive_agents').select('nom, statut, resultat, dernier_passage')).then(sansNomReseau), lire(sb.from('prive_postes').select('nom, mission, frequence')).then(sansNomReseau), lire(sb.rpc('organisation_fondateur')),
       lire(sb.rpc('portes_fondateur')), lire(sb.from('prive_academie').select('titre, theme, cree_le').order('cree_le', {ascending: false}).limit(1000)), lire(sb.from('memoire_revenus').select('libelle, verdict').limit(1000)), etatConnexions().then(x => x.liste, () => null), sb.from('videos').select('id', {count: 'exact', head: true}).eq('statut', 'publie').then(r => r.error ? null : r.count, () => null), sb.from('produits_partenaires').select('id', {count: 'exact', head: true}).eq('statut', 'publie').then(r => r.count, () => null)]);
     D = {Q, L, membres: m, T, F, C, E, B, A, P, G: G && G.compte ? G : null, portes, arret: G ? !!G.arret : undefined, acad, mem, conn, videos: v, part};
     dessiner(); heure.textContent = 'Mis à jour à ' + new Date().toLocaleTimeString(LOC, {hour: '2-digit', minute: '2-digit'}); occupe = false; frais.disabled = false;
@@ -6632,7 +6634,7 @@ function blocAgentsEtat(z, aller) {
     grille.replaceChildren(...(l.length ? l.map(a => { const E = ETATS_AGENTS[a.etat]; return h('article', {class: 'ge-agent ' + E[2]}, h('header', {}, h('span', {class: 'sect-ico'}, iconePro(icoMetier(a.metier))), h('span', {class: 'tc-texte'}, h('strong', {}, a.nom), h('span', {class: 'meta'}, a.metier)), etatGe(E[2], a.etat === 'arrete' ? 'Arrêté' : E[0], E[1])),
       h('p', {}, a.retard ? 'Il aurait dû passer. Le Réparateur le relance.' : texteAgent(a.resultat || a.mission || 'Pas encore de résultat', 150)), h('footer', {}, h('span', {class: 'meta'}, quand(a.passage) + (a.frequence ? ' · ' + a.frequence : '')), D.arret ? null : a.pause ? boutonGe(a.etat === 'arrete' ? 'ok' : 'cadenas', a.etat === 'arrete' ? 'Reprendre' : 'Pause', e => agir(a, a.etat !== 'arrete', e.currentTarget)) : null)); }) : [h('p', {class: 'tc-vide'}, 'Aucun agent avec ce choix.')]));
     maitre.replaceChildren(h('div', {class: 'tc-regle'}, h('span', {class: 'sect-ico'}, iconePro('robot')), h('span', {class: 'tc-texte'}, h('strong', {}, D.arret ? 'Les agents sont à l’arrêt' : 'Les agents travaillent'), h('span', {class: 'meta'}, 'Arrêter tout demande votre mot de passe. La sécurité et les paiements ne s’arrêtent jamais.')), h('button', {type: 'button', class: 'porte', role: 'switch', 'aria-checked': String(!D.arret), 'aria-label': 'Tous les agents', onclick: () => tous(D.arret)}, h('span', {}, D.arret ? 'À l’arrêt' : 'En marche'), h('i', {'aria-hidden': 'true'})))); };
-  async function charger() { if (occupe) return; occupe = true; frais.disabled = true; const {data, error} = await sb.rpc('agents_tableau'); occupe = false; frais.disabled = false; if (error || !data) return dire.replaceChildren(alerte(error ? erreurLisible(error) : 'Les agents ne se chargent pas. Touchez Actualiser.')); D = data; montrer(); heure.textContent = 'Mis à jour à ' + new Date().toLocaleTimeString(LOC, {hour: '2-digit', minute: '2-digit'}); }
+  async function charger() { if (occupe) return; occupe = true; frais.disabled = true; const {data, error} = await sb.rpc('agents_tableau'); occupe = false; frais.disabled = false; if (error || !data) return dire.replaceChildren(alerte(error ? erreurLisible(error) : 'Les agents ne se chargent pas. Touchez Actualiser.')); D = sansNomReseau(data); montrer(); heure.textContent = 'Mis à jour à ' + new Date().toLocaleTimeString(LOC, {hour: '2-digit', minute: '2-digit'}); }
   z.replaceChildren(h('div', {class: 'tc-tete'}, h('span', {class: 'tc-direct'}, 'Lecture chaque minute'), heure, frais), dire, maitre, tuiles, h('div', {class: 'ge-outils'}, cherche, choix), grille,
     h('div', {class: 'ge-actes'}, boutonGe('liste', 'Les 1000 agents par service', () => aller('Mes 1000 agents')), boutonGe('livre', 'École des agents', () => aller('École des agents')), boutonGe('billet', 'Leurs résultats', () => aller('Résultats des agents'))));
   charger(); const tour = setInterval(() => { if (!z.isConnected) return clearInterval(tour); if (!document.hidden && z.offsetParent && document.activeElement !== cherche && !document.querySelector('dialog[open]')) charger(); }, 60000);
@@ -6669,7 +6671,7 @@ function blocPilotage(z) {
 // Chaque action passe par les mêmes commandes que les boutons, avec les mêmes contrôles de la base. Ce qui se défait d'un geste part seul ; le reste attend « Faire ».
 const AUTO_PILOTE = ['agent_pause', 'agent_reprendre', 'reseaux_automatiques', 'tiktok_automatique', 'client_ajouter', 'publier', 'moteur'];
 const SUGGESTIONS_LIBRES = [['stylo', 'Écris une page web pour présenter un produit'], ['boussole', 'Comment trouver mes trois premiers clients ?'], ['courrier', 'Écris un message pour convaincre un fournisseur'], ['globe', 'Traduis en espagnol'], ['engrenage', 'Corrige ce code'], ['livre', 'Explique-moi simplement comment marche une facture']];
-const SUGGESTIONS_PILOTE = [['loupe', 'Trouve un vrai problème à résoudre et quoi vendre'], ['graphique', 'Fais-moi le point de la journée'], ['robot', 'Quels agents ont un problème ?'], ['billet', 'Où en sont les ventes ?'], ['porte-voix', 'Mets les publications Facebook et Instagram en pause'], ['personne', 'Note un nouveau client'], ['film', 'Publie une vidéo maintenant sur TikTok'], ['loupe', 'Cherche sur internet'], ['engrenage', 'Je veux modifier quelque chose dans l’application']];
+const SUGGESTIONS_PILOTE = [['loupe', 'Trouve un vrai problème à résoudre et quoi vendre'], ['graphique', 'Fais-moi le point de la journée'], ['robot', 'Quels agents ont un problème ?'], ['billet', 'Où en sont les ventes ?'], ['porte-voix', 'Mets les publications Facebook et Instagram en pause'], ['personne', 'Note un nouveau client'], ['film', 'Publie une vidéo maintenant'], ['loupe', 'Cherche sur internet'], ['engrenage', 'Je veux modifier quelque chose dans l’application']];
 async function trouverPilote(quoi, nom) {
   const {data, error} = await sb.rpc('pilote_chercher', {p_quoi: quoi, p_mot: nom}); if (error) throw error; const l = data || [], n = platGe(nom), juste = l.filter(x => platGe(x.nom) === n), un = juste.length === 1 ? juste[0] : l.length === 1 ? l[0] : null;
   if (un) return un; throw new Error(l.length ? 'Plusieurs noms ressemblent : ' + l.slice(0, 5).map(x => x.nom).join(', ') + '. Écrivez le nom complet.' : 'Je ne trouve pas « ' + nom + ' ».');
@@ -6885,7 +6887,7 @@ function blocMoteur(z) {
   addEventListener('mk-moteur', function ecoute() { if (!z.isConnected) return removeEventListener('mk-moteur', ecoute); recevoir(); }); charger(); recevoir();
 }
 
-// ---------- Mon LIVE TikTok : un seul vrai produit, un titre court et le texte à dire. Rien n'est envoyé ni publié ----------
+// ---------- Mon LIVE : un seul vrai produit, un titre court et le texte à dire. Rien n'est envoyé ni publié ----------
 const LIVE_TEXTES = {
   fr: (n, p) => ({titre: (p + ' : ' + n), etapes: [['Bonjour', 'Bonjour à tous ! Aujourd’hui, je vous montre un seul produit : ' + n + '. Dites-moi en commentaire de quelle ville vous regardez.'], ['Montrer', 'Regardez bien. (Montrez le produit ou sa photo de près. Dites seulement ce que vous voyez.)'], ['Le prix', 'Le prix vu sur le site est de ' + p + '. Le prix final est toujours celui du vendeur.'], ['Où le trouver', 'Allez sur makcisscapital point com et cherchez : ' + n + '.'], ['La question', 'Vous l’achèteriez pour vous, ou pour offrir ? Écrivez « moi » ou « cadeau ».'], ['Être honnête', 'Je peux recevoir une commission si vous achetez. Cela ne change pas votre prix.']]}),
   es: (n, p) => ({titre: (p + ': ' + n), etapes: [['Hola', '¡Hola a todos! Hoy os enseño un solo producto: ' + n + '. Decidme en los comentarios desde qué ciudad me veis.'], ['Enseñar', 'Mirad bien. (Enseña el producto o su foto de cerca. Di solo lo que ves.)'], ['El precio', 'El precio visto en la web es de ' + p + '. El precio final es siempre el del vendedor.'], ['Dónde encontrarlo', 'Entrad en makcisscapital punto com y buscad: ' + n + '.'], ['La pregunta', '¿Lo compraríais para vosotros o para regalar? Escribid «yo» o «regalo».'], ['Ser honesto', 'Puedo recibir una comisión si compráis. No cambia vuestro precio.']]})
@@ -7027,7 +7029,7 @@ async function vuePrive(cible) {
     const FILTRES = [['Tous', () => true], ['Cliqués', p => p.clics > 0], ['Lien à donner', p => p.tiktok && !p.direct], ['Autres boutiques', p => !p.tiktok]]; let choix = 0, entier = false;
     const dessiner = () => { const g = tous.filter(FILTRES[choix][1]), vus = entier ? g : g.slice(0, 12);
       z.replaceChildren(...[h('div', {class: 'filtres-prive'}, FILTRES.map((f, i) => h('button', {type: 'button', 'aria-pressed': String(i === choix), onclick: () => { choix = i; entier = false; dessiner(); }}, f[0] + ' (' + tous.filter(f[1]).length + ')'))),
-        g.length ? h('div', {class: 'liste-prive'}, vus.map(p => h('div', {class: 'ligne-prive'}, p.image ? h('img', {src: p.image, alt: '', loading: 'lazy'}) : h('span', {class: 'sect-ico'}, iconePro('sac')), h('span', {class: 'ligne-prive-texte'}, h('strong', {}, p.titre), h('span', {class: 'meta'}, [p.tiktok ? 'TikTok' : p.partenaire_nom, p.clics ? p.clics + ' clic' + (p.clics > 1 ? 's' : '') + ' en 30 jours' : null, p.stock != null ? Number(p.stock).toLocaleString(LOC) + ' en stock' : null].filter(Boolean).join(' · '))),
+        g.length ? h('div', {class: 'liste-prive'}, vus.map(p => h('div', {class: 'ligne-prive'}, p.image ? h('img', {src: p.image, alt: '', loading: 'lazy'}) : h('span', {class: 'sect-ico'}, iconePro('sac')), h('span', {class: 'ligne-prive-texte'}, h('strong', {}, p.titre), h('span', {class: 'meta'}, [p.tiktok ? 'Ma vitrine vidéo' : p.partenaire_nom, p.clics ? p.clics + ' clic' + (p.clics > 1 ? 's' : '') + ' en 30 jours' : null, p.stock != null ? Number(p.stock).toLocaleString(LOC) + ' en stock' : null].filter(Boolean).join(' · '))),
           p.prix ? h('span', {class: 'prix-prive'}, h('strong', {}, argent(p.prix, p.devise || 'EUR')), h('span', {class: 'meta'}, p.commission != null ? 'estimé ' + argent(p.commission, 'EUR') : '')) : null))) : h('p', {class: 'meta'}, 'Aucun produit ici.'),
         g.length > vus.length ? h('button', {type: 'button', class: 'bouton bouton-ligne', onclick: () => { entier = true; dessiner(); }}, 'Voir les ' + g.length + ' produits') : null].filter(Boolean)); };
     dessiner(); };
@@ -7102,7 +7104,7 @@ async function vuePrive(cible) {
   const pilotage = h('div', {class: 'tc-tuiles ge-trois'}), groupeAccueil = (nom, l) => h('section', {class: 'groupe-reglages'}, h('h2', {class: 'titre-liste-prive'}, nom), h('div', {class: 'liste-prive'}, l));
   const fixes = {aujourdhui: () => { blocPilotage(pilotage); return [h('a', {class: 'tc-entree', href: '#prive/mon-ia'}, iconePro('etincelle'), h('span', {}, h('strong', {}, 'Le Directeur'), h('span', {}, 'Posez une question ou donnez un ordre')), h('span', {class: 'chevron', 'aria-hidden': 'true'}, '›')), h('a', {class: 'tc-entree', href: '#prive/moteur'}, iconePro('loupe'), h('span', {}, h('strong', {}, 'Moteur de revenus'), h('span', {}, 'De vrais problèmes, et quoi vendre pour les résoudre')), h('span', {class: 'chevron', 'aria-hidden': 'true'}, '›')), h('h2', {class: 'titre-liste-prive'}, 'Mes outils'), tuilesOutils(['personne', 'Mes clients', 'Notes, et qui me doit', '#prive/mes-clients']), pilotage, prochaine, h('div', {class: 'ge-deux'},
       groupeAccueil('À faire', [lignePrive('ok', 'Vos décisions', 'Identités, produits et vidéos à valider', bout(), {href: '#prive/decider', 'data-k': 'decider'}), lignePrive('bouee', 'Questions des membres', 'Ils attendent votre réponse', bout(), {href: ancreRubrique('Assistance : questions des membres'), 'data-k': 'questions'}), lignePrive('appel', 'Mes appels', 'La prochaine entreprise à appeler, et quoi dire', null, {href: ancreRubrique('Mes appels')}), lignePrive('accord', 'Négociations', 'Messages à valider avant envoi', bout(), {href: ancreRubrique('Affaires du Négociateur'), 'data-k': 'acheteurs'}), lignePrive('courrier', 'Entreprises à contacter', 'Prêtes, il manque votre oui', bout(), {href: ancreRubrique('Prospection : commerces et livraison'), 'data-k': 'vendeurs'})]),
-      groupeAccueil('Diriger', [lignePrive('barres', 'Ce qui bouge', 'Ce qui monte et ce qui baisse, en direct', undefined, {href: '#prive/direct'}), lignePrive('lien', 'Mes sites', 'Awin, TikTok, GitHub… au même endroit', undefined, {href: '#prive/connexions'}), lignePrive('bouclier', 'Membres', 'Voir, limiter ou désactiver un compte', undefined, {href: '#prive/membres'}), lignePrive('robot', 'État des agents', 'Qui travaille, qui a un problème', undefined, {href: '#prive/les-agents'}), lignePrive('ecran', 'Tableau de contrôle', 'Toute l’entreprise sur un seul écran', undefined, {href: '#prive/controle'}), lignePrive('palette', 'Couleurs et message', 'Changer le site moi-même', undefined, {href: '#prive/apparence'})]))]; },
+      groupeAccueil('Diriger', [lignePrive('barres', 'Ce qui bouge', 'Ce qui monte et ce qui baisse, en direct', undefined, {href: '#prive/direct'}), lignePrive('lien', 'Mes sites', 'Tous vos sites au même endroit', undefined, {href: '#prive/connexions'}), lignePrive('bouclier', 'Membres', 'Voir, limiter ou désactiver un compte', undefined, {href: '#prive/membres'}), lignePrive('robot', 'État des agents', 'Qui travaille, qui a un problème', undefined, {href: '#prive/les-agents'}), lignePrive('ecran', 'Tableau de contrôle', 'Toute l’entreprise sur un seul écran', undefined, {href: '#prive/controle'}), lignePrive('palette', 'Couleurs et message', 'Changer le site moi-même', undefined, {href: '#prive/apparence'})]))]; },
     decider: () => [autresGestes, aFaire, blocDossiers(t => allerSection(t)), blocPush(), h('h2', {class: 'titre-liste-prive'}, 'Demandes des membres')]};
   // La page d'un menu : des groupes de lignes, une ligne par rubrique
   const groupes = menu => toutesPagesPrive().filter(p => p.menu === menu).slice(1).map(p => h('section', {class: 'groupe-reglages'}, h('h2', {class: 'titre-liste-prive'}, p.nom), h('div', {class: 'liste-prive'},
@@ -7366,16 +7368,16 @@ async function vuePrive(cible) {
         b.produit && b.produit.photos[0] ? h('a', {class: 'bouton bouton-petit', href: photoPublique(b.produit.photos[0]), target: '_blank', rel: 'noopener'}, 'Photo') : null,
         h('button', {class: 'bouton bouton-petit', onclick: async () => { await sb.from('prive_brouillons_pub').update({statut: 'publie'}).eq('id', b.id); chargerBrouillons(); }}, 'Je l’ai posté'),
         h('button', {class: 'bouton bouton-petit bouton-danger', onclick: async () => { await sb.from('prive_brouillons_pub').update({statut: 'ignore'}).eq('id', b.id); chargerBrouillons(); }}, 'Ignorer')))) :
-      [vide('Rien à poster pour le moment', 'Dès qu’un produit est publié, l’agent Annonceur prépare ici ses textes pour TikTok, Instagram, Facebook et WhatsApp.')]));
+      [vide('Rien à poster pour le moment', 'Dès qu’un produit est publié, l’agent Annonceur prépare ici ses textes pour vos réseaux.')]));
   }
   chargerBrouillons();
 
   // Agents : postes, état et clés
   async function chargerAgents() {
     const [{data: ags}, {data: cles}, {data: postes}] = await Promise.all([
-      sb.from('prive_agents').select('*').order('nom'),
+      sb.from('prive_agents').select('*').order('nom').then(r => ({...r, data: sansNomReseau(r.data)})),
       sb.from('prive_cles_agents').select('*').order('cree_le', {ascending: false}),
-      sb.from('prive_postes').select('*').order('ordre')]);
+      sb.from('prive_postes').select('*').order('ordre').then(r => ({...r, data: sansNomReseau(r.data)}))]);
     const etat = Object.fromEntries((ags || []).map(a => [a.nom, a]));
     const zoneCle = h('div'), MISSIONS = {radar: 'Radar des achats', actualites: 'Actualités', academie: 'Académie'};
     const zoneMissions = h('div', {class: 'actions', role: 'group', 'aria-label': 'Missions permises à la clé'}, ...Object.entries(MISSIONS).map(([k, t]) => h('label', {}, h('input', {type: 'checkbox', value: k}), ' ' + t)));
@@ -7650,7 +7652,7 @@ function rubriquesRegl() {
   if (F) R.push({cle: 'administration', ico: 'couronne', nom: 'Administration', phrase: 'Réservé au fondateur', groupes: [
     ['Diriger', l('ecran', 'Tableau de contrôle', 'Membres, agents et sécurité', '#prive/controle', 'chiffres'), l('valide', 'Vos décisions', 'Ce que les membres envoient', '#prive/decider', 'valider produits identités'), l('film', 'Contrôle de la TV', 'Vidéos et commentaires', '#profil/controle', 'cacher vidéo')],
     ['Membres et agents', l('personne', 'Comptes des membres', 'Points, suspension', ancreRubrique('Surveillance des membres'), 'suspendre'), l('robot', 'Les agents', 'Leur état et l’arrêt d’urgence', '#prive/les-agents', 'robot ia'), l('oeil', 'Aperçu des espaces', 'Voir l’application comme chaque métier', '#apercu', 'vendeur acheteur livreur')],
-    ['Système', l('lien', 'Mes sites', 'Awin, TikTok, GitHub… au même endroit', '#prive/connexions', 'tiktok facebook instagram awin'), l('etincelle', 'Envois et budget de l’IA', 'Emails et dépenses', ancreRubrique('Envois et budget de l’IA')), l('disquette', 'Sauvegarde', 'Télécharger toutes les données', ancreRubrique('Sauvegarde de mon compte'), 'copie'), l('liste', 'Historique', 'Les actions sensibles', ancreRubrique('Journal des actions sensibles'), 'journal')]]});
+    ['Système', l('lien', 'Mes sites', 'Tous vos sites au même endroit', '#prive/connexions', 'tiktok facebook instagram awin'), l('etincelle', 'Envois et budget de l’IA', 'Emails et dépenses', ancreRubrique('Envois et budget de l’IA')), l('disquette', 'Sauvegarde', 'Télécharger toutes les données', ancreRubrique('Sauvegarde de mon compte'), 'copie'), l('liste', 'Historique', 'Les actions sensibles', ancreRubrique('Journal des actions sensibles'), 'journal')]]});
   R.forEach(r => { r.href = '#profil/' + r.cle; if (r.groupes) r.groupes = r.groupes.map(([t, ...x]) => [t, ...x.filter(Boolean)]).filter(x => x.length > 1); });
   return R;
 }

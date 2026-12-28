@@ -117,7 +117,7 @@
 
 
   // ---------- Le son de MAKCISS TV : rap, drill, amapiano, afro, chansons d'amour d'artistes d'aujourd'hui ----------
-  // Chaque carte a son propre titre. Comme sur TikTok web, le navigateur exige UN premier toucher de l'écran :
+  // Chaque carte a son propre titre. Le navigateur exige UN premier toucher de l'écran :
   // dès ce premier toucher (n'importe où), la musique démarre puis change toute seule à chaque carte.
   var MUSICALES = {vitrine: 1, produit: 1, pub: 1, maison: 1, commerce: 1, opportunites: 1, achat: 1, devises: 1};
   var SILENCE = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
@@ -228,7 +228,7 @@
     function premierGeste(e) { if (e.target && e.target.closest && e.target.closest('.tv-musique')) return; if (voulu && !debloque) debloquer(); }
     // Sur téléphone, seuls « touchend » (fin du toucher) et « click » autorisent le son — pas « pointerdown ».
     ['touchend', 'click', 'keydown'].forEach(function (t) { document.addEventListener(t, premierGeste, {capture: true, passive: true}); });
-    // Comme TikTok : la carte la plus visible joue, seule. Tout le reste s'arrête, image et son
+    // La carte la plus visible joue, seule. Tout le reste s'arrête, image et son
     var parts = new Map();
     function activer(c) {
       if (c === visible) return; visible = c;

@@ -207,7 +207,7 @@ def page(fichier, titre, description, corps):
           <li><a href="vendre.html">Vendre</a></li>
           <li><a href="materiel.html">Trouver un acheteur</a></li>
           <li><a href="je-cherche.html">Je cherche un produit</a></li>
-          <li><a href="vu-sur-tiktok.html">Vu sur TikTok</a></li>
+          <li><a href="vu-en-video.html">Vu en vidéo</a></li>
           <li><a href="radar-vip.html">Radar des achats publics</a></li>
           <li><a href="app.html">Espace membres</a></li>
           <li><a href="petit-commerce.html">Petit commerce</a></li>
@@ -238,7 +238,7 @@ def page(fichier, titre, description, corps):
     </div>
   </div>
 </footer>
-{'<script src="' + A("config.js") + '" defer></script><script src="assets/vendor/supabase-2.120.1.js" defer></script><script src="' + A("exemples.js") + '" defer></script>' if fichier in ("catalogue.html", "index.html", "partenaires.html", "produit.html", "reservation.html", "boutique.html", "tv.html", "vendre.html", "desinscription.html", "materiel.html", "outils.html", "accord.html", "je-cherche.html", "radar-vip.html", "dette.html", "vu-sur-tiktok.html") else ""}
+{'<script src="' + A("config.js") + '" defer></script><script src="assets/vendor/supabase-2.120.1.js" defer></script><script src="' + A("exemples.js") + '" defer></script>' if fichier in ("catalogue.html", "index.html", "partenaires.html", "produit.html", "reservation.html", "boutique.html", "tv.html", "vendre.html", "desinscription.html", "materiel.html", "outils.html", "accord.html", "je-cherche.html", "radar-vip.html", "dette.html", "vu-en-video.html") else ""}
 {'<script src="' + A("rayons.js") + '" defer></script>' if fichier in ("catalogue.html", "index.html") else ""}
 <script src="{A("apparence.js")}" defer></script>
 <script src="{A("langues.js")}" defer></script>
@@ -279,7 +279,7 @@ BRANCHES = [
     ("vendeurs", "Vendeurs partenaires", "Publiez vos produits avec photos. Après vérification, ils apparaissent dans le catalogue de l’application.", "service", "Dans l’application", "app.html", "Créer un compte vendeur"),
     ("radar", "Radar des besoins", "Nos agents repèrent chaque jour, dans le monde entier, ceux qui cherchent à acheter. Un outil interne au service de nos partenaires.", "service", "En service", "vendre.html", "Devenir partenaire"),
     ("affiliation", "Sélection affiliée", "Des produits choisis chez des marchands reconnus. Les liens d’affiliation seront toujours signalés.", "construction", "En préparation", "marche.html#selection", "En savoir plus"),
-    ("publicite", "Publicité des produits", "Des vidéos et des textes pour TikTok, Instagram, YouTube et Pinterest, validés avant chaque publication.", "construction", "En préparation", "marche.html#publicite", "En savoir plus"),
+    ("publicite", "Publicité des produits", "Des vidéos et des textes pour les réseaux, validés avant chaque publication.", "construction", "En préparation", "marche.html#publicite", "En savoir plus"),
     ("actualites", "Messagerie et appels", "Discutez avec le vendeur, envoyez photos, documents et messages vocaux, appelez depuis l’application.", "service", "Dans l’application", "app.html", "Ouvrir l’application"),
     ("studio", "Studio jeunesse", "Des séries animées originales pour les enfants, publiées à heure fixe chaque semaine.", "reserve", "Prochainement", "marche.html#studio", "En savoir plus"),
 ]
@@ -338,7 +338,7 @@ def etapes_achat():
     """Comment acheter : le vrai chemin du moment. Chez un partenaire par défaut ; la réservation apparaît quand un vendeur MAKCISS a un produit en vente."""
     return f"""    <ol class="etapes-pro" data-parcours-achat="partenaire">
       <li><span class="etape-num">1</span>{pro("loupe", 30)}<strong>Choisissez</strong><span>Regardez les produits et leur prix.</span></li>
-      <li><span class="etape-num">2</span>{pro("boutique", 30)}<strong>Ouvrez la boutique</strong><span>Le bouton vous mène chez le vendeur, par exemple sur TikTok Shop.</span></li>
+      <li><span class="etape-num">2</span>{pro("boutique", 30)}<strong>Ouvrez la boutique</strong><span>Le bouton vous mène chez le vendeur.</span></li>
       <li><span class="etape-num">3</span>{pro("camion", 30)}<strong>Payez et recevez</strong><span>Vous payez sur le site du vendeur. Il livre le colis et répond pour les retours.</span></li>
     </ol>
     <div data-parcours-achat="reserver" hidden>
@@ -381,8 +381,8 @@ f"""<section class="heros heros-marche heros-sobre heros-pro">
   </div>
 </section>
 
-<section class="vt-accueil"><div class="contenu"><h2>Vous venez de TikTok ?</h2>
-  <form class="vt-numero" action="vu-sur-tiktok.html" method="get"><label for="vt-a">Numéro vu dans la vidéo</label>
+<section class="vt-accueil"><div class="contenu"><h2>Vous avez vu une vidéo ?</h2>
+  <form class="vt-numero" action="vu-en-video.html" method="get"><label for="vt-a">Numéro vu dans la vidéo</label>
     <div><input id="vt-a" name="n" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" required placeholder="02"><button class="bouton bouton-plein" type="submit">Ouvrir</button></div></form>
 </div></section>
 
@@ -743,19 +743,19 @@ f"""{tete("Dites ce que vous cherchez", "Nos agents cherchent pour vous. Gratuit
   </form>
 </div></section>""")
 
-# ---------- Vu sur TikTok : le visiteur tape le numéro vu dans la vidéo ----------
+# ---------- Vu en vidéo : le visiteur tape le numéro vu dans la vidéo ----------
 def form_numero(ident):
-    return f"""<form class="vt-numero" action="vu-sur-tiktok.html" method="get">
+    return f"""<form class="vt-numero" action="vu-en-video.html" method="get">
       <label for="{ident}">Numéro vu dans la vidéo</label>
       <div><input id="{ident}" name="n" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" required placeholder="02"><button class="bouton bouton-plein" type="submit">Ouvrir</button></div>
       <p role="status">Le numéro est à la fin de la vidéo.</p>
     </form>"""
 
 
-PAGES["vu-sur-tiktok.html"] = ("Vu sur TikTok — MAKCISS CAPITAL",
+PAGES["vu-en-video.html"] = ("Vu en vidéo — MAKCISS CAPITAL",
 "Un produit vous a plu dans une vidéo ? Tapez son numéro : il s’ouvre ici.",
 f"""<section class="vt-tete"><div class="contenu">
-  <div><h1>Vu sur TikTok</h1><p>Un produit vous a plu dans une vidéo ? Tapez son numéro. Il s’ouvre ici.</p></div>
+  <div><h1>Vu en vidéo</h1><p>Un produit vous a plu dans une vidéo ? Tapez son numéro. Il s’ouvre ici.</p></div>
   {form_numero("vt-n")}
 </div></section>
 <section class="section"><div class="contenu">
@@ -1018,6 +1018,8 @@ VIDES = ("produit.html", "boutique.html", "desinscription.html")
 
 
 def main():
+    # Ancienne adresse, dite dans des vidéos déjà publiées : elle mène à la nouvelle, avec le numéro
+    (RACINE / "vu-sur-tiktok.html").write_text('<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>MAKCISS CAPITAL</title><meta name="robots" content="noindex"><link rel="canonical" href="' + SITE + '/vu-en-video.html"><script src="assets/passage.js"></script><meta http-equiv="refresh" content="1;url=vu-en-video.html"></head><body><a href="vu-en-video.html">Vu en vidéo</a></body></html>\n', encoding="utf-8")
     for fichier, (titre, description, corps) in PAGES.items():
         html = page(fichier, titre, description, corps)
         if fichier == "404.html":

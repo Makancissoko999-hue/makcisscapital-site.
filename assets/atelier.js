@@ -46,7 +46,7 @@
   // Sans « fetch » : la protection de la page interdit de relire une image collée dans son adresse
   function enBlob(src) { var m = /^data:([^;]+);base64,(.*)$/.exec(src), b = atob(m[2]), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return new Blob([u], {type: m[1]}); }
   var LIEN = function (c) { return c.toDataURL('image/jpeg', .92); };
-  var FORMATS = [['carre', 'Carré', 'Boutique, Instagram'], ['portrait', 'Portrait', 'Affiche'], ['story', 'Story', 'TikTok, statut'], ['paysage', 'Paysage', 'Facebook, site']];
+  var FORMATS = [['carre', 'Carré', 'Boutique, Instagram'], ['portrait', 'Portrait', 'Affiche'], ['story', 'Story', 'Statut, réseaux'], ['paysage', 'Paysage', 'Facebook, site']];
   var IDEES = ['Une affiche de promotion pour des tissus wax, fond clair', 'Un panier de fruits frais sur une table en bois, lumière du matin', 'Une boutique moderne de téléphones, le soir', 'Un livreur à scooter dans une ville africaine, coucher de soleil'];
   var RETOUCHES = ['Mets un fond blanc propre', 'Enlève les objets derrière', 'Ajoute une belle lumière du jour', 'Mets le produit sur une table en bois', 'Rends l’image plus professionnelle', 'Change la couleur en bleu'];
   window.MakAtelier = function (o) {

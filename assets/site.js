@@ -234,16 +234,17 @@ var codeCreateur = null; try { var qc = new URLSearchParams(location.search), cc
     var z = document.getElementById('chez-partenaires'); if (!z || !window.supabase || !window.MAKCISS_CONFIG) return;
     var sb = sbPublic(), vide = function () { return {value: '', parentNode: {}, addEventListener: function () {}}; }, choix = z.querySelector('select') || vide(), grille = z.querySelector('.grille-publique'), plus = z.querySelector('button') || vide(), champ = z.querySelector('input') || vide(), boite = champ.parentNode, PAGE = +z.getAttribute('data-max') || 24, // l’accueil et les anciens produits montrent quelques cartes, sans recherche
       n = 0, tour = 0, attente;
-    // Vitrine sans lien direct : le client voit quoi chercher avant d'ouvrir TikTok
+    var sansReseau = function (t) { return String(t).replace(/ sur TikTok( Shop)?/g, '').replace('celui de TikTok', 'celui du vendeur'); };
+    // Vitrine sans lien direct : le client voit quoi chercher avant d'ouvrir la vitrine
     function guideVitrine(x, compter) {
-      var d = el('dialog'), photo, lien = el('a', 'bouton bouton-plein', 'Ouvrir notre vitrine TikTok'), fermer = el('button', 'bouton', 'Fermer'), liste = el('ol');
+      var d = el('dialog'), photo, lien = el('a', 'bouton bouton-plein', 'Ouvrir notre vitrine'), fermer = el('button', 'bouton', 'Fermer'), liste = el('ol');
       d.style.cssText = 'max-width:420px;width:92%;border:0;border-radius:16px;padding:20px';
       if (x.image && /^https:\/\//.test(x.image)) { photo = el('img'); photo.src = x.image; photo.alt = ''; photo.referrerPolicy = 'no-referrer'; photo.style.cssText = 'display:block;max-height:220px;max-width:100%;margin:0 auto'; d.appendChild(photo); }
       d.appendChild(el('h3', null, x.titre)); if (x.prix != null) d.appendChild(el('p', 'prix', prixNet(x.prix, x.devise || 'EUR')));
       var ordi = !(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
-      if (ordi) { var q = el('img'); q.src = '/assets/qr-vitrine-tiktok.png'; q.alt = 'Code QR de notre profil TikTok'; q.style.cssText = 'display:block;width:200px;height:200px;margin:8px auto'; d.appendChild(el('p', null, 'Scannez ce code avec votre téléphone pour acheter.')); d.appendChild(q); if (photo) photo.style.maxHeight = '110px'; }
-      [ordi ? 'Scannez le code avec l’appareil photo du téléphone.' : 'Ouvrez notre profil avec le bouton ci-dessous.', 'Dans TikTok, touchez « Vitrine ».', 'Choisissez le produit avec la même photo.'].forEach(function (t) { liste.appendChild(el('li', null, t)); }); d.appendChild(liste);
-      if (/^Vendu par /.test(x.description || '')) d.appendChild(el('p', 'meta', x.description)); d.appendChild(el('p', 'meta', 'Paiement et livraison par TikTok Shop'));
+      if (ordi) { var q = el('img'); q.src = '/assets/qr-vitrine-tiktok.png'; q.alt = 'Code QR de notre profil'; q.style.cssText = 'display:block;width:200px;height:200px;margin:8px auto'; d.appendChild(el('p', null, 'Scannez ce code avec votre téléphone pour acheter.')); d.appendChild(q); if (photo) photo.style.maxHeight = '110px'; }
+      [ordi ? 'Scannez le code avec l’appareil photo du téléphone.' : 'Ouvrez notre profil avec le bouton ci-dessous.', 'Touchez « Vitrine ».', 'Choisissez le produit avec la même photo.'].forEach(function (t) { liste.appendChild(el('li', null, t)); }); d.appendChild(liste);
+      if (/^Vendu par /.test(x.description || '')) d.appendChild(el('p', 'meta', sansReseau(x.description))); d.appendChild(el('p', 'meta', 'Paiement et livraison par la boutique'));
       lien.href = x.lien; lien.target = '_blank'; lien.rel = 'sponsored nofollow noopener'; lien.addEventListener('click', compter);
       fermer.type = 'button'; fermer.addEventListener('click', function () { d.close(); }); d.addEventListener('close', function () { d.remove(); });
       var bas = el('div', 'boutons'); bas.appendChild(lien); bas.appendChild(fermer); d.appendChild(bas); document.body.appendChild(d); d.showModal();
@@ -252,8 +253,8 @@ var codeCreateur = null; try { var qc = new URLSearchParams(location.search), cc
       var a = el('a', 'carte-produit'); a.href = x.lien; a.target = '_blank'; a.rel = 'sponsored nofollow noopener'; var compter = function () { sb.rpc('clic_partenaire', {p_id: x.id}).then(function () {}, function () {}); }; a.addEventListener('click', function (e) { if (/sur TikTok$/.test(x.partenaire_nom || '') && /tiktok\.com\/@[^\/]+\/?$/.test(x.lien) && window.HTMLDialogElement) { e.preventDefault(); guideVitrine(x, compter); } else compter(); });
       var dessin = RY && RY.esim(x.titre, x.image); if (dessin) { var ce = el('div', 'carte-produit-image'); ce.appendChild(dessin); a.appendChild(ce); }
       else if (x.image && /^https:\/\//.test(x.image)) { var c = el('div', 'carte-produit-image'), i = el('img'); i.src = x.image; i.alt = ''; i.loading = 'lazy'; i.referrerPolicy = 'no-referrer'; i.onerror = function () { c.remove(); }; c.appendChild(i); a.appendChild(c); } else { var v = el('div', 'carte-produit-image carte-sans-photo'); v.appendChild(el('strong', null, x.partenaire_nom || 'Partenaire')); v.appendChild(el('span', null, 'Voir les photos chez ' + (x.partenaire_nom || 'le partenaire'))); a.appendChild(v); }
-      var wa = /^https:\/\/wa\.me\//.test(x.lien); var b = el('div', 'carte-produit-corps'); b.appendChild(el('p', 'meta', (wa ? '' : 'Publicité · ') + (x.partenaire_nom || 'Partenaire'))); b.appendChild(el('h3', null, x.titre));
-      if (x.prix != null) b.appendChild(el('p', 'prix', prixNet(x.prix, x.devise || 'EUR'))); if (x.pays && x.pays.length) b.appendChild(el('p', 'meta', 'Vend en : ' + x.pays.join(', '))); var vp = /^Vendu par .+? sur TikTok Shop/.exec(x.description || ''); if (vp) b.appendChild(el('p', 'meta', vp[0])); var tk = /sur TikTok$/.test(x.partenaire_nom || ''); b.appendChild(el('p', 'bouton bouton-plein bouton-petit' + (wa ? ' bouton-whatsapp' : ''), wa ? 'Acheter' : tk ? (/tiktok\.com\/@[^\/]+\/?$/.test(x.lien) ? 'Voir sur TikTok' : 'Acheter sur TikTok') : 'Acheter dans la boutique ↗')); a.appendChild(b); return a;
+      var wa = /^https:\/\/wa\.me\//.test(x.lien); var b = el('div', 'carte-produit-corps'); b.appendChild(el('p', 'meta', (wa ? '' : 'Publicité · ') + sansReseau(x.partenaire_nom || 'Partenaire'))); b.appendChild(el('h3', null, x.titre));
+      if (x.prix != null) b.appendChild(el('p', 'prix', prixNet(x.prix, x.devise || 'EUR'))); if (x.pays && x.pays.length) b.appendChild(el('p', 'meta', 'Vend en : ' + x.pays.join(', '))); var vp = /^Vendu par .+? sur TikTok Shop/.exec(x.description || ''); if (vp) b.appendChild(el('p', 'meta', sansReseau(vp[0]))); var tk = /sur TikTok$/.test(x.partenaire_nom || ''); b.appendChild(el('p', 'bouton bouton-plein bouton-petit' + (wa ? ' bouton-whatsapp' : ''), wa ? 'Acheter' : tk ? (/tiktok\.com\/@[^\/]+\/?$/.test(x.lien) ? 'Voir la boutique' : 'Acheter dans la boutique ↗') : 'Acheter dans la boutique ↗')); a.appendChild(b); return a;
     }
     // Avec la liste des rayons, tout est lu une fois puis trié ici : recherche dans les trois langues, sans accents
     var RY = window.MAK_RAYONS, lg = (window.MakLangue && window.MakLangue.langue) || 'fr', lus = {}, zr = document.getElementById('rayons-publics'), ici = null;
@@ -309,7 +310,7 @@ var codeCreateur = null; try { var qc = new URLSearchParams(location.search), cc
     choix.addEventListener('change', function () { choix.touche = true; lire(true); });
     plus.addEventListener('click', function () { lire(false); }); champ.addEventListener('input', function () { clearTimeout(attente); attente = setTimeout(function () { lire(true); }, 350); }); lire(true);
   })();
-  // Vu sur TikTok : un numéro par produit (data/vu-tiktok.json), prix et disponibilité lus en direct
+  // Vu en vidéo : un numéro par produit (data/vu-tiktok.json), prix et disponibilité lus en direct
   (function () {
     var g = document.getElementById('vu-tiktok'), f = document.querySelector('.vt-tete .vt-numero'); if (!g || !f || !window.supabase || !window.MAKCISS_CONFIG) return;
     var sb = sbPublic(), lg = (window.MakLangue && window.MakLangue.langue) || 'fr', etat = f.querySelector('[role=status]'), liste = [], num = function (n) { return 'N° ' + (n < 10 ? '0' : '') + n; };
@@ -321,14 +322,14 @@ var codeCreateur = null; try { var qc = new URLSearchParams(location.search), cc
       titre.id = 'vt-titre'; d.setAttribute('aria-labelledby', 'vt-titre'); if (/^https:\/\//.test(x.image || '')) d.appendChild(photo(x));
       c.appendChild(el('p', 'meta', num(x.n))); c.appendChild(titre); if (x.prix != null) c.appendChild(el('p', 'vt-prix', prixNet(x.prix, x.devise || 'EUR')));
       var v = /^Vendu par (.+?) sur TikTok Shop/.exec(x.description || ''), j = /Prix vu le (\d\d\/\d\d\/\d{4})/.exec(x.description || '');
-      if (j) c.appendChild(suite(['Prix vu le', j[1] + '.', 'Le prix final est celui de TikTok.']));
-      if (v) c.appendChild(suite(['Vendu et livré par', v[1], '(TikTok Shop)']));
+      if (j) c.appendChild(suite(['Prix vu le', j[1] + '.', 'Le prix final est celui du vendeur.']));
+      if (v) c.appendChild(suite(['Vendu et livré par', v[1]]));
       c.appendChild(el('p', 'meta', 'Publicité : MAKCISS peut recevoir une commission.'));
       if (!direct) {
-        if (ordi) { var q = el('img', 'vt-qr'); q.src = '/assets/qr-vitrine-tiktok.png'; q.alt = 'Code QR de notre profil TikTok'; c.appendChild(q); }
-        var ol = el('ol'); [ordi ? 'Scannez le code avec l’appareil photo du téléphone.' : 'Ouvrez notre profil avec le bouton ci-dessous.', 'Dans TikTok, touchez « Vitrine ».', 'Choisissez le produit avec la même photo.'].forEach(function (t) { ol.appendChild(el('li', null, t)); }); c.appendChild(ol);
+        if (ordi) { var q = el('img', 'vt-qr'); q.src = '/assets/qr-vitrine-tiktok.png'; q.alt = 'Code QR de notre profil'; c.appendChild(q); }
+        var ol = el('ol'); [ordi ? 'Scannez le code avec l’appareil photo du téléphone.' : 'Ouvrez notre profil avec le bouton ci-dessous.', 'Touchez « Vitrine ».', 'Choisissez le produit avec la même photo.'].forEach(function (t) { ol.appendChild(el('li', null, t)); }); c.appendChild(ol);
       }
-      var a = el('a', 'bouton bouton-plein', direct ? 'Acheter sur TikTok Shop' : 'Ouvrir notre vitrine TikTok'), b = el('a', 'bouton bouton-ligne-sombre', 'Trouver un vendeur sur MAKCISS'), z = el('button', 'bouton bouton-ligne-sombre', 'Fermer');
+      var a = el('a', 'bouton bouton-plein', direct ? 'Acheter dans la boutique' : 'Ouvrir notre vitrine'), b = el('a', 'bouton bouton-ligne-sombre', 'Trouver un vendeur sur MAKCISS'), z = el('button', 'bouton bouton-ligne-sombre', 'Fermer');
       a.href = x.lien; a.target = '_blank'; a.rel = 'sponsored nofollow noopener'; a.addEventListener('click', function () { sb.rpc('clic_partenaire', {p_id: x.id}).then(function () {}, function () {}); });
       b.href = 'je-cherche.html#' + encodeURIComponent(x.nom); z.type = 'button'; z.addEventListener('click', function () { d.close(); });
       [a, b, z].forEach(function (e) { c.appendChild(e); }); d.appendChild(c); d.addEventListener('click', function (e) { if (e.target === d) d.close(); }); d.addEventListener('close', function () { d.remove(); }); document.body.appendChild(d); d.showModal();
@@ -345,7 +346,7 @@ var codeCreateur = null; try { var qc = new URLSearchParams(location.search), cc
     }).then(function (r) {
       if (r.error) throw r.error; var par = {}; r.data.forEach(function (x) { if (/^https:\/\//.test(x.lien)) par[x.id] = x; });
       liste = liste.map(function (y) { var x = par[y.id] || {}; return {n: y.n, id: y.id, vivant: !!x.id, nom: (lg !== 'fr' && y[lg]) || x.titre, prix: x.prix, devise: x.devise, image: x.image, lien: x.lien, description: x.description}; });
-      g.textContent = ''; var visibles = liste.filter(function (x) { return x.vivant; }); if (!visibles.length) { var rien = el('div'), vers = el('a', 'bouton bouton-plein', 'Voir les produits en vente'); vers.href = 'catalogue.html'; rien.style.gridColumn = '1 / -1'; rien.appendChild(el('p', null, 'Pas de produit TikTok en ce moment.')); rien.appendChild(vers); g.appendChild(rien); f.hidden = true; }
+      g.textContent = ''; var visibles = liste.filter(function (x) { return x.vivant; }); if (!visibles.length) { var rien = el('div'), vers = el('a', 'bouton bouton-plein', 'Voir les produits en vente'); vers.href = 'catalogue.html'; rien.style.gridColumn = '1 / -1'; rien.appendChild(el('p', null, 'Pas de produit en ce moment.')); rien.appendChild(vers); g.appendChild(rien); f.hidden = true; }
       visibles.forEach(function (x) { var b = el('button', 'carte-produit vt-carte'), i = el('div', 'carte-produit-image'), c = el('div', 'carte-produit-corps'); b.type = 'button'; if (/^https:\/\//.test(x.image || '')) { var p = photo(x); p.loading = 'lazy'; i.appendChild(p); }
         c.appendChild(el('p', 'meta', num(x.n))); c.appendChild(el('h3', null, x.nom)); if (x.prix != null) c.appendChild(el('p', 'prix', prixNet(x.prix, x.devise || 'EUR'))); b.appendChild(i); b.appendChild(c); b.addEventListener('click', function () { ouvrir(x); }); g.appendChild(b); });
       f.addEventListener('submit', function (e) { e.preventDefault(); chercher(f.n.value); });
