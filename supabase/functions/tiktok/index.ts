@@ -1,4 +1,4 @@
-// Agent TikTok : une vidéo de produit par jour, publiée par Buffer (outil approuvé par TikTok). Appelé par la base seulement.
+// Agent TikTok et YouTube : trois vidéos de produit par jour (français, espagnol, anglais), publiées par Buffer (outil approuvé). Appelé par la base seulement.
 // Il ne lit aucun message, n'écrit à personne et ne dépense rien.
 import { createClient } from "npm:@supabase/supabase-js@2";
 const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
@@ -72,6 +72,28 @@ async function publierPartenaire(cle: string, films: O[]): Promise<O | null> {
   }
   return { attente: "aucune vidéo LR prête" };
 }
+// YouTube Shorts : la chaîne reliée dans Buffer. S'il n'y en a pas, on le note et on n'insiste pas.
+async function canalYouTube(cle: string): Promise<O | null> {
+  const a = await buffer(cle, "query { account { organizations { id } } }"), trouves: O[] = [];
+  for (const o of a.account?.organizations ?? []) {
+    const c = await buffer(cle, "query($o: OrganizationId!) { channels(input: { organizationId: $o }) { id name displayName service isDisconnected isLocked } }", { o: o.id });
+    trouves.push(...(c.channels ?? []).filter((x: O) => String(x.service).toLowerCase() === "youtube" && !x.isDisconnected && !x.isLocked));
+  }
+  return trouves.find((x) => /makciss/i.test(String(x.name) + String(x.displayName))) ?? (trouves.length === 1 ? trouves[0] : null);
+}
+async function publierYouTube(cle: string, films: O[]): Promise<O | null> {
+  const { data: liste } = await sb.rpc("youtube_suivant"); if (!liste?.length) return null;
+  let canal: O | null; try { canal = await canalYouTube(cle); } catch (e) { return { youtube: (e as Error).message }; }
+  await sb.rpc("youtube_absent", { p_absent: !canal }); if (!canal) return { youtube: "aucune chaîne reliée dans Buffer" };
+  for (const x of liste) {
+    const v = films.find((f) => f.type === "affilie" && String(f.id) === "affilie-" + x.produit + "-" + centimes(x.prix) + "-" + x.langue); if (!v) continue;
+    const url = "https://makcisscapital.com/" + v.video, t = await fetch(url, { method: "HEAD", signal: AbortSignal.timeout(12000) }).catch(() => null); if (!t?.ok) continue;
+    const { data: ligne, error } = await sb.from("tiktok_envois").insert({ texte: x.texte, langue: x.langue, partenaire_produit_id: x.produit, compte: "youtube" }).select("id").single(); if (error) return { erreur: "registre : " + error.message };
+    const r = await envoyer(cle, canal.id, x.texte, url, { youtube: { title: x.titre, categoryId: "22", privacy: "public", madeForKids: false, isAiGenerated: true, notifySubscribers: true } }); await sb.rpc("tiktok_rendre", { p_id: ligne.id, p: r });
+    return { youtube: r };
+  }
+  return { youtube: "aucune vidéo prête" };
+}
 const centimes = (p: unknown) => String(Math.round(Number(p) * 100));
 Deno.serve(async (req) => {
   if (req.method !== "POST") return new Response("Méthode refusée", { status: 405 });
@@ -103,18 +125,20 @@ Deno.serve(async (req) => {
   }
   // 3. Sinon, une vidéo LR (partenaire) sur le même créneau du jour
   if (!poste) { const p = await publierPartenaire(cle, films); if (p) out.push(p); }
+  // 4. YouTube, si une chaîne est reliée
+  const y = await publierYouTube(cle, films); if (y) out.push(y);
   return Response.json({ suivis: out });
 });
-async function envoyer(cle: string, canal: string, texte: string, url: string): Promise<O> {
+async function envoyer(cle: string, canal: string, texte: string, url: string, meta: O = { tiktok: { isAiGenerated: true, isBrandOrganic: true } }): Promise<O> {
   try {
-    const d = await buffer(cle, "mutation($t: String!, $c: ChannelId!, $u: String!) { createPost(input: { text: $t, channelId: $c, schedulingType: automatic, mode: shareNow, needsApproval: false, metadata: { tiktok: { isAiGenerated: true, isBrandOrganic: true } }, assets: [{ video: { url: $u } }] }) { __typename ... on PostActionSuccess { post { id } } ... on MutationError { message } } }", { t: texte, c: canal, u: url });
+    const d = await buffer(cle, "mutation($t: String!, $c: ChannelId!, $u: String!, $m: PostInputMetaData) { createPost(input: { text: $t, channelId: $c, schedulingType: automatic, mode: shareNow, needsApproval: false, metadata: $m, assets: [{ video: { url: $u } }] }) { __typename ... on PostActionSuccess { post { id } } ... on MutationError { message } } }", { t: texte, c: canal, u: url, m: meta });
     const p = d.createPost?.post; return p?.id ? { buffer_id: p.id } : { statut: "refusee", erreur: String(d.createPost?.message ?? "refus de Buffer").slice(0, 200) };
   } catch (e) { const f = e as Refus; return { statut: f.sur ? "refusee" : "incertaine", erreur: f.message }; }
 }
 async function suivre(cle: string, e: O): Promise<O> {
   try {
     const p = (await buffer(cle, "query($i: PostId!) { post(input: { id: $i }) { id status externalLink error { message } } }", { i: e.buffer_id })).post;
-    if (p?.status === "sent") await sb.rpc("tiktok_rendre", { p_id: e.id, p: { statut: "publiee", lien: /^https:\/\/([a-z]+\.)?tiktok\.com\//.test(p.externalLink ?? "") ? p.externalLink : null } });
+    if (p?.status === "sent") await sb.rpc("tiktok_rendre", { p_id: e.id, p: { statut: "publiee", lien: /^https:\/\/([a-z]+\.)?(tiktok\.com|youtube\.com|youtu\.be)\//.test(p.externalLink ?? "") ? p.externalLink : null } });
     else if (p?.status === "error") await sb.rpc("tiktok_rendre", { p_id: e.id, p: { statut: "refusee", erreur: String(p.error?.message ?? "refus de TikTok") } });
     return { etat: p?.status };
   } catch (x) { return { etat: (x as Error).message }; }

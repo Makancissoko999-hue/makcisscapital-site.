@@ -208,6 +208,7 @@ def page(fichier, titre, description, corps):
           <li><a href="materiel.html">Trouver un acheteur</a></li>
           <li><a href="je-cherche.html">Je cherche un produit</a></li>
           <li><a href="vu-en-video.html">Vu en vidéo</a></li>
+          <li><a href="video-pro.html">Une vidéo pour votre commerce</a></li>
           <li><a href="radar-vip.html">Radar des achats publics</a></li>
           <li><a href="app.html">Espace membres</a></li>
           <li><a href="petit-commerce.html">Petit commerce</a></li>
@@ -238,7 +239,7 @@ def page(fichier, titre, description, corps):
     </div>
   </div>
 </footer>
-{'<script src="' + A("config.js") + '" defer></script><script src="assets/vendor/supabase-2.120.1.js" defer></script><script src="' + A("exemples.js") + '" defer></script>' if fichier in ("catalogue.html", "index.html", "partenaires.html", "produit.html", "reservation.html", "boutique.html", "tv.html", "vendre.html", "desinscription.html", "materiel.html", "outils.html", "accord.html", "je-cherche.html", "radar-vip.html", "dette.html", "vu-en-video.html") else ""}
+{'<script src="' + A("config.js") + '" defer></script><script src="assets/vendor/supabase-2.120.1.js" defer></script><script src="' + A("exemples.js") + '" defer></script>' if fichier in ("catalogue.html", "index.html", "partenaires.html", "produit.html", "reservation.html", "boutique.html", "tv.html", "vendre.html", "desinscription.html", "materiel.html", "outils.html", "accord.html", "je-cherche.html", "video-pro.html", "radar-vip.html", "dette.html", "vu-en-video.html") else ""}
 {'<script src="' + A("rayons.js") + '" defer></script>' if fichier in ("catalogue.html", "index.html", "vu-en-video.html") else ""}
 <script src="{A("apparence.js")}" defer></script>
 <script src="{A("langues.js")}" defer></script>
@@ -765,6 +766,43 @@ f"""<section class="vt-tete"><div class="contenu">
   <noscript><p>Activez JavaScript pour voir les produits.</p></noscript>
   <div class="vt-vendre"><div><h2>Vous vendez ?</h2><p>Ajoutez votre produit sur MAKCISS.</p></div><a class="bouton bouton-plein" href="vendre.html">Ajouter mon produit</a></div>
 </div></section>""")
+
+
+# ---------- Service vidéo payant : commande, devis, contrat et livraison sur la même page (le jeton du client reste après le #) ----------
+OFFRES_VIDEO = (("une", "1 vidéo", "29 €", "Un produit ou un service, une langue."), ("trois", "1 vidéo en 3 langues", "59 €", "Français, espagnol et anglais."), ("cinq", "5 vidéos", "119 €", "Cinq produits, une langue."), ("montage", "Montage de vos images", "Sur devis", "Vous avez filmé, nous montons."))
+PAGES["video-pro.html"] = ("Une vidéo pour votre commerce — MAKCISS CAPITAL",
+"Vidéo verticale de 15 à 20 secondes avec voix et musique, en français, espagnol ou anglais. À partir de 29 €. Devis clair, une correction comprise.",
+f"""<div id="video-suivi" hidden></div><div id="video-vente">
+<section class="tete-page"><div class="contenu"><h1>Une vidéo pour votre commerce</h1><p>Vous envoyez vos photos. Nous créons la vidéo, avec voix et musique.</p><div class="boutons"><a class="bouton bouton-plein" href="#commander">Commander ma vidéo</a></div></div></section>
+<section class="section"><div class="contenu"><h2>Exemples</h2>
+  <div class="vp-exemples">
+    <figure><video controls playsinline preload="none" data-exemple="tv/modeles/produit" poster="tv/modeles/produit-fr.jpg" src="tv/modeles/produit-fr.mp4"></video><figcaption>Un produit</figcaption></figure>
+    <figure><video controls playsinline preload="none" data-exemple="tv/marque/vendre" poster="tv/marque/vendre-fr.jpg" src="tv/marque/vendre-fr.mp4"></video><figcaption>Un service</figcaption></figure>
+    <figure><video controls playsinline preload="none" data-exemple="tv/marque/livrer" poster="tv/marque/livrer-fr.jpg" src="tv/marque/livrer-fr.mp4"></video><figcaption>Un recrutement</figcaption></figure>
+  </div></div></section>
+<section class="section section-claire"><div class="contenu"><h2>Les prix</h2>
+  <div class="vp-offres">{"".join(f'<div class="carte vp-offre"><h3>{a}</h3><strong>{b}</strong><p>{c}</p><a class="bouton bouton-ligne" href="#commander" data-offre="{o}">Choisir</a></div>' for o, a, b, c in OFFRES_VIDEO)}</div>
+  <ul class="vp-inclus"><li>Vidéo verticale, prête pour les réseaux.</li><li>Une correction comprise.</li><li>Vous payez après avoir accepté le devis.</li><li>Pas livré à temps : remboursé.</li></ul>
+  <p class="meta">La voix est créée par IA. Nous ne promettons ni vues ni ventes.</p></div></section>
+<section class="section" id="commander"><div class="contenu etroit"><h2>Votre commande</h2>
+  <form class="outil materiel-form" id="video-form">
+    <label>Offre<select name="offre">{"".join(f'<option value="{o}">{a}</option>' for o, a, b, c in OFFRES_VIDEO)}</select></label>
+    <label>Modèle de vidéo<select name="modele"><option value="produit">Montrer un produit</option><option value="promo">Annoncer une promotion</option><option value="lieu">Présenter mon commerce</option><option value="service">Expliquer un service</option><option value="autre">Autre</option></select></label>
+    <fieldset class="vp-langues"><legend>Langue de la vidéo</legend><label><input type="checkbox" name="lv" value="fr"><span>Français</span></label><label><input type="checkbox" name="lv" value="es"><span>Espagnol</span></label><label><input type="checkbox" name="lv" value="en"><span>Anglais</span></label></fieldset>
+    <label>Que doit montrer la vidéo ?<textarea name="sujet" rows="4" required minlength="10" maxlength="1500"></textarea></label>
+    <label>Lien de vos photos ou de votre page (facultatif)<input name="lien" type="url" maxlength="500" placeholder="https://"></label>
+    <label>Une vidéo que vous aimez (facultatif)<input name="exemple" type="url" maxlength="500" placeholder="https://"></label>
+    <label>Pour quelle date ? (facultatif)<input name="date_voulue" type="date"></label>
+    <div class="materiel-deux"><label>Votre commerce<input name="commerce" required minlength="2" maxlength="120" autocomplete="organization"></label><label>Votre pays<input name="pays" required minlength="2" maxlength="60" autocomplete="country-name"></label></div>
+    <label>Votre nom<input name="nom" required minlength="2" maxlength="80" autocomplete="name"></label>
+    <label>Téléphone (WhatsApp)<input name="telephone" type="tel" maxlength="30" autocomplete="tel"></label>
+    <label>Ou email<input name="email" type="email" maxlength="160" autocomplete="email"></label>
+    <label class="materiel-case"><input name="accord" type="checkbox" required><span>J’ai le droit d’utiliser ces images, et MAKCISS peut me répondre.</span></label>
+    <label class="materiel-piege" aria-hidden="true">Site<input name="site" tabindex="-1" autocomplete="off"></label>
+    <button class="bouton bouton-plein" type="submit">Demander mon devis</button>
+    <p id="video-message" role="alert"></p>
+    <p class="source">Gratuit et sans engagement. <a href="confidentialite.html">Confidentialité</a></p>
+  </form></div></section></div>""")
 
 
 PAGES["radar-vip.html"] = ("Radar des achats publics — MAKCISS CAPITAL",
