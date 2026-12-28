@@ -136,8 +136,8 @@ Deno.serve(async (req) => {
     const { data: connus } = await sb.from("cj_produits").select("pid").limit(5000); for (const c of connus ?? []) vus.add(String(c.pid));
     // D'abord ce que de vraies personnes ont demandé, traduit pour CJ ; ensuite nos idées. Pologne : maison, sacs et rangement, livrés en Espagne en 3 à 7 jours. Allemagne : une seule page, presque tout y reste en Allemagne
     const { data: voulu } = await sb.rpc("cj_idees", { p_max: 2 }); const enAnglais = voulu?.length ? await traduire(voulu, s.valeur, "en") : [];
-    // Deux façons de chercher : un mot demandé par quelqu'un, ou le parcours page par page des stocks. Mesuré le 28/12 : Espagne 1975 produits (20 pages), Pologne 700, France 54, Allemagne 6000 et plus
-    const plan: { mot?: string; entrepot: string; page: number }[] = [...enAnglais.map((mot) => ({ mot, entrepot: "ES", page: 1 })), ...[0, 7, 13].map((k) => ({ entrepot: "ES", page: 1 + ((tour + k) % 20) })), { entrepot: "PL", page: 1 + (tour % 7) }, { entrepot: "DE", page: 1 + (tour % 55) }, { entrepot: "FR", page: 1 }, ...enAnglais.map((mot) => ({ mot, entrepot: "DE", page: 1 }))];
+    // Deux façons de chercher : un mot demandé par quelqu'un, ou le parcours page par page des stocks. Mesuré le 28/12 : l'Allemagne a 6000 produits et plus, dont une cinquantaine marqués « pan European » (livrables en Espagne) ; l'Espagne n'a presque que des produits pour adultes, refusés ; Pologne 700, France 54
+    const plan: { mot?: string; entrepot: string; page: number }[] = [{ mot: "pan european", entrepot: "DE", page: 1 }, ...enAnglais.map((mot) => ({ mot, entrepot: "DE", page: 1 })), ...[0, 19, 37].map((k) => ({ entrepot: "DE", page: 1 + ((tour + k) % 55) })), { entrepot: "PL", page: 1 + (tour % 7) }, { entrepot: "FR", page: 1 }, { entrepot: "ES", page: 1 + (tour % 20) }];
     const pertes = { lus: 0, interdits: 0, sans_stock: 0, sans_transport: 0, trop_chers: 0 }, refusNotes: O[] = [];
     const { data: rf } = await sb.from("cj_refuses").select("pid").gte("le", new Date(Date.now() - 30 * 864e5).toISOString()).limit(20000); for (const r of rf ?? []) vus.add(String(r.pid));
     // 1. Lire vite plusieurs pages (une seconde chacune) et garder seulement les noms permis et jamais vus
@@ -149,9 +149,11 @@ Deno.serve(async (req) => {
         for (const p of (d.content ?? []).flatMap((c: O) => c.productList ?? []) as O[]) { pertes.lus++; const titre = String(p.nameEn ?? "").trim(), id = String(p.id); if (!titre || INTERDIT.test(titre) || refuses.has(String(p.categoryId)) || vus.has(id)) { pertes.interdits++; continue; } vus.add(id); files[mot ? "mot" : entrepot].push({ p, entrepot, mot: !!mot }); }
       } catch (x) { rate(x); }
     }
-    // 2. Étudier à tour de rôle : demandes de clients, puis entrepôts français, espagnol et allemand
+    // Mesuré : les noms qui commencent par des espaces viennent d'un grossiste sans transport hors d'Allemagne. On les étudie en dernier
+    for (const k in files) files[k].sort((a, b) => Number(/^\s/.test(String(a.p.nameEn))) - Number(/^\s/.test(String(b.p.nameEn))));
+    // 2. Étudier à tour de rôle : demandes de clients, puis chaque entrepôt, l'allemand plus souvent
     while (Date.now() - debut < 88000 && nouveaux.length < 10) {
-      const lot = ["mot", "ES", "PL", "ES", "FR", "ES", "DE"].map((k) => files[k].shift()).filter(Boolean) as { p: O; entrepot: string }[]; if (!lot.length) break;
+      const lot = ["mot", "DE", "mot", "PL", "DE", "FR", "ES"].map((k) => files[k].shift()).filter(Boolean) as { p: O; entrepot: string }[]; if (!lot.length) break;
       for (const { p, entrepot } of lot) { if (Date.now() - debut > 90000) break; if (refuses.has(String(p.categoryId))) { pertes.interdits++; continue; }
         try { const e = await etudier({ pid: String(p.id), titre: String(p.nameEn).trim(), categorie: "Autre", entrepot, image: p.bigImage, listes: Number(p.listedNum) || 0 }, usd);
           const non = e?.refus ?? (!e || e.stock < 10 ? "stock" : e.prix_conseille > 55 ? "prix" : null);
