@@ -119,41 +119,45 @@ Deno.serve(async (req) => {
       return Response.json({ juges: oui + non, oui, non, attente });
     }
     const dv = await (await fetch("https://makcisscapital.com/data/devises.json", { signal: AbortSignal.timeout(10000) })).json(), usd = Number(dv.taux?.USD); if (!(usd > 0.5 && usd < 2)) throw new Error("taux du dollar indisponible");
-    const debut = Date.now(), lignes: O[] = []; let erreurs = 0;
+    const debut = Date.now(), lignes: O[] = [], disparus: string[] = []; let erreurs = 0, derniere = "";
+    // Un produit retiré par CJ n'est pas une panne : il quitte la file pour de bon
+    const rate = (x: unknown, pid?: string) => { const m = String((x as Error)?.message ?? x); if (pid && /1602002|removed from shelves/i.test(m)) { disparus.push(pid); return; } erreurs++; derniere = m.replace(/\s*,?\s*pid:.*$/, "").slice(0, 80); };
     // Commandes payées chez CJ : on relève l'état et le numéro de suivi, le client le voit sur sa page
     const { data: suivre } = await sb.rpc("cj_a_suivre");
     for (const x of suivre ?? []) { try { const o = await cj("shopping/order/getOrderDetail?orderId=" + encodeURIComponent(x.ordre)); if (/^(UNSHIPPED|SHIPPED|DELIVERED)$/.test(String(o?.orderStatus)) || o?.trackNumber) await sb.rpc("cj_suivi_note", { p_id: x.id, p_suivi: o.trackNumber ?? "" }); } catch { erreurs++; } }
     const { data: anciens } = await sb.rpc("cj_a_verifier");
-    for (const a of anciens ?? []) { if (Date.now() - debut > 40000) break; try { const e = await etudier({ pid: a.pid, titre: a.titre_original, titreFr: a.titre, categorie: a.categorie, entrepot: a.entrepot, destination: a.destination, image: a.image, listes: a.listes }, usd); if (e && !e.refus) lignes.push(e); } catch { erreurs++; } }
+    for (const a of anciens ?? []) { if (Date.now() - debut > 28000) break; try { const e = await etudier({ pid: a.pid, titre: a.titre_original, titreFr: a.titre, categorie: a.categorie, entrepot: a.entrepot, destination: a.destination, image: a.image, listes: a.listes }, usd); if (e && !e.refus) lignes.push(e); } catch (x) { rate(x, a.pid); } }
+    if (disparus.length) await sb.rpc("cj_disparu", { p_pids: disparus });
     // On enregistre à chaque étape : la fonction est coupée au bout de 150 secondes
     const reste = () => 118000 - (Date.now() - debut), deposer = async (l: O[]) => { if (!l.length) return; const { error } = await sb.rpc("cj_deposer", { p_lignes: l }); if (error) throw new Error(error.message); };
     await deposer(lignes);
-    const tour = Math.floor(Date.now() / 72e5), vus = new Set<string>(); const nouveaux: O[] = [];
+    const tour = Math.floor(Date.now() / 36e5), vus = new Set<string>(); const nouveaux: O[] = [];
     // Déjà connus (en vente, proposés ou refusés) : on ne les relit pas, on avance vers d'autres pages
     const { data: connus } = await sb.from("cj_produits").select("pid").limit(5000); for (const c of connus ?? []) vus.add(String(c.pid));
     // D'abord ce que de vraies personnes ont demandé, traduit pour CJ ; ensuite nos idées. Pologne : maison, sacs et rangement, livrés en Espagne en 3 à 7 jours. Allemagne : une seule page, presque tout y reste en Allemagne
     const { data: voulu } = await sb.rpc("cj_idees", { p_max: 2 }); const enAnglais = voulu?.length ? await traduire(voulu, s.valeur, "en") : [];
-    // Deux façons de chercher : un mot demandé par quelqu'un, ou le parcours page par page des stocks allemand et espagnol (les plus fournis), du plus vendu au moins vendu
-    const plan: { mot?: string; entrepot: string; page: number }[] = [...enAnglais.flatMap((mot) => [{ mot, entrepot: "PL", page: 1 }, { mot, entrepot: "ES", page: 1 }]), { entrepot: "PL", page: 1 + (tour % 8) }, { entrepot: "PL", page: 1 + ((tour + 3) % 8) }, { entrepot: "PL", page: 1 + ((tour + 5) % 8) }, { entrepot: "ES", page: 1 + (tour % 2) }, { entrepot: "FR", page: 1 }, { entrepot: "DE", page: 1 + (tour % 55) }];
+    // Deux façons de chercher : un mot demandé par quelqu'un, ou le parcours page par page des stocks. Mesuré le 28/12 : Espagne 1975 produits (20 pages), Pologne 700, France 54, Allemagne 6000 et plus
+    const plan: { mot?: string; entrepot: string; page: number }[] = [...enAnglais.map((mot) => ({ mot, entrepot: "ES", page: 1 })), ...[0, 7, 13].map((k) => ({ entrepot: "ES", page: 1 + ((tour + k) % 20) })), { entrepot: "PL", page: 1 + (tour % 7) }, { entrepot: "DE", page: 1 + (tour % 55) }, { entrepot: "FR", page: 1 }, ...enAnglais.map((mot) => ({ mot, entrepot: "DE", page: 1 }))];
     const pertes = { lus: 0, interdits: 0, sans_stock: 0, sans_transport: 0, trop_chers: 0 }, refusNotes: O[] = [];
     const { data: rf } = await sb.from("cj_refuses").select("pid").gte("le", new Date(Date.now() - 30 * 864e5).toISOString()).limit(20000); for (const r of rf ?? []) vus.add(String(r.pid));
     // 1. Lire vite plusieurs pages (une seconde chacune) et garder seulement les noms permis et jamais vus
     const files: Record<string, { p: O; entrepot: string; mot: boolean }[]> = { mot: [], PL: [], FR: [], ES: [], DE: [] };
+    const lecture = Date.now(); // le contrôle des anciens ne mange plus le temps de la recherche
     for (const { mot, entrepot, page } of plan) {
-      if (Date.now() - debut > 32000) break;
+      if (Date.now() - lecture > 28000) break;
       try { const d = await cj("product/listV2?page=" + page + "&size=100&orderBy=1&sort=desc&startSellPrice=2&endSellPrice=40&countryCode=" + entrepot + "&startWarehouseInventory=20" + (mot ? "&keyWord=" + encodeURIComponent(mot) : ""));
         for (const p of (d.content ?? []).flatMap((c: O) => c.productList ?? []) as O[]) { pertes.lus++; const titre = String(p.nameEn ?? "").trim(), id = String(p.id); if (!titre || INTERDIT.test(titre) || refuses.has(String(p.categoryId)) || vus.has(id)) { pertes.interdits++; continue; } vus.add(id); files[mot ? "mot" : entrepot].push({ p, entrepot, mot: !!mot }); }
-      } catch { erreurs++; }
+      } catch (x) { rate(x); }
     }
     // 2. Étudier à tour de rôle : demandes de clients, puis entrepôts français, espagnol et allemand
     while (Date.now() - debut < 88000 && nouveaux.length < 10) {
-      const lot = ["mot", "PL", "FR", "PL", "ES", "PL", "DE"].map((k) => files[k].shift()).filter(Boolean) as { p: O; entrepot: string }[]; if (!lot.length) break;
+      const lot = ["mot", "ES", "PL", "ES", "FR", "ES", "DE"].map((k) => files[k].shift()).filter(Boolean) as { p: O; entrepot: string }[]; if (!lot.length) break;
       for (const { p, entrepot } of lot) { if (Date.now() - debut > 90000) break; if (refuses.has(String(p.categoryId))) { pertes.interdits++; continue; }
         try { const e = await etudier({ pid: String(p.id), titre: String(p.nameEn).trim(), categorie: "Autre", entrepot, image: p.bigImage, listes: Number(p.listedNum) || 0 }, usd);
           const non = e?.refus ?? (!e || e.stock < 10 ? "stock" : e.prix_conseille > 55 ? "prix" : null);
           if (!non) { nouveaux.push(e as O); continue; } if (non === "rayon") { pertes.interdits++; if (e?.cat) refuses.add(String(e.cat)); } else if (non === "transport") pertes.sans_transport++; else if (non === "prix") pertes.trop_chers++; else pertes.sans_stock++;
           if (non !== "stock") refusNotes.push({ pid: String(p.id), raison: non, le: maintenant() });
-        } catch { erreurs++; } }
+        } catch (x) { rate(x, String(p.id)); } }
     }
     if (refusNotes.length) await sb.from("cj_refuses").upsert(refusNotes, { onConflict: "pid" });
     await deposer(nouveaux);
@@ -169,7 +173,7 @@ Deno.serve(async (req) => {
       const { data: faits } = await sb.from("produits_langue").select("produit_id").eq("langue", "es"); const deja = new Set((faits ?? []).map((x) => x.produit_id)), aFaire = (v ?? []).filter((x) => !deja.has(x.produit_id)).slice(0, 4);
       if (aFaire.length && reste() > 8000) { const src = aFaire.flatMap((x) => [x.titre, x.description]), t = await traduire(src, s.valeur, "es"); const lignesEs = aFaire.map((x, i) => ({ produit_id: x.produit_id, langue: "es", titre: t[2 * i], description: t[2 * i + 1] })).filter((l, i) => l.titre && l.description && l.description !== aFaire[i].description); if (lignesEs.length) { const { error: ee } = await sb.from("produits_langue").upsert(lignesEs, { onConflict: "produit_id,langue" }); if (!ee) espagnol = lignesEs.length; } }
     } catch { /* prochaine fois */ }
-    await etat(nouveaux.length + " produit(s) trouvé(s) en Europe · " + lignes.length + " vérifié(s)" + (erreurs ? " · " + erreurs + " lecture(s) ratée(s)" : ""), nouveaux.length + lignes.length || !erreurs ? "ok" : "echec");
-    return Response.json({ nouveaux: nouveaux.length, verifies: lignes.length, erreurs, pertes, espagnol });
+    await etat(nouveaux.length + " produit(s) trouvé(s) en Europe · " + lignes.length + " vérifié(s)" + (disparus.length ? " · " + disparus.length + " disparu(s) chez CJ" : "") + (erreurs ? " · " + erreurs + " lecture(s) ratée(s) : " + derniere : ""), nouveaux.length + lignes.length || !erreurs ? "ok" : "echec");
+    return Response.json({ nouveaux: nouveaux.length, verifies: lignes.length, disparus: disparus.length, erreurs, derniere, pertes, espagnol });
   } catch (e) { const m = String((e as Error).message ?? e).slice(0, 160); await etat("Arrêt : " + m, "echec"); return Response.json({ erreur: m }, { status: 500 }); }
 });

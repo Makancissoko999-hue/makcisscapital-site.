@@ -57,16 +57,23 @@ export async function apiLibre(corps, env, SB, CLE, jeton, rpc, cors, ctx, compt
   const dire = (d) => (parti ? null : plume.write(enc.encode("data: " + JSON.stringify(d) + "\n\n")).catch(() => { parti = true; }));
   const travail = (async () => {
     let texte = "", qui = null, coupe = false, utilise = null;
-    for (const k of essais) {
+    for (const [rang, k] of essais.entries()) {
+      // Un cerveau qui n'a rien écrit au bout de 15 secondes laisse la place au suivant ; le dernier a plus de temps
+      const debut = Date.now(), patience = rang < essais.length - 1 ? 15000 : 40000, encore = () => (texte ? 45000 : Math.max(1, patience - (Date.now() - debut)));
       const max = Math.min(SORTIE, Math.floor((RATION - pris - prix(k, 0)) / INTEGREES[k][3] * 1e6)); utilise = k; coupe = false;
       try {
-        let t0; const flux = await Promise.race([env.AI.run(INTEGREES[k][1], { messages: [{ role: "system", content: systeme }, ...messages], max_tokens: max, stream: true }), new Promise((_, non) => { t0 = setTimeout(() => non(new Error("lent")), 40000); })]).finally(() => clearTimeout(t0));
+        // Réflexion courte : « low » pour GPT-OSS, /no_think pour Qwen. Si le réglage est refusé, on redemande sans lui
+        const entree = { messages: [{ role: "system", content: systeme + (k === "qwen" ? "\n/no_think" : "") }, ...messages], max_tokens: max, stream: true };
+        const lancer = () => (k === "gptoss" ? env.AI.run(INTEGREES[k][1], { ...entree, reasoning_effort: "low" }).catch(() => env.AI.run(INTEGREES[k][1], entree)) : env.AI.run(INTEGREES[k][1], entree));
+        let t0; const flux = await Promise.race([lancer(), new Promise((_, non) => { t0 = setTimeout(() => non(new Error("lent")), encore()); })]).finally(() => clearTimeout(t0));
         const filtre = sansPensee(), poser = async (t, fin) => { const x = filtre(t, fin); if (x) { texte += x; await dire({ t: x }); } };
         if (flux && typeof flux.getReader === "function") {
           const l = flux.getReader(), dec = new TextDecoder(), lire = lecteurFlux(); let pense = 0;
-          for (;;) { let t1; const { done, value } = await Promise.race([l.read(), new Promise((_, non) => { t1 = setTimeout(() => non(new Error("silence")), 45000); })]).finally(() => clearTimeout(t1)); if (done) break;
+          try {
+          for (;;) { let t1; const { done, value } = await Promise.race([l.read(), new Promise((_, non) => { t1 = setTimeout(() => non(new Error("silence")), encore()); })]).finally(() => clearTimeout(t1)); if (done) break;
             for (const e of lire(dec.decode(value, { stream: true }))) { if (e.t) await poser(e.t); if (e.coupe) coupe = true; if (e.r && pense++ % 40 === 0) await dire({ r: true }); } }
           for (const e of lire("\n")) if (e.t) await poser(e.t);
+          } catch (x) { l.cancel().catch(() => null); throw x; } // le cerveau abandonné s'arrête vraiment
         } else await poser(texteDe(flux));
         await poser("", true);
       } catch (e) { console.log("mode libre", k, String(e?.message || e).slice(0, 160)); if (texte) coupe = true; }
