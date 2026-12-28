@@ -5097,6 +5097,34 @@ function montrerCode(titre, image, nom, texte) {
   const f = h('dialog', {class: 'carte tournee-qr'}, h('h2', {lang: 'es'}, titre), h('img', {src: image, alt: nom, width: 260, height: 260}), h('p', {lang: 'es'}, texte), h('button', {type: 'button', class: 'bouton bouton-plein', onclick: () => { f.close(); f.remove(); }}, 'Fermer'));
   document.body.append(f); f.addEventListener('close', () => f.remove()); f.showModal();
 }
+// Vendre sur place : trois cases, l'accord du commerçant, et son devis est prêt. Rien n'est encaissé ici.
+function venteSurPlace(l, fini) {
+  const OFFRES = {une: ['1 vidéo', 29], trois: ['1 vidéo en 3 langues', 59], cinq: ['5 vidéos', 119]}, msg = h('p', {role: 'alert'});
+  const offre = h('select', {}, Object.entries(OFFRES).map(([k, [n, px]]) => h('option', {value: k}, n + ' · ' + px + ' €'))), sujet = h('textarea', {rows: 2, required: true, minlength: 10, maxlength: 1500}), nom = h('input', {required: true, minlength: 2, maxlength: 80, autocomplete: 'off'}),
+    tel = h('input', {type: 'tel', maxlength: 30, autocomplete: 'off', placeholder: '600 000 000'}), mail = h('input', {type: 'email', maxlength: 160, autocomplete: 'off'}), accord = h('input', {type: 'checkbox', required: true}), envoi = h('button', {class: 'bouton bouton-plein', type: 'submit'}, 'Préparer le devis');
+  const fermer = () => f.close(), f = h('dialog', {class: 'carte vente-ici'}), pret = {};
+  const formulaire = h('form', {class: 'form', onsubmit: async e => {
+    e.preventDefault(); msg.textContent = '';
+    let n = tel.value.replace(/[^\d+]/g, '').replace(/^00/, '+'); if (/^[6789]\d{8}$/.test(n)) n = '+34' + n;
+    if (!n && !mail.value.trim()) { msg.textContent = 'Laissez un email ou un téléphone'; return; }
+    envoi.disabled = true;
+    try {
+      // Si une étape rate, on reprend au même endroit : jamais deux commandes pour un seul client
+      if (!pret.jeton) { const {data, error} = await sb.rpc('video_demander', {p: {langue: 'es', offre: offre.value, modele: 'produit', langues_video: offre.value === 'trois' ? ['fr', 'es', 'en'] : ['es'], nom: nom.value, commerce: l.nom, pays: 'España', telephone: n, email: mail.value, sujet: sujet.value, accord: accord.checked}}); if (error) throw error; pret.jeton = data.jeton; pret.offre = offre.value; pret.nom = nom.value.trim(); pret.tel = n.replace(/\D/g, ''); pret.mail = mail.value.trim(); }
+      const {data: d, error: e1} = await sb.rpc('video_liste'); if (e1) throw e1;
+      const c = ((d || {}).commandes || []).find(x => x.jeton === pret.jeton); if (!c) throw new Error('Commande introuvable');
+      if (c.statut === 'nouvelle') { const {error: e2} = await sb.rpc('video_decider', {p_id: c.id, p_action: 'devis', p: {prix: OFFRES[pret.offre][1], jours: 3}}); if (e2) throw e2; }
+      if (l.id) await sb.rpc('video_piste_noter', {p_id: l.id, p_resultat: 'interesse', p_note: 'Devis préparé · ' + pret.nom});
+      const texte = VENTE_VIDEO.es({nom: pret.nom, statut: 'devis'}) + 'https://makcisscapital.com/video-pro.html?l=es#' + pret.jeton;
+      f.replaceChildren(h('h2', {}, 'Le devis est prêt'), h('p', {}, h('strong', {'data-langue-fixe': ''}, l.nom), ' · ' + argent(OFFRES[pret.offre][1], 'EUR')), h('p', {class: 'meta'}, 'Envoyez-lui le lien. Il lit, puis il accepte sur son téléphone.'),
+        h('a', {class: 'bouton bouton-plein', target: '_blank', rel: 'noopener', href: pret.tel ? 'https://wa.me/' + pret.tel + '?text=' + encodeURIComponent(texte) : 'mailto:' + encodeURIComponent(pret.mail) + '?subject=' + encodeURIComponent('MAKCISS CAPITAL') + '&body=' + encodeURIComponent(texte)}, iconePro(pret.tel ? 'bulle' : 'courrier'), 'Envoyer son devis'), h('button', {type: 'button', class: 'bouton', onclick: fermer}, 'Fermer'));
+      pret.fini = true;
+    } catch (x) { msg.textContent = erreurLisible(x); envoi.disabled = false; }
+  }}, h('label', {}, 'Offre', offre), h('label', {}, 'Que doit montrer la vidéo ?', sujet), h('label', {}, 'Son nom', nom), h('label', {}, 'Téléphone (WhatsApp)', tel), h('label', {}, 'Ou email', mail),
+    h('label', {class: 'materiel-case'}, accord, h('span', {lang: 'es', 'data-langue-fixe': ''}, 'Acepto que MAKCISS me envíe este presupuesto, y tengo derecho a usar mis fotos.')), h('p', {class: 'meta'}, 'Montrez cette phrase : c’est le commerçant qui coche.'), msg, h('div', {class: 'actions'}, envoi, h('button', {type: 'button', class: 'bouton', onclick: fermer}, 'Fermer')));
+  f.append(h('h2', {}, 'Préparer son devis'), h('p', {class: 'meta', 'data-langue-fixe': ''}, l.nom), formulaire);
+  document.body.append(f); f.addEventListener('close', () => { f.remove(); if (pret.fini && fini) fini(); }); f.showModal();
+}
 // Vendre une vidéo : un commerce à la fois, une idée pour lui, les phrases à dire et la demande qu'il remplit lui-même
 function tourneeVideos() {
   const z = h('div', {class: 'pile'}, h('p', {class: 'meta'}, 'Chargement…')), PAGE = 'video-pro.html?l=es'; let tout = false;
@@ -5120,7 +5148,7 @@ function tourneeVideos() {
     h('p', {}, h('strong', {}, 'À proposer : '), h('span', {}, l.idee)), l.info ? h('p', {class: 'meta'}, l.info) : null, l.note ? h('p', {class: 'meta'}, 'Votre note : ', h('span', {}, l.note)) : null,
     i ? null : h('div', {class: 'tournee-phrases'}, (/^Association/.test(l.genre) ? ASSO : PHRASES).map(([t, es, fr]) => h('blockquote', {class: 'tournee-dire'}, h('p', {class: 'meta'}, t), h('p', {lang: 'es'}, h('strong', {}, '« ' + es + ' »')), h('p', {class: 'meta'}, fr)))),
     h('div', {class: 'actions'}, lien(plan(l), 'repere', 'Y aller'), i ? null : lien(PAGE, 'oeil', 'Montrer un exemple', true), i ? null : bouton('mobile', 'Montrer le code', code), l.telephone ? lien('tel:+34' + l.telephone.replace(/\D/g, ''), 'appel', 'Appeler') : null),
-    i ? null : h('div', {class: 'actions'}, bouton('pouce', 'Intéressé', () => noter(l, 'interesse', true), true), bouton('actualiser', 'Repasser', () => noter(l, 'repasser', true)), bouton('croix', 'Non', () => noter(l, 'non')), bouton('cadenas', 'N’existe plus', () => noter(l, 'ferme'))));
+    i ? null : h('div', {class: 'actions'}, bouton('billet', 'Il dit oui : faire le devis', () => venteSurPlace(l, charger), true)), i ? null : h('div', {class: 'actions'}, bouton('pouce', 'Intéressé', () => noter(l, 'interesse', true)), bouton('actualiser', 'Repasser', () => noter(l, 'repasser', true)), bouton('croix', 'Non', () => noter(l, 'non')), bouton('cadenas', 'N’existe plus', () => noter(l, 'ferme'))));
   const NOM = {interesse: 'Intéressé', repasser: 'À revoir', non: 'A dit non', ferme: 'N’existe plus'};
   async function charger() {
     const {data: d, error} = await sb.rpc('video_pistes_liste'); if (error) return z.replaceChildren(alerte(erreurLisible(error))); if (!d || !d.pistes) return marquerVide(z);
@@ -5128,8 +5156,8 @@ function tourneeVideos() {
     z.replaceChildren(...[h('div', {class: 'stats'}, ...[[d.vus, 'commerces vus'], [d.interesses, 'intéressés'], [d.reste, 'encore à voir']].map(([n, t]) => h('div', {class: 'stat'}, h('strong', {}, String(n)), h('span', {}, t)))),
       ...(file.length ? file.slice(0, tout ? file.length : 3).map(fiche) : [vide('Vous avez vu tout le monde', 'Revenez vers les commerces intéressés.')]),
       file.length > 3 && !tout ? h('button', {type: 'button', class: 'bouton', onclick: () => { tout = true; charger(); }}, 'Voir la suite de la route') : null,
-      vus.length ? h('details', {open: true, class: 'carte'}, h('summary', {}, 'Déjà vus (' + vus.length + ')'), ...vus.map(l => h('div', {class: 'entreprise-ligne'}, h('span', {}, l.nom, h('small', {class: 'meta'}, ' · ', h('span', {}, NOM[l.statut]), ' · ' + [l.adresse, l.note].filter(Boolean).join(' · '))), h('button', {type: 'button', class: 'bouton bouton-petit', 'aria-label': 'Remettre à voir : ' + l.nom, onclick: () => noter(l, 'nouveau')}, 'Remettre à voir')))) : null,
-      h('p', {class: 'meta'}, 'Quand quelqu’un dit oui, il remplit la demande sur son téléphone. Elle arrive dans « Ventes de vidéos ». En Espagne, pas de premier message publicitaire sans accord : allez voir la personne.')].filter(Boolean));
+      vus.length ? h('details', {open: true, class: 'carte'}, h('summary', {}, 'Déjà vus (' + vus.length + ')'), ...vus.map(l => h('div', {class: 'entreprise-ligne deja-vu'}, h('span', {}, l.nom, h('small', {class: 'meta'}, ' · ', h('span', {}, NOM[l.statut]), ' · ' + [l.adresse, l.note].filter(Boolean).join(' · '))), l.statut === 'interesse' ? h('button', {type: 'button', class: 'bouton bouton-petit bouton-plein', 'aria-label': 'Faire le devis : ' + l.nom, onclick: () => venteSurPlace(l, charger)}, 'Faire le devis') : null, h('button', {type: 'button', class: 'bouton bouton-petit', 'aria-label': 'Remettre à voir : ' + l.nom, onclick: () => noter(l, 'nouveau')}, 'Remettre à voir')))) : null,
+      h('p', {class: 'meta'}, 'Quand quelqu’un dit oui, faites son devis ici. Il arrive aussi dans « Ventes de vidéos ». En Espagne, pas de premier message publicitaire sans accord : allez voir la personne.')].filter(Boolean));
   }
   charger(); return z;
 }
