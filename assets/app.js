@@ -3831,6 +3831,13 @@ function centreControle() {
     h('p', {class: 'meta'}, [m.email, m.telephone].filter(Boolean).join(' · ')),
     h('p', {class: 'meta'}, 'Inscrit le ' + date(m.cree_le) + ' · dernière connexion ' + date(m.derniere_connexion) + ' · ' + m.produits + ' produit(s) · ' + m.ventes + ' vente(s) · ' + m.achats + ' achat(s) · ' + m.invites + ' invité(s)'),
     m.role === 'fondateur' ? null : h('div', {class: 'boutons'}, wa(m.telephone), m.email ? h('a', {class: 'bouton bouton-petit bouton-ligne', href: 'mailto:' + m.email}, 'Email') : null,
+      m.email ? h('button', {type: 'button', class: 'bouton bouton-petit bouton-ligne', onclick: async e => {
+        if (!confirm('Envoyer à ce membre un lien pour choisir un nouveau mot de passe ?')) return;
+        const b = e.currentTarget; b.disabled = true;
+        const erreur = await compte('oublie', {email: m.email}).then(() => null, x => x);
+        if (erreur) { b.disabled = false; return toast(erreurLisible(erreur)); }
+        toast('Lien demandé. Le membre choisit lui-même son nouveau mot de passe.');
+      }}, 'Mot de passe oublié') : null,
       h('button', {class: 'bouton bouton-petit ' + (m.statut === 'suspendu' ? 'bouton-plein' : 'bouton-danger'), onclick: async () => {
         const nouveau = m.statut === 'suspendu' ? 'actif' : 'suspendu';
         if (!confirm(nouveau === 'suspendu' ? 'Suspendre ' + (m.entreprise || m.nom) + ' ? Ses produits seront retirés du marché.' : 'Réactiver ' + (m.entreprise || m.nom) + ' ?')) return;
@@ -5520,6 +5527,92 @@ function blocEntreprise(aller) {
   }
   charger(); return z;
 }
+// Mes appels : une seule offre, une entreprise après l'autre, et les vrais chiffres des 14 premiers jours
+const PAROLES_APPEL = {
+  fr: ['Français', e => 'Bonjour, je suis Mak, de MAKCISS CAPITAL. Un acheteur public cherche en ce moment : ' + e.marche + '. Il faut répondre avant le ' + e.fin + '. L’avis est public et gratuit. Mon travail, c’est de vous aider à réunir les documents demandés. Vous ne payez rien maintenant : ' + e.pct + ' % seulement si vous gagnez. Est-ce que ce marché vous intéresse ?', 'Si oui : « Je vous envoie un accord d’une page à lire et à signer, et l’avis officiel juste après. Sur quel email ou numéro ? »'],
+  es: ['Espagnol', e => 'Hola, soy Mak, de MAKCISS CAPITAL. Un comprador público busca ahora mismo: ' + e.marche + '. Hay que responder antes del ' + e.fin + '. El anuncio es público y gratuito. Mi trabajo es ayudarle a reunir los documentos que piden. No paga nada ahora: ' + e.pct + ' % solo si gana. ¿Le interesa este contrato?', 'Si dice que sí: «Le envío un acuerdo de una página para leer y firmar, y el anuncio oficial justo después. ¿A qué correo o número?»'],
+  en: ['Anglais', e => 'Hello, I am Mak from MAKCISS CAPITAL. A public buyer is looking for this right now: ' + e.marche + '. The answer is due before ' + e.fin + '. The notice is public and free. My job is to help you gather the requested documents. You pay nothing now: ' + e.pct + '% only if you win. Are you interested in this contract?', 'If yes: “I will send you a one-page agreement to read and sign, and the official notice right after. Which email or number?”'],
+};
+const RAISONS_NON = ['Pas intéressé', 'Pas le bon produit', 'Date trop proche', 'Commission refusée', 'Répond déjà sans aide', 'Autre'];
+function blocAppels() {
+  const z = h('div', {class: 'pile'}, h('p', {class: 'meta'}, 'Chargement…')), LANG_LOC = {fr: 'fr-FR', es: 'es-ES', en: 'en-GB'};
+  const date = (d, l) => new Date(d + (d.length === 10 ? 'T12:00:00' : '')).toLocaleDateString(LANG_LOC[l] || LOC, {day: 'numeric', month: 'long'});
+  const officiel = u => /^https:\/\//.test(u || '');
+  const lienAccord = j => 'https://makcisscapital.com/accord.html#' + j;
+  let passes = new Set();
+  const charger = async () => {
+    const {data: d, error} = await sb.rpc('appels_du_jour');
+    if (error) return z.replaceChildren(alerte(erreurLisible(error)));
+    if (!d) return marquerVide(z);
+    dessiner(d);
+  };
+  function suivi(d) {
+    const jauge = (n, but, t) => h('li', {}, h('strong', {}, n + ' / ' + but), h('span', {}, t), h('div', {class: 'revue-barre', role: 'progressbar', 'aria-label': t, 'aria-valuemin': 0, 'aria-valuemax': but, 'aria-valuenow': Math.min(n, but)}, h('span', {style: 'width:' + Math.min(100, Math.round(n / but * 100)) + '%'})));
+    const fini = d.jour >= 14, bilan = d.signes >= 3 ? 'Objectif atteint : continuez avec cette offre.' : fini ? 'Les 14 jours sont finis, avec ' + d.signes + ' accord(s) signé(s). Regardez les raisons des « non » avant de continuer.' : '';
+    return h('section', {class: 'carte pile'}, h('div', {class: 'bloc-tete'}, h('h2', {}, iconePro('appel'), 'Mes 14 jours d’appels'), h('span', {class: 'pastille-resume'}, d.jour ? 'Jour ' + d.jour : 'Commence au premier appel')),
+      h('ul', {class: 'appels-jauges'}, jauge(d.appelees, 30, 'entreprises appelées'), jauge(d.oui, 10, 'intéressées'), jauge(d.signes, 3, 'accords signés')),
+      bilan ? h('p', {role: 'status'}, h('strong', {}, bilan)) : null,
+      d.raisons.length ? h('details', {}, h('summary', {}, 'Pourquoi elles disent non'), h('ul', {}, d.raisons.map(r => h('li', {}, r.raison + ' : ' + r.n)))) : null);
+  }
+  function aSigner(l) {
+    return h('section', {class: 'carte pile'}, h('div', {class: 'bloc-tete'}, h('h2', {}, 'Elles ont dit oui : envoyez l’accord')), ...l.map(k => {
+      const T = {fr: 'Bonjour, comme convenu, voici l’accord à lire et à signer. Vous recevez l’avis officiel juste après : ', es: 'Hola, como acordamos, aquí está el acuerdo para leer y firmar. Recibirá el anuncio oficial justo después: ', en: 'Hello, as agreed, here is the agreement to read and sign. You receive the official notice right after: '}[k.langue] + lienAccord(k.jeton);
+      return h('div', {class: 'bloc-appel'}, h('strong', {'data-pas-traduire': ''}, k.entreprise), h('p', {class: 'meta'}, (k.vu_le ? 'Page ouverte le ' + date(k.vu_le) : 'Pas encore ouverte') + ' · avant le ' + date(k.date_limite)),
+        h('div', {class: 'boutons'}, h('button', {type: 'button', class: 'bouton bouton-petit bouton-plein', onclick: async () => { try { if (navigator.share) await navigator.share({text: T}); else { await navigator.clipboard.writeText(T); toast('Message copié'); } } catch (e) {} }}, iconePro('partage'), 'Envoyer le lien'),
+          h('a', {class: 'bouton bouton-petit', href: lienAccord(k.jeton).replace('#', '?apercu=1#'), target: '_blank', rel: 'noopener'}, iconePro('oeil'), 'Voir l’accord')));
+    }));
+  }
+  function numero(e) {
+    const c = h('input', {type: 'tel', required: true, maxlength: 22, autocomplete: 'off', placeholder: '+33 …', 'aria-label': 'Numéro de ' + e.entreprise}), er = h('div');
+    return h('form', {class: 'pile', onsubmit: async x => {
+      x.preventDefault(); const {error} = await sb.rpc('noter_numero', {p_accord: e.accord_id, p_telephone: c.value});
+      if (error) return er.replaceChildren(alerte(erreurLisible(error))); charger();
+    }}, h('p', {class: 'meta'}, 'Pas de numéro sûr. Prenez-le sur le site officiel de l’entreprise, puis écrivez-le ici.'), h('div', {class: 'ligne'}, c, h('button', {class: 'bouton bouton-petit bouton-plein'}, 'Garder')),
+      h('a', {href: 'https://www.google.com/search?q=' + encodeURIComponent('"' + e.entreprise + '" téléphone'), target: '_blank', rel: 'noopener'}, 'Chercher son numéro'), er);
+  }
+  function resultat(e) {
+    const bloc = h('div', {class: 'apres-appel'}), note = h('input', {type: 'text', maxlength: 240, placeholder: 'Nom de la personne, à retenir… (facultatif)', 'aria-label': 'Note sur l’appel'}), non = h('div', {class: 'boutons', hidden: true});
+    const dire = async (r, raison) => {
+      const tous = bloc.querySelectorAll('button'); tous.forEach(b => { b.disabled = true; });
+      const {error} = await sb.rpc('noter_appel', {p_affaire: e.affaire_id, p_resultat: r, p_note: [raison, note.value.trim()].filter(Boolean).join(' · ') || null});
+      if (error) { tous.forEach(b => { b.disabled = false; }); return toast(erreurLisible(error)); }
+      toast({oui: 'Noté. L’accord est prêt à envoyer, en haut.', rappeler: 'Noté. Elle revient demain.', non: 'Noté. On ne la dérange plus.', mauvais: 'Noté. Ce numéro est écarté.'}[r]); charger();
+    };
+    non.append(...RAISONS_NON.map(r => h('button', {type: 'button', class: 'bouton bouton-petit', onclick: () => dire('non', r)}, r)));
+    bloc.append(h('strong', {}, 'Qu’a-t-elle répondu ?'), note, h('div', {class: 'boutons'}, ...[['pouce', 'Intéressée', () => dire('oui')], ['sablier', 'À rappeler', () => dire('rappeler')], ['croix', 'Non', () => { non.hidden = !non.hidden; }], ['alerte', 'Mauvais numéro', () => dire('mauvais')]].map(([i, t, f]) => h('button', {type: 'button', class: 'bouton bouton-petit', onclick: f}, iconePro(i), t))), non);
+    return bloc;
+  }
+  function fiche(e, reste) {
+    const parole = h('div'), choix = h('select', {'aria-label': 'Langue de l’appel', onchange: () => dire()}, ...Object.entries(PAROLES_APPEL).map(([k, v]) => h('option', {value: k}, v[0])));
+    choix.value = PAROLES_APPEL[e.langue] ? e.langue : 'fr';
+    const dire = () => { const l = choix.value, P = PAROLES_APPEL[l]; parole.replaceChildren(h('p', {lang: l, 'data-pas-traduire': ''}, P[1]({marche: e.marche, fin: date(e.date_limite, l), pct: String(e.pct).replace('.', l === 'en' ? '.' : ',')})), h('p', {lang: l, class: 'meta', 'data-pas-traduire': ''}, P[2])); };
+    dire();
+    const jours = Math.round((new Date(e.date_limite + 'T12:00:00') - Date.now()) / 864e5);
+    const sur = e.avis === 'correspond' ? ['avis-sure', 'Semble convenir'] : ['avis-a_verifier', 'À vérifier au téléphone'];
+    return h('article', {class: 'carte pile fiche-appel'},
+      h('div', {class: 'bloc-tete'}, h('h2', {'data-pas-traduire': ''}, e.entreprise), h('span', {class: 'pastille-resume ' + sur[0]}, sur[1])),
+      e.ouvert_le ? h('p', {}, h('strong', {}, 'A ouvert l’accord le ' + date(e.ouvert_le) + ', sans signer.')) : null,
+      e.a_rappeler ? h('p', {}, h('strong', {}, 'Vous aviez noté : à rappeler.')) : null,
+      h('dl', {class: 'appel-faits'}, h('dt', {}, 'Achat'), h('dd', {'data-pas-traduire': ''}, e.marche), h('dt', {}, 'Acheteur'), e.acheteur ? h('dd', {'data-pas-traduire': ''}, e.acheteur) : h('dd', {}, 'Voir l’avis'), h('dt', {}, 'Date limite'), h('dd', {}, date(e.date_limite) + ' · ' + jours + ' jours'), h('dt', {}, 'Source'), h('dd', {}, officiel(e.lien) ? h('a', {href: e.lien, target: '_blank', rel: 'noopener'}, 'Avis officiel') : 'Lien absent : ne promettez rien')),
+      e.telephone ? h('div', {class: 'pile'}, h('a', {class: 'bouton bouton-plein', href: 'tel:' + e.telephone.replace(/[^+0-9]/g, '')}, iconePro('appel'), 'Appeler', ' ' + e.telephone),
+        h('p', {class: 'meta'}, officiel(e.numero_source) ? ['Numéro lu sur', ' ', h('a', {href: e.numero_source, target: '_blank', rel: 'noopener'}, new URL(e.numero_source).hostname), '. ', 'Demandez d’abord si c’est la bonne entreprise.'] : 'Numéro sans page source. Demandez d’abord si c’est la bonne entreprise.')) : numero(e),
+      h('details', {open: true}, h('summary', {}, 'Quoi dire'), h('div', {class: 'pile'}, choix, parole)),
+      e.raison ? h('details', {}, h('summary', {}, 'Pourquoi cette entreprise'), h('p', {}, e.raison), h('p', {class: 'meta'}, 'Avis écrit par l’IA : à confirmer pendant l’appel.')) : null,
+      e.telephone ? resultat(e) : null,
+      reste > 1 ? h('button', {type: 'button', class: 'bouton bouton-ligne', onclick: () => { passes.add(e.accord_id); dessiner(dernier); }}, 'Passer à la suivante') : null);
+  }
+  let dernier = null;
+  function dessiner(d) {
+    dernier = d;
+    let l = d.liste.filter(e => !passes.has(e.accord_id)); if (!l.length && d.liste.length) { passes = new Set(); l = d.liste; }
+    const avec = d.liste.filter(e => e.telephone).length;
+    z.replaceChildren(...[suivi(d), d.a_signer.length ? aSigner(d.a_signer) : null,
+      l.length ? fiche(l[0], d.liste.length) : h('p', {class: 'carte'}, 'Aucune entreprise à appeler aujourd’hui. Les agents cherchent les prochaines.'),
+      l.length > 1 ? h('details', {class: 'carte'}, h('summary', {}, 'Toute la liste : ' + d.liste.length + ' entreprises, ' + avec + ' avec numéro'),
+        h('div', {}, d.liste.map(e => h('button', {type: 'button', class: 'ligne-a-faire', onclick: () => { passes = new Set(d.liste.filter(x => x !== e).map(x => x.accord_id)); dessiner(d); z.querySelector('.fiche-appel').scrollIntoView({block: 'start'}); }}, h('span', {class: 'ico-a-faire'}, iconePro(e.telephone ? 'appel' : 'loupe')), h('strong', {'data-pas-traduire': ''}, e.entreprise), h('span', {}, 'avant le ' + date(e.date_limite)), h('span', {class: 'fleche-a-faire'}, '›'))))) : null].filter(Boolean));
+  }
+  charger(); return z;
+}
 // Aujourd'hui : les gestes qui peuvent rapporter, à refaire chaque jour, et ce que chacun donne vraiment
 function blocPlan(aller) {
   const z = h('div', {class: 'carte pile'}, h('p', {class: 'meta'}, 'Chargement…'));
@@ -5527,12 +5620,12 @@ function blocPlan(aller) {
     if (error) return z.replaceChildren(alerte(erreurLisible(error)));
     if (!d) return marquerVide(z);
     const R = Object.fromEntries((d.recettes || []).map(r => [r.code, r]));
-    const G = [['tournee', 'repere', 'Aller voir des commerces', 'Phrase en espagnol prête', () => aller('Ma tournée des commerces')], ['appels', 'appel', 'Appeler des vendeurs', d.a_appeler + ' à appeler', () => aller('Affaires du Négociateur')], ['annonces', 'partage', 'Partager des annonces', 'Produits et matériel', () => aller('Ventes et publicités')],
+    const G = [['tournee', 'repere', 'Aller voir des commerces', 'Phrase en espagnol prête', () => aller('Ma tournée des commerces')], ['appels', 'appel', 'Appeler des vendeurs', d.a_appeler + ' à appeler', () => aller('Mes appels')], ['annonces', 'partage', 'Partager des annonces', 'Produits et matériel', () => aller('Ventes et publicités')],
       ['demandes', 'loupe', 'Partager « Je cherche »', 'But : 1 demande reçue', () => aller('Ce que les gens cherchent')], ['boutique', 'boutique', 'Mettre un produit en vente', d.cle_cj ? 'Choisir dans la liste CJ' : 'Il manque la clé CJ', () => aller('Produits CJ (vente sans stock)')]].filter(([c]) => R[c]);
     const faits = G.filter(([c]) => R[c].aujourdhui >= R[c].objectif).length;
     const tete = x => h('tr', {}, ...x.map(t => h('th', {scope: 'col'}, t)));
     z.replaceChildren(h('div', {class: 'bloc-tete'}, h('h2', {}, iconePro('actualiser'), 'À refaire chaque jour'), h('span', {class: 'pastille-resume'}, faits + ' / ' + G.length)),
-      d.ouverts ? h('button', {type: 'button', class: 'ligne-a-faire', onclick: () => aller('Affaires du Négociateur')}, h('span', {class: 'ico-a-faire'}, iconePro('oeil')), h('strong', {}, String(d.ouverts)), h('span', {}, 'entreprise(s) ont ouvert l’accord : appelez-les d’abord'), h('span', {class: 'fleche-a-faire'}, '›')) : null,
+      d.ouverts ? h('button', {type: 'button', class: 'ligne-a-faire', onclick: () => aller('Mes appels')}, h('span', {class: 'ico-a-faire'}, iconePro('oeil')), h('strong', {}, String(d.ouverts)), h('span', {}, 'entreprise(s) ont ouvert l’accord : appelez-les d’abord'), h('span', {class: 'fleche-a-faire'}, '›')) : null,
       ...G.map(([c, i, t, s, f]) => { const r = R[c], ok = r.aujourdhui >= r.objectif; return h('div', {class: 'chemin-etape' + (ok ? ' fait' : ' suivante')}, h('span', {class: 'chemin-num'}, iconePro(ok ? 'ok' : i)), h('div', {}, h('strong', {}, t), h('p', {class: 'meta'}, r.aujourdhui + ' / ' + r.objectif + ' aujourd’hui · ' + s)), h('button', {type: 'button', class: 'bouton bouton-petit' + (ok ? '' : ' bouton-plein'), onclick: f}, 'Ouvrir')); }),
       h('details', {}, h('summary', {}, 'Ce qui rapporte vraiment'), h('table', {class: 'table-recettes'}, h('thead', {}, tete(['Façon', 'Essais', 'Intérêt', 'Gagnés'])), h('tbody', {}, d.recettes.map(r => h('tr', {}, h('th', {scope: 'row'}, r.nom), h('td', {}, String(r.essais)), h('td', {}, String(r.signes)), h('td', {}, String(r.gagnes))))))),
       h('details', {}, h('summary', {}, 'Leçons de l’Académie'), ...(d.lecons.length ? d.lecons.map(l => { const u = (/Source : (https:\/\/\S+)/.exec(l.contenu) || [])[1]; return h('p', {}, u ? h('a', {href: u, target: '_blank', rel: 'noopener'}, l.titre) : l.titre, h('span', {class: 'meta'}, ' · ' + l.source)); }) : [h('p', {class: 'meta'}, 'Les prochaines leçons arrivent demain matin.')])),
@@ -5610,7 +5703,7 @@ function blocAides() {
   };
   charger(); return z;
 }
-const SECTION_COURTE = {effacements: 'Comptes à effacer', comite: 'Comité : les agents décident', vitrine: 'Ma vitrine TikTok sur le site', createurs: 'Créateurs : produits et vidéos', reseaux: 'Mes réseaux : Facebook et Instagram', chaine: 'La chaîne des agents', marche: 'Tableau du marché', occasions: 'Radars, Académie, Exécution', gardien: 'Gardien : sécurité des commandes', tiktok: 'TikTok automatique', regles: 'Règles et monétisation', agents: 'Mes 1000 agents', finances: 'Mes finances', origine: 'D’où vient l’argent (pour la banque)', carte: 'Carte, Apple Pay et Google Pay', resultats: 'Résultats des agents', mission: 'Mission 1020 ventes', caisse: 'Caisse : tout ce qui passe', tournee: 'Ma tournée des commerces', radars: 'Radars VIP', entreprise: 'Mon entreprise', ventes: 'Ventes et publicités', cj: 'Produits CJ (vente sans stock)', besoins: 'Ce que les gens cherchent', aides: 'Aides demandées', assistance: 'Assistance : questions des membres', confiance: 'Confiance des comptes', entreprises: 'Entreprises à vérifier', revenus: 'Centre des revenus (sans stock)', tvmembres: 'Vidéos MAKCISS TV à valider', signalements: 'Signalements', videos: 'Vidéos et affiches de l’IA', materiel: 'Matériel confié : trouver l’acheteur', prospection: 'Prospection : commerces et livraison', boutiques: 'Boutiques partenaires (vente sans stock)', negociateur: 'Affaires du Négociateur', argent: 'Argent', identites: 'Identités à contrôler', produits: 'Produits à valider', reglages: 'Agents', missions: 'Missions des agents aujourd’hui', plan: 'À refaire chaque jour', plateformes: 'Mes plateformes', chemin: 'Vers le premier revenu', porte: 'Porte des revenus'};
+const SECTION_COURTE = {effacements: 'Comptes à effacer', comite: 'Comité : les agents décident', vitrine: 'Ma vitrine TikTok sur le site', createurs: 'Créateurs : produits et vidéos', reseaux: 'Mes réseaux : Facebook et Instagram', chaine: 'La chaîne des agents', marche: 'Tableau du marché', occasions: 'Radars, Académie, Exécution', gardien: 'Gardien : sécurité des commandes', tiktok: 'TikTok automatique', regles: 'Règles et monétisation', agents: 'Mes 1000 agents', finances: 'Mes finances', origine: 'D’où vient l’argent (pour la banque)', carte: 'Carte, Apple Pay et Google Pay', resultats: 'Résultats des agents', mission: 'Mission 1020 ventes', caisse: 'Caisse : tout ce qui passe', tournee: 'Ma tournée des commerces', radars: 'Radars VIP', entreprise: 'Mon entreprise', ventes: 'Ventes et publicités', cj: 'Produits CJ (vente sans stock)', besoins: 'Ce que les gens cherchent', aides: 'Aides demandées', assistance: 'Assistance : questions des membres', confiance: 'Confiance des comptes', entreprises: 'Entreprises à vérifier', revenus: 'Centre des revenus (sans stock)', tvmembres: 'Vidéos MAKCISS TV à valider', signalements: 'Signalements', videos: 'Vidéos et affiches de l’IA', materiel: 'Matériel confié : trouver l’acheteur', prospection: 'Prospection : commerces et livraison', boutiques: 'Boutiques partenaires (vente sans stock)', appels: 'Mes appels', negociateur: 'Affaires du Négociateur', argent: 'Argent', identites: 'Identités à contrôler', produits: 'Produits à valider', reglages: 'Agents', missions: 'Missions des agents aujourd’hui', plan: 'À refaire chaque jour', plateformes: 'Mes plateformes', chemin: 'Vers le premier revenu', porte: 'Porte des revenus'};
 const idSection = t => 'sect-' + t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
 // ---------- Vidéos et affiches fabriquées par l'IA : le fondateur publie en un toucher ----------
@@ -6108,7 +6201,7 @@ const PAGES_PRIVE = [
     ['menu-clients', 'Clients', '', []],
     ['mes-clients', 'Mes clients', 'Numéros, adresses, notes, et ce que chacun doit.', []],
     ['membres', 'Membres', 'Ceux qui ont un compte. Vous contrôlez leur accès.', ['Surveillance des membres', 'Centre de contrôle']],
-    ['acheteurs', 'Acheteurs', 'Ceux qui cherchent un produit.', ['Affaires du Négociateur', 'Recherches des acheteurs', 'Ce que les gens cherchent', 'Radar privé', 'Radars VIP']],
+    ['acheteurs', 'Acheteurs', 'Ceux qui cherchent un produit.', ['Mes appels', 'Affaires du Négociateur', 'Recherches des acheteurs', 'Ce que les gens cherchent', 'Radar privé', 'Radars VIP']],
     ['vendeurs', 'Vendeurs', 'Les commerces, usines, livreurs et partenaires à faire venir.', ['Prospection : commerces et livraison', 'Ma tournée des commerces', 'Partenariats', 'Ambassadeurs (qui fait venir du monde)']],
     ['questions', 'Questions', 'Les messages qui attendent une réponse.', ['Assistance : questions des membres', 'Aides demandées']]]],
   ['Argent', 'billet', [
@@ -6620,7 +6713,7 @@ async function vuePrive(cible) {
   if (priveMonte && priveMonte.zone.isConnected && Date.now() - priveMonte.le < 3e5) return priveMonte.aller(cible);
   const identites = h('div', {class: 'pile'}), publicites = h('div', {class: 'pile'}), signaux = h('div', {class: 'pile'}), produits = h('div', {class: 'pile'}), academie = h('div', {class: 'pile'}), radar = h('div', {class: 'pile'}), agentsBloc = h('div', {class: 'pile'}), actus = h('div', {class: 'pile'}), alertes = h('div', {class: 'pile'}), brouillons = h('div', {class: 'pile'}), journal = h('div', {class: 'pile'}), rechercheBloc = h('div', {class: 'pile'}), partenaires = h('div', {class: 'pile'}), argentBloc = h('div', {class: 'pile'}), videosBloc = h('div', {class: 'pile'}), ambassadeurs = h('div', {class: 'pile'}), createursBloc = h('div', {class: 'pile'});
   // Chaque partie est une ligne repliée (icône + titre) : on l'ouvre d'un toucher, rien ne se mélange.
-  const ICO_SECTION = {'Bouclier contre les attaques': 'bouclier', 'Mes portes': 'cadenas', 'Surveillance des membres': 'bouclier', 'École des agents': 'livre', 'Porte des revenus': 'billet', 'Comptes à effacer': 'personne', 'Comité : les agents décident': 'robot', 'Ma vitrine TikTok sur le site': 'boutique', 'Tableau du marché': 'trophee', 'Radars, Académie, Exécution': 'boussole', 'La chaîne des agents': 'actualiser', 'Missions des agents aujourd’hui': 'liste', 'Mes 1000 agents': 'robot', 'Résultats des agents': 'trophee', 'Mission 1020 ventes': 'trophee', 'L’équipe au travail': 'robot', 'Envois et budget de l’IA': 'courrier', 'Mes finances': 'billet', 'Carte, Apple Pay et Google Pay': 'carte', 'D’où vient l’argent (pour la banque)': 'bouclier', 'Caisse : tout ce qui passe': 'recu', 'Mon entreprise': 'usine', 'Vers le premier revenu': 'boussole', 'Mes plateformes': 'globe', 'À refaire chaque jour': 'actualiser', 'Vue d’ensemble du marché': 'liste', 'Mes réseaux : Facebook et Instagram': 'pouce', 'Ventes et publicités': 'porte-voix', 'Produits CJ (vente sans stock)': 'colis', 'Ma tournée des commerces': 'repere', 'Radars VIP': 'boussole', 'Ce que les gens cherchent': 'loupe', 'Aides demandées': 'main', 'Matériel confié : trouver l’acheteur': 'loupe', 'Prospection : commerces et livraison': 'courrier', 'Boutiques partenaires (vente sans stock)': 'boutique', 'Affaires du Négociateur': 'bulle', 'Recherches des acheteurs': 'loupe', 'Radar privé': 'boussole',
+  const ICO_SECTION = {'Bouclier contre les attaques': 'bouclier', 'Mes portes': 'cadenas', 'Surveillance des membres': 'bouclier', 'École des agents': 'livre', 'Porte des revenus': 'billet', 'Comptes à effacer': 'personne', 'Comité : les agents décident': 'robot', 'Ma vitrine TikTok sur le site': 'boutique', 'Tableau du marché': 'trophee', 'Radars, Académie, Exécution': 'boussole', 'La chaîne des agents': 'actualiser', 'Missions des agents aujourd’hui': 'liste', 'Mes 1000 agents': 'robot', 'Résultats des agents': 'trophee', 'Mission 1020 ventes': 'trophee', 'L’équipe au travail': 'robot', 'Envois et budget de l’IA': 'courrier', 'Mes finances': 'billet', 'Carte, Apple Pay et Google Pay': 'carte', 'D’où vient l’argent (pour la banque)': 'bouclier', 'Caisse : tout ce qui passe': 'recu', 'Mon entreprise': 'usine', 'Vers le premier revenu': 'boussole', 'Mes plateformes': 'globe', 'À refaire chaque jour': 'actualiser', 'Vue d’ensemble du marché': 'liste', 'Mes réseaux : Facebook et Instagram': 'pouce', 'Ventes et publicités': 'porte-voix', 'Produits CJ (vente sans stock)': 'colis', 'Ma tournée des commerces': 'repere', 'Radars VIP': 'boussole', 'Ce que les gens cherchent': 'loupe', 'Aides demandées': 'main', 'Matériel confié : trouver l’acheteur': 'loupe', 'Prospection : commerces et livraison': 'courrier', 'Boutiques partenaires (vente sans stock)': 'boutique', 'Mes appels': 'appel', 'Affaires du Négociateur': 'bulle', 'Recherches des acheteurs': 'loupe', 'Radar privé': 'boussole',
     'Centre de contrôle': 'personne', 'Sauvegarde de mon compte': 'disquette', 'Alertes des agents': 'alerte', 'Agents': 'robot', 'Journal des actions sensibles': 'liste', 'IA générative': 'etincelle', 'Atelier de construction': 'engrenage',
     'Créateurs : produits et vidéos': 'film', 'TikTok automatique': 'musique', 'Règles et monétisation': 'bouclier', 'Vidéos et affiches de l’IA': 'film', 'Textes prêts à poster': 'stylo', 'Académie': 'livre', 'Partenariats': 'accord', 'Ambassadeurs (qui fait venir du monde)': 'porte-voix', 'Actualités': 'globe',
     'Centre des revenus (sans stock)': 'billet', 'Argent': 'carte', 'Identités à contrôler': 'bouclier', 'Confiance des comptes': 'bouclier', 'Entreprises à vérifier': 'usine', 'Assistance : questions des membres': 'bouee', 'Signalements': 'alerte', 'Produits à valider': 'colis', 'Publicités à valider': 'porte-voix', 'Vidéos MAKCISS TV à valider': 'ecran'};
@@ -6747,7 +6840,7 @@ async function vuePrive(cible) {
   const bout = k => h('span', {class: 'bout-prive'}, h('b', {class: 'onglet-nb', hidden: true}), h('span', {class: 'chevron', 'aria-hidden': 'true'}, '›'));
   const pilotage = h('div', {class: 'tc-tuiles ge-trois'}), groupeAccueil = (nom, l) => h('section', {class: 'groupe-reglages'}, h('h2', {class: 'titre-liste-prive'}, nom), h('div', {class: 'liste-prive'}, l));
   const fixes = {aujourdhui: () => { blocPilotage(pilotage); return [h('a', {class: 'tc-entree', href: '#prive/mon-ia'}, iconePro('etincelle'), h('span', {}, h('strong', {}, 'Mon IA'), h('span', {}, 'Posez une question ou donnez un ordre')), h('span', {class: 'chevron', 'aria-hidden': 'true'}, '›')), pilotage, prochaine, h('div', {class: 'ge-deux'},
-      groupeAccueil('À faire', [lignePrive('ok', 'Vos décisions', 'Identités, produits et vidéos à valider', bout(), {href: '#prive/decider', 'data-k': 'decider'}), lignePrive('bouee', 'Questions des membres', 'Ils attendent votre réponse', bout(), {href: ancreRubrique('Assistance : questions des membres'), 'data-k': 'questions'}), lignePrive('accord', 'Négociations', 'Messages à valider avant envoi', bout(), {href: ancreRubrique('Affaires du Négociateur'), 'data-k': 'acheteurs'}), lignePrive('courrier', 'Entreprises à contacter', 'Prêtes, il manque votre oui', bout(), {href: ancreRubrique('Prospection : commerces et livraison'), 'data-k': 'vendeurs'})]),
+      groupeAccueil('À faire', [lignePrive('ok', 'Vos décisions', 'Identités, produits et vidéos à valider', bout(), {href: '#prive/decider', 'data-k': 'decider'}), lignePrive('bouee', 'Questions des membres', 'Ils attendent votre réponse', bout(), {href: ancreRubrique('Assistance : questions des membres'), 'data-k': 'questions'}), lignePrive('appel', 'Mes appels', 'La prochaine entreprise à appeler, et quoi dire', null, {href: ancreRubrique('Mes appels')}), lignePrive('accord', 'Négociations', 'Messages à valider avant envoi', bout(), {href: ancreRubrique('Affaires du Négociateur'), 'data-k': 'acheteurs'}), lignePrive('courrier', 'Entreprises à contacter', 'Prêtes, il manque votre oui', bout(), {href: ancreRubrique('Prospection : commerces et livraison'), 'data-k': 'vendeurs'})]),
       groupeAccueil('Diriger', [lignePrive('personne', 'Mes clients', 'Numéros, notes, et ce que chacun doit', undefined, {href: '#prive/mes-clients'}), lignePrive('bouclier', 'Membres', 'Voir, limiter ou désactiver un compte', undefined, {href: '#prive/membres'}), lignePrive('robot', 'État des agents', 'Qui travaille, qui a un problème', undefined, {href: '#prive/les-agents'}), lignePrive('ecran', 'Tableau de contrôle', 'Toute l’entreprise sur un seul écran', undefined, {href: '#prive/controle'}), lignePrive('boussole', 'Suivi du marché', 'Visites, ventes et progrès', undefined, {href: '#prive/suivi'})]))]; },
     decider: () => [autresGestes, aFaire, blocDossiers(t => allerSection(t)), blocPush(), h('h2', {class: 'titre-liste-prive'}, 'Demandes des membres')]};
   // La page d'un menu : des groupes de lignes, une ligne par rubrique
@@ -6784,6 +6877,7 @@ async function vuePrive(cible) {
     ...section('Aides demandées', 'chercher', () => blocAides()),
     ...section('Prospection : commerces et livraison', 'chercher', () => blocProspection()),
     ...section('Boutiques partenaires (vente sans stock)', 'argent', () => blocBoutiquesPartenaires()),
+    ...section('Mes appels', 'chercher', () => blocAppels()),
     ...section('Affaires du Négociateur', 'chercher', () => blocAffairesFondateur()),
     ...section('Sauvegarde de mon compte', 'journal', h('div', {class: 'carte pile'}, h('p', {class: 'meta'}, 'Téléchargez toutes vos données (membres, produits, commandes, affaires, factures, fournisseurs, Académie, journal) dans un fichier à garder en lieu sûr.'),
       h('button', {class: 'bouton bouton-indigo', onclick: telechargerSauvegarde}, 'Télécharger ma sauvegarde'))),
