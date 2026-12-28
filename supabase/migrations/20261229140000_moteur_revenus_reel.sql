@@ -65,7 +65,7 @@ grant execute on function public.moteur_lire(), public.moteur_noter(bigint, text
 grant execute on function public.moteur_matiere() to service_role;
 
 insert into public.prive_postes (code, nom, poste, mission, interdits, niveau, lieu, frequence, ordre, service)
-values ('moteur', 'Moteur de revenus', 'Vrais problèmes, solutions à vendre', 'Cherche chaque nuit sur internet des problèmes réels que des gens paieraient pour résoudre, propose une solution, un prix et un premier pas, puis la critique avant de la montrer.', array['Inventer une preuve', 'Dépenser', 'Écrire à quelqu’un', 'Promettre un gain'], 1, 'base', 'chaque nuit', 41, 'Direction')
+values ('moteur', 'Moteur de revenus', 'Vrais problèmes, solutions à vendre', 'Cherche chaque nuit sur internet des problèmes réels que des gens paieraient pour résoudre, propose une solution, un prix et un premier pas, puis la critique avant de la montrer.', array['Inventer une preuve', 'Dépenser', 'Écrire à quelqu’un', 'Promettre un gain'], 1, 'base', 'chaque jour', 41, 'Direction')
 on conflict (code) do nothing;
 -- Deux temps : chercher et lire, puis réfléchir. Le troisième rattrape une panne passagère
 select cron.schedule('agent-moteur', '12,18,24 4 * * *', 'select public.lancer_moteur()');
