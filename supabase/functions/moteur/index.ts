@@ -14,10 +14,17 @@ const plat = (t: unknown) => String(t ?? "").toLowerCase().normalize("NFD").repl
 const net = (t: unknown, max: number) => String(t ?? "").replace(/[ \t]+/g, " ").trim().slice(0, max);
 export const lireJson = (t: string): any => { const a = t.search(/[[{]/), b = Math.max(t.lastIndexOf("}"), t.lastIndexOf("]")); if (a < 0 || b <= a) throw new Error("Réponse illisible"); return JSON.parse(t.slice(a, b + 1)); };
 const site = (u: string) => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch { return ""; } };
-// Une preuve tient seulement si la phrase citée est vraiment dans la page lue
+// Une preuve tient seulement si au moins 6 mots de suite sont vraiment dans la page lue. On montre le texte de la page, jamais celui de l'IA
+const mots = (t: string) => [...t.matchAll(/[\p{L}\p{N}]+/gu)].map((m) => ({ m: plat(m[0]), d: m.index!, f: m.index! + m[0].length })).filter((x) => x.m);
+export function passageVrai(extrait: unknown, texte: string): string | null {
+  const a = mots(String(extrait ?? "").slice(0, 600)), b = mots(texte); let long = 0, fin = 0, avant = new Array(b.length + 1).fill(0);
+  for (const x of a) { const ici = new Array(b.length + 1).fill(0); b.forEach((y, k) => { if (x.m === y.m) { ici[k + 1] = avant[k] + 1; if (ici[k + 1] > long) { long = ici[k + 1]; fin = k; } } }); avant = ici; }
+  if (long < 6 || long < a.length / 2) return null;
+  const t = texte.slice(b[fin - long + 1].d, b[fin].f).replace(/\s+/g, " "); return t.length >= 30 ? t.slice(0, 300) : null;
+}
 export function preuvesVraies(l: unknown, sources: O[]): O[] {
   const vues = new Set<string>(), r: O[] = [];
-  for (const p of Array.isArray(l) ? l : []) { const s = sources[Number(p?.n) - 1], x = plat(p?.extrait); if (!s || x.length < 25 || vues.has(s.adresse) || !plat(s.texte + " " + s.titre).includes(x)) continue; vues.add(s.adresse); r.push({ titre: net(s.titre, 160), adresse: s.adresse, extrait: net(p.extrait, 300) }); }
+  for (const p of Array.isArray(l) ? l : []) { const s = sources[Number(p?.n) - 1]; if (!s || vues.has(s.adresse)) continue; const x = passageVrai(p?.extrait, s.titre + "\n" + s.texte); if (!x) continue; vues.add(s.adresse); r.push({ titre: net(s.titre, 160), adresse: s.adresse, extrait: x }); }
   return r;
 }
 const NON_LEGAL = /(casino|pari sportif|loterie|forex|crypto|adulte|faux avis|contrefa[cç]on|pr[eê]t d argent|m[eé]dicament|arme\b)/i;
@@ -25,8 +32,8 @@ const PROMESSE = /(revenus? garanti|argent facile|sans risque|devenir riche|gain
 const CHAMPS = ["titre", "probleme", "qui_souffre", "qui_paie", "solution", "prix", "premier_pas", "message", "preuve_a_obtenir"];
 export function nettoyer(i: O, sources: O[]): { idee?: O; raison?: string } {
   if (CHAMPS.some((c) => net(i?.[c], 2000).length < 4)) return { raison: "incomplète" };
-  const preuves = preuvesVraies(i.preuves, sources); if (preuves.length < 2 || new Set(preuves.map((p) => site(p.adresse))).size < 2) return { raison: "pas assez de preuves vraies" };
-  const tout = CHAMPS.map((c) => i[c]).join(" "); if (NON_LEGAL.test(tout)) return { raison: "activité refusée" }; if (PROMESSE.test(tout)) return { raison: "promesse de gain" };
+  const preuves = preuvesVraies(i.preuves, sources); if (preuves.length < 2) return { raison: "preuve introuvable dans la page" }; if (new Set(preuves.map((p) => site(p.adresse))).size < 2) return { raison: "un seul site comme preuve" };
+  const tout = CHAMPS.map((c) => i[c]).join(" "); const interdit = tout.match(NON_LEGAL); if (interdit) return { raison: "activité refusée (" + interdit[0] + ")" }; if (PROMESSE.test(tout)) return { raison: "promesse de gain" };
   return { idee: { ...Object.fromEntries(CHAMPS.map((c) => [c, net(i[c], c === "titre" ? 140 : c === "message" ? 1200 : 700)])), preuves } };
 }
 export const NOTES = ["douleur", "paiement", "acces", "vitesse", "original"];
@@ -83,7 +90,8 @@ Deno.serve(async (req) => {
         gardees = bonnes.map((x, i) => { const v = avis.find((y) => Number(y.i) === i); return v?.garder === true && net(v.contre, 500).length > 5 ? { ...x, contre: net(v.contre, 500), ...noter(v), passage_id: dernier.id } : null; }).filter((x): x is any => !!x && x.score >= 50);
         if (gardees.length) { const { error } = await sb.from("moteur_idees").insert(gardees); if (error) throw new Error("Les idées n’ont pas pu être rangées."); }
       }
-      const sans = tri.filter((t) => t.raison).length, bilan = `${src.length} pages lues, ${brutes.length} idée(s) imaginée(s), ${sans} sans preuve ou refusée(s), ${bonnes.length - gardees.length} écartée(s) par le contradicteur, ${gardees.length} gardée(s)`;
+      tri.forEach((t, i) => { if (t.raison) console.log("moteur refus", t.raison, JSON.stringify({ titre: brutes[i]?.titre, preuves: brutes[i]?.preuves }).slice(0, 900)); });
+      const refus = tri.filter((t) => t.raison).map((t) => t.raison), sans = refus.length, bilan = `${src.length} pages lues, ${brutes.length} idée(s) imaginée(s), ${sans} refusée(s)${sans ? " : " + [...new Set(refus)].join(", ") : ""}, ${bonnes.length - gardees.length} écartée(s) par le contradicteur, ${gardees.length} gardée(s)`;
       await maj(dernier.id, { etat: "fini", bilan }); await sb.rpc("agent_passage", { p_code: "moteur", p_resultat: bilan });
       if (gardees.length && dernier.auto) await sb.rpc("notifier_fondateurs", { p_type: "opportunite", p_titre: "Le moteur a trouvé " + gardees.length + (gardees.length > 1 ? " idées" : " idée"), p_corps: gardees[0].titre, p_lien: "#prive/moteur" });
       return rep({ etat: "fini", bilan, gardees: gardees.length });
