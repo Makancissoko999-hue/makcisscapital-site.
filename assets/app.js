@@ -6519,16 +6519,16 @@ function centreCommande(aller) {
     if (!D.agents) return fiche.replaceChildren();
     const M = METIERS_AGENTS.find(m => m[0] === choisi), l = M ? groupe(choisi) : D.agents.filter(a => etatDe(a) === 'voir'), recents = [...D.agents].filter(a => a.passage).sort((a, b) => b.passage.localeCompare(a.passage)).slice(0, 6), L = M || l.length ? l : recents;
     fiche.replaceChildren(h('header', {}, h('h2', {}, iconePro(M ? M[1] : l.length ? 'alerte' : 'ok'), M ? M[0] : l.length ? l.length + ' agent' + s(l.length) + ' à voir' : 'Tous à l’heure'), h('p', {}, M ? M[2] + '.' : l.length ? 'Ils ont besoin d’aide.' : 'Les derniers passages :')),
-      h('div', {class: 'cdc-agents'}, L.map(a => h('div', {class: 'cdc-un ' + etatDe(a)}, h('span', {}, h('strong', {}, a.nom), h('time', {}, a.passage ? quandCourt(a.passage) : 'Jamais passé')), h('p', {}, texteAgent(a.resultat || a.mission || 'Pas encore de résultat', 130)), gestes(a)))), mot,
+      file().length > 3 ? h('p', {class: 'cdc-encours'}, iconePro('sablier'), file().length + ' agents attendent leur tour') : null, h('div', {class: 'cdc-agents'}, L.map(a => h('div', {class: 'cdc-un ' + etatDe(a)}, h('span', {}, h('strong', {}, a.nom), h('time', {}, a.passage ? quandCourt(a.passage) : 'Jamais passé')), h('p', {}, texteAgent(a.resultat || a.mission || 'Pas encore de résultat', 130)), gestes(a)))), mot,
       h('button', {type: 'button', class: 'cdc-lien', onclick: () => { location.hash = 'prive/les-agents'; }}, 'Voir les agents', h('span', {'aria-hidden': 'true'}, ' ›')));
   }
   // Commander : lancer un agent tout de suite, le mettre en pause, le remettre au travail
   const agir = async (b, rpc, args, bien) => { b.disabled = true; const {error} = await sb.rpc(rpc, args); mot.replaceChildren(alerte(error ? erreurLisible(error) : bien, error ? 'erreur' : 'ok')); toast(error ? erreurLisible(error) : bien); b.disabled = false; await relire(); return !error; };
   const petit = (ico, texte, faire, plein) => h('button', {type: 'button', class: 'cdc-acte' + (plein ? ' plein' : ''), onclick: e => faire(e.currentTarget)}, iconePro(ico), texte);
-  const lancable = nom => ((D.r || {}).agents || []).some(a => a.nom === nom), dernierLancement = nom => ((D.r || {}).lancements || []).find(l => l.nom === nom);
+  const lancable = nom => ((D.r || {}).agents || []).some(a => a.nom === nom), file = () => ((D.r || {}).lancements || []).filter(l => l.etat === 'attente').reverse(), attenteDe = nom => Math.floor(Math.max(0, file().findIndex(l => l.nom === nom)) / 3) + 1, dernierLancement = nom => ((D.r || {}).lancements || []).find(l => l.nom === nom);
   function gestes(a) {
     const l = dernierLancement(a.nom), court = l && ['attente', 'parti'].includes(l.etat);
-    const G = [D.arret || !lancable(a.nom) ? null : court ? h('span', {class: 'cdc-encours'}, iconePro('sablier'), l.etat === 'parti' ? 'Au travail…' : 'Départ dans une minute…') : petit('fusee', 'Lancer', b => agir(b, 'agent_lancer', {p_nom: a.nom}, 'C’est demandé. Le résultat arrive dans une à deux minutes.'), true),
+    const G = [D.arret || !lancable(a.nom) ? null : court ? h('span', {class: 'cdc-encours'}, iconePro('sablier'), l.etat === 'parti' ? 'Au travail…' : (n => n > 1 ? 'Départ dans ' + n + ' minutes environ' : 'Départ dans une minute…')(attenteDe(a.nom))) : petit('fusee', 'Lancer', b => agir(b, 'agent_lancer', {p_nom: a.nom}, 'C’est demandé. Trois agents partent par minute, chacun à son tour.'), true),
       D.arret || !a.pause ? null : a.etat === 'arrete' ? petit('ok', 'Reprendre', b => agir(b, 'agent_commander', {p_id: a.id, p_action: 'activer'}, 'Agent remis au travail.')) : petit('cadenas', 'Pause', b => confirm('Mettre « ' + a.nom + ' » en pause ? Il ne travaille plus jusqu’à votre retour.') && agir(b, 'agent_commander', {p_id: a.id, p_action: 'suspendre'}, 'Agent en pause.'))].filter(Boolean);
     return G.length ? h('div', {class: 'cdc-actes'}, G) : null;
   }
