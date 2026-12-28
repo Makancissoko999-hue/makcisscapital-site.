@@ -48,7 +48,6 @@
       v.className = 'tv-fond-video';
       c.classList.add('tv-carte-video-ia');
       fond.appendChild(v);
-      if (window.IntersectionObserver) new IntersectionObserver(function (e) { e.forEach(function (x) { if (x.isIntersecting) v.play().catch(function () {}); else v.pause(); }); }, {threshold: 0.6}).observe(c);
     } else if (o.photo) fond.style.backgroundImage = 'url("' + o.photo + '")'; else fond.appendChild(el('span', 'tv-embleme', o.embleme || '🌍'));
     c.appendChild(fond);
     var info = el('div', 'tv-infos');
@@ -147,7 +146,7 @@
   function debloquer() {
     if (debloque) return;
     var a = lecteurPret();
-    var m = choisir(visible);
+    var m = visible && visible.dataset.membre ? null : choisir(visible); // une vidéo de membre a déjà son propre son
     a.src = m ? m.url : SILENCE;
     var p = a.play();
     debloque = true;
@@ -180,9 +179,10 @@
     try { fetch(MOTEUR + '/api/diag-son', {method: 'POST', headers: {'Content-Type': 'text/plain'}, body: JSON.stringify({etape: etape, erreur: er ? (er.name + ': ' + er.message) : '', src: String(src || '').slice(0, 120), ua: navigator.userAgent, page: location.pathname})}).catch(function () {}); } catch (e) {}
   }
   function arreter() { if (lecteur) lecteur.pause(); }
+  function sonMembre() { var v = visible && visible.dataset.membre && visible.querySelector('video'); if (v) v.muted = !(voulu && debloque); }
   function jouerCarte(c) {
     if (!c || c === courante) return;
-    courante = c;
+    courante = c; sonMembre();
     if (!voulu || !debloque || !(c.dataset.voix || MUSICALES[c.dataset.genre])) { arreter(); return; }
     if (c.dataset.voix) {
       var lv = lecteurPret(); if (lv.src !== c.dataset.voix) lv.src = c.dataset.voix; else lv.currentTime = 0;
@@ -211,34 +211,44 @@
     var bouton = el('button', 'tv-antenne'); bouton.type = 'button';
     majBouton = function () {
       var joue = voulu && debloque;
-      cartesMusique.forEach(function (b) { if (!document.body.contains(b)) return; b.firstChild.outerHTML = ico(joue ? 'son' : 'muet'); b.classList.toggle('actif', joue); });
+      sonMembre(); cartesMusique.forEach(function (b) { if (!document.body.contains(b)) return; b.firstChild.outerHTML = ico(joue ? 'son' : 'muet'); b.classList.toggle('actif', joue); });
     };
     basculerMusique = function () { bouton.click(); };
     majBouton();
     bouton.addEventListener('click', function (e) {
       e.stopPropagation();
-      if (voulu && debloque) { voulu = false; arreter(); }
+      if (voulu && debloque) { voulu = false; arreter(); sonMembre(); }
       else { voulu = true; debloquer(); if (debloque) { courante = null; jouerCarte(visible); } }
       try { localStorage.setItem('mk-tv-son', voulu ? '1' : '0'); } catch (er) {}
       majBouton();
     });
     bouton.hidden = true; // plus de bouton flottant : chaque carte a son icône de musique
     // Premier toucher n'importe où sur la page (même pour faire défiler) : la musique démarre.
-    function premierGeste() { if (voulu && !debloque) debloquer(); }
+    // Le bouton son décide lui-même : sinon le premier toucher allume puis coupe aussitôt.
+    function premierGeste(e) { if (e.target && e.target.closest && e.target.closest('.tv-musique')) return; if (voulu && !debloque) debloquer(); }
     // Sur téléphone, seuls « touchend » (fin du toucher) et « click » autorisent le son — pas « pointerdown ».
     ['touchend', 'click', 'keydown'].forEach(function (t) { document.addEventListener(t, premierGeste, {capture: true, passive: true}); });
+    // Comme TikTok : la carte la plus visible joue, seule. Tout le reste s'arrête, image et son
+    var parts = new Map();
+    function activer(c) {
+      if (c === visible) return; visible = c;
+      conteneur.querySelectorAll('video').forEach(function (v) { if (c && c.contains(v)) return; v.pause(); v.muted = true; if (v.currentTime) v.currentTime = 0; });
+      if (!c) { courante = null; arreter(); return; }
+      var v = c.querySelector('video'); if (v) { v.muted = !(c.dataset.membre && voulu && debloque); v.play().catch(function (er) { if (visible !== c || (er && er.name === 'AbortError')) return; v.muted = true; v.play().catch(function () {}); }); }
+      jouerCarte(c); c.dispatchEvent(new CustomEvent('tv-vue'));
+    }
     var obs = new IntersectionObserver(function (es) {
-      es.forEach(function (e) {
-        if (e.isIntersecting && e.intersectionRatio > .6) { visible = e.target; jouerCarte(e.target); }
-      });
-    }, {threshold: [0, .6, 1], rootMargin: '0px 0px 400px 0px'});
-    function suivre() { conteneur.querySelectorAll('.tv-carte-image').forEach(function (c) { if (!c._suivie) { c._suivie = true; obs.observe(c); } }); }
+      es.forEach(function (e) { parts.set(e.target, e.isIntersecting ? e.intersectionRatio : 0); });
+      var c = null, max = .6; parts.forEach(function (r, x) { if (x.isConnected && (r > max || (r === max && x === visible))) { c = x; max = r; } });
+      activer(c);
+    }, {threshold: [0, .3, .6, .7, .8, .9, 1]});
+    function suivre() { conteneur.querySelectorAll('.tv-carte').forEach(function (c) { if (!c._suivie) { c._suivie = true; obs.observe(c); } }); }
     suivre(); new MutationObserver(suivre).observe(conteneur, {childList: true, subtree: true});
     var veille = setInterval(function () {
       var la = document.body.contains(conteneur) && conteneur.offsetParent !== null;
       if (!la) { courante = null; arreter(); if (!document.body.contains(conteneur)) { clearInterval(veille); bouton.remove(); } }
     }, 800);
-    document.addEventListener('visibilitychange', function () { if (document.hidden) { courante = null; arreter(); } else if (visible) { courante = null; jouerCarte(visible); } });
+    document.addEventListener('visibilitychange', function () { var vv = visible && visible.querySelector('video'); if (document.hidden) { courante = null; arreter(); if (vv) vv.pause(); } else if (visible) { courante = null; jouerCarte(visible); if (vv) vv.play().catch(function () {}); } });
   }
-  window.MakTV = {liste: liste, autres: autres, melanger: melanger, antenne: antenne, detail: ajouterDetail, action: boutonAction, ico: ico, partager: partager};
+  window.MakTV = {liste: liste, autres: autres, melanger: melanger, antenne: antenne, detail: ajouterDetail, action: boutonAction, ico: ico, partager: partager, boutonSon: function () { var b = boutonAction(voulu && debloque ? 'son' : 'muet', 'Son'); b.classList.add('tv-musique'); cartesMusique.push(b); b.addEventListener('click', function (e) { e.stopPropagation(); basculerMusique(); }); return b; }};
 })();

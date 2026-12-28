@@ -506,7 +506,7 @@ var codeCreateur = null; try { var qc = new URLSearchParams(location.search), cc
   try {
   var tvp = document.getElementById('tv-public');
   if (tvp && window.supabase && window.MAKCISS_CONFIG) {
-    var sbt = sbPublic(), vSeule = new URLSearchParams(location.search).get('v'), sonOn = false, vues = {};
+    var sbt = sbPublic(), vSeule = new URLSearchParams(location.search).get('v'), vues = {};
     var req = sbt.from('videos').select('id,titre,legende,chemin,produit_id,auteur_affiche,nb_jaime,nb_vues,cree_le').eq('statut', 'publie').order('cree_le', {ascending: false}).limit(40);
     Promise.all([req, window.MakTV ? window.MakTV.autres(sbt, false).catch(function () { return []; }) : Promise.resolve([])]).then(function (rr) {
       var res = rr[0], autresCartes = rr[1], cartesV = [];
@@ -518,25 +518,19 @@ var codeCreateur = null; try { var qc = new URLSearchParams(location.search), cc
         v.appendChild(el('p', null, 'Vendeurs : filmez votre produit, votre boutique ou une livraison. Après vérification, tout le monde la verra ici.'));
         var a = el('a', 'bouton bouton-plein', 'Publier ma vidéo'); a.href = 'app.html#tv'; v.appendChild(a); tvp.appendChild(v); return;
       }
-      var obs = new IntersectionObserver(function (es) { es.forEach(function (e) {
-        var vid = e.target;
-        if (e.isIntersecting && e.intersectionRatio > .6) { vid.muted = !sonOn; vid.play().catch(function () {}); if (!vues[vid.dataset.id]) { vues[vid.dataset.id] = 1; sbt.rpc('video_vue', {p_id: vid.dataset.id}).then(function () {}); } }
-        else vid.pause();
-      }); }, {threshold: [0, .6, 1]});
       l.forEach(function (x) {
         var carte = el('article', 'tv-carte' + (/\/ia-/.test(x.chemin) ? ' tv-titre-incruste' : ''));
         var vid = document.createElement('video'); vid.src = sbt.storage.from('videos').getPublicUrl(x.chemin).data.publicUrl;
         vid.playsInline = true; vid.loop = true; vid.muted = true; vid.preload = 'metadata'; vid.dataset.id = x.id; vid.setAttribute('playsinline', '');
         vid.addEventListener('click', function () { vid.paused ? vid.play() : vid.pause(); });
-        carte.appendChild(vid); obs.observe(vid);
+        carte.dataset.membre = '1'; carte.dataset.cle = x.id; carte.appendChild(vid);
+        carte.addEventListener('tv-vue', function () { if (!vues[x.id]) { vues[x.id] = 1; sbt.rpc('video_vue', {p_id: x.id}).then(function () {}); } });
         var info = el('div', 'tv-infos'); info.appendChild(el('strong', null, x.auteur_affiche || 'Vendeur MAKCISS')); info.appendChild(el('h3', null, x.titre));
         if (window.MakTV) window.MakTV.detail(info, x.legende); else if (x.legende) info.appendChild(el('p', null, x.legende));
         if (x.produit_id) { var vp = el('a', 'bouton bouton-plein', 'Voir le produit'); vp.href = 'produit.html?id=' + x.produit_id; info.appendChild(vp); }
         carte.appendChild(info);
         var act = el('div', 'tv-actions');
-        var son = el('button', 'tv-bouton', '🔇'); son.type = 'button'; son.setAttribute('aria-label', 'Son de la vidéo');
-        son.addEventListener('click', function () { sonOn = !sonOn; tvp.querySelectorAll('video').forEach(function (v) { v.muted = !sonOn; }); tvp.querySelectorAll('.tv-son-public').forEach(function (b) { b.textContent = sonOn ? '🔊' : '🔇'; }); });
-        son.classList.add('tv-son-public'); act.appendChild(son);
+        if (window.MakTV) act.appendChild(window.MakTV.boutonSon());
         var lien = location.origin + '/tv.html?v=' + x.id;
         if (window.MakTV) {
           var pt = window.MakTV.action('partager', 'Partager'); pt.addEventListener('click', function () { window.MakTV.partager(x.titre, lien); }); act.appendChild(pt);
