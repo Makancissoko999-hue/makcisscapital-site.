@@ -1,8 +1,42 @@
 {
- "le": "2026-12-25",
- "fichiers": 168,
- "taille_mo": 66.3,
- "suivis": {},
+ "le": "2026-12-28",
+ "fichiers": 1990,
+ "taille_mo": 1152.4,
+ "suivis": {
+  "tv/essais/n02-es.jpg": [
+   "2026-12-28"
+  ],
+  "tv/essais/n02-es.mp4": [
+   "2026-12-28"
+  ],
+  "tv/essais/n02-fr.jpg": [
+   "2026-12-28"
+  ],
+  "tv/essais/n02-fr.mp4": [
+   "2026-12-28"
+  ],
+  "tv/essais/n04-es.jpg": [
+   "2026-12-28"
+  ],
+  "tv/essais/n04-es.mp4": [
+   "2026-12-28"
+  ],
+  "tv/essais/n05-es.jpg": [
+   "2026-12-28"
+  ],
+  "tv/essais/n05-es.mp4": [
+   "2026-12-28"
+  ]
+ },
  "supprimes": [],
- "doublons": []
+ "doublons": [
+  [
+   "assets/icone-192.png",
+   "mobile/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png"
+  ],
+  [
+   "assets/icone-512.png",
+   "mobile/android/app/src/main/res/drawable-nodpi/logo.png"
+  ]
+ ]
 }
