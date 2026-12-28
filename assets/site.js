@@ -316,7 +316,7 @@ var codeCreateur = null; try { var qc = new URLSearchParams(location.search), cc
     var sb = sbPublic(), lg = (window.MakLangue && window.MakLangue.langue) || 'fr', etat = f.querySelector('[role=status]'), liste = [], num = function (n) { return 'N° ' + (n < 10 ? '0' : '') + n; };
     function suite(l) { var z = el('p', 'meta'); l.forEach(function (x) { z.appendChild(el('span', null, x)); z.appendChild(document.createTextNode(' ')); }); return z; }
     function dire(t) { etat.textContent = t; }
-    function photo(x) { var i = el('img'); i.src = x.image; i.alt = ''; i.referrerPolicy = 'no-referrer'; return i; }
+    function photo(x) { var c = window.MAK_RAYONS && window.MAK_RAYONS.esim(x.nom, x.image); if (c) return c; var i = el('img'); i.src = x.image; i.alt = ''; i.referrerPolicy = 'no-referrer'; return i; }
     function ouvrir(x) {
       var d = el('dialog', 'vt-fiche'), c = el('div'), titre = el('h2', null, x.nom), direct = !/tiktok\.com\/@[^\/]+\/?$/.test(x.lien), ordi = !(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
       titre.id = 'vt-titre'; d.setAttribute('aria-labelledby', 'vt-titre'); if (/^https:\/\//.test(x.image || '')) d.appendChild(photo(x));
@@ -329,7 +329,7 @@ var codeCreateur = null; try { var qc = new URLSearchParams(location.search), cc
         if (ordi) { var q = el('img', 'vt-qr'); q.src = '/assets/qr-vitrine-tiktok.png'; q.alt = 'Code QR de notre profil'; c.appendChild(q); }
         var ol = el('ol'); [ordi ? 'Scannez le code avec l’appareil photo du téléphone.' : 'Ouvrez notre profil avec le bouton ci-dessous.', 'Touchez « Vitrine ».', 'Choisissez le produit avec la même photo.'].forEach(function (t) { ol.appendChild(el('li', null, t)); }); c.appendChild(ol);
       }
-      var a = el('a', 'bouton bouton-plein', direct ? 'Acheter dans la boutique' : 'Ouvrir notre vitrine'), b = el('a', 'bouton bouton-ligne-sombre', 'Trouver un vendeur sur MAKCISS'), z = el('button', 'bouton bouton-ligne-sombre', 'Fermer');
+      var a = el('a', 'bouton bouton-plein', /^https:\/\/wa\.me\//.test(x.lien) ? 'Commander sur WhatsApp' : direct ? 'Acheter dans la boutique' : 'Ouvrir notre vitrine'), b = el('a', 'bouton bouton-ligne-sombre', 'Trouver un vendeur sur MAKCISS'), z = el('button', 'bouton bouton-ligne-sombre', 'Fermer');
       a.href = x.lien; a.target = '_blank'; a.rel = 'sponsored nofollow noopener'; a.addEventListener('click', function () { sb.rpc('clic_partenaire', {p_id: x.id}).then(function () {}, function () {}); });
       b.href = 'je-cherche.html#' + encodeURIComponent(x.nom); z.type = 'button'; z.addEventListener('click', function () { d.close(); });
       [a, b, z].forEach(function (e) { c.appendChild(e); }); d.appendChild(c); d.addEventListener('click', function (e) { if (e.target === d) d.close(); }); d.addEventListener('close', function () { d.remove(); }); document.body.appendChild(d); d.showModal();
@@ -345,7 +345,7 @@ var codeCreateur = null; try { var qc = new URLSearchParams(location.search), cc
       liste = d.produits; return sb.from('produits_partenaires').select('id,titre,description,prix,devise,image,lien').eq('statut', 'publie').eq('complet', true).in('id', liste.map(function (x) { return x.id; }));
     }).then(function (r) {
       if (r.error) throw r.error; var par = {}; r.data.forEach(function (x) { if (/^https:\/\//.test(x.lien)) par[x.id] = x; });
-      liste = liste.map(function (y) { var x = par[y.id] || {}; return {n: y.n, id: y.id, vivant: !!x.id, nom: (lg !== 'fr' && y[lg]) || x.titre, prix: x.prix, devise: x.devise, image: x.image, lien: x.lien, description: x.description}; });
+      liste = liste.map(function (y) { var x = par[y.id] || {}; return {n: y.n, id: y.id, vivant: !!x.id, nom: y[lg] || x.titre, prix: x.prix, devise: x.devise, image: x.image, lien: x.lien, description: x.description}; });
       g.textContent = ''; var visibles = liste.filter(function (x) { return x.vivant; }); if (!visibles.length) { var rien = el('div'), vers = el('a', 'bouton bouton-plein', 'Voir les produits en vente'); vers.href = 'catalogue.html'; rien.style.gridColumn = '1 / -1'; rien.appendChild(el('p', null, 'Pas de produit en ce moment.')); rien.appendChild(vers); g.appendChild(rien); f.hidden = true; }
       visibles.forEach(function (x) { var b = el('button', 'carte-produit vt-carte'), i = el('div', 'carte-produit-image'), c = el('div', 'carte-produit-corps'); b.type = 'button'; if (/^https:\/\//.test(x.image || '')) { var p = photo(x); p.loading = 'lazy'; i.appendChild(p); }
         c.appendChild(el('p', 'meta', num(x.n))); c.appendChild(el('h3', null, x.nom)); if (x.prix != null) c.appendChild(el('p', 'prix', prixNet(x.prix, x.devise || 'EUR'))); b.appendChild(i); b.appendChild(c); b.addEventListener('click', function () { ouvrir(x); }); g.appendChild(b); });

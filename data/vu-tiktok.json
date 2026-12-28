@@ -26,6 +26,26 @@
   {"n": 24, "id": "618881e1-9210-427b-87ee-1830fd4922f8", "es": "Bicicleta eléctrica plegable HillMiles MilePort 1", "en": "HillMiles MilePort 1 folding electric bike"},
   {"n": 25, "id": "d8e1f1a6-e361-43a7-9d4b-3122a474a89d", "es": "Chaqueta corta con capucha para hombre", "en": "Men’s short hooded jacket"},
   {"n": 26, "id": "c965fa2b-b5b8-4a70-8002-20cc081d43c2", "es": "Chaqueta de invierno OutdoorKing con capucha para hombre", "en": "OutdoorKing men’s winter jacket with hood"},
-  {"n": 27, "id": "b49b64b7-d8d8-4186-8d30-60ac7a06d0b8", "es": "Chaqueta acolchada con capucha para hombre", "en": "Men’s quilted hooded jacket"}
+  {"n": 27, "id": "b49b64b7-d8d8-4186-8d30-60ac7a06d0b8", "es": "Chaqueta acolchada con capucha para hombre", "en": "Men’s quilted hooded jacket"},
+  {"n": 28, "id": "df51570b-e3c3-4bb2-b5d4-0283887d74fd", "fr": "Baume à lèvres hydratant à l’aloe vera", "es": "Bálsamo labial hidratante de aloe vera", "en": "Moisturising aloe vera lip balm"},
+  {"n": 29, "id": "14482cd7-7a26-4a4c-80bf-77c96653fa08", "fr": "Crème mains très nourrissante à l’aloe vera", "es": "Crema de manos extra nutritiva de aloe vera", "en": "Extra rich aloe vera hand cream"},
+  {"n": 30, "id": "c6461302-1e7b-4ede-a8c8-b48fc267343c", "fr": "Lingettes nettoyantes à l’aloe vera", "es": "Toallitas limpiadoras de aloe vera", "en": "Aloe vera cleansing wipes"},
+  {"n": 31, "id": "be617986-40ba-479c-a168-cc215b735407", "fr": "Crème pour les pieds à l’aloe vera", "es": "Crema para pies de aloe vera", "en": "Aloe vera foot cream"},
+  {"n": 32, "id": "bd6a7955-0445-481d-a571-ca9a862366f8", "fr": "Déodorant à bille à l’aloe vera", "es": "Desodorante roll-on de aloe vera", "en": "Aloe vera roll-on deodorant"},
+  {"n": 33, "id": "ddb1156b-20a1-4030-8a0f-264c465eed92", "fr": "Shampooing Nutri-Repair à l’aloe vera", "es": "Champú Nutri-Repair de aloe vera", "en": "Aloe vera Nutri-Repair shampoo"},
+  {"n": 34, "id": "2f8decf7-2a36-494b-91ee-0043fbf00574", "fr": "Masque visage hydratant à l’aloe vera", "es": "Mascarilla facial hidratante de aloe vera", "en": "Moisturising aloe vera face mask"},
+  {"n": 35, "id": "988d46ab-257e-4553-a35c-136a090c27aa", "fr": "Crème douce pour le corps à l’aloe vera", "es": "Crema corporal suave de aloe vera", "en": "Soft aloe vera body cream"},
+  {"n": 36, "id": "f7fbbb44-e642-47e3-81bd-4d1347cafc3e", "fr": "Bougie parfumée Caramel Kiss", "es": "Vela perfumada Caramel Kiss", "en": "Caramel Kiss scented candle"},
+  {"n": 37, "id": "50e9a4b1-cb99-4dea-ac71-5cbb79cc27db", "fr": "Mousse à raser à l’aloe vera", "es": "Espuma de afeitar de aloe vera", "en": "Aloe vera shaving foam"},
+  {"n": 38, "id": "b5e0e462-6805-4ab7-83f5-7471607af61a", "fr": "eSIM Sénégal : 3 Go, 15 jours", "es": "eSIM Senegal: 3 GB, 15 días", "en": "eSIM Senegal: 3 GB, 15 days"},
+  {"n": 39, "id": "32311fd9-e03d-4b5a-8e2e-66ec7f1b25c9", "fr": "eSIM Mali : 3 Go, 15 jours", "es": "eSIM Malí: 3 GB, 15 días", "en": "eSIM Mali: 3 GB, 15 days"},
+  {"n": 40, "id": "6bf5aec0-3f02-4cb2-aec2-27960436d989", "fr": "eSIM Côte d’Ivoire : 3 Go, 15 jours", "es": "eSIM Costa de Marfil: 3 GB, 15 días", "en": "eSIM Ivory Coast: 3 GB, 15 days"},
+  {"n": 41, "id": "bc0d9d42-9000-4a9c-9aa4-da2b0d23c397", "fr": "eSIM Maroc : 5 Go, 30 jours", "es": "eSIM Marruecos: 5 GB, 30 días", "en": "eSIM Morocco: 5 GB, 30 days"},
+  {"n": 42, "id": "f0dca16f-60c0-4645-b53c-2844f87594a3", "fr": "eSIM Algérie : 5 Go, 30 jours", "es": "eSIM Argelia: 5 GB, 30 días", "en": "eSIM Algeria: 5 GB, 30 days"},
+  {"n": 43, "id": "098e2745-f0ea-47b6-885b-759b65a68182", "fr": "eSIM Tunisie : 5 Go, 30 jours", "es": "eSIM Túnez: 5 GB, 30 días", "en": "eSIM Tunisia: 5 GB, 30 days"},
+  {"n": 44, "id": "c1563a22-d6f7-4390-ac3c-2984050a114a", "fr": "eSIM Espagne : 5 Go, 30 jours", "es": "eSIM España: 5 GB, 30 días", "en": "eSIM Spain: 5 GB, 30 days"},
+  {"n": 45, "id": "8a9aaef5-59f9-4a23-a595-30a89eda95f9", "fr": "eSIM France : 5 Go, 30 jours", "es": "eSIM Francia: 5 GB, 30 días", "en": "eSIM France: 5 GB, 30 days"},
+  {"n": 46, "id": "52f6085d-816f-48b0-8642-00648b98ad22", "fr": "eSIM Europe : 5 Go, 30 jours", "es": "eSIM Europa: 5 GB, 30 días", "en": "eSIM Europe: 5 GB, 30 days"},
+  {"n": 47, "id": "5aafe8ea-5e5f-4ba6-8ab2-25a9f49e9096", "fr": "eSIM Turquie : 5 Go, 30 jours", "es": "eSIM Turquía: 5 GB, 30 días", "en": "eSIM Turkey: 5 GB, 30 days"}
  ]
 }

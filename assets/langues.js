@@ -1693,6 +1693,7 @@
     ["+ Publier une vidéo", "+ Publicar un vídeo", "+ Publish a video"],
     ["Galerie", "Galería", "Gallery"],
     ["Filmer", "Grabar", "Record"],
+    ["Commander sur WhatsApp", "Pedir por WhatsApp", "Order on WhatsApp"],
     ["Vitrine vidéo", "Escaparate de vídeo", "Video showcase"],
     ["Vidéos automatiques", "Vídeos automáticos", "Automatic videos"],
     ["Créateurs et actualités", "Creadores y noticias", "Creators and news"],
