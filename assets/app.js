@@ -5087,8 +5087,49 @@ function blocChemin(aller) {
   });
   return z;
 }
-// La tournée : aller voir les commerces de Jerez, un par un, avec quoi dire en espagnol
+// La tournée : deux ventes possibles, une vidéo ou le carnet
 function blocTournee() {
+  const zone = h('div'), choix = [['Vendre une vidéo', tourneeVideos], ['Le carnet', tourneeCarnet]].map(([t, f]) => h('button', {type: 'button', 'aria-pressed': 'false', onclick: e => montrer(e.currentTarget, f)}, t));
+  const montrer = (b, f) => { choix.forEach(x => x.setAttribute('aria-pressed', String(x === b))); zone.replaceChildren(f()); };
+  montrer(choix[0], tourneeVideos); return h('div', {class: 'pile'}, h('div', {class: 'filtres-prive', role: 'group', 'aria-label': 'Que voulez-vous vendre ?'}, choix), zone);
+}
+function montrerCode(titre, image, nom, texte) {
+  const f = h('dialog', {class: 'carte tournee-qr'}, h('h2', {lang: 'es'}, titre), h('img', {src: image, alt: nom, width: 260, height: 260}), h('p', {lang: 'es'}, texte), h('button', {type: 'button', class: 'bouton bouton-plein', onclick: () => { f.close(); f.remove(); }}, 'Fermer'));
+  document.body.append(f); f.addEventListener('close', () => f.remove()); f.showModal();
+}
+// Vendre une vidéo : un commerce à la fois, une idée pour lui, les phrases à dire et la demande qu'il remplit lui-même
+function tourneeVideos() {
+  const z = h('div', {class: 'pile'}, h('p', {class: 'meta'}, 'Chargement…')), PAGE = 'video-pro.html?l=es'; let tout = false;
+  const plan = l => 'https://www.google.com/maps/dir/?api=1&travelmode=walking&destination=' + encodeURIComponent(l.adresse + ', Jerez de la Frontera');
+  const PHRASES = [['En entrant', 'Hola, buenas. Vivo en Jerez y hago vídeos cortos para comercios. ¿Le enseño uno? Son treinta segundos.', 'Bonjour. J’habite à Jerez et je fais des vidéos courtes pour les commerces. Je vous en montre une ? Trente secondes.'],
+    ['Après l’exemple', 'Con cinco o seis fotos suyas le hago un vídeo con música y voz creada por IA. Cuesta 29 euros. Primero ve el presupuesto y luego decide.', 'Avec cinq ou six de vos photos, je fais une vidéo avec musique et voix créée par IA. Elle coûte 29 euros. Vous voyez d’abord le devis, puis vous décidez.'],
+    ['Si la personne hésite', '¿Qué le gustaría enseñar a sus clientes este mes?', 'Qu’aimeriez-vous montrer à vos clients ce mois-ci ?']];
+  const noter = async (l, res, demander) => {
+    let note = null; if (demander) { note = prompt('Une note ? (prénom, jour pour revenir…)', l.note || ''); if (note === null) return; }
+    const {error} = await sb.rpc('video_piste_noter', {p_id: l.id, p_resultat: res, p_note: note}); if (error) return toast(erreurLisible(error)); toast('Noté'); await charger();
+  };
+  const code = () => montrerCode('Pida su presupuesto', 'assets/qr-video-pro.svg', 'Code QR vers la demande de vidéo', 'Apunte con la cámara de su móvil. Gratis y sin compromiso.');
+  const lien = (href, ico, t, plein) => h('a', {class: 'bouton bouton-petit' + (plein ? ' bouton-plein' : ''), href, ...(/^tel:/.test(href) ? {} : {target: '_blank', rel: 'noopener'})}, iconePro(ico), t);
+  const bouton = (ico, t, f, plein) => h('button', {type: 'button', class: 'bouton bouton-petit' + (plein ? ' bouton-plein' : ''), onclick: f}, iconePro(ico), t);
+  const fiche = (l, i) => h('article', {class: 'carte pile'}, h('div', {class: 'bloc-tete'}, h('h3', {}, l.nom), i ? null : h('span', {class: 'pastille-resume'}, 'À voir maintenant')), h('p', {class: 'meta'}, [l.genre, l.adresse].join(' · ')),
+    h('p', {}, h('strong', {}, 'À proposer : '), h('span', {}, l.idee)), l.info ? h('p', {class: 'meta'}, l.info) : null, l.note ? h('p', {class: 'meta'}, 'Votre note : ', h('span', {}, l.note)) : null,
+    i ? null : h('div', {class: 'tournee-phrases'}, PHRASES.map(([t, es, fr]) => h('blockquote', {class: 'tournee-dire'}, h('p', {class: 'meta'}, t), h('p', {lang: 'es'}, h('strong', {}, '« ' + es + ' »')), h('p', {class: 'meta'}, fr)))),
+    h('div', {class: 'actions'}, lien(plan(l), 'repere', 'Y aller'), i ? null : lien(PAGE, 'oeil', 'Montrer un exemple', true), i ? null : bouton('mobile', 'Montrer le code', code), l.telephone ? lien('tel:+34' + l.telephone.replace(/\D/g, ''), 'appel', 'Appeler') : null),
+    i ? null : h('div', {class: 'actions'}, bouton('pouce', 'Intéressé', () => noter(l, 'interesse', true), true), bouton('actualiser', 'Repasser', () => noter(l, 'repasser', true)), bouton('croix', 'Non', () => noter(l, 'non')), bouton('cadenas', 'N’existe plus', () => noter(l, 'ferme'))));
+  const NOM = {interesse: 'Intéressé', repasser: 'À revoir', non: 'A dit non', ferme: 'N’existe plus'};
+  async function charger() {
+    const {data: d, error} = await sb.rpc('video_pistes_liste'); if (error) return z.replaceChildren(alerte(erreurLisible(error))); if (!d || !d.pistes) return marquerVide(z);
+    const jour = new Date().toLocaleDateString('sv-SE', {timeZone: 'Europe/Madrid'}), file = d.pistes.filter(l => l.statut === 'nouveau' || (l.statut === 'repasser' && l.revenir_le <= jour)), vus = d.pistes.filter(l => !file.includes(l)).sort((a, b) => (b.statut === 'interesse') - (a.statut === 'interesse'));
+    z.replaceChildren(...[h('div', {class: 'stats'}, ...[[d.vus, 'commerces vus'], [d.interesses, 'intéressés'], [d.reste, 'encore à voir']].map(([n, t]) => h('div', {class: 'stat'}, h('strong', {}, String(n)), h('span', {}, t)))),
+      ...(file.length ? file.slice(0, tout ? file.length : 3).map(fiche) : [vide('Vous avez vu tout le monde', 'Revenez vers les commerces intéressés.')]),
+      file.length > 3 && !tout ? h('button', {type: 'button', class: 'bouton', onclick: () => { tout = true; charger(); }}, 'Voir la suite de la route') : null,
+      vus.length ? h('details', {open: true, class: 'carte'}, h('summary', {}, 'Déjà vus (' + vus.length + ')'), ...vus.map(l => h('div', {class: 'entreprise-ligne'}, h('span', {}, l.nom, h('small', {class: 'meta'}, ' · ', h('span', {}, NOM[l.statut]), ' · ' + [l.adresse, l.note].filter(Boolean).join(' · '))), h('button', {type: 'button', class: 'bouton bouton-petit', 'aria-label': 'Remettre à voir : ' + l.nom, onclick: () => noter(l, 'nouveau')}, 'Remettre à voir')))) : null,
+      h('p', {class: 'meta'}, 'Quand quelqu’un dit oui, il remplit la demande sur son téléphone. Elle arrive dans « Ventes de vidéos ». En Espagne, pas de premier message publicitaire sans accord : allez voir la personne.')].filter(Boolean));
+  }
+  charger(); return z;
+}
+// Le carnet : aller voir les commerces de Jerez, un par un, avec quoi dire en espagnol
+function tourneeCarnet() {
   const z = h('div', {class: 'pile'}, h('p', {class: 'meta'}, 'Chargement…')); let ici = null, tout = false;
   const DIRE = {beaute: ['¿Tiene clientas que pagan más tarde? Con esto lo apunta en el móvil y ellas ven lo que queda.', 'Avez-vous des clientes qui paient plus tard ? Vous le notez dans le téléphone et elles voient ce qui reste.'],
     bar: ['¿Tiene clientes habituales con cuenta abierta? Con esto no se pierde nada: cada uno ve lo que debe.', 'Avez-vous des habitués avec une ardoise ? Avec ça rien ne se perd : chacun voit ce qu’il doit.'],
@@ -5098,10 +5139,7 @@ function blocTournee() {
     autre: ['¿Cómo apunta sus ventas y lo que le deben? Esto lo hace en el móvil, gratis.', 'Comment notez-vous vos ventes et vos dettes ? Ceci le fait dans le téléphone, gratuitement.']};
   const GENRE = {beaute: 'Coiffure et beauté', bar: 'Bar ou café', alimentation: 'Alimentation', mode: 'Habits et mode', reparation: 'Réparation et matériel', autre: 'Commerce'};
   const carte = l => 'https://www.google.com/maps/dir/?api=1&travelmode=walking&destination=' + l.lat + ',' + l.lon;
-  function montrerQR() {
-    const f = h('dialog', {class: 'carte tournee-qr'}, h('h2', {}, 'Tu negocio en tu teléfono'), h('img', {src: 'assets/qr-petit-commerce.svg', alt: 'Code QR vers la page petit commerce', width: 260, height: 260}), h('p', {}, 'Apunte con la cámara de su móvil. Gratis.'), h('button', {type: 'button', class: 'bouton bouton-plein', onclick: () => { f.close(); f.remove(); }}, 'Fermer'));
-    document.body.append(f); f.addEventListener('close', () => f.remove()); f.showModal();
-  }
+  const montrerQR = () => montrerCode('Tu negocio en tu teléfono', 'assets/qr-petit-commerce.svg', 'Code QR vers la page petit commerce', 'Apunte con la cámara de su móvil. Gratis.');
   async function noter(l, r, demander) {
     let note = null; if (demander) { note = prompt('Une note ? (prénom, jour pour revenir…)', l.note || ''); if (note === null) return; }
     const {error} = await sb.rpc('tournee_noter', {p_osm: l.osm, p_resultat: r, p_note: note}); if (error) return toast(erreurLisible(error)); ici = null; toast('Noté'); charger();
