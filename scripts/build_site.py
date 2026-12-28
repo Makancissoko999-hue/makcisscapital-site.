@@ -12,6 +12,14 @@ EMAIL = "contact@makcisscapital.com"
 import re as _re, json as _json0
 _SRC_APP = (RACINE / "assets" / "app.js").read_text(encoding="utf-8")
 ICONES_PRO = _json0.loads(_re.search(r"const ICONES_PRO = (\{.*?\});", _SRC_APP).group(1))
+# La fiche d'identité lue par Google et Bing : ils relient « Makciss » et « Makciss Capital » à ce site.
+IDENTITE = "\n" + '<script type="application/ld+json">' + _json0.dumps({"@context": "https://schema.org", "@graph": [
+    {"@type": "Organization", "@id": SITE + "/#entreprise", "name": "MAKCISS CAPITAL", "alternateName": ["Makciss", "Makciss Capital", "makcisscapital.com"],
+     "url": SITE + "/", "logo": SITE + "/assets/icone-512.png"},
+    {"@type": "WebSite", "@id": SITE + "/#site", "name": "MAKCISS CAPITAL", "alternateName": ["Makciss", "Makciss Capital"], "url": SITE + "/",
+     "inLanguage": "fr", "publisher": {"@id": SITE + "/#entreprise"}}]}, ensure_ascii=False) + "</script>"
+
+
 def pro(nom, taille=24):
     return (f'<svg class="ico-pro" viewBox="0 0 24 24" width="{taille}" height="{taille}" fill="none" stroke="currentColor" '
             f'stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{ICONES_PRO[nom]}"/></svg>')
@@ -153,7 +161,7 @@ def page(fichier, titre, description, corps):
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="{SITE}/{"" if fichier == "index.html" else fichier}">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="MAKCISS CAPITAL">
+<meta property="og:site_name" content="MAKCISS CAPITAL">{IDENTITE if fichier == "index.html" else ""}
 <meta property="og:title" content="{titre}">
 <meta property="og:description" content="{description}">
 <meta property="og:url" content="{SITE}/{"" if fichier == "index.html" else fichier}">
