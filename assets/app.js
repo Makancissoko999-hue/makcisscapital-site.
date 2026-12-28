@@ -5100,7 +5100,8 @@ function montrerCode(titre, image, nom, texte) {
 // Vendre une vidéo : un commerce à la fois, une idée pour lui, les phrases à dire et la demande qu'il remplit lui-même
 function tourneeVideos() {
   const z = h('div', {class: 'pile'}, h('p', {class: 'meta'}, 'Chargement…')), PAGE = 'video-pro.html?l=es'; let tout = false;
-  const plan = l => 'https://www.google.com/maps/dir/?api=1&travelmode=walking&destination=' + encodeURIComponent(l.adresse + ', Jerez de la Frontera');
+  // Une adresse qui nomme déjà une autre ville garde la sienne, sans imposer le trajet à pied
+  const plan = l => { const ailleurs = /El Puerto de Santa María/.test(l.adresse); return 'https://www.google.com/maps/dir/?api=1' + (ailleurs ? '' : '&travelmode=walking') + '&destination=' + encodeURIComponent(l.adresse + (ailleurs ? '' : ', Jerez de la Frontera')); };
   const PHRASES = [['En entrant', 'Hola, buenas. Vivo en Jerez y hago vídeos cortos para comercios. ¿Le enseño uno? Son treinta segundos.', 'Bonjour. J’habite à Jerez et je fais des vidéos courtes pour les commerces. Je vous en montre une ? Trente secondes.'],
     ['Après l’exemple', 'Con cinco o seis fotos suyas le hago un vídeo con música y voz creada por IA. Cuesta 29 euros. Primero ve el presupuesto y luego decide.', 'Avec cinq ou six de vos photos, je fais une vidéo avec musique et voix créée par IA. Elle coûte 29 euros. Vous voyez d’abord le devis, puis vous décidez.'],
     ['Si la personne hésite', '¿Qué le gustaría enseñar a sus clientes este mes?', 'Qu’aimeriez-vous montrer à vos clients ce mois-ci ?']];
