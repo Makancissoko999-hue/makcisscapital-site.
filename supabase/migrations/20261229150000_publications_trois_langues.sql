@@ -95,7 +95,7 @@ create or replace function public.publication_suivante(p_reseau text) returns ta
       c.ordre, array_position(array['fr','es','en'], c.langue)) from c where c.t is not null $f$;
 
 -- Facebook (et Telegram) et Instagram
-create or replace function public.diffuseur_partenaires(p_h integer) returns uuid[] language plpgsql security definer set search_path to 'public' as $f$
+create or replace function public.diffuseur_partenaires(p_h integer default (extract(hour from (now() at time zone 'Europe/Madrid')))::integer) returns uuid[] language plpgsql security definer set search_path to 'public' as $f$
 declare ordre record; r text; g text; a produits_partenaires; i uuid; pris uuid[] := '{}'; t text; s record;
   d0 timestamptz := (now() at time zone 'Europe/Madrid')::date::timestamp at time zone 'Europe/Madrid';
   cap int := greatest(1, coalesce((select valeur from prive_config where cle = 'partenaires_par_jour'), '3')::int);
