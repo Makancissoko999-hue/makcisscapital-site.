@@ -1743,7 +1743,7 @@ async function vueMessages() {
   if (!data.length) return zone.replaceChildren(videEspace('messages'));
   const lus = await compterMessages(), TYPE_MSG = {appel: null, photo: '📷 Photo', document: '📄 Document', vocal: '🎤 Vocal', audio: '🎤 Vocal', video: '🎬 Vidéo'};
   const quand = d => { const x = new Date(d), j = new Date(); return x.toDateString() === j.toDateString() ? x.toLocaleTimeString(LOC, {hour: '2-digit', minute: '2-digit'}) : x.toLocaleDateString(LOC, {day: 'numeric', month: 'short'}); };
-  zone.replaceChildren(...data.map(c => {
+  const lignes = data.map(c => {
     const gens = c.participants.map(p => p.profil).filter(p => p && p.id !== moi.id);
     const autres = gens.map(p => p.entreprise || p.nom).join(', ') || 'Conversation', ph = gens.find(p => p.photo);
     const x = lus.get(c.id), nb = Number(x?.nombre || 0), apercu = x && (TYPE_MSG[x.dernier_type] || (x.dernier_type === 'appel' ? '📞 ' : '') + (x.dernier || ''));
@@ -1751,7 +1751,12 @@ async function vueMessages() {
       h('span', {class: 'avatar-conv', 'aria-hidden': 'true'}, ph ? h('img', {src: photoProfil(ph.photo), alt: ''}) : autres.slice(0, 1).toUpperCase()),
       h('div', {}, h('strong', {}, autres), h('p', {class: 'meta'}, c.commande ? '📦 Commande ' + c.commande.numero : c.produit ? '🏷️ ' + c.produit.titre : '💬 Discussion'), apercu ? h('p', {class: 'apercu-conv'}, apercu) : null),
       h('span', {class: 'fin-conv'}, h('span', {class: 'meta heure-conv'}, quand(c.dernier_message_le)), nb ? h('span', {class: 'nb-conv', 'aria-label': nb + ' message(s) non lu(s)'}, nb > 99 ? '99+' : nb) : null));
-  }));
+  });
+  // Comme TikTok : chercher une personne, ou ne voir que les messages non lus
+  let seulement = false; const rien = h('p', {class: 'meta', hidden: true}, 'Aucune conversation ici.'), rech = h('input', {type: 'search', placeholder: 'Chercher une personne', 'aria-label': 'Chercher une personne', oninput: () => trier()});
+  const nbNon = lignes.filter(l => l.classList.contains('non-lue')).length, puces = h('div', {class: 'studio-puces'}, [[false, 'Tous'], [true, 'Non lus']].map(([v, t]) => h('button', {type: 'button', class: 'puce' + (v ? '' : ' actif'), 'aria-pressed': String(!v), onclick: e => { seulement = v; [...puces.children].forEach(b => { const oui = b === e.currentTarget; b.classList.toggle('actif', oui); b.setAttribute('aria-pressed', String(oui)); }); trier(); }}, h('span', {}, t), v && nbNon ? ' ' + nbNon : null)));
+  const trier = () => { const q = motsNus(rech.value).trim(); let vus = 0; lignes.forEach(l => { const oui = (!seulement || l.classList.contains('non-lue')) && (!q || motsNus(l.textContent).includes(q)); l.hidden = !oui; if (oui) vus++; }); rien.hidden = vus > 0; };
+  zone.replaceChildren(...(lignes.length > 3 || nbNon ? [h('div', {class: 'tri-conv'}, rech, puces)] : []), ...lignes, rien);
 }
 
 let canalConversation = null;
@@ -4072,7 +4077,7 @@ function formVideo(msg) {
       h('div', {class: 'ligne-titre-studio'}, h('h2', {}, 'Choisissez votre vidéo')),
       h('div', {class: 'studio-choix'},
         h('label', {class: 'studio-tuile'}, galerie, h('span', {class: 'studio-tuile-ico'}, icone('image')), h('strong', {}, 'Galerie'), h('span', {class: 'meta'}, 'Une vidéo, ou plusieurs photos')),
-        tuile('ecran', 'Filmer', 'Avec la caméra, jusqu’à 60 s', camera)),
+        tuile('ecran', 'Filmer', 'Vidéo ou photo, avec la caméra', camera)),
       h('details', {class: 'studio-plus'}, h('summary', {}, 'Ma vidéo est dans CapCut ou TikTok'), h('p', {class: 'aide'}, 'Enregistrez-la d’abord sur votre appareil, puis touchez Galerie.')));
   }
 
@@ -4083,35 +4088,83 @@ function formVideo(msg) {
       const i = h('input', {type: 'file', accept: 'video/*', capture: 'environment', class: 'fichier-cache', onchange: () => { if (i.files[0]) { etat.genre = 'video'; etat.fichiers = [i.files[0]]; finir(); } }});
       zone.append(i); return i.click();
     }
-    let face = 'user', enreg = null, morceaux = [], debutEnreg = 0, minuteur = null, max = 30;
-    const apercu = h('video', {autoplay: true, muted: true, playsinline: true, class: 'studio-camera'});
-    const temps = h('span', {class: 'studio-temps'}, '0 s');
-    const durees = h('div', {class: 'studio-puces'}, ...[15, 30, 60].map(d => h('button', {type: 'button', class: 'puce' + (d === max ? ' actif' : ''), onclick: e => { max = d; durees.querySelectorAll('.puce').forEach(b => b.classList.toggle('actif', b === e.currentTarget)); }}, d + ' s')));
-    const rond = h('button', {class: 'studio-rond', type: 'button', 'aria-label': 'Enregistrer', onclick: () => enreg ? arreter() : demarrer()});
+    // Comme TikTok : compte à rebours, texte qui défile, lampe, musique choisie avant de filmer, photo
+    let face = 'user', enreg = null, morceaux = [], debutEnreg = 0, minuteur = null, max = 30, attente = 0, rebours = null, texteLu = '', allure = 34, lampe = false, annule = false, musique = null, ecoute = null;
+    const apercu = h('video', {autoplay: true, muted: true, playsinline: true, class: 'studio-camera'}); apercu.muted = true;
+    const temps = h('span', {class: 'studio-temps'}, '0 s'), compte = h('div', {class: 'cam-compte', 'aria-live': 'assertive', hidden: true}), prompteur = h('div', {class: 'cam-prompteur', hidden: true});
+    const durees = h('div', {class: 'studio-puces'}, ...[[15, '15 s'], [30, '30 s'], [60, '60 s'], [0, 'Photo']].map(([d, t]) => h('button', {type: 'button', class: 'puce' + (d === max ? ' actif' : ''), 'aria-pressed': String(d === max), onclick: e => { max = d; temps.hidden = !d; rond.classList.toggle('photo', !d); rond.setAttribute('aria-label', d ? 'Enregistrer' : 'Prendre la photo'); durees.querySelectorAll('.puce').forEach(b => { const oui = b === e.currentTarget; b.classList.toggle('actif', oui); b.setAttribute('aria-pressed', String(oui)); }); }}, t)));
+    const rond = h('button', {class: 'studio-rond', type: 'button', 'aria-label': 'Enregistrer', onclick: () => rebours ? stopRebours() : enreg ? arreter() : partir()});
+    const outil = (ic, t, faire) => h('button', {class: 'cam-outil', type: 'button', onclick: faire}, h('span', {}, t), iconePro(ic));
+    const bRebours = outil('sablier', 'Minuterie', () => { attente = attente === 0 ? 3 : attente === 3 ? 10 : 0; bRebours.firstChild.textContent = attente ? attente + ' s' : 'Minuterie'; bRebours.classList.toggle('actif', !!attente); });
+    const bTexte = outil('liste', 'Prompteur', reglerTexte), bSon = h('button', {class: 'cam-son', type: 'button', onclick: choisirSon});
+    const bLampe = outil('flamme', 'Lampe', async () => { const piste = etat.flux?.getVideoTracks()[0]; if (!piste) return; try { await piste.applyConstraints({advanced: [{torch: !lampe}]}); lampe = !lampe; bLampe.classList.toggle('actif', lampe); } catch (e) { toast('La lampe ne marche pas sur cet appareil'); } });
+    const bFace = outil('actualiser', 'Retourner', () => { face = face === 'user' ? 'environment' : 'user'; ouvrir(); });
+    const cote = h('div', {class: 'cam-cote'}, bFace, bLampe, bRebours, bTexte), reglages = oui => { cote.hidden = bSon.hidden = durees.hidden = !oui; };
+    const direSon = () => bSon.replaceChildren(iconePro('musique'), h('span', {}, etat.musique ? etat.musique.titre : 'Ajouter un son')); direSon();
+    const taireSon = () => { [musique, ecoute].forEach(a => a && a.pause()); musique = ecoute = null; };
     async function ouvrir() {
-      fermerCamera();
+      fermerCamera(); lampe = false; bLampe.classList.remove('actif'); bLampe.hidden = true;
+      const video = {facingMode: face, width: {ideal: 1080}, height: {ideal: 1920}};
       try {
-        etat.flux = await navigator.mediaDevices.getUserMedia({video: {facingMode: face, width: {ideal: 1080}, height: {ideal: 1920}}, audio: true});
-        apercu.srcObject = etat.flux; apercu.classList.toggle('miroir', face === 'user');
+        // Sans micro autorisé, on filme quand même : l'image d'abord
+        const flux = await navigator.mediaDevices.getUserMedia({video, audio: true}).catch(() => navigator.mediaDevices.getUserMedia({video}).then(x => { toast('Le micro est fermé : la vidéo sera sans voix'); return x; }));
+        if (annule || !document.body.contains(apercu)) return flux.getTracks().forEach(t => t.stop());
+        etat.flux = flux; apercu.srcObject = flux; apercu.classList.toggle('miroir', face === 'user'); bLampe.hidden = !flux.getVideoTracks()[0]?.getCapabilities?.().torch;
       } catch (e) { zone.replaceChildren(alerte('La caméra n’est pas accessible : autorisez-la dans les réglages du navigateur, ou choisissez une vidéo dans la galerie.'), h('button', {class: 'bouton bouton-ligne', type: 'button', onclick: choisir}, 'Retour')); }
+    }
+    // Le texte à lire monte doucement pendant l'enregistrement ; il n'est jamais dans la vidéo
+    function reglerTexte() {
+      const t = h('textarea', {rows: 6, maxlength: 1500, placeholder: 'Écrivez ce que vous voulez dire. Le texte défile pendant que vous filmez.', 'aria-label': 'Texte à lire'}); t.value = texteLu;
+      const v = h('div', {class: 'studio-puces'}, [[20, 'Lent'], [34, 'Normal'], [55, 'Rapide']].map(([n, nom]) => h('button', {type: 'button', class: 'puce' + (n === allure ? ' actif' : ''), 'aria-pressed': String(n === allure), onclick: e => { allure = n; [...v.children].forEach(b => { b.classList.toggle('actif', b === e.currentTarget); b.setAttribute('aria-pressed', String(b === e.currentTarget)); }); }}, nom)));
+      const garder = x => { texteLu = x.trim(); prompteur.replaceChildren(h('p', {}, texteLu)); prompteur.hidden = !texteLu; prompteur.scrollTop = 0; bTexte.classList.toggle('actif', !!texteLu); d.close(); };
+      const d = feuille('Prompteur', t, v, h('p', {class: 'meta'}, 'Vous seul voyez ce texte. Il n’est pas dans la vidéo.'), h('div', {class: 'actions'}, h('button', {type: 'button', class: 'bouton bouton-plein', onclick: () => garder(t.value)}, 'Utiliser'), texteLu ? h('button', {type: 'button', class: 'bouton', onclick: () => garder('')}, 'Enlever') : null));
+    }
+    function choisirSon() {
+      const liste = h('div', {class: 'studio-son-liste'}), fermer = m => { etat.musique = m; etat.son = !m; direSon(); d.close(); };
+      const charger = async q => {
+        q = q.replace(/[,()%*]/g, ' ').trim(); let r = sb.from('sons').select('id,titre,artiste,chemin,nb_videos').eq('statut', 'publie').eq('public', true).neq('genre', 'original'); if (q) r = r.or('titre.ilike.%' + q + '%,artiste.ilike.%' + q + '%');
+        const {data, error} = await r.order('nb_videos', {ascending: false}).limit(40);
+        liste.replaceChildren(...(error || !data?.length ? [h('p', {class: 'meta'}, error ? 'Musiques indisponibles pour le moment.' : 'Aucune musique trouvée.')] : data.map(x => { const url = sonPublique(x.chemin); return h('div', {class: 'studio-son-ligne'},
+          h('button', {type: 'button', class: 'studio-son-play', 'aria-label': 'Écouter ' + x.titre, onclick: () => { const meme = ecoute && ecoute.dataset.id === String(x.id); taireSon(); if (meme || !url) return; ecoute = new Audio(url); ecoute.dataset.id = x.id; ecoute.play().catch(() => {}); }}, icone('son')),
+          h('div', {class: 'studio-son-info'}, h('strong', {}, x.titre), h('span', {class: 'meta'}, x.artiste || 'Musique libre')),
+          h('button', {type: 'button', class: 'bouton bouton-petit bouton-plein', onclick: () => fermer({id: x.id, titre: x.titre, artiste: x.artiste || '', url, debut: 0})}, 'Utiliser')); })));
+      };
+      const rech = h('input', {type: 'search', placeholder: 'Chercher une musique (titre, artiste)', 'aria-label': 'Chercher une musique', oninput: () => { clearTimeout(rech._t); rech._t = setTimeout(() => charger(rech.value), 300); }});
+      const d = feuille('Ajouter un son', etat.musique ? h('button', {type: 'button', class: 'bouton', onclick: () => fermer(null)}, 'Enlever la musique') : null, rech, h('p', {class: 'meta'}, 'La musique remplace le son de la vidéo.'), liste);
+      d.addEventListener('close', taireSon); charger('');
+    }
+    function stopRebours() { clearInterval(rebours); rebours = null; compte.hidden = true; rond.classList.remove('actif'); reglages(true); }
+    function partir() {
+      if (!etat.flux) return; const faire = () => max ? demarrer() : photographier();
+      if (!attente) return faire();
+      let n = attente; compte.textContent = n; compte.hidden = false; reglages(false);
+      rebours = setInterval(() => { if (!document.body.contains(compte)) return clearInterval(rebours); n--; if (n > 0) { compte.textContent = n; return; } stopRebours(); faire(); }, 1000);
+    }
+    // La photo garde le cadre 9:16 vu à l'écran
+    function photographier() {
+      const L = apercu.videoWidth, H = apercu.videoHeight; if (!L) return toast('La caméra démarre. Réessayez.');
+      const l = Math.min(L, H * 9 / 16), ht = Math.min(H, L * 16 / 9), c = h('canvas', {width: 1080, height: 1920}), g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; if (face === 'user') { g.translate(1080, 0); g.scale(-1, 1); }
+      g.drawImage(apercu, (L - l) / 2, (H - ht) / 2, l, ht, 0, 0, 1080, 1920);
+      c.toBlob(b => { if (!b) return toast('Image impossible sur cet appareil'); taireSon(); fermerCamera(); etat.genre = 'photos'; etat.fichiers = [b]; etat.filmee = false; finir(); }, 'image/jpeg', .92);
     }
     function demarrer() {
       morceaux = []; const type = typeEnregistrement();
       enreg = new MediaRecorder(etat.flux, type ? {mimeType: type, videoBitsPerSecond: 8000000} : undefined);
       enreg.ondataavailable = e => e.data.size && morceaux.push(e.data);
       enreg.onstop = () => {
-        clearInterval(minuteur); fermerCamera();
-        etat.genre = 'video'; etat.fichiers = [new Blob(morceaux, {type: enreg.mimeType || 'video/webm'})]; etat.debut = 0; etat.fin = null; etat.filmee = true; enreg = null; finir();
+        const genre = enreg.mimeType || 'video/webm'; clearInterval(minuteur); taireSon(); fermerCamera(); enreg = null; if (annule || !document.body.contains(apercu)) return;
+        etat.genre = 'video'; etat.fichiers = [new Blob(morceaux, {type: genre})]; etat.debut = 0; etat.fin = null; etat.filmee = true; finir();
       };
-      enreg.start(250); debutEnreg = Date.now(); rond.classList.add('actif'); durees.hidden = true;
-      minuteur = setInterval(() => { const s = Math.floor((Date.now() - debutEnreg) / 1000); temps.textContent = s + ' s / ' + max + ' s'; if (s >= max) arreter(); }, 250);
+      enreg.start(250); debutEnreg = Date.now(); rond.classList.add('actif'); rond.setAttribute('aria-label', 'Arrêter'); reglages(false); prompteur.scrollTop = 0;
+      if (etat.musique?.url) { musique = new Audio(etat.musique.url); musique.play().catch(() => {}); }
+      minuteur = setInterval(() => { const ms = Date.now() - debutEnreg, s = Math.floor(ms / 1000); temps.textContent = s + ' s / ' + max + ' s'; if (texteLu) prompteur.scrollTop = Math.max(0, ms / 1000 - 1) * allure; if (s >= max) arreter(); }, 50);
     }
     function arreter() { if (enreg && enreg.state !== 'inactive') enreg.stop(); }
+    window.addEventListener('hashchange', () => { annule = true; clearInterval(rebours); arreter(); taireSon(); }, {once: true});
     zone.replaceChildren(
-      h('div', {class: 'studio-cadre'}, apercu, h('div', {class: 'studio-haut'}, temps,
-        h('button', {class: 'studio-mini', type: 'button', 'aria-label': 'Changer de caméra', onclick: () => { if (!enreg) { face = face === 'user' ? 'environment' : 'user'; ouvrir(); } }}, icone('actualiser'))),
-        h('div', {class: 'studio-bas'}, durees, rond)),
-      h('button', {class: 'bouton bouton-ligne', type: 'button', onclick: () => { arreter(); fermerCamera(); choisir(); }}, 'Retour'));
+      h('div', {class: 'studio-cadre cam-cadre'}, apercu, prompteur, compte, h('div', {class: 'studio-haut'},
+        h('button', {class: 'studio-mini', type: 'button', 'aria-label': 'Fermer la caméra', onclick: () => { annule = true; clearInterval(rebours); arreter(); taireSon(); choisir(); }}, iconePro('croix')), bSon, temps),
+        cote, h('div', {class: 'studio-bas'}, durees, rond)));
     ouvrir();
   }
 
