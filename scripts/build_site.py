@@ -769,7 +769,7 @@ f"""<section class="vt-tete"><div class="contenu">
 
 
 # ---------- Service vidéo payant : commande, devis, contrat et livraison sur la même page (le jeton du client reste après le #) ----------
-OFFRES_VIDEO = (("une", "1 vidéo", "29 €", "Un produit ou un service, une langue."), ("trois", "1 vidéo en 3 langues", "59 €", "Français, espagnol et anglais."), ("cinq", "5 vidéos", "119 €", "Cinq produits, une langue."), ("montage", "Montage de vos images", "Sur devis", "Vous avez filmé, nous montons."))
+OFFRES_VIDEO = (("une", "1 vidéo", "29 €", "Un produit ou un service, une langue."), ("trois", "1 vidéo en 3 langues", "59 €", "Français, espagnol et anglais."), ("cinq", "5 vidéos", "119 €", "Cinq produits, une langue."), ("mois", "4 vidéos par mois", "89 €", "Pour un mois. Rien n’est renouvelé sans votre accord."), ("montage", "Montage de vos images", "Sur devis", "Vous avez filmé, nous montons."))
 PAGES["video-pro.html"] = ("Une vidéo pour votre commerce — MAKCISS CAPITAL",
 "Vidéo verticale de 15 à 20 secondes avec voix et musique, en français, espagnol ou anglais. À partir de 29 €. Devis clair, une correction comprise.",
 f"""<div id="video-suivi" hidden></div><div id="video-vente">

@@ -898,7 +898,7 @@ var codeCreateur = null; try { var qc = new URLSearchParams(location.search), cc
     document.querySelectorAll('[data-exemple]').forEach(function (v) { v.src = v.dataset.exemple + '-' + G + '.mp4'; v.poster = v.dataset.exemple + '-' + G + '.jpg'; v.addEventListener('play', function () { document.querySelectorAll('[data-exemple]').forEach(function (w) { if (w !== v) w.pause(); }); }); });
     document.querySelectorAll('[data-offre]').forEach(function (a) { a.addEventListener('click', function () { vpF.offre.value = a.dataset.offre; regler(); }); });
     var cases = [].slice.call(vpF.querySelectorAll('[name=lv]')), regler = function () { var trois = vpF.offre.value === 'trois'; cases.forEach(function (c) { if (trois) c.checked = true; c.disabled = trois; }); };
-    cases.forEach(function (c) { c.checked = c.value === G; c.addEventListener('change', function () { if (c.checked && (vpF.offre.value === 'une' || vpF.offre.value === 'cinq')) cases.forEach(function (d) { d.checked = d === c; }); }); });
+    cases.forEach(function (c) { c.checked = c.value === G; c.addEventListener('change', function () { if (c.checked && /^(une|cinq|mois)$/.test(vpF.offre.value)) cases.forEach(function (d) { d.checked = d === c; }); }); });
     vpF.offre.addEventListener('change', function () { regler(); if (vpF.offre.value !== 'trois') cases.forEach(function (c) { c.checked = c.value === G; }); });
     var prix = function (n) { return Number(n).toLocaleString(LV, {style: 'currency', currency: 'EUR'}); };
     var ligne = function (parent, nom, texte, cls) { var e = el(nom, cls || null, texte); parent.appendChild(e); return e; };
