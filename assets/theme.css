@@ -1297,3 +1297,14 @@ a.tc-tuile{text-decoration:none}.tc-tuile>.tc-etat{white-space:nowrap}
 .ms-ouvrir .tc-etat.attend{background:#FDECEC;color:#A32020}
 .ms-ajout form{display:grid;gap:.6rem;margin-top:.8rem}.ms-ajout input{min-height:48px;padding:0 .9rem;border:1px solid #D5D9E8;border-radius:12px;font:inherit}
 @media (max-width:63.99rem){.ms-cote{display:none}.ms-carte{flex-direction:row}.ms-ouvrir{display:grid;grid-template-columns:auto 1fr;gap:.3rem .75rem;padding:.65rem .8rem}.ms-ouvrir .tc-etat{grid-column:2;justify-self:start}.ms-actes{border-top:0;flex:none}.ms-actes button,.ms-actes button+button{width:4.9rem;border-left:1px solid #E1E4F0;font-size:.8rem;line-height:1.25}}
+
+/* Publier une vidéo en un écran, et réglages rangés par famille */
+.studio-simple .studio-toile{width:auto;max-width:100%;height:min(38vh,20rem);aspect-ratio:9/16;margin:0 auto;border-radius:16px}
+.studio-simple label{display:grid;gap:.35rem;font-weight:600}.studio-simple textarea,.studio-simple select,.studio-simple label>input{width:100%;box-sizing:border-box;padding:.75rem .9rem;border:1px solid #CDD3E3;border-radius:12px;background:#fff;font:inherit;font-weight:400;color:inherit}.studio-simple .aide-mention:empty,.studio-simple .studio-panneau>div:empty,.studio-simple .studio-panneau>span:empty{display:none}
+.studio-grand{width:100%;min-height:3.2rem;font-size:1.08rem;justify-content:center}
+.studio-plus summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}.studio-plus summary::after{content:'›';margin-left:.5rem}.studio-plus[open] summary::after{transform:rotate(90deg)}
+.lien-bouton{border:0;background:none;padding:.4rem 0;min-height:44px;font:inherit;color:var(--marque);text-decoration:underline;cursor:pointer}
+.studio-fini{display:grid;gap:.8rem;justify-items:stretch;text-align:center;max-width:28rem;margin:0 auto}.studio-fini>svg{width:52px;height:52px;margin:0 auto;color:#12805C}.studio-fini h2,.studio-fini p{margin:0}
+@media (min-width:48rem){.studio-simple .studio-toile{height:min(62vh,34rem)}}
+.regl-famille{display:block;padding:.8rem .7rem .2rem;font-size:.8rem;font-weight:700;color:#5B6285}
+.regl-sortie{justify-self:start}.etat-regl-suite:first-child{padding-top:0;border-top:0}
