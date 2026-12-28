@@ -1,0 +1,30 @@
+<!doctype html><meta charset="utf-8"><style id="pol"></style><style>
+*{box-sizing:border-box}body{margin:0;width:1080px;height:1920px;overflow:hidden;font-family:X}
+.s,.ph,.vo{position:absolute;inset:0;overflow:hidden}.ph img,.carte img{position:absolute;transform-origin:0 0;max-width:none}
+h1{position:absolute;left:76px;width:928px;margin:0;line-height:1.02;letter-spacing:-.02em;overflow-wrap:normal}
+.l{display:block;overflow:hidden;padding:.06em .04em .16em;margin:-.06em -.04em -.16em;white-space:nowrap}.l>span{display:inline-block}
+p{position:absolute;left:80px;width:920px;margin:0;font-size:62px;line-height:1.25}.bt{position:absolute;left:76px;padding:32px 50px;border-radius:22px;font-size:54px;max-width:928px}
+.carte{position:absolute;left:76px;width:928px;border-radius:44px;overflow:hidden}
+</style><body><script>
+// Une commande client : photos + textes d'une langue. window.seek(t) dessine l'image à la seconde t.
+const cl=x=>Math.max(0,Math.min(1,x)),E=(t,a,d)=>1-Math.pow(1-cl((t-a)/d),4),IO=(t,a,d)=>{const x=cl((t-a)/d);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2},R=(t,a,d)=>{const x=cl((t-a)/d)-1;return x===-1?0:1+2.2*x*x*x+1.2*x*x},mi=(a,b,k)=>a+(b-a)*k;
+const el=(n,c,p)=>{const e=document.createElement(n);if(c)e.className=c;p.append(e);return e},lignes=(p,L)=>L.forEach(x=>{const s=el('span','',el('span','l',p));s.textContent=x});
+window.preparer=async(C,temps)=>{
+ document.getElementById('pol').textContent=`@font-face{font-family:X;font-weight:300 900;src:url(${C.police})}`;document.fonts.load('80px X');
+ const {fond,texte,accent}=C.couleurs,S=[];
+ for(const [i,s] of C.scenes.entries()){
+  const d=el('div','s',document.body),o={d,s,a:temps.t[i],b:temps.t[i+1]??temps.d};S.push(o);d.style.background=fond;d.style.color=texte;
+  if(s.photo!=null){const P=C.photos[s.photo],fin=!!s.type,bord=s.type==='chiffre',z=el('div',fin?'carte':'ph',d);if(fin){z.style.top='830px';z.style.height='900px';if(bord)z.style.cssText+='top:960px;left:0;width:1080px;height:960px;border-radius:0'}o.z=[fin&&!bord?928:1080,bord?960:fin?900:1920];o.im=el('img','',z);o.im.src=P.f;await o.im.decode();o.P=P;const k=Math.max(o.z[0]/o.im.naturalWidth,o.z[1]/o.im.naturalHeight);o.w=o.im.naturalWidth*k;o.h=o.im.naturalHeight*k;o.im.style.width=o.w+'px';
+   if(!fin){const v=el('div','vo',d),bas=s.place==='bas';v.style.background=`linear-gradient(${bas?0:180}deg,${fond}f2,${fond}b0 26%,${fond}00 54%)`}}
+  const h=el('h1','',d),bas=s.place==='bas';lignes(h,s.titre);let f=s.type==='chiffre'?460:210;h.style.fontSize=f+'px';
+  await document.fonts.ready;const large=()=>Math.max(...[...h.querySelectorAll('.l>span')].map(x=>x.offsetWidth)),max=s.type==='chiffre'?620:s.type==='fin'?430:560;while((large()>912||h.offsetHeight>max)&&f>56)h.style.fontSize=(f-=4)+'px';
+  o.f=f;h.style.top=bas?1560-h.offsetHeight-(s.sous?90:0)+'px':'200px';if(s.type==='chiffre')h.style.color=accent;
+  let y=h.offsetTop+h.offsetHeight+34;if(s.sous){const p=el('p','',d);lignes(p,[s.sous]);p.style.top=y+'px';while(p.querySelector('span span').offsetWidth>910){p.style.fontSize=parseFloat(getComputedStyle(p).fontSize)-2+'px'}y+=100}
+  if(s.bouton){o.bt=el('span','bt',d);o.bt.textContent=s.bouton;o.bt.style.cssText+=`top:${y}px;background:${accent};color:${C.couleurs.surAccent||fond}`}
+ }
+ window.seek=t=>{for(const [i,o] of S.entries()){const on=t>=(i?o.a-.12:0)&&(i===S.length-1||t<S[i+1].a-.12);o.d.style.display=on?'':'none';if(!on)continue;const k=(t-o.a)/(o.b-o.a);
+  if(o.im){const z=mi(i%2?1.18:1.04,i%2?1.05:1.2,IO(t,o.a-.3,o.b-o.a+.6)),[W,H]=o.z,b=(v,m)=>Math.min(0,Math.max(m,v)),x=b(W/2-o.w*(o.P.x??.5)*z,W-o.w*z),y=b(H/2-o.h*(o.P.y??.5)*z,H-o.h*z);o.im.style.transform=`translate(${x}px,${y}px) scale(${z})`;if(o.s.type)o.im.parentNode.style.transform=`translateY(${(1-E(t,o.a-.1,.8))*1150}px)`}
+  o.d.querySelectorAll('.l>span').forEach((e,j)=>{const u=E(t,o.a+j*.09,.6),v=i<S.length-1?IO(t,o.b-.4,.28):0;e.style.transform=`translateY(${(1-u)*118-v*118}%)`;e.style.visibility=u<.002||v>.998?'hidden':''});
+  if(o.bt)o.bt.style.transform=`scale(${R(t,o.a+.6,.55)})`}};
+ seek(0);return S.map(o=>({police:o.f,large:Math.round(Math.max(...[...o.d.querySelectorAll('.l>span')].map(x=>x.offsetWidth)))}))};
+</script>

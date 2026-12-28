@@ -1,0 +1,171 @@
+{
+ "droits": true,
+ "police": "moderne",
+ "ambiance": "soleil",
+ "couleurs": {
+  "fond": "#0B3A66",
+  "texte": "#FFFFFF",
+  "accent": "#FFC629"
+ },
+ "photos": [
+  {
+   "f": "arroz.jpg",
+   "x": 0.5,
+   "y": 0.6
+  },
+  {
+   "f": "bougie.jpg",
+   "x": 0.5,
+   "y": 0.66
+  },
+  {
+   "f": "arroz.jpg",
+   "x": 0.5,
+   "y": 0.42
+  },
+  {
+   "f": "arroz.jpg",
+   "x": 0.62,
+   "y": 0.66
+  }
+ ],
+ "langues": {
+  "fr": [
+   {
+    "photo": 0,
+    "titre": [
+     "Dimanche,",
+     "on ne cuisine pas."
+    ],
+    "voix": "Dimanche, on ne cuisine pas."
+   },
+   {
+    "photo": 2,
+    "titre": [
+     "Riz aux",
+     "fruits de mer"
+    ],
+    "sous": "Préparé à la commande",
+    "voix": "Riz aux fruits de mer, préparé à la commande."
+   },
+   {
+    "photo": 1,
+    "titre": [
+     "Table calme",
+     "le soir"
+    ],
+    "voix": "Une table calme, le soir."
+   },
+   {
+    "type": "chiffre",
+    "titre": [
+     "26 €"
+    ],
+    "sous": "pour deux, dessert compris",
+    "voix": "Vingt-six euros pour deux, dessert compris.",
+    "photo": 3
+   },
+   {
+    "type": "fin",
+    "photo": 0,
+    "titre": [
+     "Réservez",
+     "votre table"
+    ],
+    "bouton": "La Terraza Azul",
+    "voix": "Réservez votre table aujourd'hui."
+   }
+  ],
+  "es": [
+   {
+    "photo": 0,
+    "titre": [
+     "El domingo",
+     "no se cocina."
+    ],
+    "voix": "El domingo no se cocina."
+   },
+   {
+    "photo": 2,
+    "titre": [
+     "Arroz",
+     "de marisco"
+    ],
+    "sous": "Hecho al momento",
+    "voix": "Arroz de marisco, hecho al momento."
+   },
+   {
+    "photo": 1,
+    "titre": [
+     "Una mesa",
+     "tranquila"
+    ],
+    "voix": "Una mesa tranquila, por la noche."
+   },
+   {
+    "type": "chiffre",
+    "titre": [
+     "26 €"
+    ],
+    "sous": "para dos, con postre",
+    "voix": "Veintiséis euros para dos, con postre.",
+    "photo": 3
+   },
+   {
+    "type": "fin",
+    "photo": 0,
+    "titre": [
+     "Reserva",
+     "tu mesa"
+    ],
+    "bouton": "La Terraza Azul",
+    "voix": "Reserva tu mesa hoy."
+   }
+  ],
+  "en": [
+   {
+    "photo": 0,
+    "titre": [
+     "Sunday.",
+     "Nobody cooks."
+    ],
+    "voix": "Sunday. Nobody cooks."
+   },
+   {
+    "photo": 2,
+    "titre": [
+     "Seafood rice"
+    ],
+    "sous": "Cooked to order",
+    "voix": "Seafood rice, cooked to order."
+   },
+   {
+    "photo": 1,
+    "titre": [
+     "A quiet table",
+     "at night"
+    ],
+    "voix": "A quiet table, at night."
+   },
+   {
+    "type": "chiffre",
+    "titre": [
+     "€26"
+    ],
+    "sous": "for two, dessert included",
+    "voix": "Twenty-six euros for two, dessert included.",
+    "photo": 3
+   },
+   {
+    "type": "fin",
+    "photo": 0,
+    "titre": [
+     "Book",
+     "your table"
+    ],
+    "bouton": "La Terraza Azul",
+    "voix": "Book your table today."
+   }
+  ]
+ }
+}

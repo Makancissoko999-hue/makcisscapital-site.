@@ -1,7 +1,6 @@
 """Voix (Kokoro, licence Apache 2.0) et musique originale calculée ici : rien à créditer, rien à payer."""
 import json, sys
 import numpy as np, soundfile as sf
-from kokoro_onnx import Kokoro
 SR = 48000
 V = {
  'bougie': ('ff_siwis', 'fr-fr', .94, ["Le soir tombe.", "Allumez la bougie figuier.", "Cire de soja, mèche en coton.", "Quarante heures de calme.", "Bougie Figuier. Fabriquée à la main."]),
@@ -52,13 +51,15 @@ def musique(nom, d):
     # petite salle
     for r, g in ((.031, .22), (.047, .18), (.079, .13), (.113, .09)): k = int(r * SR); o[k:] += g * o[:-k]
     o = o[:int(SR * d)]; o[-int(1.2 * SR):] *= np.linspace(1, 0, int(1.2 * SR)); return o / (abs(o).max() + 1e-9)
-K = Kokoro('voix/kokoro-v1.0.int8.onnx', 'voix/voices-v1.0.bin')
-for nom in sys.argv[1:] or V:
-    voix, lg, vit, L = V[nom]; t = .45; pistes = []; debuts = []
-    for i, s in enumerate(L):
-        a, sr = K.create(s, voice=voix, speed=vit, lang=lg); a = np.interp(np.arange(0, len(a), sr / SR), np.arange(len(a)), a)
-        debuts.append(round(t, 3)); pistes.append((t, a)); t += max(len(a) / SR + .55, 2.5)
-    d = round(t + 1.6, 2); v = np.zeros(int(SR * d))
-    for x, a in pistes: i = int(x * SR); a = a[:len(v) - i]; v[i:i + len(a)] += a
-    v *= .82 / abs(v).max(); w = int(.12 * SR); env = np.convolve(abs(v) > .02, np.ones(w) / w, 'same'); m = musique(nom, d) * (.42 - .27 * np.clip(env * 1.4, 0, 1))
-    s = v + m; s *= .93 / abs(s).max(); sf.write(nom + '.wav', s, SR); json.dump({'d': d, 't': debuts}, open(nom + '.json', 'w')); print(nom, d, debuts, 'rms', round(float(np.sqrt((s**2).mean())), 3))
+if __name__ == '__main__':
+    from kokoro_onnx import Kokoro
+    K = Kokoro('voix/kokoro-v1.0.int8.onnx', 'voix/voices-v1.0.bin')
+    for nom in sys.argv[1:] or V:
+        voix, lg, vit, L = V[nom]; t = .45; pistes = []; debuts = []
+        for i, s in enumerate(L):
+            a, sr = K.create(s, voice=voix, speed=vit, lang=lg); a = np.interp(np.arange(0, len(a), sr / SR), np.arange(len(a)), a)
+            debuts.append(round(t, 3)); pistes.append((t, a)); t += max(len(a) / SR + .55, 2.5)
+        d = round(t + 1.6, 2); v = np.zeros(int(SR * d))
+        for x, a in pistes: i = int(x * SR); a = a[:len(v) - i]; v[i:i + len(a)] += a
+        v *= .82 / abs(v).max(); w = int(.12 * SR); env = np.convolve(abs(v) > .02, np.ones(w) / w, 'same'); m = musique(nom, d) * (.42 - .27 * np.clip(env * 1.4, 0, 1))
+        s = v + m; s *= .93 / abs(s).max(); sf.write(nom + '.wav', s, SR); json.dump({'d': d, 't': debuts}, open(nom + '.json', 'w')); print(nom, d, debuts, 'rms', round(float(np.sqrt((s**2).mean())), 3))

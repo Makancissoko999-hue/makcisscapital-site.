@@ -1,17 +1,179 @@
 {
-"en":{"nom":"English","titre":"create a short video ad for your product in 3 languages","prefixe":"I will ",
-"texte":"You send photos. You get a vertical video ad, ready to post.\n\nI build it around one idea: what your customer should remember. Then I write the script, add the voice, the music and the on-screen text.\n\nWHAT YOU GET\n- A vertical video, 1080 x 1920, 12 to 20 seconds\n- A short script, approved by you before I edit\n- Voice in English, French or Spanish\n- Original music, so no copyright claim from a song\n- On-screen text, so it works without sound\n\nHOW IT WORKS\n1. You send your photos, your price and your link.\n2. I send the script.\n3. You say yes, I make the video.\n4. You ask for your changes.\n\nGOOD TO KNOW\n- I use AI tools for the voice and part of the images. If you want your real photos only, tell me first.\n- The brands in my samples are invented.\n- I do not promise views or sales. No one honestly can.\n- I do not make fake reviews or health claims.\n\nNot sure your photos are good enough? Send me one before you order.",
-"tags":["video ad","product video","ai video","french","spanish"],
-"offres":[["One video","1 video, 1 language, 1 round of changes","3 days"],["Three languages","1 video in English, French and Spanish, 2 rounds of changes","4 days"],["Five videos","5 products, 1 language, 2 rounds of changes","7 days"]],
-"questions":["Photos of your product or place (at least 3)","What is the one thing people should remember?","Price or offer to show","Language of the video","Do you own these photos?"]},
-"fr":{"nom":"Français","titre":"créer une vidéo publicitaire courte pour votre commerce","prefixe":"Je vais ",
-"texte":"Vous envoyez vos photos. Vous recevez une vidéo verticale, prête à publier.\n\nJe pars d'une seule idée : ce que votre client doit retenir. Ensuite j'écris le texte, puis j'ajoute la voix, la musique et les titres.\n\nCE QUE VOUS RECEVEZ\n- Une vidéo verticale, 1080 x 1920, de 12 à 20 secondes\n- Un texte court, validé par vous avant le montage\n- Une voix en français, espagnol ou anglais\n- Une musique originale\n- Des titres à l'écran, pour regarder sans le son\n\nCOMMENT ÇA MARCHE\n1. Vous envoyez vos photos, votre prix et votre lien.\n2. Je vous envoie le texte.\n3. Vous dites oui, je fais la vidéo.\n4. Vous demandez vos corrections.\n\nÀ SAVOIR\n- La voix et une partie des images sont faites avec l'IA. Si vous voulez seulement vos vraies photos, dites-le avant.\n- Les marques de mes exemples sont inventées.\n- Je ne promets ni vues ni ventes.\n- Je ne fais pas de faux avis ni de promesse de santé.\n\nVos photos sont-elles assez bonnes ? Envoyez-m'en une avant de commander.",
-"tags":["vidéo publicitaire","vidéo produit","vidéo ia","commerce","espagnol"],
-"offres":[["Une vidéo","1 vidéo, 1 langue, 1 série de corrections","3 jours"],["Trois langues","1 vidéo en français, espagnol et anglais, 2 séries de corrections","4 jours"],["Cinq vidéos","5 produits, 1 langue, 2 séries de corrections","7 jours"]],
-"questions":["Des photos de votre produit ou de votre lieu (au moins 3)","Quelle est la chose à retenir ?","Le prix ou l'offre à montrer","La langue de la vidéo","Ces photos sont-elles à vous ?"]},
-"es":{"nom":"Español","titre":"crear un vídeo publicitario corto para tu negocio","prefixe":"Voy a ",
-"texte":"Tú envías las fotos. Recibes un vídeo vertical, listo para publicar.\n\nParto de una sola idea: lo que tu cliente debe recordar. Después escribo el texto y añado la voz, la música y los títulos.\n\nQUÉ RECIBES\n- Un vídeo vertical, 1080 x 1920, de 12 a 20 segundos\n- Un texto corto, que apruebas antes del montaje\n- Voz en español, francés o inglés\n- Música original\n- Títulos en pantalla, para verlo sin sonido\n\nCÓMO FUNCIONA\n1. Envías tus fotos, tu precio y tu enlace.\n2. Te mando el texto.\n3. Dices que sí y hago el vídeo.\n4. Pides tus cambios.\n\nANTES DE PEDIR\n- La voz y parte de las imágenes se hacen con IA. Si solo quieres tus fotos reales, dímelo antes.\n- Las marcas de mis ejemplos son inventadas.\n- No prometo visitas ni ventas.\n- No hago reseñas falsas ni promesas de salud.\n\n¿Dudas si tus fotos valen? Envíame una antes de pedir.",
-"tags":["vídeo publicitario","vídeo producto","vídeo ia","negocio","francés"],
-"offres":[["Un vídeo","1 vídeo, 1 idioma, 1 ronda de cambios","3 días"],["Tres idiomas","1 vídeo en español, francés e inglés, 2 rondas de cambios","4 días"],["Cinco vídeos","5 productos, 1 idioma, 2 rondas de cambios","7 días"]],
-"questions":["Fotos de tu producto o local (al menos 3)","¿Qué debe recordar la gente?","Precio u oferta que mostrar","Idioma del vídeo","¿Las fotos son tuyas?"]}
+ "en": {
+  "nom": "English",
+  "titre": "create a short video ad for your product in 3 languages",
+  "prefixe": "I will ",
+  "texte": "You send photos. You get a vertical video ad, ready to post.\n\nI build it around one idea: what your customer should remember. Then I write the script, add the voice, the music and the on-screen text.\n\nWHAT YOU GET\n- A vertical video, 1080 x 1920, 12 to 20 seconds\n- A short script, approved by you before I edit\n- Voice in English, French or Spanish\n- Original music, so no copyright claim from a song\n- On-screen text, so it works without sound\n\nHOW IT WORKS\n1. You send your photos, your price and your link.\n2. I send the script.\n3. You say yes, I make the video.\n4. You ask for your changes.\n\nGOOD TO KNOW\n- I use AI tools for the voice and part of the images. If you want your real photos only, tell me first.\n- The brands in my samples are invented.\n- I do not promise views or sales. No one honestly can.\n- I do not make fake reviews or health claims.\n\nNot sure your photos are good enough? Send me one before you order.",
+  "tags": [
+   "video ad",
+   "product video",
+   "ai video",
+   "french",
+   "spanish"
+  ],
+  "offres": [
+   [
+    "One video",
+    "1 video, 1 language, 1 round of changes",
+    "3 days"
+   ],
+   [
+    "Three languages",
+    "1 video in English, French and Spanish, 2 rounds of changes",
+    "4 days"
+   ],
+   [
+    "Five videos",
+    "5 products, 1 language, 2 rounds of changes",
+    "7 days"
+   ]
+  ],
+  "questions": [
+   "Photos of your product or place (at least 3)",
+   "What is the one thing people should remember?",
+   "Price or offer to show",
+   "Language of the video",
+   "Do you own these photos?"
+  ],
+  "messages": [
+   [
+    "Texte de votre profil",
+    "I make short vertical video ads for shops, restaurants and services, in English, French and Spanish. You send photos, I write the script, you approve it, then I make the video. I use AI tools for voice and editing, and I say so."
+   ],
+   [
+    "Un client demande un renseignement",
+    "Hello, thanks for writing. Please send me 3 photos, the price or offer to show, and the language you want. I will tell you if the photos are good enough before you order."
+   ],
+   [
+    "Après la commande",
+    "Thank you for your order. Here is the script: [SCRIPT]. Tell me yes, or tell me what to change. I start the video once you approve it."
+   ],
+   [
+    "À la livraison",
+    "Your video is ready. Please watch it with sound, then once without. If something needs to change, list everything in one message and I will fix it."
+   ],
+   [
+    "Un client veut payer ailleurs",
+    "I keep orders and payments on Fiverr. It protects both of us."
+   ]
+  ]
+ },
+ "fr": {
+  "nom": "Français",
+  "titre": "créer une vidéo publicitaire courte pour votre commerce",
+  "prefixe": "Je vais ",
+  "texte": "Vous envoyez vos photos. Vous recevez une vidéo verticale, prête à publier.\n\nJe pars d'une seule idée : ce que votre client doit retenir. Ensuite j'écris le texte, puis j'ajoute la voix, la musique et les titres.\n\nCE QUE VOUS RECEVEZ\n- Une vidéo verticale, 1080 x 1920, de 12 à 20 secondes\n- Un texte court, validé par vous avant le montage\n- Une voix en français, espagnol ou anglais\n- Une musique originale\n- Des titres à l'écran, pour regarder sans le son\n\nCOMMENT ÇA MARCHE\n1. Vous envoyez vos photos, votre prix et votre lien.\n2. Je vous envoie le texte.\n3. Vous dites oui, je fais la vidéo.\n4. Vous demandez vos corrections.\n\nÀ SAVOIR\n- La voix et une partie des images sont faites avec l'IA. Si vous voulez seulement vos vraies photos, dites-le avant.\n- Les marques de mes exemples sont inventées.\n- Je ne promets ni vues ni ventes.\n- Je ne fais pas de faux avis ni de promesse de santé.\n\nVos photos sont-elles assez bonnes ? Envoyez-m'en une avant de commander.",
+  "tags": [
+   "vidéo publicitaire",
+   "vidéo produit",
+   "vidéo ia",
+   "commerce",
+   "espagnol"
+  ],
+  "offres": [
+   [
+    "Une vidéo",
+    "1 vidéo, 1 langue, 1 série de corrections",
+    "3 jours"
+   ],
+   [
+    "Trois langues",
+    "1 vidéo en français, espagnol et anglais, 2 séries de corrections",
+    "4 jours"
+   ],
+   [
+    "Cinq vidéos",
+    "5 produits, 1 langue, 2 séries de corrections",
+    "7 jours"
+   ]
+  ],
+  "questions": [
+   "Des photos de votre produit ou de votre lieu (au moins 3)",
+   "Quelle est la chose à retenir ?",
+   "Le prix ou l'offre à montrer",
+   "La langue de la vidéo",
+   "Ces photos sont-elles à vous ?"
+  ],
+  "messages": [
+   [
+    "Texte de votre profil",
+    "Je crée des vidéos publicitaires courtes et verticales pour les boutiques, les restaurants et les services, en français, espagnol et anglais. Vous envoyez vos photos, j'écris le texte, vous le validez, puis je fais la vidéo. J'utilise l'IA pour la voix et le montage, et je le dis."
+   ],
+   [
+    "Un client demande un renseignement",
+    "Bonjour, merci pour votre message. Envoyez-moi 3 photos, le prix ou l'offre à montrer, et la langue souhaitée. Je vous dirai si les photos sont assez bonnes avant votre commande."
+   ],
+   [
+    "Après la commande",
+    "Merci pour votre commande. Voici le texte : [TEXTE]. Dites-moi oui, ou dites-moi quoi changer. Je commence la vidéo après votre accord."
+   ],
+   [
+    "À la livraison",
+    "Votre vidéo est prête. Regardez-la avec le son, puis une fois sans. S'il faut changer quelque chose, écrivez tout dans un seul message et je corrige."
+   ],
+   [
+    "Un client veut payer ailleurs",
+    "Je garde les commandes et les paiements sur Fiverr. Cela nous protège tous les deux."
+   ]
+  ]
+ },
+ "es": {
+  "nom": "Español",
+  "titre": "crear un vídeo publicitario corto para tu negocio",
+  "prefixe": "Voy a ",
+  "texte": "Tú envías las fotos. Recibes un vídeo vertical, listo para publicar.\n\nParto de una sola idea: lo que tu cliente debe recordar. Después escribo el texto y añado la voz, la música y los títulos.\n\nQUÉ RECIBES\n- Un vídeo vertical, 1080 x 1920, de 12 a 20 segundos\n- Un texto corto, que apruebas antes del montaje\n- Voz en español, francés o inglés\n- Música original\n- Títulos en pantalla, para verlo sin sonido\n\nCÓMO FUNCIONA\n1. Envías tus fotos, tu precio y tu enlace.\n2. Te mando el texto.\n3. Dices que sí y hago el vídeo.\n4. Pides tus cambios.\n\nANTES DE PEDIR\n- La voz y parte de las imágenes se hacen con IA. Si solo quieres tus fotos reales, dímelo antes.\n- Las marcas de mis ejemplos son inventadas.\n- No prometo visitas ni ventas.\n- No hago reseñas falsas ni promesas de salud.\n\n¿Dudas si tus fotos valen? Envíame una antes de pedir.",
+  "tags": [
+   "vídeo publicitario",
+   "vídeo producto",
+   "vídeo ia",
+   "negocio",
+   "francés"
+  ],
+  "offres": [
+   [
+    "Un vídeo",
+    "1 vídeo, 1 idioma, 1 ronda de cambios",
+    "3 días"
+   ],
+   [
+    "Tres idiomas",
+    "1 vídeo en español, francés e inglés, 2 rondas de cambios",
+    "4 días"
+   ],
+   [
+    "Cinco vídeos",
+    "5 productos, 1 idioma, 2 rondas de cambios",
+    "7 días"
+   ]
+  ],
+  "questions": [
+   "Fotos de tu producto o local (al menos 3)",
+   "¿Qué debe recordar la gente?",
+   "Precio u oferta que mostrar",
+   "Idioma del vídeo",
+   "¿Las fotos son tuyas?"
+  ],
+  "messages": [
+   [
+    "Texte de votre profil",
+    "Creo vídeos publicitarios cortos y verticales para tiendas, restaurantes y servicios, en español, francés e inglés. Envías tus fotos, escribo el texto, lo apruebas y hago el vídeo. Uso IA para la voz y el montaje, y lo digo."
+   ],
+   [
+    "Un client demande un renseignement",
+    "Hola, gracias por escribir. Envíame 3 fotos, el precio o la oferta que quieres mostrar y el idioma. Te diré si las fotos valen antes de que pidas."
+   ],
+   [
+    "Après la commande",
+    "Gracias por tu pedido. Este es el texto: [TEXTO]. Dime que sí, o dime qué cambiar. Empiezo el vídeo cuando lo apruebes."
+   ],
+   [
+    "À la livraison",
+    "Tu vídeo está listo. Míralo con sonido y después una vez sin sonido. Si hay que cambiar algo, escríbelo todo en un solo mensaje y lo corrijo."
+   ],
+   [
+    "Un client veut payer ailleurs",
+    "Mantengo los pedidos y los pagos en Fiverr. Nos protege a los dos."
+   ]
+  ]
+ }
 }
