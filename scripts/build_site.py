@@ -212,6 +212,7 @@ def page(fichier, titre, description, corps):
           <li><a href="radar-vip.html">Radar des achats publics</a></li>
           <li><a href="app.html">Espace membres</a></li>
           <li><a href="petit-commerce.html">Petit commerce</a></li>
+          <li><a href="rendez-vous.html">Rendez-vous en ligne</a></li>
           <li><a href="outils.html">Outils gratuits</a></li>
           <li><a href="livrer.html">Livrer</a></li>
           <li><a href="partenaires.html">Partenaires</a></li>
@@ -239,7 +240,7 @@ def page(fichier, titre, description, corps):
     </div>
   </div>
 </footer>
-{'<script src="' + A("config.js") + '" defer></script><script src="assets/vendor/supabase-2.120.1.js" defer></script><script src="' + A("exemples.js") + '" defer></script>' if fichier in ("catalogue.html", "index.html", "partenaires.html", "produit.html", "reservation.html", "boutique.html", "tv.html", "vendre.html", "desinscription.html", "materiel.html", "outils.html", "accord.html", "je-cherche.html", "video-pro.html", "radar-vip.html", "dette.html", "vu-en-video.html") else ""}
+{'<script src="' + A("config.js") + '" defer></script><script src="assets/vendor/supabase-2.120.1.js" defer></script><script src="' + A("exemples.js") + '" defer></script>' if fichier in ("catalogue.html", "index.html", "partenaires.html", "produit.html", "reservation.html", "boutique.html", "tv.html", "vendre.html", "desinscription.html", "materiel.html", "outils.html", "accord.html", "je-cherche.html", "video-pro.html", "radar-vip.html", "dette.html", "rendez-vous.html", "vu-en-video.html") else ""}
 {'<script src="' + A("rayons.js") + '" defer></script>' if fichier in ("catalogue.html", "index.html", "vu-en-video.html") else ""}
 <script src="{A("apparence.js")}" defer></script>
 <script src="{A("langues.js")}" defer></script>
@@ -832,6 +833,22 @@ f"""{tete("Votre commerce dans votre téléphone", "Un seul endroit pour vendre,
   <p class="source">Le carnet ne remplace pas votre comptabilité officielle ni une facture légale. MAKCISS CAPITAL ne garde pas votre argent.</p></div>
 </div></section>""")
 
+PAGES["rendez-vous.html"] = ("Rendez-vous en ligne pour votre commerce — MAKCISS CAPITAL",
+"Vos clients réservent seuls, jour et nuit. Page de réservation en français, espagnol et anglais. 30 jours gratuits, puis 9 € par mois, sans commission.",
+f"""<div id="rdv-client" class="section section-fiche" data-pas-traduire hidden aria-live="polite"></div><div id="rdv-vente">
+{tete("Vos clients réservent seuls", "Une page de réservation pour votre salon ou votre atelier. Vous gardez vos clients.", '<div class="boutons"><a class="bouton bouton-plein" href="app.html#inscription-commerce">Essayer 30 jours gratuits</a><a class="bouton bouton-ligne" href="rendez-vous.html#demo">Voir la démonstration</a></div>')}
+<section class="section"><div class="contenu etroit">
+  <ul class="marche-liste commerce-liste">
+    <li>{pro("valide", 26)}<div><strong>Réservation jour et nuit</strong><span>Le client choisit la prestation, le jour et l’heure.</span></div></li>
+    <li>{pro("sablier", 26)}<div><strong>Jamais deux clients à la même heure</strong><span>Une heure prise disparaît tout de suite.</span></div></li>
+    <li>{pro("bulle", 26)}<div><strong>Rappel WhatsApp</strong><span>Un toucher : le message est prêt, dans la langue du client.</span></div></li>
+    <li>{pro("liste", 26)}<div><strong>Votre agenda</strong><span>Ajoutez aussi les rendez-vous pris au téléphone.</span></div></li>
+  </ul>
+  <div class="outil"><h2>Prix</h2><p><strong>30 jours gratuits</strong></p><p>Sans carte bancaire. À la fin, rien n’est prélevé.</p><p><strong>Ensuite : 9 € par mois</strong></p><p>Aucune commission sur vos rendez-vous. Vous arrêtez quand vous voulez.</p>
+  <a class="bouton bouton-plein" href="app.html#inscription-commerce">Essayer 30 jours gratuits</a>
+  <p class="source">Pour ouvrir votre page, une pièce d’identité est vérifiée. Les coordonnées de vos clients sont effacées 12 mois après le rendez-vous.</p></div>
+</div></section></div>""")
+
 PAGES["comment-faire.html"] = ("Comment faire — MAKCISS CAPITAL",
 "Exemples en images et à écouter : acheter, vendre et livrer sur MAKCISS CAPITAL, étape par étape.",
 f"""{tete("Comment faire", "Des exemples en images. Choisissez : acheter, vendre ou livrer.")}
@@ -1010,6 +1027,7 @@ f"""{tete("Confidentialité", "Ce que nous collectons, pourquoi, combien de temp
     <p>Quand vous confiez du matériel à vendre sans compte : nom, email, téléphone, pays et description du matériel. Si vous le retirez, votre nom, votre email et votre téléphone sont effacés tout de suite.</p>
     <p>Quand vous réservez un produit : nom, téléphone, email si vous le donnez, adresse de livraison. Ils servent à vous répondre et à livrer ; le fournisseur qui expédie et le transporteur reçoivent seulement ce qu’il faut pour la livraison. Si la réservation est refusée ou annulée, ils sont effacés après 60 jours.</p>
     <p>Quand un commerçant note une dette dans son carnet : le nom ou le surnom du client, la somme et, s’il le veut, son téléphone. Le commerçant est responsable de ces informations. Le lien de suivi n’est connu que des personnes à qui il l’envoie et ne montre pas le téléphone. Le client peut signaler une erreur ou demander l’effacement au commerçant ou à nous.</p>
+    <p>Quand vous prenez rendez-vous avec un commerce : votre nom, votre téléphone, la prestation et l’heure. Seul ce commerce les voit et il en est responsable. Ils servent à ce rendez-vous et à son rappel, puis sont effacés après 12 mois. Votre lien permet d’annuler.</p>
     <p>Quand vous vous inscrivez au radar des achats publics : votre email, le secteur et le pays choisis. Ils servent seulement à vous envoyer ces alertes, après votre confirmation. Chaque email contient un lien pour arrêter : votre email est alors effacé tout de suite. Sans confirmation, il est effacé après 7 jours.</p>
     <p>Quand vous arrivez depuis une publicité, nous comptons seulement une visite pour ce réseau, sans rien savoir de vous.</p>
     <p>Pour la vérification d’identité, obligatoire pour vendre, fournir ou livrer (un acheteur donne seulement sa date de naissance, il faut avoir 18 ans) : date de naissance, pays, type de pièce (passeport, carte d’identité, permis de conduire ou titre de séjour), nom écrit sur la pièce, photo du devant et du dos de la pièce, et un selfie avec la pièce.</p>
