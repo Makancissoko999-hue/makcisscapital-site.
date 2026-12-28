@@ -2,6 +2,20 @@
 // La langue du téléphone est détectée ; le choix du visiteur est gardé. Les textes non traduits restent en français.
 (function () {
   var T = [
+    // Mes sites
+    ['Mes sites', 'Mis sitios', 'My sites'], ['Tous les sites avec qui on travaille, au même endroit.', 'Todos los sitios con los que trabajamos, en un solo lugar.', 'Every site we work with, in one place.'], ['Awin, TikTok, GitHub… au même endroit', 'Awin, TikTok, GitHub… en un solo lugar', 'Awin, TikTok, GitHub… in one place'],
+    ['Vendre et gagner', 'Vender y ganar', 'Sell and earn'], ['Marques et commissions', 'Marcas y comisiones', 'Brands and commissions'], ['Produits à commission', 'Productos con comisión', 'Commission products'],
+    ['Produits sans stock', 'Productos sin stock', 'Products without stock'], ['Marques d’Europe', 'Marcas de Europa', 'European brands'], ['Voyages', 'Viajes', 'Travel'],
+    ['Vêtements à votre marque', 'Ropa con tu marca', 'Clothing with your brand'], ['Boutiques', 'Tiendas', 'Shops'], ['Page et messages', 'Página y mensajes', 'Page and messages'],
+    ['Photos et vidéos', 'Fotos y vídeos', 'Photos and videos'], ['Canal', 'Canal', 'Channel'], ['Envois programmés', 'Envíos programados', 'Scheduled posts'],
+    ['Mon site et mes IA', 'Mi sitio y mis IA', 'My site and my AIs'], ['Être trouvé sur Google', 'Aparecer en Google', 'Be found on Google'], ['Le code du site', 'El código del sitio', 'The site’s code'],
+    ['L’IA qui construit', 'La IA que construye', 'The AI that builds'], ['Les données', 'Los datos', 'The data'], ['La mise en ligne', 'La publicación', 'Going live'],
+    ['Le serveur de l’IA', 'El servidor de la IA', 'The AI server'], ['Relié', 'Conectado', 'Connected'], ['En panne', 'Averiado', 'Down'],
+    ['Chercher un site ou écrire une adresse', 'Buscar un sitio o escribir una dirección', 'Search a site or type an address'], ['Ouvrir à côté', 'Abrir al lado', 'Open alongside'], ['Envoyer mon IA', 'Enviar a mi IA', 'Send my AI'],
+    ['Enlever', 'Quitar', 'Remove'], ['Ajoutés par vous', 'Añadidos por ti', 'Added by you'], ['Aucun de vos sites ne porte ce nom. Touchez Ouvrir pour y aller.', 'Ninguno de tus sitios tiene ese nombre. Toca Abrir para ir.', 'None of your sites has this name. Tap Open to go there.'],
+    ['L’état des sites ne se charge pas. Les liens marchent quand même.', 'El estado de los sitios no se carga. Los enlaces funcionan igualmente.', 'Site status did not load. The links still work.'], ['Nom du site', 'Nombre del sitio', 'Site name'], ['Adresse du site', 'Dirección del sitio', 'Site address'],
+    ['Ajouter un site', 'Añadir un sitio', 'Add a site'], ['Écrivez le nom et l’adresse du site.', 'Escribe el nombre y la dirección del sitio.', 'Enter the site’s name and address.'], ['Site ajouté.', 'Sitio añadido.', 'Site added.'],
+    ['Ce que font mes agents', 'Lo que hacen mis agentes', 'What my agents do'], ['Vous vous connectez une fois sur chaque site, et votre téléphone s’en souvient. MAKCISS ne voit et ne garde jamais vos mots de passe.', 'Te conectas una vez en cada sitio y tu teléfono lo recuerda. MAKCISS nunca ve ni guarda tus contraseñas.', 'Sign in once on each site and your phone remembers. MAKCISS never sees or keeps your passwords.'],
     // Créer, Ce qui bouge, Couleurs, Mon IA
     ['Créer', 'Crear', 'Create'], ['Des images et des vidéos pour vendre, avec l’IA gratuite.', 'Imágenes y vídeos para vender, con IA gratuita.', 'Images and videos to help you sell, with free AI.'], ['L’atelier ne se charge pas. Rouvrez l’application.', 'El taller no se carga. Vuelve a abrir la aplicación.', 'The studio did not load. Reopen the app.'],
     ['Convertir', 'Convertir', 'Convert'], ['Euro, franc CFA…', 'Euro, franco CFA…', 'Euro, CFA franc…'], ['Calculer', 'Calcular', 'Calculate'],
