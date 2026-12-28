@@ -4820,6 +4820,18 @@ function formReponse(p, enregistrer) {
     h('div', {class: 'revue-actions'}, Object.entries(AVIS_REPONSE).map(([k, [ico, nom]]) => h('button', {type: 'button', class: 'bouton' + (k === 'oui' ? ' bouton-plein' : ''),
       onclick: () => enregistrer({statut: 'repondu', reponse_avis: k, reponse_note: note.value.trim() || null}, 'Réponse notée : ' + nom.toLowerCase())}, iconePro(ico), nom))));
 }
+// La preuve d'un contact à la main : le moyen, la personne, le résultat. Sans elle, la base refuse « contactée »
+const MOYENS_CONTACT = {appel: 'Appel', whatsapp: 'WhatsApp', email: 'Email', formulaire: 'Formulaire du site', visite: 'Visite'}, RESULTATS_CONTACT = {envoye: 'Message envoyé', parle: 'J’ai parlé avec une personne', message_laisse: 'Message laissé', pas_de_reponse: 'Pas de réponse, à rappeler'};
+function formPreuve(p, apres) {
+  const qui = {appel: p.telephone, whatsapp: p.telephone, email: p.email, formulaire: p.site, visite: p.ville}, dire = h('div', {'aria-live': 'polite'}), choix = (o, vide) => h('select', {required: true}, h('option', {value: ''}, vide), Object.keys(o).map(k => h('option', {value: k}, o[k])));
+  const moyen = choix(MOYENS_CONTACT, 'Choisir'), resultat = choix(RESULTATS_CONTACT, 'Choisir'), a = h('input', {required: true, minlength: 3, maxlength: 200, autocomplete: 'off'}), note = h('input', {maxlength: 500, placeholder: 'Facultatif'});
+  moyen.addEventListener('change', () => { a.value = qui[moyen.value] || ''; });
+  const f = h('form', {class: 'form reponse-prospect', onsubmit: async e => { e.preventDefault(); const b = f.querySelector('button'); b.disabled = true; const {data, error} = await sb.rpc('prospect_contacter', {p_id: p.id, p_moyen: moyen.value, p_destinataire: a.value, p_resultat: resultat.value, p_note: note.value || null}); if (error) { b.disabled = false; return dire.replaceChildren(alerte(erreurLisible(error))); } toast(data === 'ok' ? 'Contact noté' : 'Noté : à rappeler'); apres(); }},
+    h('strong', {}, 'Comment l’avez-vous contactée ?'), h('label', {}, 'Moyen', moyen), h('label', {}, 'Numéro, adresse ou personne', a), h('label', {}, 'Résultat', resultat), h('label', {}, 'Note', note), dire, h('button', {class: 'bouton bouton-plein', type: 'submit'}, iconePro('ok'), 'Enregistrer le contact'));
+  return f;
+}
+async function voirPreuves(p, z) { const {data, error} = await sb.rpc('prospect_historique', {p_id: p.id}); if (error) return z.replaceChildren(alerte(erreurLisible(error))); const l = data || [];
+  z.replaceChildren(l.length ? h('div', {class: 'reponse-prospect'}, h('strong', {}, 'Historique'), l.map(x => h('p', {class: 'meta'}, x.moyen === 'correction' ? [date(x.le), ' · Remise à contacter : ', x.note] : [date(x.le), ' · ', MOYENS_CONTACT[x.moyen], ' · ', x.destinataire, ' · ', RESULTATS_CONTACT[x.resultat], x.note ? ' · ' + x.note : '', x.identifiant ? ' · confirmation ' + x.identifiant : '']))) : alerte('Aucune preuve enregistrée pour ce contact.')); }
 // Matériel confié : des propriétaires vendent, l'agent « Chercheur d'acheteurs » trouve les achats ouverts qui correspondent
 function blocMateriel() {
   const zone = h('div', {class: 'pile'}), lienPage = 'https://makcisscapital.com/materiel.html';
@@ -4914,7 +4926,7 @@ function blocProspection() {
           tel ? h('a', {class: 'bouton', href: '#', target: '_blank', rel: 'noopener', onclick: e => { e.currentTarget.href = 'https://wa.me/' + tel.replace(/\D/g, '') + '?text=' + encodeURIComponent(texte.value); }}, iconePro('bulle'), 'WhatsApp') : null,
           h('button', {class: 'bouton', type: 'button', onclick: async () => { try { await navigator.clipboard.writeText(texte.value); msg.replaceChildren(alerte('Message copié.', 'ok')); } catch (e) {} }}, iconePro('liste'), 'Copier')),
         h('div', {class: 'revue-actions'},
-          h('button', {class: 'bouton bouton-plein', type: 'button', onclick: () => noter({brouillon_texte: texte.value, statut: 'envoye'}, 'Noté : contactée')}, iconePro('ok'), 'Je l’ai contactée'),
+          h('button', {class: 'bouton bouton-plein', type: 'button', onclick: () => msg.replaceChildren(formPreuve(p, suivant))}, iconePro('ok'), 'Je l’ai contactée'),
           h('button', {class: 'bouton', type: 'button', onclick: () => msg.replaceChildren(formReponse(p, noter))}, iconePro('main'), 'A répondu'),
           h('button', {class: 'bouton', type: 'button', onclick: suivant}, iconePro('sablier'), 'Plus tard'),
           h('button', {class: 'bouton bouton-danger', type: 'button', onclick: () => noter({statut: 'ecarte'}, 'Écartée')}, iconePro('croix'), 'Écarter'))));
@@ -4943,7 +4955,8 @@ function blocProspection() {
     if (p.telephone) actions.push(h('a', {class: 'bouton bouton-petit', href: 'tel:' + p.telephone.replace(/[^+\d]/g, '')}, '📞 Appeler'),
       h('a', {class: 'bouton bouton-petit', href: 'https://wa.me/' + p.telephone.replace(/[^\d]/g, ''), target: '_blank', rel: 'noopener'}, '💬 WhatsApp'));
     if (['brouillon', 'envoye'].includes(p.statut)) actions.push(h('button', {class: 'bouton bouton-petit', style: 'background:#E3F1EA;color:var(--baobab)', onclick: () => msg.replaceChildren(formReponse(p, maj))}, '🙋 Il a répondu'));
-    if (p.statut === 'brouillon' && p.canal !== 'email') actions.push(h('button', {class: 'bouton bouton-petit', onclick: () => maj({brouillon_objet: objet.value, brouillon_texte: texte.value, statut: 'envoye'}, 'Noté : contactée.')}, iconePro('ok'), 'Je l’ai contactée'));
+    if (p.statut === 'brouillon' && p.canal !== 'email') actions.push(h('button', {class: 'bouton bouton-petit', onclick: () => msg.replaceChildren(formPreuve(p, charger))}, iconePro('ok'), 'Je l’ai contactée'));
+    actions.push(h('button', {class: 'bouton bouton-petit', onclick: () => voirPreuves(p, msg)}, iconePro('liste'), 'Historique'));
     if (p.statut === 'repondu') actions.push(h('button', {class: 'bouton bouton-petit', onclick: () => {
       if (confirm('Annuler ? Cette entreprise n’a pas répondu : elle revient dans la liste.')) maj({statut: p.envoye_le ? 'envoye' : 'brouillon'}, 'Annulé.');
     }}, iconePro('croix'), 'Elle n’a pas répondu'));

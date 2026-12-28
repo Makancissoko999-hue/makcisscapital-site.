@@ -44,6 +44,8 @@ async function envoyer(cle: string, genre: string, email: string, objet: string,
       if (r.status < 500 && r.status !== 409) await sb.rpc("envoi_rate", { p_cle: cle, p_erreur: err });
       return { err };
     }
+    // Le numéro de confirmation de Resend : sans lui, un prospect ne passe pas à « contacté »
+    const numero = String((await r.json().catch(() => ({}))).id ?? ""); if (numero) await sb.rpc("envoi_identifiant", { p_cle: cle, p_identifiant: numero });
     const { error: em } = await sb.rpc("envoi_parti", { p_cle: cle });
     return em ? { ok: true, err: "email parti, mais pas noté : " + em.message.slice(0, 60) } : { ok: true };
   } catch (e) { return { err: String(e).slice(0, 80) }; }
