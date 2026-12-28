@@ -12,6 +12,8 @@ import { apiComprendre } from "./comprendre.js";
 import { apiJuger } from "./juger.js";
 import { apiAssistant } from "./assistant.js";
 import { apiPilote } from "./pilote.js";
+import { apiLibre } from "./libre.js";
+import { creerImage } from "./creer.js";
 import { apiWhatsApp } from "./whatsapp.js";
 import { enrichirActus, apiActus, imageActu } from "./actus.js";
 
@@ -52,6 +54,7 @@ async function rpc(jeton, nom, args) {
 const BUDGET_FOND = 5000, BUDGET_ANALYSTE = 2500, PLAFOND_JOUR = 9000, BUDGET_TRAD = 1500, BUDGET_LOT = 1500, BUDGET_JUGE = 1800;
 const USAGES = ['fond', 'analyste', 'veille', 'trad', 'lot', 'assistant', 'pilote', 'whatsapp', 'ia', 'controle', 'autre'];
 function coutEstime(modele, entree) {
+  if (/flux-2/.test(modele)) return 115; // une image de 1024 points, avec ou sans photo de départ
   if (/flux/.test(modele)) return 10 + 8 * (entree?.steps || 4); // une image : ~42 à 58
   const lu = JSON.stringify(entree?.messages || entree?.prompt || "").length / 4; // jetons lus (environ)
   return Math.ceil(lu * 0.03 + (entree?.max_tokens || 600) * 0.2);
@@ -178,6 +181,12 @@ async function ia(req, env) {
       });
       if (!up.ok) throw new Error("Rangement de l’image refusé (" + up.status + ")");
       return json(req, { resultat: { url: `${SB}/storage/v1/object/public/produits/${chemin}`, chemin } });
+    }
+    // L'atelier d'images : une phrase, ou la photo du membre. Rien n'est rangé chez nous.
+    if (action === "image_libre" || action === "image_modifiee") {
+      const r = await creerImage(env, ecrire, action, corps);
+      if (r.refus) { await rpc(jeton, "ia_rendre", { p_usage: ok.usage }); return json(req, { erreur: r.refus }, 400); }
+      return json(req, { resultat: { image: r.image }, reste: ok.reste ?? null });
     }
     if (action === "message") {
       const texte = String(corps.texte || "").slice(0, 2000);
@@ -565,6 +574,12 @@ export default {
     if (u.pathname === "/api/trad") return apiTraduirePublic(req, env, ecrire, cors(req));
     if (u.pathname === "/api/whatsapp") return apiWhatsApp(req, env, ctx, SB, CLE_PUBLIQUE, ecrire);
     if (u.pathname === "/api/pilote") return apiPilote(req, env, SB, CLE_PUBLIQUE, rpc, ecrire, cors(req));
+    if (u.pathname === "/api/libre") {
+      if (req.method === "OPTIONS") return new Response(null, { headers: cors(req) });
+      const jeton = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
+      if (req.method !== "POST" || !jeton) return json(req, { erreur: "Connexion requise" }, 401);
+      return apiLibre(await req.json().catch(() => ({})), envBrut, SB, CLE_PUBLIQUE, jeton, rpc, cors(req), ctx, (n) => compterBudget(envBrut, n, false, "pilote"));
+    }
     if (u.pathname === "/api/assistant") return apiAssistant(req, env, rpc, ecrire, cors(req));
     if (u.pathname === "/api/usine-etat") return new Response(JSON.stringify({...JSON.parse((await env.EXEMPLES.get("cron:dernier")) || "{}"), budget: {jour: new Date().toISOString().slice(0, 10), utilise_estime: Number(await env.EXEMPLES.get("budget:" + new Date().toISOString().slice(0, 10))) || 0, limite_fond: BUDGET_FOND, total_gratuit: 10000, par_usage: Object.fromEntries(await Promise.all(USAGES.map(async q => [q, Number(await env.EXEMPLES.get("budget:" + new Date().toISOString().slice(0, 10) + ":u:" + q)) || 0])))}}), {headers: {"Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "Access-Control-Allow-Origin": "*"}});
     if (u.pathname === "/api/actus") return apiActus(req, env, SB, CLE_PUBLIQUE);

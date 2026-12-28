@@ -1,7 +1,7 @@
 /* MAKCISS CAPITAL — charte du site
    Indigo de nuit, safran, papier bleuté, vert baobab.
    Motif : bande géométrique inspirée du bogolan, dessinée en SVG original. */
-:root{
+:root{--marque:#1B2150;--marque-nuit:#0E1433;
   --nuit:#0E1638;
   --indigo:#15204B;
   --indigo-2:#24337A;
@@ -575,14 +575,14 @@ div.appel{background:var(--degrade-nuit);border-radius:2rem;box-shadow:var(--omb
 /* Galerie mondiale d'exemples dessinés par l'IA */
 .section-galerie{background:linear-gradient(180deg,#F3F4F9 0,#fff 100%)}
 .section-galerie .contenu{display:grid;gap:1rem}
-.galerie-pastille{justify-self:start;display:inline-flex;gap:.4rem;align-items:center;padding:.35rem .8rem;border-radius:999px;background:#0E1433;color:#FFB81C;font-weight:700;font-size:.85rem;margin:0}
+.galerie-pastille{justify-self:start;display:inline-flex;gap:.4rem;align-items:center;padding:.35rem .8rem;border-radius:999px;background:var(--marque-nuit);color:#FFB81C;font-weight:700;font-size:.85rem;margin:0}
 .galerie-sous{margin:0;color:#4A5072;max-width:60ch}
 .galerie-compte{display:block;margin-top:.3rem;color:#3341D1;font-weight:600}
 .galerie-filtres{display:flex;flex-wrap:wrap;gap:.6rem}
 .galerie-filtres select{flex:1 1 11rem;min-height:2.9rem;border-radius:999px;border:1px solid #DADDEB;padding:0 1rem;background:#fff;font:inherit}
 .galerie-grille{display:grid;gap:.8rem;grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
 @media (min-width:900px){.galerie-grille{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}}
-.galerie-carte{display:grid;text-align:left;padding:0;border:0;border-radius:1.2rem;overflow:hidden;background:#fff;box-shadow:0 1px 2px rgba(14,20,51,.06),0 8px 24px -12px rgba(14,20,51,.25);cursor:pointer;font:inherit;color:#0E1433;transition:transform .25s ease,box-shadow .25s ease}
+.galerie-carte{display:grid;text-align:left;padding:0;border:0;border-radius:1.2rem;overflow:hidden;background:#fff;box-shadow:0 1px 2px rgba(14,20,51,.06),0 8px 24px -12px rgba(14,20,51,.25);cursor:pointer;font:inherit;color:var(--marque-nuit);transition:transform .25s ease,box-shadow .25s ease}
 .galerie-carte:hover,.galerie-carte:focus-visible{transform:translateY(-3px);box-shadow:0 2px 4px rgba(14,20,51,.08),0 16px 32px -14px rgba(14,20,51,.35)}
 .galerie-carte:focus-visible{outline:3px solid #FFB81C;outline-offset:2px}
 .galerie-photo{position:relative;aspect-ratio:1/1;background:#ECEEF6;overflow:hidden}
@@ -614,19 +614,19 @@ div.appel{background:var(--degrade-nuit);border-radius:2rem;box-shadow:var(--omb
 .cat-app .contenu{display:grid;gap:.9rem}
 .cat-barre{position:sticky;top:calc(4.7rem + env(safe-area-inset-top,0px));z-index:20;margin-top:-2.6rem;display:flex;align-items:center;gap:.4rem;background:#fff;border-radius:999px;padding:.35rem .4rem .35rem 1rem;box-shadow:0 2px 4px rgba(14,20,51,.08),0 18px 40px -18px rgba(14,20,51,.45);border:1px solid #E4E6F1}
 .cat-loupe{width:1.25rem;height:1.25rem;color:#3341D1;flex:none}
-.cat-barre input{flex:1;min-width:0;border:0;outline:0;font:inherit;font-size:1.05rem;padding:.75rem .2rem;background:transparent;color:#0E1433}
+.cat-barre input{flex:1;min-width:0;border:0;outline:0;font:inherit;font-size:1.05rem;padding:.75rem .2rem;background:transparent;color:var(--marque-nuit)}
 .cat-barre input::-webkit-search-cancel-button{display:none}
 .cat-effacer{border:0;background:#F0F1F7;color:#4A5072;width:2.2rem;height:2.2rem;border-radius:50%;cursor:pointer;flex:none}
-.cat-micro{border:0;width:2.9rem;height:2.9rem;border-radius:50%;background:#FFB81C;color:#0E1433;cursor:pointer;flex:none;display:grid;place-items:center}
+.cat-micro{border:0;width:2.9rem;height:2.9rem;border-radius:50%;background:#FFB81C;color:var(--marque-nuit);cursor:pointer;flex:none;display:grid;place-items:center}
 .cat-micro svg{width:1.35rem;height:1.35rem}
 .cat-micro.ecoute{background:#FF5A4E;color:#fff;animation:pouls 1s ease-in-out infinite}
 @keyframes pouls{0%,100%{box-shadow:0 0 0 0 rgba(255,90,78,.5)}50%{box-shadow:0 0 0 10px rgba(255,90,78,0)}}
 .cat-puces{display:flex;gap:.55rem;overflow-x:auto;scroll-snap-type:x proximity;padding:.3rem .1rem .6rem;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .cat-puces::-webkit-scrollbar{display:none}
-.cat-puce{scroll-snap-align:start;flex:none;display:grid;justify-items:center;gap:.3rem;min-width:5.2rem;padding:.6rem .5rem .55rem;border-radius:1.1rem;border:1.5px solid #E4E6F1;background:#fff;color:#0E1433;font:inherit;font-size:.8rem;font-weight:700;cursor:pointer;transition:transform .2s ease,border-color .2s ease,background .2s ease}
+.cat-puce{scroll-snap-align:start;flex:none;display:grid;justify-items:center;gap:.3rem;min-width:5.2rem;padding:.6rem .5rem .55rem;border-radius:1.1rem;border:1.5px solid #E4E6F1;background:#fff;color:var(--marque-nuit);font:inherit;font-size:.8rem;font-weight:700;cursor:pointer;transition:transform .2s ease,border-color .2s ease,background .2s ease}
 .cat-puce-icone{display:grid;place-items:center;width:2.6rem;height:2.6rem;border-radius:50%;background:#F3F4F9}
 .cat-puce-icone svg{width:1.9rem;height:1.9rem}
-.cat-puce[aria-pressed="true"]{background:#0E1433;color:#fff;border-color:#0E1433}
+.cat-puce[aria-pressed="true"]{background:var(--marque-nuit);color:#fff;border-color:var(--marque-nuit)}
 .cat-puce[aria-pressed="true"] .cat-puce-icone{background:#FFB81C}
 .cat-puce:active{transform:scale(.96)}
 .cat-puce:focus-visible,.cat-micro:focus-visible{outline:3px solid #FFB81C;outline-offset:2px}
@@ -642,7 +642,7 @@ body:not(.cat-mode-vitrine) #vitrine{display:none}
 .cat-mode-vitrine .cat-app{background:#0B1230;color:#fff}
 .cat-mode-vitrine .cat-puce{background:#151C45;border-color:#232B5E;color:#fff}
 .cat-mode-vitrine .cat-puce-icone{background:#0B1230}
-.cat-mode-vitrine .cat-puce[aria-pressed="true"]{background:#FFB81C;color:#0E1433;border-color:#FFB81C}
+.cat-mode-vitrine .cat-puce[aria-pressed="true"]{background:#FFB81C;color:var(--marque-nuit);border-color:#FFB81C}
 .cat-mode-vitrine .cat-filtres summary{color:#FFB81C}
 .vitrine{display:grid;gap:1.6rem;margin-top:.3rem}
 .une{position:relative}
@@ -655,7 +655,7 @@ body:not(.cat-mode-vitrine) #vitrine{display:none}
 .une-carte .v-texte{position:absolute;z-index:1;left:1.2rem;right:1.2rem;bottom:2.4rem;display:grid;gap:.25rem}
 .une-carte strong{font-size:clamp(1.5rem,5.5vw,2.4rem);line-height:1.05}
 .une-carte .badge-exemple,.v-carte .badge-exemple{z-index:1}
-.v-sur{justify-self:start;background:#FFB81C;color:#0E1433;font-weight:800;font-size:.75rem;padding:.2rem .6rem;border-radius:999px}
+.v-sur{justify-self:start;background:#FFB81C;color:var(--marque-nuit);font-weight:800;font-size:.75rem;padding:.2rem .6rem;border-radius:999px}
 .v-lieu{font-size:.85rem;color:#D6DAF0}
 .v-prix{font-weight:800;color:#FFB81C}
 .une-points{position:absolute;bottom:.9rem;left:0;right:0;display:flex;justify-content:center;gap:.4rem;z-index:2}
@@ -697,8 +697,8 @@ body:not(.cat-mode-vitrine) #vitrine{display:none}
 .v-chez-vous{font-size:.74rem;color:#D6DAF0;font-weight:600}
 
 /* MAKCISS TV : bouton du son de la chaîne (voix pour les actualités, musique pour les produits) */
-.tv-antenne{position:fixed;z-index:30;right:1rem;bottom:calc(1rem + env(safe-area-inset-bottom,0px));border:0;border-radius:999px;padding:.8rem 1.1rem;font:inherit;font-weight:800;background:#0E1433;color:#fff;box-shadow:0 12px 30px -10px rgba(0,0,0,.6);cursor:pointer}
-.tv-antenne.actif{background:#FFB81C;color:#0E1433}
+.tv-antenne{position:fixed;z-index:30;right:1rem;bottom:calc(1rem + env(safe-area-inset-bottom,0px));border:0;border-radius:999px;padding:.8rem 1.1rem;font:inherit;font-weight:800;background:var(--marque-nuit);color:#fff;box-shadow:0 12px 30px -10px rgba(0,0,0,.6);cursor:pointer}
+.tv-antenne.actif{background:#FFB81C;color:var(--marque-nuit)}
 .tv-antenne:focus-visible{outline:3px solid #FFB81C;outline-offset:3px}
 .tv-credit{display:block;margin-top:.4rem;font-size:.72rem;color:#D6DAF0;text-decoration:none;opacity:.9}
 .grille-portefeuille{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:.8rem;margin-bottom:1rem}.tuile-portefeuille .prix{font-size:1.25rem;font-weight:800;margin:.2rem 0}.ligne-portefeuille .ligne{align-items:flex-start;gap:.6rem}
@@ -718,7 +718,7 @@ body:not(.cat-mode-vitrine) #vitrine{display:none}
 .tv-bouton-ico svg{display:block}
 .tv-bouton-ico .tv-libelle{position:absolute;top:100%;margin-top:.15rem;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:.68rem;font-weight:600;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.7)}
 .tv-actions{gap:1.35rem}
-.tv-inscrire{background:#fff;color:#1B2150;border-color:#fff}
+.tv-inscrire{background:#fff;color:var(--marque);border-color:#fff}
 .tv-musique:not(.actif){opacity:.75}
 .tv-antenne{display:none!important}
 .tv-infos h3{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -732,8 +732,8 @@ body:not(.cat-mode-vitrine) #vitrine{display:none}
 /* MAKCISS TV : le change en images */
 .tv-carte-change .tv-taux{display:none}.tv-carte-change .tv-fond{background:#0E1638!important}
 .tv-change{position:absolute;inset:12% 8% 38%;display:grid;grid-template-rows:1fr auto 1fr;justify-items:center;align-items:center;color:#fff}
-.tv-billet{position:relative;width:min(100%,17rem);aspect-ratio:2/1;max-height:100%;border-radius:1rem;background:#fff;color:#1B2150;display:grid;place-content:center;justify-items:center;box-shadow:0 18px 40px rgba(0,0,0,.4),inset 0 0 0 .4rem #fff,inset 0 0 0 .5rem #C9CEDD}
-.tv-billet strong{font-size:clamp(1.8rem,9vw,2.8rem);line-height:1;color:#1B2150}.tv-billet span{font-weight:700;font-size:1.1rem}.tv-billet i{position:absolute;width:1.3rem;height:1.3rem;border-radius:50%;background:#E3E6EF;top:50%;margin-top:-.65rem;left:1.1rem}.tv-billet i:last-child{left:auto;right:1.1rem}
+.tv-billet{position:relative;width:min(100%,17rem);aspect-ratio:2/1;max-height:100%;border-radius:1rem;background:#fff;color:var(--marque);display:grid;place-content:center;justify-items:center;box-shadow:0 18px 40px rgba(0,0,0,.4),inset 0 0 0 .4rem #fff,inset 0 0 0 .5rem #C9CEDD}
+.tv-billet strong{font-size:clamp(1.8rem,9vw,2.8rem);line-height:1;color:var(--marque)}.tv-billet span{font-weight:700;font-size:1.1rem}.tv-billet i{position:absolute;width:1.3rem;height:1.3rem;border-radius:50%;background:#E3E6EF;top:50%;margin-top:-.65rem;left:1.1rem}.tv-billet i:last-child{left:auto;right:1.1rem}
 .tv-billet-b{background:#DDE2F6}
 .va .tv-billet{animation:tv-arrive .6s cubic-bezier(.2,.8,.2,1) both}.va .tv-billet-b{animation-delay:.45s}.va .tv-change-fleche{animation:tv-fleche 1s ease .2s both}
 @keyframes tv-arrive{from{opacity:0;transform:translateY(-2rem) scale(.9)}to{opacity:1;transform:none}}@keyframes tv-fleche{from{opacity:0;transform:translateY(-1rem)}60%{opacity:1;transform:translateY(.4rem)}to{opacity:1;transform:none}}
