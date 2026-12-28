@@ -5104,6 +5104,10 @@ function tourneeVideos() {
   const PHRASES = [['En entrant', 'Hola, buenas. Vivo en Jerez y hago vídeos cortos para comercios. ¿Le enseño uno? Son treinta segundos.', 'Bonjour. J’habite à Jerez et je fais des vidéos courtes pour les commerces. Je vous en montre une ? Trente secondes.'],
     ['Après l’exemple', 'Con cinco o seis fotos suyas le hago un vídeo con música y voz creada por IA. Cuesta 29 euros. Primero ve el presupuesto y luego decide.', 'Avec cinq ou six de vos photos, je fais une vidéo avec musique et voix créée par IA. Elle coûte 29 euros. Vous voyez d’abord le devis, puis vous décidez.'],
     ['Si la personne hésite', '¿Qué le gustaría enseñar a sus clientes este mes?', 'Qu’aimeriez-vous montrer à vos clients ce mois-ci ?']];
+  // Une association ne s'aborde pas comme une boutique : on lui demande d'en parler à ses membres
+  const ASSO = [['En entrant', 'Hola, buenas. Vivo en Jerez y hago vídeos cortos para comercios. ¿Con quién puedo hablar?', 'Bonjour. J’habite à Jerez et je fais des vidéos courtes pour les commerces. À qui puis-je parler ?'],
+    ['Après l’exemple', 'Hago vídeos con las fotos de cada comercio, con música y voz creada por IA, desde 29 euros. ¿Podría enseñárselo a sus asociados?', 'Je fais des vidéos avec les photos de chaque commerce, avec musique et voix créée par IA, à partir de 29 euros. Pouvez-vous le montrer à vos membres ?'],
+    ['Si la personne hésite', '¿Hay un comercio que quiera probar primero?', 'Y a-t-il un commerce qui voudrait essayer en premier ?']];
   const noter = async (l, res, demander) => {
     let note = null; if (demander) { note = prompt('Une note ? (prénom, jour pour revenir…)', l.note || ''); if (note === null) return; }
     const {error} = await sb.rpc('video_piste_noter', {p_id: l.id, p_resultat: res, p_note: note}); if (error) return toast(erreurLisible(error)); toast('Noté'); await charger();
@@ -5113,7 +5117,7 @@ function tourneeVideos() {
   const bouton = (ico, t, f, plein) => h('button', {type: 'button', class: 'bouton bouton-petit' + (plein ? ' bouton-plein' : ''), onclick: f}, iconePro(ico), t);
   const fiche = (l, i) => h('article', {class: 'carte pile'}, h('div', {class: 'bloc-tete'}, h('h3', {}, l.nom), i ? null : h('span', {class: 'pastille-resume'}, 'À voir maintenant')), h('p', {class: 'meta'}, [l.genre, l.adresse].join(' · ')),
     h('p', {}, h('strong', {}, 'À proposer : '), h('span', {}, l.idee)), l.info ? h('p', {class: 'meta'}, l.info) : null, l.note ? h('p', {class: 'meta'}, 'Votre note : ', h('span', {}, l.note)) : null,
-    i ? null : h('div', {class: 'tournee-phrases'}, PHRASES.map(([t, es, fr]) => h('blockquote', {class: 'tournee-dire'}, h('p', {class: 'meta'}, t), h('p', {lang: 'es'}, h('strong', {}, '« ' + es + ' »')), h('p', {class: 'meta'}, fr)))),
+    i ? null : h('div', {class: 'tournee-phrases'}, (/^Association/.test(l.genre) ? ASSO : PHRASES).map(([t, es, fr]) => h('blockquote', {class: 'tournee-dire'}, h('p', {class: 'meta'}, t), h('p', {lang: 'es'}, h('strong', {}, '« ' + es + ' »')), h('p', {class: 'meta'}, fr)))),
     h('div', {class: 'actions'}, lien(plan(l), 'repere', 'Y aller'), i ? null : lien(PAGE, 'oeil', 'Montrer un exemple', true), i ? null : bouton('mobile', 'Montrer le code', code), l.telephone ? lien('tel:+34' + l.telephone.replace(/\D/g, ''), 'appel', 'Appeler') : null),
     i ? null : h('div', {class: 'actions'}, bouton('pouce', 'Intéressé', () => noter(l, 'interesse', true), true), bouton('actualiser', 'Repasser', () => noter(l, 'repasser', true)), bouton('croix', 'Non', () => noter(l, 'non')), bouton('cadenas', 'N’existe plus', () => noter(l, 'ferme'))));
   const NOM = {interesse: 'Intéressé', repasser: 'À revoir', non: 'A dit non', ferme: 'N’existe plus'};
