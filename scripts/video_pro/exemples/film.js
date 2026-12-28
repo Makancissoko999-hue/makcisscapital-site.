@@ -1,0 +1,8 @@
+const {chromium}=require('/opt/node22/lib/node_modules/playwright'.replace(/.*/,m=>{try{require.resolve('playwright');return 'playwright'}catch(e){return m}}));const fs=require('fs'),{spawn,spawnSync}=require('child_process');
+const [n,mode,part='0',parts='1']=process.argv.slice(2);(async()=>{const d=JSON.parse(fs.readFileSync(__dirname+'/'+n+'.json')),b=await chromium.launch(),p=await b.newPage({viewport:{width:1080,height:1920}});p.on('pageerror',e=>console.log('ERR',e.message));
+await p.goto('file://'+__dirname+'/scene.html?n='+n+'&d='+encodeURIComponent(JSON.stringify(d)));await p.evaluate(()=>document.fonts.ready);await p.waitForTimeout(500);
+if(mode==='vue'){const T=[1.1,...d.t.map((x,i)=>x+(i?1.7:2.2)),d.d-.3];const f=[];for(const [i,t] of T.entries()){await p.evaluate(t=>seek(t),t);f.push(`${__dirname}/k-${n}-${i}.jpg`);await p.screenshot({path:f[i],type:'jpeg',quality:80});}
+spawnSync('ffmpeg',['-v','error','-y',...f.flatMap(x=>['-i',x]),'-filter_complex',f.map((_,i)=>`[${i}]scale=280:-1[a${i}]`).join(';')+';'+f.map((_,i)=>`[a${i}]`).join('')+`hstack=${f.length}`,`${__dirname}/vue-${n}.png`]);}
+else{const F=Math.round(d.d*30),i0=Math.floor(F*part/parts),i1=Math.floor(F*(+part+1)/parts),ff=spawn('ffmpeg',['-v','error','-y','-f','image2pipe','-framerate','30','-c:v','mjpeg','-i','-','-c:v','libx264','-preset','veryfast','-crf','17','-pix_fmt','yuv420p','-threads','2',`${__dirname}/${n}-${part}.mp4`],{stdio:['pipe','inherit','inherit']});
+for(let i=i0;i<i1;i++){await p.evaluate(t=>seek(t),i/30);const s=await p.screenshot({type:'jpeg',quality:93});if(!ff.stdin.write(s))await new Promise(r=>ff.stdin.once('drain',r));}ff.stdin.end();await new Promise(r=>ff.on('close',r));}
+await b.close();})();

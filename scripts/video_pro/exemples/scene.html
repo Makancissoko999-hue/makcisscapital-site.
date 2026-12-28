@@ -1,0 +1,54 @@
+<!doctype html><meta charset="utf-8"><style>
+@font-face{font-family:G;src:url(node_modules/@fontsource/gloock/files/gloock-latin-400-normal.woff2)}
+@font-face{font-family:B;src:url(node_modules/@fontsource/bowlby-one/files/bowlby-one-latin-400-normal.woff2)}
+@font-face{font-family:F;font-weight:400 700;src:url(node_modules/@fontsource-variable/familjen-grotesk/files/familjen-grotesk-latin-wght-normal.woff2)}
+@font-face{font-family:T;font-weight:300 900;src:url(node_modules/@fontsource-variable/figtree/files/figtree-latin-wght-normal.woff2)}
+*{box-sizing:border-box}body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#000}
+.v,.p,.s{position:absolute;inset:0;overflow:hidden}.ph{position:absolute;left:0;top:0;width:1080px;height:1935px;background-size:100% 100%;transform-origin:0 0}
+.l{display:block;overflow:hidden;padding:.06em .04em .14em;margin:-.06em -.04em -.14em}.l>span{display:inline-block;will-change:transform}
+.ex{position:absolute;right:56px;top:64px;font:600 26px T;letter-spacing:.02em;opacity:.85;z-index:9}
+h1,h2,p{margin:0;position:absolute}
+/* bougie */
+#bougie{color:#FBEBD6;font-family:G}#bougie h1{left:84px;font-size:138px;line-height:1.02}#lueur{position:absolute;left:529px;top:1120px;width:0;height:0}#lueur i{position:absolute;left:-520px;top:-520px;width:1040px;height:1040px;border-radius:50%;background:radial-gradient(circle,rgba(255,190,95,.55),rgba(255,140,40,.16) 38%,transparent 68%);mix-blend-mode:screen}
+#eti{position:absolute;left:425px;top:1262px;width:218px;text-align:center;color:#5B2413;font:400 46px G;transform:rotate(-.4deg)}#eti small{display:block;font:600 14px T;letter-spacing:.04em;margin-top:10px}
+#bougie .pied{left:84px;right:84px;top:476px;font:500 44px/1.35 T;color:#F4D8B8}#bougie #num{left:76px;top:190px;font-size:430px;line-height:.9;letter-spacing:-.03em}#num+p{left:92px;top:640px;font:500 58px T;color:#F4D8B8}
+/* arroz */
+#arroz{font-family:B;color:#FFC629;text-transform:uppercase}#arroz h1{left:64px;right:40px;font-size:150px;line-height:.98}.pan{position:absolute;width:880px;height:880px;border-radius:50%;background:url(arroz.jpg);background-size:1080px 1935px;background-position:-97px -716px;box-shadow:0 60px 90px rgba(3,20,46,.42)}
+#arroz #prix{left:50px;top:210px;font-size:370px;line-height:.9;letter-spacing:-.05em}#arroz .bt{position:absolute;left:64px;top:560px;background:#0B3A66;color:#FFC629;font:700 54px T;text-transform:none;padding:32px 52px;border-radius:20px}
+/* clean */
+#clean{font-family:F;font-weight:700;color:#12382A}#clean h1{left:70px;right:60px;font-size:142px;line-height:.96;letter-spacing:-.035em}#sale{filter:grayscale(.75) sepia(.35) brightness(.62) contrast(.86)}
+#feuille{position:absolute;left:0;right:0;bottom:0;height:890px;background:#F6F3E6;border-radius:56px 56px 0 0;padding:84px 70px}#feuille h2{position:static;font-size:92px;letter-spacing:-.03em;line-height:1}
+.j{position:absolute;left:70px;right:70px;top:270px;display:grid;grid-template-columns:repeat(4,1fr);gap:22px}.j b,.hh b{display:grid;place-items:center;height:190px;border-radius:30px;background:#E6E4D0;font:600 58px F}.hh{position:absolute;left:70px;right:70px;top:270px;display:grid;grid-template-columns:repeat(3,1fr);gap:22px}.hh b{height:402px;font-size:120px;align-content:center}.hh small{font:600 40px F}
+.choix{background:#1F6B4A!important;color:#FFF9D9}.tap{position:absolute;width:110px;height:110px;margin:-55px;border-radius:50%;background:rgba(18,56,42,.28);border:5px solid #fff}
+#clean .bt{position:absolute;left:70px;top:590px;background:#FFDD3C;font:700 58px F;padding:34px 54px;border-radius:24px}
+</style><body><script>
+const q=new URLSearchParams(location.search),N=q.get('n'),D=JSON.parse(q.get('d')),t0=D.t;
+const cl=x=>Math.max(0,Math.min(1,x)),E=(t,a,d)=>1-Math.pow(1-cl((t-a)/d),4),IO=(t,a,d)=>{const x=cl((t-a)/d);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2},R=(t,a,d)=>{const x=cl((t-a)/d)-1;return x===-1?0:1+2.2*x*x*x+1.2*x*x},mi=(a,b,k)=>a+(b-a)*k;
+const L=(...l)=>l.map(x=>`<span class=l><span>${x}</span></span>`).join(''),$=s=>document.querySelector(s);
+const cam=(el,x,y,z)=>{const tx=Math.min(0,Math.max(1080-1080*z,540-x*z)),ty=Math.min(0,Math.max(1920-1935*z,960-y*z));el.style.transform=`translate(${tx}px,${ty}px) scale(${z})`};
+const lignes=(s,t,a,fin=99)=>document.querySelectorAll(s+' .l>span').forEach((e,i)=>{const o=E(t,a+i*.09,.6),f=IO(t,fin,.3);e.style.transform=`translateY(${(1-o)*115-f*115}%)`;e.style.visibility=o<=.001||f>=.999?'hidden':''});
+const vu=(s,on)=>{$(s).style.display=on?'':'none'};
+const S={
+bougie:{h:`<div class=ph id=im style="background-image:url(bougie.jpg)"><div id=lueur><i></i></div><i id=eteint style="position:absolute;left:503px;top:1066px;width:52px;height:78px;background:linear-gradient(#86381a 46%,#4a1d0e 70%);filter:blur(7px)"></i><div id=eti>Figuier<small>Bougie, 200 g</small></div></div><div class=p id=nuit style="background:#120503"></div><div class=p id=haut style="background:linear-gradient(#2A0D05cc,#2A0D0500 46%)"></div>
+<h1 id=a1 style="top:250px">${L('Le soir','tombe.')}</h1><h1 id=a2 style="top:210px">${L('Allumez','le figuier.')}</h1><h1 id=a3 style="top:210px;font-size:122px">${L('Cire de soja.','Mèche en coton.')}</h1><h1 id=num>${L('<span id=n>40</span> h')}</h1><p>${L('de calme')}</p><h1 id=a5 style="top:210px;font-size:210px">${L('Figuier')}</h1><p class=pied id=a6>${L('Bougie fabriquée à la main','24 €')}</p>`,
+s(t){const [a,b,c,d,e]=t0;if(t<b)cam($('#im'),mi(300,360,t/b),mi(900,1000,t/b),1.55);else if(t<c)cam($('#im'),529,mi(1080,1140,(t-b)/2.5),mi(2.5,2.15,E(t,b,2.4)));else if(t<d)cam($('#im'),mi(800,700,(t-c)/2.5),1300,mi(1.75,1.62,(t-c)/2.5));else if(t<e)cam($('#im'),529,mi(900,870,(t-d)/2.5),1.32);else cam($('#im'),540,1000,mi(1.14,1,E(t,e,3.4)));
+$('#nuit').style.opacity=t<b?mi(.35,.72,E(t,0,2.4)):mi(.72,0,E(t,b,.9));const f=1+.05*Math.sin(t*9)+.04*Math.sin(t*23+1);$('#lueur').style.transform=`scale(${f*(t<b?.2:mi(.4,1,E(t,b,.8)))})`;$('#lueur').style.opacity=t<b?.15:.95;
+lignes('#a1',t,a,b-.28);lignes('#a2',t,b,c-.28);lignes('#a3',t,c,d-.28);lignes('#num',t,d,e-.28);lignes('#num+p',t,d+.25,e-.28);$('#eteint').style.opacity=1-E(t,b,.35);$('#n').textContent=Math.round(mi(0,40,E(t,d,1.3)));lignes('#a5',t,e);lignes('#a6',t,e+.45)}},
+arroz:{h:`<div class=p id=f1 style="background:#FFC629;color:#0B3A66"><h1 id=b1 style="top:200px;font-size:146px">${L('¿Domingo','sin plan?')}</h1></div><div class=p id=f2><div class=ph id=im style="background-image:url(arroz.jpg)"></div><h1 id=b2 style="top:190px">${L('Arroz de','marisco')}</h1><h1 id=b3 style="top:190px;font-size:158px;text-shadow:0 6px 40px #04182dcc">${L('Para dos')}</h1></div><div class=p id=f3 style="background:#0B3A66"><h1 id=prix>${L('26 €')}</h1><h1 id=b4 style="top:630px;font-size:96px;color:#fff">${L('con postre')}</h1></div><div class=p id=f4 style="background:#FFC629;color:#0B3A66"><h1 id=b5 style="top:190px">${L('Reserva','tu mesa')}</h1><span class=bt id=bt>La Terraza Azul</span></div><div class=pan id=pan></div>`,
+s(t){const [a,b,c,d,e]=t0,p=$('#pan');vu('#f1',t<b);vu('#f2',t>=b&&t<d);vu('#f3',t>=d&&t<e);vu('#f4',t>=e);lignes('#b1',t,a-.25);lignes('#b2',t,b+.1,c-.28);lignes('#b3',t,c,d-.1);lignes('#prix',t,d);lignes('#b4',t,d+.8);lignes('#b5',t,e);
+$('#bt').style.transform=`scale(${R(t,e+.6,.55)})`;
+if(t<b){const k=R(t,.5,1.2);p.style.display='';p.style.transform=`translate(100px,${mi(1980,720,k)}px) rotate(${mi(-150,0,E(t,.5,2.2))}deg)`;}
+else if(t<d){p.style.display='none';if(t<c)cam($('#im'),540,mi(1000,960,E(t,b,2.5)),mi(1.12,1,E(t,b,2.5)));else cam($('#im'),mi(420,660,IO(t,c,2.6)),mi(1010,1120,IO(t,c,2.6)),1.9);}
+else if(t<e){p.style.display='';p.style.transform=`translate(100px,${mi(1900,900,E(t,d,.9))}px) rotate(${(t-d)*16}deg) scale(1.42)`}
+else p.style.transform=`translate(100px,${mi(1050,860,E(t,e,.8))}px) rotate(${40+(t-e)*14}deg) scale(1.05)`}},
+clean:{h:`<div class=ph id=im style="background-image:url(clean.jpg)"></div><div class=p id=sale style="display:block"><div class=ph id=im2 style="background-image:url(clean.jpg)"></div></div><div id=bord style="position:absolute;left:-400px;top:-300px;width:70px;height:2700px;background:#FFDD3C;transform-origin:50% 50%"></div>
+<div class=p id=voile style="background:linear-gradient(#F6F3E6f2,#F6F3E600 52%)"></div><h1 id=c1 style="top:160px;font-size:146px">${L('Monday.','Already','clean.')}</h1><div id=feuille><h2 id=c2>${L('Pick a day')}</h2><h2 id=c3 style="position:absolute;top:84px">${L('Pick your hours')}</h2><div class=j id=j>${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(x=>`<b>${x}</b>`).join('')}</div><div class=hh id=hh>${[2,3,4].map(x=>`<b>${x}<small>hours</small></b>`).join('')}</div><i class=tap id=tap></i></div><h1 id=c4 style="top:210px">${L('We bring','everything.')}</h1><h1 id=c5 style="top:190px">${L('Book your','first clean')}</h1><span class=bt id=bt>Choose a day</span>`,
+s(t){const [a,b,c,d,e]=t0,k=IO(t,.35,1.5),z=t<b?mi(1.12,1.04,E(t,0,3)):t<d?1.04:t<e?mi(1.75,1.9,(t-d)/2.5):mi(1.12,1,E(t,e,3)),x=t<d||t>=e?540:330,y=t<d?900:t<e?900:960;cam($('#im'),x,y,z);cam($('#im2'),x,y,z);
+const X=mi(-560,1640,k);$('#sale').style.clipPath=`polygon(${X+260}px 0,1100px 0,1100px 1920px,${X-260}px 1920px)`;vu('#sale',k<1);$('#bord').style.transform=`translateX(${X+365}px) rotate(15.2deg)`;vu('#bord',k<1);$('#voile').style.opacity=t<b?E(t,1.1,.7):t<d?0:1;
+lignes('#c1',t,a+.75,b-.2);const f=E(t,b-.1,.7)-IO(t,d-.35,.4);$('#feuille').style.transform=`translateY(${(1-f)*900}px)`;lignes('#c2',t,b+.1,c-.25);lignes('#c3',t,c+.02);
+document.querySelectorAll('#j b').forEach((el,i)=>{const o=R(t,b+.2+i*.05,.5)*(1-IO(t,c-.3,.28));el.style.transform=`scale(${o})`;el.className=i===3&&t>b+1.25?'choix':''});document.querySelectorAll('#hh b').forEach((el,i)=>{el.style.transform=`scale(${R(t,c+.08+i*.08,.5)})`;el.className=i===1&&t>c+1.2?'choix':''});
+const T=(u,x,y)=>{const p=$('#tap');p.style.left=x+'px';p.style.top=y+'px';const m=E(t,u-.7,.6);p.style.opacity=t<u?m:1-E(t,u+.12,.3);p.style.transform=`translate(${(1-m)*160}px,${(1-m)*220}px) scale(${t>u-.08&&t<u+.1?.8:1})`};if(t<c)T(b+1.25,890,365);else T(c+1.2,540,470);
+lignes('#c4',t,d+.05,e-.28);lignes('#c5',t,e);$('#bt').style.transform=`scale(${R(t,e+.6,.55)})`}}};
+document.body.innerHTML=`<div class=v id=${N}>${S[N].h}<div class=ex style="${N==='arroz'?'color:#fff;mix-blend-mode:difference;text-transform:none':''}">${{bougie:'Exemple',arroz:'Ejemplo',clean:'Sample'}[N]}</div></div>`;
+window.seek=t=>S[N].s(t);seek(0);
+</script>
