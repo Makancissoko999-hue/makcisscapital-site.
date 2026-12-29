@@ -5,7 +5,7 @@ Le fondateur touche Publier ou Refuser : rien n'est montré au public sans lui.
 4. il cherche des photos libres (CC0) et l'IA les regarde pour garder les meilleures ; 5. la fabrique construit le site ; 6. il l'ouvre, le contrôle et fait la photo de présentation.
 Usage : python creer_site.py SORTIE [MÉTIER]
 """
-import datetime, base64, io, json, re, subprocess, sys, urllib.parse, urllib.request
+import datetime, base64, io, json, re, subprocess, sys, time, urllib.parse, urllib.request
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
@@ -70,17 +70,19 @@ def lire(u, t=40):
 
 def photo(recherche, metier, deja):
     """Photos libres de droits (CC0, domaine public) par Openverse. L'IA regarde chaque photo et donne son avis."""
-    vus, bonnes = set(), []
-    for source in ("&source=stocksnap", "&source=rawpixel", ""):
-        if len(bonnes) >= 5: break
-        try: L = json.loads(lire("https://api.openverse.org/v1/images/?" + urllib.parse.urlencode({"q": recherche, "license": "cc0,pdm", "page_size": 20, "mature": "false"}) + source))["results"]
-        except Exception as x: print("  recherche muette :", type(x).__name__); continue
+    vus, bonnes, mots = set(), [], recherche.split(); essais = [recherche] + ([" ".join(mots[:2])] if len(mots) > 2 else []) + [mots[0]]
+    for q, source in [(q, z) for q in essais for z in ("&source=stocksnap", "&source=rawpixel", "&license_type=commercial")]:
+        if len(bonnes) >= 4 or len(vus) >= 26: break
+        try: L = json.loads(lire("https://api.openverse.org/v1/images/?" + urllib.parse.urlencode({"q": q, "license": "cc0,pdm", "page_size": 20}) + source))["results"]
+        except Exception as x: print("  recherche muette :", q, source, type(x).__name__, getattr(x, "code", "")); time.sleep(4); continue
+        print(f"  « {q} » {source[1:]} : {len(L)} photo(s)"); time.sleep(1.5)
         for r in L:
-            if len(bonnes) >= 5 or r["id"] in vus or r["id"] in deja: continue
+            if len(bonnes) >= 4 or r["id"] in vus or r["id"] in deja: continue
+            if r.get("width") and r.get("height") and (min(r["width"], r["height"]) < 700 or max(r["width"], r["height"]) < 1000): continue
             vus.add(r["id"])
             try: i = ImageOps.exif_transpose(Image.open(io.BytesIO(lire(r["url"])))).convert("RGB")
-            except Exception: continue
-            if min(i.size) < 800 or max(i.size) < 1100 or max(i.size) / min(i.size) > 2: continue
+            except Exception as x: print("  photo illisible :", r["source"], type(x).__name__, getattr(x, "code", "")); continue
+            if min(i.size) < 640 or max(i.size) < 960 or max(i.size) / min(i.size) > 2: continue
             p = i.copy(); p.thumbnail((640, 640)); b = io.BytesIO(); p.save(b, "JPEG", quality=85)
             a = penser("Tu choisis les photos d'un site professionnel. Tu es sévère.", [{"type": "image_url", "image_url": {"url": "data:image/jpeg;base64," + base64.b64encode(b.getvalue()).decode()}}, {"type": "text", "text": f"Métier : {metier}. Donne : sujet (0 à 10, la photo montre-t-elle ce métier ?), qualite (0 à 10, lumière, netteté, composition d'une photo professionnelle d'aujourd'hui), marque_ou_texte (vrai si on voit un logo, une marque ou un texte lisible), visage (vrai si on reconnaît une personne), dessin (vrai si ce n'est pas une vraie photo), description (ce qu'on voit, en français, 12 mots au plus)."}],
                        obj(sujet={"type": "integer", "minimum": 0, "maximum": 10}, qualite={"type": "integer", "minimum": 0, "maximum": 10}, marque_ou_texte={"type": "boolean"}, visage={"type": "boolean"}, dessin={"type": "boolean"}, description=txt(110)), 220)
@@ -123,8 +125,14 @@ def fiche(cle, titre, metier, note):
 
 if __name__ == "__main__":
     so = Path(sys.argv[1]).resolve(); cle = so.name; jour = datetime.date.today().toordinal(); so.mkdir(parents=True, exist_ok=True); src = so / "source"; src.mkdir(exist_ok=True)
-    fr, es, nom, q1, q2, palette, lettres, mise = next((m for m in METIERS if len(sys.argv) > 2 and m[0] == sys.argv[2]), METIERS[jour % len(METIERS)]); print("Métier du jour :", fr)
-    deja = set(); u = photo(q1, fr, deja); v = photo(q2, fr, deja); u[2].save(src / "une.jpg", quality=92); v[2].save(src / "detail.jpg", quality=92); t, f = textes(fr, es, nom)
+    choisis = [m for m in METIERS if len(sys.argv) > 2 and m[0] == sys.argv[2]] or [METIERS[(jour + 7 * n) % len(METIERS)] for n in range(4)]
+    for n, (fr, es, nom, q1, q2, palette, lettres, mise) in enumerate(choisis):      # un métier sans bonne photo ou sans bon texte : on passe au suivant
+        print("Métier :", fr)
+        try: deja = set(); u = photo(q1, fr, deja); v = photo(q2, fr, deja); t, f = textes(fr, es, nom); break
+        except SystemExit as x:
+            print(x)
+            if n == len(choisis) - 1: raise
+    u[2].save(src / "une.jpg", quality=92); v[2].save(src / "detail.jpg", quality=92)
     def lang(x, g, metier, alts, note):
         eur = lambda n: f"{n} €"
         return dict(metier=metier, titre=x["titre"].rstrip("."), accroche=x["accroche"], alt_une=alts[0], alt_detail=alts[1], services=[[s["nom"], s["description"], eur(s["euros"])] for s in x["services"]], note_prix=note, maison=[x["maison_titre"].rstrip("."), x["maison_1"], x["maison_2"]], questions=[[q["question"], q["reponse"]] for q in x["questions"]], adresse=["Calle del Ejemplo, 8", "11400 Jerez de la Frontera"])
