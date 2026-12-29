@@ -284,3 +284,7 @@
 .vp-exemples{display:flex;flex-wrap:wrap;gap:1.4rem 2rem}.vp-exemples figure{width:min(18rem,100%);margin:0}.vp-exemples video{width:100%;aspect-ratio:9/16;border-radius:20px;background:#0E1433}.vp-exemples figcaption{margin-top:.6rem;font-weight:700}.vp-exemples figcaption span{display:block;margin-top:.2rem;font-weight:400;font-size:.84rem;color:#5A6485}
 .cartes-contact .branche svg rect:first-child,.branche svg>rect:first-of-type[width]{fill:#EEF0F8}.section:not(.section-direct) .prose .bouton-ligne,.section .vp-offre .bouton-ligne{color:#1B2150;border-color:#1B2150;background:none}
 .pour-qui h2{margin:0 0 .8rem}.pour-qui p+p{margin-top:.8rem}.section .outil>h2{margin-bottom:.5rem}.section .outil .boutons{margin-top:1rem}.bouton-indigo{background:#fff!important;color:#1B2150!important;border:1px solid #C3C9DC!important;box-shadow:none!important}.bouton-indigo:hover{border-color:#1B2150!important}
+/* Petits détails : tout se lit */
+.chevron,.espace-proprietaire .ligne-prive .chevron,.accueil-espace .ligne-prive .chevron{color:#666F96!important}.tc-entree .chevron{color:#C9CFEA!important}.etape-num{color:#7A83A8!important}.page-vide{display:grid;justify-items:start;gap:.8rem;padding:3rem 0}.page-vide h1,.page-vide p{margin:0}.tv-bouton-ico .tv-libelle{font-size:.72rem}
+@media (max-width:59.99rem){.app-nav a,.nav-membre a,.app .app-nav.nav-membre>a,.nav-prive a span,.app-nav a span{font-size:11.2px!important;letter-spacing:-.025em}}
+@media (min-width:52rem){.tv-inscrire .tv-libelle{color:#0E1433;text-shadow:none}}

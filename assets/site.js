@@ -514,7 +514,7 @@ var codeCreateur = null; try { var qc = new URLSearchParams(location.search), cc
   var boutique = document.getElementById('boutique');
   if (boutique && window.supabase && window.MAKCISS_CONFIG) {
     var sbb = sbPublic(), idv = new URLSearchParams(location.search).get('v'), gb = document.getElementById('boutique-grille');
-    if (!idv || !/^[0-9a-f-]{36}$/.test(idv)) boutique.innerHTML = '<p class="radar-etat">Boutique introuvable.</p>';
+    if (!idv || !/^[0-9a-f-]{36}$/.test(idv)) boutique.innerHTML = '<div class="page-vide"><h1>Boutique introuvable</h1><p>Le lien est peut-être incomplet, ou cette boutique a fermé.</p><div class="boutons"><a class="bouton bouton-plein" href="catalogue.html">Voir tous les produits</a><a class="bouton bouton-ligne-sombre" href="je-cherche.html">Je cherche un produit</a></div></div>';
     else sbb.from('produits').select('id,titre,prix,prix_barre,devise,unite,photos,categorie,pays_livraison,vendeur_affiche,vendeur_pays,vendeur_note,vendeur_nb_avis,vendeur_type').eq('vendeur_id', idv).eq('statut', 'publie').order('cree_le', {ascending: false}).limit(120).then(function (res) {
       var l = chezMoiDabord(res.data || []); boutique.innerHTML = '';
       if (!l.length) { boutique.appendChild(el('p', 'radar-etat', 'Cette boutique prépare ses premiers produits.')); var jc = el('a', 'bouton bouton-plein', 'Dites-nous ce que vous cherchez'); jc.href = 'je-cherche.html'; boutique.appendChild(jc); return; }
@@ -1133,7 +1133,7 @@ var codeCreateur = null; try { var qc = new URLSearchParams(location.search), cc
         boiteRadar.textContent = ''; boiteRadar.appendChild(el('h2', null, t('Regardez vos emails', 'Mire su email', 'Check your email'))); boiteRadar.appendChild(el('p', null, t('Touchez « Confirmer » dans le message que nous vous envoyons. Regardez aussi dans les indésirables.', 'Pulse «Confirmar» en el mensaje que le enviamos. Mire también en el correo no deseado.', 'Tap “Confirm” in the message we send you. Check your spam folder too.'))); boiteRadar.scrollIntoView({block: 'center'}); }); });
       boiteRadar.appendChild(f); pays();
     }
-    sbR.rpc('radar_public').then(function (r) { if (r.error) { boiteRadar.textContent = t('Réessayez dans un instant.', 'Inténtelo en un momento.', 'Try again in a moment.'); return; } choix(r.data); });
+    sbR.rpc('radar_public').then(function (r) { if (r.error || !r.data) { boiteRadar.textContent = t('Réessayez dans un instant.', 'Inténtelo en un momento.', 'Try again in a moment.'); return; } choix(r.data); });
   })();
   // Accord de commission : l'entreprise lit, signe, puis reçoit l'avis officiel. Le jeton reste après le # (jamais envoyé au serveur du site).
   var boiteA = document.getElementById('accord');

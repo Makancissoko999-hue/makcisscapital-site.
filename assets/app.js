@@ -437,14 +437,14 @@ function vueApercu(role) {
   const src = 'app.html?apercu=' + r + (r === 'acheteur' ? '' : '#accueil');
   const choix = h('div', {class: 'apercu-choix', style: 'display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 18px'},
     ROLESAP.map(([id, nom, ico]) => h('a', {class: 'bouton bouton-petit' + (id === r ? ' bouton-plein' : ''), href: '#apercu/' + id}, iconePro(ico), nom)));
-  const cadre = (titre, flex, w) => h('div', {style: 'background:#fff;border:1px solid rgba(0,0,0,.12);border-radius:16px;overflow:hidden;flex:' + flex},
-    h('div', {style: 'padding:8px 12px;font-weight:600;border-bottom:1px solid rgba(0,0,0,.08)'}, titre),
-    h('iframe', {src, title: titre, loading: 'lazy', style: 'display:block;border:0;background:#fff;height:720px;width:' + (w || '100%')}));
+  const cadre = (titre, flex, w) => h('div', {style: 'background:#fff;border:1px solid rgba(0,0,0,.12);border-radius:16px;overflow:hidden;min-width:0;max-width:100%;flex:' + flex},
+    h('div', {style: 'padding:8px 12px;display:flex;align-items:center;gap:8px;font-weight:600;border-bottom:1px solid rgba(0,0,0,.08)'}, titre),
+    h('iframe', {src, title: 'Aperçu', loading: 'lazy', style: 'display:block;border:0;background:#fff;height:720px;width:' + (w || '100%')}));
   coque('apercu', [
     h('div', {class: 'titre-vue'}, h('h1', {}, 'Aperçu des espaces'),
       h('p', {class: 'meta'}, 'Voyez chaque métier comme lui le voit — téléphone et ordinateur. Cliquez dans les cadres pour naviguer. Rien n’est modifié chez les vrais membres (données vides).')),
     choix,
-    h('div', {style: 'display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start'}, cadre('📱 Téléphone', '0 0 390px', '390px'), cadre('💻 Ordinateur', '1 1 960px'))]);
+    h('div', {style: 'display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start'}, cadre([iconePro('mobile'), ' Téléphone'], '0 1 390px', '100%'), cadre([iconePro('ecran'), ' Ordinateur'], '1 1 min(960px, 100%)'))]);
 }
 
 // ---------- Accueil de chaque espace : ce qui compte pour CE membre, avec de vrais chiffres ----------
@@ -4869,7 +4869,7 @@ function blocPorteRevenus() {
   const z = h('div', {class: 'pile'}, h('p', {class: 'meta'}, 'Chargement…'));
   (async () => {
     const {data, error} = await sb.rpc('porte_des_revenus', {p_max: 30});
-    if (error) return z.replaceChildren(alerte(erreurLisible(error)));
+    if (error) return z.replaceChildren(alerte(erreurLisible(error))); if (!data || !data.pistes) return marquerVide(z);
     const jour = d => new Date(d + 'T12:00:00').toLocaleDateString('fr-FR', {day: 'numeric', month: 'long'});
     const ligne = x => h('article', {class: 'carte pile'}, h('h3', {}, x.titre), h('p', {class: 'meta'}, [x.constat, x.commission_eur != null ? 'Commission annoncée : ' + argent(x.commission_eur, 'EUR') + ' par vente' : null, x.echeance ? 'Avant le ' + jour(x.echeance) : null].filter(Boolean).join(' · ')),
       h('div', {class: 'actions'}, h('a', {class: 'bouton bouton-petit' + (x.rang >= 80 ? ' bouton-plein' : ''), href: x.lien}, x.geste)));
@@ -4916,7 +4916,7 @@ function blocEffacements() {
   async function charger() {
     const {data, error} = await sb.rpc('suppressions_fondateur');
     if (error) return z.replaceChildren(alerte(erreurLisible(error)));
-    z.replaceChildren(msg, ...(data.length ? data.map(c => h('article', {class: 'carte pile'}, h('h3', {}, c.nom || 'Sans nom'),
+    z.replaceChildren(msg, ...((data || []).length ? data.map(c => h('article', {class: 'carte pile'}, h('h3', {}, c.nom || 'Sans nom'),
       h('p', {class: 'meta'}, [c.email, 'À effacer avant le ' + date(c.prevue_le), c.fichiers.length + ' fichier(s) à retirer', c.preuves_gardees ? c.preuves_gardees + ' preuve(s) de paiement ou de livraison gardée(s)' : null].filter(Boolean).join(' · ')),
       c.obstacles.length ? alerte('À terminer d’abord : ' + c.obstacles.join(', ') + '.')
         : h('div', {class: 'actions'}, h('button', {type: 'button', class: 'bouton bouton-petit bouton-danger', onclick: e => effacer(c, e.currentTarget)}, 'Effacer ce compte')))) : [vide('Aucun compte à effacer', 'Les demandes des membres arrivent ici.')]));

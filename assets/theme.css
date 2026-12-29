@@ -1397,3 +1397,6 @@ a.tv-option{text-decoration:none;padding:0 6px;box-sizing:border-box}.mo-resulta
 .guide-image [fill="#2E6B4F"]{fill:#3A4473}
 .guide-image [fill="#E3F1EA"]{fill:#EEF0F6}
 .guide-boutons button:focus-visible{outline-color:#3341D1}
+/* Petits détails : tout se lit */
+.chevron,.espace-proprietaire .ligne-prive .chevron,.accueil-espace .ligne-prive .chevron{color:#666F96!important}.tc-entree .chevron{color:#C9CFEA!important}.etape-num{color:#7A83A8!important}.page-vide{display:grid;justify-items:start;gap:.8rem;padding:3rem 0}.page-vide h1,.page-vide p{margin:0}.tv-bouton-ico .tv-libelle{font-size:.72rem}
+@media (max-width:59.99rem){.app-nav a,.nav-membre a,.app .app-nav.nav-membre>a,.nav-prive a span,.app-nav a span{font-size:11.2px!important;letter-spacing:-.025em}}
