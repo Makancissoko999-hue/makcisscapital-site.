@@ -7549,6 +7549,16 @@ function blocApparence(z) {
   peindre(); lire(); addEventListener('hashchange', function fin() { if (z.offsetParent && z.isConnected) return; removeEventListener('hashchange', fin); A.appliquer(A.lire()); });
 }
 
+// L'intérieur d'une page suit la même règle que les menus : chaque titre devient une partie que l'on ouvre d'un toucher. La première est ouverte
+const PARTIES_OUVERTES = new Map();
+function rangerParties(corps, titre) {
+  const boites = [...corps.children].flatMap(x => [x, ...x.children]).filter(x => x.matches('.pile,.carte')).concat(corps);
+  boites.forEach(b => { const T = [...b.children].filter(x => x.tagName === 'H3' || (x.tagName === 'DETAILS' && !x.className)); if (T.filter(x => x.tagName === 'H3').length < 2 || b.closest('dialog,form')) return;
+    T.forEach((t, i) => { const d = t.tagName === 'DETAILS' ? t : h('details', {}), nom = (t.tagName === 'DETAILS' ? t.querySelector('summary') || t : t).textContent.trim(), cle = titre + '|' + nom.replace(/\d+/g, '');
+      if (d !== t) { const suite = []; let n = t.nextElementSibling; while (n && n.tagName !== 'H3' && !(n.tagName === 'DETAILS' && !n.className)) { suite.push(n); n = n.nextElementSibling; } const fin = suite.length && !T[i + 1] && suite[suite.length - 1].matches('p.aide,p.meta') && suite.length > 1 ? suite.pop() : null;
+        t.before(d); d.append(h('summary', {}, ...t.childNodes), h('div', {class: 'partie-corps'}, suite)); t.remove(); if (fin) d.after(fin); }
+      d.className = 'partie'; d.open = PARTIES_OUVERTES.has(cle) ? PARTIES_OUVERTES.get(cle) : i === 0; d.addEventListener('toggle', () => PARTIES_OUVERTES.set(cle, d.open)); }); });
+}
 let priveMonte = null, pageOuverte = null;
 // Après une décision, les listes sont relues et on reste sur la même page
 const relirePrive = () => { priveMonte = null; vuePrive(pageOuverte); };
@@ -7565,6 +7575,7 @@ async function vuePrive(cible) {
   // Une rubrique se charge seulement quand on l'ouvre : l'espace s'affiche tout de suite, même avec 62 rubriques.
   const section = (titre, ic0, bloc) => {
     const corps = h('div', {class: 'sect-corps'}); let pret = typeof bloc !== 'function';
+    new MutationObserver(() => rangerParties(corps, titre)).observe(corps, {childList: true, subtree: true});
     if (pret && bloc) { if (bloc.id === idSection(titre)) bloc.removeAttribute('id'); corps.append(bloc); }
     const d = h('details', {class: 'sect-prive sect-repliable', id: idSection(titre), 'data-titre': titre, 'data-onglet': pageDeRubrique(titre)},
       h('summary', {onclick: e => { e.preventDefault(); allerSection(titre); }}, h('span', {class: 'sect-ico'}, icone(ICO_SECTION[titre] || ic0)), h('h2', {class: 'titre-section-prive'}, nomCourt(titre)), h('span', {class: 'chevron', 'aria-hidden': 'true'}, '›')), corps);
@@ -7695,7 +7706,7 @@ async function vuePrive(cible) {
         lignePrive('bouee', 'Questions des membres', 'Ils attendent une réponse', bout(), {class: 'ligne-prive si-attente', href: ancreRubrique('Assistance : questions des membres'), 'data-k': 'questions'}),
         lignePrive('accord', 'Négociations', 'Messages à valider', bout(), {class: 'ligne-prive si-attente', href: ancreRubrique('Affaires du Négociateur'), 'data-k': 'acheteurs'}),
         lignePrive('courrier', 'Entreprises à contacter', 'Il manque votre oui', bout(), {class: 'ligne-prive si-attente', href: ancreRubrique('Prospection : commerces et livraison'), 'data-k': 'vendeurs'})]),
-      groupeAccueil('Diriger', [lignePrive('etincelle', 'Le Directeur', 'Une question ou un ordre', undefined, {href: '#prive/mon-ia'}), lignePrive('ecran', 'Centre de commande', 'Tout sur un seul écran', undefined, {href: '#prive/controle'}), lignePrive('loupe', 'Moteur de revenus', 'Quoi vendre, et à qui', undefined, {href: '#prive/moteur'}), lignePrive('barres', 'Ce qui bouge', 'Ce qui monte, ce qui baisse', undefined, {href: '#prive/direct'}), ]), groupeAccueil('Mon site', [lignePrive('palette', 'Couleurs et message', 'Changer le site moi-même', undefined, {href: '#prive/apparence'}), lignePrive('film', 'Contrôle de la TV', 'Cacher une vidéo ou un commentaire', undefined, {href: '#profil/controle'}), lignePrive('oeil', 'Aperçu des espaces', 'Voir comme un membre', undefined, {href: '#apercu'}), lignePrive('engrenage', 'Mes outils', 'Facture, prix, traduction et autres', undefined, {href: '#outils'})])), h('h2', {class: 'titre-liste-prive'}, 'En chiffres'), pilotage]; },
+      groupeAccueil('Diriger', [lignePrive('etincelle', 'Le Directeur', 'Une question ou un ordre', undefined, {href: '#prive/mon-ia'}), lignePrive('ecran', 'Centre de commande', 'Tout sur un seul écran', undefined, {href: '#prive/controle'}), lignePrive('loupe', 'Moteur de revenus', 'Quoi vendre, et à qui', undefined, {href: '#prive/moteur'}), lignePrive('barres', 'Ce qui bouge', 'Ce qui monte, ce qui baisse', undefined, {href: '#prive/direct'}), ]), groupeAccueil('Mon site', [lignePrive('livre', 'Taille du texte', 'Plus petit ou plus grand', undefined, {href: '#profil/affichage'}), lignePrive('palette', 'Couleurs et message', 'Changer le site moi-même', undefined, {href: '#prive/apparence'}), lignePrive('film', 'Contrôle de la TV', 'Cacher une vidéo ou un commentaire', undefined, {href: '#profil/controle'}), lignePrive('oeil', 'Aperçu des espaces', 'Voir comme un membre', undefined, {href: '#apercu'}), lignePrive('engrenage', 'Mes outils', 'Facture, prix, traduction et autres', undefined, {href: '#outils'})])), h('h2', {class: 'titre-liste-prive'}, 'En chiffres'), pilotage]; },
     decider: () => [autresGestes, aFaire, blocDossiers(t => allerSection(t)), blocPush(), h('h2', {class: 'titre-liste-prive'}, 'Demandes des membres')]};
   // La page d'un menu : des groupes de lignes, une ligne par rubrique
   const groupes = menu => (RANGEMENT[menu] || []).map(([nom, l]) => h('section', {class: 'groupe-reglages'}, h('h2', {class: 'titre-liste-prive'}, nom), h('div', {class: 'liste-prive'}, l.map(([t, ico, phrase, cibles, val]) =>
@@ -8238,7 +8249,7 @@ function rubriquesRegl() {
     {cle: 'securite', ico: 'cadenas', nom: 'Sécurité', phrase: 'Mot de passe, double protection, appareils', mots: 'mot de passe code double protection changer pirate appareils déconnecter partout'},
     {cle: 'confidentialite', ico: 'bouclier', nom: 'Confidentialité et données', phrase: 'Qui peut vous écrire, membres bloqués, copie de vos données', mots: 'commentaires mentions bloquer débloquer membre télécharger mes données copie'},
     {cle: 'notifications', ico: 'cloche', nom: 'Notifications', phrase: 'Ce qui sonne sur votre téléphone', mots: 'sonner alerte nuit silence messages commandes argent push'},
-    {cle: 'affichage', ico: 'palette', nom: 'Affichage et langue', phrase: 'Langue, taille du texte, animations', mots: 'français espagnol anglais langue grand petit texte lire lettres animations'},
+    {cle: 'affichage', ico: 'palette', nom: 'Taille du texte et langue', phrase: 'Lire plus grand, langue, animations', mots: 'français espagnol anglais langue grand petit texte lire lettres animations'},
     {cle: 'mestv', ico: 'ecran', nom: 'Vidéos et TV', phrase: 'Publier, gérer et regarder', groupes: [
       ['Mes vidéos', l('plus', 'Publier une vidéo', 'Filmer ou choisir dans la galerie', '#tv/publier', 'film ajouter'), l('etincelle', 'Faire une vidéo avec mes images', 'Mouvement, texte et musique', '#creer/video', 'photo montage'), l('film', 'Gérer mes vidéos', 'Modifier, cacher ou supprimer', '#profil/videos', 'effacer'), l('accord', 'Collaborations', 'Publier à deux', '#profil/collaborations', 'invitation'), l('trophee', 'Créateurs : filmer et gagner', 'Une commission par vente', '#createurs', 'gains argent')],
       ['Regarder', l('ecran', 'Lecture et son', 'Lecture automatique, son au démarrage', '#profil/lecture', 'muet volume'), l('question', 'Comment publier une vidéo', 'Les étapes', '#profil/aide', 'aide')]]},
@@ -8317,7 +8328,7 @@ const garderAffichage = (k, v) => { const A = affichage(); A[k] = v; try { local
 const choixLangue = () => { const L = window.MakLangue, c = choixRegl('Langue', null, [['fr', 'Français'], ['es', 'Español'], ['en', 'English']], L ? L.langue : 'fr', v => L.choisir(v)); c.querySelector('select').setAttribute('translate', 'no'); return c; };
 const choixTaille = () => choixRegl('Taille du texte', null, TAILLES, affichage().taille, v => garderAffichage('taille', v));
 function vueAffichage() {
-  pageRegl('Affichage et langue', groupeRegl(null, choixLangue(), choixTaille(), interrupteur('Réduire les animations', 'Moins de mouvements à l’écran', affichage().calme, v => garderAffichage('calme', v))), h('p', {class: 'meta'}, 'Ces choix restent sur cet appareil.'));
+  pageRegl('Taille du texte et langue', groupeRegl(null, choixTaille(), choixLangue(), interrupteur('Réduire les animations', 'Moins de mouvements à l’écran', affichage().calme, v => garderAffichage('calme', v))), h('p', {class: 'meta'}, 'Ces choix restent sur cet appareil.'));
 }
 // Cet appareil : seulement des informations lues à l'instant
 async function vueAppareil() {
