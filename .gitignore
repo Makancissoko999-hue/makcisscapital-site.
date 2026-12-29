@@ -6,3 +6,10 @@ __pycache__/
 # Clé agent : ne jamais publier
 agents/cle.txt
 agents/journal.txt
+
+# mémoires et images rangées sur leurs branches
+/etat/
+/sorties/
+/ia/
+/mo/
+/sdbin/

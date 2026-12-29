@@ -1,13 +1,10 @@
 name: Agent Image (images modernes, IA libre)
 
-# Il crée les images des idées de « Créations » avec Z-Image-Turbo (Apache 2.0). Gratuit : tout se fait sur GitHub. Chaque part range ses images sur sa branche, une par une.
+# Il crée les images des idées de « Créations » avec Z-Image-Turbo (Apache 2.0). Gratuit : tout se fait sur GitHub. Chaque part range ses images sur sa branche, une par une. L'Agent Chef d'atelier le relance tant qu'il manque une image.
 on:
   workflow_dispatch:
-  push:
-    branches: ["claude/modeles"]
-    paths: ["scripts/modeles/images/**", ".github/workflows/images.yml"]
 permissions: {contents: write}
-concurrency: {group: images, cancel-in-progress: true}
+concurrency: {group: images, cancel-in-progress: false}
 jobs:
   preparer:
     runs-on: ubuntu-24.04
@@ -47,4 +44,5 @@ jobs:
           pip install -q pillow; B=claude/imgs-${{ matrix.part }}
           git clone -q --depth 1 -b "$B" "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY.git" sortie 2>/dev/null || (git init -q sortie && git -C sortie remote add origin "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY.git")
           git -C sortie config user.name "Agent Image"; git -C sortie config user.email "agents@makcisscapital.com"
+          git clone -q --depth 1 -b claude/images-controle "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY.git" ctl 2>/dev/null && mkdir -p etat && cp ctl/controle.json etat/ || true
           BRANCHE=$B python3 -u scripts/modeles/images/creer.py ${{ matrix.part }} 6 330 sortie

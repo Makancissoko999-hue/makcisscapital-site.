@@ -32,6 +32,13 @@ def lecons():
     except Exception as x: print("leçons indisponibles :", type(x).__name__); return {}
 
 
+def fautes():
+    """Ce que l'Agent Contrôleur a refusé : on ne refait pas la même erreur dans les nouvelles images."""
+    try: F = json.loads(urllib.request.urlopen("https://raw.githubusercontent.com/Makancissoko999-hue/makcisscapital-site./claude/images-controle/controle.json", timeout=20).read())["fautes"][-12:]
+    except Exception: return ""
+    return "".join(f"\n- {x['raison']} (scène : {x['scene'][:90]})" for x in F)
+
+
 def choisir(D, J):
     """Le métier le moins servi d'abord ; une fois sur trois, un métier nouveau."""
     M = {m["cle"]: m for m in D["metiers"] + J.get("attente", [])}; n = {k: len(m["idees"]) for k, m in M.items()}
@@ -62,6 +69,7 @@ def inventer(m, J, L, dites):
         if len(S) == 6: break
     refus = "".join(f"\n- « {x['accroche']} » : {x['raison']}" for x in L.get("retirees", [])[:25]); aime = "".join(f"\n- « {x} »" for x in L.get("aimees", [])[:8])
     sys_ = "Tu es le meilleur concepteur-rédacteur d'une agence. Tu écris dans un français simple et juste, un espagnol d'Espagne naturel et un anglais naturel. Tu suis cette méthode :\n" + METHODE + (("\nLe patron a retiré ces idées. Ne refais pas la même erreur :" + refus) if refus else "") + (("\nLes gens touchent beaucoup celles-ci :" + aime) if aime else "")
+    rates = fautes(); sys_ += ("\nImages ratées à ne pas refaire :" + rates) if rates else ""
     u = (f"Métier : {fr} ({m['noms']['es']} / {m['noms']['en']}).\nSituations :\n" + "\n".join(f"{n}. {s[0]}, {s[1]}. Au fond, cette personne veut : {s[2]}. Ton : {s[3]}." for n, s in enumerate(S)) + f"\nDéjà dit, interdit : {'; '.join(i['t']['fr'][0] for i in m['idees'][-40:]) or 'rien'}.\n"
          "Écris 4 idées très différentes par situation, 24 en tout. Réponds seulement en JSON : {\"idees\":[{\"verite\":\"ce que la personne pense sans le dire\",\"fr\":\"accroche, 2 à 7 mots, 44 signes au plus, sans point final\",\"es\":\"la même idée, née en espagnol, tutoiement\",\"en\":\"the same idea, born in English\",\"service_fr\":\"ce qui est vendu, nommé simplement, 26 signes au plus\",\"service_es\":\"\",\"service_en\":\"\",\"euros\":prix juste en Espagne, nombre entier,\"scene\":\"en anglais, 15 à 30 mots : la photo de publicité de 2026 qui répond à la phrase. Un seul sujet fort, un détail inattendu ou drôle, une couleur de fond précise. Aucun texte, aucune marque, aucune célébrité\",\"lumiere\":\"S studio couleur au flash, N intérieur clair et actuel, ou D nuit premium\"}]}")
     bons = []
@@ -147,7 +155,7 @@ def main(minutes):
                 try:
                     im = Image.open(f).convert("RGB"); a = regarder(im, m["noms"]["fr"], [i["accroche"], i["service"]]); t = i["t"]; print("  ", t["fr"][0], a, flush=True)
                     if a["sujet"] < 7 or a["qualite"] < 7 or a["marque_ou_texte"] or a["dessin"]: rate("image pas assez belle"); continue
-                    k = max([int(x["cle"].split("-")[1]) for x in m["idees"]] or [0]) + 1; cle = f"{m['cle']}-{k:02d}"; pris = [x["angle"] for x in m["idees"]]
+                    k = max([int(x["cle"].split("-")[1]) for x in m["idees"]] + [10]) + 1; cle = f"{m['cle']}-{k:02d}"; pris = [x["angle"] for x in m["idees"]]
                     q = "question" if "?" in t["fr"][0] and pris.count("question") <= len(pris) / 6 else min((x for x in ANGLES if x != "question"), key=lambda x: (pris.count(x), random.random()))
                     nf = f"modeles/{cle}.webp"; im.save(R / nf, quality=84, method=6); x = dict(cle=cle, angle=q, prix=f"{i['euros']} €", t=t, photo=dict(f=nf, x=50, y=50), teintes=teintes(im))
                     if not dessiner_et_juger(m, x): (R / nf).unlink(); rate("affiche pas digne d'être vendue"); continue

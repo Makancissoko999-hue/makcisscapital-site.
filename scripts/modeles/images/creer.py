@@ -9,13 +9,25 @@ LUMIERE = {"S": "seamless studio colour backdrop, hard direct flash, crisp graph
 TOUJOURS = "Photorealistic high-end advertising photograph, contemporary 2026 look, extremely sharp subject, real textures, natural skin, rich modern colours, only the described scene, simple composition with plain empty space around the subject."
 
 
-def sujets():
+def scenes():
+    """(clé, lumière, scène) pour chaque ligne de sujets.txt"""
     m = None
     for l in (ICI / "sujets.txt").read_text("utf8").splitlines():
         l = l.strip()
         if not l or l[0] == "#": continue
         if l[0] == "=": m = l[1:].strip(); continue
-        n, lum, s = l.split(" ", 2); yield f"{m}-{int(n):02d}", f"{s[0].upper()}{s[1:]}. {LUMIERE[lum]}. {TOUJOURS}"
+        n, lum, s = l.split(" ", 2); yield f"{m}-{int(n):02d}", lum, s
+
+
+def nom(cle, k): return f"{cle}_{k}" if k else cle
+
+
+def sujets(C=None):
+    """Les images à faire. La mémoire de l'Agent Contrôleur (C) dit lesquelles recommencer, et avec quelle nouvelle scène."""
+    for c, lum, s in scenes():
+        x = ((C or {}).get("images") or {}).get(c, {}); s = x.get("scene") or s
+        if x.get("etat") in ("bonne", "aide"): continue
+        yield nom(c, x.get("k", 0) + (x.get("etat") == "refaire")), f"{s[0].upper()}{s[1:].rstrip('.')}. {LUMIERE[lum]}. {TOUJOURS}"
 
 
 def une(cle, texte, sortie, graine=None, w=800, h=1000):
@@ -30,9 +42,10 @@ def une(cle, texte, sortie, graine=None, w=800, h=1000):
 
 if __name__ == "__main__":
     k, n, mn, so = int(sys.argv[1]), int(sys.argv[2]), float(sys.argv[3]), Path(sys.argv[4]); so.mkdir(parents=True, exist_ok=True); fin = time.time() + mn * 60; dur = 0
-    faits = set((so / "faites.txt").read_text().split()) if (so / "faites.txt").exists() else set(); L = [x for x in sujets()]
+    faits = set((so / "faites.txt").read_text().split()) if (so / "faites.txt").exists() else set(); C = json.loads((R / 'etat/controle.json').read_text('utf8')) if (R / 'etat/controle.json').exists() else {}; L = list(sujets(C))
     # un métier après l'autre dans chaque part, pour que tous avancent ensemble
-    L = sorted(L, key=lambda x: (x[0].split("-")[1], x[0])); L = [x for i, x in enumerate(L) if i % n == k and x[0] not in faits]
+    rang = {c: i for i, (c, _, _) in enumerate(sorted(scenes(), key=lambda x: (x[0].split("-")[1], x[0])))}   # le rang ne change jamais : chaque image reste dans sa part
+    L = sorted((x for x in L if rang[x[0].split("_")[0]] % n == k and x[0] not in faits), key=lambda x: rang[x[0].split("_")[0]])
     rates = 0
     for c, t in L:
         if rates >= 3: print('Trois ratées de suite : on arrête, il faut corriger.'); sys.exit(1)

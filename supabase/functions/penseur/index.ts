@@ -1,5 +1,5 @@
 // La porte de l'Agent Penseur : GitHub demande des idées, les cerveaux libres du fondateur (Gemini, OpenRouter) répondent. Les clés restent ici.
-// Seul le fichier penseur.yml de la branche main peut entrer (signature GitHub). Aucune donnée de client ne passe par ici.
+// Seuls penseur.yml et images-controle.yml de la branche main peuvent entrer (signature GitHub). Aucune donnée de client ne passe par ici.
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { createRemoteJWKSet, jwtVerify } from "npm:jose@5";
 // deno-lint-ignore no-explicit-any
@@ -11,7 +11,7 @@ const BASES: Record<string, string> = { gemini: "https://generativelanguage.goog
 const GRATUITS: Record<string, RegExp[]> = { gemini: [/^gemini-flash-latest$/, /^gemini-[\d.]+-flash$/, /^gemini-flash-lite-latest$/], openrouter: [/(deepseek|glm|qwen|gpt-oss|nemotron|gemma).*:free$/, /:free$/], groq: [/gpt-oss-120b/, /llama.*70b/], mistral: [/^mistral-(medium|small)-latest/], cerebras: [/gpt-oss-120b/, /llama|qwen/] };
 async function permis(j: string | null) {
   if (!j) return false;
-  try { const { payload: p } = await jwtVerify(j, CLES, { issuer: "https://token.actions.githubusercontent.com", audience: "makciss-penseur" }); return p.repository === DEPOT && p.ref === "refs/heads/main" && p.job_workflow_ref === DEPOT + "/.github/workflows/penseur.yml@refs/heads/main"; } catch { return false; }
+  try { const { payload: p } = await jwtVerify(j, CLES, { issuer: "https://token.actions.githubusercontent.com", audience: "makciss-penseur" }); return p.repository === DEPOT && p.ref === "refs/heads/main" && ["penseur.yml", "images-controle.yml"].some((f) => p.job_workflow_ref === `${DEPOT}/.github/workflows/${f}@refs/heads/main`); } catch { return false; }
 }
 Deno.serve(async (req) => {
   if (req.method !== "POST") return new Response("Méthode refusée", { status: 405 });
