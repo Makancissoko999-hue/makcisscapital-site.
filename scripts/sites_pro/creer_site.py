@@ -49,8 +49,8 @@ def textes(fr, es, nom):
         remarque = " Tu texto anterior tenía estas faltas, corrígelas: " + "; ".join(fautes); print("  à corriger :", "; ".join(fautes))
     else: raise SystemExit("REFUSÉ : les textes ne passent pas le contrôle")
     for essai in range(3):
-        f = penser("Tu traduis de l'espagnol vers un français simple et naturel, avec les accents. Garde le sens exact, les mêmes services dans le même ordre et les mêmes prix. N'ajoute rien.", json.dumps(t, ensure_ascii=False), SCHEMA)
-        if not controle(f) and [s["euros"] for s in f["services"]] == [s["euros"] for s in t["services"]]: return t, f
+        f = penser("Tu traduis de l'espagnol vers un français simple et naturel, avec les accents. Vouvoie toujours (vous, votre), jamais « tu ». Garde le sens exact, les mêmes services dans le même ordre et les mêmes prix. N'ajoute rien.", json.dumps(t, ensure_ascii=False), SCHEMA)
+        if not controle(f) and not re.search(r"\b(tu|ton|ta|tes|toi)\b", json.dumps(f, ensure_ascii=False), re.I) and [s["euros"] for s in f["services"]] == [s["euros"] for s in t["services"]]: return t, f
     raise SystemExit("REFUSÉ : la traduction ne passe pas le contrôle")
 
 
@@ -61,6 +61,14 @@ def controle(t):
     if len({s["euros"] for s in t["services"]}) < 3: f.append("prix tous pareils")
     if len(t["titre"].split()) < 3: f.append("titre trop court")
     if t["titre"].isupper(): f.append("titre en majuscules")
+    # Une phrase coupée au milieu se voit tout de suite : aucun texte ne finit par un petit mot, une virgule ou rien
+    fin = lambda x: re.search(r"(?:\b(?:el|la|los|las|un|una|y|o|de|del|al|a|en|con|sin|para|por|que|su|tu|le|les|une|et|ou|du|des|à|au|aux|avec|sans|pour|par|votre|vos|son|sa|ses|ce|cette)|[,;:¿(])\s*$", x.strip(), re.I)
+    for k in ("titre", "accroche", "maison_titre", "maison_1", "maison_2"):
+        if fin(t[k]): f.append(f"« {k} » est coupé : écris une phrase entière et plus courte")
+    if len(t["titre"]) > 44: f.append("titre trop long : 44 lettres au plus")
+    if t["titre"].count("?") and not t["titre"].strip().endswith("?"): f.append("titre : une seule phrase")
+    for k in ("accroche", "maison_1", "maison_2"):
+        if t[k].strip()[-1:] not in ".!?…": f.append(f"« {k} » ne finit pas par un point")
     return f
 
 

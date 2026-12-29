@@ -289,12 +289,13 @@ var codeCreateur = null; try { var qc = new URLSearchParams(location.search), cc
       if (choix.value) q = q.or('pays.is.null,pays.cs.{"' + choix.value + '"}');
       return lus[k] = q.then(function (r) { if (r.error) { delete lus[k]; return null; } return (r.data || []).filter(function (x) { return /^https:\/\//.test(x.lien); }).map(function (x) { x.place = RY.ranger(x); return parler(x); }); });
     }
+    // Les catégories sont de petits mots : d'abord celles qui ont des produits, le reste derrière « Toutes les catégories »
     function dessinerRayons(l) {
       if (!zr) return; var n = {}; l.forEach(function (x) { n[x.place.rayon] = (n[x.place.rayon] || 0) + 1; });
       var b = zr.querySelector('.rayons-barre'), ouvert = zr.classList.contains('ouvert'); b.textContent = '';
-      var bouton = function (cle, nom, court) { var a = el('a', cle === (ici || '') ? 'ici' : ''); a.href = 'catalogue.html' + (cle ? '?rayon=' + cle : ''); if (cle === (ici || '')) a.setAttribute('aria-current', 'page'); var i = el('span', 'rayon-ico'); i.innerHTML = RY.svg(cle || 'autre', 24); a.appendChild(i); a.appendChild(el('span', null, court)); a.title = nom; a.addEventListener('click', function (e) { if (e.metaKey || e.ctrlKey) return; e.preventDefault(); ici = cle || null; champ.value = ''; history.replaceState(null, '', a.href); lire(true); z.scrollIntoView({block: 'start'}); }); b.appendChild(a); };
-      bouton('', 'Tout', 'Tout'); RY.liste.slice().sort(function (x, y) { return (n[y.cle] || 0) - (n[x.cle] || 0); }).forEach(function (r) { if (r.cle !== 'autre' || n.autre) bouton(r.cle, r.nom, r.court); });
-      var p = zr.querySelector('button'); p.textContent = ouvert ? 'Voir moins' : 'Toutes les catégories'; p.setAttribute('aria-expanded', String(ouvert)); p.onclick = function () { zr.classList.toggle('ouvert'); dessinerRayons(l); }; zr.hidden = false;
+      var mot = function (cle, nom, court) { var a = el('a', null, court); a.href = 'catalogue.html' + (cle ? '?rayon=' + cle : ''); if (cle === (ici || '')) a.setAttribute('aria-current', 'page'); a.title = nom; a.addEventListener('click', function (e) { if (e.metaKey || e.ctrlKey) return; e.preventDefault(); ici = cle || null; champ.value = ''; history.replaceState(null, '', a.href); lire(true); z.scrollIntoView({block: 'start'}); }); b.appendChild(a); };
+      mot('', 'Tout', 'Tout'); RY.liste.slice().sort(function (x, y) { return (n[y.cle] || 0) - (n[x.cle] || 0); }).forEach(function (r) { if (n[r.cle] || r.cle === ici || (ouvert && r.cle !== 'autre')) mot(r.cle, r.nom, r.court); });
+      var p = el('button', null, ouvert ? 'Voir moins' : 'Toutes les catégories'); p.type = 'button'; p.setAttribute('aria-expanded', String(ouvert)); p.onclick = function () { zr.classList.toggle('ouvert'); dessinerRayons(l); }; b.appendChild(p); zr.hidden = false;
     }
     function lireRayons(neuf) {
       var t = ++tour, mot = champ.value.trim(); if (neuf) n = 0; plus.disabled = true;
@@ -310,6 +311,8 @@ var codeCreateur = null; try { var qc = new URLSearchParams(location.search), cc
         if (neuf && !l.length) { var v = el('div', 'rayon-vide'); v.appendChild(el('strong', null, mot ? 'Nous ne l’avons pas encore' : 'Pas encore de produit ici')); v.appendChild(el('p', null, 'Dites-nous ce que vous cherchez : nous prévenons les vendeurs.')); var a = el('a', 'bouton bouton-plein', 'Je le cherche'), s = el('a', 'bouton bouton-ligne-sombre', 'Vendre dans ce rayon'); a.href = 'je-cherche.html' + (mot ? '#' + encodeURIComponent(mot) : ''); s.href = 'vendre.html'; var d = el('div', 'boutons'); d.appendChild(a); if (!mot) d.appendChild(s); v.appendChild(d); grille.appendChild(v); }
       });
     }
+    var une = document.getElementById('alaune');
+    if (une && window.MakAlaUne && RY) Promise.all([window.MakAlaUne.textes(), tousLire()]).then(function (r) { window.MakAlaUne.poser(une, {textes: r[0], produits: r[1] || [], lien: function (x) { return '/app.html#offre/' + x.id; }, clic: INVITE ? function (x) { retenir('/app.html#offre/' + x.id); } : null}); });
     if (zr && RY) { var pr = new URLSearchParams(location.search); ici = RY.parCle[pr.get('rayon')] ? pr.get('rayon') : (RY.parNom[pr.get('categorie')] || {}).cle || null; if (pr.get('q')) champ.value = pr.get('q').slice(0, 60); }
     function lire(neuf) {
       if (zr && RY) return lireRayons(neuf);
@@ -511,7 +514,7 @@ var codeCreateur = null; try { var qc = new URLSearchParams(location.search), cc
   var boutique = document.getElementById('boutique');
   if (boutique && window.supabase && window.MAKCISS_CONFIG) {
     var sbb = sbPublic(), idv = new URLSearchParams(location.search).get('v'), gb = document.getElementById('boutique-grille');
-    if (!idv || !/^[0-9a-f-]{36}$/.test(idv)) boutique.innerHTML = '<p class="radar-etat">Boutique introuvable.</p>';
+    if (!idv || !/^[0-9a-f-]{36}$/.test(idv)) boutique.innerHTML = '<div class="page-vide"><h1>Boutique introuvable</h1><p>Le lien est peut-être incomplet, ou cette boutique a fermé.</p><div class="boutons"><a class="bouton bouton-plein" href="catalogue.html">Voir tous les produits</a><a class="bouton bouton-ligne-sombre" href="je-cherche.html">Je cherche un produit</a></div></div>';
     else sbb.from('produits').select('id,titre,prix,prix_barre,devise,unite,photos,categorie,pays_livraison,vendeur_affiche,vendeur_pays,vendeur_note,vendeur_nb_avis,vendeur_type').eq('vendeur_id', idv).eq('statut', 'publie').order('cree_le', {ascending: false}).limit(120).then(function (res) {
       var l = chezMoiDabord(res.data || []); boutique.innerHTML = '';
       if (!l.length) { boutique.appendChild(el('p', 'radar-etat', 'Cette boutique prépare ses premiers produits.')); var jc = el('a', 'bouton bouton-plein', 'Dites-nous ce que vous cherchez'); jc.href = 'je-cherche.html'; boutique.appendChild(jc); return; }
@@ -726,7 +729,7 @@ var codeCreateur = null; try { var qc = new URLSearchParams(location.search), cc
   // ---------- Vitrine façon application média : à la une, histoires, rangées par catégorie et par pays ----------
   try {
   var uneCat = document.getElementById('cat-une');
-  if (uneCat && window.MakUne && window.supabase && window.MAKCISS_CONFIG) uneCat.appendChild(window.MakUne(sbPublic(), false));
+  if (uneCat && window.MakAlaUne && window.supabase && window.MAKCISS_CONFIG) uneCat.appendChild(window.MakAlaUne(sbPublic(), false));
   var vit = document.getElementById('vitrine'), vrais = document.getElementById('vrais-produits');
   if (vrais && window.supabase && window.MAKCISS_CONFIG) {
     var sbV = sbPublic(), montrer = function () { var x = document.getElementById('exemples'); if (x) x.hidden = false; };
@@ -1130,7 +1133,7 @@ var codeCreateur = null; try { var qc = new URLSearchParams(location.search), cc
         boiteRadar.textContent = ''; boiteRadar.appendChild(el('h2', null, t('Regardez vos emails', 'Mire su email', 'Check your email'))); boiteRadar.appendChild(el('p', null, t('Touchez « Confirmer » dans le message que nous vous envoyons. Regardez aussi dans les indésirables.', 'Pulse «Confirmar» en el mensaje que le enviamos. Mire también en el correo no deseado.', 'Tap “Confirm” in the message we send you. Check your spam folder too.'))); boiteRadar.scrollIntoView({block: 'center'}); }); });
       boiteRadar.appendChild(f); pays();
     }
-    sbR.rpc('radar_public').then(function (r) { if (r.error) { boiteRadar.textContent = t('Réessayez dans un instant.', 'Inténtelo en un momento.', 'Try again in a moment.'); return; } choix(r.data); });
+    sbR.rpc('radar_public').then(function (r) { if (r.error || !r.data) { boiteRadar.textContent = t('Réessayez dans un instant.', 'Inténtelo en un momento.', 'Try again in a moment.'); return; } choix(r.data); });
   })();
   // Accord de commission : l'entreprise lit, signe, puis reçoit l'avis officiel. Le jeton reste après le # (jamais envoyé au serveur du site).
   var boiteA = document.getElementById('accord');

@@ -128,6 +128,7 @@ def A(nom):
 
 NAV = [
     ("catalogue.html", "Produits"),
+    ("services.html", "Services"),
     ("vendre.html", "Vendre"),
     ("je-cherche.html", "Je cherche"),
     ("comment-faire.html", "Comment ça marche"),
@@ -201,22 +202,30 @@ def page(fichier, titre, description, corps):
         <p>Un prix clair. Vous achetez chez le vendeur, qui livre.</p>
       </div>
       <div>
-        <h2>Le marché</h2>
+        <h2>Acheter</h2>
         <ul>
-          <li><a href="acheter.html">Acheter</a></li>
-          <li><a href="vendre.html">Vendre</a></li>
-          <li><a href="materiel.html">Trouver un acheteur</a></li>
+          <li><a href="catalogue.html">Produits</a></li>
           <li><a href="je-cherche.html">Je cherche un produit</a></li>
+          <li><a href="acheter.html">Trouver un fournisseur</a></li>
           <li><a href="vu-en-video.html">Vu en vidéo</a></li>
-          <li><a href="services.html">Vidéos, affiches et sites</a></li>
-          <li><a href="video-pro.html">Une vidéo pour votre commerce</a></li>
-          <li><a href="radar-vip.html">Radar des achats publics</a></li>
-          <li><a href="app.html">Espace membres</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>Vendre</h2>
+        <ul>
+          <li><a href="vendre.html">Ouvrir une boutique</a></li>
           <li><a href="petit-commerce.html">Petit commerce</a></li>
+          <li><a href="materiel.html">Trouver un acheteur</a></li>
+          <li><a href="radar-vip.html">Radar des achats publics</a></li>
+          <li><a href="livrer.html">Livrer</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>Services</h2>
+        <ul>
+          <li><a href="services.html">Vidéos, affiches et sites</a></li>
           <li><a href="rendez-vous.html">Rendez-vous en ligne</a></li>
           <li><a href="outils.html">Outils gratuits</a></li>
-          <li><a href="livrer.html">Livrer</a></li>
-          <li><a href="partenaires.html">Partenaires</a></li>
         </ul>
       </div>
       <div>
@@ -224,19 +233,14 @@ def page(fichier, titre, description, corps):
         <ul>
           <li><a href="a-propos.html">À propos</a></li>
           <li><a href="contact.html">Contact</a></li>
-        </ul>
-      </div>
-      <div>
-        <h2>Informations</h2>
-        <ul>
-          <li><a href="mentions-legales.html">Mentions légales</a></li>
-          <li><a href="conditions.html">Règles</a></li>
-          <li><a href="confidentialite.html">Confidentialité</a></li>
+          <li><a href="partenaires.html">Partenaires</a></li>
+          <li><a href="app.html">Espace membres</a></li>
         </ul>
       </div>
     </div>
     <div class="pied-bas">
       <span>© 2026 MAKCISS CAPITAL</span>
+      <nav aria-label="Informations"><a href="mentions-legales.html">Mentions légales</a><a href="conditions.html">Règles</a><a href="confidentialite.html">Confidentialité</a></nav>
       <span>Ce site n’utilise aucun cookie de suivi.</span>
     </div>
   </div>
@@ -245,6 +249,7 @@ def page(fichier, titre, description, corps):
 {'<script src="' + A("rayons.js") + '" defer></script>' if fichier in ("catalogue.html", "index.html", "vu-en-video.html") else ""}
 <script src="{A("apparence.js")}" defer></script>
 <script src="{A("langues.js")}" defer></script>
+{'<script src="' + A("une.js") + '" defer></script>' if fichier in ("catalogue.html", "index.html") else ""}
 {'<script src="' + A("tvfil.js") + '" defer></script>' if fichier == "tv.html" else ""}
 {'<script src="' + A("outils.js") + '" defer></script>' if fichier == "outils.html" else ""}
 <script src="{A("installer.js")}" defer></script>
@@ -365,21 +370,16 @@ def quelques_partenaires(titre="Chez nos partenaires"):
 
 PAGES["index.html"] = ("MAKCISS CAPITAL — de vrais produits, livrés chez vous",
 "MAKCISS CAPITAL ouvre bientôt à 100 %. Les inscriptions sont ouvertes et gratuites : venez tester.",
-f"""<section class="heros heros-marche heros-sobre heros-pro">
+f"""<section id="alaune"></section>
+<section class="accueil-mot">
   <div class="contenu">
     <div>
-      <p class="sur-titre">{pro("boutique", 18)} Produits de vendeurs partenaires</p>
       <h1>De vrais produits, livrés chez vous.</h1>
-      <p class="chapeau">MAKCISS CAPITAL ouvre bientôt à 100 %. Les inscriptions sont ouvertes : venez tester.</p>
-      <div class="boutons boutons-heros">
-        <a class="bouton bouton-blanc" href="catalogue.html">{pro("chariot", 20)} Voir les produits</a>
-        <a class="bouton bouton-contour" href="app.html#inscription">{pro("personne", 20)} Créer mon compte gratuit</a>
-      </div>
-      <ul class="heros-faits">
-        <li>{pro("etiquette", 18)} Prix affiché avant d’acheter</li>
-        <li>{pro("billet", 18)} Paiement chez le vendeur</li>
-        <li>{pro("globe", 18)} Français, español, English</li>
-      </ul>
+      <p>MAKCISS CAPITAL ouvre bientôt à 100 %. Les inscriptions sont ouvertes : venez tester.</p>
+    </div>
+    <div class="boutons">
+      <a class="bouton bouton-plein" href="catalogue.html">{pro("chariot", 20)} Voir les produits</a>
+      <a class="bouton bouton-ligne-sombre" href="app.html#inscription">{pro("personne", 20)} Créer mon compte gratuit</a>
     </div>
   </div>
 </section>
@@ -458,16 +458,9 @@ def pro_grille(taille=22):
 
 PAGES["catalogue.html"] = ("Catalogue — MAKCISS CAPITAL",
 "Les produits de nos partenaires : maison, sport, outils, vêtements. Vous achetez chez le vendeur, qui livre.",
-f"""<section class="heros heros-sobre heros-pro heros-catalogue">
-  <div class="contenu">
-    <div>
-      <p class="sur-titre">{pro("globe", 18)} Bienvenue sur MAKCISS CAPITAL</p>
-      <h1>Les produits de nos partenaires.</h1>
-      <p class="chapeau">Chaque produit est vendu et livré par son vendeur. MAKCISS CAPITAL vous met en relation et peut recevoir une commission.</p>
-    </div>
-  </div>
-</section>
-<section class="section" id="rayons-publics" hidden><div class="contenu"><h2>Catégories</h2><nav class="rayons-barre" aria-label="Catégories"></nav><p class="titre-centre"><button class="bouton bouton-ligne-sombre" type="button">Toutes les catégories</button></p></div></section>
+f"""<h1 class="alaune-h1">Les produits de nos partenaires.</h1>
+<section id="alaune"></section>
+<section class="section" id="rayons-publics" hidden><div class="contenu"><nav class="rayons-barre" aria-label="Catégories"></nav></div></section>
 <section class="section"><div class="contenu"><div id="vrais-produits" class="grille-publique" aria-live="polite"></div></div></section>
 <section class="section" id="chez-partenaires" hidden><div class="contenu"><p class="meta"><strong>Publicité</strong> · liens d’affilié</p><h2>Chez nos partenaires</h2><p class="meta">Ces produits sont vendus par le partenaire, sur son site. MAKCISS CAPITAL peut recevoir une commission.</p><p class="meta">Le prix final est celui affiché chez le vendeur.</p><div class="boutiques-publiques"></div><label class="cherche-partenaires" hidden>Livré dans quel pays ?<select><option value="">Le monde entier</option><option value="Espagne">Espagne</option><option value="France">France</option><option value="Allemagne">Allemagne</option><option value="Italie">Italie</option><option value="Portugal">Portugal</option><option value="Belgique">Belgique</option><option value="Pays-Bas">Pays-Bas</option><option value="Autriche">Autriche</option><option value="Suisse">Suisse</option><option value="Royaume-Uni">Royaume-Uni</option><option value="Irlande">Irlande</option><option value="Pologne">Pologne</option><option value="Suède">Suède</option><option value="Danemark">Danemark</option><option value="Norvège">Norvège</option><option value="Finlande">Finlande</option><option value="États-Unis">États-Unis</option><option value="Canada">Canada</option><option value="Brésil">Brésil</option><option value="Mexique">Mexique</option><option value="Australie">Australie</option></select></label><label class="cherche-partenaires" hidden>Chercher chez nos partenaires<input type="search" maxlength="60" placeholder="Chaise, lampe, cuisine…"></label><div class="grille-publique" aria-live="polite"></div><p class="titre-centre"><button class="bouton" type="button" hidden>Voir plus</button></p></div></section>
 <section class="section section-claire">
@@ -477,14 +470,6 @@ f"""<section class="heros heros-sobre heros-pro heros-catalogue">
   </div>
 </section>
 <section class="section section-une"><div class="contenu" id="cat-une"></div></section>
-<section class="section section-apercu" id="exemples" hidden>
-  <div class="contenu">
-    <div id="vitrine" class="vitrine vitrine-apercu" data-apercu aria-label="Aperçu du marché">
-      <div class="rangees"></div>
-      <p class="meta note-apercu">Images d’exemple : elles montrent ce que l’on trouve sur MAKCISS. Les vrais produits sont juste au-dessus.</p>
-    </div>
-  </div>
-</section>
 <section class="section section-claire">
   <div class="contenu">
     <div class="carte-membres">
@@ -641,13 +626,18 @@ f"""{tete("Vos produits, nos clients", "Vous gardez vos produits, vos prix et vo
   </div>
 </section>
 <section class="section section-claire">
-  <div class="contenu duo">
-    <div>{ETALS}</div>
-    <div class="duo-texte">
+  <div class="contenu pour-qui">
+    <div>
       <h2>Pour qui ?</h2>
-      <p>Fabricants, usines, grossistes, artisans, coopératives et commerçants qui ont des produits physiques, légaux, disponibles, et qui peuvent livrer.</p>
+      <p>Pour ceux qui ont des produits physiques, légaux, disponibles, et qui peuvent livrer.</p>
       <p>Vous choisissez vous-même les pays où vous livrez. Nous ne vous proposons que des acheteurs dans ces pays.</p>
     </div>
+    <ul>
+      <li>{pro("usine", 26)} Fabricants et usines</li>
+      <li>{pro("colis", 26)} Grossistes</li>
+      <li>{pro("boutique", 26)} Commerçants</li>
+      <li>{pro("accord", 26)} Artisans et coopératives</li>
+    </ul>
   </div>
 </section>
 <section class="section">
@@ -727,7 +717,7 @@ f"""{tete("Vous vendez, nous cherchons l’acheteur", "Machines, véhicules, mob
 PAGES["je-cherche.html"] = ("Je cherche un produit — MAKCISS CAPITAL",
 "Dites ce que vous cherchez : nos agents cherchent un vendeur ou un fournisseur et nous vous répondons. Gratuit, sans compte.",
 f"""{tete("Dites ce que vous cherchez", "Nos agents cherchent pour vous. Gratuit, sans compte.")}
-<section class="section"><div class="contenu etroit">
+<section class="section"><div class="contenu avec-suite">
   <form class="outil materiel-form" id="besoin-form">
     <label>{pro("loupe", 22)} Que cherchez-vous ?<input name="mot" required minlength="3" maxlength="80" placeholder="Une armoire, 10 chaises, un sac…"></label>
     <label>Détails (taille, couleur, quantité)<textarea name="details" rows="3" maxlength="300"></textarea></label>
@@ -744,6 +734,10 @@ f"""{tete("Dites ce que vous cherchez", "Nos agents cherchent pour vous. Gratuit
     <p id="besoin-message" role="alert"></p>
     <p class="source">Votre demande est vue seulement par MAKCISS et effacée après 180 jours. Nous ne pouvons pas promettre de trouver. <a href="confidentialite.html">Confidentialité</a></p>
   </form>
+  <aside class="suite"><h2>Ce qui se passe après votre demande</h2>
+    <ol><li><strong>Relecture</strong><span>Une personne relit votre demande et vous contacte si une précision manque.</span></li>
+    <li><strong>Recherche</strong><span>Nous comparons votre besoin aux vendeurs partenaires et cherchons de nouveaux fournisseurs si besoin.</span></li>
+    <li><strong>Mise en relation</strong><span>Nous vous présentons le fournisseur retenu. Vous traitez directement avec lui, prix et livraison compris.</span></li></ol></aside>
 </div></section>""")
 
 # ---------- Vu en vidéo : le visiteur tape le numéro vu dans la vidéo ----------
@@ -806,9 +800,8 @@ f"""<div id="video-suivi" hidden></div><div id="video-vente">
 <section class="tete-page"><div class="contenu"><h1>Une vidéo pour votre commerce</h1><p>Vous envoyez vos photos. Nous créons la vidéo, avec voix et musique.</p><div class="boutons"><a class="bouton bouton-plein" href="#commander">Commander ma vidéo</a></div></div></section>
 <section class="section"><div class="contenu"><h2>Exemples</h2>
   <div class="vp-exemples">
-    <figure><video controls playsinline preload="none" data-exemple="tv/modeles/produit" poster="tv/modeles/produit-fr.jpg" src="tv/modeles/produit-fr.mp4"></video><figcaption>Un produit</figcaption></figure>
-    <figure><video controls playsinline preload="none" data-exemple="tv/marque/vendre" poster="tv/marque/vendre-fr.jpg" src="tv/marque/vendre-fr.mp4"></video><figcaption>Un service</figcaption></figure>
-    <figure><video controls playsinline preload="none" data-exemple="tv/marque/livrer" poster="tv/marque/livrer-fr.jpg" src="tv/marque/livrer-fr.mp4"></video><figcaption>Un recrutement</figcaption></figure>
+    <figure><video controls playsinline preload="none" data-exemple="tv/exemples/restaurant" poster="tv/exemples/restaurant-fr.jpg" src="tv/exemples/restaurant-fr.mp4"></video><figcaption>Un restaurant<span>Commerce imaginaire. Images et voix créées par IA.</span></figcaption></figure>
+    <figure><video controls playsinline preload="none" data-exemple="tv/exemples/services" poster="tv/exemples/services-fr.jpg" src="tv/exemples/services-fr.mp4"></video><figcaption>Une offre de services<span>Notre propre publicité. Musique : Funkorama, Kevin MacLeod, incompetech.com (CC BY 4.0)</span></figcaption></figure>
   </div></div></section>
 <section class="section section-claire"><div class="contenu"><h2>Les prix</h2>
   <div class="vp-offres">{"".join(f'<div class="carte vp-offre"><h3>{a}</h3><strong>{b}</strong><p>{c}</p><a class="bouton bouton-ligne" href="#commander" data-offre="{o}">Choisir</a></div>' for o, a, b, c in OFFRES_VIDEO)}</div>
@@ -873,7 +866,7 @@ PAGES["dette.html"] = ("Suivi de compte — MAKCISS CAPITAL",
 PAGES["petit-commerce.html"] = ("Votre commerce dans votre téléphone — MAKCISS CAPITAL",
 "Carnet de ventes, reçus, dettes des clients, convertisseur, bénéfice et appels dans une seule application. Gratuit pour commencer.",
 f"""{tete("Votre commerce dans votre téléphone", "Un seul endroit pour vendre, noter et se faire payer. Gratuit pour commencer.", '<div class="boutons"><a class="bouton bouton-plein" href="app.html#inscription-commerce">Créer mon compte gratuit</a></div>')}
-<section class="section"><div class="contenu etroit">
+<section class="section"><div class="contenu avec-prix">
   <ul class="marche-liste commerce-liste">
     <li>{pro("liste", 26)}<div><strong>Carnet</strong><span>Vos ventes, vos dépenses et votre bénéfice du mois.</span></div></li>
     <li>{pro("sablier", 26)}<div><strong>Ce qu’on vous doit</strong><span>Le client reçoit un lien, voit ce qui reste et confirme. Vous êtes prévenu en cas de retard.</span></div></li>
@@ -882,7 +875,7 @@ f"""{tete("Votre commerce dans votre téléphone", "Un seul endroit pour vendre,
     <li>{pro("bulle", 26)}<div><strong>Messages et appels</strong><span>Parler avec vos clients et vos fournisseurs dans l’application.</span></div></li>
     <li>{pro("boutique", 26)}<div><strong>Boutique en ligne</strong><span>Vos produits en vente, avec une page à partager.</span></div></li>
   </ul>
-  <div class="outil"><h2>Prix</h2><p><strong>Gratuit</strong></p><p>Tous les outils et 5 suivis de dettes en même temps.</p><p>Le carnet s’ouvre tout de suite. Pour envoyer un suivi ou vendre, une pièce d’identité est demandée.</p><p><strong>Pro : 5 € par mois</strong></p><p>Suivis sans limite, bilan chaque lundi et commission réduite à 3 % sur vos ventes.</p>
+  <div class="outil prix-carte"><h2>Prix</h2><p><strong>Gratuit</strong></p><p>Tous les outils et 5 suivis de dettes en même temps.</p><p>Le carnet s’ouvre tout de suite. Pour envoyer un suivi ou vendre, une pièce d’identité est demandée.</p><p><strong>Pro : 5 € par mois</strong></p><p>Suivis sans limite, bilan chaque lundi et commission réduite à 3 % sur vos ventes.</p>
   <a class="bouton bouton-plein" href="app.html#inscription-commerce">Créer mon compte gratuit</a> <a class="bouton" href="outils.html#carnet">Voir le carnet en exemple</a>
   <p class="source">Le carnet ne remplace pas votre comptabilité officielle ni une facture légale. MAKCISS CAPITAL ne garde pas votre argent.</p></div>
 </div></section>""")
@@ -891,14 +884,14 @@ PAGES["rendez-vous.html"] = ("Rendez-vous en ligne pour votre commerce — MAKCI
 "Vos clients réservent seuls, jour et nuit. Page de réservation en français, espagnol et anglais. 30 jours gratuits, puis 9 € par mois, sans commission.",
 f"""<div id="rdv-client" class="section section-fiche" data-pas-traduire hidden aria-live="polite"></div><div id="rdv-vente">
 {tete("Vos clients réservent seuls", "Une page de réservation pour votre salon ou votre atelier. Vous gardez vos clients.", '<div class="boutons"><a class="bouton bouton-plein" href="app.html#inscription-commerce">Essayer 30 jours gratuits</a><a class="bouton bouton-ligne" href="rendez-vous.html#demo">Voir la démonstration</a></div>')}
-<section class="section"><div class="contenu etroit">
+<section class="section"><div class="contenu avec-prix">
   <ul class="marche-liste commerce-liste">
     <li>{pro("valide", 26)}<div><strong>Réservation jour et nuit</strong><span>Le client choisit la prestation, le jour et l’heure.</span></div></li>
     <li>{pro("sablier", 26)}<div><strong>Jamais deux clients à la même heure</strong><span>Une heure prise disparaît tout de suite.</span></div></li>
     <li>{pro("bulle", 26)}<div><strong>Rappel WhatsApp</strong><span>Un toucher : le message est prêt, dans la langue du client.</span></div></li>
     <li>{pro("liste", 26)}<div><strong>Votre agenda</strong><span>Ajoutez aussi les rendez-vous pris au téléphone.</span></div></li>
   </ul>
-  <div class="outil"><h2>Prix</h2><p><strong>30 jours gratuits</strong></p><p>Sans carte bancaire. À la fin, rien n’est prélevé.</p><p><strong>Ensuite : 9 € par mois</strong></p><p>Aucune commission sur vos rendez-vous. Vous arrêtez quand vous voulez.</p>
+  <div class="outil prix-carte"><h2>Prix</h2><p><strong>30 jours gratuits</strong></p><p>Sans carte bancaire. À la fin, rien n’est prélevé.</p><p><strong>Ensuite : 9 € par mois</strong></p><p>Aucune commission sur vos rendez-vous. Vous arrêtez quand vous voulez.</p>
   <a class="bouton bouton-plein" href="app.html#inscription-commerce">Essayer 30 jours gratuits</a>
   <p class="source">Pour ouvrir votre page, une pièce d’identité est vérifiée. Les coordonnées de vos clients sont effacées 12 mois après le rendez-vous.</p></div>
 </div></section></div>""")
@@ -921,12 +914,9 @@ PAGES["partenaires.html"] = ("Collaborer avec MAKCISS CAPITAL",
 f"""{tete("Collaborons", "Vous avez quelque chose à vendre, à transporter, à faire connaître ou un service à brancher ? La porte est ouverte.")}
 <section class="section section-claire">
   <div class="contenu">
-    <div class="tuiles tuiles-partenaires">
-      <div class="tuile">{picto(CATEGORIES_PICTOS[3][2], 44)}<span>Plateformes et marketplaces</span></div>
-      <div class="tuile">{picto(CATEGORIES_PICTOS[5][2], 44)}<span>Usines et fournisseurs</span></div>
-      <div class="tuile">{picto(PICTO_ETAPES[3][0], 44)}<span>Transport et livraison</span></div>
-      <div class="tuile">{picto(CATEGORIES_PICTOS[9][2], 44)}<span>Marques et grossistes</span></div>
-    </div>
+    <ul class="metiers-ligne">
+      <li>{pro("globe", 22)} Plateformes et marketplaces</li><li>{pro("usine", 22)} Usines et fournisseurs</li><li>{pro("camion", 22)} Transport et livraison</li><li>{pro("boutique", 22)} Marques et grossistes</li>
+    </ul>
     <div class="grille-deux">
       <div class="prose">
         <p><a class="bouton bouton-plein" href="app.html#inscription-partenaire">{pro("accord", 20)} Créer un compte partenaire</a></p>
@@ -945,15 +935,12 @@ f"""{tete("Collaborons", "Vous avez quelque chose à vendre, à transporter, à 
         <p><a class="lien-fort" href="https://enwpmycfpbuavyvihiov.supabase.co/functions/v1/catalogue">Format JSON</a> · <a class="lien-fort" href="https://enwpmycfpbuavyvihiov.supabase.co/functions/v1/catalogue?format=csv">Format CSV (tableur)</a></p>
         <p class="meta">Seulement des informations publiques : jamais de nom, de téléphone ni d’adresse de membre.</p>
       </div>
-      <form class="form carte" id="form-partenaire">
+      <form class="outil materiel-form" id="form-partenaire">
         <h2>Proposer une collaboration</h2>
         <div id="partenaire-msg" aria-live="polite"></div>
-        <label>Organisation<input name="organisation" required minlength="2" maxlength="120" autocomplete="organization"></label>
-        <label>Votre nom<input name="contact_nom" required minlength="2" maxlength="120" autocomplete="name"></label>
-        <label>Email<input name="email" type="email" required maxlength="160" autocomplete="email"></label>
-        <label>Téléphone (facultatif)<input name="telephone" type="tel" maxlength="40" autocomplete="tel"></label>
-        <label>Pays<input name="pays" maxlength="80" autocomplete="country-name"></label>
-        <label>Site ou page (facultatif)<input name="site" maxlength="200" placeholder="https://"></label>
+        <div class="materiel-deux"><label>Organisation<input name="organisation" required minlength="2" maxlength="120" autocomplete="organization"></label><label>Votre nom<input name="contact_nom" required minlength="2" maxlength="120" autocomplete="name"></label></div>
+        <div class="materiel-deux"><label>Email<input name="email" type="email" required maxlength="160" autocomplete="email"></label><label>Téléphone (facultatif)<input name="telephone" type="tel" maxlength="40" autocomplete="tel"></label></div>
+        <div class="materiel-deux"><label>Pays<input name="pays" maxlength="80" autocomplete="country-name"></label><label>Site ou page (facultatif)<input name="site" maxlength="200" placeholder="https://"></label></div>
         <label>Vous êtes
           <select name="type" required>
             <option value="plateforme">Une plateforme ou marketplace</option>
@@ -978,11 +965,11 @@ PAGES["livrer.html"] = ("Livrer — MAKCISS CAPITAL",
 f"""{tete("Devenez livreur", "Recevez des livraisons près de chez vous. Chaque remise est confirmée par une photo, et tout le monde voit où en est la commande.", '<div class="boutons"><a class="bouton bouton-plein" href="app.html#inscription-livreur">Devenir livreur</a></div>')}
 <section class="section">
   <div class="contenu">
-    <ol class="etapes-picto">
-      <li><div class="etape-picto">{picto(PICTO_ETAPES[0][0], 64)}</div><strong>Inscrivez-vous et faites vérifier votre identité</strong></li>
-      <li><div class="etape-picto">{picto(PICTO_ETAPES[2][0], 64)}</div><strong>Recevez une livraison et discutez avec le client</strong></li>
-      <li><div class="etape-picto">{picto(PICTO_ETAPES[3][0], 64)}</div><strong>Récupérez le colis et livrez</strong></li>
-      <li><div class="etape-picto">{picto(PICTO_ETAPES[1][0], 64)}</div><strong>Prenez une photo pour confirmer</strong></li>
+    <ol class="etapes-pro etapes-quatre">
+      <li><span class="etape-num">1</span>{pro("personne", 30)}<strong>Inscrivez-vous</strong><span>Votre identité est vérifiée.</span></li>
+      <li><span class="etape-num">2</span>{pro("bulle", 30)}<strong>Recevez une livraison</strong><span>Vous discutez avec le client.</span></li>
+      <li><span class="etape-num">3</span>{pro("camion", 30)}<strong>Livrez</strong><span>Vous récupérez le colis et vous le portez.</span></li>
+      <li><span class="etape-num">4</span>{pro("photo", 30)}<strong>Confirmez</strong><span>Vous prenez une photo de la remise.</span></li>
     </ol>
   </div>
 </section>

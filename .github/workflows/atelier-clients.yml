@@ -10,6 +10,7 @@ on:
     types: [completed]
     workflows:
       - "Agent Affiliation (catalogues officiels)"
+      - "Agent À la une (textes de publicité, IA libre)"
       - "Agents (Actualités, Radar Monde, Devises)"
       - "Agent Annonces (vidéos FR ES EN)"
       - "Agent Annonceur affiliés (textes de pub IA)"
