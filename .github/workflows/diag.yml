@@ -1,0 +1,9 @@
+name: Diagnostic du domaine
+on: {push: {branches: [claude/diag]}}
+jobs:
+  d:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          for u in https://makcisscapital.com/app.html https://makcisscapital.com/ https://www.makcisscapital.com/ https://makancissoko999-hue.github.io/makcisscapital-site./app.html; do echo "== $u"; curl -sSI "$u?x=$RANDOM" | grep -iE "^HTTP|server|last-mod|age|cache|location|cf-|x-served|x-github|etag"; curl -sSL "$u?y=$RANDOM" | grep -oE "assets/min/(theme|app|style)\.[a-z0-9]+\.(css|js)" | sort -u | tr '\n' ' '; echo; done
+          dig +short makcisscapital.com A; dig +short makcisscapital.com NS; dig +short www.makcisscapital.com; curl -s https://makcisscapital.com/tv/ia/ -o /dev/null -w '%{http_code}\n'
