@@ -10,7 +10,7 @@ async function verifie(j: string | null) {
   if (!j) return false;
   try {
     const { payload: p } = await jwtVerify(j, CLES, { issuer: "https://token.actions.githubusercontent.com", audience: "makciss-atelier" });
-    return p.repository === DEPOT && p.ref === "refs/heads/main" && p.job_workflow_ref === DEPOT + "/.github/workflows/atelier-clients.yml@refs/heads/main" && ["schedule", "workflow_dispatch"].includes(String(p.event_name));
+    return p.repository === DEPOT && p.ref === "refs/heads/main" && p.job_workflow_ref === DEPOT + "/.github/workflows/atelier-clients.yml@refs/heads/main" && ["schedule", "workflow_dispatch", "workflow_run"].includes(String(p.event_name));
   } catch { return false; }
 }
 const LETTRE = {
