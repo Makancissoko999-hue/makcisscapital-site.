@@ -1,6 +1,6 @@
 name: Agent Chef d'atelier (il remet tout en marche)
 
-# Toutes les 30 minutes, il fait le tour des agents : il réveille, relance, et prévient seulement quand trois essais n'ont pas suffi.
+# Toutes les 30 minutes, il fait le tour des agents : il réveille, relance, appelle l'Agent Réparateur après trois essais, et prévient seulement si rien n'a suffi.
 on:
   schedule:
     - cron: "4,34 * * * *"
@@ -24,6 +24,7 @@ jobs:
           U="https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY.git"
           git clone -q --depth 1 -b claude/images-controle "$U" ctl 2>/dev/null && mkdir -p etat && cp ctl/controle.json etat/ || true
           git clone -q --depth 1 -b claude/chef-memoire "$U" mem 2>/dev/null && mkdir -p etat && cp mem/chef.json etat/ || true
+          git clone -q --depth 1 -b claude/reparations "$U" rep 2>/dev/null && mkdir -p etat && cp rep/reparations.json etat/ || true
           python3 scripts/chef/chef.py $ESSAI
           [ -z "$ESSAI" ] && [ -f etat/chef.json ] || exit 0
           rm -rf s; git init -q s; cp etat/chef.json s/; cd s; git config user.name "Agent Chef"; git config user.email "agents@makcisscapital.com"; git add -A; git commit -qm "Tour du chef"; git push -q -f "$U" HEAD:refs/heads/claude/chef-memoire; cd ..

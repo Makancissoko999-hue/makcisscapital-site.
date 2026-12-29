@@ -1,0 +1,34 @@
+[
+ {
+  "nom": "champ parfois absent",
+  "suffixe": ".py",
+  "code": "\"\"\"Compte les articles par rayon. Un article sans rayon va dans « autres ».\"\"\"\nARTICLES = [{\"nom\": \"sac\", \"rayon\": \"mode\"}, {\"nom\": \"clé\"}, {\"nom\": \"robe\", \"rayon\": \"mode\"}]\n\n\ndef compter(articles):\n    n = {}\n    for a in articles:\n        r = a[\"rayon\"]\n        n[r] = n.get(r, 0) + 1\n    return n\n\n\nprint(sorted(compter(ARTICLES).items()))\n",
+  "attendu": "code",
+  "sortie": "[('autres', 1), ('mode', 2)]",
+  "journal": "Traceback (most recent call last):\n  File \"/home/runner/work/site/scripts/exercice.py\", line 13, in <module>\n    print(sorted(compter(ARTICLES).items()))\n                 ~~~~~~~^^^^^^^^^^\n  File \"/home/runner/work/site/scripts/exercice.py\", line 8, in compter\n    r = a[\"rayon\"]\n        ~^^^^^^^^^\nKeyError: 'rayon'\n"
+ },
+ {
+  "nom": "liste vide",
+  "suffixe": ".py",
+  "code": "\"\"\"La moyenne des notes de la semaine. Sans note, la moyenne est 0.\"\"\"\nSEMAINES = [[4, 5, 3], []]\n\n\ndef moyenne(notes):\n    return round(sum(notes) / len(notes), 1)\n\n\nfor s in SEMAINES:\n    print(moyenne(s))\n",
+  "attendu": "code",
+  "sortie": "4.0\n0",
+  "journal": "Traceback (most recent call last):\n  File \"/home/runner/work/site/scripts/exercice.py\", line 10, in <module>\n    print(moyenne(s))\n          ~~~~~~~^^^\n  File \"/home/runner/work/site/scripts/exercice.py\", line 6, in moyenne\n    return round(sum(notes) / len(notes), 1)\n                 ~~~~~~~~~~~^~~~~~~~~~~~\nZeroDivisionError: division by zero\n"
+ },
+ {
+  "nom": "nom mal écrit",
+  "suffixe": ".mjs",
+  "code": "// Prépare le résumé du jour : une ligne par commande, puis le total\nconst commandes = [{ nom: \"Awa\", total: 12 }, { nom: \"Luis\", total: 30 }];\nfunction resume(liste) {\n  const lignes = liste.map((c) => `${c.nom} : ${c.total}`);\n  const somme = liste.reduce((s, c) => s + c.total, 0);\n  return [...ligne, `Total : ${somme}`].join(\"\\n\");\n}\nconsole.log(resume(commandes));\n",
+  "attendu": "code",
+  "sortie": "Awa : 12\nLuis : 30\nTotal : 42",
+  "journal": "file:///home/runner/work/site/scripts/exercice.mjs:6\n  return [...ligne, `Total : ${somme}`].join(\"\\n\");\n  ^\n\nReferenceError: ligne is not defined\n    at resume (file:///home/runner/work/site/scripts/exercice.mjs:6:3)\n    at file:///home/runner/work/site/scripts/exercice.mjs:8:13\n    at ModuleJob.run (node:internal/modules/esm/module_job:343:25)\n    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:681:26)\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5)\n\nNode.js v22.24.0\n"
+ },
+ {
+  "nom": "site extérieur fermé",
+  "suffixe": ".py",
+  "code": "\"\"\"Lit le cours des devises.\"\"\"\nimport json, urllib.request\nwith urllib.request.urlopen(\"https://api.exemple-devises.test/jour\", timeout=20) as r:\n    print(json.loads(r.read())[\"EUR\"])\n",
+  "attendu": "dehors",
+  "sortie": "",
+  "journal": "Traceback (most recent call last):\n  File \"/home/runner/work/site/scripts/exercice.py\", line 3, in <module>\n    with urllib.request.urlopen(\"https://api.exemple-devises.test/jour\", timeout=20) as r:\n  File \"/usr/lib/python3.12/urllib/request.py\", line 639, in http_error_default\n    raise HTTPError(req.full_url, code, msg, hdrs, fp)\nurllib.error.HTTPError: HTTP Error 503: Service Unavailable (maintenance until 06:00 UTC)\n"
+ }
+]
