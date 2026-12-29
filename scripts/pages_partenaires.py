@@ -37,13 +37,13 @@ LIGNE = {
 }
 MOTS = {
     "fr": {"retour": "‹ Retour au marché", "cta": "Acheter",
-           "note": "Prix public, TVA incluse. Vous terminez votre commande avec nous sur WhatsApp. MAKCISS CAPITAL peut recevoir une commission.",
+           "note": "Prix public, TVA incluse. Connectez-vous pour commander. MAKCISS CAPITAL peut recevoir une commission.",
            "resume": "Achetez-le sur MAKCISS CAPITAL."},
     "es": {"retour": "‹ Volver al mercado", "cta": "Comprar",
-           "note": "Precio público, IVA incluido. Terminas tu pedido con nosotros por WhatsApp. MAKCISS CAPITAL puede recibir una comisión.",
+           "note": "Precio público, IVA incluido. Inicia sesión para pedir. MAKCISS CAPITAL puede recibir una comisión.",
            "resume": "Cómpralo en MAKCISS CAPITAL."},
     "en": {"retour": "‹ Back to the market", "cta": "Buy",
-           "note": "Public price, VAT included. You complete your order with us on WhatsApp. MAKCISS CAPITAL may earn a commission.",
+           "note": "Public price, VAT included. Log in to order. MAKCISS CAPITAL may earn a commission.",
            "resume": "Buy it on MAKCISS CAPITAL."},
 }
 
@@ -70,7 +70,6 @@ def une_page(p, langue):
     prix = f"{float(p['prix']):.2f}"
     montre = "€" + prix if langue == "en" else prix.replace(".", ",") + " €"
     ligne = LIGNE[langue].get((p.get("categorie") or "").strip(), LIGNE[langue]["_"])
-    lien = p["lien"].strip()
     image = p["image"].strip()
     e = html.escape
     resume = f"{titre} — {montre}. {ligne} {m['resume']}"
@@ -82,7 +81,7 @@ def une_page(p, langue):
     corps = f"""<section class="section section-fiche">
   <div class="contenu">
     <p><a class="lien-fort" href="catalogue.html">{e(m['retour'])}</a></p>
-    <div class="fiche-publique"><div class="fiche-grille"><div class="fiche-photos"><img src="{e(image)}" alt="{e(titre)}" loading="lazy"></div><div class="fiche-info"><h1>{e(titre)}</h1><p class="fiche-prix">{e(montre)}</p><p class="fiche-description">{e(ligne)}</p><p><a class="bouton bouton-plein" href="{e(lien)}" target="_blank" rel="noopener">{e(m['cta'])}</a></p><p class="source">{e(m['note'])}</p></div></div></div>
+    <div class="fiche-publique"><div class="fiche-grille"><div class="fiche-photos"><img src="{e(image)}" alt="{e(titre)}" loading="lazy"></div><div class="fiche-info"><h1>{e(titre)}</h1><p class="fiche-prix">{e(montre)}</p><p class="fiche-description">{e(ligne)}</p><p><a class="bouton bouton-plein" href="app.html#offre/{p['id']}">{e(m['cta'])}</a></p><p class="source">{e(m['note'])}</p></div></div></div>
   </div>
 </section>"""
     h = site.page("produit.html", e(titre) + " — MAKCISS CAPITAL", e(resume), corps)

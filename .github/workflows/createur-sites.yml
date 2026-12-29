@@ -1,0 +1,80 @@
+name: Agent Créateur de sites
+
+# Chaque matin : un nouveau site d'exemple, créé par l'IA libre, déposé dans « Créations du jour ». Rien n'est public sans l'accord du fondateur.
+# Toutes les heures : les sites que le fondateur a publiés sont mis en ligne.
+on:
+  schedule:
+    - cron: "47 3 * * *"
+    - cron: "19 * * * *"
+  workflow_dispatch:
+    inputs:
+      metier: {description: "Métier précis (vide : celui du jour)", required: false, default: ""}
+  push:
+    branches: ["claude/sites-pro"]
+    paths: ["scripts/sites_pro/creer_site.py"]
+
+permissions: {contents: write}
+concurrency: {group: createur-sites, cancel-in-progress: false}
+
+jobs:
+  publier:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main}
+      - name: Mettre en ligne les sites acceptés
+        run: |
+          r=$(curl -fsS --retry 3 -X POST -H "apikey: sb_publishable_SpeotWapYAw7NnPf1fwngw_2QrM_8Ei" -H "Content-Type: application/json" -d '{}' https://enwpmycfpbuavyvihiov.supabase.co/rest/v1/rpc/agents_autorises || echo inconnu)
+          [ "$r" = "true" ] || { echo "Agents à l'arrêt"; exit 0; }
+          python3 scripts/sites_pro/publier_sites.py
+          git add -A sites data/sites.json; git diff --cached --quiet && exit 0
+          git config user.name "Agents MAKCISS"; git config user.email "agents@makcisscapital.com"
+          git commit -qm "Agent Créateur de sites : site accepté par le fondateur, mis en ligne"
+          for i in 1 2 3; do git pull --rebase -q && git push && exit 0; sleep 5; done; exit 1
+  creer:
+    if: github.event_name != 'schedule' || github.event.schedule == '47 3 * * *'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 100
+    steps:
+      - name: Arrêt d'urgence ?
+        id: marche
+        run: |
+          r=$(curl -fsS --retry 3 -X POST -H "apikey: sb_publishable_SpeotWapYAw7NnPf1fwngw_2QrM_8Ei" -H "Content-Type: application/json" -d '{}' https://enwpmycfpbuavyvihiov.supabase.co/rest/v1/rpc/agents_autorises || echo inconnu)
+          [ "$r" = "true" ] && echo "oui=1" >> "$GITHUB_OUTPUT" || true
+      - uses: actions/checkout@v4
+        if: steps.marche.outputs.oui == '1'
+      - uses: actions/cache@v4
+        if: steps.marche.outputs.oui == '1'
+        id: ia
+        with: {path: ia, key: qwen3vl-8b-q4-1}
+      - name: IA libre (Qwen3-VL 8B, Apache 2.0)
+        if: steps.marche.outputs.oui == '1' && steps.ia.outputs.cache-hit != 'true'
+        env: {GH_TOKEN: "${{ github.token }}"}
+        run: |
+          mkdir -p ia/bin && cd ia
+          U=$(gh api 'repos/ggml-org/llama.cpp/releases?per_page=15' --jq '[.[].assets[]|select(.name|test("ubuntu(-[0-9.]+)?-x64(-cpu)?\\.(tar\\.gz|zip)$|ubuntu-cpu-x64"))|.browser_download_url][0] // ""')
+          curl -fsSL --retry 4 -o l "$U"; case "$U" in *.zip) unzip -q l -d bin;; *) tar xzf l -C bin;; esac; rm -f l
+          H=https://huggingface.co/Qwen/Qwen3-VL-8B-Instruct-GGUF/resolve/main
+          curl -fsSL --retry 4 -o m.gguf $H/Qwen3VL-8B-Instruct-Q4_K_M.gguf
+          curl -fsSL --retry 4 -o v.gguf $H/mmproj-Qwen3VL-8B-Instruct-F16.gguf
+      - name: Outils
+        if: steps.marche.outputs.oui == '1'
+        run: pip install -q pillow fonttools brotli playwright && playwright install --with-deps chromium > /dev/null
+      - name: Créer le site du jour
+        if: steps.marche.outputs.oui == '1'
+        env: {METIER: "${{ inputs.metier }}", PYTHONUNBUFFERED: "1"}
+        run: |
+          S=$(find ia/bin -name llama-server | head -1); chmod +x "$S"; export LD_LIBRARY_PATH=$(dirname "$S")
+          "$S" -m ia/m.gguf --mmproj ia/v.gguf -c 8192 -np 1 -t $(nproc) --host 127.0.0.1 --port 8080 > /tmp/ia.log 2>&1 &
+          for i in $(seq 1 120); do curl -fs http://127.0.0.1:8080/health > /dev/null && break; sleep 2; done
+          J=$(TZ=Europe/Madrid date +%F); for n in 3 4 5 6 7 8 9; do CLE=$J-$n; git ls-remote --exit-code origin "refs/heads/claude/atelier-$CLE" > /dev/null || break; done
+          echo "CLE=$CLE" >> "$GITHUB_ENV"
+          python scripts/sites_pro/creer_site.py "creations/$CLE" ${METIER:+"$METIER"} || { tail -20 /tmp/ia.log; exit 1; }
+      - name: Déposer pour le fondateur
+        if: steps.marche.outputs.oui == '1'
+        run: |
+          git config user.name "Agent Créateur de sites"; git config user.email "agents@makcisscapital.com"
+          git checkout -q --orphan depot; git rm -rfq --cached .; git add -f "creations/$CLE"; git commit -qm "Site du jour à valider : $CLE"
+          git push origin "HEAD:refs/heads/claude/atelier-$CLE"

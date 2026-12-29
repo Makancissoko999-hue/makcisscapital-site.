@@ -208,6 +208,7 @@ def page(fichier, titre, description, corps):
           <li><a href="materiel.html">Trouver un acheteur</a></li>
           <li><a href="je-cherche.html">Je cherche un produit</a></li>
           <li><a href="vu-en-video.html">Vu en vidéo</a></li>
+          <li><a href="services.html">Vidéos, affiches et sites</a></li>
           <li><a href="video-pro.html">Une vidéo pour votre commerce</a></li>
           <li><a href="radar-vip.html">Radar des achats publics</a></li>
           <li><a href="app.html">Espace membres</a></li>
@@ -240,7 +241,7 @@ def page(fichier, titre, description, corps):
     </div>
   </div>
 </footer>
-{'<script src="' + A("config.js") + '" defer></script><script src="assets/vendor/supabase-2.120.1.js" defer></script><script src="' + A("exemples.js") + '" defer></script>' if fichier in ("catalogue.html", "index.html", "partenaires.html", "produit.html", "reservation.html", "boutique.html", "tv.html", "vendre.html", "desinscription.html", "materiel.html", "outils.html", "accord.html", "je-cherche.html", "video-pro.html", "radar-vip.html", "dette.html", "rendez-vous.html", "vu-en-video.html") else ""}
+{'<script src="' + A("config.js") + '" defer></script><script src="assets/vendor/supabase-2.120.1.js" defer></script><script src="' + A("exemples.js") + '" defer></script>' if fichier in ("catalogue.html", "index.html", "partenaires.html", "produit.html", "reservation.html", "boutique.html", "tv.html", "vendre.html", "desinscription.html", "materiel.html", "outils.html", "accord.html", "je-cherche.html", "video-pro.html", "services.html", "radar-vip.html", "dette.html", "rendez-vous.html", "vu-en-video.html") else ""}
 {'<script src="' + A("rayons.js") + '" defer></script>' if fichier in ("catalogue.html", "index.html", "vu-en-video.html") else ""}
 <script src="{A("apparence.js")}" defer></script>
 <script src="{A("langues.js")}" defer></script>
@@ -769,6 +770,34 @@ f"""<section class="vt-tete"><div class="contenu">
 </div></section>""")
 
 
+# ---------- Nos services : tout ce que l'atelier crée pour un commerce, au même endroit ----------
+PAGES["services.html"] = ("Vidéos, affiches et sites pour votre commerce — MAKCISS CAPITAL",
+"Une vidéo à 29 €, une affiche à 15 €, un site ou une automatisation sur devis. Vous envoyez vos photos, nous créons. En français, espagnol et anglais.",
+"""<section class="tete-page"><div class="contenu"><h1>Nous créons, vous vendez</h1><p>Envoyez vos photos. Vous recevez une vidéo, une affiche ou un site prêt à servir.</p></div></section>
+<section class="section"><div class="contenu sv-liste">
+  <article class="sv"><img src="assets/services/video.jpg" alt="Une vidéo de restaurant dans un téléphone" width="900" height="900"><div><h2>Vidéo publicitaire</h2><p class="vp-prix">29 €</p><p>Verticale, 15 à 20 secondes, avec voix et musique. Pour TikTok, Instagram et Facebook.</p><ul class="vp-inclus"><li>En français, espagnol ou anglais.</li><li>Il faut 3 à 6 photos.</li><li>Une correction comprise.</li></ul><a class="bouton bouton-plein" href="video-pro.html?offre=une#express">Commander ma vidéo</a></div></article>
+  <article class="sv"><img src="assets/services/affiche.jpg" alt="Une affiche de restaurant avec le plat et le prix" width="900" height="900" loading="lazy"><div><h2>Affiche A4</h2><p class="vp-prix">15 €</p><p>Prête à imprimer pour votre vitrine, et à publier sur vos réseaux.</p><ul class="vp-inclus"><li>Une seule photo suffit.</li><li>Votre prix et votre adresse bien lisibles.</li><li>Une correction comprise.</li></ul><a class="bouton bouton-plein" href="video-pro.html?offre=affiche#express">Commander mon affiche</a></div></article>
+  <article class="sv"><img src="assets/services/site.jpg" alt="Deux exemples de sites, sur ordinateur et sur téléphone" width="900" height="900" loading="lazy"><div><h2>Site complet</h2><p class="vp-prix">Sur devis</p><p>Vos services, vos prix, vos horaires et un bouton pour vous écrire. Sur téléphone et sur ordinateur.</p><ul class="vp-inclus"><li>Pour restaurants, artisans, salons, services et boutiques.</li><li>En une ou plusieurs langues.</li><li>Le prix est clair avant de commencer.</li></ul><a class="bouton bouton-plein" href="#projet" data-projet="site">Demander un devis</a></div></article>
+  <article class="sv"><img src="assets/services/rendez-vous.jpg" alt="Une page de rendez-vous sur un téléphone" width="900" height="900" loading="lazy"><div><h2>Automatisation</h2><p class="vp-prix">Sur devis</p><p>Un travail que vous refaites chaque jour peut se faire tout seul. Dites-nous lequel.</p><ul class="vp-inclus"><li>Rendez-vous en ligne : prêt tout de suite, 9 € par mois. <a href="rendez-vous.html">Voir</a></li><li>Messages, rappels, factures : nous étudions votre demande.</li><li>Vous gardez vos comptes et vos mots de passe.</li></ul><a class="bouton bouton-plein" href="#projet" data-projet="automatisation">Expliquer mon besoin</a></div></article>
+</div></section>
+<section class="section section-claire" id="sites" hidden><div class="contenu"><h2>Des sites à essayer</h2><p>Ouvrez ces exemples et essayez-les. Les commerces sont imaginaires.</p><div class="vp-sites" id="sites-liste"></div></div></section>
+<section class="section" id="projet"><div class="contenu etroit"><h2>Votre projet</h2><p>Répondez à ces questions. Vous recevez un prix et un délai avant de décider.</p>
+  <form class="outil materiel-form" id="projet-form">
+    <label>Que voulez-vous ?<select name="offre"><option value="site">Un site complet</option><option value="automatisation">Une automatisation</option></select></label>
+    <div class="sv-pour" data-pour="site"><label>Votre métier<input data-q="Métier" required maxlength="80"></label><label>Que doit pouvoir faire le visiteur ?<select data-q="But du site"><option value="Écrire ou appeler">M’écrire ou m’appeler</option><option value="Réserver">Réserver</option><option value="Voir la carte ou les prix">Voir ma carte ou mes prix</option><option value="Acheter">Acheter</option></select></label><label>Langues du site<input data-q="Langues" maxlength="80" placeholder="Français, espagnol"></label><label>Vos services et vos prix<textarea data-q="Services et prix" rows="4" required maxlength="700"></textarea></label></div>
+    <div class="sv-pour" data-pour="automatisation"><label>Quel travail voulez-vous automatiser ?<select data-q="Travail"><option value="Répondre aux messages">Répondre aux messages</option><option value="Prendre des rendez-vous">Prendre des rendez-vous</option><option value="Envoyer des rappels">Envoyer des rappels</option><option value="Devis et factures">Faire des devis et des factures</option><option value="Publier sur les réseaux">Publier sur mes réseaux</option><option value="Autre">Autre</option></select></label><label>Comment le faites-vous aujourd’hui ?<textarea data-q="Aujourd'hui" rows="4" required maxlength="600"></textarea></label><label>Avec quels outils ?<input data-q="Outils" required maxlength="160" placeholder="WhatsApp, Gmail, Excel"></label><label>Combien de fois par semaine ?<input data-q="Par semaine" type="number" min="1" max="100000" inputmode="numeric"></label><p class="source">N’écrivez jamais un mot de passe ici. Nous n’en demandons pas.</p></div>
+    <label>Un lien pour vous connaître (facultatif)<input name="lien" type="url" maxlength="500" placeholder="https://"></label>
+    <div class="materiel-deux"><label>Votre commerce<input name="commerce" required minlength="2" maxlength="120" autocomplete="organization"></label><label>Votre pays<input name="pays" required minlength="2" maxlength="60" autocomplete="country-name"></label></div>
+    <label>Votre nom<input name="nom" required minlength="2" maxlength="80" autocomplete="name"></label>
+    <label>Téléphone (WhatsApp)<input name="telephone" type="tel" maxlength="30" autocomplete="tel"></label><label>Ou email<input name="email" type="email" maxlength="160" autocomplete="email"></label>
+    <label class="materiel-case"><input name="accord" type="checkbox" required><span>MAKCISS peut me répondre.</span></label>
+    <label class="materiel-piege" aria-hidden="true">Site<input name="site" tabindex="-1" autocomplete="off"></label>
+    <button class="bouton bouton-plein" type="submit">Demander mon devis</button><p id="projet-message" role="alert"></p>
+    <p class="source">Gratuit et sans engagement. <a href="confidentialite.html">Confidentialité</a></p>
+  </form></div></section>
+<section class="section section-claire"><div class="contenu etroit"><h2>Comment commander</h2><ol class="sv-etapes"><li>Vous envoyez vos photos et vos mots.</li><li>Vous voyez le prix et le contrat, puis vous payez.</li><li>L’atelier crée, contrôle et vous prévient par email.</li></ol><p class="meta">Les textes, les voix et certaines images d’exemple sont créés avec l’IA. Nous ne promettons ni vues ni ventes.</p></div></section>""")
+
+
 # ---------- Service vidéo payant : commande, devis, contrat et livraison sur la même page (le jeton du client reste après le #) ----------
 OFFRES_VIDEO = (("une", "1 vidéo", "29 €", "Un produit ou un service, une langue."), ("trois", "1 vidéo en 3 langues", "59 €", "Français, espagnol et anglais."), ("cinq", "5 vidéos", "119 €", "Cinq produits, une langue."), ("mois", "4 vidéos par mois", "89 €", "Pour un mois. Rien n’est renouvelé sans votre accord."), ("montage", "Montage de vos images", "Sur devis", "Vous avez filmé, nous montons."))
 PAGES["video-pro.html"] = ("Une vidéo pour votre commerce — MAKCISS CAPITAL",
@@ -825,6 +854,9 @@ f"""<div id="video-suivi" hidden></div><div id="video-vente">
     <p id="video-message" role="alert"></p>
     <p class="source">Gratuit et sans engagement. <a href="confidentialite.html">Confidentialité</a></p>
   </form></div></section>
+<section class="section" id="sites" hidden><div class="contenu"><h2>Un site complet pour votre commerce</h2><p>Ouvrez ces exemples et essayez-les. Les commerces sont imaginaires.</p>
+  <div class="vp-sites" id="sites-liste"></div>
+  <div class="boutons"><a class="bouton bouton-plein" href="services.html#projet">Demander un devis pour mon site</a></div></div></section>
 <section class="section section-claire"><div class="contenu etroit"><h2>Nous sommes aussi sur Fiverr</h2><p>Affiches, vidéos et sites pour les commerces. Une commande passée sur Fiverr se suit et se paie sur Fiverr.</p><div class="boutons"><a class="bouton bouton-ligne-sombre" href="https://www.fiverr.com/mak609" target="_blank" rel="noopener">Voir notre profil Fiverr</a></div></div></section></div>""")
 
 

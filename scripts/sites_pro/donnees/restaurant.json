@@ -1,0 +1,262 @@
+{
+ "modele": "restaurant",
+ "exemple": true,
+ "nom": "Casa Marea",
+ "langues": [
+  "es",
+  "fr"
+ ],
+ "tel": "600 000 000",
+ "whatsapp": "",
+ "plan": "https://www.google.com/maps/search/?api=1&query=Jerez+de+la+Frontera",
+ "fuseau": "Europe/Madrid",
+ "horaires": [
+  [],
+  [
+   "13:00-16:30"
+  ],
+  [
+   "13:00-16:30"
+  ],
+  [
+   "13:00-16:30",
+   "20:00-23:30"
+  ],
+  [
+   "13:00-16:30",
+   "20:00-23:30"
+  ],
+  [
+   "13:00-17:00",
+   "20:00-23:30"
+  ],
+  [
+   "13:00-17:00"
+  ]
+ ],
+ "photos": {
+  "plat": {
+   "fichier": "arroz.jpg",
+   "coupe": [
+    145,
+    1016,
+    1385,
+    2256
+   ],
+   "rond": true
+  },
+  "bois": {
+   "fichier": "arroz.jpg",
+   "coupe": [
+    212,
+    0,
+    960,
+    900
+   ],
+   "large": 1200
+  },
+  "detail": {
+   "fichier": "arroz.jpg",
+   "coupe": [
+    620,
+    1180,
+    1390,
+    2060
+   ],
+   "large": 1100
+  },
+  "partage": {
+   "fichier": "arroz.jpg",
+   "coupe": [
+    0,
+    1000,
+    1536,
+    1806
+   ],
+   "large": 1200
+  }
+ },
+ "textes": {
+  "es": {
+   "title": "Casa Marea, arroces de costa",
+   "titre": "El arroz se come en el centro de la mesa",
+   "accroche": "Arroces de marisco hechos al momento, para compartir de la misma paella.",
+   "alt_plat": "Paella de marisco con gambas, mejillones y limón",
+   "alt_detail": "Gambas y mejillones sobre el arroz",
+   "note_carte": "Los arroces son para dos personas o más y tardan 25 minutos. El precio es por persona. Si tienes alergias, dínoslo al pedir.",
+   "carte": [
+    {
+     "nom": "Para empezar",
+     "plats": [
+      [
+       "Mejillones al vapor",
+       "Con laurel y limón",
+       "9 €"
+      ],
+      [
+       "Tomate de temporada",
+       "Aceite de oliva y sal",
+       "7 €"
+      ],
+      [
+       "Croquetas de gamba",
+       "Seis unidades",
+       "10 €"
+      ]
+     ]
+    },
+    {
+     "nom": "Arroces",
+     "plats": [
+      [
+       "Arroz de marisco",
+       "Gambas, mejillones y limón a la brasa",
+       "18,50 €"
+      ],
+      [
+       "Arroz negro",
+       "Sepia y alioli",
+       "17 €"
+      ],
+      [
+       "Arroz de verduras",
+       "Alcachofa, pimiento y judía verde",
+       "15 €"
+      ]
+     ]
+    },
+    {
+     "nom": "De la plancha",
+     "plats": [
+      [
+       "Gambas a la sal",
+       "Doce piezas",
+       "16 €"
+      ],
+      [
+       "Sepia entera",
+       "Con ajo y perejil",
+       "14 €"
+      ]
+     ]
+    },
+    {
+     "nom": "Postres",
+     "plats": [
+      [
+       "Tarta de limón",
+       "Hecha en casa",
+       "6 €"
+      ],
+      [
+       "Naranja con canela",
+       "",
+       "5 €"
+      ]
+     ]
+    }
+   ],
+   "maison": [
+    "Una paella, varias cucharas",
+    "Traemos la paella a la mesa tal como sale del fuego. Cada uno come de su lado, y el limón se exprime al final.",
+    "El arroz no espera: por eso empezamos a cocinarlo cuando os sentáis."
+   ],
+   "adresse": [
+    "Paseo del Ejemplo, 12",
+    "11400 Jerez de la Frontera"
+   ],
+   "pied": "Paseo del Ejemplo, 12"
+  },
+  "fr": {
+   "title": "Casa Marea, riz de la côte",
+   "titre": "Le riz se mange au centre de la table",
+   "accroche": "Riz aux fruits de mer faits à la commande, à partager dans la même poêle.",
+   "alt_plat": "Paella aux crevettes, moules et citron",
+   "alt_detail": "Crevettes et moules sur le riz",
+   "note_carte": "Les riz sont pour deux personnes ou plus et demandent 25 minutes. Le prix est par personne. En cas d’allergie, dites-le à la commande.",
+   "carte": [
+    {
+     "nom": "Pour commencer",
+     "plats": [
+      [
+       "Moules à la vapeur",
+       "Laurier et citron",
+       "9 €"
+      ],
+      [
+       "Tomate de saison",
+       "Huile d’olive et sel",
+       "7 €"
+      ],
+      [
+       "Croquettes de crevettes",
+       "Six pièces",
+       "10 €"
+      ]
+     ]
+    },
+    {
+     "nom": "Les riz",
+     "plats": [
+      [
+       "Riz aux fruits de mer",
+       "Crevettes, moules et citron grillé",
+       "18,50 €"
+      ],
+      [
+       "Riz noir",
+       "Seiche et aïoli",
+       "17 €"
+      ],
+      [
+       "Riz aux légumes",
+       "Artichaut, poivron et haricot vert",
+       "15 €"
+      ]
+     ]
+    },
+    {
+     "nom": "À la plancha",
+     "plats": [
+      [
+       "Crevettes au sel",
+       "Douze pièces",
+       "16 €"
+      ],
+      [
+       "Seiche entière",
+       "Ail et persil",
+       "14 €"
+      ]
+     ]
+    },
+    {
+     "nom": "Desserts",
+     "plats": [
+      [
+       "Tarte au citron",
+       "Faite maison",
+       "6 €"
+      ],
+      [
+       "Orange à la cannelle",
+       "",
+       "5 €"
+      ]
+     ]
+    }
+   ],
+   "maison": [
+    "Une poêle, plusieurs cuillères",
+    "Nous apportons la paella à table comme elle sort du feu. Chacun mange de son côté, et le citron se presse à la fin.",
+    "Le riz n’attend pas : nous commençons à le cuire quand vous êtes assis."
+   ],
+   "adresse": [
+    "Paseo del Ejemplo, 12",
+    "11400 Jerez de la Frontera"
+   ],
+   "pied": "Paseo del Ejemplo, 12"
+  }
+ },
+ "url": "https://makcisscapital.com/sites/restaurant/"
+}

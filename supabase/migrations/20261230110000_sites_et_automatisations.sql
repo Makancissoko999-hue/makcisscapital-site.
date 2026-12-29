@@ -1,0 +1,17 @@
+-- Un site complet et une automatisation passent par la même chaîne que les vidéos : demande, alerte au fondateur, devis, contrat accepté, paiement, livraison.
+alter table public.commandes_video drop constraint commandes_video_offre_check, add constraint commandes_video_offre_check check (offre in ('une','trois','cinq','montage','mois','affiche','site','automatisation'));
+do $do$ declare d text := pg_get_functiondef('public.video_demander(jsonb)'::regprocedure); begin
+  if position('''automatisation''' in d) = 0 then
+    d := replace(d, 'in (''une'',''trois'',''cinq'',''montage'',''mois'') then', 'in (''une'',''trois'',''cinq'',''montage'',''mois'',''site'',''automatisation'') then');
+    d := replace(d, '''Commande de vidéo : ''', 'case p->>''offre'' when ''automatisation'' then ''Client pour une automatisation : '' when ''site'' then ''Client pour un site : '' else ''Commande de vidéo : '' end');
+    if position('''automatisation''' in d) = 0 then raise exception 'video_demander a changé : à relire'; end if; execute d;
+  end if; end $do$;
+create or replace function public.video_contrat_final(c commandes_video) returns text language sql immutable set search_path to 'public' as $f$
+  select case when c.offre = 'affiche' then regexp_replace(video_contrat(c), '7\. [^\n]*', case c.langue when 'es' then '7. Tu cartel. Después del pago puedes imprimirlo y publicarlo donde quieras, sin límite de tiempo.' when 'en' then '7. Your poster. After payment you can print and publish it anywhere, with no time limit.' else '7. Votre affiche. Après le paiement, vous pouvez l’imprimer et la publier partout, sans limite de temps.' end)
+    when c.offre in ('site','automatisation') then regexp_replace(regexp_replace(video_contrat(c), '1\. [^\n]*', case c.langue
+        when 'es' then '1. Trabajo. MAKCISS CAPITAL crea para ' || c.commerce || ': ' || case c.offre when 'site' then 'una web completa' else 'una automatización' end when 'en' then '1. Work. MAKCISS CAPITAL creates for ' || c.commerce || ': ' || case c.offre when 'site' then 'a complete website' else 'an automation' end
+        else '1. Travail. MAKCISS CAPITAL crée pour ' || c.commerce || ' : ' || case c.offre when 'site' then 'un site complet' else 'une automatisation' end end || replace(coalesce('. ' || c.precisions, '.'), '\', '')),
+      '7\. [^\n]*', case c.langue when 'es' then '7. Tus cuentas. Conservas tus cuentas y contraseñas; no te las pedimos. Después del pago, el trabajo entregado es para tu negocio, sin límite de tiempo.' when 'en' then '7. Your accounts. You keep your accounts and passwords; we do not ask for them. After payment, the delivered work is yours to use for your business, with no time limit.' else '7. Vos comptes. Vous gardez vos comptes et vos mots de passe ; nous ne les demandons pas. Après le paiement, le travail livré sert à votre commerce, sans limite de temps.' end)
+    else video_contrat(c) end $f$;
+do $do$ declare d text := pg_get_functiondef('public.video_decider(bigint,text,jsonb)'::regprocedure); begin
+  if position('video_contrat_final(c)' in d) = 0 then d := replace(d, 'contrat = video_contrat(c)', 'contrat = video_contrat_final(c)'); d := replace(d, 'Mettez le lien de la vidéo (https://…)', 'Mettez le lien du travail fini (https://…)'); if position('video_contrat_final(c)' in d) = 0 then raise exception 'video_decider a changé : à relire'; end if; execute d; end if; end $do$;

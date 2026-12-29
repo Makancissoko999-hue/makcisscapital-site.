@@ -1,14 +1,36 @@
 name: Atelier clients
 
-# Toutes les 15 minutes, jour et nuit : une commande PAYÉE est fabriquée, contrôlée et livrée sans personne.
+# Jour et nuit : une commande PAYÉE est fabriquée, contrôlée et livrée sans personne.
 # Le journal est public : aucune donnée de client n'y est écrite, aucun fichier de client n'entre dans le dépôt.
 on:
   schedule:
     - cron: "6,21,36,51 * * * *"
+  # GitHub fait partir les minuteries avec des heures de retard (vu le 29/12/2026). Alors chaque agent qui finit réveille celui-ci.
+  workflow_run:
+    types: [completed]
+    workflows:
+      - "Agent Affiliation (catalogues officiels)"
+      - "Agents (Actualités, Radar Monde, Devises)"
+      - "Agent Annonces (vidéos FR ES EN)"
+      - "Agent Annonceur affiliés (textes de pub IA)"
+      - "Cerveau des agents (IA libre)"
+      - "Agent Créateur de sites"
+      - "Grand Cerveau (mémoire et idées, IA libre)"
+      - "École des agents"
+      - "Modifications de Mon IA"
+      - "Agent Pages Partenaires (une page par produit LR)"
+      - "Agent Pages (une page par produit)"
+      - "Agent Radar"
+      - "Agent Rangement (images et vidéos inutiles)"
+      - "Agent Tri des appels (IA libre)"
+      - "Usine à vidéos (IA)"
+      - "Agent Vidéos TikTok Shop (prêtes à filmer)"
+      - "Essais vidéos TikTok"
   workflow_dispatch:
 
 permissions:
   contents: read
+  actions: write
   id-token: write
 
 concurrency:
@@ -56,3 +78,8 @@ jobs:
         if: always() && steps.prise.outputs.travail == '1'
         env: {CODE: "${{ steps.fabrique.outputs.code }}"}
         run: node scripts/atelier_clients.mjs livrer
+      # Une autre commande attend peut-être : on repasse tout de suite, sans attendre la minuterie.
+      - name: Repasser
+        if: success() && steps.prise.outputs.travail == '1'
+        env: {GH_TOKEN: "${{ github.token }}"}
+        run: gh workflow run atelier-clients.yml --repo "$GITHUB_REPOSITORY" --ref main
