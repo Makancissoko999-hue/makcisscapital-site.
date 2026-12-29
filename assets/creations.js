@@ -17,9 +17,10 @@
   function liste(sb) {
     var publiees = sb ? Promise.resolve(sb.rpc('creations_publiques')).then(function (r) { return (r && r.data) || []; }, function () { return []; }) : Promise.resolve([]);
     return Promise.all([lire('data/creations.json'), lire('data/sites.json'), publiees]).then(function (R) {
-      var l = L(), sites = R[1].filter(function (x) { return /^[\d-]+$/.test(x.cle); }).map(function (x) { return {genre: 'site', titre: x.nom, image: 'sites/' + x.cle + '/vue.jpg', essai: 'sites/' + x.cle + '/' + (l === 'es' ? 'index' : 'fr') + '.html'}; });
-      var pub = R[2].filter(function (x) { return x.genre === 'video' || x.genre === 'affiche'; }).map(function (x) { return {genre: x.genre, titre: x.titre, image: x.apercu, video: x.genre === 'video' ? x.fichier : null, grand: x.fichier, prix: x.genre === 'video' ? 29 : 15}; });
-      var fixes = R[0].map(function (x) { return Object.assign({}, x, {video: x.video && x.video.replace('{l}', l), image: x.image.replace('{l}', l)}); });
+      var l = L(), sites = R[1].filter(function (x) { return /^[\d-]+$/.test(x.cle); }).map(function (x) { return {genre: 'site', titre: (window.MakLangue && window.MakLangue.t(x.nom)) || x.nom, image: 'sites/' + x.cle + '/vue.jpg', essai: 'sites/' + x.cle + '/' + (l === 'es' ? 'index' : l) + '.html'}; });
+      var dire = function (x) { return (window.MakLangue && window.MakLangue.t(x)) || x; };
+      var pub = R[2].filter(function (x) { return x.genre === 'video' || x.genre === 'affiche'; }).map(function (x) { return {genre: x.genre, titre: dire(x.titre), image: x.apercu, video: x.genre === 'video' ? x.fichier : null, grand: x.fichier, prix: x.genre === 'video' ? 29 : 15}; });
+      var fixes = R[0].map(function (x) { return Object.assign({}, x, {titre: dire(x.titre), video: x.video && x.video.replace('{l}', l), image: x.image.replace('{l}', l)}); });
       // On mélange les genres : une vidéo, un site, une affiche…
       var tas = {}, tout = pub.concat(fixes, sites), file = []; tout.forEach(function (x) { (tas[x.genre] = tas[x.genre] || []).push(x); });
       while (file.length < tout.length) ['video', 'site', 'affiche'].forEach(function (g) { if (tas[g] && tas[g].length) file.push(tas[g].shift()); });

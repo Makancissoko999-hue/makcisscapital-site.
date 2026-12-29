@@ -4,7 +4,8 @@
  "nom": "Casa Clara",
  "langues": [
   "es",
-  "fr"
+  "fr",
+  "en"
  ],
  "tel": "600 000 000",
  "whatsapp": "",
@@ -208,6 +209,80 @@
     [
      "Puis-je changer de jour ?",
      "Oui, en prévenant la veille."
+    ]
+   ],
+   "pied": "Jerez de la Frontera"
+  },
+  "en": {
+   "title": "Casa Clara, home cleaning",
+   "titre": "Wipe the glass. We do the rest.",
+   "accroche": "We clean your home on a fixed day, with a clear price before we start and the same person every time.",
+   "alt": "Clean living room with a green sofa and light from the window",
+   "zone": "Jerez and nearby",
+   "offres": [
+    {
+     "nom": "Regular cleaning",
+     "des": "from 36 €",
+     "compris": [
+      "Dust and surfaces",
+      "Floors",
+      "Kitchen exteriors",
+      "Full bathrooms"
+     ]
+    },
+    {
+     "nom": "Deep cleaning",
+     "des": "from 75 €",
+     "compris": [
+      "All regular cleaning",
+      "Inside oven and fridge",
+      "Tiles and grout",
+      "Doors and skirting boards"
+     ]
+    },
+    {
+     "nom": "After building work",
+     "des": "from 110 €",
+     "compris": [
+      "Building dust",
+      "Windows and frames",
+      "Paint marks",
+      "Floors in depth"
+     ]
+    }
+   ],
+   "rythmes": [
+    "Every week",
+    "Every two weeks",
+    "Just once"
+   ],
+   "note_prix": "This is an estimate. We confirm the price with you before we start.",
+   "etapes": [
+    [
+     "You work out the price",
+     "Choose the type of cleaning and the size, then send it."
+    ],
+    [
+     "We confirm the day",
+     "You get the date, the time and the final price."
+    ],
+    [
+     "We clean",
+     "We bring the products. You pay when everything is right."
+    ]
+   ],
+   "questions": [
+    [
+     "Do I have to be at home?",
+     "No. You can leave us the key, and we agree together how to return it."
+    ],
+    [
+     "Do you bring the products?",
+     "Yes. If you prefer your own, tell us when you book."
+    ],
+    [
+     "Can I change the day?",
+     "Yes, just tell us the day before."
     ]
    ],
    "pied": "Jerez de la Frontera"

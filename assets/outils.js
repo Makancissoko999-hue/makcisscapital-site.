@@ -138,7 +138,7 @@
     if (!o.moi) {
       f.onsubmit = function (e) { e.preventDefault(); if (m.champ.value.trim().length < 3) return; o.sb.rpc('combien_acheteurs', {p_texte: m.champ.value.trim()}).then(function (r) { l.textContent = ''; if (r.error) { msg.textContent = 'Recherche impossible. Réessayez.'; return; } ajoute(l, el('p', 'ou-grand', r.data.nb + (r.data.nb > 1 ? ' achats ouverts' : ' achat ouvert')), el('p', 'ou-note', (r.data.pays || []).map(nomPays).join(' · '))); inviter(l, 'Avec un compte gratuit, vous êtes prévenu à chaque nouvel achat.'); }); }; return;
     }
-    function charger() { o.sb.rpc('mes_opportunites').then(function (r) { l.textContent = ''; if (r.error) { msg.textContent = r.error.message; return; } var a = r.data.alertes;
+    function charger() { o.sb.rpc('mes_opportunites').then(function (r) { l.textContent = ''; if (r.error || !r.data) { msg.textContent = r.error ? r.error.message : 'Recherche impossible. Réessayez.'; return; } var a = r.data.alertes || [];
       l.appendChild(el('p', 'ou-note', a.length + ' / ' + r.data.limite + ' produits suivis. L’agent regarde les nouveaux achats toutes les 30 minutes et vous prévient.'));
       a.forEach(function (x) { var c = el('details', 'ou-alerte'), s = el('summary'), st = bouton('Ne plus suivre', 'croix'); c.open = a.length === 1; ajoute(s, el('strong', null, x.mot), el('span', null, x.achats.length + (x.achats.length > 1 ? ' achats ouverts' : ' achat ouvert'))); c.appendChild(s);
         x.achats.forEach(function (h) { var r2 = el('article', 'ou-achat'), t = el('a', null, h.titre), act = el('div', 'ou-actes'); t.href = /^https?:/.test(h.lien || '') ? h.lien : '#'; t.target = '_blank'; t.rel = 'noopener'; var fin = h.fin ? Math.ceil((new Date(h.fin) - Date.now()) / 864e5) : null;

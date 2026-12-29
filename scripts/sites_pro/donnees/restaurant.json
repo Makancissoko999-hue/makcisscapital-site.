@@ -4,7 +4,8 @@
  "nom": "Casa Marea",
  "langues": [
   "es",
-  "fr"
+  "fr",
+  "en"
  ],
  "tel": "600 000 000",
  "whatsapp": "",
@@ -250,6 +251,96 @@
     "Une poêle, plusieurs cuillères",
     "Nous apportons la paella à table comme elle sort du feu. Chacun mange de son côté, et le citron se presse à la fin.",
     "Le riz n’attend pas : nous commençons à le cuire quand vous êtes assis."
+   ],
+   "adresse": [
+    "Paseo del Ejemplo, 12",
+    "11400 Jerez de la Frontera"
+   ],
+   "pied": "Paseo del Ejemplo, 12"
+  },
+  "en": {
+   "title": "Casa Marea, rice from the coast",
+   "titre": "Rice is eaten from the middle of the table",
+   "accroche": "Seafood rice cooked to order, to share from the same pan.",
+   "alt_plat": "Seafood paella with prawns, mussels and lemon",
+   "alt_detail": "Prawns and mussels on the rice",
+   "note_carte": "Rice dishes are for two or more and take 25 minutes. Prices are per person. If you have an allergy, tell us when you order.",
+   "carte": [
+    {
+     "nom": "To start",
+     "plats": [
+      [
+       "Steamed mussels",
+       "Bay leaf and lemon",
+       "9 €"
+      ],
+      [
+       "Seasonal tomato",
+       "Olive oil and salt",
+       "7 €"
+      ],
+      [
+       "Prawn croquettes",
+       "Six pieces",
+       "10 €"
+      ]
+     ]
+    },
+    {
+     "nom": "Rice",
+     "plats": [
+      [
+       "Seafood rice",
+       "Prawns, mussels and grilled lemon",
+       "18,50 €"
+      ],
+      [
+       "Black rice",
+       "Cuttlefish and aioli",
+       "17 €"
+      ],
+      [
+       "Vegetable rice",
+       "Artichoke, pepper and green beans",
+       "15 €"
+      ]
+     ]
+    },
+    {
+     "nom": "From the grill",
+     "plats": [
+      [
+       "Salt prawns",
+       "Twelve pieces",
+       "16 €"
+      ],
+      [
+       "Whole cuttlefish",
+       "Garlic and parsley",
+       "14 €"
+      ]
+     ]
+    },
+    {
+     "nom": "Desserts",
+     "plats": [
+      [
+       "Lemon tart",
+       "Homemade",
+       "6 €"
+      ],
+      [
+       "Orange with cinnamon",
+       "",
+       "5 €"
+      ]
+     ]
+    }
+   ],
+   "maison": [
+    "One pan, many spoons",
+    "We bring the paella to the table as it leaves the fire. Everyone eats from their own side, and the lemon is squeezed at the end.",
+    "Rice does not wait: we start cooking it once you are seated."
    ],
    "adresse": [
     "Paseo del Ejemplo, 12",

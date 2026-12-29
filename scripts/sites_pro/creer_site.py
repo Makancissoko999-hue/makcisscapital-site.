@@ -23,8 +23,11 @@ METIERS = [
  ("plombier", "fontanería", "Fontanería Cauce", "bathroom modern interior", "faucet water", "mer", "franche", "large"), ("couture et retouches", "costura y arreglos", "Taller Hilván", "sewing machine workshop", "thread fabric", "prune", "douce", "cote"),
  ("vélos et réparation", "bicicletas y reparación", "Ciclos Radio", "bicycle shop workshop", "bicycle wheel", "pin", "franche", "plein"), ("cours particuliers", "clases particulares", "Aula Doce", "classroom desk books", "notebook pencil desk", "encre", "ronde", "large"),
 ]
+# Les mêmes métiers en anglais : chaque site existe en espagnol, en français et en anglais
+METIERS_EN = ["hair salon", "car garage", "café", "bakery", "building and renovation", "florist", "gym", "electrician", "tapas bar", "gardener", "phone repair", "carpentry", "photographer", "house painting", "holiday rental", "pizzeria", "plumber", "sewing and alterations", "bikes and repairs", "private lessons"]
+assert len(METIERS_EN) == len(METIERS); EN = {m[0]: x for m, x in zip(METIERS, METIERS_EN)}
 HORAIRES = [["09:30-14:00", "17:00-20:30"]] * 5 + [["10:00-14:00"], []]
-INTERDIT = re.compile(r"(n[°ºo]\s*1\b|numéro un|número uno|meilleur|mejor(es)?\b|leader|líder|garanti|garantiz|100 ?%|\d+ ?%|ans d.expérience|años de experiencia|clients satisfaits|clientes satisfechos|depuis (19|20)\d\d|desde (19|20)\d\d|certifi|récompens|premiad|★|⭐|24 ?h|!)", re.I)
+INTERDIT = re.compile(r"(n[°ºo]\s*1\b|numéro un|número uno|meilleur|mejor(es)?\b|leader|líder|garanti|garantiz|guarantee|number one|\bbest\b|years of experience|happy customers|since (19|20)\d\d|award|100 ?%|\d+ ?%|ans d.expérience|años de experiencia|clients satisfaits|clientes satisfechos|depuis (19|20)\d\d|desde (19|20)\d\d|certifi|récompens|premiad|★|⭐|24 ?h|!)", re.I)
 
 
 def penser(systeme, contenu, schema, maxi=1800):
@@ -50,8 +53,12 @@ def textes(fr, es, nom):
     else: raise SystemExit("REFUSÉ : les textes ne passent pas le contrôle")
     for essai in range(3):
         f = penser("Tu traduis de l'espagnol vers un français simple et naturel, avec les accents. Vouvoie toujours (vous, votre), jamais « tu ». Garde le sens exact, les mêmes services dans le même ordre et les mêmes prix. N'ajoute rien.", json.dumps(t, ensure_ascii=False), SCHEMA)
-        if not controle(f) and not re.search(r"\b(tu|ton|ta|tes|toi)\b", json.dumps(f, ensure_ascii=False), re.I) and [s["euros"] for s in f["services"]] == [s["euros"] for s in t["services"]]: return t, f
-    raise SystemExit("REFUSÉ : la traduction ne passe pas le contrôle")
+        if not controle(f) and not re.search(r"\b(tu|ton|ta|tes|toi)\b", json.dumps(f, ensure_ascii=False), re.I) and [s["euros"] for s in f["services"]] == [s["euros"] for s in t["services"]]: break
+    else: raise SystemExit("REFUSÉ : la traduction ne passe pas le contrôle")
+    for essai in range(4):
+        a = penser("You translate from Spanish into simple, natural British English. Keep the exact meaning, the same services in the same order and the same prices. Add nothing.", json.dumps(t, ensure_ascii=False), SCHEMA)
+        if not controle(a) and [s["euros"] for s in a["services"]] == [s["euros"] for s in t["services"]]: return t, f, a
+    raise SystemExit("REFUSÉ : la traduction anglaise ne passe pas le contrôle")
 
 
 def controle(t):
@@ -136,7 +143,7 @@ if __name__ == "__main__":
     choisis = [m for m in METIERS if len(sys.argv) > 2 and m[0] == sys.argv[2]] or [METIERS[(jour + 7 * n) % len(METIERS)] for n in range(4)]
     for n, (fr, es, nom, q1, q2, palette, lettres, mise) in enumerate(choisis):      # un métier sans bonne photo ou sans bon texte : on passe au suivant
         print("Métier :", fr)
-        try: deja = set(); u = photo(q1, fr, deja); v = photo(q2, fr, deja); t, f = textes(fr, es, nom); break
+        try: deja = set(); u = photo(q1, fr, deja); v = photo(q2, fr, deja); t, f, a = textes(fr, es, nom); break
         except SystemExit as x:
             print(x)
             if n == len(choisis) - 1: raise
@@ -144,9 +151,9 @@ if __name__ == "__main__":
     def lang(x, g, metier, alts, note):
         eur = lambda n: f"{n} €"
         return dict(metier=metier, titre=x["titre"].rstrip("."), accroche=x["accroche"], alt_une=alts[0], alt_detail=alts[1], services=[[s["nom"], s["description"], eur(s["euros"])] for s in x["services"]], note_prix=note, maison=[x["maison_titre"].rstrip("."), x["maison_1"], x["maison_2"]], questions=[[q["question"], q["reponse"]] for q in x["questions"]], adresse=["Calle del Ejemplo, 8", "11400 Jerez de la Frontera"])
-    F = dict(modele="vitrine", exemple=True, nom=nom, langues=["es", "fr"], palette=palette, lettres=lettres, mise=mise, tel="600 000 000", whatsapp="", fuseau="Europe/Madrid", horaires=HORAIRES, url=f"https://makcisscapital.com/sites/{cle}/", sources_photos=[u[4], v[4]], credit_photo={"es": "Fotos libres de derechos", "fr": "Photos libres de droits"},
+    F = dict(modele="vitrine", exemple=True, nom=nom, langues=["es", "fr", "en"], palette=palette, lettres=lettres, mise=mise, tel="600 000 000", whatsapp="", fuseau="Europe/Madrid", horaires=HORAIRES, url=f"https://makcisscapital.com/sites/{cle}/", sources_photos=[u[4], v[4]], credit_photo={"es": "Fotos libres de derechos", "fr": "Photos libres de droits", "en": "Royalty-free photos"},
              photos={"une": {"fichier": "une.jpg", "large": 1700}, "detail": {"fichier": "detail.jpg", "large": 1300}, "partage": {"fichier": "une.jpg", "large": 1200}},
-             textes={"es": lang(t, "es", es, (es, es), "Precios de ejemplo."), "fr": lang(f, "fr", fr, (u[3], v[3]), "Prix d’exemple.")})
+             textes={"es": lang(t, "es", es, (es, es), "Precios de ejemplo."), "fr": lang(f, "fr", fr, (u[3], v[3]), "Prix d’exemple."), "en": lang(a, "en", EN[fr], (EN[fr], EN[fr]), "Sample prices.")})
     (src / "fiche-site.json").write_text(json.dumps(F, ensure_ascii=False, indent=1), "utf8")
     subprocess.run([sys.executable, str(ICI / "fabriquer_site.py"), str(src / "fiche-site.json"), str(so / "site")], check=True); presenter(so, cle, nom, fr)
     (so / "fiche.json").write_text(json.dumps(fiche(cle, f"Site pour {fr} : {nom}", fr, "Créé seul par l’Agent Créateur de sites. Textes écrits par l’IA, photos libres de droits. Commerce imaginaire. Regardez les mots et la photo avant de publier."), ensure_ascii=False, indent=1), "utf8"); print("PRÊT À VALIDER")
