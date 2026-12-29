@@ -6,7 +6,7 @@ R = Path(__file__).resolve().parents[3]; ICI = Path(__file__).resolve().parent
 LUMIERE = {"S": "seamless studio colour backdrop, hard direct flash, crisp graphic shadow, bold contemporary art direction",
            "N": "bright contemporary setting, natural daylight, clean modern design, candid premium lifestyle advertising",
            "D": "dark premium set, one sculpted key light and a fine rim light, cinematic, high contrast"}
-TOUJOURS = "Photorealistic high-end advertising photograph, contemporary 2026 look, extremely sharp subject, real textures, natural skin, rich modern colours, only the described scene, simple composition with plain empty space around the subject."
+TOUJOURS = "Photorealistic high-end advertising photograph, contemporary 2026 look, extremely sharp subject, real textures, natural skin, rich modern colours, plain unbranded surfaces, only the described scene, simple composition with plain empty space around the subject."
 
 
 def scenes():

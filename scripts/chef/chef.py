@@ -69,7 +69,7 @@ def images(memoire, now):
     manque = [c for c, _ in creer.sujets(C) if c not in faites]; L = [c for c in gh("actions/workflows/images.yml/runs?per_page=6")["workflow_runs"]]; memoire["images"] = dict(manquent=len(manque), faites=len(faites))
     print(f"Images : {len(faites)} créées, {len(manque)} à créer ou à refaire")
     if not manque or any(c["status"] != "completed" for c in L): return None, ""
-    courtes = [c for c in L[:3] if (heure(c["updated_at"]) - heure(c["run_started_at"])).total_seconds() < 1500 and c["conclusion"] != "success"]
+    courtes = [c for c in L[:3] if (heure(c["updated_at"]) - heure(c["run_started_at"])).total_seconds() < 1500 and c["conclusion"] in ("failure", "timed_out", "startup_failure")]
     if len(courtes) == 3 and now - heure(L[0]["created_at"]) < dt.timedelta(hours=6): return "prevenir", "l'Agent Image s'arrête tout de suite, trois fois de suite"
     return "lancer", f"{len(manque)} images manquent"
 

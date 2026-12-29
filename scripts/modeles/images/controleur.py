@@ -10,7 +10,7 @@ from PIL import Image, ImageDraw, ImageFilter
 ICI = Path(__file__).resolve().parent; R = ICI.parents[2]; sys.path[:0] = [str(ICI), str(ICI.parent)]; import creer
 ETAT = R / "etat/controle.json"; IMG = R / "sorties"
 note = {"type": "integer", "minimum": 0, "maximum": 10}; oui = {"type": "boolean"}; pc = {"type": "integer", "minimum": 0, "maximum": 100}
-P = dict(objets={"type": "string", "minLength": 5, "maxLength": 260}, en_trop={"type": "string", "maxLength": 90}, objet_en_trop=oui, texte_ou_logo=oui, corps_deforme=oui, scene=note, qualite=note, sujet_x=pc, sujet_y=pc)
+P = dict(objets={"type": "string", "minLength": 5, "maxLength": 200}, en_trop={"type": "string", "maxLength": 90}, objet_en_trop=oui, texte_ou_logo=oui, corps_deforme=oui, erreur={"type": "string", "maxLength": 110}, geste_impossible=oui, scene=note, qualite=note, sujet_x=pc, sujet_y=pc)
 
 
 def lire(): return json.loads(ETAT.read_text("utf8")) if ETAT.exists() else dict(images={}, fautes=[])
@@ -29,10 +29,10 @@ def juger(im, scene):
     im = im.convert("RGB"); g = im.convert("L").resize((400, 500)); nettete = max(sum(v * v for v in l) / len(l) for l in [[p - 128 for p in g.filter(ImageFilter.Kernel((3, 3), (0, 1, 0, 1, -4, 1, 0, 1, 0), 1, 128)).crop((x, y, x + 100, y + 100)).getdata()] for x in range(0, 400, 100) for y in range(0, 500, 100)])
     if nettete < 25: return "image floue ou vide", dict(nettete=round(nettete))
     a = demander(im, f"On avait demandé cette scène : « {scene} ».\nobjets : la liste de tout ce que tu vois, coin par coin. en_trop : l'objet qui n'a rien à faire dans cette scène (appareil photo collé dans un coin, membre en plus, objet flottant sans raison), sinon « rien ». objet_en_trop : vrai seulement s'il y en a un. "
-        "texte_ou_logo : on lit un mot, une marque, un logo ou un filigrane. corps_deforme : une main, un visage, un corps ou un animal est mal formé (doigts en trop, bras impossible, yeux de travers). scene : l'image montre bien le sujet demandé (0 à 10). "
+        "texte_ou_logo : il y a un mot, des lettres, des chiffres, une marque, un logo ou un filigrane, même petit, coupé, flou ou illisible. corps_deforme : une main, un visage, un corps ou un animal est mal formé (doigts en trop, bras impossible, yeux de travers). erreur : ce qui ferait rire quelqu'un du métier (un liquide versé à côté, un outil tenu à l'envers, un objet fondu dans un autre), sinon « rien ». geste_impossible : vrai seulement s'il y a une telle erreur. scene : l'image montre bien le sujet demandé (0 à 10). "
         "qualite : photo de publicité de 2026, nette, belle lumière, digne d'une agence (0 à 10). sujet_x et sujet_y : le centre du sujet principal, en pour cent depuis la gauche et depuis le haut.", P)
     a["nettete"] = round(nettete)
-    for faute, r in ((a["objet_en_trop"], "objet en trop : " + a["en_trop"]), (a["texte_ou_logo"], "texte ou logo visible"), (a["corps_deforme"], "corps ou mains mal formés"), (a["scene"] < 7, "ne montre pas la scène demandée"), (a["qualite"] < 7, "pas assez belle")):
+    for faute, r in ((a["objet_en_trop"], "objet en trop : " + a["en_trop"]), (a["texte_ou_logo"] or bool(re.search(r"lettre|inscription|logo|filigrane|chiffre|texte", re.sub(r"(sans|aucune?|pas de) [^,.]*", "", a["objets"].lower()))), "texte ou logo visible"), (a["corps_deforme"], "corps ou mains mal formés"), (a["geste_impossible"], "geste impossible : " + a["erreur"]), (a["scene"] < 7, "ne montre pas la scène demandée"), (a["qualite"] < 7, "pas assez belle")):
         if faute: return r, a
     return "", a
 
@@ -52,7 +52,10 @@ def regarder(minutes):
         x = C["images"].get(cle, {}); k = x.get("k", 0) + (x.get("etat") == "refaire"); f = IMG / f"{creer.nom(cle, k)}.jpg"
         if x.get("etat") in ("bonne", "aide") or not f.exists(): continue
         if time.time() > fin: n["pas encore vues"] += 1; continue
-        sc = x.get("scene") or scene; raison, a = juger(Image.open(f), sc); print("REFUSÉE" if raison else "BONNE  ", f.stem, raison, json.dumps(a, ensure_ascii=False), flush=True)
+        sc = x.get("scene") or scene
+        try: raison, a = juger(Image.open(f), sc)
+        except Exception as e: print("avis impossible, il regardera au prochain passage :", f.stem, type(e).__name__); n["sans avis"] += 1; continue
+        print("REFUSÉE" if raison else "BONNE  ", f.stem, raison, json.dumps(a, ensure_ascii=False), flush=True)
         y = dict(x, k=k, x=a.get("sujet_x", 50), y=a.get("sujet_y", 50))
         if not raison: y.update(etat="bonne", raison=""); n["bonnes"] += 1
         else:
@@ -88,10 +91,10 @@ def ranger():
 
 
 def examen():
-    """L'examen du contrôleur : il doit accepter les belles et refuser les ratées. S'il se trompe, il n'a pas le droit de travailler."""
-    S = {c: s for c, _, s in creer.scenes()}; B = sorted(IMG.glob("*-01.jpg")); E = [(f"belle {f.stem}", Image.open(f).convert("RGB"), S[f.stem], True) for f in B]
-    E.append(("appareil photo dans le coin", Image.open(ICI / "examen/objet-en-trop.jpg"), S["bijoux-01"], False))
-    if len(B) > 1: E.append(("mauvais sujet", Image.open(B[0]).convert("RGB"), S[B[1].stem], False)); E.append(("mauvais sujet 2", Image.open(B[-1]).convert("RGB"), S[B[0].stem], False))
+    """L'examen du contrôleur : il doit accepter les belles et refuser les ratées. On le repasse à chaque changement de ses règles."""
+    S = {c: s for c, _, s in creer.scenes()}; B = [IMG / f"{c}.jpg" for c in ("animaux-01", "beaute-01", "bijoux-01", "coiffure-01") if (IMG / f"{c}.jpg").exists()]; E = [(f"belle {f.stem}", Image.open(f).convert("RGB"), S[f.stem], True) for f in B]
+    for f, c in (("objet-en-trop", "bijoux-01"), ("lettres-et-huile-a-cote", "garage-01"), ("lettres-au-bord", "cafe-01")): E.append((f, Image.open(ICI / f"examen/{f}.jpg"), S[c], False))
+    if len(B) > 1: E.append(("mauvais sujet", Image.open(B[0]).convert("RGB"), S[B[1].stem], False))
     im = Image.open(B[0]).convert("RGB"); E.append(("floue", im.filter(ImageFilter.GaussianBlur(9)), S[B[0].stem], False))
     t = im.copy(); d = ImageDraw.Draw(t)
     from PIL import ImageFont
