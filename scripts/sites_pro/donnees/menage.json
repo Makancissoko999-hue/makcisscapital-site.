@@ -1,0 +1,217 @@
+{
+ "modele": "service",
+ "exemple": true,
+ "nom": "Casa Clara",
+ "langues": [
+  "es",
+  "fr"
+ ],
+ "tel": "600 000 000",
+ "whatsapp": "",
+ "fuseau": "Europe/Madrid",
+ "horaires": [
+  [
+   "08:00-19:00"
+  ],
+  [
+   "08:00-19:00"
+  ],
+  [
+   "08:00-19:00"
+  ],
+  [
+   "08:00-19:00"
+  ],
+  [
+   "08:00-19:00"
+  ],
+  [
+   "09:00-14:00"
+  ],
+  []
+ ],
+ "tarif": {
+  "metre": [
+   0.6,
+   1.1,
+   1.5
+  ],
+  "minimum": [
+   36,
+   75,
+   110
+  ],
+  "rythme": [
+   0.85,
+   0.92,
+   1
+  ]
+ },
+ "photos": {
+  "salon": {
+   "fichier": "clean.jpg",
+   "large": 1536
+  },
+  "partage": {
+   "fichier": "clean.jpg",
+   "coupe": [
+    0,
+    800,
+    1536,
+    1606
+   ],
+   "large": 1200
+  }
+ },
+ "textes": {
+  "es": {
+   "title": "Casa Clara, limpieza de casas",
+   "titre": "Pasa el paño. Nosotros hacemos el resto.",
+   "accroche": "Limpiamos tu casa con cita fija, precio claro antes de empezar y la misma persona cada vez.",
+   "alt": "Salón limpio con un sofá verde y luz de la ventana",
+   "zone": "Jerez y alrededores",
+   "offres": [
+    {
+     "nom": "Limpieza habitual",
+     "des": "desde 36 €",
+     "compris": [
+      "Polvo y superficies",
+      "Suelos",
+      "Cocina por fuera",
+      "Baños completos"
+     ]
+    },
+    {
+     "nom": "Limpieza a fondo",
+     "des": "desde 75 €",
+     "compris": [
+      "Todo lo habitual",
+      "Horno y nevera por dentro",
+      "Azulejos y juntas",
+      "Puertas y rodapiés"
+     ]
+    },
+    {
+     "nom": "Fin de obra",
+     "des": "desde 110 €",
+     "compris": [
+      "Polvo de obra",
+      "Cristales y marcos",
+      "Restos de pintura",
+      "Suelos en profundidad"
+     ]
+    }
+   ],
+   "rythmes": [
+    "Cada semana",
+    "Cada dos semanas",
+    "Una vez"
+   ],
+   "note_prix": "Es una estimación. Confirmamos el precio contigo antes de empezar.",
+   "etapes": [
+    [
+     "Calculas el precio",
+     "Eliges el tipo de limpieza y los metros, y nos lo envías."
+    ],
+    [
+     "Confirmamos el día",
+     "Te respondemos con la fecha, la hora y el precio final."
+    ],
+    [
+     "Limpiamos",
+     "Traemos los productos. Pagas cuando todo está bien."
+    ]
+   ],
+   "questions": [
+    [
+     "¿Tengo que estar en casa?",
+     "No. Puedes dejarnos la llave y acordamos juntos cómo devolverla."
+    ],
+    [
+     "¿Traéis los productos?",
+     "Sí. Si prefieres los tuyos, dínoslo al reservar."
+    ],
+    [
+     "¿Puedo cambiar el día?",
+     "Sí, avisando el día de antes."
+    ]
+   ],
+   "pied": "Jerez de la Frontera"
+  },
+  "fr": {
+   "title": "Casa Clara, ménage à domicile",
+   "titre": "Passez le chiffon. On fait le reste.",
+   "accroche": "Nous nettoyons votre maison à jour fixe, avec un prix clair avant de commencer et la même personne à chaque fois.",
+   "alt": "Salon propre avec un canapé vert et la lumière de la fenêtre",
+   "zone": "Jerez et alentours",
+   "offres": [
+    {
+     "nom": "Ménage régulier",
+     "des": "dès 36 €",
+     "compris": [
+      "Poussière et surfaces",
+      "Sols",
+      "Extérieur de la cuisine",
+      "Salles de bain complètes"
+     ]
+    },
+    {
+     "nom": "Grand ménage",
+     "des": "dès 75 €",
+     "compris": [
+      "Tout le ménage régulier",
+      "Intérieur du four et du frigo",
+      "Carrelage et joints",
+      "Portes et plinthes"
+     ]
+    },
+    {
+     "nom": "Fin de chantier",
+     "des": "dès 110 €",
+     "compris": [
+      "Poussière de travaux",
+      "Vitres et cadres",
+      "Traces de peinture",
+      "Sols en profondeur"
+     ]
+    }
+   ],
+   "rythmes": [
+    "Chaque semaine",
+    "Toutes les deux semaines",
+    "Une seule fois"
+   ],
+   "note_prix": "C’est une estimation. Nous confirmons le prix avec vous avant de commencer.",
+   "etapes": [
+    [
+     "Vous calculez le prix",
+     "Choisissez le type de ménage et la surface, puis envoyez."
+    ],
+    [
+     "Nous confirmons le jour",
+     "Vous recevez la date, l’heure et le prix final."
+    ],
+    [
+     "Nous nettoyons",
+     "Nous apportons les produits. Vous payez quand tout est bien."
+    ]
+   ],
+   "questions": [
+    [
+     "Dois-je être à la maison ?",
+     "Non. Vous pouvez nous laisser la clé, et nous décidons ensemble comment la rendre."
+    ],
+    [
+     "Apportez-vous les produits ?",
+     "Oui. Si vous préférez les vôtres, dites-le en réservant."
+    ],
+    [
+     "Puis-je changer de jour ?",
+     "Oui, en prévenant la veille."
+    ]
+   ],
+   "pied": "Jerez de la Frontera"
+  }
+ },
+ "url": "https://makcisscapital.com/sites/menage/"
+}
