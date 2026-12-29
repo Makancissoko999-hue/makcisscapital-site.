@@ -4043,6 +4043,9 @@ const reglerSon = oui => { sonTV = oui; try { localStorage.setItem('mk-tv', JSON
 // Un téléphone attend un premier toucher avant de laisser sortir le son : ce toucher suffit, partout sur l'écran
 // L'iPhone ne laisse parler que les vidéos « débloquées » pendant un toucher : on les débloque toutes au premier geste
 const debloquerTV = () => document.querySelectorAll('.tv-flux video:not([data-libre])').forEach(x => { x.dataset.libre = '1'; if (x !== VIDEO_TV) x.load(); });
+// Les côtés suivent la vidéo : on étire son bord gauche et son bord droit, image par image. Jamais de cadre d'une autre couleur
+const peindreBords = v => { if (!v || !v.isConnected || v.readyState < 2) return; const c = v.closest('.tv-carte').querySelector('.tv-voile canvas'); if (!c || v.offsetWidth >= c.parentNode.clientWidth - 24) return; const x = c.getContext('2d'), l = v.videoWidth * .035; try { x.drawImage(v, 0, 0, l, v.videoHeight, 0, 0, 4, 96); x.drawImage(v, v.videoWidth - l, 0, l, v.videoHeight, 4, 0, 4, 96); } catch (e) {} };
+setInterval(() => { if (VIDEO_TV && !document.hidden) peindreBords(VIDEO_TV); }, 100);
 // Le veilleur : une vidéo à l'écran ne reste jamais arrêtée, sauf si la personne a appuyé sur pause
 let veilleTV = {v: null, t: -1, n: 0};
 setInterval(() => {
@@ -4111,7 +4114,7 @@ function carteVideo(v, jaime, obs, nbComm, article, info = {}, garde = {nb: 0, m
   info = {duos: [], nb: 0, moi: false, par: null, ...info};
   const enLigne = v.statut === 'publie', aMoi = v.auteur_id === moi.id;
   const eclat = h('span', {class: 'tv-eclat', 'aria-hidden': 'true'}, dessinTV('coeur')), avance = h('i'); let dernier = 0, attente;
-  const video = h('video', {'data-src': v.robot ? v.source : videoPublique(v.chemin), 'data-affiche': v.affiche || null, playsinline: true, loop: true, muted: true, preload: 'none', ontimeupdate: e => { const x = e.currentTarget; if (x.duration) avance.style.transform = 'scaleX(' + (x.currentTime / x.duration).toFixed(3) + ')'; }, onplay: e => e.currentTarget.closest('.tv-carte').classList.remove('en-pause'), 'data-robot': v.robot ? '1' : null, 'data-id': v.id, 'data-publie': enLigne ? '1' : null, onloadedmetadata: e => { const x = e.currentTarget; if (x.videoWidth > x.videoHeight * .8) x.classList.add('couchee'); }, onclick: e => {
+  const video = h('video', {'data-src': v.robot ? v.source : videoPublique(v.chemin), 'data-affiche': v.affiche || null, playsinline: true, loop: true, muted: true, preload: 'none', ontimeupdate: e => { const x = e.currentTarget; if (x.duration) avance.style.transform = 'scaleX(' + (x.currentTime / x.duration).toFixed(3) + ')'; }, onplay: e => e.currentTarget.closest('.tv-carte').classList.remove('en-pause'), 'data-robot': v.robot ? '1' : null, 'data-id': v.id, 'data-publie': enLigne ? '1' : null, onloadeddata: e => peindreBords(e.currentTarget), onloadedmetadata: e => { const x = e.currentTarget; if (x.videoWidth > x.videoHeight * .8) x.classList.add('couchee'); }, onclick: e => {
     const x = e.currentTarget, t = Date.now(), nu = x.closest('.degage'); if (nu) return nu.classList.remove('degage'); if (x.dataset.reveil) { delete x.dataset.reveil; return; } clearTimeout(attente); // un toucher : pause ; deux touchers : j'aime
     if (t - dernier < 300) { dernier = 0; if (enLigne) { if (!jaime.has(v.id)) aimer(); eclat.classList.remove('vu'); void eclat.offsetWidth; eclat.classList.add('vu'); } return; }
     dernier = t; attente = setTimeout(() => { if (x.paused) return lireVideo(x); x.pause(); x.closest('.tv-carte').classList.add('en-pause'); }, 300); }});
@@ -4142,7 +4145,7 @@ function carteVideo(v, jaime, obs, nbComm, article, info = {}, garde = {nb: 0, m
   const boutons = h('div', {class: 'tv-actions'}, avecPlus(v.auteur_id, rondAuteur(v)),
     enLigne ? [coeur, action('bulle', 'Commenter', zero(nbComms), () => ouvrirCommentairesVideo(v, n => { nbComms.textContent = compteTV(n); })), garder] : null,
     action('partager', 'Partager', zero(nbRep), partager), disque);
-  const carte = h('article', {class: 'tv-carte tv-membre' + (v.robot ? ' tv-robot' + (v.texteBas ? ' tv-entiere' : v.pro ? ' tv-pro' : '') : '')}, h('div', {class: 'tv-voile', 'aria-hidden': 'true'}), h('div', {class: 'tv-image'}, video, eclat, h('span', {class: 'tv-reprendre', 'aria-hidden': 'true'}, dessinTV('lire'))),
+  const carte = h('article', {class: 'tv-carte tv-membre' + (v.robot ? ' tv-robot' + (v.texteBas ? ' tv-entiere' : v.pro ? ' tv-pro' : '') : '')}, h('div', {class: 'tv-voile', 'aria-hidden': 'true'}, v.robot ? h('canvas', {width: 8, height: 96}) : null), h('div', {class: 'tv-image'}, video, eclat, h('span', {class: 'tv-reprendre', 'aria-hidden': 'true'}, dessinTV('lire'))),
     enLigne ? null : h('span', {class: 'tv-etat'}, v.statut === 'retire' ? 'Non publiée' : 'En vérification : visible par vous seul'),
     h('div', {class: 'tv-bas'}, h('div', {class: 'tv-rang'}, infos, boutons), v.robot ? boutonRobot(v) : carteArticle(v, article), h('span', {class: 'tv-avance', 'aria-hidden': 'true'}, avance)));
   obs.observe(carte); return carte;
