@@ -3080,7 +3080,7 @@ async function videosRobots(onglet, seule) {
   return l.map(e => {
     const [titreSon, artiste] = String(e.musique || '').split(', '), son = sons.find(s => s.titre === titreSon) || {titre: titreSon, artiste};
     const k = (c || {})[e.id] || {}, propre = String(e.legende || '').replace(/\s*:?\s*https?:\/\/\S+/g, '').trim();
-    return {id: e.id, robot: true, texteBas: e.type === 'journal' && !(e.modele >= 11), source: e.video, affiche: e.image, titre: e.titre, legende: [propre.startsWith(e.titre) ? propre.slice(e.titre.length).replace(/^[\s.—–-]+/, '') : propre, e.hashtags].filter(Boolean).join(' '), auteur_id: auteur || '@makcisscapital', auteur_affiche: 'MAKCISS CAPITAL', statut: 'publie', cree_le: e.cree,
+    return {id: e.id, robot: true, texteBas: e.type === 'journal' && !(e.modele >= 11), pro: e.type === 'maison' || e.modele >= 12, source: e.video, affiche: e.image, titre: e.titre, legende: [propre.startsWith(e.titre) ? propre.slice(e.titre.length).replace(/^[\s.—–-]+/, '') : propre, e.hashtags].filter(Boolean).join(' '), auteur_id: auteur || '@makcisscapital', auteur_affiche: 'MAKCISS CAPITAL', statut: 'publie', cree_le: e.cree,
       nb_vues: k.vues || 0, nb_jaime: k.jaime || 0, nb_commentaires: k.commentaires || 0, aimee: !!k.moi, son: e.musique ? son : {titre: 'Son original', artiste: 'MAKCISS CAPITAL'},
       bouton: e.lien ? {texte: e.appel || 'Voir', pub: e.type === 'affilie', href: e.produit_id ? '#produit/' + e.produit_id : /^app\.html/.test(e.lien) ? (e.lien.split('#')[1] ? '#' + e.lien.split('#')[1] : '#catalogue') : e.lien} : null};
   });
@@ -3121,7 +3121,7 @@ async function vueTV(cible) {
   // la vidéo la plus visible joue, seule. Les autres se taisent et reviennent au début
   VIDEO_TV = null; const vus = new Map();
   const obs = new IntersectionObserver(entrees => {
-    entrees.forEach(e => vus.set(e.target, e.isIntersecting ? e.intersectionRatio : 0));
+    entrees.forEach(e => vus.set(e.target.querySelector('video'), e.isIntersecting ? e.intersectionRatio : 0)); // on suit la carte entière, jamais l'image : elle peut être plus petite
     let v = null, max = .6; vus.forEach((r, x) => { if (x.isConnected && (r > max || r === max && x === VIDEO_TV)) { v = x; max = r; } });
     if (v === VIDEO_TV) return; if (!v) { VIDEO_TV = null; return taireTV(); }
     if (regTV().auto) lireVideo(v); else { VIDEO_TV = v; taireTV(v); }
@@ -3140,7 +3140,7 @@ function filPleinEcran(flux, fabriques, sansFin) {
   let n = 0; const encore = () => { const fin = sansFin && fabriques.length > 2 ? n + 8 : Math.min(n + 8, fabriques.length), l = []; for (; n < fin; n++) l.push(fabriques[n % fabriques.length]()); flux.append(...l); };
   flux.replaceChildren(); flux.classList.add('plein'); flux.tabIndex = 0; flux.setAttribute('aria-label', 'Vidéos'); encore();
   // Jamais d'ajout pendant que le doigt glisse : le geste serait coupé
-  let repos; flux.addEventListener('scroll', () => { clearTimeout(repos); if (flux.scrollTop > flux.scrollHeight - 5 * flux.clientHeight) repos = setTimeout(encore, flux.scrollTop > flux.scrollHeight - 2 * flux.clientHeight ? 0 : 180); }, {passive: true});
+  let repos, calme; flux.addEventListener('scroll', () => { flux.classList.add('bouge'); clearTimeout(calme); calme = setTimeout(() => flux.classList.remove('bouge'), 110); clearTimeout(repos); if (flux.scrollTop > flux.scrollHeight - 5 * flux.clientHeight) repos = setTimeout(encore, flux.scrollTop > flux.scrollHeight - 2 * flux.clientHeight ? 0 : 180); }, {passive: true});
   const aller = d => flux.scrollBy({top: d * flux.clientHeight, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth'});
   flux.addEventListener('keydown', e => { const d = {ArrowDown: 1, PageDown: 1, ArrowUp: -1, PageUp: -1}[e.key]; if (d && e.target === flux) { e.preventDefault(); aller(d); } });
   const fleche = (d, nom) => h('button', {type: 'button', class: 'aide-rond', 'aria-label': nom, onclick: () => aller(d)}, h('span', {'aria-hidden': 'true'}, d < 0 ? '↑' : '↓'));
@@ -4041,8 +4041,19 @@ const prochesTV = carte => { const l = [...carte.parentNode.querySelectorAll(':s
 const lireVideo = v => { chargerTV(v); VIDEO_TV = v; taireTV(v); v.muted = !sonTV; peindreSon(); v.addEventListener('volumechange', peindreSon); v.play().catch(e => { if (VIDEO_TV !== v || e.name === 'AbortError') return; v.muted = true; v.play().catch(() => {}); }); };
 const reglerSon = oui => { sonTV = oui; try { localStorage.setItem('mk-tv', JSON.stringify({...regTV(), son: oui})); } catch (e) {} if (VIDEO_TV) VIDEO_TV.muted = !oui; peindreSon(); };
 // Un téléphone attend un premier toucher avant de laisser sortir le son : ce toucher suffit, partout sur l'écran
-const reveillerSon = () => { const v = VIDEO_TV; if (!sonTV || !v || !v.isConnected || !v.muted || v.paused) return false; v.muted = false; if (v.paused) { v.muted = true; v.play().catch(() => {}); return false; } return true; };
-['touchend', 'click', 'keydown'].forEach(t => document.addEventListener(t, e => { if (e.target.closest && e.target.closest('.tv-flux') && reveillerSon() && t === 'click') e.target.dataset.reveil = '1'; }, true));
+// L'iPhone ne laisse parler que les vidéos « débloquées » pendant un toucher : on les débloque toutes au premier geste
+const debloquerTV = () => document.querySelectorAll('.tv-flux video:not([data-libre])').forEach(x => { x.dataset.libre = '1'; if (x !== VIDEO_TV) x.load(); });
+// Le veilleur : une vidéo à l'écran ne reste jamais arrêtée, sauf si la personne a appuyé sur pause
+let veilleTV = {v: null, t: -1, n: 0};
+setInterval(() => {
+  const flux = document.querySelector('.tv-flux.plein'); if (!flux || document.hidden || !regTV().auto || flux.classList.contains('bouge')) return;
+  if (!VIDEO_TV || !VIDEO_TV.isConnected) { const c = [...flux.querySelectorAll(':scope>.tv-carte')][Math.round(flux.scrollTop / (flux.clientHeight || 1))], v = c && c.querySelector('video'); if (v) { lireVideo(v); prochesTV(c); } return; }
+  const v = VIDEO_TV; if (v.closest('.en-pause')) return; if (veilleTV.v !== v) veilleTV = {v, t: -1, n: 0};
+  if (!v.paused && v.currentTime !== veilleTV.t) { veilleTV.t = v.currentTime; veilleTV.n = 0; return; }
+  veilleTV.n++; if (v.paused) { v.muted = v.muted || veilleTV.n > 1; v.play().catch(() => {}); } else if (veilleTV.n === 6) { v.load(); v.play().catch(() => {}); } else if (veilleTV.n > 14) veilleTV.n = 0;
+}, 700);
+const reveillerSon = () => { const v = VIDEO_TV; if (!sonTV || !v || !v.isConnected || !v.muted || v.paused) return false; v.muted = false; if (v.paused) { v.muted = true; v.play().catch(() => {}); return false; } setTimeout(() => { if (VIDEO_TV === v && v.paused && !v.closest('.en-pause')) { v.muted = true; v.play().catch(() => {}); } }, 120); return true; };
+['touchend', 'click', 'keydown'].forEach(t => document.addEventListener(t, e => { if (!e.target.closest || !e.target.closest('.tv-flux')) return; if (t !== 'keydown') debloquerTV(); if (reveillerSon() && t === 'click') e.target.dataset.reveil = '1'; }, true));
 document.addEventListener('visibilitychange', () => { if (!VIDEO_TV || !VIDEO_TV.isConnected) return; if (document.hidden) { VIDEO_TV.dataset.reprendre = VIDEO_TV.paused ? '' : '1'; VIDEO_TV.pause(); } else if (VIDEO_TV.dataset.reprendre) lireVideo(VIDEO_TV); });
 // Sous le nom : le titre seul. « plus » ouvre la description, les #mots mènent aux vidéos du même sujet
 function legendeTV(v) {
@@ -4104,7 +4115,6 @@ function carteVideo(v, jaime, obs, nbComm, article, info = {}, garde = {nb: 0, m
     const x = e.currentTarget, t = Date.now(), nu = x.closest('.degage'); if (nu) return nu.classList.remove('degage'); if (x.dataset.reveil) { delete x.dataset.reveil; return; } clearTimeout(attente); // un toucher : pause ; deux touchers : j'aime
     if (t - dernier < 300) { dernier = 0; if (enLigne) { if (!jaime.has(v.id)) aimer(); eclat.classList.remove('vu'); void eclat.offsetWidth; eclat.classList.add('vu'); } return; }
     dernier = t; attente = setTimeout(() => { if (x.paused) return lireVideo(x); x.pause(); x.closest('.tv-carte').classList.add('en-pause'); }, 300); }});
-  obs.observe(video);
   let total = Number(v.nb_jaime) || 0, occupe = false; const nb = h('span', {class: 'tv-nb'}, compteTV(total));
   const aimer = async () => { if (occupe) return; occupe = true; const deja = jaime.has(v.id);
     const T = v.robot ? 'tv_ia_jaime' : 'videos_jaime', {error} = deja ? await sb.from(T).delete().eq('video_id', v.id).eq('profil_id', moi.id) : await sb.from(T).insert({video_id: v.id, profil_id: moi.id});
@@ -4132,9 +4142,10 @@ function carteVideo(v, jaime, obs, nbComm, article, info = {}, garde = {nb: 0, m
   const boutons = h('div', {class: 'tv-actions'}, avecPlus(v.auteur_id, rondAuteur(v)),
     enLigne ? [coeur, action('bulle', 'Commenter', zero(nbComms), () => ouvrirCommentairesVideo(v, n => { nbComms.textContent = compteTV(n); })), garder] : null,
     action('partager', 'Partager', zero(nbRep), partager), disque);
-  return h('article', {class: 'tv-carte tv-membre' + (v.robot ? ' tv-robot' + (v.texteBas ? ' tv-entiere' : '') : '')}, h('div', {class: 'tv-voile', 'aria-hidden': 'true'}), h('div', {class: 'tv-image'}, video, eclat, h('span', {class: 'tv-reprendre', 'aria-hidden': 'true'}, dessinTV('lire'))),
+  const carte = h('article', {class: 'tv-carte tv-membre' + (v.robot ? ' tv-robot' + (v.texteBas ? ' tv-entiere' : v.pro ? ' tv-pro' : '') : '')}, h('div', {class: 'tv-voile', 'aria-hidden': 'true'}), h('div', {class: 'tv-image'}, video, eclat, h('span', {class: 'tv-reprendre', 'aria-hidden': 'true'}, dessinTV('lire'))),
     enLigne ? null : h('span', {class: 'tv-etat'}, v.statut === 'retire' ? 'Non publiée' : 'En vérification : visible par vous seul'),
     h('div', {class: 'tv-bas'}, h('div', {class: 'tv-rang'}, infos, boutons), v.robot ? boutonRobot(v) : carteArticle(v, article), h('span', {class: 'tv-avance', 'aria-hidden': 'true'}, avance)));
+  obs.observe(carte); return carte;
 }
 
 // Une feuille qui monte du bas, comme partout sur un téléphone : titre, contenu, et une barre fixe en bas
