@@ -208,6 +208,7 @@ def page(fichier, titre, description, corps):
           <li><a href="materiel.html">Trouver un acheteur</a></li>
           <li><a href="je-cherche.html">Je cherche un produit</a></li>
           <li><a href="vu-en-video.html">Vu en vidéo</a></li>
+          <li><a href="services.html">Vidéos, affiches et sites</a></li>
           <li><a href="video-pro.html">Une vidéo pour votre commerce</a></li>
           <li><a href="radar-vip.html">Radar des achats publics</a></li>
           <li><a href="app.html">Espace membres</a></li>
@@ -767,6 +768,19 @@ f"""<section class="vt-tete"><div class="contenu">
   <noscript><p>Activez JavaScript pour voir les produits.</p></noscript>
   <div class="vt-vendre"><div><h2>Vous vendez ?</h2><p>Ajoutez votre produit sur MAKCISS.</p></div><a class="bouton bouton-plein" href="vendre.html">Ajouter mon produit</a></div>
 </div></section>""")
+
+
+# ---------- Nos services : tout ce que l'atelier crée pour un commerce, au même endroit ----------
+PAGES["services.html"] = ("Vidéos, affiches et sites pour votre commerce — MAKCISS CAPITAL",
+"Une vidéo à 29 €, une affiche à 15 € ou un site complet sur devis. Vous envoyez vos photos, nous créons. En français, espagnol et anglais.",
+"""<section class="tete-page"><div class="contenu"><h1>Nous créons, vous vendez</h1><p>Envoyez vos photos. Vous recevez une vidéo, une affiche ou un site prêt à servir.</p></div></section>
+<section class="section"><div class="contenu sv-liste">
+  <article class="sv"><img src="assets/services/video.jpg" alt="Une vidéo de restaurant dans un téléphone" width="900" height="900"><div><h2>Vidéo publicitaire</h2><p class="vp-prix">29 €</p><p>Verticale, 15 à 20 secondes, avec voix et musique. Pour TikTok, Instagram et Facebook.</p><ul class="vp-inclus"><li>En français, espagnol ou anglais.</li><li>Il faut 3 à 6 photos.</li><li>Une correction comprise.</li></ul><a class="bouton bouton-plein" href="video-pro.html?offre=une#express">Commander ma vidéo</a></div></article>
+  <article class="sv"><img src="assets/services/affiche.jpg" alt="Une affiche de restaurant avec le plat et le prix" width="900" height="900" loading="lazy"><div><h2>Affiche A4</h2><p class="vp-prix">15 €</p><p>Prête à imprimer pour votre vitrine, et à publier sur vos réseaux.</p><ul class="vp-inclus"><li>Une seule photo suffit.</li><li>Votre prix et votre adresse bien lisibles.</li><li>Une correction comprise.</li></ul><a class="bouton bouton-plein" href="video-pro.html?offre=affiche#express">Commander mon affiche</a></div></article>
+  <article class="sv"><img src="assets/services/site.jpg" alt="Deux exemples de sites, sur ordinateur et sur téléphone" width="900" height="900" loading="lazy"><div><h2>Site complet</h2><p class="vp-prix">Sur devis</p><p>Vos services, vos prix, vos horaires et un bouton pour vous écrire. Sur téléphone et sur ordinateur.</p><ul class="vp-inclus"><li>Pour restaurants, artisans, salons, services et boutiques.</li><li>En une ou plusieurs langues.</li><li>Le prix est clair avant de commencer.</li></ul><a class="bouton bouton-plein" href="contact.html">Demander un devis</a></div></article>
+</div></section>
+<section class="section section-claire" id="sites" hidden><div class="contenu"><h2>Des sites à essayer</h2><p>Ouvrez ces exemples et essayez-les. Les commerces sont imaginaires.</p><div class="vp-sites" id="sites-liste"></div></div></section>
+<section class="section"><div class="contenu etroit"><h2>Comment ça se passe</h2><ol class="sv-etapes"><li>Vous envoyez vos photos et vos mots.</li><li>Vous voyez le prix et le contrat, puis vous payez.</li><li>L’atelier crée, contrôle et vous prévient par email.</li></ol><p class="meta">Les textes, les voix et certaines images d’exemple sont créés avec l’IA. Nous ne promettons ni vues ni ventes.</p></div></section>""")
 
 
 # ---------- Service vidéo payant : commande, devis, contrat et livraison sur la même page (le jeton du client reste après le #) ----------

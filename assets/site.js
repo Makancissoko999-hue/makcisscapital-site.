@@ -891,6 +891,9 @@ var codeCreateur = null; try { var qc = new URLSearchParams(location.search), cc
         var ok = el('div', 'outil'); ok.setAttribute('role', 'status'); ok.appendChild(el('h2', null, 'Demande reçue')); ok.appendChild(el('p', null, 'Nos agents cherchent. Nous vous répondons si nous trouvons quelque chose qui convient.')); besF.replaceWith(ok); });
     });
   }
+  // Les sites créés par les agents et publiés par le fondateur
+  var sitesL = document.getElementById('sites-liste');
+  if (sitesL) fetch('data/sites.json').then(function (r) { return r.ok ? r.json() : []; }).then(function (l) { l.slice(0, 9).forEach(function (x) { if (!/^[\d-]+$/.test(x.cle)) return; var a = el('a'), im = el('img'); a.href = 'sites/' + x.cle + '/' + (document.documentElement.lang === 'es' ? 'index' : 'fr') + '.html'; im.src = 'sites/' + x.cle + '/vue.jpg'; im.alt = ''; im.loading = 'lazy'; im.width = 1200; im.height = 750; a.appendChild(im); a.appendChild(el('strong', null, x.nom)); sitesL.appendChild(a); }); if (sitesL.children.length) document.getElementById('sites').hidden = false; }, function () {});
   // Service vidéo : la commande, puis le suivi (devis, contrat, paiement, livraison) avec le lien privé du client
   var vpF = document.getElementById('video-form');
   if (vpF && window.supabase && window.MAKCISS_CONFIG) (function () {
@@ -903,9 +906,6 @@ var codeCreateur = null; try { var qc = new URLSearchParams(location.search), cc
       var f = document.createElement('figure'), m = document.createElement(c.genre === 'video' ? 'video' : 'img');
       if (c.genre === 'video') { m.controls = true; m.playsInline = true; m.preload = 'none'; m.poster = c.apercu; } else { m.alt = c.titre; m.loading = 'lazy'; m.style.width = '100%'; }
       m.src = c.url; f.appendChild(m); f.appendChild(el('figcaption', null, c.titre)); zoneEx.appendChild(f); }); }, function () {});
-    // Les sites créés par les agents et publiés par le fondateur
-    var sitesL = document.getElementById('sites-liste');
-    if (sitesL) fetch('data/sites.json').then(function (r) { return r.ok ? r.json() : []; }).then(function (l) { l.slice(0, 9).forEach(function (x) { if (!/^[\d-]+$/.test(x.cle)) return; var a = el('a'), im = el('img'); a.href = 'sites/' + x.cle + '/' + (G === 'es' ? 'index' : 'fr') + '.html'; im.src = 'sites/' + x.cle + '/vue.jpg'; im.alt = ''; im.loading = 'lazy'; im.width = 1200; im.height = 750; a.appendChild(im); a.appendChild(el('strong', null, x.nom)); sitesL.appendChild(a); }); if (sitesL.children.length) document.getElementById('sites').hidden = false; }, function () {});
     document.querySelectorAll('[data-offre]').forEach(function (a) { a.addEventListener('click', function () { vpF.offre.value = a.dataset.offre; regler(); }); });
     var cases = [].slice.call(vpF.querySelectorAll('[name=lv]')), regler = function () { var trois = vpF.offre.value === 'trois'; cases.forEach(function (c) { if (trois) c.checked = true; c.disabled = trois; }); };
     cases.forEach(function (c) { c.checked = c.value === G; c.addEventListener('change', function () { if (c.checked && /^(une|cinq|mois)$/.test(vpF.offre.value)) cases.forEach(function (d) { d.checked = d === c; }); }); });
@@ -949,7 +949,7 @@ var codeCreateur = null; try { var qc = new URLSearchParams(location.search), cc
     function deposer(jeton, blobs, deja) { return blobs.reduce(function (p, b, n) { return p.then(function () { return sbV.storage.from('commandes-video').upload(jeton + '/' + (deja + n + 1) + '.jpg', b, {contentType: 'image/jpeg'}); }).then(function (r) { if (r.error) throw new Error(t('Une photo n’est pas partie. Réessayez.', 'Una foto no se ha enviado. Inténtalo de nuevo.', 'A photo was not sent. Try again.')); }); }, Promise.resolve()); }
     function envoyerPhotos(jeton, liste, deja) { return Promise.all([].slice.call(liste, 0, 6 - deja).map(alleger)).then(function (b) { return deposer(jeton, b, deja); }); }
     var exF = document.getElementById('express-form'), exS = document.getElementById('express');
-    if (exF) sbV.rpc('atelier_clients_ouvert').then(function (r) { if (r.data !== true) return; exS.hidden = false; document.querySelectorAll('[data-offre=une], .tete-page a[href="#commander"]').forEach(function (a) { a.setAttribute('href', '#express'); });
+    if (exF) sbV.rpc('atelier_clients_ouvert').then(function (r) { if (r.data !== true) return; exS.hidden = false; var vo = new URLSearchParams(location.search).get('offre'); if (vo === 'une' || vo === 'affiche') { exF.offre.value = vo; exF.offre.dispatchEvent(new Event('change')); } if (location.hash === '#express') setTimeout(function () { exS.scrollIntoView(); }, 50); document.querySelectorAll('[data-offre=une], .tete-page a[href="#commander"]').forEach(function (a) { a.setAttribute('href', '#express'); });
       var exM = document.getElementById('express-message'), vues = document.getElementById('express-photos'), mini = function () { return exF.offre.value === 'affiche' ? 1 : 3; };
       var reglerX = function () { var a = exF.offre.value === 'affiche'; exF.querySelectorAll('[data-video]').forEach(function (x) { x.hidden = a; }); document.getElementById('express-photos-titre').textContent = a ? t('Votre photo', 'Tu foto', 'Your photo') : t('Vos photos (3 à 6)', 'Tus fotos (de 3 a 6)', 'Your photos (3 to 6)'); };
       exF.langue_video.value = G; exF.offre.addEventListener('change', reglerX); reglerX();
