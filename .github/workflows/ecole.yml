@@ -1,6 +1,6 @@
 name: École des agents
 
-# 749 élèves, dans 100 classes, apprennent presque sans arrêt avec une IA libre qui tourne ici : aucun abonnement.
+# 1 274 élèves, dans 105 classes, apprennent presque sans arrêt avec une IA libre qui tourne ici : aucun abonnement.
 # Un Bibliothécaire va chercher de vraies sources (Wikipédia) et remplit la bibliothèque, pour ne jamais manquer de matière.
 on:
   schedule:
@@ -37,6 +37,13 @@ jobs:
           i=$(gh api "repos/$R/actions/workflows/images.yml/runs?per_page=5" --jq '[.workflow_runs[]|select(.status!="completed")]|length' || echo 0)
           m=$(curl -fsS "https://raw.githubusercontent.com/$R/claude/chef-memoire/chef.json" | jq -r '.images.manquent // 0' || echo 0)
           [ "$i" = 0 ] && [ "${m:-0}" = 0 ] && n=18 || n=12; echo "Salles ouvertes : $n"; echo "liste=[$(seq -s, 1 $n)]" >> "$GITHUB_OUTPUT"
+  # Le Bibliothécaire travaille à part : s'il ne trouve plus rien, il passe au rouge et le Chef d'atelier le voit. La classe continue.
+  bibliotheque:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - run: node scripts/bibliotheque.mjs
   ecole:
     needs: salles
     runs-on: ubuntu-24.04
@@ -55,10 +62,6 @@ jobs:
           [ "$r" = "true" ] && echo "oui=1" >> "$GITHUB_OUTPUT" || true
       - uses: actions/checkout@v4
         if: steps.marche.outputs.oui == '1'
-      - name: Remplir la bibliothèque (Wikipédia, résilient — une seule salle)
-        if: steps.marche.outputs.oui == '1' && matrix.salle == 1
-        run: |
-          node scripts/bibliotheque.mjs || echo "Bibliotheque sautee cette fois (sans bloquer la classe)"
       - uses: actions/cache@v4
         if: steps.marche.outputs.oui == '1'
         id: ia

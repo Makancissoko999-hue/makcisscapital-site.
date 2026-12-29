@@ -23,7 +23,7 @@ const examen = (ids) => obj(Object.fromEntries(ids.map((i) => ["q" + i, choix]))
 async function lecon(t) {
   const l = await penser("Tu es guide dans une école d'agents de commerce. Tu écris en français simple. Tu utilises seulement les faits de la source : aucun chiffre inventé, aucune promesse de gain." + NEUTRE,
     "Branches :\n" + t.branches.map((b) => b.id + ". " + b.nom + " : " + b.sujet).join("\n") + "\n\n<source>\n" + t.titre + "\n" + t.contenu + "\n</source>\n\nSi la source n'apprend rien d'utile pour vendre, acheter, trouver un fournisseur, servir un client ou gagner un revenu honnête, réponds utile=false et laisse le reste vide. Sinon : une ou deux branches, un titre court, une leçon de 300 à 900 caractères, et 6 affirmations EXIGEANTES (3 vraies, 3 fausses) que la leçon permet de juger avec certitude, avec pourquoi. Pas d'évidence ni de simple recopiage : chaque affirmation demande de comprendre la règle ou de l'appliquer à un cas concret. Les fausses doivent être des pièges crédibles (erreurs ou confusions fréquentes d'un débutant), pas des bêtises faciles à écarter.",
-    1500, obj({ utile: { type: "boolean" }, branches: { type: "array", items: { type: "integer" }, maxItems: 2 }, titre: txt, contenu: txt, questions: { type: "array", maxItems: 6, items: obj({ enonce: txt, reponse: { type: "boolean" }, pourquoi: txt }) } }));
+    2400, obj({ utile: { type: "boolean" }, branches: { type: "array", items: { type: "integer" }, maxItems: 2 }, titre: { type: "string", maxLength: 150 }, contenu: { type: "string", maxLength: 1300 }, questions: { type: "array", maxItems: 6, items: obj({ enonce: { type: "string", maxLength: 280 }, reponse: { type: "boolean" }, pourquoi: { type: "string", maxLength: 220 } }) } }));
   let q = l.questions || [];
   if (l.utile && q.length) { // deuxième lecture : le guide répond sans voir ses propres réponses ; une question douteuse est retirée
     const v = await penser("Tu réponds seulement d'après la leçon." + NEUTRE, "<source>\n" + l.contenu + "\n</source>\n\n" + q.map((x, i) => "q" + i + " : " + x.enonce).join("\n") + "\n\nChaque affirmation est-elle vraie, fausse, ou impossible à juger avec cette leçon ?", 200, examen(q.map((_, i) => i)));
@@ -34,7 +34,7 @@ async function lecon(t) {
 }
 async function eleve(t) {
   let note = "";
-  if (t.lecon) note = (await penser("Tu es un élève. Tu écris dans ton carnet ce que tu dois retenir, en français simple." + NEUTRE, "<source>\n" + t.lecon.titre + "\n" + t.lecon.contenu + "\n</source>\n\nÉcris les faits et les règles à retenir, en 400 caractères au plus.", 260, obj({ note: txt }))).note;
+  if (t.lecon) note = (await penser("Tu es un élève. Tu écris dans ton carnet ce que tu dois retenir, en français simple." + NEUTRE, "<source>\n" + t.lecon.titre + "\n" + t.lecon.contenu + "\n</source>\n\nÉcris les faits et les règles à retenir, en 400 caractères au plus.", 420, obj({ note: { type: "string", maxLength: 480 } }))).note;
   const memoire = [...(note ? [note] : []), ...t.memoire], ids = t.questions.map((q) => q.id);
   const r = await penser("Tu passes un examen. Tu réponds seulement avec ton carnet. Si ton carnet ne permet pas de répondre, dis je_ne_sais_pas.", "Mon carnet :\n" + (memoire.length ? memoire.map((m) => "- " + m).join("\n") : "(vide)") + "\n\nAffirmations :\n" + t.questions.map((q) => "q" + q.id + " : " + q.enonce).join("\n"), 260, examen(ids));
   const x = await base({ action: "eleve", examen: t.examen, lecon: t.lecon?.id ?? null, note, reponses: Object.fromEntries(ids.map((i) => [i, r["q" + i]])) });

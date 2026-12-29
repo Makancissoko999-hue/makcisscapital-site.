@@ -1,0 +1,10 @@
+name: Essai du Bibliothécaire (lecture seule)
+on: {push: {branches: ["claude/ecole-reparee"]}}
+permissions: {contents: read}
+jobs:
+  essai:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: node scripts/bibliotheque.mjs essai "fiscalité" "obligation comptable" "vérification d'identité" "impression à la demande" "transparence" "commerce électronique" "montage vidéo" "morelike:Commerce électronique"
