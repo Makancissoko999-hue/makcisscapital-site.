@@ -1,0 +1,182 @@
+{
+ "modele": "vitrine",
+ "exemple": true,
+ "nom": "Aula Doce",
+ "langues": [
+  "es",
+  "fr"
+ ],
+ "palette": "encre",
+ "lettres": "ronde",
+ "mise": "large",
+ "tel": "600 000 000",
+ "whatsapp": "",
+ "fuseau": "Europe/Madrid",
+ "horaires": [
+  [
+   "09:30-14:00",
+   "17:00-20:30"
+  ],
+  [
+   "09:30-14:00",
+   "17:00-20:30"
+  ],
+  [
+   "09:30-14:00",
+   "17:00-20:30"
+  ],
+  [
+   "09:30-14:00",
+   "17:00-20:30"
+  ],
+  [
+   "09:30-14:00",
+   "17:00-20:30"
+  ],
+  [
+   "10:00-14:00"
+  ],
+  []
+ ],
+ "url": "https://makcisscapital.com/sites/2026-12-29-3/",
+ "sources_photos": [
+  "https://www.rawpixel.com/image/6034737/classroom-free-public-domain-cc0-photo",
+  "https://stocksnap.io/photo/laptop-apple-N6NK9J8V0A"
+ ],
+ "credit_photo": {
+  "es": "Fotos libres de derechos",
+  "fr": "Photos libres de droits"
+ },
+ "photos": {
+  "une": {
+   "fichier": "une.jpg",
+   "large": 1700
+  },
+  "detail": {
+   "fichier": "detail.jpg",
+   "large": 1300
+  },
+  "partage": {
+   "fichier": "une.jpg",
+   "large": 1200
+  }
+ },
+ "textes": {
+  "es": {
+   "metier": "clases particulares",
+   "titre": "¿Cuánto cuesta una clase? Tú eliges el horario y el ",
+   "accroche": "Clases particulares en Jerez de la Frontera. Solo lo que necesitas. Solo lo que pagas.",
+   "alt_une": "clases particulares",
+   "alt_detail": "clases particulares",
+   "services": [
+    [
+     "Clases de matemáticas",
+     "Un profesor que explica paso a paso. Desde el 1º hasta el 2º de bachillerato.",
+     "20 €"
+    ],
+    [
+     "Clases de inglés",
+     "Con ejercicios reales. Para nivel A1 hasta B2. Incluye material impreso.",
+     "22 €"
+    ],
+    [
+     "Clases de física",
+     "Explicaciones claras. Con ejemplos de la vida real. Para 1º y 2º de bachillerato.",
+     "18 €"
+    ],
+    [
+     "Clases de química",
+     "Con dibujos y ejercicios. Para 1º y 2º de bachillerato.",
+     "18 €"
+    ],
+    [
+     "Clases de historia",
+     "Con mapas y fechas. Para ESO y bachillerato.",
+     "16 €"
+    ]
+   ],
+   "note_prix": "Precios de ejemplo.",
+   "maison": [
+    "¿Cómo funciona Aula Doce?",
+    "Te llamamos. Te preguntamos qué necesitas. Te damos un presupuesto sin compromiso.",
+    "Elegimos un profesor que se adapte a ti. Te lo presentamos. Te explicamos cómo funciona."
+   ],
+   "questions": [
+    [
+     "¿Cuánto cuesta una clase?",
+     "Desde 16 € hasta 22 €. Según el nivel y la materia."
+    ],
+    [
+     "¿Cuándo puedo empezar?",
+     "Cuando tú quieras. Solo tienes que llamarnos."
+    ],
+    [
+     "¿Qué debo llevar?",
+     "Solo tu cuaderno y tu libro. El profesor trae el resto."
+    ]
+   ],
+   "adresse": [
+    "Calle del Ejemplo, 8",
+    "11400 Jerez de la Frontera"
+   ]
+  },
+  "fr": {
+   "metier": "cours particuliers",
+   "titre": "Combien coûte une séance ? Tu choisis l'heure et le ",
+   "accroche": "Cours particuliers à Jerez de la Frontera. Seulement ce dont tu as besoin. Seulement ce que tu paies.",
+   "alt_une": "Salle de classe moderne, mobilier éducatif, écran blanc, bibliothèque.",
+   "alt_detail": "Table blanche avec ordinateur, carnet, stylo et plante.",
+   "services": [
+    [
+     "Cours de mathématiques",
+     "Un professeur qui explique étape par étape. Du 1er au 2e de lycée.",
+     "20 €"
+    ],
+    [
+     "Cours d'anglais",
+     "Avec des exercices réels. Pour les niveaux A1 jusqu'au B2. Inclut des supports imprimés.",
+     "22 €"
+    ],
+    [
+     "Cours de physique",
+     "Explications claires. Avec des exemples de la vie réelle. Pour le 1er et 2e de lycée.",
+     "18 €"
+    ],
+    [
+     "Cours de chimie",
+     "Avec des dessins et des exercices. Pour le 1er et 2e de lycée.",
+     "18 €"
+    ],
+    [
+     "Cours d'histoire",
+     "Avec des cartes et des dates. Pour le collège et le lycée.",
+     "16 €"
+    ]
+   ],
+   "note_prix": "Prix d’exemple.",
+   "maison": [
+    "Comment fonctionne Aula Doce ?",
+    "Nous appelons. Nous te demandons ce dont tu as besoin. Nous te donnons un devis sans engagement.",
+    "Nous choisissons un professeur qui te convient. Nous te le présentons. Nous t'expliquons comment ça marche."
+   ],
+   "questions": [
+    [
+     "Combien coûte une séance ?",
+     "De 16 € à 22 €. Selon le niveau et la matière."
+    ],
+    [
+     "Quand puis-je commencer ?",
+     "Quand tu veux. Il suffit de nous appeler."
+    ],
+    [
+     "Qu'est-ce que je dois apporter ?",
+     "Seulement ton cahier et ton livre. Le professeur apporte le reste."
+    ]
+   ],
+   "adresse": [
+    "Calle del Ejemplo, 8",
+    "11400 Jerez de la Frontera"
+   ]
+  }
+ }
+}
