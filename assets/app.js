@@ -3040,7 +3040,7 @@ async function videosRobots(onglet) {
   return l.map(e => {
     const [titreSon, artiste] = String(e.musique || '').split(', '), son = sons.find(s => s.titre === titreSon) || {titre: titreSon, artiste};
     const k = (c || {})[e.id] || {}, propre = String(e.legende || '').replace(/\s*:?\s*https?:\/\/\S+/g, '').trim();
-    return {id: e.id, robot: true, source: e.video, affiche: e.image, titre: e.titre, legende: [propre.startsWith(e.titre) ? propre.slice(e.titre.length).replace(/^[\s.—–-]+/, '') : propre, e.hashtags].filter(Boolean).join(' '), auteur_id: auteur || '@makcisscapital', auteur_affiche: 'MAKCISS CAPITAL', statut: 'publie', cree_le: e.cree,
+    return {id: e.id, robot: true, texteBas: e.type === 'journal' && !(e.modele >= 11), source: e.video, affiche: e.image, titre: e.titre, legende: [propre.startsWith(e.titre) ? propre.slice(e.titre.length).replace(/^[\s.—–-]+/, '') : propre, e.hashtags].filter(Boolean).join(' '), auteur_id: auteur || '@makcisscapital', auteur_affiche: 'MAKCISS CAPITAL', statut: 'publie', cree_le: e.cree,
       nb_vues: k.vues || 0, nb_jaime: k.jaime || 0, nb_commentaires: k.commentaires || 0, aimee: !!k.moi, son: e.musique ? son : {titre: 'Son original', artiste: 'MAKCISS CAPITAL'},
       bouton: e.lien ? {texte: e.appel || 'Voir', pub: e.type === 'affilie', href: e.produit_id ? '#produit/' + e.produit_id : /^app\.html/.test(e.lien) ? (e.lien.split('#')[1] ? '#' + e.lien.split('#')[1] : '#catalogue') : e.lien} : null};
   });
@@ -3054,9 +3054,9 @@ async function vueTV(cible) {
   if (page && (!suite || suite === 'republiees')) { if (auteur !== moi.id) return vuePageMembre(auteur, suite); history.replaceState(null, '', '#profil'); return vuePageMembre(moi.id); }
   const flux = h('div', {class: 'tv-flux'}, h('p', {class: 'meta'}, 'Chargement…')), peutPublier = moi.role === 'fondateur' || moi.statut === 'actif', versPublier = peutPublier ? '#tv/publier' : '#verification', bouton = t => h('a', {class: 'bouton bouton-plein', href: versPublier}, t);
   const retour = page ? [auteur === moi.id ? '#profil' : '#tv/' + auteur, 'Vidéos du profil'] : onglet === 'aimees' ? ['#profil/aimees', 'Vidéos que j’aime'] : mot ? ['#tv', '#' + mot] : null;
-  coque('tv', [h('h1', {class: 'tv-invisible'}, 'MAKCISS TV'), h('div', {class: 'tv-barre'}, retour ? h('a', {class: 'tv-retour', href: retour[0]}, '‹ ', retour[1])
+  coque('tv', [h('h1', {class: 'tv-invisible'}, 'MAKCISS TV'), h('div', {class: 'tv-barre'}, retour ? null : h('a', {class: 'tv-moi', href: '#profil', 'aria-label': 'Mon profil'}, photoMoi('petit')), retour ? h('a', {class: 'tv-retour', href: retour[0]}, '‹ ', retour[1])
     : h('nav', {class: 'tv-onglets', 'aria-label': 'MAKCISS TV'}, [['', 'Marché', 'pour-vous'], ['/actus', 'Actualités', 'actus'], ['/abonnements', 'Abonnements', 'abonnements']].map(([a, t, k]) => h('a', {href: '#tv' + a, 'aria-current': onglet === k ? 'page' : null}, t))),
-    moi.role === 'fondateur' && !retour ? h('a', {class: 'tv-plus', href: '#profil/controle'}, iconePro('ecran'), h('span', {}, 'Contrôle')) : null,
+    moi.role === 'fondateur' && !retour ? h('a', {class: 'tv-plus tv-controle', href: '#profil/controle'}, iconePro('ecran'), h('span', {}, 'Contrôle')) : null,
     h('a', {class: 'tv-plus', href: versPublier}, iconePro('plus'), h('span', {}, 'Publier'))), flux]);
   const actuel = document.querySelector('.tv-onglets [aria-current]'); if (actuel) actuel.parentNode.scrollLeft = actuel.offsetLeft - 60;
   if (page && !/^[0-9a-z-]{2,40}$/i.test(auteur)) return flux.replaceChildren(vide('Page introuvable', 'Ce membre n’est plus là.'));
@@ -3084,15 +3084,28 @@ async function vueTV(cible) {
     let v = null, max = .6; vus.forEach((r, x) => { if (x.isConnected && (r > max || r === max && x === VIDEO_TV)) { v = x; max = r; } });
     if (v === VIDEO_TV) return; if (!v) { VIDEO_TV = null; return taireTV(); }
     if (regTV().auto) lireVideo(v); else { VIDEO_TV = v; taireTV(v); }
-    const suivante = v.closest('.tv-carte')?.nextElementSibling?.querySelector('video'); if (suivante && suivante.preload !== 'auto') suivante.preload = 'auto';
+    prochesTV(v.closest('.tv-carte'));
     if (!vues.has(v.dataset.id) && v.dataset.publie) { vues.add(v.dataset.id); sb.rpc(v.dataset.robot ? 'tv_ia_vue' : 'video_vue', {p_id: v.dataset.id}).then(() => {}); }
   }, {threshold: [0, .3, .6, .7, .8, .9, 1]});
   if (suite) toutes.sort((a, b) => (b.id === suite) - (a.id === suite)); // la vidéo touchée d'abord
   const [articles, {data: ens}] = await Promise.all([articlesTV(toutes), toutes.length ? sb.rpc('tv_infos', {p_ids: toutes.map(v => v.id)}) : {data: {}}]);
-  const cartesV = toutes.map(v => carteVideo(v, jaime, obs, nbComm[v.id], articles[v.produit_id] || articles[v.partenaire_produit_id], (ens || {})[v.id]));
   // Les vidéos des robots ont exactement la même carte que celles des membres
-  const cartesR = robots.map(v => carteVideo(v, jaime, obs, v.nb_commentaires, null));
-  flux.replaceChildren(...(cartesR.length ? window.MakTV.melanger(cartesV, cartesR) : cartesV));
+  const membres = toutes.map(v => () => carteVideo(v, jaime, obs, nbComm[v.id], articles[v.produit_id] || articles[v.partenaire_produit_id], (ens || {})[v.id])), autres = robots.map(v => () => carteVideo(v, jaime, obs, v.nb_commentaires, null));
+  filPleinEcran(flux, autres.length ? window.MakTV.melanger(membres, autres) : membres, !page && onglet !== 'aimees');
+}
+// Une vidéo par écran. On glisse, la suivante est déjà prête. À la fin, le fil recommence : il ne s'arrête pas.
+function filPleinEcran(flux, fabriques, sansFin) {
+  let n = 0; const encore = () => { const fin = sansFin && fabriques.length > 2 ? n + 8 : Math.min(n + 8, fabriques.length), l = []; for (; n < fin; n++) l.push(fabriques[n % fabriques.length]()); flux.append(...l); };
+  flux.replaceChildren(); flux.classList.add('plein'); flux.tabIndex = 0; flux.setAttribute('aria-label', 'Vidéos'); encore();
+  // Jamais d'ajout pendant que le doigt glisse : le geste serait coupé
+  let repos; flux.addEventListener('scroll', () => { clearTimeout(repos); if (flux.scrollTop > flux.scrollHeight - 5 * flux.clientHeight) repos = setTimeout(encore, flux.scrollTop > flux.scrollHeight - 2 * flux.clientHeight ? 0 : 180); }, {passive: true});
+  const aller = d => flux.scrollBy({top: d * flux.clientHeight, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth'});
+  flux.addEventListener('keydown', e => { const d = {ArrowDown: 1, PageDown: 1, ArrowUp: -1, PageUp: -1}[e.key]; if (d && e.target === flux) { e.preventDefault(); aller(d); } });
+  const fleche = (d, nom) => h('button', {type: 'button', class: 'aide-rond', 'aria-label': nom, onclick: () => aller(d)}, h('span', {'aria-hidden': 'true'}, d < 0 ? '↑' : '↓'));
+  flux.after(h('div', {class: 'tv-fleches'}, fleche(-1, 'Vidéo précédente'), fleche(1, 'Vidéo suivante')));
+  // La hauteur exacte : tout l'écran, moins la barre du bas
+  const mesurer = () => { if (!flux.isConnected) return window.removeEventListener('resize', mesurer); const nav = document.querySelector('.app-nav'); flux.parentNode.style.setProperty('--tv-bas', (nav && window.innerWidth < 960 ? nav.offsetHeight : 0) + 'px'); };
+  mesurer(); window.addEventListener('resize', mesurer); requestAnimationFrame(mesurer);
 }
 
 // ---------- IA générative (textes, images) : visible seulement quand elle est branchée ----------
@@ -3950,7 +3963,7 @@ function boutonDossier(r) {
   return h('div', {}, b, zone);
 }
 
-const TRAITS_TV = {points: '<g fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></g>', coeur: '<path d="M12 20.5 4.3 13a5.1 5.1 0 0 1 7.2-7.2l.5.5.5-.5a5.1 5.1 0 0 1 7.2 7.2z" fill="currentColor"/>', bulle: '<path d="M12 4c5 0 9 3.2 9 7.3s-4 7.3-9 7.3c-.8 0-1.6-.1-2.4-.3L5 21l.8-3.9C4.1 15.8 3 13.7 3 11.3 3 7.2 7 4 12 4z" fill="currentColor"/>', partager: '<path d="M13 5v4C6.5 9.6 4 13.5 3 19c2.5-3.5 5.5-5 10-5v4l8-6.500z" fill="currentColor"/>', drapeau: '<path d="M6 21V4h11l-2 4 2 4H6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>', son: '<path d="M4 9.500v5h3.500L12 18.500v-13L7.5 9.500z" fill="currentColor"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>', muet: '<path d="M4 9.500v5h3.500L12 18.500v-13L7.5 9.500z" fill="currentColor"/><path d="m16 9.5 5 5m0-5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'};
+const TRAITS_TV = {note: '<path d="M9 18V6l10-2v12" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linejoin="round"/><circle cx="6.500" cy="18" r="2.800" fill="currentColor"/><circle cx="16.500" cy="16" r="2.800" fill="currentColor"/>', lire: '<path d="M7 4.500v15l13-7.500z" fill="currentColor"/>', points: '<g fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></g>', coeur: '<path d="M12 20.5 4.3 13a5.1 5.1 0 0 1 7.2-7.2l.5.5.5-.5a5.1 5.1 0 0 1 7.2 7.2z" fill="currentColor"/>', bulle: '<path d="M12 4c5 0 9 3.2 9 7.3s-4 7.3-9 7.3c-.8 0-1.6-.1-2.4-.3L5 21l.8-3.9C4.1 15.8 3 13.7 3 11.3 3 7.2 7 4 12 4z" fill="currentColor"/>', partager: '<path d="M13 5v4C6.5 9.6 4 13.5 3 19c2.5-3.5 5.5-5 10-5v4l8-6.500z" fill="currentColor"/>', drapeau: '<path d="M6 21V4h11l-2 4 2 4H6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>', son: '<path d="M4 9.500v5h3.500L12 18.500v-13L7.5 9.500z" fill="currentColor"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>', muet: '<path d="M4 9.500v5h3.500L12 18.500v-13L7.5 9.500z" fill="currentColor"/><path d="m16 9.5 5 5m0-5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'};
 const dessinTV = n => { const s = h('span', {class: 'tv-dessin', 'aria-hidden': 'true'}); s.innerHTML = '<svg viewBox="0 0 24 24" width="26" height="26">' + TRAITS_TV[n] + '</svg>'; return s; };
 const compteTV = n => n >= 1e6 ? (n / 1e6).toLocaleString(LOC, {maximumFractionDigits: 1}) + ' M' : n >= 1e3 ? (n / 1e3).toLocaleString(LOC, {maximumFractionDigits: 1}) + ' k' : String(n || 0);
 // Signaler une vidéo ou ne plus voir un membre : la demande arrive chez le fondateur
@@ -3978,7 +3991,10 @@ const regTV = () => { try { return {son: false, auto: true, ...JSON.parse(localS
 // Une seule vidéo peut jouer. Une vidéo arrêtée pendant son chargement ne redémarre jamais toute seule
 let VIDEO_TV = null;
 const taireTV = sauf => document.querySelectorAll('.tv-flux video').forEach(x => { if (x === sauf) return; x.pause(); x.muted = true; if (x.currentTime) x.currentTime = 0; });
-const lireVideo = v => { VIDEO_TV = v; taireTV(v); v.muted = !sonTV; v.play().catch(e => { if (VIDEO_TV !== v || e.name === 'AbortError') return; v.muted = true; v.play().catch(() => {}); }); };
+// Seules les vidéos proches sont chargées : le téléphone reste rapide même après cent vidéos
+const chargerTV = v => { if (!v || v.getAttribute('src')) return; if (v.dataset.affiche) { v.poster = v.dataset.affiche; const f = v.closest('.tv-carte').querySelector('.tv-voile'); if (f) f.style.backgroundImage = 'url("' + v.dataset.affiche + '")'; } v.src = v.dataset.src; };
+const prochesTV = carte => { const l = [...carte.parentNode.querySelectorAll(':scope>.tv-carte')], ici = l.indexOf(carte); l.forEach((c, i) => { const v = c.querySelector('video'); if (!v) return; const d = i - ici; if (d >= -1 && d <= 2) { chargerTV(v); v.preload = d === 0 || d === 1 ? 'auto' : 'metadata'; } else if (Math.abs(d) > 4 && v.getAttribute('src')) { v.pause(); v.removeAttribute('src'); v.load(); } }); };
+const lireVideo = v => { chargerTV(v); VIDEO_TV = v; taireTV(v); v.muted = !sonTV; v.play().catch(e => { if (VIDEO_TV !== v || e.name === 'AbortError') return; v.muted = true; v.play().catch(() => {}); }); };
 document.addEventListener('visibilitychange', () => { if (!VIDEO_TV || !VIDEO_TV.isConnected) return; if (document.hidden) { VIDEO_TV.dataset.reprendre = VIDEO_TV.paused ? '' : '1'; VIDEO_TV.pause(); } else if (VIDEO_TV.dataset.reprendre) lireVideo(VIDEO_TV); });
 // Le texte tient sur une ligne sous la vidéo ; « plus » l'ouvre, les #mots mènent aux vidéos du même sujet
 function legendeTV(v) {
@@ -4039,11 +4055,11 @@ function rondAuteur(v) {
 function carteVideo(v, jaime, obs, nbComm, article, info = {}) {
   info = {duos: [], nb: 0, moi: false, par: null, ...info};
   const enLigne = v.statut === 'publie', aMoi = v.auteur_id === moi.id;
-  const eclat = h('span', {class: 'tv-eclat', 'aria-hidden': 'true'}, dessinTV('coeur')); let dernier = 0, attente;
-  const video = h('video', {src: v.robot ? v.source : videoPublique(v.chemin), poster: v.affiche || null, playsinline: true, loop: true, muted: true, preload: v.robot ? 'none' : 'metadata', 'data-robot': v.robot ? '1' : null, 'data-id': v.id, 'data-publie': enLigne ? '1' : null, onloadedmetadata: e => { const x = e.currentTarget; if (x.videoWidth > x.videoHeight * .8) x.classList.add('couchee'); }, onclick: e => {
+  const eclat = h('span', {class: 'tv-eclat', 'aria-hidden': 'true'}, dessinTV('coeur')), avance = h('i'); let dernier = 0, attente;
+  const video = h('video', {'data-src': v.robot ? v.source : videoPublique(v.chemin), 'data-affiche': v.affiche || null, playsinline: true, loop: true, muted: true, preload: 'none', ontimeupdate: e => { const x = e.currentTarget; if (x.duration) avance.style.transform = 'scaleX(' + (x.currentTime / x.duration).toFixed(3) + ')'; }, onplay: e => e.currentTarget.closest('.tv-carte').classList.remove('en-pause'), 'data-robot': v.robot ? '1' : null, 'data-id': v.id, 'data-publie': enLigne ? '1' : null, onloadedmetadata: e => { const x = e.currentTarget; if (x.videoWidth > x.videoHeight * .8) x.classList.add('couchee'); }, onclick: e => {
     const x = e.currentTarget, t = Date.now(); clearTimeout(attente); // un toucher : pause ; deux touchers : j'aime
     if (t - dernier < 300) { dernier = 0; if (enLigne) { if (!jaime.has(v.id)) aimer(); eclat.classList.remove('vu'); void eclat.offsetWidth; eclat.classList.add('vu'); } return; }
-    dernier = t; attente = setTimeout(() => x.paused ? lireVideo(x) : x.pause(), 300); }});
+    dernier = t; attente = setTimeout(() => { if (x.paused) return lireVideo(x); x.pause(); x.closest('.tv-carte').classList.add('en-pause'); }, 300); }});
   obs.observe(video);
   let total = Number(v.nb_jaime) || 0, occupe = false; const nb = h('span', {class: 'tv-nb'}, compteTV(total));
   const aimer = async () => { if (occupe) return; occupe = true; const deja = jaime.has(v.id);
@@ -4054,11 +4070,18 @@ function carteVideo(v, jaime, obs, nbComm, article, info = {}) {
   const son = h('button', {type: 'button', class: 'tv-action tv-son-bouton', 'aria-label': 'Son'}, dessinTV(sonTV ? 'son' : 'muet'));
   son.onclick = () => { sonTV = !sonTV; if (VIDEO_TV !== video) lireVideo(video); else { video.muted = !sonTV; if (sonTV && video.paused) lireVideo(video); } document.querySelectorAll('.tv-son-bouton').forEach(x => x.firstChild.replaceWith(dessinTV(sonTV ? 'son' : 'muet'))); };
   const nbRep = h('span', {class: 'tv-nb'}), majRep = () => { nbRep.textContent = info.nb ? compteTV(info.nb) : ''; }; majRep(); const partager = () => partagerVideo(v, info, majRep);
-  const infos = h('div', {class: 'tv-infos'}, info.par ? h('span', {class: 'tv-republie'}, iconePro('actualiser'), 'Republié par ' + info.par) : null, h('div', {class: 'tv-auteur'}, h('a', {href: '#tv/' + v.auteur_id}, v.auteur_affiche || 'Membre MAKCISS'), info.duos.length ? h('a', {class: 'tv-duo', href: '#tv/' + info.duos[0].id}, '& ' + info.duos[0].nom + (info.duos.length > 1 ? ' +' + (info.duos.length - 1) : '')) : null, boutonSuivre(v.auteur_id), v.nb_vues > 0 ? h('span', {class: 'tv-vues'}, compteTV(v.nb_vues) + (v.nb_vues > 1 ? ' vues' : ' vue')) : null), v.son ? h(v.son.id ? 'a' : 'span', {class: 'tv-son-nom', href: v.son.id ? '#son/' + v.son.id : null}, dessinTV('son'), h('span', {}, v.son.titre + (v.son.artiste ? ' · ' + v.son.artiste : ''))) : null, legendeTV(v), v.robot ? boutonRobot(v) : carteArticle(v, article));
-  return h('article', {class: 'tv-carte tv-membre'}, h('div', {class: 'tv-image'}, video, eclat), enLigne ? null : h('span', {class: 'tv-etat'}, v.statut === 'retire' ? 'Non publiée' : 'En vérification : visible par vous seul'), infos,
-    h('div', {class: 'tv-actions'}, avecPlus(v.auteur_id, rondAuteur(v)),
-      enLigne ? [coeur, action('bulle', 'Commenter', h('span', {class: 'tv-nb'}, compteTV(nbComm || 0)), () => ouvrirCommentairesVideo(v)), action('partager', 'Partager', nbRep, partager)] : null, son,
-      action('points', 'Options', null, () => optionsVideo(v))));
+  // Chaque chose a sa place : l'image, le texte à gauche, les boutons à droite, et l'achat tout en bas. Rien ne se superpose.
+  const zero = (n, mot) => { const maj = () => n.classList.toggle('vide-nb', !n.textContent || n.textContent === '0'); maj(); new MutationObserver(maj).observe(n, {childList: true, characterData: true, subtree: true}); return [n, h('span', {class: 'tv-mot'}, mot)]; };
+  coeur.append(...zero(nb, 'J’aime').slice(1));
+  const infos = h('div', {class: 'tv-infos'}, info.par ? h('span', {class: 'tv-republie'}, iconePro('actualiser'), 'Republié par ' + info.par) : null,
+    h('div', {class: 'tv-auteur'}, h('a', {href: '#tv/' + v.auteur_id}, v.auteur_affiche || 'Membre MAKCISS'), info.duos.length ? h('a', {class: 'tv-duo', href: '#tv/' + info.duos[0].id}, '& ' + info.duos[0].nom + (info.duos.length > 1 ? ' +' + (info.duos.length - 1) : '')) : null, boutonSuivre(v.auteur_id)),
+    legendeTV(v), v.son ? h(v.son.id ? 'a' : 'span', {class: 'tv-son-nom', href: v.son.id ? '#son/' + v.son.id : null}, dessinTV('note'), h('span', {}, v.son.titre + (v.son.artiste ? ' · ' + v.son.artiste : ''))) : null);
+  const boutons = h('div', {class: 'tv-actions'}, avecPlus(v.auteur_id, rondAuteur(v)),
+    enLigne ? [coeur, action('bulle', 'Commenter', zero(h('span', {class: 'tv-nb'}, compteTV(nbComm || 0)), 'Avis'), () => ouvrirCommentairesVideo(v)), action('partager', 'Partager', zero(nbRep, 'Partager'), partager)] : null,
+    son, action('points', 'Options', null, () => optionsVideo(v)));
+  return h('article', {class: 'tv-carte tv-membre' + (v.robot ? ' tv-robot' + (v.texteBas ? ' tv-entiere' : '') : '')}, h('div', {class: 'tv-voile', 'aria-hidden': 'true'}), h('div', {class: 'tv-image'}, video, eclat, h('span', {class: 'tv-reprendre', 'aria-hidden': 'true'}, dessinTV('lire'))),
+    enLigne ? null : h('span', {class: 'tv-etat'}, v.statut === 'retire' ? 'Non publiée' : 'En vérification : visible par vous seul'),
+    h('div', {class: 'tv-bas'}, h('div', {class: 'tv-rang'}, infos, boutons), v.robot ? boutonRobot(v) : carteArticle(v, article), h('span', {class: 'tv-avance', 'aria-hidden': 'true'}, avance)));
 }
 
 function ouvrirCommentairesVideo(v) {

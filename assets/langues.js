@@ -1712,6 +1712,8 @@
     ["Commandes de vidéos", "Pedidos de vídeos", "Video orders"],
     ["Carnets", "Libretas", "Ledgers"],
     ["Abonnements", "Suscripciones", "Subscriptions"],
+    ["Vidéo suivante", "Vídeo siguiente", "Next video"],
+    ["Vidéo précédente", "Vídeo anterior", "Previous video"],
     ["Réservations", "Reservas", "Bookings"],
     ["Commandes", "Pedidos", "Orders"],
     ["À jour", "Al día", "Up to date"],
