@@ -1071,7 +1071,7 @@ dialog.verrou{width:min(94vw,27rem);border:0;border-radius:20px;padding:1.5rem;c
 /* ---------- Achat chez un partenaire, reçu, bouclier ---------- */
 .achat-ligne { display: flex; align-items: center; gap: .8rem; }
 .achat-ligne > img, .achat-ligne > .sans-photo { width: 64px; height: 64px; flex: none; object-fit: contain; border-radius: 12px; background: var(--fond); }
-.achat-ligne > .sans-photo { padding: 0; display: grid; place-items: center; overflow: hidden; }
+.achat-ligne > .sans-photo { position: relative; inset: auto; padding: 0; display: grid; place-items: center; overflow: hidden; }
 .achat-ligne > .sans-photo > :not(svg) { display: none; }
 .achat-ligne > div:not(.sans-photo) { flex: 1; min-width: 0; display: grid; gap: .15rem; overflow-wrap: anywhere; }
 .achat-pas, .bv-pas { list-style: none; counter-reset: pas; margin: 0; padding: 0; display: grid; gap: .9rem; }

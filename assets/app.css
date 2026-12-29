@@ -639,3 +639,8 @@ button.bouton{cursor:pointer;font:inherit;font-weight:700}
 .case-regle{display:flex!important;flex-direction:row!important;gap:.6rem;align-items:flex-start;font-weight:500}.case-regle input{width:22px;height:22px;flex:none;margin:0}
 .ligne-video{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;border-top:1px solid #E6E8F0;padding-top:.6rem;margin-top:.6rem}.pct-rapide{display:flex!important;flex-direction:row!important;align-items:center;gap:.3rem}.pct-rapide input{width:80px}
 .offre-createur label>input:not([type=checkbox]){width:100%;padding:.8rem 1rem;border:1px solid #D9DCE6;border-radius:12px;font:inherit;background:#fff;margin-top:.35rem}.offre-createur .pct-rapide input{width:90px;margin:0;padding:.5rem .7rem}
+
+/* Limites par métier, promos et défis */
+.limite{display:grid;grid-template-columns:1fr 8.5rem;align-items:center;gap:.8rem;padding:.7rem 0;border-bottom:1px solid var(--ligne,#E3E6F0)}.limite-nom{display:flex;align-items:center;gap:.7rem}.limite-nom>span{display:grid}.limite-nom .meta{font-weight:400}.limite input{min-width:0;width:100%}
+.evt-bande:empty{display:none}.evt-bande{display:grid;gap:.5rem}.evt-tete h2,.evt-tete p{margin:0}.evt-prix{display:grid;text-align:right}.evt-prix s{color:var(--gris)}.evt-jaime{display:inline-flex;align-items:center;gap:.3rem;font-weight:700}
+.limite-titre{margin:0;font-size:1.2rem}

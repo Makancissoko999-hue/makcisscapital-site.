@@ -212,6 +212,18 @@ var codeCreateur = null; try { var qc = new URLSearchParams(location.search), cc
     f.id = 'reserver'; f.appendChild(el('h2', null, titre)); f.appendChild(el('p', 'meta', texte));
     var b = el('div', 'boutons'), c = el('a', 'bouton bouton-plein', 'Se connecter'), n = el('a', 'bouton bouton-indigo', 'Créer mon compte'); c.href = '/app.html'; n.href = '/app.html#inscription-client'; c.onclick = n.onclick = garder; b.appendChild(c); b.appendChild(n); f.appendChild(b); return f;
   }
+  // Un membre reste un membre sur toutes les pages : son espace en haut, et un vrai retour là d'où il vient
+  (function () {
+    var installee = false; try { installee = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; } catch (e) { /* ancien navigateur */ }
+    if (!membre() && !installee) return; var c = document.querySelector('.nav-connexion'), a = document.querySelector('.nav-action');
+    if (membre()) { if (c) c.textContent = 'Mon espace'; if (a) a.remove(); }
+    var m = document.querySelector('main'); if (!m || /^\/(tv|app)(\.html)?$/.test(location.pathname)) return;
+    var n = el('nav', 'retour-membre'), r = el('button', null, 'Retour'), e = el('a', null, membre() ? 'Mon espace' : 'Ouvrir l’application'); n.setAttribute('aria-label', 'Retour'); r.type = 'button'; r.insertBefore(el('span', null, '‹'), r.firstChild).setAttribute('aria-hidden', 'true'); e.href = '/app.html';
+    var dedans = false; try { dedans = new URL(document.referrer).origin === location.origin; } catch (x) { /* venu d'ailleurs */ }
+    r.onclick = function () { if (history.length > 1 && (dedans || installee)) history.back(); else location.href = '/app.html'; }; n.appendChild(r); n.appendChild(e); m.parentNode.insertBefore(n, m);
+  })();
+  // Une page à nous ne s'ouvre jamais dans une autre fenêtre
+  document.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('a[target="_blank"]'); if (!a || a.hasAttribute('download')) return; var u; try { u = new URL(a.href); } catch (x) { return; } if ((u.origin === location.origin || /^(www\.)?makcisscapital\.com$/.test(u.hostname)) && !/\.(pdf|jpe?g|png|webp|mp4|xml|json|txt)$/i.test(u.pathname)) a.removeAttribute('target'); }, true);
   // Barre du visiteur : ce qu'il a choisi, et la porte pour continuer
   (function () {
     if (membre() || !/^\/((index|catalogue|acheter|produit|services|vu-en-video|vu-sur-tiktok)(\.html)?|pa\/.+|p\/.+)?$/.test(location.pathname)) return;

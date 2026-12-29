@@ -141,6 +141,13 @@ def fiche(cle, titre, metier, note):
 if __name__ == "__main__":
     so = Path(sys.argv[1]).resolve(); cle = so.name; jour = datetime.date.today().toordinal(); so.mkdir(parents=True, exist_ok=True); src = so / "source"; src.mkdir(exist_ok=True)
     choisis = [m for m in METIERS if len(sys.argv) > 2 and m[0] == sys.argv[2]] or [METIERS[(jour + 7 * n) % len(METIERS)] for n in range(4)]
+    if len(sys.argv) <= 2 or not sys.argv[2]:      # jamais deux fois le même métier : ceux déjà faits passent à la fin, du plus ancien au plus récent
+        try:
+            rq = urllib.request.Request("https://enwpmycfpbuavyvihiov.supabase.co/rest/v1/rpc/atelier_deja", b"{}", {"apikey": "sb_publishable_SpeotWapYAw7NnPf1fwngw_2QrM_8Ei", "Content-Type": "application/json"})
+            faits = [x["commerce"] for x in json.load(urllib.request.urlopen(rq, timeout=30))]
+        except Exception as x: faits = []; print("mémoire illisible :", x)
+        neufs = [m for i in range(len(METIERS)) for m in [METIERS[(jour + 7 * i) % len(METIERS)]] if m[0] not in faits] if len(METIERS) % 7 else [m for m in METIERS if m[0] not in faits]
+        choisis = (neufs + sorted((m for m in METIERS if m[0] in faits), key=lambda m: -faits.index(m[0])))[:4]; print("déjà faits :", faits)
     for n, (fr, es, nom, q1, q2, palette, lettres, mise) in enumerate(choisis):      # un métier sans bonne photo ou sans bon texte : on passe au suivant
         print("Métier :", fr)
         try: deja = set(); u = photo(q1, fr, deja); v = photo(q2, fr, deja); t, f, a = textes(fr, es, nom); break
