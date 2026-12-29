@@ -2,7 +2,7 @@
 
 1. Un agent mis en veille par GitHub (dépôt calme) : il le réveille. Un agent arrêté à la main : il n'y touche pas, c'est une décision du fondateur.
 2. Un agent qui a manqué son heure : il le lance.
-3. Un agent tombé en panne : il relance seulement la partie ratée, trois essais au plus. Après, il prévient le fondateur (ce contrôle passe au rouge et GitHub envoie un e-mail), une seule fois par panne.
+3. Un agent tombé en panne : il relance seulement la partie ratée, trois essais au plus. Après, il appelle l'Agent Réparateur. Si la réparation échoue, il prévient le fondateur (ce contrôle passe au rouge et GitHub envoie un e-mail), une seule fois par panne.
 4. Des images manquent et l'Agent Image dort : il le relance, jusqu'à la dernière.      5. L'arrêt d'urgence du fondateur passe avant tout.
 Sa mémoire (etat/chef.json) retient ce qui a marché. Le dépôt est public : il n'écrit jamais le contenu d'une panne.      Usage : chef.py [essai]   (essai : il dit ce qu'il ferait, sans rien faire)"""
 import datetime as dt, json, os, re, subprocess, sys, urllib.request
@@ -70,28 +70,50 @@ def images(memoire, now):
     print(f"Images : {len(faites)} créées, {len(manque)} à créer ou à refaire")
     if not manque or any(c["status"] != "completed" for c in L): return None, ""
     courtes = [c for c in L[:3] if (heure(c["updated_at"]) - heure(c["run_started_at"])).total_seconds() < 1500 and c["conclusion"] in ("failure", "timed_out", "startup_failure")]
-    if len(courtes) == 3 and now - heure(L[0]["created_at"]) < dt.timedelta(hours=6): return "prevenir", "l'Agent Image s'arrête tout de suite, trois fois de suite"
+    if len(courtes) == 3 and now - heure(L[0]["created_at"]) < dt.timedelta(hours=6): return "prevenir", f"l'Agent Image s'arrête tout de suite, trois fois de suite (course {L[0]['id']})"
     # L'école ouvre moins de salles quand des images manquent. On attend qu'elle ait laissé la place : sinon les commandes des clients feraient la queue.
     E = [r for r in gh("actions/workflows/ecole.yml/runs?per_page=4")["workflow_runs"] if r["status"] != "completed"]; pris = sum(j["status"] != "completed" and j["name"].startswith("ecole") for r in E for j in gh(f"actions/runs/{r['id']}/jobs?per_page=50")["jobs"])
     if pris > 12: print(f"Images : l'école occupe {pris} machines, l'Agent Image partira dès qu'elle passe à 12"); return None, ""
     return "lancer", f"{len(manque)} images manquent"
 
 
+def reparation(f, detail, courses, T):
+    """Où en est la réparation de cet agent ? Renvoie (geste pour le Réparateur ou None, detail à montrer ou None)."""
+    x = next((x for x in reversed(T) if x["agent"] == f), None)
+    if x and x["etat"] == "a_verifier":
+        c = next((c for c in courses if c["status"] == "completed" and c["conclusion"] != "cancelled" and c["created_at"][:16] >= x["quand"]), None)
+        return (None, None) if not c else ("confirmer" if c["conclusion"] == "success" else "annuler", None)
+    m = re.search(r"course (\d+)", detail or "")
+    if not m: return None, detail
+    if x and x["course"] == m[1]: return None, f"{detail} — {x['etat']} : {x['cause']}"
+    return "reparer", None
+
+
 def main():
-    now = dt.datetime.now(UTC); M = json.loads(MEMOIRE.read_text("utf8")) if MEMOIRE.exists() else {}; M.setdefault("signales", {}); M.setdefault("gestes", []); rouge = []
+    now = dt.datetime.now(UTC); M = json.loads(MEMOIRE.read_text("utf8")) if MEMOIRE.exists() else {}; M.setdefault("signales", {}); M.setdefault("gestes", []); rouge = []; fr = R / "etat/reparations.json"; T = json.loads(fr.read_text("utf8"))["reparations"] if fr.exists() else []; attend = {x["agent"] for x in T if x["etat"] == "a_verifier"}
     try:
         q = urllib.request.Request("https://enwpmycfpbuavyvihiov.supabase.co/rest/v1/rpc/agents_autorises", b"{}", {"apikey": "sb_publishable_SpeotWapYAw7NnPf1fwngw_2QrM_8Ei", "Content-Type": "application/json"}); marche = json.loads(urllib.request.urlopen(q, timeout=20).read())
     except Exception: marche = None
     if marche is not True: print("Agents à l'arrêt (ou base muette) : le chef ne relance rien."); return
     for w in gh("actions/workflows?per_page=100")["workflows"]:
         f = w["path"].split("/")[-1]
-        if f == MOI or not w["path"].startswith(".github/"): continue
+        if f in (MOI, "reparateur.yml") or not w["path"].startswith(".github/"): continue
         try:
+            if f in attend:
+                quoi, _ = reparation(f, "", gh(f"actions/workflows/{w['id']}/runs?branch=main&per_page=5")["workflow_runs"], T); print("Réparation de", w["name"], ":", quoi or "on attend son prochain passage")
+                if quoi and not ESSAI: gh("actions/workflows/reparateur.yml/dispatches", "POST", ref="main", inputs=dict(geste=quoi, agent=f))
+                continue
             if f == "images.yml": g, d = images(M, now) if w["state"] == "active" else (None, "")
             else: g, d = decider(w, horloges(w["path"]), gh(f"actions/workflows/{w['id']}/runs?branch=main&per_page=5")["workflow_runs"], M, now)
             if not g: M["signales"].pop(f, None) if w["state"] == "active" else None; continue
             print(f"{'(essai) ' if ESSAI else ''}{g.upper():10} {w['name']} : {d}")
             if g == "prevenir":
+                quoi, d2 = reparation(f, d, [], T)
+                if quoi:
+                    print("   -> appel de l'Agent Réparateur")
+                    if not ESSAI: gh("actions/workflows/reparateur.yml/dispatches", "POST", ref="main", inputs=dict(geste=quoi, agent=f, course=re.search(r"course (\d+)", d)[1])); M["gestes"].append(dict(quand=now.isoformat()[:16], agent=w["name"], geste="reparer", pourquoi=d))
+                    continue
+                d = d2
                 if M["signales"].get(f) != d: rouge.append(f"{w['name']} : {d}"); M["signales"][f] = d
                 continue
             if ESSAI: continue
