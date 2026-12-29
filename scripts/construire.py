@@ -37,6 +37,16 @@ def main():
     for f in anciens - set(os.path.basename(v) for v in manifeste.values()) - {"manifeste.json"}:
         os.remove(os.path.join(SORTIE, f))
 
+    # Les fiches produits (p/ et pa/) sont écrites par d'autres agents, à leur heure : on les met tout de suite aux nouveaux noms,
+    # sinon elles cherchent des fichiers qui n'existent plus.
+    actuels = {re.sub(r"\.[0-9a-f]{10}(?=\.)", "", os.path.basename(v)): os.path.basename(v) for v in manifeste.values()}
+    for dossier in ("p", "pa"):
+        for f in sorted(os.listdir(os.path.join(RACINE, dossier))) if os.path.isdir(os.path.join(RACINE, dossier)) else []:
+            if f.endswith(".html"):
+                ch = os.path.join(RACINE, dossier, f); t = open(ch, encoding="utf-8").read()
+                u = re.sub(r"assets/min/([a-z]+)\.[0-9a-f]{10}\.(js|css)", lambda m: "assets/min/" + actuels.get(m[1] + "." + m[2], os.path.basename(m[0])), t)
+                if u != t: open(ch, "w", encoding="utf-8").write(u)
+
     # app.html (page fixe) : on remplace chaque référence par la version compressée
     chemin = os.path.join(RACINE, "app.html")
     html = open(chemin, encoding="utf-8").read()

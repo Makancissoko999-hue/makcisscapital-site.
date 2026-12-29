@@ -1,5 +1,5 @@
 name: Essai de l'atelier clients
-# À la main seulement : passe deux commandes d'essai, comme un client. Rien n'est payé.
+# À la main seulement : vérifie qu’un visiteur sans compte ne peut ni commander ni acheter.
 on: workflow_dispatch
 permissions: {contents: read}
 jobs:

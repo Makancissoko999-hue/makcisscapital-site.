@@ -313,7 +313,8 @@ function retourAchat() {
   if (!moi || moi.statut !== 'actif') return false;
   try {
     const r = JSON.parse(localStorage.getItem('mk-retour') || 'null'); if (!r) return false; localStorage.removeItem('mk-retour');
-    if (Date.now() - r.le > 864e5 || !/^\/(p\/[0-9a-f-]{36}(-es)?\.html|produit\.html|reservation\.html)([?#][\w=&?#.%-]*)?$/.test(r.ou)) return false;
+    if (Date.now() - r.le > 864e5 || !/^\/(p\/[0-9a-f-]{36}(-es)?\.html|produit\.html|reservation\.html|services\.html|video-pro\.html|app\.html(?=#(offre\/[0-9a-f-]{36}|panier|catalogue)$))([?#][\w=&?#.%\/-]*)?$/.test(r.ou)) return false;
+    if (r.ou.startsWith('/app.html')) { history.replaceState(null, '', r.ou.slice(9)); return false; }
     location.replace(r.ou); return true;
   } catch (e) { return false; }
 }
@@ -725,7 +726,7 @@ async function vueOffre(id) {
       carteBoutique({nom: boutique, sous: tiktok ? 'Boutique partenaire' : 'Marque partenaire'}),
       !tiktok && x.description ? h('p', {class: 'fiche-desc'}, x.description) : null,
       infosFiche([['Livré en', (x.pays || []).join(', ')], ['Paiement et livraison', 'Par ' + ou], ['Prix vu le', vu ? vu + '. Le prix final est celui de ' + ou + '.' : null], ['Retour ou problème', tiktok ? 'Avec la boutique' : 'Avec la boutique, sur ' + ou], ['Publicité', 'MAKCISS CAPITAL peut recevoir une commission sur cet achat.']]))),
-    autres, h('div', {class: 'barre-achat seule'}, acheter())]);
+    autres, h('div', {class: 'barre-achat'}, (() => { const dans = () => lirePanierVisiteur().some(y => y.id === x.id), b = h('button', {type: 'button', class: 'bouton', onclick: () => { ecrirePanierVisiteur(dans() ? lirePanierVisiteur().filter(y => y.id !== x.id) : [{id: x.id, titre: x.titre, prix: x.prix, devise: x.devise, image: x.image}, ...lirePanierVisiteur()]); b.textContent = dans() ? 'Dans le panier' : 'Mettre au panier'; toast(dans() ? 'Dans votre panier' : 'Retiré du panier'); }}, dans() ? 'Dans le panier' : 'Mettre au panier'); return b; })(), acheter())]);
   let r = sb.from('produits_partenaires').select(champs).eq('statut', 'publie').eq('complet', true).neq('id', x.id).limit(300); if (moi.pays) r = r.or('pays.is.null,pays.cs.{"' + moi.pays.replace(/["\\{},()]/g, '') + '"}');
   const l = (await r).data || [], pl = new Map(l.map(y => [y, RAYONS.ranger(y)])), proche = l.filter(y => pl.get(y).rayon === place.rayon).sort((a, b) => (pl.get(b).sous === place.sous) - (pl.get(a).sous === place.sous)), meme = l.filter(y => vendeurOffre(y) === boutique && pl.get(y).rayon !== place.rayon).slice(0, 6), rayon = proche.slice(0, 12); l.forEach(enMaLangue); const bloc = (t, k) => k.length ? h('section', {}, h('h2', {class: 'marche-titre'}, t), h('div', {class: 'grille-produits'}, k.map(carteOffre))) : null;
   autres.replaceChildren(...[bloc('Dans le même rayon', rayon), bloc('Dans la même boutique', meme)].filter(Boolean));
@@ -964,12 +965,33 @@ function etapesAchat(actuelle) {
   const E = [['🛒', 'Panier'], ['📍', 'Adresse'], ['✅', 'Commande'], ['💸', 'Paiement au vendeur'], ['🚚', 'Livraison suivie']];
   return h('ol', {class: 'etapes-icones', 'aria-label': 'Les étapes'}, E.map(([i, t], k) => h('li', {class: k === actuelle ? 'actuelle' : k < actuelle ? 'faite' : ''}, h('span', {class: 'etape-ico', 'aria-hidden': 'true'}, i), h('span', {}, t))));
 }
+// Produits de partenaires choisis avec le panier, même avant l'inscription : gardés sur cet appareil. Les prix sont relus dans la base.
+function lirePanierVisiteur() { try { const l = JSON.parse(localStorage.getItem('mk-panier-visiteur') || '[]'); return Array.isArray(l) ? l.filter(x => x && /^[0-9a-f-]{36}$/.test(x.id)).slice(0, 30) : []; } catch (e) { return []; } }
+function ecrirePanierVisiteur(l) { try { localStorage.setItem('mk-panier-visiteur', JSON.stringify(l.slice(0, 30))); } catch (e) { toast('Le panier ne peut pas être gardé sur ce téléphone'); } }
+function blocPanierVisiteur(choisis) {
+  const z = h('div', {class: 'pile'}, h('p', {class: 'meta'}, 'Chargement…')), oter = id => { ecrirePanierVisiteur(lirePanierVisiteur().filter(x => x.id !== id)); vuePanier(); };
+  sb.from('produits_partenaires').select('id, titre, titre_fr, titre_en, titre_es, prix, devise, image, lien, partenaire_nom').eq('statut', 'publie').in('id', choisis.map(x => x.id)).then(({data, error}) => {
+    if (error) return z.replaceChildren(alerte(erreurLisible(error)));
+    const l = (data || []).map(enMaLangue).filter(Boolean), nous = l.filter(x => /^https:\/\/makcisscapital\.com\/pa\//.test(x.lien)), partis = choisis.length - l.length; if (partis) ecrirePanierVisiteur(choisis.filter(x => l.some(y => y.id === x.id)));
+    const total = nous.reduce((t, x) => t + Number(x.prix || 0), 0);
+    z.replaceChildren(h('h2', {class: 'marche-titre'}, 'Vos produits choisis'), partis ? alerte('Un produit n’est plus en vente. Nous l’avons retiré.', 'info') : '',
+      ...l.map(x => h('article', {class: 'carte ligne-panier'}, h('a', {href: '#offre/' + x.id, class: 'panier-photo'}, x.image ? h('img', {src: x.image, alt: '', loading: 'lazy', referrerpolicy: 'no-referrer'}) : iconePro('sac')),
+        h('div', {class: 'panier-infos'}, h('a', {href: '#offre/' + x.id}, h('strong', {}, x.titre)), h('p', {class: 'meta'}, x.partenaire_nom), h('p', {class: 'prix'}, argent(x.prix, x.devise || 'EUR')),
+          h('div', {class: 'actions'}, nous.includes(x) ? null : h('button', {type: 'button', class: 'bouton bouton-petit bouton-plein', onclick: () => ouvrirPartenaire(x)}, 'Acheter'), h('button', {type: 'button', class: 'lien-discret', onclick: () => oter(x.id)}, 'Retirer'))))),
+      nous.length ? h('div', {class: 'carte pile'}, h('div', {class: 'ligne'}, h('span', {}, 'Total à commander'), h('strong', {}, argent(total, 'EUR'))), h('button', {type: 'button', class: 'bouton bouton-plein', onclick: async ev => {
+        const b = ev.currentTarget, fen = window.open('', '_blank'); b.disabled = true; const {data: u, error: e} = await sb.rpc('panier_whatsapp', {p_ids: nous.map(x => x.id)}); b.disabled = false;
+        if (e || !/^https:\/\/wa\.me\//.test(u || '')) { if (fen) fen.close(); return toast(e ? erreurLisible(e) : 'Réessayez dans un instant'); } if (fen) { fen.opener = null; fen.location.href = u; } else location.href = u;
+      }}, 'Commander sur WhatsApp'), h('p', {class: 'aide'}, 'Votre message est prêt. Le vendeur confirme le prix, la livraison et le paiement avant que vous payiez.')) : '');
+  });
+  return z;
+}
 async function vuePanier() {
   const zone = h('div', {class: 'pile'}), msg = h('div');
   coque('catalogue', [h('div', {class: 'titre-vue'}, h('h1', {}, '🛒 Mon panier'), h('a', {class: 'bouton bouton-petit bouton-indigo', href: '#catalogue'}, '← Continuer mes achats')), etapesAchat(0), msg, zone]);
   const {data, error} = await sb.from('panier').select('quantite, produit:produits(id, titre, prix, devise, unite, photos, vendeur_id, statut, vendeur_affiche, quantite_min)').eq('profil_id', moi.id).order('ajoute_le', {ascending: false});
   if (error) return zone.replaceChildren(alerte(erreurLisible(error)));
   const lignes = (data || []).filter(x => x.produit);
+  const choisis = lirePanierVisiteur(); if (choisis.length) msg.after(blocPanierVisiteur(choisis)); if (!lignes.length && choisis.length) return zone.replaceChildren();
   const demo = lirePanierDemo();
   if (!lignes.length && demo.length) return zone.replaceChildren(blocPanierDemo(demo));
   if (!lignes.length) return zone.replaceChildren(vide('🛒 Votre panier est vide', 'Sur la page d’un produit, touchez « 🛒 Panier » pour l’ajouter ici, puis commandez tout en une fois.', h('a', {class: 'bouton bouton-plein', href: '#catalogue'}, 'Voir le catalogue')));
