@@ -10,16 +10,18 @@ async function porte(corps) {
 const sortie = (x) => fs.appendFileSync(process.env.GITHUB_OUTPUT, x + "\n");
 // Musiques libres (auteur cité dans la vidéo) : une différente selon la commande
 const L = "https://incompetech.com/music/royalty-free/mp3-royaltyfree/", MUSIQUES = [["Funkorama", L + "Funkorama.mp3", "CC BY 4.0"], ["Chee Zee Jungle", "https://enwpmycfpbuavyvihiov.supabase.co/storage/v1/object/public/sons/biblio-chee-zee-jungle.mp3", "CC BY 3.0"], ["Life of Riley", L + "Life%20of%20Riley.mp3", "CC BY 4.0"], ["Carefree", L + "Carefree.mp3", "CC BY 4.0"]];
+// Pour les idées de « Créations » : des beats actuels, tous libres pour un usage commercial, auteur cité dans le fichier
+const BEATS = [["Dream Catcher, Kevin MacLeod, incompetech.com", L + "Dream%20Catcher.mp3", "CC BY 4.0"], ["Lewis and Dekalb, Kevin MacLeod, incompetech.com", L + "Lewis%20and%20Dekalb.mp3", "CC BY 4.0"], ["Griphop, Kevin MacLeod, incompetech.com", L + "Griphop.mp3", "CC BY 4.0"], ["MTA, Kevin MacLeod, incompetech.com", L + "MTA.mp3", "CC BY 4.0"], ["My Way, AudioWay, freesound.org", "https://cdn.freesound.org/previews/482/482327_9565159-hq.mp3", "CC BY 4.0"]];
 const charger = async (u, f) => { const r = await fetch(u, { signal: AbortSignal.timeout(90000) }); if (!r.ok) throw new Error("téléchargement : " + r.status); fs.writeFileSync(f, Buffer.from(await r.arrayBuffer())); };
 
 if (process.argv[2] === "prendre") {
   const { commande: c } = await porte({ action: "prendre" }); if (!c) { console.log("Aucune commande payée à fabriquer."); process.exit(0); }
-  fs.mkdirSync(DOS, { recursive: true }); fs.writeFileSync(S, JSON.stringify({ id: c.id, depot: c.depot, offre: c.offre })); sortie("travail=1"); sortie("offre=" + (c.offre === "affiche" ? "affiche" : "une"));
+  fs.mkdirSync(DOS, { recursive: true }); fs.writeFileSync(S, JSON.stringify({ id: c.id, depot: c.depot, offre: c.offre })); sortie("travail=1"); sortie("offre=" + (c.offre === "affiche" ? "affiche" : "une")); const idee = /^[a-z]{3,20}-\d{2,6}$/.test(c.mots?.idee ?? ""); if (idee) sortie("idee=1");
   const photos = []; for (const [n, u] of c.photos.entries()) { photos.push(n + 1 + ".jpg"); await charger(u, path.join(DOS, n + 1 + ".jpg")); }
   fs.writeFileSync(path.join(DOS, "commande.json"), JSON.stringify({ ...c.mots, offre: c.offre, langue: c.langue, modele: c.modele, commerce: c.commerce, photos }));
-  if (c.offre !== "affiche") for (let k = 0; k < MUSIQUES.length; k++) { // une musique qui ne répond pas est remplacée par la suivante
-    const [t, u, l] = MUSIQUES[(c.id + k) % MUSIQUES.length];
-    try { await charger(u, path.join(DOS, "musique.mp3")); fs.appendFileSync(process.env.GITHUB_ENV, `MUSIQUE=${path.join(DOS, "musique.mp3")}\nCREDIT=${t}, Kevin MacLeod, incompetech.com (${l})\n`); break; } catch { console.log("Une musique ne répond pas, la suivante est essayée."); }
+  if (c.offre !== "affiche") for (let k = 0, LISTE = idee ? BEATS : MUSIQUES.map(([t, u, l]) => [t + ", Kevin MacLeod, incompetech.com", u, l]); k < LISTE.length; k++) { // une musique qui ne répond pas est remplacée par la suivante
+    const [t, u, l] = LISTE[(c.id + k) % LISTE.length];
+    try { await charger(u, path.join(DOS, "musique.mp3")); fs.appendFileSync(process.env.GITHUB_ENV, `MUSIQUE=${path.join(DOS, "musique.mp3")}\nCREDIT=${t} (${l})\n`); break; } catch { console.log("Une musique ne répond pas, la suivante est essayée."); }
   }
   console.log("Une commande payée est prête à fabriquer.");
 } else {

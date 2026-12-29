@@ -246,7 +246,7 @@ def page(fichier, titre, description, corps):
   </div>
 </footer>
 {'<script src="' + A("config.js") + '" defer></script><script src="assets/vendor/supabase-2.120.1.js" defer></script><script src="' + A("exemples.js") + '" defer></script>' if fichier in ("catalogue.html", "index.html", "partenaires.html", "produit.html", "reservation.html", "boutique.html", "tv.html", "vendre.html", "desinscription.html", "materiel.html", "outils.html", "accord.html", "je-cherche.html", "video-pro.html", "services.html", "radar-vip.html", "dette.html", "rendez-vous.html", "vu-en-video.html") else ""}
-{'<script src="' + A("rayons.js") + '" defer></script>' if fichier in ("catalogue.html", "index.html", "vu-en-video.html") else ""}{'<script src="' + A("creations.js") + '" defer></script>' if fichier == "services.html" else ""}
+{'<script src="' + A("rayons.js") + '" defer></script>' if fichier in ("catalogue.html", "index.html", "vu-en-video.html") else ""}{'<script src="' + A("creations.js") + '" defer></script>' if fichier in ("services.html", "video-pro.html") else ""}
 <script src="{A("apparence.js")}" defer></script>
 <script src="{A("langues.js")}" defer></script>
 {'<script src="' + A("une.js") + '" defer></script>' if fichier in ("catalogue.html", "index.html") else ""}

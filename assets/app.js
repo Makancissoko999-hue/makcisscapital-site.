@@ -838,7 +838,7 @@ const deuxMarches = ici => h('nav', {class: 'deux-marches', 'aria-label': 'Les m
 function vueCreations() {
   const zone = h('div', {class: 'cr'}, h('p', {class: 'meta'}, 'Chargement…'));
   coque('catalogue', [deuxMarches('creations'), h('div', {class: 'titre-vue'}, h('h1', {}, 'Créations')), zone]); racine.querySelector('.app-corps > .contenu')?.classList.add('large-marche');
-  if (window.MakCreations) window.MakCreations.poser(zone, sb); else zone.replaceChildren(alerte('Les créations ne se chargent pas. Rouvrez l’application.'));
+  if (window.MakCreations) window.MakCreations.poser(zone, sb, profil?.role === 'fondateur'); else zone.replaceChildren(alerte('Les créations ne se chargent pas. Rouvrez l’application.'));
 }
 async function vueCatalogue(mode) {
   if (mode === 'creations') return vueCreations();
