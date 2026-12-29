@@ -1,10 +1,10 @@
 """L'Agent Penseur. Il invente sans fin de nouvelles idées pour « Créations », avec la méthode de METHODE.md, et n'en garde que peu.
 
-1. il tire une situation que personne n'a encore traitée : métier × client × moment × besoin × ton ;  2. il écrit 8 idées ;  3. les règles en jettent ;
-4. un juge sévère note le reste ;  5. il compare avec tout ce qui existe ;  6. il traduit et fait relire ;  7. il trouve une vraie photo libre et la regarde ;
+1. il tire une situation que personne n'a encore traitée : métier × client × moment × besoin × ton ;  2. un cerveau fort et gratuit écrit 24 idées en trois langues ;  3. les règles en jettent ;
+4. un autre cerveau, très dur, note le reste ;  5. il compare avec tout ce qui existe ;  6. il traduit et fait relire ;  7. il trouve une vraie photo libre et la regarde ;
 8. il dessine l'affiche, la regarde et refuse si elle ne mérite pas d'être vendue ;  9. ce que le fondateur a retiré devient une leçon, ce que les gens touchent devient un exemple.
 Usage : penseur.py MINUTES      Écrit data/modeles.json, modeles/ et scripts/modeles/journal.json"""
-import base64, functools, http.server, io, json, os, random, re, sys, threading, time, unicodedata, urllib.request
+import base64, functools, urllib.error, http.server, io, json, os, random, re, sys, threading, time, unicodedata, urllib.request
 from difflib import SequenceMatcher
 from pathlib import Path
 from PIL import Image
@@ -50,36 +50,50 @@ def choisir(D, J):
     return min(M.values(), key=lambda m: (n[m["cle"]] + random.random() * 4))
 
 
+def grand(role, systeme, demande):
+    """Les cerveaux forts et gratuits du fondateur, derrière leur porte. Sans eux, l'agent n'invente rien : la petite IA locale n'écrit pas assez bien."""
+    if not os.environ.get("ACTIONS_ID_TOKEN_REQUEST_URL"): raise RuntimeError("pas d'identité GitHub")
+    q = urllib.request.Request(os.environ["ACTIONS_ID_TOKEN_REQUEST_URL"] + "&audience=makciss-penseur", headers={"Authorization": "Bearer " + os.environ["ACTIONS_ID_TOKEN_REQUEST_TOKEN"]}); j = json.loads(urllib.request.urlopen(q, timeout=20).read())["value"]
+    q = urllib.request.Request(PORTE.replace("/rest/v1/rpc/", "/functions/v1/penseur"), json.dumps(dict(role=role, systeme=systeme, demande=demande)).encode(), {"Content-Type": "application/json", "x-github-identite": j})
+    try: r = json.loads(urllib.request.urlopen(q, timeout=280).read())
+    except urllib.error.HTTPError as e: raise RuntimeError(f"cerveaux {e.code} {e.read()[:300].decode('utf8', 'ignore')}")
+    print("   (", role, ":", r["modele"], ")"); return r["reponse"]
+
+
 def inventer(m, J, L, dites):
-    for _ in range(40):
+    """Six situations neuves, quatre idées pour chacune, dans les trois langues ; puis un autre cerveau les juge."""
+    fr = m["noms"]["fr"]; S = []
+    for _ in range(200):
         s = [random.choice(x) for x in (QUI, QUAND, BESOIN, TON)]; k = "|".join([m["cle"], *(str(x.index(v)) for x, v in zip((QUI, QUAND, BESOIN, TON), s))])
-        if k not in J["situations"]: break
-    J["situations"].append(k); fr = m["noms"]["fr"]; refus = "".join(f"\n- « {x['accroche']} » : {x['raison']}" for x in L.get("retirees", [])[:12]); aime = "".join(f"\n- « {x} »" for x in L.get("aimees", [])[:8])
-    sys_ = "Tu es le meilleur concepteur-rédacteur d'une petite agence. Tu écris en français simple et juste. Suis cette méthode :\n" + METHODE + (("\nLe patron a retiré ces idées. Ne refais pas la même erreur :" + refus) if refus else "") + (("\nLes gens touchent beaucoup celles-ci :" + aime) if aime else "")
-    u = f"Métier : {fr}.\nPersonne : {s[0]}.\nMoment : {s[1]}.\nCe qu'elle veut au fond : {s[2]}.\nTon : {s[3]}.\nDéjà dit, interdit : {'; '.join(i['t']['fr'][0] for i in m['idees'][-14:]) or 'rien'}.\nÉcris 8 idées très différentes. verite : ce que la personne pense sans le dire. accroche : 2 à 7 mots, sans point final. service : ce qui est vendu, nommé simplement. euros : prix juste en Espagne. photo_en : 2 ou 3 mots anglais pour chercher UNE photo de l'objet ou du geste (jamais un visage)."
-    L8 = penser(sys_, u, obj(idees={"type": "array", "items": IDEE, "minItems": 8, "maxItems": 8}), .95, 2200)["idees"]; bons = []
-    for i in L8:
-        a = i["accroche"].strip().rstrip("."); mots = len(a.split())
-        if not 2 <= mots <= 8 or VIDE.search(a + " " + i["service"]) or proche(a, dites) or re.search(r"\d", a) or net(fr.split()[0]) in net(a): continue
-        i["accroche"] = a[0].upper() + a[1:]; bons.append(i)
-    if not bons: return None
-    n = penser("Tu es un commerçant qui paie ses publicités avec son propre argent, et tu lis très bien le français. Tu es très dur : 5 est la note d'une phrase correcte mais banale ; 8 veut dire « je l'achète et je la colle sur ma porte » ; 9 et 10 sont rares.", f"Mon commerce : {fr}. Note chaque phrase. claire : on comprend tout de suite. propre : elle ne marcherait pas pour un autre métier. envie : on s'arrête, on sourit ou on se reconnaît. francais : la langue est juste et naturelle.\n" + "\n".join(f"{k}. {i['accroche']} ({i['service']}, {i['euros']} €)" for k, i in enumerate(bons)),
-        obj(notes={"type": "array", "minItems": len(bons), "maxItems": len(bons), "items": obj(numero={"type": "integer"}, claire=note, propre=note, envie=note, francais=note)}), .2)["notes"]
-    pts = {x["numero"]: min(x["claire"], x["propre"], x["envie"], x["francais"]) * 10 + x["envie"] for x in n}; J["ecrites"] += 8
-    for k in sorted(pts, key=pts.get, reverse=True):
-        if k in range(len(bons)): print("   ", pts[k], bons[k]["accroche"], "|", bons[k]["service"])
-    k = max((k for k in pts if k in range(len(bons))), key=pts.get, default=None)
-    return dict(bons[k], situation=s) if k is not None and pts[k] >= 77 else None
-
-
-def traduire(m, i):
-    s = obj(es=txt(4, 46), es_service=txt(3, 28), en=txt(4, 46), en_service=txt(3, 28)); q = f"Commerce : {m['noms']['fr']}. Phrase française : « {i['accroche']} ». Service : « {i['service']} ». Idée derrière : {i['verite']}. Réécris-la en espagnol d'Espagne (tutoiement, ¿ et ¡ si besoin) et en anglais : garde l'idée et le sourire, pas les mots. Courte et naturelle, comme si elle était née dans cette langue."
-    for _ in range(3):
-        t = penser("Tu es rédacteur publicitaire, natif en espagnol et en anglais.", q, s, .5, 400)
-        if any(VIDE.search(t[k]) for k in t): continue
-        j = penser("Tu relis des publicités. Tu es natif en espagnol et en anglais. Tu refuses tout ce qui sonne traduit, faux ou bizarre.", f"Français : {i['accroche']} ({i['service']}). Espagnol : {t['es']} ({t['es_service']}). Anglais : {t['en']} ({t['en_service']}).", obj(espagnol=note, anglais=note, sens=note), .1, 120)
-        if min(j.values()) >= 8: return dict(fr=[i["accroche"], i["service"]], es=[t["es"].rstrip("."), t["es_service"]], en=[t["en"].rstrip("."), t["en_service"]])
-    return None
+        if k not in J["situations"]: J["situations"].append(k); S.append(s)
+        if len(S) == 6: break
+    refus = "".join(f"\n- « {x['accroche']} » : {x['raison']}" for x in L.get("retirees", [])[:25]); aime = "".join(f"\n- « {x} »" for x in L.get("aimees", [])[:8])
+    sys_ = "Tu es le meilleur concepteur-rédacteur d'une agence. Tu écris dans un français simple et juste, un espagnol d'Espagne naturel et un anglais naturel. Tu suis cette méthode :\n" + METHODE + (("\nLe patron a retiré ces idées. Ne refais pas la même erreur :" + refus) if refus else "") + (("\nLes gens touchent beaucoup celles-ci :" + aime) if aime else "")
+    u = (f"Métier : {fr} ({m['noms']['es']} / {m['noms']['en']}).\nSituations :\n" + "\n".join(f"{n}. {s[0]}, {s[1]}. Au fond, cette personne veut : {s[2]}. Ton : {s[3]}." for n, s in enumerate(S)) + f"\nDéjà dit, interdit : {'; '.join(i['t']['fr'][0] for i in m['idees'][-40:]) or 'rien'}.\n"
+         "Écris 4 idées très différentes par situation, 24 en tout. Réponds seulement en JSON : {\"idees\":[{\"verite\":\"ce que la personne pense sans le dire\",\"fr\":\"accroche, 2 à 7 mots, 44 signes au plus, sans point final\",\"es\":\"la même idée, née en espagnol, tutoiement\",\"en\":\"the same idea, born in English\",\"service_fr\":\"ce qui est vendu, nommé simplement, 26 signes au plus\",\"service_es\":\"\",\"service_en\":\"\",\"euros\":prix juste en Espagne, nombre entier,\"photo\":\"2 ou 3 mots anglais pour trouver UNE photo réelle de l'objet, du lieu ou du geste, jamais un visage\"}]}")
+    bons = []
+    for i in grand("inventer", sys_, u).get("idees", []):
+        try:
+            t = {g: [str(i[g]).strip().strip("«»\"“” ").rstrip("."), str(i["service_" + g]).strip().rstrip(".")] for g in ("fr", "es", "en")}; euros = int(float(i["euros"]))
+        except (KeyError, ValueError, TypeError): continue
+        a = t["fr"][0]
+        if not 1 <= euros <= 900 or any(not 4 <= len(v[0]) <= 46 or not 3 <= len(v[1]) <= 28 for v in t.values()) or not 2 <= len(a.split()) <= 8 or any(VIDE.search(" ".join(v)) or re.search(r"\d", v[0]) for v in t.values()) or any(proche(v[0], dites) for v in t.values()) or net(fr.split()[0]) in net(a): continue
+        for v in t.values(): v[0] = v[0][0].upper() + v[0][1:]; v[1] = v[1][0].upper() + v[1][1:]
+        bons.append(dict(t=t, euros=euros, photo_en=str(i.get("photo", ""))[:40], verite=str(i.get("verite", ""))[:140]))
+    J["ecrites"] += 24
+    if not bons: return []
+    n = grand("juger", "Tu es un commerçant qui paie ses publicités avec son propre argent. Tu lis parfaitement le français, l'espagnol d'Espagne et l'anglais. Tu es très dur : 5 est une phrase correcte mais banale ; 8 veut dire « je l'achète et je la colle sur ma porte » ; 9 et 10 sont rares. Tu refuses tout ce qui sonne traduit, flou, prétentieux ou bizarre.",
+        f"Mon commerce : {fr}. Pour chaque idée, note de 0 à 10. claire : on comprend tout de suite ce qu'on y gagne. propre : elle ne marcherait pas pour un autre métier. envie : on s'arrête, on sourit ou on se reconnaît. fr, es, en : la phrase est naturelle dans cette langue. prix : le prix est juste pour ce service en Espagne.\n" + "\n".join(f"{k}. FR « {i['t']['fr'][0]} » ({i['t']['fr'][1]}, {i['euros']} €) | ES « {i['t']['es'][0]} » ({i['t']['es'][1]}) | EN « {i['t']['en'][0]} » ({i['t']['en'][1]})" for k, i in enumerate(bons)) + '\nRéponds seulement en JSON : {"notes":[{"numero":0,"claire":0,"propre":0,"envie":0,"fr":0,"es":0,"en":0,"prix":0}]}').get("notes", [])
+    R_ = []
+    for x in n:
+        try: k = int(x["numero"]); v = [float(x[z]) for z in ("claire", "propre", "envie", "fr", "es", "en", "prix")]; i = bons[k]
+        except (KeyError, ValueError, TypeError, IndexError): continue
+        print("   ", min(v), v[2], i["t"]["fr"][0], "|", i["t"]["fr"][1]); 
+        if min(v[:6]) >= 8 and v[6] >= 7: R_.append((v[2] + min(v), i))
+    G, vues = [], []
+    for _, i in sorted(R_, key=lambda x: -x[0]):
+        if not proche(i["t"]["fr"][0], vues): vues.append(net(i["t"]["fr"][0])); i["accroche"], i["service"] = i["t"]["fr"]; G.append(i)
+    return G[:4]
 
 
 def chercher(m, i, deja, fin):
@@ -123,25 +137,26 @@ def dessiner_et_juger(m, x):
 
 
 def main(minutes):
-    D = json.loads(DATA.read_text("utf8")); J = json.loads(JOURNAL.read_text("utf8")) if JOURNAL.exists() else dict(situations=[], ecrites=0, gardees=0, refus={}, attente=[]); S = json.loads((R / "data/modeles-photos.json").read_text("utf8")); L = lecons(); fin = time.time() + minutes * 60; faites = []
+    D = json.loads(DATA.read_text("utf8")); J = json.loads(JOURNAL.read_text("utf8")) if JOURNAL.exists() else dict(situations=[], ecrites=0, gardees=0, refus={}, attente=[]); S = json.loads((R / "data/modeles-photos.json").read_text("utf8")); L = lecons(); fin = time.time() + minutes * 60; faites, vides = [], 0
     dites = [net(v[0]) for m in D["metiers"] + J["attente"] for i in m["idees"] for v in i["t"].values()] + [net(x["accroche"]) for x in L.get("retirees", [])]; deja = {v.get("id") or v.get("source") for v in S.values()}
     rate = lambda r: J["refus"].__setitem__(r, J["refus"].get(r, 0) + 1) or print("   refus :", r)
     while time.time() < fin - 240 and len(faites) < 12:
         m = choisir(D, J); print("\n=", m["cle"], len(m["idees"])); sys.stdout.flush()
         try:
-            i = inventer(m, J, L, dites)
-            if not i: rate("aucune phrase assez forte"); continue
-            t = traduire(m, i)
-            if not t: rate("traduction pas naturelle"); continue
-            f = chercher(m, i, deja, min(fin, time.time() + 900))
-            if not f: rate("pas de photo assez belle"); continue
-            _, im, r, a = f; k = max([int(x["cle"].split("-")[1]) for x in m["idees"]] or [0]) + 1; cle = f"{m['cle']}-{k:02d}"; pris = [x["angle"] for x in m["idees"]]
-            q = "question" if "?" in t["fr"][0] and pris.count("question") <= len(pris) / 6 else min((x for x in ANGLES if x != "question"), key=lambda x: (pris.count(x), random.random()))
-            z = min(1, 1080 / min(im.size)); im = im.resize([round(c * z) for c in im.size], Image.LANCZOS); nf = f"modeles/{cle}.webp"; im.save(R / nf, quality=78, method=6)
-            x = dict(cle=cle, angle=q, prix=f"{i['euros']} €", t=t, photo=dict(f=nf, x=a["sujet_x"], y=a["sujet_y"]), teintes=teintes(im))
-            if not dessiner_et_juger(m, x): (R / nf).unlink(); rate("affiche pas digne d'être vendue"); continue
-            p = im.copy(); p.thumbnail((560, 560)); p.save(R / f"modeles/{cle}-p.webp", quality=72, method=6); m["idees"].append(x); dites += [net(v[0]) for v in t.values()]; deja.add(r["page"]); S[nf] = dict(source=r["page"], auteur=r["auteur"], licence=r["licence"]); J["gardees"] += 1; faites.append(cle); print("   GARDÉE", cle, t)
-        except Exception as e: rate("panne : " + type(e).__name__); time.sleep(2)
+            I = inventer(m, J, L, dites)
+            if not I: rate("aucune phrase assez forte"); continue
+            for i in I:
+                t = i["t"]
+                f = chercher(m, i, deja, min(fin, time.time() + 900))
+                if not f: rate("pas de photo assez belle"); continue
+                _, im, r, a = f; k = max([int(x["cle"].split("-")[1]) for x in m["idees"]] or [0]) + 1; cle = f"{m['cle']}-{k:02d}"; pris = [x["angle"] for x in m["idees"]]
+                q = "question" if "?" in t["fr"][0] and pris.count("question") <= len(pris) / 6 else min((x for x in ANGLES if x != "question"), key=lambda x: (pris.count(x), random.random()))
+                z = min(1, 1080 / min(im.size)); im = im.resize([round(c * z) for c in im.size], Image.LANCZOS); nf = f"modeles/{cle}.webp"; im.save(R / nf, quality=78, method=6)
+                x = dict(cle=cle, angle=q, prix=f"{i['euros']} €", t=t, photo=dict(f=nf, x=a["sujet_x"], y=a["sujet_y"]), teintes=teintes(im))
+                if not dessiner_et_juger(m, x): (R / nf).unlink(); rate("affiche pas digne d'être vendue"); continue
+                p = im.copy(); p.thumbnail((560, 560)); p.save(R / f"modeles/{cle}-p.webp", quality=72, method=6); m["idees"].append(x); dites += [net(v[0]) for v in t.values()]; deja.add(r["page"]); S[nf] = dict(source=r["page"], auteur=r["auteur"], licence=r["licence"]); J["gardees"] += 1; faites.append(cle); print("   GARDÉE", cle, t)
+        except Exception as e: rate("panne : " + str(e)[:160]); time.sleep(2); vides += 1
+        if vides >= 4: print('Les cerveaux ne répondent pas : on reprendra au prochain passage.'); break
         for a_ in [y for y in J["attente"] if len(y["idees"]) >= 4]: J["attente"].remove(a_); D["metiers"].append(a_)
     J["situations"] = J["situations"][-60000:]; DATA.write_text(json.dumps(D, ensure_ascii=False, separators=(",", ":")), "utf8"); (R / "data/modeles-photos.json").write_text(json.dumps(S, ensure_ascii=False, indent=0), "utf8"); JOURNAL.write_text(json.dumps(J, ensure_ascii=False, separators=(",", ":")), "utf8")
     print("\nFIN :", len(faites), "gardées", faites, "| refus", J["refus"]); (Path(os.environ.get("RUNNER_TEMP", "/tmp")) / "faites.txt").write_text(" ".join(faites))

@@ -6,10 +6,7 @@ on:
     - cron: "18 1,7,13,19 * * *"
   workflow_dispatch:
     inputs: {minutes: {description: "Durée en minutes", default: "150"}}
-  push:
-    branches: ["claude/modeles"]
-    paths: ["scripts/modeles/penseur.py"]
-permissions: {contents: write, actions: read}
+permissions: {contents: write, actions: read, id-token: write}
 concurrency: {group: penseur, cancel-in-progress: false}
 jobs:
   penser:
@@ -32,7 +29,7 @@ jobs:
           curl -fsSL --retry 4 -o v.gguf $H/mmproj-Qwen3VL-8B-Instruct-F16.gguf
       - run: pip install -q pillow playwright && python -m playwright install --with-deps chromium > /dev/null
       - name: Penser, juger, dessiner
-        env: {PYTHONUNBUFFERED: "1", MINUTES: "${{ inputs.minutes || (github.event_name == 'push' && '35') || '150' }}"}
+        env: {PYTHONUNBUFFERED: "1", MINUTES: "${{ inputs.minutes || '150' }}"}
         run: |
           S=$(find ia/bin -name llama-server | head -1); chmod +x "$S"; export LD_LIBRARY_PATH=$(dirname "$S")
           "$S" -m ia/m.gguf --mmproj ia/v.gguf -c 8192 -np 1 -t $(nproc) --host 127.0.0.1 --port 8080 > /tmp/ia.log 2>&1 &
