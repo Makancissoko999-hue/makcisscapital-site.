@@ -1,15 +1,15 @@
 """L'Agent Penseur. Il invente sans fin de nouvelles idées pour « Créations », avec la méthode de METHODE.md, et n'en garde que peu.
 
 1. il tire une situation que personne n'a encore traitée : métier × client × moment × besoin × ton ;  2. un cerveau fort et gratuit écrit 24 idées en trois langues ;  3. les règles en jettent ;
-4. un autre cerveau, très dur, note le reste ;  5. il compare avec tout ce qui existe ;  6. il traduit et fait relire ;  7. il trouve une vraie photo libre et la regarde ;
+4. un autre cerveau, très dur, note le reste ;  5. il compare avec tout ce qui existe ;  6. il traduit et fait relire ;  7. il crée une image moderne (Z-Image-Turbo, libre) et la regarde ;
 8. il dessine l'affiche, la regarde et refuse si elle ne mérite pas d'être vendue ;  9. ce que le fondateur a retiré devient une leçon, ce que les gens touchent devient un exemple.
 Usage : penseur.py MINUTES      Écrit data/modeles.json, modeles/ et scripts/modeles/journal.json"""
-import base64, functools, urllib.error, http.server, io, json, os, random, re, sys, threading, time, unicodedata, urllib.request
+import base64, functools, urllib.error, http.server, json, os, random, re, subprocess, sys, threading, time, unicodedata, urllib.request
 from difflib import SequenceMatcher
 from pathlib import Path
 from PIL import Image
-ICI = Path(__file__).resolve().parent; R = ICI.parents[1]; sys.path.insert(0, str(ICI))
-from lire_idees import ANGLES; from photos import commons, openverse, lire, regarder; from teintes import teintes
+ICI = Path(__file__).resolve().parent; R = ICI.parents[1]; sys.path[:0] = [str(ICI), str(ICI / "images")]; import creer
+from lire_idees import ANGLES; from photos import regarder; from teintes import teintes
 IA = "http://127.0.0.1:8080/v1/chat/completions"; METHODE = (ICI / "METHODE.md").read_text("utf8"); JOURNAL = ICI / "journal.json"; DATA = R / "data/modeles.json"
 PORTE = "https://enwpmycfpbuavyvihiov.supabase.co/rest/v1/rpc/"; CLE = "sb_publishable_SpeotWapYAw7NnPf1fwngw_2QrM_8Ei"
 QUI = ["quelqu'un qui repousse depuis des mois", "une personne pressée entre deux rendez-vous", "un parent avec ses enfants", "un couple", "une personne âgée qui vit seule", "un étudiant avec un petit budget", "un voisin qui passe devant tous les jours sans entrer", "un touriste perdu", "quelqu'un qui a eu une mauvaise expérience ailleurs", "quelqu'un qui cherche un cadeau", "un client fidèle", "une personne qui vient d'arriver en ville", "quelqu'un qui n'ose pas demander le prix", "un patron de petit commerce", "un groupe d'amis", "quelqu'un qui veut se faire plaisir sans le dire", "un perfectionniste", "quelqu'un qui a essayé de le faire lui-même", "une future mariée ou un futur marié", "quelqu'un qui travaille la nuit", "un sportif fatigué", "une personne qui déteste choisir"]
@@ -18,13 +18,6 @@ BESOIN = ["gagner du temps", "être rassuré", "ne pas se tromper", "faire durer
 TON = ["un clin d'œil", "une question directe", "un conseil d'artisan", "une évidence", "une petite exagération", "une phrase de voisin", "un calme total", "un détail très concret", "le contraire de ce qu'on attend", "une phrase qu'on dit à table"]
 VIDE = re.compile(r"meilleur|unique|qualité|professionnel|passion|savoir-faire|excellence|expert|rêve|magi[eq]|service|n.attendez|gratuit|garanti|num[ée]ro 1|n° ?1|%|incroyable|imbattable|parfait|guéri|soigne|miracle|satisf|tradition|bien-être|sublim|mejor|único|calidad|pasión|gratis|garantiza|best|quality|passion|perfect|free\b|guarante", re.I)
 txt = lambda a, b: {"type": "string", "minLength": a, "maxLength": b}; obj = lambda **p: {"type": "object", "properties": p, "required": list(p), "additionalProperties": False}; note = {"type": "integer", "minimum": 0, "maximum": 10}
-IDEE = obj(verite=txt(10, 130), accroche=txt(6, 44), service=txt(4, 27), euros={"type": "integer", "minimum": 1, "maximum": 900}, photo_en=txt(4, 40))
-
-
-def penser(s, u, schema, chaud=.9, maxi=1600):
-    d = json.dumps({"messages": [{"role": "system", "content": s}, {"role": "user", "content": u}], "max_tokens": maxi, "temperature": chaud, "top_p": .95, "response_format": {"type": "json_schema", "json_schema": {"name": "r", "schema": schema}}}).encode()
-    with urllib.request.urlopen(urllib.request.Request(IA, d, {"Content-Type": "application/json"}), timeout=1500) as r: t = json.loads(r.read())["choices"][0]["message"]["content"]
-    return json.loads(t[t.index("{"):t.rindex("}") + 1])
 
 
 def net(s): return re.sub(r"[^a-z0-9 ]", "", unicodedata.normalize("NFD", s.lower()).encode("ascii", "ignore").decode())
@@ -70,7 +63,7 @@ def inventer(m, J, L, dites):
     refus = "".join(f"\n- « {x['accroche']} » : {x['raison']}" for x in L.get("retirees", [])[:25]); aime = "".join(f"\n- « {x} »" for x in L.get("aimees", [])[:8])
     sys_ = "Tu es le meilleur concepteur-rédacteur d'une agence. Tu écris dans un français simple et juste, un espagnol d'Espagne naturel et un anglais naturel. Tu suis cette méthode :\n" + METHODE + (("\nLe patron a retiré ces idées. Ne refais pas la même erreur :" + refus) if refus else "") + (("\nLes gens touchent beaucoup celles-ci :" + aime) if aime else "")
     u = (f"Métier : {fr} ({m['noms']['es']} / {m['noms']['en']}).\nSituations :\n" + "\n".join(f"{n}. {s[0]}, {s[1]}. Au fond, cette personne veut : {s[2]}. Ton : {s[3]}." for n, s in enumerate(S)) + f"\nDéjà dit, interdit : {'; '.join(i['t']['fr'][0] for i in m['idees'][-40:]) or 'rien'}.\n"
-         "Écris 4 idées très différentes par situation, 24 en tout. Réponds seulement en JSON : {\"idees\":[{\"verite\":\"ce que la personne pense sans le dire\",\"fr\":\"accroche, 2 à 7 mots, 44 signes au plus, sans point final\",\"es\":\"la même idée, née en espagnol, tutoiement\",\"en\":\"the same idea, born in English\",\"service_fr\":\"ce qui est vendu, nommé simplement, 26 signes au plus\",\"service_es\":\"\",\"service_en\":\"\",\"euros\":prix juste en Espagne, nombre entier,\"photo\":\"2 ou 3 mots anglais pour trouver UNE photo réelle de l'objet, du lieu ou du geste, jamais un visage\"}]}")
+         "Écris 4 idées très différentes par situation, 24 en tout. Réponds seulement en JSON : {\"idees\":[{\"verite\":\"ce que la personne pense sans le dire\",\"fr\":\"accroche, 2 à 7 mots, 44 signes au plus, sans point final\",\"es\":\"la même idée, née en espagnol, tutoiement\",\"en\":\"the same idea, born in English\",\"service_fr\":\"ce qui est vendu, nommé simplement, 26 signes au plus\",\"service_es\":\"\",\"service_en\":\"\",\"euros\":prix juste en Espagne, nombre entier,\"scene\":\"en anglais, 15 à 30 mots : la photo de publicité de 2026 qui répond à la phrase. Un seul sujet fort, un détail inattendu ou drôle, une couleur de fond précise. Aucun texte, aucune marque, aucune célébrité\",\"lumiere\":\"S studio couleur au flash, N intérieur clair et actuel, ou D nuit premium\"}]}")
     bons = []
     for i in grand("inventer", sys_, u).get("idees", []):
         try:
@@ -79,7 +72,7 @@ def inventer(m, J, L, dites):
         a = t["fr"][0]
         if not 1 <= euros <= 900 or any(not 4 <= len(v[0]) <= 46 or not 3 <= len(v[1]) <= 28 for v in t.values()) or not 2 <= len(a.split()) <= 8 or any(VIDE.search(" ".join(v)) or re.search(r"\d", v[0]) for v in t.values()) or any(proche(v[0], dites) for v in t.values()) or net(fr.split()[0]) in net(a): continue
         for v in t.values(): v[0] = v[0][0].upper() + v[0][1:]; v[1] = v[1][0].upper() + v[1][1:]
-        bons.append(dict(t=t, euros=euros, photo_en=str(i.get("photo", ""))[:40], verite=str(i.get("verite", ""))[:140]))
+        bons.append(dict(t=t, euros=euros, scene=str(i.get("scene", "")).strip()[:300], lumiere=str(i.get("lumiere", "S"))[:1].upper(), verite=str(i.get("verite", ""))[:140]))
     J["ecrites"] += 24
     if not bons: return []
     n = grand("juger", "Tu es un commerçant qui paie ses publicités avec son propre argent. Tu lis parfaitement le français, l'espagnol d'Espagne et l'anglais. Tu es très dur : 5 est une phrase correcte mais banale ; 8 veut dire « je l'achète et je la colle sur ma porte » ; 9 et 10 sont rares. Tu refuses tout ce qui sonne traduit, flou, prétentieux ou bizarre.",
@@ -96,24 +89,14 @@ def inventer(m, J, L, dites):
     return G[:4]
 
 
-def chercher(m, i, deja, fin):
-    vues, best = 0, None; q0 = i["photo_en"]; mots = q0.split()
-    for q in dict.fromkeys([q0, " ".join(mots[:2]), mots[-1]]):
-        for f in (lambda: commons(q), lambda: openverse(q, "&source=stocksnap"), lambda: openverse(q, "&category=photograph&size=large")):
-            if best and best[0] >= 26 or vues >= 9 or time.time() > fin: break
-            try: L = list(f())
-            except Exception: time.sleep(3); continue
-            for r in L[:8]:
-                if vues >= 9 or time.time() > fin: break
-                if r["id"] in deja or (r["l"] and r["h"] and (min(r["l"], r["h"]) < 900 or max(r["l"], r["h"]) / min(r["l"], r["h"]) > 1.9)): continue
-                try: im = Image.open(io.BytesIO(lire(r["url"]))).convert("RGB")
-                except Exception: continue
-                if min(im.size) < 850: continue
-                vues += 1; a = regarder(im, m["noms"]["fr"], [i["accroche"], i["service"]])
-                if a["sujet"] >= 8 and a["qualite"] >= 8 and a["idee"] >= 7 and not (a["marque_ou_texte"] or a["visage_reconnaissable"] or a["dessin"]):
-                    n = a["sujet"] + a["qualite"] + a["idee"]
-                    if not best or n > best[0]: best = (n, im, r, a)
-    return best
+def yeux():
+    """Allume l'IA qui regarde, seulement quand les images sont faites : les deux ne tiennent pas ensemble dans la mémoire."""
+    b = next((R / "ia/bin").rglob("llama-server")); b.chmod(0o755)
+    p = subprocess.Popen([str(b), "-m", "ia/m.gguf", "--mmproj", "ia/v.gguf", "-c", "8192", "-np", "1", "-t", str(os.cpu_count()), "--host", "127.0.0.1", "--port", "8080"], cwd=R, env=dict(os.environ, LD_LIBRARY_PATH=str(b.parent)), stdout=open("/tmp/ia.log", "w"), stderr=subprocess.STDOUT)
+    for _ in range(150):
+        try: urllib.request.urlopen("http://127.0.0.1:8080/health", timeout=3); return p
+        except Exception: time.sleep(2)
+    p.kill(); raise RuntimeError("l'IA qui regarde ne démarre pas")
 
 
 class Muet(http.server.SimpleHTTPRequestHandler):
@@ -137,27 +120,41 @@ def dessiner_et_juger(m, x):
 
 
 def main(minutes):
-    D = json.loads(DATA.read_text("utf8")); J = json.loads(JOURNAL.read_text("utf8")) if JOURNAL.exists() else dict(situations=[], ecrites=0, gardees=0, refus={}, attente=[]); S = json.loads((R / "data/modeles-photos.json").read_text("utf8")); L = lecons(); fin = time.time() + minutes * 60; faites, vides = [], 0
-    dites = [net(v[0]) for m in D["metiers"] + J["attente"] for i in m["idees"] for v in i["t"].values()] + [net(x["accroche"]) for x in L.get("retirees", [])]; deja = {v.get("id") or v.get("source") for v in S.values()}
-    rate = lambda r: J["refus"].__setitem__(r, J["refus"].get(r, 0) + 1) or print("   refus :", r)
-    while time.time() < fin - 240 and len(faites) < 12:
-        m = choisir(D, J); print("\n=", m["cle"], len(m["idees"])); sys.stdout.flush()
+    D = json.loads(DATA.read_text("utf8")); J = json.loads(JOURNAL.read_text("utf8")) if JOURNAL.exists() else dict(situations=[], ecrites=0, gardees=0, refus={}, attente=[]); S = json.loads((R / "data/modeles-photos.json").read_text("utf8")); L = lecons(); fin = time.time() + minutes * 60; faites, vides, P = [], 0, []
+    dites = [net(v[0]) for m in D["metiers"] + J["attente"] for i in m["idees"] for v in i["t"].values()] + [net(x["accroche"]) for x in L.get("retirees", [])]
+    def rate(r): J["refus"][r] = J["refus"].get(r, 0) + 1; print("   refus :", r, flush=True)
+    # 1. inventer et juger les phrases : les cerveaux forts, en quelques minutes
+    voulu = max(2, int((minutes - 20) // 19))
+    for _ in range(8):
+        if len(P) >= voulu or vides >= 3: break
+        m = choisir(D, J); print("\n=", m["cle"], len(m["idees"]), flush=True)
+        try: I = inventer(m, J, L, dites)
+        except Exception as e: rate("panne : " + str(e)[:200]); vides += 1; time.sleep(5); continue
+        if not I: rate("aucune phrase assez forte"); continue
+        for i in I[:2]: P.append((m, i)); dites += [net(v[0]) for v in i["t"].values()]
+    # 2. créer les images, une par une
+    tmp = Path(os.environ.get("RUNNER_TEMP", "/tmp")) / "images"; tmp.mkdir(exist_ok=True)
+    for n, (m, i) in enumerate(P):
+        if time.time() > fin - 35 * 60: break
+        creer.une(f"n{n}", f"{i['scene'].rstrip('.')}. {creer.LUMIERE.get(i['lumiere'], creer.LUMIERE['S'])}. {creer.TOUJOURS}", tmp, graine=random.randrange(1 << 30))
+    # 3. regarder chaque image, dessiner l'affiche, la regarder encore
+    if any(tmp.glob("n*.jpg")):
+        oeil = yeux()
         try:
-            I = inventer(m, J, L, dites)
-            if not I: rate("aucune phrase assez forte"); continue
-            for i in I:
-                t = i["t"]
-                f = chercher(m, i, deja, min(fin, time.time() + 900))
-                if not f: rate("pas de photo assez belle"); continue
-                _, im, r, a = f; k = max([int(x["cle"].split("-")[1]) for x in m["idees"]] or [0]) + 1; cle = f"{m['cle']}-{k:02d}"; pris = [x["angle"] for x in m["idees"]]
-                q = "question" if "?" in t["fr"][0] and pris.count("question") <= len(pris) / 6 else min((x for x in ANGLES if x != "question"), key=lambda x: (pris.count(x), random.random()))
-                z = min(1, 1080 / min(im.size)); im = im.resize([round(c * z) for c in im.size], Image.LANCZOS); nf = f"modeles/{cle}.webp"; im.save(R / nf, quality=78, method=6)
-                x = dict(cle=cle, angle=q, prix=f"{i['euros']} €", t=t, photo=dict(f=nf, x=a["sujet_x"], y=a["sujet_y"]), teintes=teintes(im))
-                if not dessiner_et_juger(m, x): (R / nf).unlink(); rate("affiche pas digne d'être vendue"); continue
-                p = im.copy(); p.thumbnail((560, 560)); p.save(R / f"modeles/{cle}-p.webp", quality=72, method=6); m["idees"].append(x); dites += [net(v[0]) for v in t.values()]; deja.add(r["page"]); S[nf] = dict(source=r["page"], auteur=r["auteur"], licence=r["licence"]); J["gardees"] += 1; faites.append(cle); print("   GARDÉE", cle, t)
-        except Exception as e: rate("panne : " + str(e)[:160]); time.sleep(2); vides += 1
-        if vides >= 4: print('Les cerveaux ne répondent pas : on reprendra au prochain passage.'); break
-        for a_ in [y for y in J["attente"] if len(y["idees"]) >= 4]: J["attente"].remove(a_); D["metiers"].append(a_)
+            for n, (m, i) in enumerate(P):
+                f = tmp / f"n{n}.jpg"
+                if not f.exists(): continue
+                try:
+                    im = Image.open(f).convert("RGB"); a = regarder(im, m["noms"]["fr"], [i["accroche"], i["service"]]); t = i["t"]; print("  ", t["fr"][0], a, flush=True)
+                    if a["sujet"] < 7 or a["qualite"] < 7 or a["marque_ou_texte"] or a["dessin"]: rate("image pas assez belle"); continue
+                    k = max([int(x["cle"].split("-")[1]) for x in m["idees"]] or [0]) + 1; cle = f"{m['cle']}-{k:02d}"; pris = [x["angle"] for x in m["idees"]]
+                    q = "question" if "?" in t["fr"][0] and pris.count("question") <= len(pris) / 6 else min((x for x in ANGLES if x != "question"), key=lambda x: (pris.count(x), random.random()))
+                    nf = f"modeles/{cle}.webp"; im.save(R / nf, quality=84, method=6); x = dict(cle=cle, angle=q, prix=f"{i['euros']} €", t=t, photo=dict(f=nf, x=50, y=50), teintes=teintes(im))
+                    if not dessiner_et_juger(m, x): (R / nf).unlink(); rate("affiche pas digne d'être vendue"); continue
+                    p = im.copy(); p.thumbnail((560, 560)); p.save(R / f"modeles/{cle}-p.webp", quality=76, method=6); m["idees"].append(x); S[nf] = dict(source="image créée par IA", auteur="Agent Image, Z-Image-Turbo", licence="Apache 2.0"); J["gardees"] += 1; faites.append(cle); print("   GARDÉE", cle, t, flush=True)
+                except Exception as e: rate("panne : " + str(e)[:160])
+        finally: oeil.kill()
+    for y in [y for y in J["attente"] if len(y["idees"]) >= 4]: J["attente"].remove(y); D["metiers"].append(y)
     J["situations"] = J["situations"][-60000:]; DATA.write_text(json.dumps(D, ensure_ascii=False, separators=(",", ":")), "utf8"); (R / "data/modeles-photos.json").write_text(json.dumps(S, ensure_ascii=False, indent=0), "utf8"); JOURNAL.write_text(json.dumps(J, ensure_ascii=False, separators=(",", ":")), "utf8")
     print("\nFIN :", len(faites), "gardées", faites, "| refus", J["refus"]); (Path(os.environ.get("RUNNER_TEMP", "/tmp")) / "faites.txt").write_text(" ".join(faites))
 
