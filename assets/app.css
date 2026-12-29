@@ -644,3 +644,7 @@ button.bouton{cursor:pointer;font:inherit;font-weight:700}
 .limite{display:grid;grid-template-columns:1fr 8.5rem;align-items:center;gap:.8rem;padding:.7rem 0;border-bottom:1px solid var(--ligne,#E3E6F0)}.limite-nom{display:flex;align-items:center;gap:.7rem}.limite-nom>span{display:grid}.limite-nom .meta{font-weight:400}.limite input{min-width:0;width:100%}
 .evt-bande:empty{display:none}.evt-bande{display:grid;gap:.5rem}.evt-tete h2,.evt-tete p{margin:0}.evt-prix{display:grid;text-align:right}.evt-prix s{color:var(--gris)}.evt-jaime{display:inline-flex;align-items:center;gap:.3rem;font-weight:700}
 .limite-titre{margin:0;font-size:1.2rem}
+
+.entree-secours{display:grid;gap:.6rem;margin-top:.3rem}.entree-secours .bouton{justify-content:center}
+.bandeau-installer{box-sizing:border-box;max-width:calc(100vw - 1.4rem)}
+.feuille-achat .entree-email{text-align:center;justify-items:center}

@@ -654,7 +654,7 @@ f"""{tete("Vos produits, nos clients", "Vous gardez vos produits, vos prix et vo
   <div class="contenu duo">
     <div class="prose">
       <h2>Notre commission</h2>
-      <p>5 % du prix d’une vente livrée, avec la formule gratuite. Rien à payer si vous ne vendez pas.</p>
+      <p>1 % du prix d’une vente livrée. Rien à payer si vous ne vendez pas.</p>
       <p>Inscription gratuite. L’abonnement Pro est facultatif.</p>
     </div>
     <div class="questions">
@@ -875,7 +875,7 @@ f"""{tete("Votre commerce dans votre téléphone", "Un seul endroit pour vendre,
     <li>{pro("bulle", 26)}<div><strong>Messages et appels</strong><span>Parler avec vos clients et vos fournisseurs dans l’application.</span></div></li>
     <li>{pro("boutique", 26)}<div><strong>Boutique en ligne</strong><span>Vos produits en vente, avec une page à partager.</span></div></li>
   </ul>
-  <div class="outil prix-carte"><h2>Prix</h2><p><strong>Gratuit</strong></p><p>Tous les outils et 5 suivis de dettes en même temps.</p><p>Le carnet s’ouvre tout de suite. Pour envoyer un suivi ou vendre, une pièce d’identité est demandée.</p><p><strong>Pro : 5 € par mois</strong></p><p>Suivis sans limite, bilan chaque lundi et commission réduite à 3 % sur vos ventes.</p>
+  <div class="outil prix-carte"><h2>Prix</h2><p><strong>Gratuit</strong></p><p>Tous les outils et 5 suivis de dettes en même temps.</p><p>Le carnet s’ouvre tout de suite. Pour envoyer un suivi ou vendre, une pièce d’identité est demandée.</p><p><strong>Pro : 5 € par mois</strong></p><p>Suivis sans limite, bilan chaque lundi et badge « Vendeur Pro ».</p>
   <a class="bouton bouton-plein" href="app.html#inscription-commerce">Créer mon compte gratuit</a> <a class="bouton" href="outils.html#carnet">Voir le carnet en exemple</a>
   <p class="source">Le carnet ne remplace pas votre comptabilité officielle ni une facture légale. MAKCISS CAPITAL ne garde pas votre argent.</p></div>
 </div></section>""")

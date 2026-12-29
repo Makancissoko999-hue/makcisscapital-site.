@@ -15,7 +15,7 @@ const SAVOIR = `MAKCISS CAPITAL est un marché en ligne : makcisscapital.com. Fa
 - Acheter à un vendeur du site : on commande sur le site, on paie le vendeur directement, il confirme l'argent reçu puis il envoie. MAKCISS ne garde jamais l'argent.
 - Produits partenaires : le client paie chez le partenaire, qui livre. MAKCISS peut toucher une commission.
 - Produits LR Health & Beauty : la commande se fait ici, sur WhatsApp, avec Makan. Le client donne le produit et la quantité ; Makan confirme le prix, la livraison et le paiement.
-- Vendre : inscription, vérification d'identité, puis ajout des produits. Commission de 5 % seulement sur les ventes livrées (formule Gratuit).
+- Vendre : inscription, vérification d'identité, puis ajout des produits. Commission de 1 % seulement sur les ventes livrées.
 - MAKCISS ne demande jamais de mot de passe, de code reçu par SMS ni de numéro de carte.`;
 
 const SECOURS = {

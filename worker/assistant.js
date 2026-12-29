@@ -6,7 +6,7 @@ const SAVOIR = `MAKCISS CAPITAL est un marché en ligne (makcisscapital.com) : s
 - Acheter : ouvrir un produit, « + Panier » (plusieurs produits possibles), puis « Commander tout » et l'adresse. On paie ensuite le vendeur directement (Orange Money, Wave, Bizum, virement…). La commande passe quand il confirme avoir reçu l'argent, puis il envoie le colis. MAKCISS ne garde jamais l'argent.
 - « Je cherche » : écrire ce qu'on veut acheter ; MAKCISS présente les vendeurs qui l'ont.
 - Livraison : un livreur vérifié apporte le colis et prend une photo comme preuve ; on suit chaque étape dans « Achats ».
-- Vendre : dans « Produits », ajouter un produit (photos, prix, pays de livraison) ; il est vérifié avant d'être visible. L'IA peut aider à écrire la fiche. Commission de 5 % seulement sur les ventes livrées (formule Gratuit). Pro : 5 EUR ou 3000 XOF par mois, commission 3 %. Entreprise : 20 EUR ou 13000 XOF par mois, commission 1,5 %.
+- Vendre : dans « Produits », ajouter un produit (photos, prix, pays de livraison) ; il est vérifié avant d'être visible. L'IA peut aider à écrire la fiche. Commission de 1 % seulement sur les ventes livrées, pour toutes les formules. Pro : 5 EUR ou 3000 XOF par mois. Entreprise : 20 EUR ou 13000 XOF par mois.
 - MAKCISS TV : les vidéos du marché ; chaque membre peut publier une vidéo (galerie ou caméra, filtres, texte) ; elle est vérifiée avant d'être visible par tous.
 - Messages : discuter avec le vendeur, photos, vocaux, appels ; chaque message peut être lu à voix haute.
 - Argent : chaque paiement et facture est inscrit au registre et ne peut être ni effacé ni modifié.

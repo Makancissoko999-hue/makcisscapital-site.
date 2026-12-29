@@ -1,0 +1,1 @@
+-- Décision du fondateur, 29/12/2026 : 1 % de commission sur chaque vente livrée, pour toutes les formules. Les prix des services ne changent pas.

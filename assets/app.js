@@ -255,8 +255,8 @@ sb.auth.onAuthStateChange((evt, session) => {
   if (EST_APERCU) return;
   if (evt === 'PASSWORD_RECOVERY') return afficherNouveauMotDePasse();
   // Un écran n'appartient qu'à un seul compte : si le compte change, tout est effacé et rechargé
-  if (evt === 'SIGNED_OUT' && moi) return location.replace(location.pathname);
-  if (evt === 'SIGNED_IN' && moi) { if (session && session.user.id !== moi.id) location.replace(location.pathname); return; }
+  if (evt === 'SIGNED_OUT' && moi && !moi.visiteur) return location.replace(location.pathname);
+  if (evt === 'SIGNED_IN' && moi && !moi.visiteur) { if (session && session.user.id !== moi.id) location.replace(location.pathname); return; }
   if (evt === 'SIGNED_OUT' || evt === 'SIGNED_IN') demarrer();
 });
 // Les notifications du téléphone suivent le compte ouvert : l'ancien compte n'en reçoit plus ici
@@ -328,7 +328,7 @@ function retourAchat() {
   if (!moi || moi.statut !== 'actif') return false;
   try {
     const r = JSON.parse(localStorage.getItem('mk-retour') || 'null'); if (!r) return false; localStorage.removeItem('mk-retour');
-    if (Date.now() - r.le > 864e5 || !/^\/(p\/[0-9a-f-]{36}(-es)?\.html|produit\.html|reservation\.html|services\.html|video-pro\.html|app\.html(?=#(offre\/[0-9a-f-]{36}|panier|catalogue)$))([?#][\w=&?#.%\/-]*)?$/.test(r.ou)) return false;
+    if (Date.now() - r.le > 864e5 || !/^\/(p\/[0-9a-f-]{36}(-es)?\.html|produit\.html|reservation\.html|services\.html|video-pro\.html|app\.html(?=#(offre\/[0-9a-f-]{36}|panier|catalogue|tv)$))([?#][\w=&?#.%\/-]*)?$/.test(r.ou)) return false;
     if (r.ou.startsWith('/app.html')) { history.replaceState(null, '', r.ou.slice(9)); return false; }
     location.replace(r.ou); return true;
   } catch (e) { return false; }
@@ -343,6 +343,18 @@ function apercuEspace(role) {
   document.body.classList.add('mode-apercu');
   afficher();
 }
+// Un visiteur regarde MAKCISS TV comme un membre. Aimer, commenter, suivre ou publier demande un compte : on le lui dit, et la vidéo reste là
+const VISITEUR = {id: '00000000-0000-4000-8000-000000000000', nom: '', statut: 'actif', role: 'client', visiteur: true};
+const tvVisiteur = () => /^#tv(\/(actus|pubs|tendances|v-[a-z0-9-]+|mot-[^/]+))?$/.test(location.hash);
+function porteCompte(quoi, ou) {
+  document.querySelectorAll('dialog[open]').forEach(d => d.close()); const garder = () => { try { localStorage.setItem('mk-retour', JSON.stringify({ou: '/app.html' + (ou || '#tv'), le: Date.now()})); } catch (e) {} };
+  const aller = (a, m) => () => { garder(); d.close(); moi = null; history.pushState(null, '', a); PILE.push(a); garderPile(); afficherConnexion(m); window.scrollTo(0, 0); };
+  const d = feuille('Créez votre compte', h('p', {}, quoi || 'Avec un compte gratuit, vous aimez, commentez, suivez et publiez.'), h('button', {type: 'button', class: 'bouton bouton-plein', onclick: aller('#inscription', 'inscription')}, 'Créer un compte gratuit'), h('button', {type: 'button', class: 'bouton', onclick: aller('#', 'connexion')}, 'J’ai déjà un compte'));
+}
+document.addEventListener('click', e => {
+  if (!moi || !moi.visiteur || e.target.closest('dialog')) return; const x = e.target.closest('.tv-action:not([aria-label="Partager"]), .tv-petit-plus, .tv-portrait, .tv-moi, .tv-plus, .tv-auteur a, .tv-onglets a[href="#tv/abonnements"], a[href^="#profil"], a[href^="#tv/@"], .tv-disque');
+  if (!x || x.matches('.tv-disque') && (!VIDEO_TV || VIDEO_TV.muted)) return; e.preventDefault(); e.stopImmediatePropagation(); porteCompte();
+}, true);
 async function demarrer() {
   const {data: {session}} = await sb.auth.getSession();
   const apr = new URLSearchParams(location.search).get('apercu');
@@ -353,7 +365,7 @@ async function demarrer() {
   }
   if (location.hash.startsWith('#bienvenue') && window.MakAccueil) { if (!session) moi = null; return afficherBienvenue(location.hash.split('/')[1]); }
   if (!session) {
-    moi = null;
+    moi = null; if (tvVisiteur()) return afficher();
     const ancre = location.hash.slice(1);
     if (ancre.startsWith('inscription')) return afficherConnexion('inscription', null, ancre.split('-')[1]);
     return afficherConnexion();
@@ -401,6 +413,7 @@ const peutAcheter = p => espace() === 'acheteur' || (FOURNISSEURS_DE[espace()] |
 const PAS_ICI = {acheteur: ['clients', 'accueil', 'stock', 'vendre', 'studio', 'argent', 'prive'], vendeur: ['prive', 'demandes'], fournisseur: ['prive', 'demandes'], usine: ['prive', 'demandes', 'panier'],
   partenaire: ['prive', 'stock', 'vendre', 'studio', 'argent', 'panier', 'demandes', 'commandes'], livreur: ['clients', 'prive', 'stock', 'vendre', 'studio', 'argent', 'panier', 'demandes', 'affaires']};
 function onglets() {
+  if (moi.visiteur) return [['catalogue', 'Marché'], ['tv', 'TV'], ['inscription', 'S’inscrire', 'personne'], ['connexion', 'Se connecter', 'cle']];
   if (moi.role !== 'fondateur' && moi.statut !== 'actif') return [...(moi.statut === 'a_verifier' ? [['tv', 'TV'], ['catalogue', 'Marché'], ['outils', 'Outils']] : []), ['verification', 'Identité'], ['profil', 'Profil']];
   return (ESPACES[espace()] || ESPACES.acheteur).onglets;
 }
@@ -428,6 +441,8 @@ function coque(vue, contenu) {
 }
 
 function afficher() {
+  if (tvVisiteur() && (!moi || moi.visiteur)) { moi = VISITEUR; return vueTV(location.hash.split('/')[1]); }
+  if (moi && moi.visiteur) { moi = null; const [v, i] = location.hash.slice(1).split('/'); if (v === 'catalogue') return location.replace('catalogue.html'); if (v === 'produit' && i) return location.replace('produit.html?id=' + encodeURIComponent(i)); }
   if (!moi) {
     const ancre = location.hash.slice(1);
     if (ancre.startsWith('exemple/')) return vueExemple(ancre.split('/')[1]);
@@ -568,9 +583,23 @@ function choixMetier(prevu) {
   };
   setTimeout(regler, 0); return zone;
 }
+const BOITES_MAIL = {'gmail.com': ['Ouvrir Gmail', 'https://mail.google.com/'], 'outlook.com': ['Ouvrir Outlook', 'https://outlook.live.com/mail/'], 'hotmail.com': ['Ouvrir Outlook', 'https://outlook.live.com/mail/'], 'yahoo.com': ['Ouvrir Yahoo', 'https://mail.yahoo.com/'], 'yahoo.fr': ['Ouvrir Yahoo', 'https://mail.yahoo.com/']};
+// Mot de passe oublié, ou entrer avec un lien : on demande l'email ici, et la réponse s'affiche au même endroit
+function demanderLien(genre, form) {
+  const oubli = genre === 'oublie', deja = form.querySelector('input[name=email]').value.trim(), champ = h('input', {name: 'email', type: 'email', required: true, autocomplete: 'email', inputmode: 'email', value: deja}), msg = h('div', {'aria-live': 'polite'}), bt = h('button', {type: 'submit', class: 'bouton bouton-plein'}, 'Envoyer le lien');
+  const f = h('form', {class: 'form', onsubmit: async e => {
+    e.preventDefault(); const email = champ.value.trim(); bt.disabled = true; bt.textContent = 'Envoi…'; msg.replaceChildren();
+    const error = await compte(genre, {email}).then(() => null, x => x); if (!f.isConnected) return;
+    if (error) { bt.disabled = false; bt.textContent = 'Envoyer le lien'; return msg.replaceChildren(alerte(erreurLisible(error))); }
+    form.querySelector('input[name=email]').value = email; const site = BOITES_MAIL[(email.split('@')[1] || '').toLowerCase()];
+    f.replaceWith(h('div', {class: 'pile entree-email'}, h('span', {class: 'entree-email-ico'}, iconePro('courrier')), h('strong', {}, 'Ouvrez vos emails'), h('p', {}, 'Si un compte existe avec ', h('strong', {'data-pas-traduire': ''}, email), ', le lien vient de partir. Regardez aussi dans les spams.'), site ? h('a', {class: 'bouton bouton-plein', href: site[1], target: '_blank', rel: 'noopener'}, site[0]) : null,
+      h('p', {class: 'aide'}, 'Rien après 2 minutes ? Cet email n’a sans doute pas de compte.'), h('button', {type: 'button', class: 'bouton', onclick: () => { d.close(); history.replaceState(null, '', '#inscription'); afficherConnexion('inscription'); }}, 'Créer un compte')));
+  }}, h('p', {}, oubli ? 'Écrivez votre email. Vous recevez un lien pour choisir un nouveau mot de passe.' : 'Écrivez votre email. Vous recevez un lien : touchez-le et vous êtes dans votre compte.'), h('label', {}, 'Email', champ), msg, bt);
+  const d = feuille(oubli ? 'Mot de passe oublié' : 'Entrer sans mot de passe', f); if (!deja) champ.focus();
+}
 // Après l'inscription : une seule chose à faire, ouvrir ses emails
 function apresInscription(email) {
-  const m = h('div'), site = {'gmail.com': ['Ouvrir Gmail', 'https://mail.google.com/'], 'outlook.com': ['Ouvrir Outlook', 'https://outlook.live.com/mail/'], 'hotmail.com': ['Ouvrir Outlook', 'https://outlook.live.com/mail/'], 'yahoo.com': ['Ouvrir Yahoo', 'https://mail.yahoo.com/'], 'yahoo.fr': ['Ouvrir Yahoo', 'https://mail.yahoo.com/']}[email.split('@')[1]?.toLowerCase()];
+  const m = h('div'), site = BOITES_MAIL[email.split('@')[1]?.toLowerCase()];
   const encore = h('button', {type: 'button', class: 'bouton', onclick: async () => { encore.disabled = true; const e = await compte('renvoyer', {email}).then(() => null, x => x); m.replaceChildren(alerte(e ? erreurLisible(e) : 'Un nouvel email est parti.', e ? undefined : 'ok')); setTimeout(() => { encore.disabled = false; }, 30000); }}, 'Renvoyer l’email');
   document.querySelector('.accueil-connexion').replaceChildren(h('section', {class: 'accueil-formulaire carte pile entree-email'}, h('span', {class: 'entree-email-ico'}, iconePro('courrier')), h('h1', {}, 'Ouvrez vos emails'), h('p', {}, 'Nous avons écrit à ', h('strong', {'data-pas-traduire': ''}, email), '. Touchez « Confirmer mon compte » : vous entrez directement.'), site ? h('a', {class: 'bouton bouton-indigo', href: site[1], target: '_blank', rel: 'noopener'}, site[0]) : null, m, encore, h('p', {class: 'aide'}, 'Rien reçu ? Regardez dans les indésirables (spam).'), h('button', {type: 'button', class: 'bascule', onclick: () => afficherConnexion('inscription')}, 'Mon email est faux, recommencer')));
   window.scrollTo(0, 0);
@@ -623,18 +652,8 @@ function afficherConnexion(mode = 'connexion', message, rolePrevu) {
     mode === 'connexion' ? champMotDePasse(false) : null,
     h('button', {class: 'bouton bouton-indigo', type: 'submit'}, mode === 'connexion' ? 'Se connecter' : 'Créer mon compte'),
     commerce ? h('p', {class: 'aide'}, 'Le carnet, les reçus et les calculs s’ouvrent tout de suite. Pour vendre ou envoyer un suivi à un client, une pièce d’identité sera demandée. Vos données sont traitées selon notre ', h('a', {href: 'confidentialite.html'}, 'politique de confidentialité'), '.') : mode === 'inscription' ? [h('p', {class: 'aide suite-metier'}), h('p', {class: 'aide'}, h('a', {href: 'confidentialite.html'}, 'Comment vos données sont protégées'))] : null,
-    mode === 'connexion' ? h('p', {}, h('button', {type: 'button', class: 'bascule', onclick: async () => {
-      const email = form.querySelector('input[name=email]').value.trim();
-      if (!email) return msg.replaceChildren(alerte('Saisissez d’abord votre email, puis touchez « Mot de passe oublié ».', 'info'));
-      const error = await compte('oublie', {email}).then(() => null, e => e); attendre(form);
-      msg.replaceChildren(error ? alerte(erreurLisible(error)) : alerte('Si un compte existe avec cet email, un lien pour choisir un nouveau mot de passe vient d’être envoyé. Rien reçu après 2 minutes ? Cet email n’a sans doute pas de compte : touchez « Créer un compte ».', 'ok'));
-    }}, 'Mot de passe oublié ?')) : null,
-    mode === 'connexion' ? h('p', {}, h('button', {type: 'button', class: 'bascule', onclick: async () => {
-      const email = form.querySelector('input[name=email]').value.trim();
-      if (!email) return msg.replaceChildren(alerte('Écrivez d’abord votre email, puis touchez « Entrer sans mot de passe ».', 'info'));
-      const error = await compte('lien', {email}).then(() => null, e => e); attendre(form);
-      msg.replaceChildren(error ? alerte(erreurLisible(error)) : alerte('Regardez vos emails : si un compte existe, un lien pour entrer vient de partir. Rien reçu après 2 minutes ? Touchez « Créer un compte ».', 'ok'));
-    }}, 'Recevoir un lien par email, sans mot de passe')) : null,
+    mode === 'connexion' ? h('div', {class: 'entree-secours'}, h('button', {type: 'button', class: 'bouton', onclick: () => demanderLien('oublie', form)}, iconePro('cle'), 'Mot de passe oublié ?'),
+      h('button', {type: 'button', class: 'bouton', onclick: () => demanderLien('lien', form)}, iconePro('courrier'), 'Entrer sans mot de passe')) : null,
     commerce ? h('p', {}, 'Déjà inscrit ? ', h('button', {type: 'button', class: 'bascule', onclick: () => afficherConnexion()}, 'Se connecter')) : null);
   const direct = h('span', {}, 'Le marché est ouvert, partout dans le monde');
   racine.replaceChildren(h('div', {class: 'app'},
@@ -647,7 +666,7 @@ function afficherConnexion(mode = 'connexion', message, rolePrevu) {
         commerce ? null : h('p', {class: 'entree-phrase'}, 'Connectez-vous : votre compte ouvre directement le bon espace, sur téléphone comme sur ordinateur.'),
         h('ul', {class: 'accueil-garanties'}, h('li', {}, '✓ Vendeurs vérifiés'), h('li', {}, '🔒 Vous payez le vendeur directement'), h('li', {}, '🚚 Livraison confirmée par photo'))),
       h('section', {class: 'accueil-formulaire carte'}, commerce ? h('h2', {}, 'Ouvrir mon carnet') : h('div', {class: 'deux-marches entree-onglets', role: 'group'}, [['connexion', 'Se connecter'], ['inscription', 'Créer un compte']].map(([m, t]) => h('button', {type: 'button', 'aria-current': m === mode ? 'page' : null, onclick: () => { if (m === mode) return; history.replaceState(null, '', m === 'inscription' ? '#inscription' : '#'); afficherConnexion(m); }}, t))),
-        form, h('div', {class: 'entree-sans'}, h('p', {}, 'Ou regardez sans compte'), h('div', {}, h('a', {href: 'catalogue.html'}, iconePro('sac'), 'Le marché'), h('a', {href: 'tv.html'}, iconePro('ecran'), 'MAKCISS TV'), window.MakAccueil ? h('button', {type: 'button', onclick: () => { history.replaceState(null, '', '#bienvenue'); afficherBienvenue(); }}, iconePro('boussole'), 'Comment ça marche') : null)))))));
+        form, h('div', {class: 'entree-sans'}, h('p', {}, 'Ou regardez sans compte'), h('div', {}, h('a', {href: 'catalogue.html'}, iconePro('sac'), 'Le marché'), h('a', {href: '#tv'}, iconePro('ecran'), 'MAKCISS TV'), window.MakAccueil ? h('button', {type: 'button', onclick: () => { history.replaceState(null, '', '#bienvenue'); afficherBienvenue(); }}, iconePro('boussole'), 'Comment ça marche') : null)))))));
   montrerPortes(form, commerce);
   sb.rpc('marche_en_direct').then(({data}) => { if (data && data.total) direct.textContent = Number(data.total).toLocaleString(LOC) + ' achats ouverts dans ' + data.pays + ' pays en ce moment'; }).catch(() => {});
 }
@@ -907,6 +926,7 @@ async function partirChez(x) {
 function ouvrirPartenaire(x) {
   const ou = x.partenaire_nom || 'le partenaire', libre = SANS_COMPTE.includes(ou), esim = /esim/i.test(x.titre), whatsapp = /^LR /.test(ou), fiche = !location.hash.startsWith('#offre/' + x.id);
   const go = h('button', {type: 'button', class: 'bouton bouton-plein', onclick: async () => {
+    if (moi.visiteur) return porteCompte('Votre commande et votre reçu restent dans votre compte. C’est gratuit.', '#offre/' + x.id);
     go.disabled = true; const r = await partirChez(x); go.disabled = false; if (!r) return; f.close();
     if (r.id) garderRecu({id: r.id, titre: x.titre, partenaire_nom: ou, image: x.image, prix: x.prix, devise: x.devise}, true);
   }}, whatsapp ? 'Commander sur WhatsApp' : 'Payer chez ' + ou);
@@ -914,7 +934,7 @@ function ouvrirPartenaire(x) {
     h('ol', {class: 'achat-pas'}, whatsapp ? h('li', {}, h('strong', {}, 'Vous écrivez au vendeur'), h('span', {}, 'WhatsApp s’ouvre avec le nom du produit. Le vendeur confirme le prix, la livraison et le paiement avant que vous payiez.')) : h('li', {}, h('strong', {}, 'Vous payez chez ' + ou), h('span', {}, libre ? 'Pas besoin de créer un compte là-bas. Votre email suffit.' : 'La page du vendeur s’ouvre. Le prix final est affiché là-bas.')),
       h('li', {}, h('strong', {}, 'Vous revenez ici'), h('span', {}, 'MAKCISS reste ouvert et votre compte aussi. Votre reçu reste dans vos achats.')),
       h('li', {}, h('strong', {}, esim ? 'Vous installez votre eSIM' : 'Vous suivez votre achat'), h('span', {}, esim ? 'Elle arrive par email en quelques minutes.' : 'Le vendeur envoie le produit et vous aide.'))),
-    go, fiche ? h('button', {type: 'button', class: 'bouton', onclick: () => { f.close(); location.hash = '#offre/' + x.id; }}, 'Voir la fiche du produit') : null, h('p', {class: 'aide'}, 'Publicité. ' + ou + ' est le vendeur et reçoit votre paiement. MAKCISS peut gagner une commission.'));
+    go, fiche && !moi.visiteur ? h('button', {type: 'button', class: 'bouton', onclick: () => { f.close(); location.hash = '#offre/' + x.id; }}, 'Voir la fiche du produit') : null, h('p', {class: 'aide'}, 'Publicité. ' + ou + ' est le vendeur et reçoit votre paiement. MAKCISS peut gagner une commission.'));
 }
 let voirRecu = false;
 // Le reçu : l'acheteur recopie seulement son numéro de commande. Tout reste privé.
@@ -3131,7 +3151,7 @@ async function vueTV(cible) {
   let ici = null; try { ici = EN_ARRIERE && JSON.parse(sessionStorage.getItem('mk-tv-ici') || 'null'); } catch (e) {} if (ici && ici.ou !== location.hash) ici = null; EN_ARRIERE = false; const adresseTV = location.hash;
   const seule = /^v-[a-z0-9-]+$/.test(cible || '') ? cible.slice(2) : ici && ici.robot ? ici.id : null; if (/^v-/.test(cible || '')) cible = '';
   if (/^@/.test(cible || '')) { const {data} = await sb.rpc('tv_pseudo_id', {p_pseudo: decodeURIComponent(cible.slice(1))}); if (!data) { coque('tv', [hautTV('Profil', '#tv'), vide('Membre introuvable', 'Ce @nom n’existe pas ou a changé.')]); return; } if (data === moi.id) { location.replace('#profil'); return; } return vuePageMembre(data); }
-  const mot = /^mot-/.test(cible || '') ? decodeURIComponent(cible.slice(4)).toLowerCase() : null, suite = location.hash.split('/')[2];
+  const mot = /^mot-/.test(cible || '') ? decodeURIComponent(cible.slice(4)).toLowerCase() : null, suite = location.hash.split('/')[2] || (/^[0-9a-f]{8}-[0-9a-f-]{27}$/.test(seule || '') ? seule : undefined);
   const onglet = !cible ? 'pour-vous' : cible === moi.id ? 'moi' : cible, page = !mot && !['pour-vous', 'tendances', 'actus', 'pubs', 'metiers', 'abonnements', 'aimees'].includes(onglet), auteur = onglet === 'moi' ? moi.id : onglet;
   if (page && (!suite || suite === 'republiees')) { if (auteur !== moi.id) return vuePageMembre(auteur, suite); history.replaceState(null, '', '#profil'); return vuePageMembre(moi.id); }
   const flux = h('div', {class: 'tv-flux'}, h('p', {class: 'meta'}, 'Chargement…')), peutPublier = moi.role === 'fondateur' || moi.statut === 'actif', versPublier = peutPublier ? '#tv/publier' : '#verification', bouton = t => h('a', {class: 'bouton bouton-plein', href: versPublier}, t);
@@ -4169,7 +4189,7 @@ function blocAvisProduit(id, max) {
 }
 function rondAuteur(v) {
   const a = h('a', {class: 'tv-portrait petit', href: '#tv/' + v.auteur_id, 'aria-label': 'Page de ' + (v.auteur_affiche || 'ce membre')}, String(v.auteur_affiche || 'M').trim().charAt(0).toUpperCase());
-  membreVu(v.auteur_id).then(c => { const src = c && (c.photo ? photoProfil(c.photo) : c.metier === 'fondateur' ? LOGO_ROND : null); if (src) a.replaceChildren(h('img', {src, alt: ''})); }); return a;
+  membreVu(v.auteur_id).then(c => { const src = c && (c.photo ? photoProfil(c.photo) : c.metier === 'fondateur' ? LOGO_ROND : null); if (src || moi.visiteur && v.robot) a.replaceChildren(h('img', {src: src || LOGO_ROND, alt: ''})); }); return a;
 }
 function carteVideo(v, jaime, obs, nbComm, article, info = {}, garde = {nb: 0, moi: false}) {
   info = {duos: [], nb: 0, moi: false, par: null, ...info};
@@ -4188,7 +4208,7 @@ function carteVideo(v, jaime, obs, nbComm, article, info = {}, garde = {nb: 0, m
   // Le rond de la musique. Un appui : le profil du son, la musique continue. Appui long de 4 secondes : le son se coupe. Son coupé : un appui le remet
   const publieur = !v.son || v.son.genre === 'original' ? (v.son && v.son.auteur_id) || v.auteur_id : v.son.auteur_id || null;
   const visage = h('span', {class: 'tv-disque-photo'}, String(v.auteur_affiche || 'M').trim().charAt(0).toUpperCase()), visageDe = src => visage.replaceChildren(h('img', {src, alt: ''}));
-  if (publieur) membreVu(publieur).then(c => { const src = c && (c.photo ? photoProfil(c.photo) : c.metier === 'fondateur' ? LOGO_ROND : null); if (src) visageDe(src); }); else visageDe(LOGO_ROND);
+  if (publieur) membreVu(publieur).then(c => { const src = c && (c.photo ? photoProfil(c.photo) : c.metier === 'fondateur' ? LOGO_ROND : null); if (src || moi.visiteur && v.robot) visageDe(src || LOGO_ROND); }); else visageDe(LOGO_ROND);
   let tient = null, muetAvant = false, fini = false; const lacher = () => { clearTimeout(tient); tient = null; disque.classList.remove('appuie'); };
   const disque = h('button', {type: 'button', class: 'tv-disque', 'aria-label': 'Voir ce son', oncontextmenu: e => e.preventDefault(), onpointerup: lacher, onpointerleave: lacher, onpointercancel: lacher,
     onpointerdown: () => { lacher(); fini = false; muetAvant = !!(VIDEO_TV && VIDEO_TV.muted); if (muetAvant) return; disque.classList.add('appuie'); tient = setTimeout(() => { lacher(); fini = true; reglerSon(false); if (navigator.vibrate) navigator.vibrate(30); }, 4000); },
@@ -6042,7 +6062,7 @@ function blocCaisse() {
     dessiner();
     z.replaceChildren(h('div', {class: 'bloc-tete'}, h('h2', {}, iconePro('billet'), 'Caisse : tout ce qui passe')),
       chiffres([[argent(d.recue, 'EUR'), 'Gagné depuis le début'], [argent(d.a_recevoir, 'EUR'), 'Commissions à recevoir'], [argent(d.prevue, 'EUR'), 'Ma part des ventes en cours']]), barre, liste,
-      h('p', {class: 'aide'}, 'Votre part vient des ventes : 5 % (Gratuit), 3 % (Pro) ou 1,5 % (Entreprise), et toute la marge sur votre boutique. S’inscrire reste gratuit.'));
+      h('p', {class: 'aide'}, 'Votre part vient des ventes : 1 % de chaque vente livrée, et toute la marge sur votre boutique. S’inscrire reste gratuit.'));
   });
   return z;
 }
@@ -6606,7 +6626,7 @@ const PORTES_14 = [
   ['pro', 'boutique', 'MAKCISS Pro', '5 € par mois', 'Le carnet, les reçus et la boutique d’un commerçant.', 'Montrez le carnet pendant la visite.', '#prive/tournee', 'Ma tournée'],
   ['saas', 'calendrier', 'Logiciel Rendez-vous', '9 € par mois et par commerce', 'Un salon ou un atelier reçoit ses réservations en ligne. 30 jours d’essai.', 'Montrez la démonstration aux salons et aux réparateurs.', 'rendez-vous.html#demo', 'La démonstration'],
   ['radar_vip', 'loupe', 'Radar des achats publics', '5 € par mois', 'Une entreprise reçoit les achats publics de son métier.', 'Partagez la page à des artisans que vous connaissez.', 'radar-vip.html', 'Voir la page'],
-  ['marche', 'chariot', 'Ventes sur le marché', '1,5 à 5 % par vente', 'Une part de chaque vente d’un vendeur.', 'Aidez un vendeur à mettre ses 5 meilleurs produits.', '#prive/argent', 'Argent'],
+  ['marche', 'chariot', 'Ventes sur le marché', '1 % par vente', 'Une part de chaque vente d’un vendeur.', 'Aidez un vendeur à mettre ses 5 meilleurs produits.', '#prive/argent', 'Argent'],
   ['apport', 'accord', 'Apport d’affaires', 'Selon l’accord écrit', 'Vous présentez un client à un fournisseur.', 'Faites signer l’accord avant de présenter le client.', '#prive/negociateur', 'Mes affaires'],
   ['materiel', 'usine', 'Matériel à vendre', 'Selon l’accord écrit', 'Quelqu’un vous confie un matériel. Vous trouvez l’acheteur.', 'Demandez aux commerces ce qu’ils n’utilisent plus.', '#prive/materiel', 'Matériel'],
   ['lr', 'billet', 'Produits LR', 'Selon votre contrat LR', 'Vos clients rachètent quand le produit est fini.', 'Montrez un seul produit aux gens que vous connaissez.', '#prive/boutiques', 'Mes boutiques'],

@@ -545,7 +545,9 @@ var codeCreateur = null; try { var qc = new URLSearchParams(location.search), cc
   // ---------- MAKCISS TV publique : regarder et partager sans compte ----------
   try {
   var tvp = document.getElementById('tv-public');
-  if (tvp && window.supabase && window.MAKCISS_CONFIG) {
+  // Une seule MAKCISS TV : l'ancienne page ouvre celle de l'application, à la même vidéo
+  if (tvp) { var vv = new URLSearchParams(location.search), idv0 = vv.get('v') || ''; location.replace('/app.html' + (vv.get('l') ? '?l=' + encodeURIComponent(vv.get('l')) : '') + '#tv' + (/^[a-z0-9-]+$/.test(idv0) ? '/v-' + idv0 : '')); }
+  if (false && tvp && window.supabase && window.MAKCISS_CONFIG) {
     var sbt = sbPublic(), vSeule = new URLSearchParams(location.search).get('v'), vues = {};
     var req = sbt.from('videos').select('id,titre,legende,chemin,produit_id,auteur_affiche,nb_jaime,nb_vues,cree_le').eq('statut', 'publie').order('cree_le', {ascending: false}).limit(40);
     Promise.all([req, window.MakTV ? window.MakTV.autres(sbt, false).catch(function () { return []; }) : Promise.resolve([])]).then(function (rr) {
