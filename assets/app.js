@@ -2107,9 +2107,10 @@ async function vueActivite(page) {
   const L = [...(data || []).map(x => ({...x, famille: /comm|reponse/.test(x.genre) && x.genre !== 'jaime_comm' ? 'commentaires' : /^jaime/.test(x.genre) ? 'jaime' : 'autres'})), ...(notes || []).filter(n => !DEJA_TV.test(n.titre)).map(n => ({note: n, le: n.cree_le, famille: /vous mentionne/.test(n.titre) ? 'mentions' : 'autres'}))].sort((a, b) => new Date(b.le) - new Date(a.le));
   lu(); const neuves = (notes || []).filter(n => !n.lu).map(n => n.id); if (neuves.length) { sb.from('notifications').update({lu: true}).in('id', neuves).then(() => {}); nbNotifs = Math.max(0, nbNotifs - neuves.length); majCloche(); }
   const vignette = x => { const a = h('a', {class: 'act-vignette', href: x.auteur ? '#tv/' + x.auteur + '/' + x.video : '#tv/v-' + x.video, 'aria-label': 'Voir la vidéo'}); if (x.chemin) a.append(h('video', {src: videoPublique(x.chemin) + '#t=0.5', muted: true, playsinline: true, preload: 'metadata', tabindex: '-1'})); else { a.append(iconePro('film')); imageIA(x.video).then(i => { if (i) a.replaceChildren(h('img', {src: i, alt: '', loading: 'lazy'})); }); } return a; };
+  const aimerComm = x => { const b = h('button', {type: 'button', class: 'act-repondre act-aimer', onclick: async () => { b.disabled = true; const {error} = await sb.rpc('tv_commentaire_aimer', {p_id: x.comm, p_oui: !x.aime}); b.disabled = false; if (error) return toast(erreurLisible(error)); x.aime = !x.aime; p(); }}, dessinTV('coeur'), 'J’aime'), p = () => { b.classList.toggle('aime', !!x.aime); b.setAttribute('aria-pressed', String(!!x.aime)); }; p(); return b; };
   const dessin = x => { const neuf = new Date(x.le) > vu; if (x.note) return h('a', {class: 'act' + (neuf ? ' neuf' : ''), href: x.note.lien || '#tv'}, h('span', {class: 'act-ico'}, iconePro(x.famille === 'mentions' ? 'bulle' : 'cloche')), h('div', {class: 'act-texte'}, h('p', {}, h('strong', {}, x.note.titre), h('time', {}, ilYA(x.le))), x.note.corps ? h('p', {class: 'meta'}, x.note.corps) : null));
     const v = {id: x.video, robot: !x.auteur, auteur_id: x.auteur, titre: x.titre || ''}, com = x.famille === 'commentaires';
-    return rangee(neuf, rondActeur({id: x.qui, nom: x.nom, photo: x.photo, maison: x.maison}), h('div', {class: 'act-texte'}, h('p', {}, h('strong', {}, x.nom), h('span', {}, PHRASES_TV[x.genre]), com ? h('q', {'data-pas-traduire': ''}, x.texte) : null, h('time', {}, ilYA(x.le))), com ? h('button', {type: 'button', class: 'act-repondre', onclick: () => ouvrirCommentairesVideo(v, null, x.comm)}, iconePro('bulle'), 'Répondre') : null), vignette(x)); };
+    return rangee(neuf, rondActeur({id: x.qui, nom: x.nom, photo: x.photo, maison: x.maison}), h('div', {class: 'act-texte'}, h('p', {}, h('strong', {}, x.nom), h('span', {}, PHRASES_TV[x.genre]), com ? h('q', {'data-pas-traduire': ''}, x.texte) : null, h('time', {}, ilYA(x.le))), com ? h('div', {class: 'act-boutons'}, aimerComm(x), h('button', {type: 'button', class: 'act-repondre', onclick: () => ouvrirCommentairesVideo(v, null, x.comm)}, iconePro('bulle'), 'Répondre')) : null), vignette(x)); };
   let choix = 'tous'; const F = [['tous', 'Tous'], ['commentaires', 'Commentaires'], ['mentions', 'Mentions'], ['jaime', 'J’aime'], ['autres', 'Autres']], VIDE = {tous: ['Rien de nouveau', 'Les j’aime, les commentaires et les mentions arrivent ici.'], commentaires: ['Pas encore de commentaire', 'Les commentaires sous vos vidéos arrivent ici.'], mentions: ['Pas encore de mention', 'Quand un membre écrit votre @nom, vous le voyez ici.'], jaime: ['Pas encore de j’aime', 'Les membres qui aiment vos vidéos sont ici.'], autres: ['Rien d’autre', 'Les vidéos republiées ou envoyées sont ici.']};
   const montrer = () => { filtres.replaceChildren(...F.map(([k, t]) => h('button', {type: 'button', 'aria-pressed': String(k === choix), onclick: () => { choix = k; montrer(); }}, t))); const l = L.filter(x => choix === 'tous' || x.famille === choix); zone.replaceChildren(...(l.length ? l.map(dessin) : [vide(...VIDE[choix])])); };
   montrer();
@@ -3049,7 +3050,7 @@ async function vueSon(id) {
 // Depuis une vidéo : la feuille monte, la vidéo joue toujours derrière, donc la musique ne s'arrête pas
 async function ouvrirSon(v) {
   const zone = h('div', {class: 'son-page'}, h('p', {class: 'meta'}, 'Chargement…')), bas = h('div'); feuilleBas('Son', zone, bas); if (VIDEO_TV && VIDEO_TV.paused) lireVideo(VIDEO_TV);
-  const S = v.son || {titre: 'Son original', artiste: v.auteur_affiche}, {data} = S.id ? await sb.rpc('son_page', {p_id: S.id}) : {}, son = (data && data.son) || {...S, genre: S.titre === 'Son original' ? 'original' : 'bibliotheque'};
+  const S = v.son || {titre: 'Son original', artiste: v.auteur_affiche}, {data} = S.id ? await sb.rpc('son_page', {p_id: S.id}) : {}, son = (data && data.son && {auteur_id: S.auteur_id, ...data.son}) || {...S, genre: S.titre === 'Son original' ? 'original' : 'bibliotheque'};
   const [corps, pied] = await profilSon(son, (data && data.videos) || (v.robot ? [] : [v]), v); zone.replaceChildren(...corps); if (pied) bas.replaceWith(pied);
 }
 async function profilSon(son, vids, v) {
@@ -3060,7 +3061,7 @@ async function profilSon(son, vids, v) {
   const lecteur = () => { if (v && VIDEO_TV) return VIDEO_TV; if (!audio && son.chemin) { audio = new Audio(sonPublique(son.chemin)); window.addEventListener('hashchange', () => audio.pause(), {once: true}); suivre(audio); } return audio; };
   const ecouter = h('button', {type: 'button', class: 'son-pochette', 'aria-label': 'Écouter', onclick: () => { const l = lecteur(); if (!l) return; if (l.paused) { if (v) l.muted = !sonTV; l.play().catch(() => toast('Ce son ne se lit pas ici')); } else l.pause(); }}, dessinTV('note'), dessinTV('lire'));
   const etat = l => { ecouter.classList.toggle('joue', !l.paused); ecouter.setAttribute('aria-label', l.paused ? 'Écouter' : 'Arrêter'); }, suivre = l => ['play', 'pause', 'ended'].forEach(t => l.addEventListener(t, () => etat(l))); if (v && VIDEO_TV) { suivre(VIDEO_TV); etat(VIDEO_TV); } else if (!son.chemin) ecouter.disabled = true;
-  const corps = [h('div', {class: 'son-entete'}, ecouter, h('div', {class: 'son-entete-info'}, h('h1', {class: 'son-titre'}, son.titre), h('p', {}, son.artiste || (libre ? 'Musique libre' : 'Son original')), h('p', {class: 'meta'}, nb + ' vidéo' + (nb > 1 ? 's' : ''))),
+  const corps = [h('div', {class: 'son-entete'}, ecouter, h('div', {class: 'son-entete-info'}, h('h1', {class: 'son-titre'}, son.titre), son.auteur_id && !libre ? h('p', {}, h('a', {href: '#tv/' + son.auteur_id}, (son.artiste || 'Son original') + ' ›')) : h('p', {}, son.artiste || (libre ? 'Musique libre' : 'Son original')), h('p', {class: 'meta'}, nb + ' vidéo' + (nb > 1 ? 's' : ''))),
       son.id ? h('button', {type: 'button', class: 'aide-rond', 'aria-label': 'Partager le son', onclick: () => envoyerLien(son.titre, location.origin + location.pathname + '#son/' + son.id)}, iconePro('partage')) : null),
     son.id ? garder : null, son.licence ? h('p', {class: 'meta son-licence'}, son.licence, libre && son.chemin ? h('button', {type: 'button', class: 'lien-bouton', onclick: () => telechargerFichier(sonPublique(son.chemin), motsNus(son.titre).replace(/[^a-z0-9]+/g, '-') + '.' + (son.chemin.split('.').pop() || 'mp3'))}, 'Télécharger') : null) : null,
     nb ? h('div', {class: 'tv-grille'}, vids.map(x => h('a', {href: '#tv/' + x.auteur_id + '/' + x.id, 'aria-label': x.titre}, h('video', {src: videoPublique(x.chemin) + '#t=0.5', muted: true, playsinline: true, preload: 'metadata', tabindex: '-1'}), x.nb_vues ? h('span', {}, dessinTV('lire'), compteTV(x.nb_vues)) : null)), maison.slice(0, 60).map(caseIA)) : vide('Pas encore de vidéo avec ce son', 'Soyez le premier.')].filter(Boolean);
@@ -3069,7 +3070,7 @@ async function profilSon(son, vids, v) {
 }
 const caseIA = e => h('a', {href: '#tv/v-' + e.id, 'aria-label': e.titre}, h('img', {src: e.image, alt: '', loading: 'lazy'}));
 // Les vidéos des robots (journal, publicités), dans la même forme que celles des membres, avec leurs vrais compteurs
-let SONS_LIBRES = null; const sonsLibres = () => SONS_LIBRES || (SONS_LIBRES = sb.from('sons').select('id,titre,artiste').eq('genre', 'bibliotheque').eq('statut', 'publie').limit(200).then(r => r.data || [], () => []));
+let SONS_LIBRES = null; const sonsLibres = () => SONS_LIBRES || (SONS_LIBRES = sb.from('sons').select('id,titre,artiste,genre').eq('genre', 'bibliotheque').eq('statut', 'publie').limit(200).then(r => r.data || [], () => []));
 let TOUTES_IA = null; const toutesIA = () => TOUTES_IA || (TOUTES_IA = fetch('data/videos-ia.json').then(r => r.ok ? r.json() : [], () => []));
 const imageIA = id => toutesIA().then(l => (l.find(e => e.id === id) || {}).image);
 async function videosRobots(onglet, seule) {
@@ -3101,11 +3102,11 @@ async function vueTV(cible) {
   const actuel = document.querySelector('.tv-onglets [aria-current]'); if (actuel) actuel.parentNode.scrollLeft = actuel.offsetLeft - 60;
   if (page && !/^[0-9a-z-]{2,40}$/i.test(auteur)) return flux.replaceChildren(vide('Page introuvable', 'Ce membre n’est plus là.'));
   const {data: suivis} = await sb.from('tv_abonnements').select('auteur_id').eq('abonne_id', moi.id); SUIVIS_TV = new Set((suivis || []).map(s => s.auteur_id));
-  let q = sb.from('videos').select('*, son:sons!son_id(id,titre,artiste,genre)').eq('statut', 'publie').order('cree_le', {ascending: false}).limit(60);
+  let q = sb.from('videos').select('*, son:sons!son_id(id,titre,artiste,genre,auteur_id)').eq('statut', 'publie').order('cree_le', {ascending: false}).limit(60);
   if (page) q = q.eq('auteur_id', auteur); else if (onglet === 'abonnements') { const S = [...SUIVIS_TV], {data: r} = S.length ? await sb.from('tv_republications').select('video_id').in('profil_id', S).order('le', {ascending: false}).limit(60) : {data: []}, R = [...new Set((r || []).map(x => x.video_id))]; q = R.length ? q.or('auteur_id.in.(' + S.join(',') + '),id.in.(' + R.join(',') + ')') : q.in('auteur_id', S); } else if (onglet === 'aimees') { const {data: a} = await sb.from('videos_jaime').select('video_id').eq('profil_id', moi.id); q = q.in('id', (a || []).map(x => x.video_id)); }
   const chezMoi = onglet === 'moi';
   const [{data: pub, error}, {data: miennes}, {data: aimes}, robots] = await Promise.all([q,
-    chezMoi ? sb.from('videos').select('*, son:sons!son_id(id,titre,artiste,genre)').eq('auteur_id', moi.id).neq('statut', 'publie').order('cree_le', {ascending: false}) : {data: []},
+    chezMoi ? sb.from('videos').select('*, son:sons!son_id(id,titre,artiste,genre,auteur_id)').eq('auteur_id', moi.id).neq('statut', 'publie').order('cree_le', {ascending: false}) : {data: []},
     sb.from('videos_jaime').select('video_id').eq('profil_id', moi.id),
     ['pour-vous', 'actus', 'pubs'].includes(onglet) && window.MakTV ? videosRobots(onglet, seule).catch(() => []) : []]);
   if (error) return flux.replaceChildren(alerte(erreurLisible(error)));
@@ -4028,6 +4029,8 @@ const imageArticle = a => { const src = a.genre === 'partenaire' ? a.p.image : a
 const epuise = p => p.stock_disponible != null && p.stock_disponible <= 0;
 // Réglages de MAKCISS TV gardés sur cet appareil
 const regTV = () => { try { return {son: true, auto: true, ...JSON.parse(localStorage.getItem('mk-tv') || '{}')}; } catch (e) { return {son: true, auto: true}; } };
+// Le rond de la musique : photo de qui a publié le son ; blanc avec le haut-parleur barré quand on n'entend rien
+const peindreSon = () => document.querySelectorAll('.tv-flux').forEach(f => { const coupe = VIDEO_TV ? VIDEO_TV.muted : !sonTV; f.classList.toggle('sans-son', coupe); f.querySelectorAll('.tv-disque').forEach(d => d.setAttribute('aria-label', coupe ? 'Mettre le son' : 'Voir ce son')); });
 // La lecture ; si le navigateur refuse le son avant un premier toucher, elle démarre muette
 // Une seule vidéo peut jouer. Une vidéo arrêtée pendant son chargement ne redémarre jamais toute seule
 let VIDEO_TV = null;
@@ -4035,17 +4038,17 @@ const taireTV = sauf => document.querySelectorAll('.tv-flux video').forEach(x =>
 // Seules les vidéos proches sont chargées : le téléphone reste rapide même après cent vidéos
 const chargerTV = v => { if (!v || v.getAttribute('src')) return; if (v.dataset.affiche) { v.poster = v.dataset.affiche; const f = v.closest('.tv-carte').querySelector('.tv-voile'); if (f) f.style.backgroundImage = 'url("' + v.dataset.affiche + '")'; } v.src = v.dataset.src; };
 const prochesTV = carte => { const l = [...carte.parentNode.querySelectorAll(':scope>.tv-carte')], ici = l.indexOf(carte); l.forEach((c, i) => { const v = c.querySelector('video'); if (!v) return; const d = i - ici; if (d >= -1 && d <= 2) { chargerTV(v); v.preload = d === 0 || d === 1 ? 'auto' : 'metadata'; } else if (Math.abs(d) > 4 && v.getAttribute('src')) { v.pause(); v.removeAttribute('src'); v.load(); } }); };
-const lireVideo = v => { chargerTV(v); VIDEO_TV = v; taireTV(v); v.muted = !sonTV; v.play().catch(e => { if (VIDEO_TV !== v || e.name === 'AbortError') return; v.muted = true; v.play().catch(() => {}); }); };
-const reglerSon = oui => { sonTV = oui; try { localStorage.setItem('mk-tv', JSON.stringify({...regTV(), son: oui})); } catch (e) {} if (VIDEO_TV) VIDEO_TV.muted = !oui; toast(oui ? 'Le son est allumé' : 'Le son est coupé'); };
+const lireVideo = v => { chargerTV(v); VIDEO_TV = v; taireTV(v); v.muted = !sonTV; peindreSon(); v.addEventListener('volumechange', peindreSon); v.play().catch(e => { if (VIDEO_TV !== v || e.name === 'AbortError') return; v.muted = true; v.play().catch(() => {}); }); };
+const reglerSon = oui => { sonTV = oui; try { localStorage.setItem('mk-tv', JSON.stringify({...regTV(), son: oui})); } catch (e) {} if (VIDEO_TV) VIDEO_TV.muted = !oui; peindreSon(); toast(oui ? 'Le son est allumé' : 'Le son est coupé'); };
 // Un téléphone attend un premier toucher avant de laisser sortir le son : ce toucher suffit, partout sur l'écran
 const reveillerSon = () => { const v = VIDEO_TV; if (!sonTV || !v || !v.isConnected || !v.muted || v.paused) return false; v.muted = false; if (v.paused) { v.muted = true; v.play().catch(() => {}); return false; } return true; };
 ['touchend', 'click', 'keydown'].forEach(t => document.addEventListener(t, e => { if (e.target.closest && e.target.closest('.tv-flux') && reveillerSon() && t === 'click') e.target.dataset.reveil = '1'; }, true));
 document.addEventListener('visibilitychange', () => { if (!VIDEO_TV || !VIDEO_TV.isConnected) return; if (document.hidden) { VIDEO_TV.dataset.reprendre = VIDEO_TV.paused ? '' : '1'; VIDEO_TV.pause(); } else if (VIDEO_TV.dataset.reprendre) lireVideo(VIDEO_TV); });
-// Le texte tient sur une ligne sous la vidéo ; « plus » l'ouvre, les #mots mènent aux vidéos du même sujet
+// Sous le nom : le titre seul. « plus » ouvre la description, les #mots mènent aux vidéos du même sujet
 function legendeTV(v) {
-  const brut = [v.titre, v.legende].filter(Boolean).join(' '), p = h('p', {class: 'tv-legende'}, h('strong', {}, v.titre), ' ', texteRiche(v.legende));
+  const brut = [v.titre, v.legende].filter(Boolean).join(' '), reste = h('span', {class: 'tv-reste'}, ' ', texteRiche(v.legende)), p = h('p', {class: 'tv-legende'}, h('strong', {}, v.titre), v.legende ? reste : null);
   const plus = h('button', {type: 'button', class: 'tv-lire', 'aria-expanded': 'false', onclick: () => { const o = p.classList.toggle('ouverte'); plus.textContent = o ? 'moins' : 'plus'; plus.setAttribute('aria-expanded', String(o)); }}, 'plus');
-  return h('div', {class: 'tv-ligne'}, p, brut.length > 34 ? plus : null);
+  return h('div', {class: 'tv-ligne'}, p, v.legende || brut.length > 34 ? plus : null);
 }
 // Le bouton d'une vidéo des robots : même forme que l'article d'un membre, « Publicité » toujours dit
 const boutonRobot = v => v.bouton ? h('a', {class: 'tv-article', href: v.bouton.href, ...(/^https?:/.test(v.bouton.href) ? {target: '_blank', rel: 'noopener'} : {})}, iconePro('sac'), v.bouton.pub ? h('span', {class: 'tv-verifie'}, 'Publicité') : null, h('span', {class: 'tv-article-nom'}, v.bouton.texte), h('span', {'aria-hidden': 'true'}, '›')) : null;
@@ -4108,15 +4111,21 @@ function carteVideo(v, jaime, obs, nbComm, article, info = {}, garde = {nb: 0, m
     occupe = false; if (error) return toast(erreurLisible(error)); deja ? jaime.delete(v.id) : jaime.add(v.id); total = Math.max(0, total + (deja ? -1 : 1)); coeur.classList.toggle('aime', !deja); coeur.setAttribute('aria-pressed', String(!deja)); nb.textContent = compteTV(total); };
   const action = (ico, nom, texte, faire, classe) => h('button', {type: 'button', class: 'tv-action ' + (classe || ''), 'aria-label': nom, onclick: faire}, dessinTV(ico), texte);
   const coeur = action('coeur', 'J’aime', nb, aimer, jaime.has(v.id) ? 'aime' : ''); coeur.setAttribute('aria-pressed', String(jaime.has(v.id)));
-  // Le disque : il ouvre le profil du son par-dessus la vidéo, et la musique continue
-  const disque = h('button', {type: 'button', class: 'tv-disque', 'aria-label': 'Voir ce son', onclick: () => ouvrirSon(v)}, h('span', {}, String(v.auteur_affiche || 'M').trim().charAt(0).toUpperCase())); membreVu(v.auteur_id).then(c => { const src = c && (c.photo ? photoProfil(c.photo) : c.metier === 'fondateur' ? LOGO_ROND : null); if (src) disque.firstChild.replaceChildren(h('img', {src, alt: ''})); });
+  // Le rond de la musique. Un appui : le profil du son, la musique continue. Appui long de 4 secondes : le son se coupe. Son coupé : un appui le remet
+  const publieur = !v.son || v.son.genre === 'original' ? (v.son && v.son.auteur_id) || v.auteur_id : v.son.auteur_id || null;
+  const visage = h('span', {class: 'tv-disque-photo'}, String(v.auteur_affiche || 'M').trim().charAt(0).toUpperCase()), visageDe = src => visage.replaceChildren(h('img', {src, alt: ''}));
+  if (publieur) membreVu(publieur).then(c => { const src = c && (c.photo ? photoProfil(c.photo) : c.metier === 'fondateur' ? LOGO_ROND : null); if (src) visageDe(src); }); else visageDe(LOGO_ROND);
+  let tient = null, muetAvant = false, fini = false; const lacher = () => { clearTimeout(tient); tient = null; disque.classList.remove('appuie'); };
+  const disque = h('button', {type: 'button', class: 'tv-disque', 'aria-label': 'Voir ce son', oncontextmenu: e => e.preventDefault(), onpointerup: lacher, onpointerleave: lacher, onpointercancel: lacher,
+    onpointerdown: () => { lacher(); fini = false; muetAvant = !!(VIDEO_TV && VIDEO_TV.muted); if (muetAvant) return; disque.classList.add('appuie'); tient = setTimeout(() => { lacher(); fini = true; reglerSon(false); if (navigator.vibrate) navigator.vibrate(30); }, 4000); },
+    onclick: e => { const muet = e.detail ? muetAvant : !!(VIDEO_TV && VIDEO_TV.muted); muetAvant = false; delete e.currentTarget.dataset.reveil; if (fini) { fini = false; return; } if (muet) return reglerSon(true); ouvrirSon(v); }}, visage, h('span', {class: 'tv-disque-coupe', 'aria-hidden': 'true'}, dessinTV('muet')));
   const nbRep = h('span', {class: 'tv-nb'}), majRep = () => { nbRep.textContent = info.nb ? compteTV(info.nb) : ''; }; majRep(); const partager = () => partagerVideo(v, info, majRep);
   // Chaque chose a sa place : l'image, le texte à gauche, les boutons à droite, et l'achat tout en bas. Rien ne se superpose.
   const zero = n => { const maj = () => n.classList.toggle('vide-nb', !n.textContent || n.textContent === '0'); maj(); new MutationObserver(maj).observe(n, {childList: true, characterData: true, subtree: true}); return n; };
   zero(nb);
   const infos = h('div', {class: 'tv-infos'}, info.par ? h('span', {class: 'tv-republie'}, iconePro('actualiser'), 'Republié par ' + info.par) : null,
-    h('div', {class: 'tv-auteur'}, h('a', {href: '#tv/' + v.auteur_id}, v.auteur_affiche || 'Membre MAKCISS'), info.duos.length ? h('a', {class: 'tv-duo', href: '#tv/' + info.duos[0].id}, '& ' + info.duos[0].nom + (info.duos.length > 1 ? ' +' + (info.duos.length - 1) : '')) : null, boutonSuivre(v.auteur_id)),
-    legendeTV(v), v.son ? h('button', {type: 'button', class: 'tv-son-nom', onclick: () => ouvrirSon(v)}, dessinTV('note'), h('span', {}, v.son.titre + (v.son.artiste ? ' · ' + v.son.artiste : ''))) : null);
+    h('div', {class: 'tv-auteur'}, h('a', {href: '#tv/' + v.auteur_id}, v.auteur_affiche || 'Membre MAKCISS'), info.duos.length ? h('a', {class: 'tv-duo', href: '#tv/' + info.duos[0].id}, '& ' + info.duos[0].nom + (info.duos.length > 1 ? ' +' + (info.duos.length - 1) : '')) : null),
+    legendeTV(v));
   const nbComms = h('span', {class: 'tv-nb'}, compteTV(nbComm || 0)), nbGarde = h('span', {class: 'tv-nb'}, compteTV(garde.nb));
   const garder = action('garder', 'Enregistrer', zero(nbGarde), async () => { garder.disabled = true; const {data, error} = await sb.rpc('tv_enregistrer', {p_cible: v.id, p_oui: !garde.moi}); garder.disabled = false; if (error) return toast(erreurLisible(error)); garde.moi = !garde.moi; garde.nb = data; nbGarde.textContent = compteTV(data); peindreGarde(); toast(garde.moi ? 'Enregistrée. Elle est dans votre profil.' : 'Retirée de vos enregistrements'); });
   const peindreGarde = () => { garder.classList.toggle('garde', garde.moi); garder.setAttribute('aria-pressed', String(garde.moi)); }; peindreGarde();
