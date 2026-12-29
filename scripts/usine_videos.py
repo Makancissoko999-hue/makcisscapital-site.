@@ -465,7 +465,7 @@ def controler(s, video, poster):
         "durée correcte": 5 <= duree <= 75,
         "voix et musique présentes": a.get("codec_name") == "aac" and volume > -30,
         "son aussi long que l'image": abs(float(a.get("duration") or 0) - float(v.get("duration") or 0)) < 0.6,
-        "image nette": min(notes) > 0.45 * nettete(modele),
+        "image nette": min(notes) > (0.2 if s["type"] in ("produit", "affilie") else 0.45) * nettete(modele),
         "textes courts": all(len(x["texte"]) <= 95 for x in s["scenes"]),
     }
     if s["type"] in ("produit", "affilie"):

@@ -56,9 +56,9 @@ def monter(s, video, audio, poster, musique, credit, planche=None):
     g = s["langue"]; dos = Path(tempfile.mkdtemp())
     try:
         A.polices(dos); T1, T2 = str(dos / "titre.ttf"), str(dos / "texte.ttf"); av, lien, avec, pied = MOTS[g]; c_vu, c_dit = conseil(s)
-        sc = s["scenes"]; milieu = sc[2:-1][:2]; ailleurs = s.get("partenaire") if s.get("affilie") and not s["lien"].startswith("https://makcisscapital.com") else ""
+        sc = s["scenes"]; milieu = [x for x in sc[2:-1] if x['texte'].lower() not in s['titre'].lower()][:2]; ailleurs = s.get("partenaire") if s.get("affilie") and not s["lien"].startswith("https://makcisscapital.com") else ""
         plans = [("envie", sc[0]["texte"], sc[0]["dit"]), ("nom", sc[1]["texte"], sc[1]["dit"])] + [("quoi", x["texte"], x["dit"]) for x in milieu] + [("conseil", c_vu, c_dit), ("fin", sc[1]["texte"], sc[-1]["dit"])]
-        court = lambda t: re.sub(r'^(eSIM .+?) ?: \d.*$', r'\1', t)                # la carte montre déjà « 3 Go, 15 jours »
+        court = lambda t: re.sub(r'^(eSIM .+?) ?: \d.*$', r'\1', t).replace(' — ', ', ')                # la carte montre déjà « 3 Go, 15 jours »
         plans = [(a, court(b), c) for a, b, c in plans]
         sons = A.voix([p[2] for p in plans], g); D, x = [], .3
         for i, a in enumerate(sons): n = len(a) / A.SR; D.append((x, x + n)); x += max(n + .4, 2.1)
