@@ -43,6 +43,7 @@ jobs:
       - run: |
           pip install -q pillow; B=claude/imgs-${{ matrix.part }}
           git clone -q --depth 1 -b "$B" "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY.git" sortie 2>/dev/null || (git init -q sortie && git -C sortie remote add origin "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY.git")
+          echo '{"git": {"deploymentEnabled": false}}' > sortie/vercel.json   # sinon Vercel lance une mise en ligne par image et bloque le site
           git -C sortie config user.name "Agent Image"; git -C sortie config user.email "agents@makcisscapital.com"
           git clone -q --depth 1 -b claude/images-controle "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY.git" ctl 2>/dev/null && mkdir -p etat && cp ctl/controle.json etat/ || true
           BRANCHE=$B python3 -u scripts/modeles/images/creer.py ${{ matrix.part }} 6 330 sortie
