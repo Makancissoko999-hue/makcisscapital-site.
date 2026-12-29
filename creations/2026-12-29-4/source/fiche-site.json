@@ -1,0 +1,182 @@
+{
+ "modele": "vitrine",
+ "exemple": true,
+ "nom": "Aula Doce",
+ "langues": [
+  "es",
+  "fr"
+ ],
+ "palette": "encre",
+ "lettres": "ronde",
+ "mise": "large",
+ "tel": "600 000 000",
+ "whatsapp": "",
+ "fuseau": "Europe/Madrid",
+ "horaires": [
+  [
+   "09:30-14:00",
+   "17:00-20:30"
+  ],
+  [
+   "09:30-14:00",
+   "17:00-20:30"
+  ],
+  [
+   "09:30-14:00",
+   "17:00-20:30"
+  ],
+  [
+   "09:30-14:00",
+   "17:00-20:30"
+  ],
+  [
+   "09:30-14:00",
+   "17:00-20:30"
+  ],
+  [
+   "10:00-14:00"
+  ],
+  []
+ ],
+ "url": "https://makcisscapital.com/sites/2026-12-29-4/",
+ "sources_photos": [
+  "https://www.rawpixel.com/image/6034737/classroom-free-public-domain-cc0-photo",
+  "https://stocksnap.io/photo/laptop-apple-N6NK9J8V0A"
+ ],
+ "credit_photo": {
+  "es": "Fotos libres de derechos",
+  "fr": "Photos libres de droits"
+ },
+ "photos": {
+  "une": {
+   "fichier": "une.jpg",
+   "large": 1700
+  },
+  "detail": {
+   "fichier": "detail.jpg",
+   "large": 1300
+  },
+  "partage": {
+   "fichier": "une.jpg",
+   "large": 1200
+  }
+ },
+ "textes": {
+  "es": {
+   "metier": "clases particulares",
+   "titre": "¿Cuánto cuesta una clase?",
+   "accroche": "Una clase dura 60 minutos y cuesta 25 €. Si quieres más, te lo decimos por teléfono.",
+   "alt_une": "clases particulares",
+   "alt_detail": "clases particulares",
+   "services": [
+    [
+     "Clase individual",
+     "Un alumno y un profesor. En casa o en el centro. Material incluido. Puedes elegir el horar",
+     "25 €"
+    ],
+    [
+     "Clase en grupo",
+     "Dos o tres alumnos con un profesor. Material incluido. Se adapta al nivel del grupo.",
+     "20 €"
+    ],
+    [
+     "Clase de repaso",
+     "Para alumnos que han suspendido. Se enfoca en lo que no entendieron. Material incluido.",
+     "30 €"
+    ],
+    [
+     "Clase de apoyo",
+     "Para alumnos que van a examen. Se enfoca en lo que viene. Material incluido.",
+     "25 €"
+    ],
+    [
+     "Clase de intensivo",
+     "Tres clases seguidas. Se enfoca en lo que no entendieron. Material incluido.",
+     "60 €"
+    ]
+   ],
+   "note_prix": "Precios de ejemplo.",
+   "maison": [
+    "Cómo trabajamos en Aula Doce",
+    "Te llamamos. Te preguntamos qué quieres mejorar. Te damos una fecha y un horario.",
+    "Nos ponemos en contacto con un profesor. Te damos una propuesta. Si no te gusta, buscamos otro."
+   ],
+   "questions": [
+    [
+     "¿Cuánto cuesta una clase?",
+     "Una clase dura 60 minutos y cuesta 25 €. Si quieres más, te lo decimos por teléfono."
+    ],
+    [
+     "¿Dónde se hacen las clases?",
+     "En casa del alumno o en nuestro centro en Jerez. Te lo decimos por teléfono."
+    ],
+    [
+     "¿Qué materiales se usan?",
+     "Todos los materiales que necesites. Si no tienes, te los llevamos."
+    ]
+   ],
+   "adresse": [
+    "Calle del Ejemplo, 8",
+    "11400 Jerez de la Frontera"
+   ]
+  },
+  "fr": {
+   "metier": "cours particuliers",
+   "titre": "Combien coûte une séance ?",
+   "accroche": "Une séance dure 60 minutes et coûte 25 €. Si vous en souhaitez davantage, nous vous le disons par téléphone.",
+   "alt_une": "Salle de classe moderne, bibliothèque, écran blanc.",
+   "alt_detail": "Table blanche avec ordinateur, carnet, crayon et téléphone.",
+   "services": [
+    [
+     "Séance individuelle",
+     "Un élève et un professeur. Chez vous ou dans notre centre. Matériel inclus. Vous pouvezcho",
+     "25 €"
+    ],
+    [
+     "Séance en groupe",
+     "Deux ou trois élèves avec un professeur. Matériel inclus. Adaptée au niveau du groupe.",
+     "20 €"
+    ],
+    [
+     "Séance de rattrapage",
+     "Pour les élèves ayant échoué. Se concentre sur ce qu'ils n'ont pas compris. Matériel",
+     "30 €"
+    ],
+    [
+     "Séance de soutien",
+     "Pour les élèves qui vont passer un examen. Se concentre sur ce qui vient. Matériel inclus.",
+     "25 €"
+    ],
+    [
+     "Séance intensive",
+     "Trois séances consécutives. Se concentre sur ce qu'ils n'ont pas compris. Matériel inclus.",
+     "60 €"
+    ]
+   ],
+   "note_prix": "Prix d’exemple.",
+   "maison": [
+    "Comment travaillons-nous à Aula Doce",
+    "Nous vous appelons. Nous vous demandons ce que vous souhaitez améliorer. Nous vous donnons une date et un horaire.",
+    "Nous mettons en contact avec un professeur. Nous vous proposons une option. Si cela ne vous convient pas, nous en cherchons un autre."
+   ],
+   "questions": [
+    [
+     "Combien coûte une séance ?",
+     "Une séance dure 60 minutes et coûte 25 €. Si vous en souhaitez davantage, nous vous le disons par téléphone."
+    ],
+    [
+     "Où se déroulent les séances ?",
+     "Chez l'élève ou dans notre centre à Jerez. Nous vous le disons par téléphone."
+    ],
+    [
+     "Quels matériaux sont utilisés ?",
+     "Tous les matériaux dont vous avez besoin. Si vous n'en avez pas, nous vous les apportons."
+    ]
+   ],
+   "adresse": [
+    "Calle del Ejemplo, 8",
+    "11400 Jerez de la Frontera"
+   ]
+  }
+ }
+}
