@@ -95,7 +95,6 @@ declare e evenements; p produits; base numeric; begin
   select * into p from produits where id = p_produit and vendeur_id = auth.uid(); if not found then raise exception 'Ce produit ne vous appartient pas'; end if;
   base := coalesce(p.prix_barre, p.prix); if p_prix is null or p_prix > round(base * (1 - e.baisse_min / 100.0), 2) then raise exception 'Le prix doit baisser d’au moins % %%', e.baisse_min; end if;
   perform lancer_promo(p_produit, p_prix, least(30, greatest(1, ceil(extract(epoch from e.fin - now()) / 86400)::integer)));
-  update produits set promo_fin = e.fin where id = p_produit and promo_fin > e.fin;
   insert into evenements_produits (evenement_id, produit_id, profil_id) values (p_id, p_produit, auth.uid()) on conflict do nothing; return 'ok'; end $$;
 create or replace function public.evenement_quitter(p_id uuid, p_produit uuid) returns text language plpgsql security definer set search_path to 'public' as $$ begin
   delete from evenements_produits where evenement_id = p_id and produit_id = p_produit and profil_id = auth.uid(); if not found then raise exception 'Ce produit ne participe pas'; end if;
@@ -112,7 +111,7 @@ revoke all on function public.evenement_ouvrir(uuid) from public, anon, authenti
 
 create or replace function public.evenements_fondateur() returns jsonb language plpgsql stable security definer set search_path to 'public' as $$ begin
   if not est_fondateur() then raise exception 'Réservé au fondateur (double protection exigée)'; end if;
-  return jsonb_build_object('auto', coalesce((select valeur::text like '%oui%' from prive_config where cle = 'evenements_auto'), false), 'liste', (select coalesce(jsonb_agg(to_jsonb(e) || jsonb_build_object(
+  return jsonb_build_object('auto', coalesce((select valeur = 'oui' from prive_config where cle = 'evenements_auto'), false), 'liste', (select coalesce(jsonb_agg(to_jsonb(e) || jsonb_build_object(
     'participants', case when e.genre = 'defi' then (select count(distinct auteur) from evenement_videos(e.id)) else (select count(distinct profil_id) from evenements_produits where evenement_id = e.id) end) order by e.cree_le desc), '[]') from (select * from evenements order by cree_le desc limit 40) e)); end $$;
 create or replace function public.evenement_ecrire(p jsonb) returns uuid language plpgsql security definer set search_path to 'public' as $$
 declare i uuid; j integer := (p->>'jours')::integer; begin
@@ -124,7 +123,7 @@ create or replace function public.evenement_decider(p_id uuid, p_action text) re
 declare r record; begin
   if not est_fondateur() then raise exception 'Réservé au fondateur (double protection exigée)'; end if;
   if p_action = 'ouvrir' then perform evenement_ouvrir(p_id);
-  elsif p_action = 'arreter' then update evenements set statut = 'arrete' where id = p_id and statut in ('prepare','ouvert');
+  elsif p_action = 'arreter' then update evenements set statut = 'arrete' where id = p_id and statut in ('prepare','ouvert'); if not found then raise exception 'Déjà terminé'; end if;
     perform set_config('makciss.promo', '1', true);
     update produits set prix = prix_barre, prix_barre = null, promo_fin = null where prix_barre is not null and id in (select produit_id from evenements_produits where evenement_id = p_id);
     perform set_config('makciss.promo', '', true);
@@ -153,7 +152,7 @@ declare e record; g_v uuid; g_a uuid; g_t text; m record; auto boolean; n intege
   ('nouveau','promo',null::text,5,7,'{"fr": "Première commande", "es": "Primer pedido", "en": "First order"}'::jsonb,'{"fr": "Une petite baisse d’au moins 5 % pour donner envie d’essayer votre boutique. Votre prix revient tout seul à la fin.", "es": "Una pequeña bajada de al menos un 5 % para animar a probar tu tienda. Tu precio vuelve solo al final.", "en": "A small cut of at least 5% to invite people to try your shop. Your price returns by itself at the end."}'::jsonb)) t(code, genre, mot, baisse, jours, titre, texte) where t.genre = k
         order by (select max(cree_le) from evenements x where x.modele = t.code) nulls first, t.code limit 1;
       insert into evenements (modele, genre, titre, texte, mot, baisse_min, debut, fin, par_agent) values (m.code, m.genre, m.titre, m.texte, m.mot, m.baisse, now(), now() + make_interval(days => m.jours), true) returning id into i; n := n + 1;
-      if not coalesce(auto, false) then perform notifier(p.id, 'evenement', case when k = 'defi' then 'Un défi est prêt' else 'Une promotion est prête' end, (m.titre->>'fr') || '. Regardez, puis ouvrez-la à tous.', '#prive/evenements') from profils p where role = 'fondateur'; end if;
+      if not coalesce(auto, false) then perform notifier(p.id, 'evenement', case when k = 'defi' then 'Un défi est prêt' else 'Une promotion est prête' end, (m.titre->>'fr') || '. Regardez, puis ouvrez à tous.', '#prive/evenements') from profils p where role = 'fondateur'; end if;
     end if;
     if coalesce(auto, false) and not exists (select 1 from evenements where genre = k and statut = 'ouvert') then
       select id into i from evenements where genre = k and statut = 'prepare' order by cree_le limit 1; if i is not null then perform evenement_ouvrir(i); end if; end if;
@@ -165,3 +164,11 @@ select cron.schedule('agent-evenements', '37 * * * *', 'select public.agent_even
 create or replace function public.atelier_deja() returns jsonb language sql stable security definer set search_path to 'public' as $$
   select coalesce(jsonb_agg(jsonb_build_object('commerce', commerce, 'refuse', statut like 'refus%') order by cree_le desc), '[]') from creations_atelier where genre = 'site' and cree_le > now() - interval '90 days' $$;
 grant execute on function public.atelier_deja() to anon, authenticated;
+
+-- À la fin d'une promotion, le prix normal revient tout de suite
+create or replace function public.evenement_fini() returns trigger language plpgsql security definer set search_path to 'public' as $$ begin
+  perform set_config('makciss.promo', '1', true);
+  update produits set prix = prix_barre, prix_barre = null, promo_fin = null where prix_barre is not null and id in (select produit_id from evenements_produits where evenement_id = new.id);
+  perform set_config('makciss.promo', '', true); return null; end $$;
+revoke all on function public.evenement_fini() from public, anon, authenticated;
+create trigger evenement_fini after update of statut on public.evenements for each row when (new.genre = 'promo' and old.statut = 'ouvert' and new.statut = 'fini') execute function public.evenement_fini();
