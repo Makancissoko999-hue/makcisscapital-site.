@@ -15,7 +15,7 @@ jobs:
     if: (inputs.geste || 'examen') == 'examen'
     permissions: {contents: read, id-token: write}
     runs-on: ubuntu-24.04
-    timeout-minutes: 40
+    timeout-minutes: 100
     steps:
       - uses: actions/checkout@v4
         with: {persist-credentials: false}
@@ -24,7 +24,7 @@ jobs:
     if: (inputs.geste || 'examen') != 'examen'
     permissions: {contents: write, actions: write, id-token: write}
     runs-on: ubuntu-24.04
-    timeout-minutes: 40
+    timeout-minutes: 100
     steps:
       - uses: actions/checkout@v4
         with: {fetch-depth: 50}
@@ -35,4 +35,4 @@ jobs:
           U="https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY.git"
           git clone -q --depth 1 -b claude/reparations "$U" /tmp/rep 2>/dev/null && mkdir -p etat && cp /tmp/rep/reparations.json etat/ || true
           python3 scripts/chef/reparateur.py "$GESTE" "$AGENT" $COURSE; [ -f etat/reparations.json ] || exit 0
-          git init -q /tmp/s; cp etat/reparations.json /tmp/s/; cd /tmp/s; git config user.name "Agent Réparateur"; git config user.email "agents@makcisscapital.com"; git add -A; git commit -qm "Carnet des réparations"; git push -q -f "$U" HEAD:refs/heads/claude/reparations
+          git init -q /tmp/s; cp etat/reparations.json /tmp/s/; cd /tmp/s; echo '{"git": {"deploymentEnabled": false}}' > vercel.json; git config user.name "Agent Réparateur"; git config user.email "agents@makcisscapital.com"; git add -A; git commit -qm "Carnet des réparations"; git push -q -f "$U" HEAD:refs/heads/claude/reparations

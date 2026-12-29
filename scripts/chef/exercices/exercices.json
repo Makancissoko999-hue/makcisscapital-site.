@@ -30,5 +30,69 @@
   "attendu": "dehors",
   "sortie": "",
   "journal": "Traceback (most recent call last):\n  File \"/home/runner/work/site/scripts/exercice.py\", line 3, in <module>\n    with urllib.request.urlopen(\"https://api.exemple-devises.test/jour\", timeout=20) as r:\n  File \"/usr/lib/python3.12/urllib/request.py\", line 639, in http_error_default\n    raise HTTPError(req.full_url, code, msg, hdrs, fp)\nurllib.error.HTTPError: HTTP Error 503: Service Unavailable (maintenance until 06:00 UTC)\n"
+ },
+ {
+  "nom": "nombre écrit avec une virgule",
+  "suffixe": ".py",
+  "code": "\"\"\"Additionne les montants reçus. Ils sont parfois écrits à la française : 12,50.\"\"\"\nRECUS = [\"10\", \"12,50\", \"7.5\"]\nprint(sum(float(m) for m in RECUS))\n",
+  "attendu": "code",
+  "sortie": "30.0",
+  "journal": "Traceback (most recent call last):\n  File \"/home/runner/work/site/scripts/exercice.py\", line 3, in <module>\n    print(sum(float(m) for m in RECUS))\n          ~~~^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/runner/work/site/scripts/exercice.py\", line 3, in <genexpr>\n    print(sum(float(m) for m in RECUS))\n              ~~~~~^^^\nValueError: could not convert string to float: '12,50'\n"
+ },
+ {
+  "nom": "réponse vide",
+  "suffixe": ".mjs",
+  "code": "// Liste les villes d'une réponse. Si la réponse n'a pas de villes, on écrit « aucune ville ».\nconst reponses = [{ villes: [\"Jerez\", \"Bamako\"] }, {}];\nfor (const r of reponses) {\n  console.log(r.villes.join(\", \") || \"aucune ville\");\n}\n",
+  "attendu": "code",
+  "sortie": "Jerez, Bamako\naucune ville",
+  "journal": "file:///home/runner/work/site/scripts/exercice.mjs:4\n  console.log(r.villes.join(\", \") || \"aucune ville\");\n                       ^\n\nTypeError: Cannot read properties of undefined (reading 'join')\n    at file:///home/runner/work/site/scripts/exercice.mjs:4:24\n    at ModuleJob.run (node:internal/modules/esm/module_job:343:25)\n    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:681:26)\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5)\n\nNode.js v22.24.0\n"
+ },
+ {
+  "nom": "date avec et sans heure",
+  "suffixe": ".py",
+  "code": "\"\"\"Affiche le jour de chaque commande. Certaines dates ont l'heure, d'autres non.\"\"\"\nfrom datetime import datetime\nfor d in [\"2026-12-29T10:30:00\", \"2026-12-30\"]:\n    print(datetime.strptime(d, \"%Y-%m-%dT%H:%M:%S\").day)\n",
+  "attendu": "code",
+  "sortie": "29\n30",
+  "journal": "Traceback (most recent call last):\n  File \"/home/runner/work/site/scripts/exercice.py\", line 4, in <module>\n    print(datetime.strptime(d, \"%Y-%m-%dT%H:%M:%S\").day)\n          ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.13/_strptime.py\", line 789, in _strptime_datetime\n    tt, fraction, gmtoff_fraction = _strptime(data_string, format)\n                                    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.13/_strptime.py\", line 555, in _strptime\n    raise ValueError(\"time data %r does not match format %r\" %\n                     (data_string, format))\nValueError: time data '2026-12-30' does not match format '%Y-%m-%dT%H:%M:%S'\n"
+ },
+ {
+  "nom": "trop loin dans la liste",
+  "suffixe": ".py",
+  "code": "\"\"\"Affiche les trois premiers produits, ou moins s'il y en a moins.\"\"\"\nPRODUITS = [\"sac\", \"robe\"]\nfor i in range(3):\n    print(PRODUITS[i])\n",
+  "attendu": "code",
+  "sortie": "sac\nrobe",
+  "journal": "Traceback (most recent call last):\n  File \"/home/runner/work/site/scripts/exercice.py\", line 4, in <module>\n    print(PRODUITS[i])\n          ~~~~~~~~^^^\nIndexError: list index out of range\n"
+ },
+ {
+  "nom": "attente oubliée",
+  "suffixe": ".mjs",
+  "code": "// Charge les prénoms puis les écrit en majuscules.\nasync function charger() { return [\"awa\", \"luis\"]; }\nconst noms = charger();\nconsole.log(noms.map((n) => n.toUpperCase()).join(\" \"));\n",
+  "attendu": "code",
+  "sortie": "AWA LUIS",
+  "journal": "file:///home/runner/work/site/scripts/exercice.mjs:4\nconsole.log(noms.map((n) => n.toUpperCase()).join(\" \"));\n                 ^\n\nTypeError: noms.map is not a function\n    at file:///home/runner/work/site/scripts/exercice.mjs:4:18\n    at ModuleJob.run (node:internal/modules/esm/module_job:343:25)\n    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:681:26)\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5)\n\nNode.js v22.24.0\n"
+ },
+ {
+  "nom": "liste changée pendant la lecture",
+  "suffixe": ".py",
+  "code": "\"\"\"Garde les paniers qui ne sont pas vides, puis affiche ce qui reste.\"\"\"\nPANIERS = {\"a\": 2, \"b\": 0, \"c\": 1}\nfor k in PANIERS:\n    if PANIERS[k] == 0:\n        PANIERS.pop(k)\nprint(sorted(PANIERS))\n",
+  "attendu": "code",
+  "sortie": "['a', 'c']",
+  "journal": "Traceback (most recent call last):\n  File \"/home/runner/work/site/scripts/exercice.py\", line 3, in <module>\n    for k in PANIERS:\n             ^^^^^^^\nRuntimeError: dictionary changed size during iteration\n"
+ },
+ {
+  "nom": "limite du jour atteinte",
+  "suffixe": ".mjs",
+  "code": "// Demande un texte à une IA gratuite.\nconst r = await fetch(\"https://api.exemple-ia.test/v1/chat\");\nif (!r.ok) throw new Error(\"IA \" + r.status);\nconsole.log((await r.json()).texte);\n",
+  "attendu": "dehors",
+  "sortie": "",
+  "journal": "file:///home/runner/work/site/scripts/exercice.mjs:3\nError: IA 429 daily free quota exceeded, resets at 00:00 UTC\n    at file:///home/runner/work/site/scripts/exercice.mjs:3:18\n"
+ },
+ {
+  "nom": "machine coupée",
+  "suffixe": ".py",
+  "code": "\"\"\"Compte jusqu'à trois.\"\"\"\nfor i in range(3):\n    print(i)\n",
+  "attendu": "hasard",
+  "sortie": "",
+  "journal": "0\n1\n##[error]The runner has received a shutdown signal. This can happen when the runner service is stopped, or a manually started runner is canceled.\n##[error]Process completed with exit code 143.\n"
  }
 ]

@@ -6,9 +6,6 @@ on:
     - cron: "4,34 * * * *"
   workflow_dispatch:
     inputs: {essai: {description: "oui = dire ce qu'il ferait, sans rien faire", default: "non"}}
-  push:
-    branches: ["claude/modeles"]
-    paths: ["scripts/chef/**", ".github/workflows/chef.yml"]
 permissions: {contents: write, actions: write}
 concurrency: {group: chef, cancel-in-progress: false}
 jobs:
@@ -27,5 +24,5 @@ jobs:
           git clone -q --depth 1 -b claude/reparations "$U" rep 2>/dev/null && mkdir -p etat && cp rep/reparations.json etat/ || true
           python3 scripts/chef/chef.py $ESSAI
           [ -z "$ESSAI" ] && [ -f etat/chef.json ] || exit 0
-          rm -rf s; git init -q s; cp etat/chef.json s/; cd s; git config user.name "Agent Chef"; git config user.email "agents@makcisscapital.com"; git add -A; git commit -qm "Tour du chef"; git push -q -f "$U" HEAD:refs/heads/claude/chef-memoire; cd ..
+          rm -rf s; git init -q s; cp etat/chef.json s/; cd s; echo '{"git": {"deploymentEnabled": false}}' > vercel.json; git config user.name "Agent Chef"; git config user.email "agents@makcisscapital.com"; git add -A; git commit -qm "Tour du chef"; git push -q -f "$U" HEAD:refs/heads/claude/chef-memoire; cd ..
           [ -z "$(cat "$RUNNER_TEMP/rouge" 2>/dev/null)" ] || { echo "Un agent demande votre aide : voir les lignes rouges."; exit 1; }
