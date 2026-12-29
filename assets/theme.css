@@ -1565,4 +1565,4 @@ div.tc-tuile{cursor:default}div.tc-tuile:hover{border-color:var(--trait)}
 .profil-onglets{overflow-x:auto;scrollbar-width:none}.profil-onglets a{flex:1 0 auto;padding-inline:.45rem}
 .ligne-prive-texte>strong{overflow-wrap:normal!important;word-break:normal!important}.ligne-prive .meta{overflow-wrap:normal}.ligne-prive:has(.valeur-ligne:not(:empty)){gap:.7rem}.ligne-prive:has(.valeur-ligne:not(:empty)) .bout-prive{flex:0 1 auto}
 .profil-onglets{grid-template-columns:none!important;grid-auto-flow:column;grid-auto-columns:minmax(max-content,1fr)}
-.ligne-regl select,.choix-regl select{max-width:none;min-width:max-content;padding-right:2.2rem}
+.tv-reglage select{min-width:max-content;max-width:none;padding-right:2.4rem}
