@@ -245,6 +245,7 @@ def page(fichier, titre, description, corps):
 {'<script src="' + A("rayons.js") + '" defer></script>' if fichier in ("catalogue.html", "index.html", "vu-en-video.html") else ""}
 <script src="{A("apparence.js")}" defer></script>
 <script src="{A("langues.js")}" defer></script>
+{'<script src="' + A("une.js") + '" defer></script>' if fichier in ("catalogue.html", "index.html") else ""}
 {'<script src="' + A("tvfil.js") + '" defer></script>' if fichier == "tv.html" else ""}
 {'<script src="' + A("outils.js") + '" defer></script>' if fichier == "outils.html" else ""}
 <script src="{A("installer.js")}" defer></script>
@@ -365,21 +366,16 @@ def quelques_partenaires(titre="Chez nos partenaires"):
 
 PAGES["index.html"] = ("MAKCISS CAPITAL — de vrais produits, livrés chez vous",
 "MAKCISS CAPITAL ouvre bientôt à 100 %. Les inscriptions sont ouvertes et gratuites : venez tester.",
-f"""<section class="heros heros-marche heros-sobre heros-pro">
+f"""<section id="alaune"></section>
+<section class="accueil-mot">
   <div class="contenu">
     <div>
-      <p class="sur-titre">{pro("boutique", 18)} Produits de vendeurs partenaires</p>
       <h1>De vrais produits, livrés chez vous.</h1>
-      <p class="chapeau">MAKCISS CAPITAL ouvre bientôt à 100 %. Les inscriptions sont ouvertes : venez tester.</p>
-      <div class="boutons boutons-heros">
-        <a class="bouton bouton-blanc" href="catalogue.html">{pro("chariot", 20)} Voir les produits</a>
-        <a class="bouton bouton-contour" href="app.html#inscription">{pro("personne", 20)} Créer mon compte gratuit</a>
-      </div>
-      <ul class="heros-faits">
-        <li>{pro("etiquette", 18)} Prix affiché avant d’acheter</li>
-        <li>{pro("billet", 18)} Paiement chez le vendeur</li>
-        <li>{pro("globe", 18)} Français, español, English</li>
-      </ul>
+      <p>MAKCISS CAPITAL ouvre bientôt à 100 %. Les inscriptions sont ouvertes : venez tester.</p>
+    </div>
+    <div class="boutons">
+      <a class="bouton bouton-plein" href="catalogue.html">{pro("chariot", 20)} Voir les produits</a>
+      <a class="bouton bouton-ligne-sombre" href="app.html#inscription">{pro("personne", 20)} Créer mon compte gratuit</a>
     </div>
   </div>
 </section>
@@ -458,16 +454,9 @@ def pro_grille(taille=22):
 
 PAGES["catalogue.html"] = ("Catalogue — MAKCISS CAPITAL",
 "Les produits de nos partenaires : maison, sport, outils, vêtements. Vous achetez chez le vendeur, qui livre.",
-f"""<section class="heros heros-sobre heros-pro heros-catalogue">
-  <div class="contenu">
-    <div>
-      <p class="sur-titre">{pro("globe", 18)} Bienvenue sur MAKCISS CAPITAL</p>
-      <h1>Les produits de nos partenaires.</h1>
-      <p class="chapeau">Chaque produit est vendu et livré par son vendeur. MAKCISS CAPITAL vous met en relation et peut recevoir une commission.</p>
-    </div>
-  </div>
-</section>
-<section class="section" id="rayons-publics" hidden><div class="contenu"><h2>Catégories</h2><nav class="rayons-barre" aria-label="Catégories"></nav><p class="titre-centre"><button class="bouton bouton-ligne-sombre" type="button">Toutes les catégories</button></p></div></section>
+f"""<h1 class="alaune-h1">Les produits de nos partenaires.</h1>
+<section id="alaune"></section>
+<section class="section" id="rayons-publics" hidden><div class="contenu"><nav class="rayons-barre" aria-label="Catégories"></nav></div></section>
 <section class="section"><div class="contenu"><div id="vrais-produits" class="grille-publique" aria-live="polite"></div></div></section>
 <section class="section" id="chez-partenaires" hidden><div class="contenu"><p class="meta"><strong>Publicité</strong> · liens d’affilié</p><h2>Chez nos partenaires</h2><p class="meta">Ces produits sont vendus par le partenaire, sur son site. MAKCISS CAPITAL peut recevoir une commission.</p><p class="meta">Le prix final est celui affiché chez le vendeur.</p><div class="boutiques-publiques"></div><label class="cherche-partenaires" hidden>Livré dans quel pays ?<select><option value="">Le monde entier</option><option value="Espagne">Espagne</option><option value="France">France</option><option value="Allemagne">Allemagne</option><option value="Italie">Italie</option><option value="Portugal">Portugal</option><option value="Belgique">Belgique</option><option value="Pays-Bas">Pays-Bas</option><option value="Autriche">Autriche</option><option value="Suisse">Suisse</option><option value="Royaume-Uni">Royaume-Uni</option><option value="Irlande">Irlande</option><option value="Pologne">Pologne</option><option value="Suède">Suède</option><option value="Danemark">Danemark</option><option value="Norvège">Norvège</option><option value="Finlande">Finlande</option><option value="États-Unis">États-Unis</option><option value="Canada">Canada</option><option value="Brésil">Brésil</option><option value="Mexique">Mexique</option><option value="Australie">Australie</option></select></label><label class="cherche-partenaires" hidden>Chercher chez nos partenaires<input type="search" maxlength="60" placeholder="Chaise, lampe, cuisine…"></label><div class="grille-publique" aria-live="polite"></div><p class="titre-centre"><button class="bouton" type="button" hidden>Voir plus</button></p></div></section>
 <section class="section section-claire">
@@ -477,14 +466,6 @@ f"""<section class="heros heros-sobre heros-pro heros-catalogue">
   </div>
 </section>
 <section class="section section-une"><div class="contenu" id="cat-une"></div></section>
-<section class="section section-apercu" id="exemples" hidden>
-  <div class="contenu">
-    <div id="vitrine" class="vitrine vitrine-apercu" data-apercu aria-label="Aperçu du marché">
-      <div class="rangees"></div>
-      <p class="meta note-apercu">Images d’exemple : elles montrent ce que l’on trouve sur MAKCISS. Les vrais produits sont juste au-dessus.</p>
-    </div>
-  </div>
-</section>
 <section class="section section-claire">
   <div class="contenu">
     <div class="carte-membres">
