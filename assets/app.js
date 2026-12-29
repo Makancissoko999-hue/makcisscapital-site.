@@ -3140,6 +3140,11 @@ function filPleinEcran(flux, fabriques, sansFin) {
   let n = 0; const encore = () => { const fin = sansFin && fabriques.length > 2 ? n + 8 : Math.min(n + 8, fabriques.length), l = []; for (; n < fin; n++) l.push(fabriques[n % fabriques.length]()); flux.append(...l); };
   flux.replaceChildren(); flux.classList.add('plein'); flux.tabIndex = 0; flux.setAttribute('aria-label', 'Vidéos'); encore();
   // Jamais d'ajout pendant que le doigt glisse : le geste serait coupé
+  // Un geste court suffit : si la vidéo revient en arrière alors que le doigt a bien glissé, on passe à la suivante
+  let doigt = null; flux.addEventListener('touchstart', e => { doigt = e.touches.length === 1 ? {y: e.touches[0].clientY, x: e.touches[0].clientX, rang: Math.round(flux.scrollTop / flux.clientHeight)} : null; }, {passive: true});
+  flux.addEventListener('touchend', e => { const d = doigt; doigt = null; if (!d) return; const t = e.changedTouches[0], dy = d.y - t.clientY; if (Math.abs(dy) < 45 || Math.abs(dy) < Math.abs(d.x - t.clientX) * 1.3) return;
+    const sens = Math.sign(dy), cible = Math.max(0, Math.min(flux.children.length - 1, d.rang + sens)); let avant = flux.scrollTop, n = 0;
+    const voir = () => { if (doigt || !flux.isConnected) return; const ici = flux.scrollTop, fait = (ici / flux.clientHeight - d.rang) * sens; if (fait > .6) return; if ((ici - avant) * sens < 0 || fait < .02 || n > 5) return flux.scrollTo({top: cible * flux.clientHeight, behavior: 'smooth'}); avant = ici; n++; setTimeout(voir, 50); }; setTimeout(voir, 50); }, {passive: true});
   let repos, calme; flux.addEventListener('scroll', () => { flux.classList.add('bouge'); clearTimeout(calme); calme = setTimeout(() => flux.classList.remove('bouge'), 110); clearTimeout(repos); if (flux.scrollTop > flux.scrollHeight - 5 * flux.clientHeight) repos = setTimeout(encore, flux.scrollTop > flux.scrollHeight - 2 * flux.clientHeight ? 0 : 180); }, {passive: true});
   const aller = d => flux.scrollBy({top: d * flux.clientHeight, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth'});
   flux.addEventListener('keydown', e => { const d = {ArrowDown: 1, PageDown: 1, ArrowUp: -1, PageUp: -1}[e.key]; if (d && e.target === flux) { e.preventDefault(); aller(d); } });
@@ -4045,7 +4050,7 @@ const reglerSon = oui => { sonTV = oui; try { localStorage.setItem('mk-tv', JSON
 const debloquerTV = () => document.querySelectorAll('.tv-flux video:not([data-libre])').forEach(x => { x.dataset.libre = '1'; if (x !== VIDEO_TV) x.load(); });
 // Les côtés suivent la vidéo : on étire son bord gauche et son bord droit, image par image. Jamais de cadre d'une autre couleur
 const peindreBords = v => { if (!v || !v.isConnected || v.readyState < 2) return; const c = v.closest('.tv-carte').querySelector('.tv-voile canvas'); if (!c || v.offsetWidth >= c.parentNode.clientWidth - 24) return; const x = c.getContext('2d'), l = v.videoWidth * .035; try { x.drawImage(v, 0, 0, l, v.videoHeight, 0, 0, 4, 96); x.drawImage(v, v.videoWidth - l, 0, l, v.videoHeight, 4, 0, 4, 96); } catch (e) {} };
-setInterval(() => { if (VIDEO_TV && !document.hidden) peindreBords(VIDEO_TV); }, 100);
+setInterval(() => { const v = VIDEO_TV; if (v && !document.hidden && v.offsetWidth && v.offsetWidth < v.parentNode.offsetWidth - 1 && !v.closest('.bouge')) peindreBords(v); }, 100);
 // Le veilleur : une vidéo à l'écran ne reste jamais arrêtée, sauf si la personne a appuyé sur pause
 let veilleTV = {v: null, t: -1, n: 0};
 setInterval(() => {
@@ -4068,9 +4073,10 @@ function legendeTV(v) {
   const plus = h('button', {type: 'button', class: 'tv-lire', 'aria-expanded': 'false', onclick: () => { const o = p.classList.toggle('ouverte'); plus.textContent = o ? 'moins' : 'plus'; plus.setAttribute('aria-expanded', String(o)); }}, 'plus');
   return h('div', {class: 'tv-ligne'}, p, reste || String(v.titre || '').length > 34 ? plus : null);
 }
-// Le petit panier orange, au-dessus du nom : seulement quand la vidéo montre quelque chose à acheter. Une publicité est toujours dite
+// Le petit panier orange, au-dessus du nom : seulement quand la vidéo montre quelque chose à acheter.
+// « Publicité » se dit en petit en haut à droite, jamais en bas : la plupart de nos vidéos partenaires le portent déjà dans l'image, l'application l'ajoute aux autres
 const dessinPanier = () => { const s = h('span', {class: 'tv-panier-dessin', 'aria-hidden': 'true'}); s.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22"><path d="M2.6 3.6h2.3l.6 2.9h15.1c.7 0 1.1.6.9 1.2l-1.8 6.6a1.7 1.7 0 0 1-1.6 1.2H8.3a1.7 1.7 0 0 1-1.7-1.3L4 5.4H2.6a.9.9 0 0 1 0-1.8Z"/><circle cx="9" cy="19.2" r="1.8"/><circle cx="17" cy="19.2" r="1.8"/></svg>'; return s; };
-const boutonRobot = v => v.bouton && v.bouton.achat ? [h('a', {class: 'tv-panier', 'aria-label': v.bouton.texte + ' : ' + v.titre, href: v.bouton.href, ...(/^https?:/.test(v.bouton.href) ? {target: '_blank', rel: 'noopener'} : {})}, dessinPanier(), 'Acheter'), v.bouton.pub ? h('span', {class: 'tv-pub'}, 'Publicité') : null] : null;
+const boutonRobot = v => v.bouton && v.bouton.achat ? [h('a', {class: 'tv-panier', 'aria-label': v.bouton.texte + ' : ' + v.titre, href: v.bouton.href, ...(/^https?:/.test(v.bouton.href) ? {target: '_blank', rel: 'noopener'} : {})}, dessinPanier(), 'Acheter'), v.bouton.pub && v.pro ? h('span', {class: 'tv-pub'}, 'Publicité') : null] : null;
 function carteArticle(v, a) {
   if (!a) return null; const p = a.p, recu = a.genre === 'produit' && p.vendeur_id !== v.auteur_id;
   return [h('button', {type: 'button', class: 'tv-panier', 'aria-label': 'Voir et acheter : ' + p.titre, onclick: () => ouvrirArticle(v, a)}, dessinPanier(), 'Acheter'), a.genre === 'partenaire' ? h('span', {class: 'tv-pub'}, 'Publicité') : recu ? h('span', {class: 'tv-pub'}, 'Acheteur vérifié') : null];
@@ -4142,7 +4148,7 @@ function carteVideo(v, jaime, obs, nbComm, article, info = {}, garde = {nb: 0, m
   zero(nb);
   const [panier, mention] = (v.robot ? boutonRobot(v) : carteArticle(v, article)) || [];
   const infos = h('div', {class: 'tv-infos'}, info.par ? h('span', {class: 'tv-republie'}, iconePro('actualiser'), 'Republié par ' + info.par) : null,
-    panier ? h('div', {class: 'tv-achat'}, panier, mention || null) : null,
+    panier || null,
     h('div', {class: 'tv-auteur'}, h('a', {href: '#tv/' + v.auteur_id}, v.auteur_affiche || 'Membre MAKCISS'), info.duos.length ? h('a', {class: 'tv-duo', href: '#tv/' + info.duos[0].id}, '& ' + info.duos[0].nom + (info.duos.length > 1 ? ' +' + (info.duos.length - 1) : '')) : null, v.cree_le ? h('span', {class: 'tv-date'}, dateTV(v.cree_le)) : null),
     legendeTV(v));
   const nbComms = h('span', {class: 'tv-nb'}, compteTV(nbComm || 0)), nbGarde = h('span', {class: 'tv-nb'}, compteTV(garde.nb));
@@ -4151,8 +4157,8 @@ function carteVideo(v, jaime, obs, nbComm, article, info = {}, garde = {nb: 0, m
   const boutons = h('div', {class: 'tv-actions'}, avecPlus(v.auteur_id, rondAuteur(v)),
     enLigne ? [coeur, action('bulle', 'Commenter', zero(nbComms), () => ouvrirCommentairesVideo(v, n => { nbComms.textContent = compteTV(n); })), garder] : null,
     action('partager', 'Partager', zero(nbRep), partager), disque);
-  const carte = h('article', {class: 'tv-carte tv-membre' + (v.robot ? ' tv-robot' + (v.texteBas ? ' tv-entiere' : v.pro ? ' tv-pro' : v.bouton && v.bouton.achat ? ' tv-produit' : '') : '')}, h('div', {class: 'tv-voile', 'aria-hidden': 'true'}, v.robot ? h('canvas', {width: 8, height: 96}) : null), h('div', {class: 'tv-image'}, video, eclat, h('span', {class: 'tv-reprendre', 'aria-hidden': 'true'}, dessinTV('lire'))),
-    enLigne ? null : h('span', {class: 'tv-etat'}, v.statut === 'retire' ? 'Non publiée' : 'En vérification : visible par vous seul'),
+  const carte = h('article', {class: 'tv-carte tv-membre' + (v.robot ? ' tv-robot' + (v.texteBas ? ' tv-entiere' : v.pro ? ' tv-pro' + (mention ? ' tv-dite' : '') : v.bouton && v.bouton.achat ? ' tv-produit' : '') : '')}, h('div', {class: 'tv-voile', 'aria-hidden': 'true'}, v.robot ? h('canvas', {width: 8, height: 96}) : null), h('div', {class: 'tv-image'}, video, eclat, h('span', {class: 'tv-reprendre', 'aria-hidden': 'true'}, dessinTV('lire'))),
+    mention && enLigne ? mention : null, enLigne ? null : h('span', {class: 'tv-etat'}, v.statut === 'retire' ? 'Non publiée' : 'En vérification : visible par vous seul'),
     h('div', {class: 'tv-bas'}, h('div', {class: 'tv-rang'}, infos, boutons), h('span', {class: 'tv-avance', 'aria-hidden': 'true'}, avance)));
   obs.observe(carte); return carte;
 }
