@@ -1541,3 +1541,14 @@ a.tv-option{text-decoration:none;padding:0 6px;box-sizing:border-box}.mo-resulta
 .tv-voile canvas{position:absolute;inset:0;z-index:1;width:100%;height:100%;image-rendering:auto}
 /* « plus » ouvert : la vidéo s'assombrit derrière les mots, rien ne se mélange */
 .tv-flux.plein .tv-membre:has(.tv-legende.ouverte) .tv-image::after{background:linear-gradient(transparent 20%,rgba(6,9,25,.93) 58%)!important}
+
+/* Espace privé rangé comme les réglages d'un téléphone : une ligne = un rôle, des onglets quand plusieurs pages font le même travail */
+.onglets-prive{display:flex;gap:.45rem;margin:.9rem -1rem 0;padding:0 1rem .2rem;overflow-x:auto;scrollbar-width:none}.onglets-prive::-webkit-scrollbar{display:none}.onglets-prive[hidden]{display:none}
+.onglets-prive a{flex:none;display:inline-flex;align-items:center;min-height:42px;padding:0 1rem;border:1px solid var(--trait);border-radius:99px;background:#fff;color:var(--encre);font-weight:650;font-size:.94rem;text-decoration:none}.onglets-prive a[aria-current]{border-color:var(--marque);background:var(--marque);color:#fff}
+.valeur-ligne{color:#6B7194;font-size:.92rem;font-weight:500;white-space:nowrap}.valeur-ligne.voir{color:#8A5A00;font-weight:650}.bout-prive{flex:none}
+.contenu:has(.page-prive:not([hidden])):not(:has(.page-prive[data-page=aujourdhui]:not([hidden])))>.bande-fondateur{display:none}
+.chiffres-plats{display:grid;margin:0;border-radius:16px;background:#fff;border:1px solid var(--trait);overflow:hidden}.chiffres-plats>div{display:flex;align-items:center;justify-content:space-between;gap:1rem;min-height:48px;padding:.5rem 1rem}.chiffres-plats>div+div{border-top:1px solid #EEF0F6}.chiffres-plats dt{color:#4B5277}.chiffres-plats dt strong{color:var(--encre)}.chiffres-plats dt small{color:#6B7194}.chiffres-plats dd{margin:0;font-weight:750;color:var(--encre);text-align:right}.chiffres-plats dd a{color:inherit;text-decoration:none}
+div.tc-tuile{cursor:default}div.tc-tuile:hover{border-color:var(--trait)}
+.gain-total{display:grid;gap:.1rem;padding:.2rem 0 .4rem}.gain-total span,.gain-total small{color:#5B6285}.gain-total strong{font-size:2.4rem;line-height:1.1;letter-spacing:-.03em}
+.mission2-etat .bouton{margin-top:.35rem}
+.si-attente:has(.onglet-nb[hidden]){display:none}
