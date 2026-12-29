@@ -1,24 +1,34 @@
 name: Appel aux vendeurs (3 langues)
+# Refait seulement quand son programme change. Rien n'est publié ici : les vidéos sont déposées sur une branche à part, pour les regarder.
 on:
-  push: {branches: ["claude/pub-vendeurs"], paths: [".github/workflows/pub-vendeurs.yml"]}
+  workflow_dispatch:
+  push:
+    branches: ["claude/pub-vendeurs"]
+    paths: ["scripts/video_pro/services/pub_vendeurs.py", ".github/workflows/pub-vendeurs.yml"]
+permissions: {contents: write}
+concurrency: {group: pub-vendeurs, cancel-in-progress: true}
 jobs:
-  liste:
+  pub:
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 40
+    env: {VOIX_DIR: voix-modele}
     steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - uses: actions/cache@v4
+        id: voix
+        with: {path: voix-modele, key: kokoro-v1-int8}
       - run: |
-          python3 - <<'P'
-          import json,urllib.request as u,urllib.parse as p
-          H={"User-Agent":"MakcissCapital/1.0 (https://makcisscapital.com; contact@makcisscapital.com)"}
-          def g(a): return json.load(u.urlopen(u.Request(a,headers=H),timeout=40))
-          try:
-              L=g("https://incompetech.com/music/royalty-free/pieces.json"); print("INC",len(L),list(L[0]))
-              for x in L:
-                  s=json.dumps(x).lower()
-                  if any(k in s for k in ("hip hop","hip-hop","hiphop","trap","urban","808")): print("INC",x.get("title"),"|",x.get("genre"),"|",x.get("feel"),"|",x.get("bpm"),"|",x.get("filename"),"|",str(x.get("description"))[:120],"|",x.get("uploaded"))
-          except Exception as e: print("INC erreur",e)
-          for q in ("trap beat instrumental","drill beat instrumental","hip hop instrumental energetic"):
-              try:
-                  for x in g("https://api.openverse.org/v1/audio/?"+p.urlencode({"q":q,"license":"by,cc0","page_size":20,"length":"medium"}))["results"]: print("OV",x["title"],"|",x["creator"],"|",x["license"],x["license_version"],"|",x["source"],"|",x["duration"],"|",x["genres"],"|",x["url"][:120],"|",x["foreign_landing_url"])
-              except Exception as e: print("OV erreur",e)
-          P
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
+          pip install -q pillow numpy soundfile opencv-python-headless fonttools brotli kokoro-onnx==0.6.1
+          [ "${{ steps.voix.outputs.cache-hit }}" = "true" ] || { mkdir -p voix-modele; for f in kokoro-v1.0.int8.onnx voices-v1.0.bin; do curl -fsSL --retry 4 -o voix-modele/$f https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/$f; done; }
+          mkdir -p sortie
+          # Trois beats trap et hip-hop, permis en publicité si l'auteur est cité : un par langue
+          faire() { curl -fsSL --retry 4 -A "MakcissCapital/1.0 (https://makcisscapital.com)" -o /tmp/$1.mp3 "$2"; ffprobe -v error -show_entries format=duration -of csv=p=0 /tmp/$1.mp3; MUSIQUE=/tmp/$1.mp3 CREDIT="$3" python scripts/video_pro/services/pub_vendeurs.py $1 sortie/vendeurs-$1.mp4; }
+          faire fr "https://cdn.freesound.org/previews/482/482327_9565159-hq.mp3" "My Way, AudioWay, freesound.org (CC BY 4.0)"
+          faire es "https://prod-1.storage.jamendo.com/?trackid=1670662&format=mp32" "Epic Hip-Hop, Soundrider/Dope, jamendo.com (CC BY 3.0)"
+          faire en "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Dream%20Catcher.mp3" "Dream Catcher, Kevin MacLeod, incompetech.com (CC BY 4.0)"
+      - run: |
+          git config user.name "Agents MAKCISS"; git config user.email "agents@makcisscapital.com"
+          git checkout -q --orphan essai; git rm -rfq --cached .; git add -f sortie; git commit -qm "Essai de l'appel aux vendeurs"; git push -f origin HEAD:refs/heads/claude/essai-pub-vendeurs
