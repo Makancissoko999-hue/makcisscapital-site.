@@ -1,23 +1,15 @@
-coiffure ; hairdresser ; hair salon ; hairbrush ; hair dryer ; braid hair ; blonde hair ; curly hair ; long hair woman back ; hairstyle wedding
-barbier ; barber ; barbershop ; beard ; shaving ; haircut man ; barber chair ; razor ; barber scissors comb ; bearded man
-beaute ; nail polish ; spa ; massage ; makeup brushes ; lipstick ; cosmetics ; cream jar ; bath towel ; soap ; essential oil ; bathtub woman
-bijoux ; engagement ring ; necklace ; earrings ; wristwatch ; jewelry ; gold ring ; bracelet ; wedding rings ; hands ring ; pearl
-telephones ; iphone hand ; smartphone table ; broken phone ; phone charger ; circuit board ; headphones ; tablet ; texting phone ; phone camera
-renovation ; brick wall ; construction worker ; paint roller ; bathroom tiles ; scaffolding ; ladder ; house construction ; concrete wall ; kitchen interior ; empty room window ; paint brush
-plombier ; faucet ; bathroom sink ; shower ; water drops ; bathtub ; pipes ; washing machine ; bathroom interior ; water tap ; wrench tools
-menuiserie ; carpenter ; woodworking ; wood planks ; wooden table ; saw wood ; workshop tools ; wooden door ; wooden stairs ; hammer ; wood texture ; wooden chair
-menage ; cleaning ; broom ; clean living room ; white bed ; bedroom window light ; laundry ; clean desk ; kitchen counter ; towels folded ; plates dishes
-sport ; gym ; dumbbell ; barbell ; boxing gloves ; running woman ; kettlebell ; jump rope ; fitness woman ; weightlifting ; workout man ; running shoes track
-jardin ; gardening ; garden path ; lawn grass ; watering can ; potted plants ; hedge garden ; vegetable garden ; greenhouse ; garden flowers ; planting seedlings ; garden tools
-animaux ; dog bath ; cat ; puppy ; dog grooming ; dog leash ; kitten ; rabbit ; dog running ; dog sleeping ; cat window
-deco ; sofa ; armchair ; lamp interior ; living room interior ; bedroom interior ; cushion pillow ; vase flowers table ; bookshelf ; dining table ; chair minimal
-immobilier ; modern house ; house keys ; living room window ; apartment building ; front door ; kitchen modern ; balcony ; terrace house ; villa ; real estate house
-chaussures ; leather shoes ; sneakers ; boots ; high heels ; sandals ; shoelaces ; running shoes ; shoe store ; baby shoes ; feet shoes street
-fleurs ; florist ; roses bouquet ; tulips ; flower shop ; sunflower ; peony ; wedding bouquet ; lavender ; cactus pot ; flowers vase ; flowers hand
-garage ; car engine ; mechanic ; car wheel ; tires ; classic car ; car wash ; motor oil ; steering wheel ; wrench ; car headlight ; car road
-pizzeria ; pizza ; pizza oven ; pizza slice ; tomato mozzarella ; basil leaves ; dough flour ; pizza cheese ; pizza table ; olive oil
-restaurant ; restaurant table ; chef cooking ; pasta plate ; salad plate ; steak ; seafood ; wine glasses ; dessert plate ; tapas ; chef kitchen ; menu table
-vetements ; t-shirt ; dress ; jeans ; clothing rack ; sweater ; jacket ; scarf ; hat ; fashion store ; shirt hanger ; folded clothes
-boulangerie ; donut ; baguette ; cupcake ; macarons ; fruit tart ; baking flour ; chocolate cake ; pastry ; bread slices
-burger ; hamburger ; french fries ; milkshake ; fried chicken ; hot dog ; burger plate ; burger night ; cheeseburger
-cafe ; iced coffee ; espresso machine ; barista ; cafe terrace ; coffee beans ; cappuccino ; coffee croissant ; coffee morning window
+coiffure ; hairdresser ; hairstyle ; hair ; hairbrush ; blonde
+barbier ; barber ; beard ; shaving ; razor ; haircut
+beaute ; nails ; spa ; massage ; makeup ; lipstick ; cosmetics ; skincare ; soap ; towels ; bath
+bijoux ; ring ; necklace ; earrings ; watch ; jewelry ; diamond ; bracelet ; pearls
+telephones ; smartphone ; phone ; electronics ; charger ; laptop repair ; tablet ; screwdriver
+renovation ; construction ; painting wall ; tiles ; scaffolding ; ladder ; architecture interior ; paintbrush ; renovation
+plombier ; faucet ; sink ; shower ; bathroom ; bathtub ; pipes ; tap water ; toilet ; plumbing
+menuiserie ; carpenter ; woodworking ; wood table ; saw ; workshop ; wooden door ; hammer ; carpentry ; drill
+menage ; cleaning ; broom ; clean room ; bed linen ; window light ; laundry ; kitchen clean ; dishes ; mop
+sport ; gym ; dumbbells ; barbell ; boxing ; running ; kettlebell ; fitness ; workout ; weights
+jardin ; gardening ; lawn ; watering can ; plants pots ; vegetable garden ; garden tools ; tree pruning ; terrace garden
+animaux ; dog ; puppy ; cat ; dog bath ; kitten ; pet
+pizzeria ; pizza ; mozzarella ; basil ; dough ; pizza oven ; tomatoes ; olive oil
+immobilier ; house ; keys ; apartment ; front door ; kitchen ; balcony ; living room
+deco ; sofa ; armchair ; lamp ; interior ; cushion ; vase ; bedroom

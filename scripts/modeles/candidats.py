@@ -3,7 +3,7 @@ import io, json, sys, threading, time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from PIL import Image, ImageOps
-sys.path.insert(0, str(Path(__file__).resolve().parent)); from photos import commons, lire
+sys.path.insert(0, str(Path(__file__).resolve().parent)); from photos import openverse, lire
 
 
 FIN = time.time() + 17 * 60
@@ -16,10 +16,10 @@ def cherche(q):
     """Une question à la fois : la bibliothèque demande de ne pas se presser. Un refus passager (429) attend, puis recommence."""
     for k in range(4):
         with VERROU:
-            time.sleep(1.1)
-            try: return list(commons(q))
+            time.sleep(4)
+            try: return [r for r in openverse(q, "&source=stocksnap") if r["l"]] or (time.sleep(3) or [r for r in openverse(q, "&category=photograph&size=large") if r["l"]])
             except Exception as x: c = getattr(x, "code", type(x).__name__)
-        print("attend", q, c, flush=True); time.sleep(12 * (k + 1))
+        print("attend", q, c, flush=True); time.sleep(20 * (k + 1))
     return []
 
 
