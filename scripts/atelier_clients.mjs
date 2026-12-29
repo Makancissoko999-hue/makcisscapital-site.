@@ -1,0 +1,31 @@
+// L'atelier clients, côté GitHub. « prendre » : reçoit une commande payée et ses photos. « livrer » : dépose le fichier fini ou dit ce qui n'a pas marché.
+// Le journal GitHub est PUBLIC : ce programme n'écrit jamais un nom, un email, un lien ou un texte de client.
+import fs from "node:fs"; import path from "node:path";
+const PORTE = "https://enwpmycfpbuavyvihiov.supabase.co/functions/v1/atelier-clients", DOS = path.join(process.env.RUNNER_TEMP, "commande"), S = path.join(DOS, "suivi.json");
+async function porte(corps) {
+  const i = await fetch(process.env.ACTIONS_ID_TOKEN_REQUEST_URL + "&audience=makciss-atelier", { headers: { Authorization: "Bearer " + process.env.ACTIONS_ID_TOKEN_REQUEST_TOKEN } }); if (!i.ok) throw new Error("identité GitHub absente");
+  const r = await fetch(PORTE, { method: "POST", headers: { "Content-Type": "application/json", "x-github-identite": (await i.json()).value }, body: JSON.stringify(corps), signal: AbortSignal.timeout(90000) });
+  if (!r.ok) throw new Error("porte : " + r.status); return r.json();
+}
+const sortie = (x) => fs.appendFileSync(process.env.GITHUB_OUTPUT, x + "\n");
+// Musiques libres (auteur cité dans la vidéo) : une différente selon la commande
+const L = "https://incompetech.com/music/royalty-free/mp3-royaltyfree/", MUSIQUES = [["Funkorama", L + "Funkorama.mp3", "CC BY 4.0"], ["Chee Zee Jungle", "https://enwpmycfpbuavyvihiov.supabase.co/storage/v1/object/public/sons/biblio-chee-zee-jungle.mp3", "CC BY 3.0"], ["Life of Riley", L + "Life%20of%20Riley.mp3", "CC BY 4.0"], ["Carefree", L + "Carefree.mp3", "CC BY 4.0"]];
+const charger = async (u, f) => { const r = await fetch(u, { signal: AbortSignal.timeout(90000) }); if (!r.ok) throw new Error("téléchargement : " + r.status); fs.writeFileSync(f, Buffer.from(await r.arrayBuffer())); };
+
+if (process.argv[2] === "prendre") {
+  const { commande: c } = await porte({ action: "prendre" }); if (!c) { console.log("Aucune commande payée à fabriquer."); process.exit(0); }
+  fs.mkdirSync(DOS, { recursive: true }); fs.writeFileSync(S, JSON.stringify({ id: c.id, depot: c.depot, offre: c.offre })); sortie("travail=1"); sortie("offre=" + (c.offre === "affiche" ? "affiche" : "une"));
+  const photos = []; for (const [n, u] of c.photos.entries()) { photos.push(n + 1 + ".jpg"); await charger(u, path.join(DOS, n + 1 + ".jpg")); }
+  fs.writeFileSync(path.join(DOS, "commande.json"), JSON.stringify({ ...c.mots, offre: c.offre, langue: c.langue, modele: c.modele, commerce: c.commerce, photos }));
+  if (c.offre !== "affiche") for (let k = 0; k < MUSIQUES.length; k++) { // une musique qui ne répond pas est remplacée par la suivante
+    const [t, u, l] = MUSIQUES[(c.id + k) % MUSIQUES.length];
+    try { await charger(u, path.join(DOS, "musique.mp3")); fs.appendFileSync(process.env.GITHUB_ENV, `MUSIQUE=${path.join(DOS, "musique.mp3")}\nCREDIT=${t}, Kevin MacLeod, incompetech.com (${l})\n`); break; } catch { console.log("Une musique ne répond pas, la suivante est essayée."); }
+  }
+  console.log("Une commande payée est prête à fabriquer.");
+} else {
+  if (!fs.existsSync(S)) process.exit(0);
+  const s = JSON.parse(fs.readFileSync(S)), f = path.join(DOS, s.offre === "affiche" ? "affiche.jpg" : "video.mp4"), code = process.env.CODE;
+  if (code !== "0") { await porte({ action: "rate", id: s.id, faute: code === "2" ? "photos ou textes à revoir" : code === "3" ? "contrôle non réussi" : "fabrication interrompue", fin: code === "2" }); console.log("Pas livrée : à refaire."); process.exit(1); }
+  const r = await fetch(s.depot, { method: "PUT", headers: { "Content-Type": s.offre === "affiche" ? "image/jpeg" : "video/mp4", "x-upsert": "true" }, body: fs.readFileSync(f) }); if (!r.ok) { await porte({ action: "rate", id: s.id, faute: "dépôt " + r.status, fin: false }); process.exit(1); }
+  const l = await porte({ action: "livrer", id: s.id }); console.log("Livrée. Email : " + l.email); fs.rmSync(DOS, { recursive: true, force: true });
+}

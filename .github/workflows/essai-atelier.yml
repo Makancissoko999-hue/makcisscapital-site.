@@ -1,0 +1,11 @@
+name: Essai de l'atelier clients
+# À la main seulement : passe deux commandes d'essai, comme un client. Rien n'est payé.
+on: workflow_dispatch
+permissions: {contents: read}
+jobs:
+  essai:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: node scripts/essai_atelier.mjs

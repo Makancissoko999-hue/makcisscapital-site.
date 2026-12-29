@@ -785,6 +785,27 @@ f"""<div id="video-suivi" hidden></div><div id="video-vente">
   <div class="vp-offres">{"".join(f'<div class="carte vp-offre"><h3>{a}</h3><strong>{b}</strong><p>{c}</p><a class="bouton bouton-ligne" href="#commander" data-offre="{o}">Choisir</a></div>' for o, a, b, c in OFFRES_VIDEO)}</div>
   <ul class="vp-inclus"><li>Vidéo verticale, prête pour les réseaux.</li><li>Une correction comprise.</li><li>Vous payez après avoir accepté le devis.</li><li>Pas livré à temps : remboursé.</li></ul>
   <p class="meta">La voix est créée par IA. Nous ne promettons ni vues ni ventes.</p></div></section>
+<section class="section" id="express" hidden><div class="contenu etroit"><h2>Commander tout de suite</h2>
+  <p>Mettez vos photos et vos mots. Après le paiement, l’atelier crée le fichier et vous prévient par email, jour et nuit.</p>
+  <form class="outil materiel-form" id="express-form">
+    <label>Que voulez-vous ?<select name="offre"><option value="une">Une vidéo · 29 €</option><option value="affiche">Une affiche A4 à imprimer · 15 €</option></select></label>
+    <label data-video>Modèle de vidéo<select name="modele"><option value="produit">Montrer un produit</option><option value="promo">Annoncer une promotion</option><option value="lieu">Présenter mon commerce</option><option value="service">Expliquer un service</option></select></label>
+    <label data-video>Langue de la voix<select name="langue_video"><option value="fr">Français</option><option value="es">Espagnol</option><option value="en">Anglais</option></select></label>
+    <label><span id="express-photos-titre">Vos photos (3 à 6)</span><input name="photos" type="file" accept="image/*" multiple required></label>
+    <div class="vp-photos" id="express-photos" aria-live="polite"></div>
+    <label>Nom du produit, du plat ou du lieu<input name="m_nom" required maxlength="40"></label>
+    <label>Son meilleur atout<input name="m_atout1" required maxlength="46" placeholder="Fait à la main"></label>
+    <label>Un deuxième atout (facultatif)<input name="m_atout2" maxlength="46"></label>
+    <div class="materiel-deux"><label>Prix affiché (facultatif)<input name="m_prix" maxlength="14" placeholder="19,90 €"></label><label>Où acheter<input name="m_appel" required maxlength="40" placeholder="monsite.com"></label></div>
+    <div class="materiel-deux"><label>Votre commerce<input name="commerce" required minlength="2" maxlength="40" autocomplete="organization"></label><label>Votre pays<input name="pays" required minlength="2" maxlength="60" autocomplete="country-name"></label></div>
+    <label>Votre nom<input name="nom" required minlength="2" maxlength="80" autocomplete="name"></label>
+    <label>Votre email<input name="email" type="email" required maxlength="160" autocomplete="email"></label>
+    <label class="materiel-case"><input name="accord" type="checkbox" required><span>J’ai le droit d’utiliser ces photos, et ce que j’écris est vrai.</span></label>
+    <label class="materiel-piege" aria-hidden="true">Site<input name="site" tabindex="-1" autocomplete="off"></label>
+    <button class="bouton bouton-plein" type="submit">Voir mon devis</button>
+    <p id="express-message" role="alert"></p>
+    <p class="source">Vos photos restent privées. Elles sont effacées après 90 jours. <a href="confidentialite.html">Confidentialité</a></p>
+  </form></div></section>
 <section class="section" id="commander"><div class="contenu etroit"><h2>Votre commande</h2>
   <form class="outil materiel-form" id="video-form">
     <label>Offre<select name="offre">{"".join(f'<option value="{o}">{a}</option>' for o, a, b, c in OFFRES_VIDEO)}</select></label>
@@ -803,7 +824,8 @@ f"""<div id="video-suivi" hidden></div><div id="video-vente">
     <button class="bouton bouton-plein" type="submit">Demander mon devis</button>
     <p id="video-message" role="alert"></p>
     <p class="source">Gratuit et sans engagement. <a href="confidentialite.html">Confidentialité</a></p>
-  </form></div></section></div>""")
+  </form></div></section>
+<section class="section section-claire"><div class="contenu etroit"><h2>Nous sommes aussi sur Fiverr</h2><p>Affiches, vidéos et sites pour les commerces. Une commande passée sur Fiverr se suit et se paie sur Fiverr.</p><div class="boutons"><a class="bouton bouton-ligne-sombre" href="https://www.fiverr.com/mak609" target="_blank" rel="noopener">Voir notre profil Fiverr</a></div></div></section></div>""")
 
 
 PAGES["radar-vip.html"] = ("Radar des achats publics — MAKCISS CAPITAL",
