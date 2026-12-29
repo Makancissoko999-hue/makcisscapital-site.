@@ -1,0 +1,53 @@
+[
+ {
+  "fichier": "telephones-02-a.jpg",
+  "idee": "telephones-02",
+  "note": 26.5,
+  "taille": [
+   1350,
+   2046
+  ],
+  "x": 40,
+  "y": 45,
+  "voit": "Photo d'une main tenant un téléphone portable en mode photo, avec un coucher de soleil coloré en arrière-plan.",
+  "auteur": "Jenu Prasad jenuprasad",
+  "licence": "CC0",
+  "source": "https://commons.wikimedia.org/wiki/File:Phone_(Unsplash).jpg",
+  "titre": "Phone (Unsplash).jpg",
+  "id": "c62190492"
+ },
+ {
+  "fichier": "telephones-02-b.jpg",
+  "idee": "telephones-02",
+  "note": 24,
+  "taille": [
+   1920,
+   1275
+  ],
+  "x": 37,
+  "y": 50,
+  "voit": "Photo d'une lampe suspendue au-dessus d'un smartphone affichant une image identique de la même lampe. L'ambigu",
+  "auteur": "Lin Zhizhao linz",
+  "licence": "CC0",
+  "source": "https://commons.wikimedia.org/wiki/File:Lamp_on_phone_under_lamp_(Unsplash).jpg",
+  "titre": "Lamp on phone under lamp (Unsplash).jpg",
+  "id": "c61798207"
+ },
+ {
+  "fichier": "telephones-02-c.jpg",
+  "idee": "telephones-02",
+  "note": 24,
+  "taille": [
+   1799,
+   1350
+  ],
+  "x": 25,
+  "y": 20,
+  "voit": "Photo en noir et blanc, très sévèrement évaluée. Elle montre quatre téléphones anciens suspendus à une grille,",
+  "auteur": "Eduardo Sánchez eduardoequis",
+  "licence": "CC0",
+  "source": "https://commons.wikimedia.org/wiki/File:Hang_up_the_phone._(Unsplash).jpg",
+  "titre": "Hang up the phone. (Unsplash).jpg",
+  "id": "c62154608"
+ }
+]

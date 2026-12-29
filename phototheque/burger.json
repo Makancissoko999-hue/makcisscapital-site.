@@ -1,0 +1,53 @@
+[
+ {
+  "fichier": "burger-01-a.jpg",
+  "idee": "burger-01",
+  "note": 24,
+  "taille": [
+   1920,
+   1281
+  ],
+  "x": 45,
+  "y": 40,
+  "voit": "Photo de qualité moyenne à bonne, mais pas assez percutante pour une publicité de haut niveau. Le burger est j",
+  "auteur": "Oliur Rahman ultralinx",
+  "licence": "CC0",
+  "source": "https://commons.wikimedia.org/wiki/File:Burger_in_a_car_(Unsplash).jpg",
+  "titre": "Burger in a car (Unsplash).jpg",
+  "id": "c61661864"
+ },
+ {
+  "fichier": "burger-01-b.jpg",
+  "idee": "burger-01",
+  "note": 24,
+  "taille": [
+   1920,
+   1280
+  ],
+  "x": 45,
+  "y": 40,
+  "voit": "Photo de burger maison, très bien présentée, avec une ambiance chaleureuse et une lumière naturelle. Le burger",
+  "auteur": "quentin lagache quentinlagache",
+  "licence": "CC0",
+  "source": "https://commons.wikimedia.org/wiki/File:Burgers_and_Fries_(Unsplash).jpg",
+  "titre": "Burgers and Fries (Unsplash).jpg",
+  "id": "c61667110"
+ },
+ {
+  "fichier": "burger-01-c.jpg",
+  "idee": "burger-01",
+  "note": 21,
+  "taille": [
+   1920,
+   1280
+  ],
+  "x": 50,
+  "y": 30,
+  "voit": "Photo de burger maison, présentée sur une assiette bleue, avec des ingrédients visibles (concombres, tomates,œ",
+  "auteur": "Markus Spiske markusspiske",
+  "licence": "CC0",
+  "source": "https://commons.wikimedia.org/wiki/File:Veggie_burger_on_plate_(Unsplash).jpg",
+  "titre": "Veggie burger on plate (Unsplash).jpg",
+  "id": "c62289313"
+ }
+]
