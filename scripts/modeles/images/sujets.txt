@@ -1,0 +1,265 @@
+# numéro ; lumière (S couleur franche au flash, N intérieur clair actuel, D nuit premium) ; ce qu'on voit
+= coiffure
+1 S young Black woman with glossy sculpted curls in profile, eyes closed, warm terracotta backdrop
+2 S close-up of a hand holding a long strand of shiny auburn hair up to the light, inspecting the tips, pale pink backdrop
+3 S translucent bottle of golden hair oil pouring over a flowing ribbon of dark glossy hair, butter yellow backdrop
+4 N smiling woman in an oversized blazer with a perfect sleek bob, takeaway coffee in hand, walking past a bright modern glass building
+5 S woman from behind with soft honey balayage waves cascading down, cream turtleneck, caramel backdrop
+6 N empty sculptural salon chair in front of a round backlit mirror, travertine floor, minimalist contemporary hair salon
+7 N bride seen from behind with a modern low bun decorated with tiny white orchids, silk open-back dress, sunlit white room
+8 D macro of steel hairdressing scissors cutting precisely a straight line of dark hair, fingers with rings, cool rim light
+9 S laughing woman tossing freshly blow-dried voluminous hair in motion, frozen by flash, lilac backdrop
+10 N contemporary hair salon interior with curved plaster walls, chrome details, large plants, morning light
+= barbier
+1 D close-up of a sharp skin fade haircut from behind the ear, barber hand with clippers, black background, orange edge light
+2 S man with a huge untamed beard full of tiny green leaves, amused expression, sage green backdrop
+3 D warm towel steaming on a man's face in a leather barber chair, straight razor on a tray, amber light
+4 S young man with bed hair and a funny resigned face wrapped in a white barber cape, cobalt blue backdrop
+5 S flat lay of modern matte black clippers, comb and beard oil bottle arranged in a grid, hard shadows, burnt orange backdrop
+6 N chrome and oxblood leather barber chair alone in a minimalist concrete barbershop, neat window light
+7 N father and little son seen from behind sitting side by side with matching fresh fade haircuts, modern barbershop
+8 S extreme macro of a flawless gradient fade on the nape of a neck, razor sharp hairline, grey backdrop
+9 D elegant young man with a perfect haircut adjusting the collar of a black satin shirt, night city bokeh
+10 N corner barbershop at dusk with large windows and warm light, wet street reflections, a person entering, no signs
+= beaute
+1 S two elegant crossed hands with glossy cherry red almond nails holding a cherry, powder pink backdrop
+2 N woman lying on a massage table under a linen towel, warm stones along her back, calm beige contemporary spa
+3 S swipe of rich white face cream forming a perfect wave, frosted glass jar, peach backdrop
+4 N woman with a glossy clear face mask relaxing on a sofa, phone switched off on a tray, sunlit modern flat
+5 S close-up of an eye with subtle golden glitter eyeshadow and dewy skin, bronze backdrop
+6 N steaming round stone bath with eucalyptus branches, travertine spa room, soft skylight
+7 S sculptural gift box in satin ribbon with a small orchid and a candle, pale lilac backdrop
+8 N hands massaging shoulders with oil, close-up, golden hour light, clean contemporary spa
+9 S extreme macro of long natural curled eyelashes, eye looking up, soft blue backdrop
+10 N arched doorway opening to a serene spa with a linen curtain moving in the breeze, warm limestone
+= restaurant
+1 D overhead of a sizzling seafood paella with red prawns, mussels and lemon in a wide black pan, steam, dark slate table
+2 N chef's hands plating a colourful modern dish under a warm lamp in an open kitchen
+3 S pyramid of fresh seasonal vegetables, violet artichoke, tomatoes, asparagus, balanced playfully, tangerine backdrop
+4 S tall unstable stack of clean colourful ceramic plates with one fork balancing on top, mint backdrop
+5 S whole grilled sea bream with charred lemon on a blue plate, sea salt flying, aqua backdrop
+6 D elegant table set for two with amber glass lamps and linen napkins, dark intimate contemporary restaurant
+7 N friends' hands clinking glasses above a table full of colourful sharing plates, terrace at golden hour
+8 D thick steak on a grill with flames licking the grate, sparks in the air, black background
+9 S bright poke-style lunch bowl with salmon, avocado and sesame, chopsticks, sunny yellow backdrop
+10 D contemporary restaurant dining room at night, curved banquettes, paper lanterns, candle glow, blurred guests
+= pizzeria
+1 S overhead of a perfect Neapolitan margherita with blistered crust and bright basil, tomato red backdrop
+2 S two hands reaching for the last slice of pizza on an empty plate, melted cheese strings, mustard backdrop
+3 S ball of pizza dough resting under a cloud of flour frozen in the air, warm grey backdrop
+4 S smiling young woman biting a huge dripping slice of pizza, sauce on her cheek, turquoise backdrop
+5 S pizza topped with rocket, prosciutto and shaved parmesan floating slightly above the surface, lime green backdrop
+6 D pizza sliding on a metal peel into a glowing wood-fired oven, embers
+7 N overhead of three different pizzas on a big table with many hands grabbing slices, bright modern flat
+8 D close-up of crust bubbling and charring next to live flames inside a dome oven
+9 D friends on a sofa at night sharing pizza by the light of a television, cosy modern living room
+10 N small pizzeria terrace in a sunny narrow street, red chairs, spritz glasses, long shadows
+= burger
+1 S towering smash burger with crispy lacy edges and dripping cheddar held by two hands, cobalt blue backdrop
+2 S red tray with a burger and a paper cone overflowing with golden fries, hot pink backdrop
+3 S shiny toasted brioche bun with sesame levitating above its base, cream backdrop
+4 S double burger with sauce running down onto crumpled white paper, messy and delicious, yellow backdrop
+5 S crispy fried chicken burger with purple slaw, crumbs exploding in the air, orange backdrop
+6 N hand receiving a brown paper bag through a bright modern takeaway window
+7 N four different burgers lined up on a long steel table, hands reaching from four sides, daylight
+8 D beef patty being pressed on a searing steel plancha, smoke and sparks, dramatic side light
+9 S golden fries flying upwards from a paper cup, frozen motion, red backdrop
+10 D neon-lit burger bar counter at night seen from the street, single customer from behind, rainy reflections
+= cafe
+1 N hand pouring silky milk into a ceramic cup making latte art, sunlit oak counter
+2 S thick toast with tomato and olive oil next to a small coffee, hard morning light, sky blue backdrop
+3 S roasted coffee beans falling from a grinder in a frozen cascade, terracotta backdrop
+4 S sleepy young man with messy hair staring at a tiny espresso cup, funny, lavender backdrop
+5 S tall glass of iced latte with swirling milk clouds and clear ice cubes, wet reflections, peach backdrop
+6 N laptop and flat white on a round marble table in a bright plant-filled contemporary café
+7 N two friends' hands around two cups on a small terrace table, sunglasses, warm afternoon light
+8 D espresso flowing in two golden streams from a chrome machine, extreme macro, dark background
+9 N breakfast table with croissant, orange juice, berries and coffee, crisp morning sunlight
+10 N quiet table by a tall window with a single cup, rain on the glass, soft modern interior
+= boulangerie
+1 S rustic sourdough loaf being torn open, steam and crumbs flying, ochre backdrop
+2 S single perfect glossy croissant standing upright like a sculpture, hard shadow, butter yellow backdrop
+3 N rows of proofing sourdough in linen baskets in a bright contemporary bakery
+4 S stack of glazed doughnuts in pink, pistachio and chocolate, one with a bite missing, sky blue backdrop
+5 S fruit tart with glossy strawberries, figs and blueberries, overhead, coral backdrop
+6 S minimalist white birthday cake with one lit candle and a single peony, pale pink backdrop
+7 N hands sharing slices of a tall layered cake at a sunny garden party
+8 D baker's floured hands shaping dough on steel in the early dark morning, one warm lamp
+9 S bundle of warm golden baguettes wrapped in white paper held under an arm, striped shirt, blue backdrop
+10 N bakery counter full of pastries behind curved glass, warm morning light, contemporary design
+= epicerie
+1 S peaches, plums and apricots tumbling in the air, water drops frozen, fuchsia backdrop
+2 S orange cut in half with juice splashing in a crown, orange backdrop
+3 S single perfect ripe tomato with green stem on a small white pedestal, pale blue backdrop
+4 S funny twisted two-legged carrot posing next to a lumpy lemon, comic still life, mint backdrop
+5 S strawberries piled in a transparent bowl, one falling, glossy, red backdrop
+6 N straw tote bag full of leafy greens, lemons and bread hanging on a bright kitchen door
+7 S sculptural basket of exotic fruit with dragon fruit, grapes and figs, violet backdrop
+8 S small mounds of vivid spices, turmeric, paprika, cumin, seen from above with a pinch of powder falling, dark teal backdrop
+9 S avocado cut in half perfectly ripe with its glossy stone, hard flash, lime backdrop
+10 N modern neighbourhood grocery with wooden crates of colourful vegetables, morning light, shopper from behind
+= vetements
+1 N man wearing a relaxed ecru linen shirt seen from the chest, sun and leaf shadows on a white wall
+2 S young woman half buried in a huge pile of colourful clothes, only her puzzled face visible, light grey backdrop
+3 S neatly folded stack of heavy cotton t-shirts in earth tones, hard light showing the texture, sand backdrop
+4 S young man wearing a crumpled white t-shirt shrugging with a smile, electric blue backdrop
+5 S person jumping in perfect straight-leg raw denim jeans, waist down, white sneakers, tomato red backdrop
+6 N minimalist fitting room with a curved curtain, stool and mirror, soft daylight
+7 S chunky soft knitted jumper in pistachio floating as if worn by an invisible person, pale pink backdrop
+8 S extreme macro of precise double stitching on indigo fabric with a needle and orange thread
+9 N woman in a flowing yellow summer dress running on a white coastal terrace, sea behind
+10 N contemporary clothes boutique with curved rails, warm plaster walls and few garments, evening light
+= chaussures
+1 S clean unbranded white leather sneakers balancing on toes, hard shadow, sky blue backdrop
+2 N person's legs walking in unbranded modern trail shoes along a sunlit pavement, motion blur
+3 S cognac leather derby shoe with a brush and a drop of polish, deep green backdrop
+4 S feet in colourful unbranded cushioned running shoes resting high on a wall, relaxed, coral backdrop
+5 S glossy black ankle boot splashing in a puddle, water crown frozen by flash, yellow backdrop
+6 N single pair of shoes on a lit shelf niche in a minimalist boutique, a hand taking them
+7 S tiny soft leather baby shoes standing next to huge adult sneakers, pastel yellow backdrop
+8 D cobbler's hands stitching a leather sole, close-up, warm workshop light
+9 S tan leather sandals on wet sand with a wave of water arriving, hard sun
+10 S row of five different unbranded shoes stepping forward in line, graphic shadows, orange backdrop
+= bijoux
+1 S thin gold ring resting on the tip of a wet green leaf, macro, dark green backdrop
+2 D hand opening a small velvet box with a sparkling solitaire ring, candle bokeh
+3 S silver chain being lifted out of clear bubbling water, bright reflections, ice blue backdrop
+4 S unbranded minimalist steel watch on a wrist holding an alarm clock, playful, beige backdrop
+5 S profile of a young woman with large sculptural gold earrings, slicked hair, burnt orange backdrop
+6 N jeweller sketching a ring design with pencil next to loose gemstones, bright studio
+7 S delicate gold pendant necklace on a collarbone, warm skin, soft shadow of leaves, cream backdrop
+8 D macro of tweezers placing a small diamond in a ring setting under a loupe, black background
+9 S stack of modern gold bracelets on a wrist holding a peeled clementine, turquoise backdrop
+10 N grandmother's and granddaughter's hands together with the same pearl bracelet, window light
+= fleurs
+1 S sculptural bouquet of coral peonies and burgundy ranunculus bursting from white paper, lilac backdrop
+2 S single long-stem red rose held out by a hand entering the frame, pink backdrop
+3 S tulips being cut diagonally with sharp secateurs, water drops flying, pale yellow backdrop
+4 S tiny happy cactus and succulents in glossy ceramic pots, lined up, tangerine backdrop
+5 S macro of a blooming pale pink peony filling the frame, layered petals, dew
+6 N modern bridal bouquet of white anthuriums and orchids held by a bride in satin, stone wall
+7 N child hiding a big bouquet behind the back, seen from behind, sunny hallway
+8 N florist's hands arranging stems in a chrome vase on a long concrete table, contemporary studio
+9 S three giant sunflowers in a cobalt blue vase, hard sunlight, sky blue backdrop
+10 N flower shop interior overflowing with colourful buckets, tall windows, soft mist of water
+= garage
+1 D clean modern car engine bay with golden oil being poured in a glossy stream, dramatic light
+2 D glowing orange warning symbols reflected on a driver's worried eyes in a dark car, cinematic
+3 S single new car tyre standing upright with a pressure gauge, hard shadow, yellow backdrop
+4 S small vintage hatchback with a plaster bandage on its bonnet, humorous, mint backdrop
+5 D modern car LED headlight switching on in fog, crisp light beam
+6 N car keys being dropped into a mechanic's gloved hand, bright clean contemporary garage
+7 N unbranded electric family car loaded with surfboards on a coastal road, summer light
+8 N mechanic showing a worn brake disc to a customer, clean modern workshop, friendly
+9 S car wing mirror covered in white foam and rainbow bubbles, blue backdrop
+10 N open road through golden hills seen above an unbranded steering wheel, sunrise
+= telephones
+1 D gloved fingers lifting a new smartphone screen with tweezers, glowing circuit board, orange edge light
+2 S hand holding a smartphone with a dramatically shattered screen catching the light, red backdrop
+3 S smartphone standing like a battery being filled with glowing green liquid, dark green backdrop
+4 S panicked young man biting his phone cable, comic expression, yellow backdrop
+5 S unbranded wireless earbuds floating above their case, soft gradient, lavender backdrop
+6 N tidy repair counter with labelled small drawers and one phone on a mat, bright shop
+7 N hand holding a phone above a table covered with printed family photos, warm light
+8 D exploded view of a smartphone with all its parts floating in order, black background
+9 S smartphone falling in mid-air towards the floor, frozen, a hand trying to catch it, orange backdrop
+10 S open unbranded laptop being cleaned with a soft brush, dust particles sparkling, blue backdrop
+= renovation
+1 N bright new kitchen with oak fronts, large island and terrazzo worktop, morning light
+2 N half demolished wall revealing old bricks next to a smooth new white wall, person with a hammer hesitating
+3 N architect's hand drawing on a floor plan with colour samples and a tape measure, bright desk
+4 S spirit level balanced perfectly on one brick, hard flash, sky blue backdrop
+5 N new walk-in shower with green vertical tiles and brass fittings, skylight
+6 N friendly builder with a tablet standing in an empty sunny room with a homeowner
+7 N new light-filled house extension with large glass doors opening to a garden, children's toys
+8 N close-up of a trowel spreading smooth plaster on a wall, clean gesture, side light
+9 D heavy rain bouncing off a brand new dark tiled roof, dramatic sky
+10 N beautiful renovated living room with arches, warm plaster walls and a dog sleeping on a rug
+= plombier
+1 S chrome tap with one giant suspended water drop about to fall into a jar full of coins, blue backdrop
+2 S man in the shower with foam on his head and a shocked frozen expression, icy blue light
+3 S bright red water valve wheel on a white pipe, a hand turning it, white backdrop
+4 S yellow rubber duck swimming happily in a puddle on a kitchen floor, playful, turquoise backdrop
+5 N stone vessel sink with a matte black wall tap in a contemporary bathroom, sunlight
+6 S plumber's hand holding a wrench and a stopwatch, clean uniform sleeve, orange backdrop
+7 N freestanding white bathtub in front of a large window with trees, steam
+8 S set of polished wrenches arranged by size on a blue backdrop, hard light
+9 N kitchen sink full of soapy water with a plunger standing in it, dinner table set behind
+10 N cosy wool socks resting on a modern white radiator, frosty window
+= menuiserie
+1 N long solid oak dining table with a family's dishes and flowers, sunlit contemporary room
+2 N stacks of colourful books on the floor in front of an empty wall, cat sitting on top
+3 S hand rubbing oil into a wooden board, the grain turning rich, close-up, warm light
+4 S old wooden chair with one leg in a white bandage, humorous, sage backdrop
+5 N tall minimalist solid wood pivot door half open to a bright hallway
+6 S folding ruler and pencil forming a perfect right angle on a plank, yellow backdrop
+7 S simple handmade wooden toy train and animals, soft shadows, pale blue backdrop
+8 D plank of oak being planed, long curled shaving flying, warm side light
+9 N floating oak staircase in a white contemporary house, sun patterns
+10 N warm wooden kitchen with rounded edges and open shelves, evening light
+= menage
+1 N spotless sunny living room with perfectly plumped sofa, slippers waiting by the door
+2 N hand wiping a window, one half dirty and grey, the other half revealing a bright blue sky
+3 S lemons and a glass spray bottle on shiny tiles, fresh splash, yellow backdrop
+4 S chair completely buried under a mountain of clothes, humorous, pink backdrop
+5 N gleaming white kitchen with a hand in a pink glove making a sparkle on the tap
+6 N freshly made bed with folded towels and a small plant in a bright holiday flat
+7 N couple lying on the grass in the park laughing on a sunny Saturday
+8 S small brush cleaning the corner of a skirting board, macro, sharp light, mint backdrop
+9 N bright tidy open office with empty desks and plants, early morning sun
+10 N sunbeams crossing a clean minimalist room with a polished wooden floor
+= sport
+1 D athletic woman lifting a heavy barbell, chalk dust in the air, dramatic red side light
+2 S alarm clock wearing a sweatband next to unbranded trainers, humorous, orange backdrop
+3 N man in his sixties stretching with a smile on a mat, bright modern studio
+4 S empty sofa with a small gym bag sitting on it like a person, humorous, violet backdrop
+5 D boxer's wrapped fists hitting a heavy bag, sweat drops frozen, blue and orange light
+6 N personal trainer correcting a woman's posture with a kettlebell, bright contemporary gym
+7 N two friends high-fiving after training, laughing, sweaty, urban rooftop
+8 S close-up of hands gripping a chalked barbell, precise, grey backdrop
+9 N yoga class seen from above on pastel mats, sunlit wooden floor
+10 N diverse group of ordinary smiling people of all ages in gym clothes entering a modern gym
+= immobilier
+1 N contemporary white house with a warm lit interior and garden at dusk, front door open
+2 S small architectural model of a house on kitchen scales, humorous, blue backdrop
+3 N same modern facade split in two halves, morning light on one side and night on the other
+4 S moving boxes stacked with funny legs in sneakers as if walking, yellow backdrop
+5 N coffee cup on a balcony railing with a wide city view at sunrise
+6 N hand with a key opening a bright green door, light coming through
+7 N children running through the hallway of a big bright modern family house
+8 N photographer's camera on a tripod in a beautiful sunlit living room
+9 N modern house with a turquoise pool and a parasol, hard summer sun
+10 N aerial view of a charming Mediterranean neighbourhood with trees and small squares, golden hour
+= jardin
+1 N perfectly kept contemporary garden with ornamental grasses, a stone path and a bench
+2 S small lawnmower facing a wall of giant wild grass taller than it, humorous, sky blue backdrop
+3 N watering can pouring a silver arc of water over plants at sunset, backlit
+4 S garden gnome in sunglasses sleeping in a tiny deckchair, humorous, green backdrop
+5 N hands in soil planting colourful spring seedlings, close-up, fresh light
+6 N gardener with a tablet looking at a wild garden with the owner, friendly
+7 S small olive tree wrapped in a big red ribbon, pale pink backdrop
+8 S sharp secateurs cutting a green branch, clean cut, macro, white backdrop
+9 N sunny balcony full of basil, tomatoes and strawberries in terracotta pots, a hand picking
+10 N outdoor lounge with string lights in a lush garden at blue hour, empty chairs waiting
+= animaux
+1 S elegant freshly groomed poodle posing proudly in profile, peach backdrop
+2 S soaking wet scruffy dog shaking water everywhere, frozen by flash, blue backdrop
+3 S brush gliding through the long shiny coat of an afghan hound, lilac backdrop
+4 S grey cat with a very judging look sitting on a pedestal, mustard backdrop
+5 N golden puppy in a small tub with foam on its head, bright bathroom
+6 S dachshund with a wall clock hanging around its neck, humorous, green backdrop
+7 S french bulldog in a party hat in front of a bone-shaped cake, confetti, pink backdrop
+8 N hand gently holding a dog's paw, close-up, soft light
+9 N happy dog running towards the camera in a sunny park, leash flying
+10 S dog, cat, rabbit and parrot sitting side by side like a family portrait, turquoise backdrop
+= deco
+1 N curved cream bouclé sofa with a book and a sleeping cat, sunny contemporary living room
+2 D sculptural paper lamp glowing in a dark room, warm halo on a plaster wall
+3 S three ceramic vases of different heights composed perfectly, terracotta backdrop
+4 N person sleeping under rumpled sage linen bedding, morning light, feet sticking out
+5 N rust velvet armchair in a reading corner with a floor lamp, big plant
+6 N round travertine dining table with mismatched modern chairs, pendant light
+7 S scented candle in a coloured glass melting softly, smoke swirl, violet backdrop
+8 S handmade speckled ceramic bowls stacked, each one slightly different, sand backdrop
+9 D cosy sofa with a thick knitted throw and cushions by a window with rain at night
+10 N personal eclectic living room with art, plants, colourful rug and a record player, afternoon sun

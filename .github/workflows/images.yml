@@ -1,0 +1,38 @@
+name: Agent Image (images modernes, IA libre)
+
+# Il crée les images des idées de « Créations » avec Z-Image-Turbo (Apache 2.0). Gratuit : tout se fait sur GitHub. Chaque part range ses images sur sa branche, une par une.
+on:
+  workflow_dispatch:
+  push:
+    branches: ["claude/modeles"]
+    paths: ["scripts/modeles/images/**", ".github/workflows/images.yml"]
+permissions: {contents: write}
+concurrency: {group: images, cancel-in-progress: true}
+jobs:
+  creer:
+    strategy: {fail-fast: false, matrix: {part: [0, 1, 2, 3, 4, 5]}}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        id: sd
+        with: {path: sdbin, key: sdcpp-1-ubuntu-24.04}
+      - if: steps.sd.outputs.cache-hit != 'true'
+        run: |
+          git clone -q --depth 1 --recursive --shallow-submodules https://github.com/leejet/stable-diffusion.cpp s; cmake -S s -B b -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=OFF -DGGML_AVX2=ON -DGGML_FMA=ON -DGGML_F16C=ON > /dev/null; cmake --build b -j4 --config Release > /tmp/b.log 2>&1 || (tail -30 /tmp/b.log; exit 1)
+          mkdir -p sdbin; cp b/bin/* sdbin/
+      - uses: actions/cache@v4
+        id: mo
+        with: {path: mo, key: zimage-turbo-q4-1, enableCrossOsArchive: true}
+      - if: steps.mo.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p mo; H=https://huggingface.co
+          curl -fsSL --retry 4 -o mo/d.gguf $H/jayn7/Z-Image-Turbo-GGUF/resolve/main/z_image_turbo-Q4_K_M.gguf
+          curl -fsSL --retry 4 -o mo/t.gguf $H/unsloth/Qwen3-4B-GGUF/resolve/main/Qwen3-4B-Q4_K_M.gguf
+          curl -fsSL --retry 4 -o mo/v.safetensors $H/Comfy-Org/z_image_turbo/resolve/main/split_files/vae/ae.safetensors
+      - run: |
+          pip install -q pillow; B=claude/images-${{ matrix.part }}
+          git clone -q --depth 1 -b "$B" "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY.git" sortie 2>/dev/null || (git init -q sortie && git -C sortie remote add origin "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY.git")
+          git -C sortie config user.name "Agent Image"; git -C sortie config user.email "agents@makcisscapital.com"
+          BRANCHE=$B python3 -u scripts/modeles/images/creer.py ${{ matrix.part }} 6 330 sortie
