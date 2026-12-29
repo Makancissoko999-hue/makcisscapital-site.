@@ -851,7 +851,7 @@ async function vueCatalogue(mode) {
     poser([une, h('nav', {class: 'rayons-barre', 'aria-label': 'Catégories'}, h('a', {href: '#catalogue', 'aria-current': 'page'}, 'Tout'), pleins.map(r => h('a', {href: lienRayon(r)}, r.court)), h('a', {class: 'toutes', href: '#catalogue/rayons'}, 'Toutes les catégories')),
       ...pleins.map(r => { const l = M.tout.filter(x => x.place.rayon === r.cle); return h('section', {class: 'rayon-rangee'}, h('div', {class: 'rayon-rangee-tete'}, h('h2', {class: 'marche-titre'}, r.nom), h('a', {href: lienRayon(r)}, h('span', {}, 'Tout voir'), h('small', {}, String(l.length)))), h('div', {class: 'rayon-file'}, l.slice(0, 12).map(carteMarche))); }),
       M.boutiques.length ? h('div', {class: 'boutiques-partenaires'}, h('strong', {}, iconePro('boutique'), 'Boutiques partenaires'), h('span', {class: 'meta'}, 'Publicité'), h('div', {}, M.boutiques.map(x => h('button', {type: 'button', class: 'bouton bouton-petit', onclick: () => ouvrirPartenaire(x)}, x.titre, iconePro('fleche'))))) : null]);
-    if (neuve && window.MakAlaUne) window.MakAlaUne.poser(une, M.offres, c => '#catalogue/r-' + c);
+    if (neuve && window.MakAlaUne) window.MakAlaUne.textes().then(textes => window.MakAlaUne.poser(une, {textes, produits: M.offres, lien: x => '#offre/' + x.id}));
     if (M.tout.length < 24) exemplesMarche(corps, '', 24 - M.tout.length);
   }
   let minuterie; q.addEventListener('input', () => { clearTimeout(minuterie); minuterie = setTimeout(charger, 250); });
