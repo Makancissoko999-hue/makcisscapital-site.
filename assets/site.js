@@ -896,6 +896,13 @@ var codeCreateur = null; try { var qc = new URLSearchParams(location.search), cc
   if (vpF && window.supabase && window.MAKCISS_CONFIG) (function () {
     var LV = document.documentElement.lang, i = LV === 'es' ? 1 : LV === 'en' ? 2 : 0, t = function (a, b, c) { return [a, b, c][i]; }, G = ['fr', 'es', 'en'][i], sbV = sbPublic(), suivi = document.getElementById('video-suivi'), vente = document.getElementById('video-vente');
     document.querySelectorAll('[data-exemple]').forEach(function (v) { v.src = v.dataset.exemple + '-' + G + '.mp4'; v.poster = v.dataset.exemple + '-' + G + '.jpg'; v.addEventListener('play', function () { document.querySelectorAll('[data-exemple]').forEach(function (w) { if (w !== v) w.pause(); }); }); });
+    // Les créations que le fondateur a publiées s'ajoutent aux exemples
+    var zoneEx = document.querySelector('.vp-exemples');
+    if (zoneEx) sbV.rpc('atelier_publiques').then(function (r) { (r.data || []).slice(0, 6).forEach(function (c) {
+      if (!/^https:\/\/enwpmycfpbuavyvihiov\.supabase\.co\//.test(c.url)) return;
+      var f = document.createElement('figure'), m = document.createElement(c.genre === 'video' ? 'video' : 'img');
+      if (c.genre === 'video') { m.controls = true; m.playsInline = true; m.preload = 'none'; m.poster = c.apercu; } else { m.alt = c.titre; m.loading = 'lazy'; m.style.width = '100%'; }
+      m.src = c.url; f.appendChild(m); f.appendChild(el('figcaption', null, c.titre)); zoneEx.appendChild(f); }); }, function () {});
     document.querySelectorAll('[data-offre]').forEach(function (a) { a.addEventListener('click', function () { vpF.offre.value = a.dataset.offre; regler(); }); });
     var cases = [].slice.call(vpF.querySelectorAll('[name=lv]')), regler = function () { var trois = vpF.offre.value === 'trois'; cases.forEach(function (c) { if (trois) c.checked = true; c.disabled = trois; }); };
     cases.forEach(function (c) { c.checked = c.value === G; c.addEventListener('change', function () { if (c.checked && /^(une|cinq|mois)$/.test(vpF.offre.value)) cases.forEach(function (d) { d.checked = d === c; }); }); });

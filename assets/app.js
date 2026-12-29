@@ -6120,6 +6120,37 @@ function blocReseaux() {
   }
   charger(); return z;
 }
+// Créations du jour : l'agent du cloud prépare, le fondateur regarde et décide. Rien ne part sans son toucher.
+function blocAtelierCreations() {
+  const z = h('div', {class: 'carte pile'}, h('p', {class: 'meta'}, 'Chargement…')), GENRE = {video: 'Vidéo', affiche: 'Affiche', site: 'Site'}, ETAT = {approuvee: 'Envoi en cours', en_envoi: 'Envoi en cours', publiee: 'Publiée', refusee: 'Refusée', echec: 'Pas publiée'}, NOM = {facebook: 'Facebook', instagram: 'Instagram', general: 'Erreur', erreur: 'Erreur'};
+  const signer = async chemin => { const {data} = await sb.storage.from('atelier').createSignedUrl(chemin, 3600); return data ? data.signedUrl : null; };
+  const details = x => Object.entries(x.resultats || {}).map(([r, v]) => (NOM[r] || r) + ' : ' + (v && v.post ? 'en ligne' : v && v.erreur || v)).join(' · ');
+  async function aValider(x) {
+    const [u, a] = await Promise.all([signer(x.fichier), signer(x.apercu)]), texte = h('textarea', {rows: 7, maxlength: 2000, style: 'width:100%', 'aria-label': 'Texte de la publication'}, x.legende), m = h('div');
+    const cases = ['facebook', 'instagram'].map(r => h('input', {type: 'checkbox', value: r, checked: !(x.resultats && x.resultats[r] && x.resultats[r].post)}));
+    const dire = oui => async e => {
+      const reseaux = cases.filter(c => c.checked).map(c => c.value); if (oui && !reseaux.length) return m.replaceChildren(alerte('Choisissez Facebook, Instagram ou les deux.'));
+      if (!confirm(oui ? 'Publier « ' + x.titre + ' » sur ' + reseaux.map(r => NOM[r]).join(' et ') + ', et la montrer sur votre site ?' : 'Refuser « ' + x.titre + ' » ? Elle ne sera pas publiée.')) return;
+      const b = [...e.currentTarget.parentNode.children]; b.forEach(y => { y.disabled = true; });
+      const {error} = await sb.rpc('atelier_decider', {p_id: x.id, p_oui: oui, p_legende: texte.value, p_reseaux: reseaux.length ? reseaux : ['facebook', 'instagram']}); if (error) { b.forEach(y => { y.disabled = false; }); return m.replaceChildren(alerte(erreurLisible(error))); }
+      toast(oui ? 'C’est parti. Résultat dans une à deux minutes.' : 'Refusée'); charger(); if (oui) setTimeout(charger, 90000);
+    };
+    return h('div', {class: 'pile'}, h('strong', {}, x.titre), h('p', {class: 'meta'}, [GENRE[x.genre], x.commerce, x.prix_conseille ? 'à vendre ' + x.prix_conseille : null].filter(Boolean).join(', ')),
+      x.statut === 'echec' ? alerte(details(x) || 'Publication refusée') : null,
+      !u ? alerte('Le fichier ne s’ouvre pas. Rechargez la page.') : x.genre === 'video' ? h('video', {src: u, poster: a, controls: true, playsinline: true, preload: 'none', style: 'width:100%;max-width:320px;border-radius:12px'}) : h('img', {src: u, alt: x.titre, loading: 'lazy', style: 'width:100%;max-width:320px;height:auto;border-radius:12px'}),
+      x.note ? h('p', {class: 'aide'}, x.note) : null, h('label', {}, 'Texte de la publication', texte), h('div', {class: 'actions'}, cases.map(c => h('label', {}, c, ' ' + NOM[c.value]))), m,
+      h('div', {class: 'actions'}, h('button', {type: 'button', class: 'bouton bouton-plein', onclick: dire(true)}, iconePro('ok'), 'Publier'), h('button', {type: 'button', class: 'bouton', onclick: dire(false)}, 'Refuser')));
+  }
+  async function charger() {
+    const {data: d, error} = await sb.rpc('atelier_fondateur'); if (error) return z.replaceChildren(alerte(erreurLisible(error)));
+    const l = d || [], attente = l.filter(x => ['en_attente', 'echec'].includes(x.statut)), reste = l.filter(x => !attente.includes(x));
+    z.replaceChildren(...[h('div', {class: 'bloc-tete'}, h('strong', {}, iconePro('film'), ' Créations du jour'), h('span', {class: 'pastille-resume'}, attente.length + ' à valider')),
+      h('p', {class: 'aide'}, 'Chaque matin, l’agent prépare une création à montrer aux clients. Elle est publiée seulement si vous touchez Publier.'),
+      ...(attente.length ? await Promise.all(attente.map(aValider)) : [h('p', {class: 'meta'}, 'Rien à valider pour l’instant.')]),
+      reste.length ? h('details', {}, h('summary', {}, 'Déjà décidées'), ...reste.map(x => h('div', {class: 'entreprise-agent'}, h('strong', {}, x.titre), h('span', {}, ETAT[x.statut] || x.statut), h('span', {class: 'meta'}, details(x))))) : null].filter(Boolean));
+  }
+  charger(); return z;
+}
 // Réservations, publicités du jour, catalogue pour les plateformes, et ce que chaque canal rapporte
 const CANAUX = {whatsapp: ['bulle', 'WhatsApp'], facebook: ['pouce', 'Facebook'], instagram: ['photo', 'Instagram'], tiktok: ['musique', 'TikTok'], telegram: ['partage', 'Telegram'], annonces: ['liste', 'Petites annonces'], google: ['loupe', 'Google'], pinterest: ['image', 'Pinterest'], site: ['globe', 'Site direct']};
 function blocVentes() {
@@ -7532,7 +7563,7 @@ async function vuePrive(cible) {
     ...section('Surveillance des membres', 'alerte', () => blocSurveillance()),
     ...section('École des agents', 'agents', () => blocEcole()),
     ...section('Alertes des agents', 'alerte', alertes),
-    ...section('Mes réseaux : Facebook et Instagram', 'argent', () => blocReseaux()),
+    ...section('Mes réseaux : Facebook et Instagram', 'argent', () => h('div', {class: 'pile'}, blocAtelierCreations(), blocReseaux())),
     ...section('Ventes et publicités', 'argent', () => blocVentes()),
     ...section('Ma vitrine TikTok sur le site', 'argent', () => blocVitrineTikTok()),
     ...section('Produits CJ (vente sans stock)', 'argent', () => blocCJ()),
