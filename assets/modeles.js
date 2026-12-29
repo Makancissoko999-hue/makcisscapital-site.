@@ -47,7 +47,7 @@
   var DU_METIER = {coiffure: 'douce', barbier: 'forte', beaute: 'douce', restaurant: 'douce', pizzeria: 'ronde', burger: 'forte', cafe: 'ronde', boulangerie: 'douce', epicerie: 'ronde', vetements: 'large', chaussures: 'forte', bijoux: 'douce', fleurs: 'douce', garage: 'nette', telephones: 'nette', renovation: 'nette', plombier: 'nette', menuiserie: 'ronde', menage: 'ronde', sport: 'forte', immobilier: 'large', jardin: 'ronde', animaux: 'ronde', deco: 'large'};
   var ANGLES = ['vedette', 'question', 'conseil', 'sourire', 'nouveau', 'rendezvous', 'cadeau', 'geste', 'aujourdhui', 'ambiance'];
   function css() { if (document.getElementById('mo-css')) return; var s = document.createElement('style'); s.id = 'mo-css'; s.textContent = CSS.replace(/B\//g, base + 'assets/polices/'); document.head.appendChild(s); }
-  function e(c, t, tag) { var x = document.createElement(tag || 'div'); if (c) x.className = c; if (t != null) x.textContent = String(t).replace(/ ([?!:;»€])/g, '\u00a0$1').replace(/« /g, '«\u00a0'); return x; }
+  function e(c, t, tag) { var x = document.createElement(tag || 'div'); if (c) x.className = c; if (t != null) x.textContent = String(t).replace(/ ([?!:;»€])/g, '\u00a0$1').replace(/« /g, '«\u00a0').replace(/([^\s\d])-(?=\S)/g, '$1-\u2060'); return x; }
   function mettre(p) { for (var i = 1; i < arguments.length; i++) if (arguments[i]) p.appendChild(arguments[i]); return p; }
   function photo(d, c) { var z = e('ph' + (c ? ' ' + c : '')), i = new Image(); i.alt = ''; i.decoding = 'async'; i.src = d.photo; if (d.x != null) i.style.objectPosition = d.x + '% ' + d.y + '%'; z.appendChild(i); return z; }
   // Le texte prend la plus grande taille qui tient dans sa boîte, sans couper un mot
