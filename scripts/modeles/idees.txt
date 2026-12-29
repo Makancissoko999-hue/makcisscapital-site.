@@ -57,7 +57,7 @@ pizza oven fire ; 9 € ; Deux minutes, tout le feu / Cuisson au feu de bois ; D
 pizza dark ; 9 € ; Rien de prévu ce soir ? / Pizza du soir ; ¿Nada previsto esta noche? / Pizza de noche ; No plans tonight? / Evening pizza
 italian restaurant ; 9 € ; Un coin d’Italie près de chez vous / Pizza et boisson ; Un rincón de Italia cerca de ti / Pizza y bebida ; A corner of Italy near you / Pizza and drink
 = burger ; Burger et snack ; Hamburguesería ; Burger bar ; Burger Doce
-burger ; 8 € ; Prenez-le à deux mains / Burger maison ; Cógela con las dos manos / Hamburguesa casera ; Grab it with both hands / House burger
+burger ; 8 € ; Prenez-le à deux mains / Burger maison ; Con las dos manos / Hamburguesa casera ; Grab it with both hands / House burger
 burger fries ; 10 € ; Avec ou sans partager les frites ? / Menu burger ; ¿Compartes las patatas o no? / Menú hamburguesa ; Sharing the fries or not? / Burger meal
 burger bun bread ; 8 € ; Un bon burger commence par le pain / Burger maison ; Una buena hamburguesa empieza por el pan / Hamburguesa casera ; A good burger starts with the bun / House burger
 burger bite eating ; 8 € ; Serviettes offertes. Vous en aurez besoin / Burger double ; Servilletas gratis. Harán falta / Doble hamburguesa ; Free napkins. You'll need them / Double burger
