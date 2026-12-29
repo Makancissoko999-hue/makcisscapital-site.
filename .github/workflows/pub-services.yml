@@ -28,6 +28,6 @@ jobs:
       - run: |
           git config user.name "Agents MAKCISS"; git config user.email "agents@makcisscapital.com"
           if [ "$GITHUB_REF" = "refs/heads/main" ]; then
-            git pull -q --rebase --autostash; python scripts/video_pro/services/mettre_a_lantenne.py "$CREDIT"; git add tv/ia/maison-services-* data/videos-ia.json; git commit -qm "Publicité de nos services à l'antenne"
+            git pull -q --rebase --autostash; python scripts/video_pro/services/mettre_a_lantenne.py "$CREDIT"; python scripts/alleger.py videos; git add tv/ia/maison-services-* data/videos-ia.json; git commit -qm "Publicité de nos services à l'antenne"
             for i in 1 2 3; do git push && exit 0; git pull -q --rebase; sleep 5; done; exit 1
           else git checkout -q --orphan essai; git rm -rfq --cached .; git add -f tv/ia/maison-services-v1-*; git commit -qm "Essai de la publicité des services"; git push -f origin HEAD:refs/heads/claude/essai-pub-services; fi

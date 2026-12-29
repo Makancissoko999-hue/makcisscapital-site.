@@ -1,0 +1,39 @@
+name: Essai de la publicité des produits
+on:
+  push:
+    branches: [claude/essai-produits]
+permissions: {contents: write}
+jobs:
+  essai:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - uses: actions/cache@v4
+        id: voix
+        with: {path: voix-modele, key: kokoro-v1-int8}
+      - run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg tesseract-ocr tesseract-ocr-fra tesseract-ocr-spa > /dev/null
+          pip install -q pillow numpy soundfile opencv-python-headless fonttools brotli pytesseract kokoro-onnx==0.6.1
+          [ "${{ steps.voix.outputs.cache-hit }}" = "true" ] || { mkdir -p voix-modele; for f in kokoro-v1.0.int8.onnx voices-v1.0.bin; do curl -fsSL --retry 4 -o voix-modele/$f https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/$f; done; }
+      - env: {VOIX_DIR: voix-modele, PYTHONUNBUFFERED: "1"}
+        run: |
+          mkdir essai; python - <<'P'
+          import sys, time; sys.path.insert(0, "scripts")
+          from pathlib import Path
+          import usine_videos as U
+          src = U.lire_sb("produits_partenaires?select=id,titre,description,image,prix,devise,lien,categorie,partenaire_nom,rayon,titre_fr,titre_en,titre_es&statut=eq.publie&limit=400")
+          U.chercher_musique()
+          for mot, g in (("Concentré", "fr"), ("eSIM Mali", "fr"), ("IMPRESS", "es"), ("Caramel", "fr")):
+              p = [x for x in src if mot.lower() in " ".join(str(x.get(k)) for k in ("titre", "titre_fr", "titre_en")).lower()][:1]
+              for s in [s for s in U.affilies(set(), p) if s["langue"] == g]:
+                  U.choisir_musique(s); t = time.time(); n = Path("essai") / f"{mot.split()[-1]}-{g}"
+                  d = U.monter_produit(s, f"{n}.mp4", f"{n}.m4a", f"{n}.jpg")
+                  try: r = U.controler(s, f"{n}.mp4", f"{n}.jpg")
+                  except Exception as e: r = repr(e)
+                  print(s["titre"], d, "s | contrôles", r, "| temps", round(time.time() - t), "|", [x["texte"] for x in s["scenes"]])
+          P
+          ls -la essai; git config user.name "Agents MAKCISS"; git config user.email agents@makcisscapital.com
+          git checkout -q --orphan resultat; git rm -rfq --cached .; git add -f essai; git commit -qm "Essai de la publicité des produits"; git push -qf origin HEAD:refs/heads/claude/essai-produits-resultat

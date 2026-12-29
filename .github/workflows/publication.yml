@@ -1,0 +1,35 @@
+name: Contrôle de la mise en ligne
+
+# Vérifie que makcisscapital.com montre la dernière version. Si non : ce contrôle passe au rouge et GitHub prévient par e-mail.
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "37 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publication
+  cancel-in-progress: true
+
+jobs:
+  controler:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Poids du site
+        run: python3 scripts/alleger.py poids
+      - name: Le domaine montre-t-il la dernière version ?
+        run: |
+          signature() { grep -oE 'assets/min/[a-z]+\.[a-z0-9]+\.(js|css)' | sort -u; }
+          attendu=$(signature < app.html)
+          for i in $(seq 1 35); do
+            vu=$(curl -fsSL "https://makcisscapital.com/app.html?controle=$RANDOM$i" | signature || true)
+            [ "$vu" = "$attendu" ] && { echo "makcisscapital.com est à jour."; exit 0; }
+            sleep 60
+          done
+          echo "::error::makcisscapital.com montre encore une ancienne version."; echo "Attendu : $attendu"; echo "Vu : $vu"; exit 1

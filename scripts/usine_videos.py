@@ -44,10 +44,10 @@ LOGO = RACINE / "assets" / "icone-512.png"
 VOIX_DIR = Path(os.environ.get("VOIX_DIR", "/tmp/voix"))
 L, H, FPS = 1080, 1920, 30
 MAX_PAR_PASSAGE = 60
-# Décision du fondateur (27/12) : on publie d'abord ce qui existe. Au plus 3 vidéos de produits par jour (un produit, trois langues),
-# seulement pour un produit nouveau ou un prix changé. Le journal sort une fois par semaine, le lundi.
-PRODUITS_PAR_JOUR, JOUR_DU_JOURNAL = 3, 0
-MODELE = 11                                                                   # changer ce numéro refait toutes les vidéos de produits
+# Décision du fondateur (27/12) : on publie d'abord ce qui existe. Au plus 9 vidéos de produits par jour (trois produits, trois langues) :
+# d'abord les produits nouveaux ou au prix changé, puis les anciennes vidéos simples, remplacées peu à peu par le modèle professionnel (décision du 29/12). Le journal sort une fois par semaine, le lundi.
+PRODUITS_PAR_JOUR, JOUR_DU_JOURNAL = 9, 0
+MODELE = 12                                                                   # 12 : le modèle professionnel, scripts/video_pro/produits. Les vidéos d'un ancien numéro sont refaites, quelques-unes par jour
 DUREE_PASSAGE = 30 * 60                                                     # on s'arrête avant la limite de GitHub : ce qui est monté est toujours enregistré
 # Qualité : une photo n'est jamais agrandie plus de 1,4 fois, et une photo trop petite n'est pas filmée
 PHOTO_MINI, AGRANDIR_MAX = 500, 1.4
@@ -639,6 +639,12 @@ def monter_pub(s, video, audio, poster):
         shutil.rmtree(tmp, ignore_errors=True)
 
 
+def monter_produit(s, video, audio, poster):
+    sys.path.insert(0, str(RACINE / "scripts" / "video_pro" / "produits"))
+    import pub_produit
+    return pub_produit.monter(s, video, audio, poster, MUSIQUE, CREDIT)
+
+
 def telecharger_image(url):
     return Image.open(io.BytesIO(lire(url, timeout=60))).convert("RGB")
 
@@ -892,7 +898,7 @@ def affilies(deja, src):
                             "titre": titre[:60], "etiquette": {"fr": "Publicité", "es": "Publicidad", "en": "Ad"}[g],
                             "appel": {"fr": "Voir l’offre", "es": "Ver la oferta", "en": "See the offer"}[g], "lien": lien,
                             "legende": legende, "hashtags": "#MAKCISSTV #MAKCISS",
-                            "scenes": sc[:7], "images": [carte_esim(im, titre, g) if esim else im], "prix": prix_ecrit, "partenaire": part, "ambiance": "douce" if cat == "Parfum" else "vive"})
+                            "scenes": sc[:7], "images": [carte_esim(im, titre, g) if esim else im], "prix": prix_ecrit, "partenaire": part, "categorie": cat, "ambiance": "douce" if cat == "Parfum" else "vive"})
             except Exception as ex:
                 print("affilié en échec", p.get("id"), g, repr(ex))
     return out
@@ -950,6 +956,15 @@ def main():
         except Exception as e:
             print("source en échec :", repr(e))
     index = [e for e in index if not any(i in e["id"] for i in TROP_PETITES)]   # leur ancienne vidéo, floue, s'en va aussi
+    # Il reste de la place aujourd'hui : les plus anciennes vidéos simples sont refaites. L'ancienne reste à l'antenne jusqu'à ce que la nouvelle soit réussie
+    place = reste - sum(s["type"] in ("produit", "affilie") for s in a_faire)
+    vieux = [e["id"] for e in sorted(index, key=lambda e: e.get("cree", "")) if e["type"] == "affilie" and (e.get("modele") or 0) < MODELE][:max(0, place)]
+    if vieux:
+        base = {i[:-3] for i in vieux}
+        try:
+            a_faire += [s for s in affilies(deja - set(vieux), [p for p in affilies_src if "affilie-" + cle_affilie(p) in base]) if s["id"] in vieux]
+        except Exception as e:
+            print("anciennes vidéos à refaire : échec :", repr(e))
     faits = 0
     pubs = [s for s in a_faire if s["type"] in ("produit", "affilie")]
     print(len(pubs), "vidéo(s) de produits en attente,", reste, "permise(s) aujourd’hui")
@@ -965,7 +980,7 @@ def main():
             choisir_musique(s)
             for essai in (1, 2):
                 try:
-                    duree = (monter_pub if s["type"] in ("produit", "affilie") else monter)(s, SORTIE / f"{nom}.mp4", SORTIE / f"{nom}.m4a", SORTIE / f"{nom}.jpg")
+                    duree = (monter_produit if s["type"] in ("produit", "affilie") else monter)(s, SORTIE / f"{nom}.mp4", SORTIE / f"{nom}.m4a", SORTIE / f"{nom}.jpg")
                     points = controler(s, SORTIE / f"{nom}.mp4", SORTIE / f"{nom}.jpg")
                     break
                 except Exception as e:
