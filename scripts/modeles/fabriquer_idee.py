@@ -64,7 +64,7 @@ def main(dos):
                     g = page(d, js, fmt); im = ImageOps.fit(Image.open(io.BytesIO(g.screenshot())).convert("RGB"), TAILLE[fmt][3], Image.LANCZOS); f = f"{len(sorties) + 1}.jpg.fini"; im.save(dos / f, "JPEG", quality=94, dpi=(300, 300), subsampling=0); g.close(); sorties.append(dict(fichier=f, nom=N0[k] + suf))
                 continue
             import fabriquer as fb
-            credit = os.environ.get("CREDIT", ""); d["credit"] = (f"{MUS[lg]} : {credit}. " if credit else "") + IA[lg]; g = page(d, f"MakModeles.creer(d,'video','{niv}')", "video"); D = g.evaluate("R.duree"); S = g.evaluate("R.scenes||null"); de = {"fr": "à partir de", "es": "desde", "en": "from"}[lg]; pr = f"{d['service']}" + (f", {de} {d['prix']}" if d["prix"] else "")
+            credit = os.environ.get("CREDIT", ""); d["credit"] = (f"{MUS[lg]} : {credit}. " if credit else "") + IA[lg]; g = page(d, f"MakModeles.creer(d,'video','{niv}')", "video"); D = g.evaluate("R.duree"); S = g.evaluate("R.scenes||null"); de = {"fr": "à partir de", "es": "desde", "en": "from"}[lg]; pr = f"{d['service']}" + (f", {de} {d['prix']}" if re.match(r"\s*\d", d["prix"] or "") else "")
             if S:
                 dits = [x["dit"] for x in S]; dits[-1] = d["nom"]; dits = [re.sub(r"[?!.]?$", lambda z: z[0] or ".", x, count=1) for x in dits]; k = next((n for n, x in enumerate(S) if n and x["dit"] == S[-3 if niv == "max" else -2]["dit"]), 1); dits[k] = pr + "."; T = [x["t"] + (.7 if not n else .45) for n, x in enumerate(S)]
             else: dits = [d["accroche"] + ("" if d["accroche"][-1] in "?!." else "."), pr + ".", d["nom"] + "."]; T = [.7, 0, 0]

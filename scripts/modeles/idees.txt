@@ -82,7 +82,7 @@ cafe interior window ; 2 € ; La table près de la fenêtre / Café crème ; La
 bread loaf ; 3 € ; Écoutez la croûte / Pain de campagne ; Escucha la corteza / Pan de pueblo ; Listen to the crust / Country loaf
 croissant ; 1,50 € ; Un seul croissant ? Vraiment ? / Croissant au beurre ; ¿Solo un cruasán? ¿En serio? / Cruasán de mantequilla ; Just one croissant? Really? / Butter croissant
 bread flour dough hands ; 3 € ; Le temps, notre ingrédient secret / Pain au levain ; El tiempo, nuestro ingrediente secreto / Pan de masa madre ; Time, our secret ingredient / Sourdough
-donut ; 2 € ; Le trou est sans calories / Beignet ; El agujero no tiene calorías / Dónut ; The hole has no calories / Doughnut
+chocolate ring cake ; 12 € ; Le trou est sans calories / Couronne au chocolat ; El agujero no tiene calorías / Rosca de chocolate ; The hole has no calories / Chocolate ring cake
 berry tart ; 4 € ; La saison des fruits commence / Tarte aux fruits ; Empieza la temporada de fruta / Tarta de frutas ; Fruit season is here / Fruit tart
 birthday cake ; 28 € ; Commandez, soufflez, partagez / Gâteau sur commande ; Encarga, sopla, comparte / Tarta por encargo ; Order, blow, share / Cake to order
 cake celebration ; 28 € ; Une année de plus, une part de plus / Gâteau d’anniversaire ; Un año más, un trozo más / Tarta de cumpleaños ; One year older, one more slice / Birthday cake
