@@ -35,7 +35,7 @@
 
   function carte(o, app) {
     var c = el('article', 'tv-carte tv-carte-image tv-' + o.genre);
-    c.dataset.genre = o.genre;
+    c.dataset.genre = o.genre; if (o.texteBas) c.classList.add('tv-entiere');
     c.dataset.pays = o.pays_code || 'MONDE'; c.dataset.cle = o.cle || o.titre;
     if (o.voix) c.dataset.voix = new URL(o.voix, location.href).href;
     c.dataset.lire = [o.titre, o.texte, o.lignes ? o.lignes.map(function (l) { return l.join(' '); }).join('. ') : ''].filter(Boolean).join('. ');
@@ -70,7 +70,8 @@
       partager(o.titre, lienPartage);
     });
     act.appendChild(part);
-    if (o.video && o.lien) { var va = el('a', 'tv-bouton tv-bouton-ico tv-voir'); va.href = o.lien; va.innerHTML = ico('voir') + '<span class="tv-libelle"></span>'; va.lastChild.textContent = 'Voir'; va.setAttribute('aria-label', o.bouton || 'Voir'); act.appendChild(va); }
+    if (!app) info.insertBefore(el('strong', 'tv-nom', 'MAKCISS CAPITAL'), info.firstChild);
+    if (app && o.video && o.lien) { var va = el('a', 'tv-bouton tv-bouton-ico tv-voir'); va.href = o.lien; va.innerHTML = ico('voir') + '<span class="tv-libelle"></span>'; va.lastChild.textContent = 'Voir'; va.setAttribute('aria-label', o.bouton || 'Voir'); act.appendChild(va); }
     if (!app) { var ins = el('a', 'tv-bouton tv-bouton-ico tv-inscrire'); ins.href = 'app.html#inscription'; ins.innerHTML = ico('inscrire') + '<span class="tv-libelle">S’inscrire</span>'; ins.setAttribute('aria-label', 'Inscription gratuite'); act.appendChild(ins); }
     c.appendChild(act);
     return c;
@@ -99,7 +100,7 @@
     return liste(sb).then(function (fil) {
       return fil.map(function (e) {
         var lien = app && e.produit_id ? '#produit/' + e.produit_id : app && /^app\.html/.test(e.lien) ? '#catalogue' : e.lien;
-        var k = carte({genre: e.type, cle: e.id, titre: e.titre, texte: e.legende + (e.musique ? '\n🎵 ' + e.musique : ''), video: e.video, voix: e.voix, photo: e.image, lien: lien, bouton: e.appel}, app); k.dataset.genre = e.type; return k;
+        var k = carte({genre: e.type, texteBas: e.type === 'journal' && !(e.modele >= 11), cle: e.id, titre: e.titre, texte: e.legende + (e.musique ? '\n🎵 ' + e.musique : ''), video: e.video, voix: e.voix, photo: e.image, lien: lien, bouton: e.appel}, app); k.dataset.genre = e.type; return k;
       });
     }).catch(function () { return []; });
   }
