@@ -1437,7 +1437,7 @@ a.tv-option{text-decoration:none;padding:0 6px;box-sizing:border-box}.mo-resulta
      --mots : la part de la vidéo qui porte des mots ; elle finit au-dessus de notre nom et de notre bouton */
   .tv-flux.plein .tv-robot{--mots:.735;--haute:min(177.8vw,(100% - var(--tv-haut) - 126px)/var(--mots))}
   .tv-flux.plein .tv-robot .tv-image video{inset:var(--tv-haut) auto auto 50%;transform:translateX(-50%);width:auto;max-width:none;height:var(--haute);aspect-ratio:9/16;object-fit:cover;-webkit-mask-image:linear-gradient(90deg,transparent,#000 26px,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(90deg,transparent,#000 26px,#000 calc(100% - 26px),transparent)}
-  .tv-flux.plein .tv-pro{--mots:.86}.tv-flux.plein .tv-entiere{--mots:.95}
+  .tv-flux.plein .tv-pro{--mots:.76}.tv-flux.plein .tv-entiere{--mots:.95}
   /* Les côtés : la même image, étirée jusqu'aux bords et fondue avec la vidéo. On ne voit pas de cadre */
   .tv-flux.plein .tv-robot .tv-voile{inset:var(--tv-haut) -12px auto;height:var(--haute);background-size:0 0;filter:blur(2.5px)}.tv-flux.plein .tv-robot .tv-voile::before,.tv-flux.plein .tv-robot .tv-voile::after{content:'';position:absolute;inset:0 50% 0 0;background:inherit;background-size:2500% 100%;background-position:0 0}.tv-flux.plein .tv-robot .tv-voile::after{inset:0 0 0 50%;background-position:100% 0}
   .tv-flux.plein .tv-robot .tv-image::after{background:linear-gradient(transparent calc(100% - 150px),rgba(6,9,25,.9) calc(100% - 104px))}
