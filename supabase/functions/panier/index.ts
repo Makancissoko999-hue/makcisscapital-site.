@@ -24,7 +24,7 @@ Deno.serve(async (req) => {
   try {
     const { data: brut } = await sb.rpc("diffuseur_secret", { p_nom: "buffer" }); if (!brut) return Response.json({ attente: "clé Buffer absente" });
     const cle = JSON.parse(brut).cle;
-    const { data: p, error } = await sb.rpc("panier_suivant"); if (error) throw new Error(error.message); if (!p) return Response.json({ attente: "rien à préparer" });
+    const { data: p, error } = await sb.rpc("panier_suivant"); if (error) throw new Error(error.message); if (!p) { await etat("ok", "Rien à préparer : aucun produit de la vitrine TikTok prêt pour le moment"); return Response.json({ attente: "rien à préparer" }); } // sans ce passage noté, l’écran affichait « Problème »
     // Sans traduction (quota épuisé), jamais de titre français dans une annonce espagnole
     let titre = "";
     try { const r = await fetch("https://makcisscapital-site.makancissoko999.workers.dev/api/traduire-lot", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ secret: s.valeur, langue: "es", textes: [p.titre] }), signal: AbortSignal.timeout(20000) }); titre = (await r.json()).traductions?.[0] ?? ""; } catch { /* phrase générale */ }
