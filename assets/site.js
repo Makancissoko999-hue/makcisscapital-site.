@@ -903,6 +903,9 @@ var codeCreateur = null; try { var qc = new URLSearchParams(location.search), cc
       var f = document.createElement('figure'), m = document.createElement(c.genre === 'video' ? 'video' : 'img');
       if (c.genre === 'video') { m.controls = true; m.playsInline = true; m.preload = 'none'; m.poster = c.apercu; } else { m.alt = c.titre; m.loading = 'lazy'; m.style.width = '100%'; }
       m.src = c.url; f.appendChild(m); f.appendChild(el('figcaption', null, c.titre)); zoneEx.appendChild(f); }); }, function () {});
+    // Les sites créés par les agents et publiés par le fondateur
+    var sitesL = document.getElementById('sites-liste');
+    if (sitesL) fetch('data/sites.json').then(function (r) { return r.ok ? r.json() : []; }).then(function (l) { l.slice(0, 9).forEach(function (x) { if (!/^[\d-]+$/.test(x.cle)) return; var a = el('a'), im = el('img'); a.href = 'sites/' + x.cle + '/' + (G === 'es' ? 'index' : 'fr') + '.html'; im.src = 'sites/' + x.cle + '/vue.jpg'; im.alt = ''; im.loading = 'lazy'; im.width = 1200; im.height = 750; a.appendChild(im); a.appendChild(el('strong', null, x.nom)); sitesL.appendChild(a); }); if (sitesL.children.length) document.getElementById('sites').hidden = false; }, function () {});
     document.querySelectorAll('[data-offre]').forEach(function (a) { a.addEventListener('click', function () { vpF.offre.value = a.dataset.offre; regler(); }); });
     var cases = [].slice.call(vpF.querySelectorAll('[name=lv]')), regler = function () { var trois = vpF.offre.value === 'trois'; cases.forEach(function (c) { if (trois) c.checked = true; c.disabled = trois; }); };
     cases.forEach(function (c) { c.checked = c.value === G; c.addEventListener('change', function () { if (c.checked && /^(une|cinq|mois)$/.test(vpF.offre.value)) cases.forEach(function (d) { d.checked = d === c; }); }); });

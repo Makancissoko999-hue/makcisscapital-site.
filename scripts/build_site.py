@@ -825,8 +825,8 @@ f"""<div id="video-suivi" hidden></div><div id="video-vente">
     <p id="video-message" role="alert"></p>
     <p class="source">Gratuit et sans engagement. <a href="confidentialite.html">Confidentialité</a></p>
   </form></div></section>
-<section class="section" id="sites"><div class="contenu"><h2>Un site complet pour votre commerce</h2><p>Carte, horaires, réservation, calcul du prix : essayez ces deux exemples. Les commerces sont imaginaires.</p>
-  <div class="vp-sites"><a href="sites/restaurant/index.html"><img src="sites/restaurant/vue.jpg" alt="Site d’un restaurant de riz" width="1200" height="722" loading="lazy"><strong>Restaurant</strong></a><a href="sites/menage/index.html"><img src="sites/menage/vue.jpg" alt="Site d’un service de ménage" width="1200" height="722" loading="lazy"><strong>Service à domicile</strong></a></div>
+<section class="section" id="sites" hidden><div class="contenu"><h2>Un site complet pour votre commerce</h2><p>Ouvrez ces exemples et essayez-les. Les commerces sont imaginaires.</p>
+  <div class="vp-sites" id="sites-liste"></div>
   <div class="boutons"><a class="bouton bouton-plein" href="contact.html">Demander un devis pour mon site</a></div></div></section>
 <section class="section section-claire"><div class="contenu etroit"><h2>Nous sommes aussi sur Fiverr</h2><p>Affiches, vidéos et sites pour les commerces. Une commande passée sur Fiverr se suit et se paie sur Fiverr.</p><div class="boutons"><a class="bouton bouton-ligne-sombre" href="https://www.fiverr.com/mak609" target="_blank" rel="noopener">Voir notre profil Fiverr</a></div></div></section></div>""")
 

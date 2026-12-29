@@ -1,6 +1,6 @@
 """Fabrique un site complet pour un commerce : une fiche (JSON) + ses photos -> un dossier prêt à mettre en ligne.
 
-Usage : python fabriquer_site.py FICHE.json SORTIE        Modèles : « restaurant » et « service ».
+Usage : python fabriquer_site.py FICHE.json SORTIE        Modèles : « restaurant », « service » et « vitrine » (tous les métiers).
 Une page par langue (la première est index.html). Aucun suivi, aucun cookie, aucun fichier d'un autre site.
 La fiche contient seulement ce que le client a dit : ce programme n'invente ni avis, ni prix, ni chiffre.
 « exemple »: true ajoute un bandeau qui dit que le commerce est imaginaire, et n'envoie aucun message.
@@ -120,6 +120,46 @@ var texte=function(n){return f.querySelector('[name='+n+']:checked').nextSibling
     return page(f, g, t["title"], t["accroche"], css, corps, js, dict(langue=g, fuseau=f["fuseau"], horaires=f["horaires"], ouvert=m["ouvert"], ferme=m["ferme"], tout=m["tout"], salir=m["salir"], tarif=f["tarif"], manque=m["manque"], demo_msg=m["demo_msg"], modele=m["dem"], whatsapp=None if f.get("exemple") else f["whatsapp"]))
 
 
+# ---------- Vitrine : tous les métiers. Trois mises en page, des couleurs et des lettres choisies pour le métier. ----------
+PALETTES = {  # fond, encre, plein (grande surface), sur le plein, accent (boutons), sur l'accent
+ "encre": ("#FFFFFF", "#16202B", "#16324A", "#F2F6F9", "#D9482B", "#FFFFFF"), "pin": ("#FFFFFF", "#15291F", "#1F4A37", "#F1F6F3", "#E7B93C", "#1D1705"), "brique": ("#FFFFFF", "#2A1714", "#7A2B20", "#FDF3F0", "#1F3B52", "#FFFFFF"),
+ "acier": ("#F4F6F7", "#14191D", "#23303A", "#F1F4F6", "#F2B705", "#1C1603"), "prune": ("#FFFFFF", "#26162A", "#4B2450", "#F8F1F9", "#EE8F7B", "#2A0F0A"), "mer": ("#F3F8F9", "#0D2A30", "#0F5663", "#EFF8F9", "#F06C3B", "#210C03")}
+LETTRES = {"douce": ("gloock-latin-400-normal.woff2", "figtree-latin-wght-normal.woff2", 400, "-.01em"), "franche": ("schibsted-grotesk-latin-wght-normal.woff2", "schibsted-grotesk-latin-wght-normal.woff2", 850, "-.04em"), "ronde": ("figtree-latin-wght-normal.woff2", "figtree-latin-wght-normal.woff2", 850, "-.035em")}
+MV = {"es": dict(services="Servicios y precios", demander="Pedir cita", quoi="Qué necesitas", msg="Hola, soy {nom}. Necesito: {quoi}. Me viene bien el {jour}."), "fr": dict(services="Services et prix", demander="Demander un rendez-vous", quoi="Votre besoin", msg="Bonjour, je suis {nom}. J’ai besoin de : {quoi}. Le {jour} me convient."), "en": dict(services="Services and prices", demander="Ask for an appointment", quoi="What you need", msg="Hello, I am {nom}. I need: {quoi}. {jour} works for me.")}
+
+
+def vitrine(f, g, so):
+    t, m = f["textes"][g], {**M[g], **MV[g]}; fond, encre, plein, surplein, accent, suraccent = PALETTES[f["palette"]]; _, _, gras, serre = LETTRES[f["lettres"]]; mise = f["mise"]
+    css = f"""@font-face{{font-family:Titre;src:url(titre.woff2);font-weight:300 900;font-display:swap}}@font-face{{font-family:Texte;src:url(texte.woff2);font-weight:300 900;font-display:swap}}:root{{--f:{fond};--e:{encre};--p:{plein};--sp:{surplein};--a:{accent};--sa:{suraccent};--b:clamp(1.2rem,5vw,4.5rem)}}h1,h2{{font-family:Titre;font-weight:{gras};letter-spacing:{serre};line-height:1}}""" + """
+body{font-family:Texte,sans-serif;background:var(--f);color:var(--e)}h2{font-size:clamp(2.2rem,4.6vw,3.9rem)}h3{font-size:1.25rem;font-weight:700;line-height:1.25}:focus-visible{outline:3px solid var(--a);outline-offset:3px}.demo{background:var(--e);color:#fff}
+.haut{display:flex;flex-wrap:wrap;gap:.4rem 1.8rem;align-items:center;padding:1.1rem var(--b)}.haut strong{font-family:Titre;font-weight:""" + str(gras) + """;font-size:1.5rem;margin-right:auto}.haut a{text-decoration:none;padding:.45rem 0}.haut a:hover,.haut [aria-current]{text-decoration:underline;text-underline-offset:.35em}.langues{display:flex;gap:1rem}
+.bouton{display:inline-block;border:0;background:var(--a);color:var(--sa);font-weight:700;padding:.95rem 1.7rem;border-radius:.4rem;text-decoration:none;cursor:pointer}.bouton:hover{filter:brightness(1.08)}.agir{display:flex;flex-wrap:wrap;gap:.9rem 1.6rem;align-items:center;margin-top:2rem}.etat::before{content:"";display:inline-block;width:.6rem;height:.6rem;border-radius:50%;margin-right:.55rem;background:#D9533B}.etat[data-ouvert=oui]::before{background:#3FA864}
+.une h1{font-size:clamp(2.8rem,6vw,5.6rem)}.une p{font-size:1.25rem;max-width:36ch;margin-top:1.3rem}.une img{width:100%;height:100%;object-fit:cover}
+.cote{display:grid;grid-template-columns:1fr 1.05fr;min-height:min(44rem,82svh)}.cote .mot{padding:clamp(2rem,5vw,5rem) var(--b);align-self:center}.cote .vue{position:relative;min-height:22rem}.cote .vue img{position:absolute;inset:0}
+.large .mot{padding:clamp(1rem,3vw,2.6rem) var(--b) clamp(1.8rem,4vw,3.4rem);display:grid;grid-template-columns:1.5fr 1fr;gap:1rem 4rem;align-items:end}.large .vue{height:min(36rem,60svh)}
+.plein{background:var(--p);color:var(--sp);display:grid;grid-template-columns:1.1fr 1fr;align-items:center}.plein .mot{padding:clamp(2.6rem,5vw,5rem) var(--b)}.plein .vue{height:min(46rem,86svh);padding:clamp(1.2rem,5vw,4.5rem) var(--b) 0 0;margin-bottom:-5rem}
+.liste{padding:clamp(4rem,9vw,8rem) var(--b) clamp(3.4rem,7vw,6rem)}.liste ul{margin-top:clamp(1.6rem,4vw,3rem)}.liste li{display:grid;grid-template-columns:1fr 1.3fr 6rem;gap:.3rem 2.4rem;padding:1.3rem 0;border-top:1px solid color-mix(in srgb,var(--e) 26%,transparent)}.liste li:last-child{border-bottom:1px solid color-mix(in srgb,var(--e) 26%,transparent)}.liste .prix{text-align:right;font-weight:700;font-size:1.2rem;white-space:nowrap;font-variant-numeric:tabular-nums}.liste p{max-width:52ch}.note{margin-top:1.2rem}
+.maison{display:grid;grid-template-columns:1fr 1fr;background:var(--p);color:var(--sp)}.maison img{width:100%;height:clamp(22rem,44vw,40rem);object-fit:cover}.maison .t{padding:clamp(2.6rem,6vw,6rem) var(--b);align-self:center}.maison p{max-width:48ch;margin-top:1.1rem}
+.faq{padding:clamp(3.4rem,7vw,6rem) var(--b);display:grid;grid-template-columns:1fr 1.6fr;gap:1.6rem 5rem}.faq details{border-top:1px solid;padding:1.05rem 0}.faq summary{font-weight:700;font-size:1.15rem;cursor:pointer}.faq details p{margin-top:.6rem;max-width:58ch}
+.fin{display:grid;grid-template-columns:1fr 1fr;gap:clamp(2.4rem,6vw,6rem);padding:clamp(3.4rem,7vw,6rem) var(--b);background:color-mix(in srgb,var(--p) 9%,var(--f))}.heures{margin-top:1.6rem}.heures div{display:flex;justify-content:space-between;gap:1rem;padding:.5rem 0;border-bottom:1px solid color-mix(in srgb,var(--e) 20%,transparent)}.heures .auj{font-weight:750}.heures dt::first-letter{text-transform:uppercase}address{font-style:normal;display:grid;gap:.3rem;margin-top:1.4rem}
+.rdv form{display:grid;gap:1rem;margin-top:1.6rem}.rdv label{display:grid;gap:.3rem;font-weight:650}.rdv input,.rdv select{width:100%;min-width:0;padding:.8rem;border:1px solid var(--e);border-radius:.4rem;background:#fff;color:#111;font-weight:400}.rdv .bouton{justify-self:start}.rdv [data-reponse]{display:grid;gap:.3rem;background:#fff;color:#111;padding:.9rem;border-radius:.4rem}
+.bas{background:var(--e);color:#fff;padding:2.2rem var(--b) 3rem;display:flex;flex-wrap:wrap;gap:.5rem 2rem}
+@media(max-width:52rem){.haut nav{display:none}.cote,.large .mot,.plein,.maison,.faq,.fin{grid-template-columns:1fr}.cote .vue{min-height:56vw}.plein .vue{padding:0 var(--b);height:70vw;min-height:0;margin-bottom:-3rem}.plein .mot{padding-bottom:1.6rem}.liste li{grid-template-columns:1fr auto}.liste li p{grid-column:1/-1;grid-row:2}}"""
+    vue = f'<div class="vue"><img src="une.jpg" alt="{e(t["alt_une"])}"></div>'; bouts = f'<div class="agir"><a class="bouton" href="#rdv">{m["demander"]}</a><span class="etat" data-ouvert></span></div>'
+    mot = f'<div class="mot"><h1>{e(t["titre"])}</h1><div><p>{e(t["accroche"])}</p>{bouts}</div></div>'
+    corps = f"""<header class="haut"><strong>{e(f["nom"])}</strong><nav><a href="#services">{m["services"]}</a>&emsp;<a href="#venir">{m["venir"]}</a></nav><div class="langues">{langues(f, g)}</div></header>
+<main id="contenu"><section class="une {mise}">{mot}{vue}</section>
+<section class="liste" id="services"><h2>{m["services"]}</h2><ul>{"".join(f'<li><h3>{e(a)}</h3><p>{e(b)}</p><span class="prix">{e(c)}</span></li>' for a, b, c in t["services"])}</ul><p class="note">{e(t["note_prix"])}</p></section>
+<section class="maison"><img src="detail.jpg" alt="{e(t["alt_detail"])}" loading="lazy"><div class="t"><h2>{e(t["maison"][0])}</h2>{"".join(f"<p>{e(x)}</p>" for x in t["maison"][1:])}</div></section>
+<section class="faq"><h2>{m["questions"]}</h2><div>{"".join(f"<details><summary>{e(a)}</summary><p>{e(b)}</p></details>" for a, b in t["questions"])}</div></section>
+<section class="fin" id="venir"><div><h2>{m["venir"]}</h2><dl class="heures">{tableau_horaires(f, g)}</dl><address>{"".join(f"<span>{e(x)}</span>" for x in t["adresse"])}<a href="tel:{e(f["tel"].replace(" ", ""))}">{e(f["tel"])}</a></address></div>
+<div class="rdv" id="rdv"><h2>{m["demander"]}</h2><form novalidate><label>{m["nom"]}<input name="nom" autocomplete="name"></label><label>{m["quoi"]}<select name="quoi">{"".join(f"<option>{e(a)}</option>" for a, _, _ in t["services"])}</select></label><label>{m["jour"]}<input name="jour" type="date"></label><button class="bouton">{m["envoyer"]}</button><p data-reponse role="status" hidden></p></form></div></section></main>
+<footer class="bas"><strong>{e(f["nom"])}</strong><span>{e(t["adresse"][-1])}</span>{f'<span>{e(f["credit_photo"][g])}</span>' if f.get("credit_photo") else ""}</footer>"""
+    js = OUVERT + """var f=document.querySelector('.rdv form'),J=f.jour,iso=function(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')},d=new Date();J.min=iso(d);d.setDate(d.getDate()+1);while(!C.horaires[(d.getDay()+6)%7].length)d.setDate(d.getDate()+1);J.value=iso(d);
+envoyer(f,C.modele,function(){return{nom:f.nom.value,quoi:f.quoi.value,jour:J.value?new Date(J.value+'T12:00').toLocaleDateString(C.langue,{weekday:'long',day:'numeric',month:'long'}):''}});"""
+    return page(f, g, f["nom"] + ", " + t["metier"], t["accroche"], css, corps, js, dict(langue=g, fuseau=f["fuseau"], horaires=f["horaires"], ouvert=m["ouvert"], ferme=m["ferme"], manque=m["manque"], demo_msg=m["demo_msg"], modele=m["msg"], whatsapp=None if f.get("exemple") else f["whatsapp"]))
+
+
 def images(f, src, so):
     ouvre = lambda n: ImageOps.exif_transpose(Image.open(src / f["photos"][n]["fichier"])).convert("RGB")
     for n, p in f["photos"].items():
@@ -133,6 +173,6 @@ def images(f, src, so):
 if __name__ == "__main__":
     fiche, so = Path(sys.argv[1]).resolve(), Path(sys.argv[2]).resolve(); f = json.loads(fiche.read_text("utf8")); so.mkdir(parents=True, exist_ok=True)
     if not f.get("exemple") and not re.fullmatch(r"\d{8,15}", f.get("whatsapp") or ""): sys.exit("REFUSÉ : il manque le numéro WhatsApp du commerce")
-    images(f, fiche.parent, so); [shutil.copy(ICI / "polices" / v, so / k) for k, v in ({"titre.woff2": "gloock-latin-400-normal.woff2", "texte.woff2": "figtree-latin-wght-normal.woff2"} if f["modele"] == "restaurant" else {"texte.woff2": "schibsted-grotesk-latin-wght-normal.woff2"}).items()]
-    for n, g in enumerate(f["langues"]): (so / ("index.html" if n == 0 else g + ".html")).write_text({"restaurant": restaurant, "service": service}[f["modele"]](f, g, so), "utf8")
+    images(f, fiche.parent, so); [shutil.copy(ICI / "polices" / v, so / k) for k, v in ({"titre.woff2": LETTRES[f["lettres"]][0], "texte.woff2": LETTRES[f["lettres"]][1]} if f["modele"] == "vitrine" else {"titre.woff2": "gloock-latin-400-normal.woff2", "texte.woff2": "figtree-latin-wght-normal.woff2"} if f["modele"] == "restaurant" else {"texte.woff2": "schibsted-grotesk-latin-wght-normal.woff2"}).items()]
+    for n, g in enumerate(f["langues"]): (so / ("index.html" if n == 0 else g + ".html")).write_text({"restaurant": restaurant, "service": service, "vitrine": vitrine}[f["modele"]](f, g, so), "utf8")
     print("Site prêt :", so.name, "·", len(f["langues"]), "langue(s) ·", sum(x.stat().st_size for x in so.iterdir()) // 1024, "Ko")
