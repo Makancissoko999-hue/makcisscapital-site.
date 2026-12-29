@@ -32,4 +32,5 @@ jobs:
             [ "$vu" = "$attendu" ] && { echo "makcisscapital.com est à jour."; exit 0; }
             sleep 60
           done
+          echo "Si Vercel dit « rate limited » : trop de publications en 24 h, il reprendra seul."
           echo "::error::makcisscapital.com montre encore une ancienne version."; echo "Attendu : $attendu"; echo "Vu : $vu"; exit 1

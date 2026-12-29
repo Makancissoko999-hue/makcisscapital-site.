@@ -42,7 +42,7 @@ def main():
             if n.endswith(".mp4"):
                 compresser(RACINE / n)
                 print("allégée :", n)
-    poids = sum((RACINE / n).stat().st_size for n in set(git("ls-files", "-c", "-o", "--exclude-standard")) if (RACINE / n).is_file()) / 1e6
+    poids = sum((RACINE / n).stat().st_size for n in set(git("ls-files", "-c") + git("ls-files", "-o", "--exclude-standard", "--", "tv", "data", "assets")) if (RACINE / n).is_file()) / 1e6
     print(f"Poids du site : {poids:.0f} Mo (limite {LIMITE})")
     if poids > LIMITE:
         sys.exit("Trop lourd : l'hébergeur ne mettrait plus le site à jour. Rien n'est publié.")
