@@ -214,7 +214,7 @@ var codeCreateur = null; try { var qc = new URLSearchParams(location.search), cc
   }
   // Barre du visiteur : ce qu'il a choisi, et la porte pour continuer
   (function () {
-    if (membre() || !/^\/(index\.html|catalogue\.html|acheter\.html|produit\.html|services\.html|vu-en-video\.html|vu-sur-tiktok\.html|pa\/.+|p\/.+)?$/.test(location.pathname)) return;
+    if (membre() || !/^\/((index|catalogue|acheter|produit|services|vu-en-video|vu-sur-tiktok)(\.html)?|pa\/.+|p\/.+)?$/.test(location.pathname)) return;
     var b = el('aside', 'barre-visiteur'), t = el('p'), d = el('div'), n = el('a', 'bouton bouton-plein', 'Créer mon compte'), c = el('a', 'lien-fort', 'Se connecter'); b.setAttribute('aria-label', 'Compte'); n.href = '/app.html#inscription-client'; c.href = '/app.html';
     var dire = function () { var q = panierV().length; t.textContent = ''; if (q) { t.appendChild(el('strong', null, String(q))); t.appendChild(document.createTextNode(' ')); t.appendChild(el('span', null, q > 1 ? 'produits dans votre panier. Connectez-vous pour commander.' : 'produit dans votre panier. Connectez-vous pour commander.')); } else t.appendChild(el('span', null, 'Créez votre compte gratuit pour voir tout le marché et commander.')); };
     n.addEventListener('click', function () { if (panierV().length) retenir('/app.html#panier'); }); c.addEventListener('click', function () { if (panierV().length) retenir('/app.html#panier'); });
