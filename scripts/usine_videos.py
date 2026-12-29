@@ -94,6 +94,13 @@ def police(taille):
     return ImageFont.truetype(str(POLICE), taille)
 
 
+def lisible(texte):
+    """Vrai si la police sait écrire toutes les lettres : sinon elles sortiraient en carrés (grec, cyrillique)."""
+    f = police(40)
+    vide = bytes(f.getmask("\uffff"))
+    return all(c.isspace() or bytes(f.getmask(c)) != vide for c in texte)
+
+
 def couper(texte, f, largeur):
     # Les deux-points, le « ? » et le « € » restent collés au mot d'avant : jamais seuls en début de ligne
     mots, lignes, ligne = [m for m in re.sub(r"(\d) (G[oB]|ml|g)\b", "\\1\u00a0\\2", re.sub(r"\s+([:;?!€%])", "\u00a0\\1", texte)).split(" ") if m], [], ""
@@ -735,7 +742,7 @@ def journaux(deja):
                            "dit": f"Cette semaine, nos radars ont relevé {nb} achats publics en {s2}, dans {pays} pays." if fr else f"Esta semana, nuestros radares han encontrado {nb} compras públicas de {s2}, en {pays} países."})
         if fr:
             for pays, qui, quoi, fin in avis[:2]:
-                sc.append({"texte": quoi[0].upper() + quoi[1:], "sur": f"{pays} · {qui}"[:44], "genre": "plein", "image": ill("avis"), "source": "Avis officiel d’achat public",
+                sc.append({"texte": quoi[0].upper() + quoi[1:], "sur": (re.sub(r"( \S{1,3})+$", "", couper(f"{pays} · {qui}", police(42), L - 140)[0]).rstrip(" ,-·") if qui and lisible(qui) else pays), "genre": "plein", "image": ill("avis"), "source": "Avis officiel d’achat public",
                            "dit": f"{pays}. {qui} veut acheter : {quoi}." + (f" Réponse avant le {fin}." if fin else "")})
         usd, xof = t["USD"], t["XOF"]
         sc.append({"texte": f"1 € = {nombre(usd, g, 3)} $  ·  {nombre(xof, g, 0)} F CFA", "sur": "Les devises du jour" if fr else "Las divisas del día", "genre": "plein", "image": ill("change"), "source": ("Banque centrale européenne, " if fr else "Banco Central Europeo, ") + taux.get("date_bce", ""),
