@@ -41,9 +41,9 @@ async function ouvrir(b: O) {
   const jeton = uuid(b.jeton), essai = uuid(b.essai); if (!jeton && !essai) return dire({ erreur: "Demande incomplète" }, 400);
   const { data: p } = await sb.rpc("stripe_a_payer", { p_jeton: jeton, p_essai: essai }); if (!p) return dire({ erreur: "Le paiement par carte n’est pas ouvert pour cette réservation." }, 409);
   const c = await coffre(p.mode); if (!c?.wh) return dire({ erreur: "Le paiement par carte n’est pas encore prêt." }, 409);
-  const retour = essai ? SITE + "/app.html?carte=retour#prive/carte" : SITE + "/reservation.html?carte=retour#" + jeton;
+  const retour = essai ? SITE + "/app.html?carte=retour#prive/carte" : SITE + "/" + (p.page ?? "reservation.html") + "?carte=retour#" + jeton;
   try {
-    const s = await stripe(c.cle, "POST", "/checkout/sessions", { mode: "payment", client_reference_id: p.ref, "line_items[0][quantity]": "1", "line_items[0][price_data][currency]": p.devise.toLowerCase(), "line_items[0][price_data][unit_amount]": String(p.centimes), "line_items[0][price_data][product_data][name]": String(p.titre).slice(0, 200), success_url: retour, cancel_url: essai ? SITE + "/app.html#prive/carte" : SITE + "/reservation.html#" + jeton, expires_at: String(Math.floor(Date.now() / 600000) * 600 + 3600), ...(p.email ? { customer_email: p.email } : {}) }, p.ref + ":" + p.centimes + ":" + Math.floor(Date.now() / 600000));
+    const s = await stripe(c.cle, "POST", "/checkout/sessions", { mode: "payment", client_reference_id: p.ref, "line_items[0][quantity]": "1", "line_items[0][price_data][currency]": p.devise.toLowerCase(), "line_items[0][price_data][unit_amount]": String(p.centimes), "line_items[0][price_data][product_data][name]": String(p.titre).slice(0, 200), success_url: retour, cancel_url: essai ? SITE + "/app.html#prive/carte" : SITE + "/" + (p.page ?? "reservation.html") + "#" + jeton, expires_at: String(Math.floor(Date.now() / 600000) * 600 + 3600), ...(p.email ? { customer_email: p.email } : {}) }, p.ref + ":" + p.centimes + ":" + Math.floor(Date.now() / 600000));
     return /^https:\/\/checkout\.stripe\.com\//.test(s.url ?? "") ? dire({ url: s.url }) : dire({ erreur: "Réessayez dans un instant." }, 502);
   } catch (e) { console.error("ouvrir", (e as Error).message); return dire({ erreur: "La page de paiement ne s’ouvre pas. Réessayez dans un instant." }, 502); }
 }
