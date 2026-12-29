@@ -16,7 +16,7 @@ const charger = async (u, f) => { const r = await fetch(u, { signal: AbortSignal
 
 if (process.argv[2] === "prendre") {
   const { commande: c } = await porte({ action: "prendre" }); if (!c) { console.log("Aucune commande payée à fabriquer."); process.exit(0); }
-  fs.mkdirSync(DOS, { recursive: true }); fs.writeFileSync(S, JSON.stringify({ id: c.id, depot: c.depot, offre: c.offre })); sortie("travail=1"); sortie("offre=" + (c.offre === "affiche" ? "affiche" : "une")); const idee = /^[a-z]{3,20}-\d{2,6}$/.test(c.mots?.idee ?? ""); if (idee) sortie("idee=1");
+  fs.mkdirSync(DOS, { recursive: true }); fs.writeFileSync(S, JSON.stringify({ id: c.id, depot: c.depot, depots: c.depots, offre: c.offre, idee: !!c.mots?.idee })); sortie("travail=1"); sortie("offre=" + (c.offre === "affiche" ? "affiche" : "une")); const idee = /^[a-z]{3,20}-\d{2,6}$/.test(c.mots?.idee ?? ""); if (idee) sortie("idee=1");
   const photos = []; for (const [n, u] of c.photos.entries()) { photos.push(n + 1 + ".jpg"); await charger(u, path.join(DOS, n + 1 + ".jpg")); }
   fs.writeFileSync(path.join(DOS, "commande.json"), JSON.stringify({ ...c.mots, offre: c.offre, langue: c.langue, modele: c.modele, commerce: c.commerce, photos }));
   if (c.offre !== "affiche") for (let k = 0, LISTE = idee ? BEATS : MUSIQUES.map(([t, u, l]) => [t + ", Kevin MacLeod, incompetech.com", u, l]); k < LISTE.length; k++) { // une musique qui ne répond pas est remplacée par la suivante
@@ -28,6 +28,10 @@ if (process.argv[2] === "prendre") {
   if (!fs.existsSync(S)) process.exit(0);
   const s = JSON.parse(fs.readFileSync(S)), f = path.join(DOS, s.offre === "affiche" ? "affiche.jpg" : "video.mp4"), code = process.env.CODE;
   if (code !== "0") { await porte({ action: "rate", id: s.id, faute: code === "2" ? "photos ou textes à revoir" : code === "3" ? "contrôle non réussi" : "fabrication interrompue", fin: code === "2" }); console.log("Pas livrée : à refaire."); process.exit(1); }
-  const r = await fetch(s.depot, { method: "PUT", headers: { "Content-Type": s.offre === "affiche" ? "image/jpeg" : "video/mp4", "x-upsert": "true" }, body: fs.readFileSync(f) }); if (!r.ok) { await porte({ action: "rate", id: s.id, faute: "dépôt " + r.status, fin: false }); process.exit(1); }
+  // Une idée de « Créations » peut donner plusieurs fichiers (Pro, Pro Max) : tous sont déposés dans l'ordre
+  const L = s.idee ? JSON.parse(fs.readFileSync(path.join(DOS, "livraison.json"))) : [{ fichier: path.basename(f) }], U = s.idee ? s.depots : [s.depot];
+  const poser = async (u, corps, type) => { for (let k = 0; k < 3; k++) { const r = await fetch(u, { method: "PUT", headers: { "Content-Type": type, "x-upsert": "true" }, body: corps }).catch(() => ({ ok: false, status: 0 })); if (r.ok) return true; await new Promise((x) => setTimeout(x, 4000)); } return false; };
+  let tout = L.length === U.length; for (const [n, x] of L.entries()) tout = tout && await poser(U[n], fs.readFileSync(path.join(DOS, x.fichier)), s.offre === "affiche" ? "image/jpeg" : "video/mp4");
+  if (!tout) { await porte({ action: "rate", id: s.id, faute: "dépôt incomplet", fin: false }); process.exit(1); }
   const l = await porte({ action: "livrer", id: s.id }); console.log("Livrée. Email : " + l.email); fs.rmSync(DOS, { recursive: true, force: true });
 }

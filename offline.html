@@ -22,5 +22,6 @@
   <p lang="en">No connection. Check your network and try again.</p>
   <button type="button" onclick="location.reload()">Réessayer · Reintentar · Retry</button>
 </main>
+<script>var l=(navigator.language||'fr').slice(0,2),T={es:['Sin conexión','Comprueba tu red o tus datos móviles y vuelve a intentarlo.','Reintentar'],en:['No connection','Check your network or mobile data, then try again.','Try again'],fr:[document.querySelector('h1').textContent,document.querySelector('p').textContent,'Réessayer']}[l];if(T){document.documentElement.lang=l;document.querySelector('h1').textContent=T[0];document.querySelector('p').textContent=T[1];document.querySelector('button').textContent=T[2];document.querySelectorAll('p[lang]').forEach(function(p){p.remove()})}</script>
 </body>
 </html>

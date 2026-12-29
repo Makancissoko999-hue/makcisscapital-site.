@@ -838,7 +838,7 @@ const deuxMarches = ici => h('nav', {class: 'deux-marches', 'aria-label': 'Les m
 function vueCreations() {
   const zone = h('div', {class: 'cr'}, h('p', {class: 'meta'}, 'Chargement…'));
   coque('catalogue', [deuxMarches('creations'), h('div', {class: 'titre-vue'}, h('h1', {}, 'Créations')), zone]); racine.querySelector('.app-corps > .contenu')?.classList.add('large-marche');
-  if (window.MakCreations) window.MakCreations.poser(zone, sb, profil?.role === 'fondateur'); else zone.replaceChildren(alerte('Les créations ne se chargent pas. Rouvrez l’application.'));
+  if (window.MakCreations) window.MakCreations.poser(zone, sb, moi?.role === 'fondateur'); else zone.replaceChildren(alerte('Les créations ne se chargent pas. Rouvrez l’application.'));
 }
 async function vueCatalogue(mode) {
   if (mode === 'creations') return vueCreations();
@@ -2600,7 +2600,7 @@ function vueExemple(id, donne) {
     h('strong', {}, 'Écrire au vendeur'),
     h('div', {class: 'fil-demo'}, h('div', {class: 'bulle'}, 'Bonjour, c’est combien ?'),
       h('div', {class: 'bulle assistant'}, h('span', {class: 'etiquette-assistant'}, '🤖 Assistant automatique MAKCISS'),
-        'Le prix est de ' + argent(e.prix, e.devise) + ' / ' + e.unite + '. Livraison possible : ' + e.pays.join(', ') + '. Pour acheter, touchez « Commander ».')),
+        h('span', {}, 'Le prix est de ' + argent(e.prix, e.devise) + ' / ' + e.unite + '.'), ' ', h('span', {}, 'Livraison possible : ' + e.pays.join(', ')), '. ', h('span', {}, 'Pour acheter, touchez « Commander ».'))),
     h('p', {class: 'meta'}, 'Dans le vrai marché, l’assistant répond tout de suite, puis le vendeur aussi : texte, photos, messages vocaux et appels.'));
   const ETAPES = [['commandes', 'Commande envoyée', 'Le vendeur la reçoit immédiatement.'], ['vendre', 'Acceptée par le vendeur', 'Le stock est réservé pour vous.'],
     ['livrer', 'Livreur vérifié désigné', 'Il récupère le colis chez le vendeur.'], ['livrer', 'En route', 'Vous suivez la livraison et pouvez lui écrire.'],

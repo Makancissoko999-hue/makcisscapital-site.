@@ -1320,6 +1320,74 @@
     ['Avec un compte gratuit, vous aimez, commentez, suivez et publiez.', 'Con una cuenta gratis puedes dar me gusta, comentar, seguir y publicar.', 'With a free account you can like, comment, follow and post.'],
     ['Votre commande et votre reçu restent dans votre compte. C’est gratuit.', 'Tu pedido y tu recibo quedan en tu cuenta. Es gratis.', 'Your order and receipt stay in your account. It’s free.'],
     ['Créer un compte gratuit', 'Crear una cuenta gratis', 'Create a free account'],
+    ['Produit d’exemple : essayez de l’acheter pour voir comment ça marche. Rien n’est vraiment commandé.', 'Producto de ejemplo: prueba a comprarlo para ver cómo funciona. No se pide nada de verdad.', 'Sample product: try buying it to see how it works. Nothing is really ordered.'],
+    ['Dans le vrai marché, l’assistant répond tout de suite, puis le vendeur aussi : texte, photos, messages vocaux et appels.', 'En el mercado real, el asistente responde al momento y después el vendedor: texto, fotos, mensajes de voz y llamadas.', 'In the real market the assistant answers right away, then the seller does too: text, photos, voice messages and calls.'],
+    ['Pour acheter, touchez « Commander ».', 'Para comprar, toca «Pedir».', 'To buy, tap “Order”.'],
+    ['Ce mois-ci', 'Este mes', 'This month'],
+    ['Pourquoi MAKCISS ne garde pas d’argent dans l’application : garder l’argent des gens exige une licence de monnaie électronique (Banque d’Espagne, BCEAO). Sans cette licence, ce serait illégal et risqué pour vous. Le paiement par carte automatique arrivera avec un prestataire agréé.', 'Por qué MAKCISS no guarda dinero en la aplicación: guardar el dinero de la gente exige una licencia de dinero electrónico (Banco de España, BCEAO). Sin ella sería ilegal y arriesgado para ti. El pago automático con tarjeta llegará con un proveedor autorizado.', 'Why MAKCISS does not keep money in the app: holding people’s money requires an e-money licence (Bank of Spain, BCEAO). Without it, it would be illegal and risky for you. Automatic card payment will come with a licensed provider.'],
+    ['La caméra n’est pas accessible : autorisez-la dans les réglages du navigateur, ou choisissez une vidéo dans la galerie.', 'No se puede usar la cámara: permítela en los ajustes del navegador o elige un vídeo de la galería.', 'The camera is not available: allow it in your browser settings, or choose a video from your gallery.'],
+    ['Ce @nom n’existe pas ou a changé.', 'Este @nombre no existe o ha cambiado.', 'This @name does not exist or has changed.'],
+    ['Voir MAKCISS TV', 'Ver MAKCISS TV', 'Watch MAKCISS TV'],
+    ['Publiez et partagez votre profil : vos abonnés seront ici.', 'Publica y comparte tu perfil: tus seguidores aparecerán aquí.', 'Post and share your profile: your followers will show here.'],
+    ['Fermer votre compte sur tous les autres appareils ? Celui-ci reste ouvert.', '¿Cerrar tu cuenta en todos los demás dispositivos? Este sigue abierto.', 'Sign out of your account on all other devices? This one stays signed in.'],
+    ['Vide : votre nom sera affiché.', 'Vacío: se mostrará tu nombre.', 'Empty: your name will be shown.'],
+    ['Les autres peuvent vous trouver et vous mentionner avec ce nom.', 'Los demás pueden encontrarte y mencionarte con este nombre.', 'Others can find you and mention you with this name.'],
+    ['Mon lieu sur mon profil', 'Mi lugar en mi perfil', 'My location on my profile'],
+    ['Afficher mon métier (vendeur, livreur…)', 'Mostrar mi actividad (vendedor, repartidor…)', 'Show what I do (seller, courier…)'],
+    ['Vous choisissez. Rien n’est obligatoire.', 'Tú eliges. Nada es obligatorio.', 'You choose. Nothing is required.'],
+    ['Ces informations ne sont pas sur votre profil.', 'Estos datos no aparecen en tu perfil.', 'This information is not on your profile.'],
+    ['Exemple : je couds des sacs à Séville.', 'Ejemplo: coso bolsos en Sevilla.', 'Example: I sew bags in Seville.'],
+    ['Vous ne trouvez pas ? Touchez « Je cherche » et écrivez ce que vous voulez : MAKCISS vous présente les vendeurs.', '¿No lo encuentras? Toca «Busco» y escribe lo que quieres: MAKCISS te presenta a los vendedores.', 'Can’t find it? Tap “I’m looking for” and write what you want: MAKCISS introduces you to sellers.'],
+    ['Demander la suppression de votre compte ?', '¿Pedir la eliminación de tu cuenta?', 'Ask for your account to be deleted?'],
+    ['Dites ce que vous cherchez dans « Je cherche » : MAKCISS trouve le vendeur et vous écrit ici.', 'Di qué buscas en «Busco»: MAKCISS encuentra al vendedor y te escribe aquí.', 'Say what you need in “I’m looking for”: MAKCISS finds the seller and writes to you here.'],
+    ['Regardez le produit, le prix et les avis du vendeur. Touchez « + Panier » : vous pouvez ajouter plusieurs produits.', 'Mira el producto, el precio y las opiniones del vendedor. Toca «+ Cesta»: puedes añadir varios productos.', 'Check the product, the price and the seller’s reviews. Tap “+ Basket”: you can add several products.'],
+    ['Texte, #mots et @noms', 'Texto, #palabras y @nombres', 'Text, #tags and @names'],
+    ['Ouvrez le panier et touchez « Commander tout ». Écrivez votre adresse, puis payez le vendeur. Il confirme l’argent et envoie le colis.', 'Abre la cesta y toca «Pedir todo». Escribe tu dirección y paga al vendedor. Él confirma el dinero y envía el paquete.', 'Open the basket and tap “Order all”. Write your address, then pay the seller. They confirm the money and send the parcel.'],
+    ['Quand un membre vous propose une vidéo à deux, elle arrive ici. Pour inviter quelqu’un, ouvrez Gérer mes vidéos.', 'Cuando un miembro te propone un vídeo a dos, llega aquí. Para invitar a alguien, abre Gestionar mis vídeos.', 'When a member offers to share a video with you, it shows here. To invite someone, open Manage my videos.'],
+    ['La vidéo démarre quand elle est à l’écran', 'El vídeo empieza cuando está en pantalla', 'The video starts when it is on screen'],
+    ['Qui vous doit ?', '¿Quién te debe?', 'Who owes you?'],
+    ['Votre IBAN (ex. ES.., FR..) et le nom du titulaire.', 'Tu IBAN (p. ej. ES.., FR..) y el nombre del titular.', 'Your IBAN (e.g. ES.., FR..) and the account holder’s name.'],
+    ['Le numéro relié à Bizum (+34…).', 'El número vinculado a Bizum (+34…).', 'The number linked to Bizum (+34…).'],
+    ['Votre lien de paiement (PayPal, Stripe, Revolut, SumUp…). Vos clients y paient par carte, Apple Pay ou Google Pay ; l’argent va directement chez vous.', 'Tu enlace de pago (PayPal, Stripe, Revolut, SumUp…). Tus clientes pagan ahí con tarjeta, Apple Pay o Google Pay; el dinero te llega directamente.', 'Your payment link (PayPal, Stripe, Revolut, SumUp…). Customers pay there by card, Apple Pay or Google Pay; the money goes straight to you.'],
+    ['Apple Pay passe par votre lien de paiement (Stripe, PayPal, Revolut, SumUp…) : collez-le ici.', 'Apple Pay funciona con tu enlace de pago (Stripe, PayPal, Revolut, SumUp…): pégalo aquí.', 'Apple Pay works through your payment link (Stripe, PayPal, Revolut, SumUp…): paste it here.'],
+    ['Google Pay passe par votre lien de paiement (Stripe, PayPal, Revolut, SumUp…) : collez-le ici.', 'Google Pay funciona con tu enlace de pago (Stripe, PayPal, Revolut, SumUp…): pégalo aquí.', 'Google Pay works through your payment link (Stripe, PayPal, Revolut, SumUp…): paste it here.'],
+    ['Vos clients paient par PayPal, carte ou compte PayPal.', 'Tus clientes pagan con PayPal: tarjeta o cuenta PayPal.', 'Customers pay through PayPal, by card or PayPal account.'],
+    ['Écrivez le nom, le prix et les pays où vous livrez. Touchez « Publier mon produit ».', 'Escribe el nombre, el precio y los países donde entregas. Toca «Publicar mi producto».', 'Write the name, the price and the countries you deliver to. Tap “Publish my product”.'],
+    ['Quand MAKCISS valide, votre produit apparaît au marché et sur votre page boutique. Publiez aussi une vidéo sur MAKCISS TV.', 'Cuando MAKCISS lo valida, tu producto aparece en el mercado y en la página de tu tienda. Publica también un vídeo en MAKCISS TV.', 'Once MAKCISS approves it, your product shows in the market and on your shop page. Post a video on MAKCISS TV too.'],
+    ['Quand un acheteur cherche ce que vous vendez, MAKCISS vous le présente : vous recevez une notification.', 'Cuando un comprador busca lo que vendes, MAKCISS te lo presenta: recibes una notificación.', 'When a buyer looks for what you sell, MAKCISS introduces you: you get a notification.'],
+    ['Le client vous a payé : regardez votre compte, puis touchez « J’ai bien reçu ».', 'El cliente te ha pagado: mira tu cuenta y toca «Lo he recibido».', 'The customer has paid you: check your account, then tap “I received it”.'],
+    ['Envoyez le colis et touchez « J’ai envoyé le colis ».', 'Envía el paquete y toca «He enviado el paquete».', 'Send the parcel and tap “I sent the parcel”.'],
+    ['Commun à la boutique et à la TV', 'Común a la tienda y a la TV', 'Shared by the shop and the TV'],
+    ['Seulement dans la boutique', 'Solo en la tienda', 'Only in the shop'],
+    ['Photo et nom', 'Foto y nombre', 'Photo and name'],
+    ['Elle reste dans la boutique. Celle de la TV est à part.', 'Se queda en la tienda. La de la TV va aparte.', 'It stays in the shop. The TV one is separate.'],
+    ['Votre ville et votre pays y sont affichés : le client doit savoir d’où part le colis.', 'Se muestran tu ciudad y tu país: el cliente debe saber de dónde sale el paquete.', 'Your city and country are shown: the customer must know where the parcel ships from.'],
+    ['Après un changement, la vidéo est vérifiée avant de revenir en ligne.', 'Tras un cambio, el vídeo se revisa antes de volver a publicarse.', 'After a change, the video is checked before it goes back online.'],
+    ['La vidéo s’affiche sur les deux profils quand le membre accepte. Trois invitations au maximum.', 'El vídeo aparece en los dos perfiles cuando el miembro acepta. Máximo tres invitaciones.', 'The video shows on both profiles once the member accepts. Three invitations at most.'],
+    ['Les textes, illustrations et le logo de ce site sont la propriété de Makan Cissoko, fondateur de MAKCISS CAPITAL, sauf mention contraire. © 2026 Makan Cissoko. Reproduction interdite sans accord écrit. Les outils libres utilisés gardent leur propre licence.', 'Los textos, las ilustraciones y el logotipo de este sitio son propiedad de Makan Cissoko, fundador de MAKCISS CAPITAL, salvo indicación contraria. © 2026 Makan Cissoko. Prohibida la reproducción sin acuerdo escrito. Las herramientas libres utilizadas conservan su propia licencia.', 'The texts, illustrations and logo of this site belong to Makan Cissoko, founder of MAKCISS CAPITAL, unless stated otherwise. © 2026 Makan Cissoko. No reproduction without written agreement. The free tools used keep their own licences.'],
+    ['Pour la vérification d’identité, obligatoire pour vendre, fournir ou livrer (un acheteur donne seulement sa date de naissance, il faut avoir 18 ans) : date de naissance, pays, type de pièce (passeport, carte d’identité, permis de conduire ou titre de séjour), nom écrit sur la pièce, photo du devant et du dos de la pièce, et un selfie avec la pièce.', 'Para verificar la identidad, obligatorio para vender, suministrar o repartir (un comprador solo da su fecha de nacimiento, hay que tener 18 años): fecha de nacimiento, país, tipo de documento (pasaporte, documento de identidad, permiso de conducir o de residencia), nombre escrito en el documento, foto del anverso y del reverso, y un selfi con el documento.', 'For identity checks, required to sell, supply or deliver (a buyer only gives their date of birth and must be 18): date of birth, country, type of document (passport, identity card, driving licence or residence permit), name on the document, photo of the front and back, and a selfie with the document.'],
+    ['Pas de connexion', 'Sin conexión', 'No connection'],
+    ['Vérifiez votre réseau ou vos données mobiles, puis réessayez.', 'Comprueba tu red o tus datos móviles y vuelve a intentarlo.', 'Check your network or mobile data, then try again.'],
+    ['Lien incomplet. Écrivez-nous à contact@makcisscapital.com et nous retirerons votre adresse.', 'Enlace incompleto. Escríbenos a contact@makcisscapital.com y quitaremos tu dirección.', 'Incomplete link. Write to contact@makcisscapital.com and we will remove your address.'],
+    ['Ce lien n’est plus valable. Écrivez à contact@makcisscapital.com.', 'Este enlace ya no es válido. Escribe a contact@makcisscapital.com.', 'This link is no longer valid. Write to contact@makcisscapital.com.'],
+    ['Une vidéo de restaurant dans un téléphone', 'Un vídeo de restaurante en un teléfono', 'A restaurant video on a phone'],
+    ['Une affiche de restaurant avec le plat et le prix', 'Un cartel de restaurante con el plato y el precio', 'A restaurant poster with the dish and price'],
+    ['Deux exemples de sites, sur ordinateur et sur téléphone', 'Dos ejemplos de webs, en ordenador y en móvil', 'Two sample websites, on computer and phone'],
+    ['Une page de rendez-vous sur un téléphone', 'Una página de citas en un teléfono', 'A booking page on a phone'],
+    ['attendent votre réponse', 'esperan tu respuesta', 'are waiting for your answer'],
+    ['Discuter avec les membres', 'Hablar con los miembros', 'Chat with members'],
+    ['Votre entreprise (collaborateur)', 'Tu empresa (colaborador)', 'Your company (partner)'],
+    ['Envoyez la preuve de votre entreprise. Une fois vérifiée, vos clients voient « Collaborateur vérifié ».', 'Envía la prueba de tu empresa. Una vez verificada, tus clientes ven «Colaborador verificado».', 'Send proof of your company. Once checked, your customers see “Verified partner”.'],
+    ['Ce que vous proposez (plateforme, transport, marque, paiement…)', 'Qué ofreces (plataforma, transporte, marca, pago…)', 'What you offer (platform, transport, brand, payment…)'],
+    ['MAKCISS vous propose des mises en relation', 'MAKCISS te propone contactos', 'MAKCISS suggests introductions'],
+    ['Vous discutez et décidez directement avec le membre', 'Hablas y decides directamente con el miembro', 'You talk and decide directly with the member'],
+    ['1. MAKCISS vous présente un membre', '1. MAKCISS te presenta a un miembro', '1. MAKCISS introduces you to a member'],
+    ['2. Vous discutez ici', '2. Habláis aquí', '2. You talk here'],
+    ['3. Vous décidez ensemble', '3. Decidís juntos', '3. You decide together'],
+    ['Des administrations qui cherchent un fournisseur en ce moment.', 'Administraciones que buscan proveedor ahora mismo.', 'Public bodies looking for a supplier right now.'],
+    ['Recevoir les nouveaux gratuitement', 'Recibir los nuevos gratis', 'Get new ones free'],
+    ['Radar des achats publics', 'Radar de compras públicas', 'Public tenders radar'],
+    ['Tous les marchés', 'Todos los mercados', 'All tenders'],
     // Navigation, en-tête, pied de page
     ['Aller au contenu', 'Ir al contenido', 'Skip to content'],
     ['Menu', 'Menú', 'Menu'], ['Fermer', 'Cerrar', 'Close'],
@@ -2836,6 +2904,7 @@
     ["Écran de jeu incurvé Gawfolk 27 à 32 pouces", "Monitor gaming curvo Gawfolk de 27 a 32 pulgadas", "Gawfolk curved gaming monitor, 27 to 32 inches"], ["Vélo électrique pliable HillMiles MilePort 1", "Bicicleta eléctrica plegable HillMiles MilePort 1", "HillMiles MilePort 1 folding electric bike"], ["Vélo électrique pliable HillMiles 250 W", "Bicicleta eléctrica plegable HillMiles 250 W", "HillMiles 250 W folding electric bike"], ["Vélo électrique DUOTTS C29, 29 pouces", "Bicicleta eléctrica DUOTTS C29, 29 pulgadas", "DUOTTS C29 electric bike, 29 inches"]
   ];
   var MOTIFS = [
+    [/^Le prix est de (.+)\.$/, 'El precio es de $1.', 'The price is $1.'], [/^Voir : (.+)$/, 'Ver: $1', 'View: $1'], [/^Voir et acheter : (.+)$/, 'Ver y comprar: $1', 'View and buy: $1'],
     [/^Vendeur vérifié · Espagne$/, 'Vendedor verificado · España', 'Verified seller · Spain'], [/^Vendeur vérifié · France$/, 'Vendedor verificado · Francia', 'Verified seller · France'], [/^Vendeur vérifié · Mali$/, 'Vendedor verificado · Malí', 'Verified seller · Mali'], [/^Vendeur vérifié · (.+)$/, 'Vendedor verificado · $1', 'Verified seller · $1'],
     [/^Encore (\d+) jours$/, 'Quedan $1 días', '$1 days left'], [/^Retirer : (.+)$/, 'Quitar: $1', 'Remove: $1'], [/^Le prix doit baisser d’au moins (\d+) %$/, 'El precio debe bajar al menos un $1 %', 'The price must drop by at least $1%'],
     [/^Limite de votre espace : (\S+) produit\(s\) en même temps$/, 'Límite de tu espacio: $1 producto(s) a la vez', 'Your space limit: $1 product(s) at a time'], [/^Limite de votre espace : (\S+) vidéo\(s\) par jour$/, 'Límite de tu espacio: $1 vídeo(s) al día', 'Your space limit: $1 video(s) per day'],
@@ -2948,6 +3017,7 @@
     if (D[s]) return D[s];
     var m = s.match(/^([\d\s ,.]+ (?:[A-Z]{3}|€)) \/ (.+)$/);
     if (m && UNITES[m[2]]) return m[1] + ' / ' + UNITES[m[2]][col - 1];
+    var cl = /^(.+?) · Livraison : (.+)$/.exec(s); if (cl) return (D[cl[1]] || cl[1]) + ' · ' + ['', 'Entrega: ', 'Delivery: '][col] + cl[2].split(', ').map(function (p) { return PAYS[p] ? PAYS[p][col - 1] : D[p] || p; }).join(', ');
     if (/^(Livre|Livraison|Livraison possible|Vend en) : /.test(s)) s = s.replace(/: (.+)$/, function (x, l) { return ': ' + l.split(', ').map(function (p) { return PAYS[p] ? PAYS[p][col - 1] : D[p] || p; }).join(', '); });
     for (var i = 0; i < MOTIFS.length; i++) if (MOTIFS[i][0].test(s)) return s.replace(MOTIFS[i][0], MOTIFS[i][col]);
     return null;
@@ -2990,8 +3060,8 @@
       if (!r) { var s0 = t.nodeValue.replace(/\s+/g, ' ').trim(); if (MEMO[s0]) r = MEMO[s0]; else if (aTraduire(s0, p)) signaler(s0); }
       if (r && r !== t.nodeValue.trim()) t.nodeValue = t.nodeValue.replace(t.nodeValue.trim(), r);
     });
-    if (racine.querySelectorAll) racine.querySelectorAll('[placeholder],[aria-label],[title]').forEach(function (e) {
-      ['placeholder', 'aria-label', 'title'].forEach(function (a) { var v = e.getAttribute(a); var r = v && (tr(v) || MEMO[v.trim()]); if (!r && v && aTraduire(v.trim(), null)) signaler(v.trim()); if (r && r !== v) e.setAttribute(a, r); });
+    if (racine.querySelectorAll) racine.querySelectorAll('[placeholder],[aria-label],[title],[alt]:not([alt=""])').forEach(function (e) {
+      if (e.closest('[translate="no"]')) return; ['placeholder', 'aria-label', 'title', 'alt'].forEach(function (a) { var v = e.getAttribute(a); var r = v && (tr(v) || MEMO[v.trim()]); if (!r && v && aTraduire(v.trim(), null)) signaler(v.trim()); if (r && r !== v) e.setAttribute(a, r); });
     });
   }
   // « 3 paiement(s) » s'écrit « 3 paiements » et « 1 paiement(s) » s'écrit « 1 paiement » : le nombre est juste avant, ou dans la case d'à côté
@@ -3022,14 +3092,16 @@
     var app = document.querySelector('.app-droite');
     if (app && !app.querySelector('.choix-langue')) app.insertBefore(selecteur(), app.firstChild);
   }
+  // Les questions du téléphone (confirmer, prévenir, demander) parlent aussi la langue du client
+  if (L !== 'fr') ['confirm', 'alert', 'prompt'].forEach(function (n) { var f = window[n]; window[n] = function (x, y) { x = String(x == null ? '' : x); x = tr(x) || x.split('\n').map(function (l) { return tr(l) || MEMO[l.trim()] || l; }).join('\n'); return n === 'prompt' ? f.call(window, x, y) : f.call(window, x); }; });
   function demarrer() {
     placerSelecteur(); traduire(document.body); accorder(document.body);
     var attente = null;
     new MutationObserver(function (m) {
-      if (L === 'fr') m.forEach(function (x) { for (var i = 0; i < x.addedNodes.length; i++) accorder(x.addedNodes[i]); if ((x.target.parentNode || x.target).childNodes.length < 6) accorder(x.target.parentNode); });
+      if (L === 'fr') m.forEach(function (x) { if (x.type !== 'childList') return; for (var i = 0; i < x.addedNodes.length; i++) accorder(x.addedNodes[i]); if ((x.target.parentNode || x.target).childNodes.length < 6) accorder(x.target.parentNode); });
       if (attente) return;
       attente = setTimeout(function () { attente = null; placerSelecteur(); traduire(document.body); if (L !== 'fr') accorder(document.body); }, 60);
-    }).observe(document.body, {childList: true, subtree: true});
+    }).observe(document.body, {childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['placeholder', 'aria-label', 'title', 'alt']});
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', demarrer); else demarrer();
 })();
