@@ -3082,7 +3082,7 @@ async function videosRobots(onglet, seule) {
     const k = (c || {})[e.id] || {}, propre = String(e.legende || '').replace(/\s*:?\s*https?:\/\/\S+/g, '').trim();
     return {id: e.id, robot: true, texteBas: e.type === 'journal' && !(e.modele >= 11), pro: e.type === 'maison' || e.modele >= 12, source: e.video, affiche: e.image, titre: e.titre, legende: [propre.startsWith(e.titre) ? propre.slice(e.titre.length).replace(/^[\s.—–-]+/, '') : propre, e.hashtags].filter(Boolean).join(' '), auteur_id: auteur || '@makcisscapital', auteur_affiche: 'MAKCISS CAPITAL', statut: 'publie', cree_le: e.cree,
       nb_vues: k.vues || 0, nb_jaime: k.jaime || 0, nb_commentaires: k.commentaires || 0, aimee: !!k.moi, son: e.musique ? son : {titre: 'Son original', artiste: 'MAKCISS CAPITAL'},
-      bouton: e.lien ? {texte: e.appel || 'Voir', pub: e.type === 'affilie', href: e.produit_id ? '#produit/' + e.produit_id : /^app\.html/.test(e.lien) ? (e.lien.split('#')[1] ? '#' + e.lien.split('#')[1] : '#catalogue') : e.lien} : null};
+      bouton: e.lien ? {texte: e.appel || 'Voir', achat: ['affilie', 'produit'].includes(e.type) || /^services/.test(e.lien), pub: e.type === 'affilie', href: e.produit_id ? '#produit/' + e.produit_id : /^app\.html/.test(e.lien) ? (e.lien.split('#')[1] ? '#' + e.lien.split('#')[1] : '#catalogue') : e.lien} : null};
   });
 }
 async function vueTV(cible) {
@@ -4060,16 +4060,18 @@ const reveillerSon = () => { const v = VIDEO_TV; if (!sonTV || !v || !v.isConnec
 document.addEventListener('visibilitychange', () => { if (!VIDEO_TV || !VIDEO_TV.isConnected) return; if (document.hidden) { VIDEO_TV.dataset.reprendre = VIDEO_TV.paused ? '' : '1'; VIDEO_TV.pause(); } else if (VIDEO_TV.dataset.reprendre) lireVideo(VIDEO_TV); });
 // Sous le nom : le titre seul. « plus » ouvre la description, les #mots mènent aux vidéos du même sujet
 function legendeTV(v) {
-  const brut = [v.titre, v.legende].filter(Boolean).join(' '), reste = h('span', {class: 'tv-reste'}, ' ', texteRiche(v.legende)), p = h('p', {class: 'tv-legende'}, h('strong', {}, v.titre), v.legende ? reste : null);
+  // Un lien qui n'est pas un achat (créer un compte, le journal…) n'a pas de panier : il attend derrière « plus »
+  const lien = v.bouton && !v.bouton.achat ? h('a', {class: 'tv-suite', href: v.bouton.href}, v.bouton.texte + ' ›') : null;
+  const reste = v.legende || lien ? h('span', {class: 'tv-reste'}, ' ', v.legende ? texteRiche(v.legende) : null, lien) : null, p = h('p', {class: 'tv-legende'}, h('strong', {}, v.titre), reste);
   const plus = h('button', {type: 'button', class: 'tv-lire', 'aria-expanded': 'false', onclick: () => { const o = p.classList.toggle('ouverte'); plus.textContent = o ? 'moins' : 'plus'; plus.setAttribute('aria-expanded', String(o)); }}, 'plus');
-  return h('div', {class: 'tv-ligne'}, p, v.legende || brut.length > 34 ? plus : null);
+  return h('div', {class: 'tv-ligne'}, p, reste || String(v.titre || '').length > 34 ? plus : null);
 }
-// Le bouton d'une vidéo des robots : même forme que l'article d'un membre, « Publicité » toujours dit
-const boutonRobot = v => v.bouton ? h('a', {class: 'tv-article', href: v.bouton.href, ...(/^https?:/.test(v.bouton.href) ? {target: '_blank', rel: 'noopener'} : {})}, iconePro('sac'), v.bouton.pub ? h('span', {class: 'tv-verifie'}, 'Publicité') : null, h('span', {class: 'tv-article-nom'}, v.bouton.texte), h('span', {'aria-hidden': 'true'}, '›')) : null;
+// Le petit panier orange, à côté du nom : seulement quand la vidéo montre quelque chose à acheter. Une publicité est toujours dite
+const dessinPanier = () => { const s = h('span', {class: 'tv-panier-dessin', 'aria-hidden': 'true'}); s.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22"><path d="M2.6 3.6h2.3l.6 2.9h15.1c.7 0 1.1.6.9 1.2l-1.8 6.6a1.7 1.7 0 0 1-1.6 1.2H8.3a1.7 1.7 0 0 1-1.7-1.3L4 5.4H2.6a.9.9 0 0 1 0-1.8Z"/><circle cx="9" cy="19.2" r="1.8"/><circle cx="17" cy="19.2" r="1.8"/></svg>'; return s; };
+const boutonRobot = v => v.bouton && v.bouton.achat ? [h('a', {class: 'tv-panier', 'aria-label': v.bouton.texte + ' : ' + v.titre, href: v.bouton.href, ...(/^https?:/.test(v.bouton.href) ? {target: '_blank', rel: 'noopener'} : {})}, dessinPanier()), v.bouton.pub ? h('span', {class: 'tv-pub'}, 'Publicité') : null] : null;
 function carteArticle(v, a) {
-  if (!a) return null; const p = a.p, boutique = a.genre === 'produit', recu = boutique && p.vendeur_id !== v.auteur_id;
-  return h('button', {type: 'button', class: 'tv-article', 'aria-label': 'Voir et acheter : ' + p.titre, onclick: () => ouvrirArticle(v, a)}, iconePro('sac'), a.genre === 'partenaire' ? h('span', {class: 'tv-verifie'}, 'Publicité') : recu ? h('span', {class: 'tv-verifie'}, 'Acheteur vérifié') : null,
-    h('span', {class: 'tv-article-nom'}, p.titre), p.prix != null ? h('span', {class: 'tv-article-prix'}, argent(p.prix, p.devise || 'EUR')) : null, h('span', {'aria-hidden': 'true'}, '›'));
+  if (!a) return null; const p = a.p, recu = a.genre === 'produit' && p.vendeur_id !== v.auteur_id;
+  return [h('button', {type: 'button', class: 'tv-panier', 'aria-label': 'Voir et acheter : ' + p.titre, onclick: () => ouvrirArticle(v, a)}, dessinPanier()), a.genre === 'partenaire' ? h('span', {class: 'tv-pub'}, 'Publicité') : recu ? h('span', {class: 'tv-pub'}, 'Acheteur vérifié') : null];
 }
 // Ce que je peux faire sur cette vidéo, selon qui je suis
 function gestesVideo(v) {
@@ -4136,8 +4138,9 @@ function carteVideo(v, jaime, obs, nbComm, article, info = {}, garde = {nb: 0, m
   // Chaque chose a sa place : l'image, le texte à gauche, les boutons à droite, et l'achat tout en bas. Rien ne se superpose.
   const zero = n => { const maj = () => n.classList.toggle('vide-nb', !n.textContent || n.textContent === '0'); maj(); new MutationObserver(maj).observe(n, {childList: true, characterData: true, subtree: true}); return n; };
   zero(nb);
+  const [panier, mention] = (v.robot ? boutonRobot(v) : carteArticle(v, article)) || [];
   const infos = h('div', {class: 'tv-infos'}, info.par ? h('span', {class: 'tv-republie'}, iconePro('actualiser'), 'Republié par ' + info.par) : null,
-    h('div', {class: 'tv-auteur'}, h('a', {href: '#tv/' + v.auteur_id}, v.auteur_affiche || 'Membre MAKCISS'), info.duos.length ? h('a', {class: 'tv-duo', href: '#tv/' + info.duos[0].id}, '& ' + info.duos[0].nom + (info.duos.length > 1 ? ' +' + (info.duos.length - 1) : '')) : null),
+    h('div', {class: 'tv-auteur'}, panier || null, h('a', {href: '#tv/' + v.auteur_id}, v.auteur_affiche || 'Membre MAKCISS'), info.duos.length ? h('a', {class: 'tv-duo', href: '#tv/' + info.duos[0].id}, '& ' + info.duos[0].nom + (info.duos.length > 1 ? ' +' + (info.duos.length - 1) : '')) : null, mention || null),
     legendeTV(v));
   const nbComms = h('span', {class: 'tv-nb'}, compteTV(nbComm || 0)), nbGarde = h('span', {class: 'tv-nb'}, compteTV(garde.nb));
   const garder = action('garder', 'Enregistrer', zero(nbGarde), async () => { garder.disabled = true; const {data, error} = await sb.rpc('tv_enregistrer', {p_cible: v.id, p_oui: !garde.moi}); garder.disabled = false; if (error) return toast(erreurLisible(error)); garde.moi = !garde.moi; garde.nb = data; nbGarde.textContent = compteTV(data); peindreGarde(); toast(garde.moi ? 'Enregistrée. Elle est dans votre profil.' : 'Retirée de vos enregistrements'); });
@@ -4145,9 +4148,9 @@ function carteVideo(v, jaime, obs, nbComm, article, info = {}, garde = {nb: 0, m
   const boutons = h('div', {class: 'tv-actions'}, avecPlus(v.auteur_id, rondAuteur(v)),
     enLigne ? [coeur, action('bulle', 'Commenter', zero(nbComms), () => ouvrirCommentairesVideo(v, n => { nbComms.textContent = compteTV(n); })), garder] : null,
     action('partager', 'Partager', zero(nbRep), partager), disque);
-  const carte = h('article', {class: 'tv-carte tv-membre' + (v.robot ? ' tv-robot' + (v.texteBas ? ' tv-entiere' : v.pro ? ' tv-pro' : '') : '')}, h('div', {class: 'tv-voile', 'aria-hidden': 'true'}, v.robot ? h('canvas', {width: 8, height: 96}) : null), h('div', {class: 'tv-image'}, video, eclat, h('span', {class: 'tv-reprendre', 'aria-hidden': 'true'}, dessinTV('lire'))),
+  const carte = h('article', {class: 'tv-carte tv-membre' + (v.robot ? ' tv-robot' + (v.texteBas ? ' tv-entiere' : v.pro ? ' tv-pro' : v.bouton && v.bouton.achat ? ' tv-produit' : '') : '')}, h('div', {class: 'tv-voile', 'aria-hidden': 'true'}, v.robot ? h('canvas', {width: 8, height: 96}) : null), h('div', {class: 'tv-image'}, video, eclat, h('span', {class: 'tv-reprendre', 'aria-hidden': 'true'}, dessinTV('lire'))),
     enLigne ? null : h('span', {class: 'tv-etat'}, v.statut === 'retire' ? 'Non publiée' : 'En vérification : visible par vous seul'),
-    h('div', {class: 'tv-bas'}, h('div', {class: 'tv-rang'}, infos, boutons), v.robot ? boutonRobot(v) : carteArticle(v, article), h('span', {class: 'tv-avance', 'aria-hidden': 'true'}, avance)));
+    h('div', {class: 'tv-bas'}, h('div', {class: 'tv-rang'}, infos, boutons), h('span', {class: 'tv-avance', 'aria-hidden': 'true'}, avance)));
   obs.observe(carte); return carte;
 }
 
