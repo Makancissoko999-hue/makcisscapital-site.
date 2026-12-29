@@ -29,10 +29,10 @@ jobs:
           curl -fsSL --retry 4 -o v.gguf $H/mmproj-Qwen3VL-8B-Instruct-F16.gguf
       - uses: actions/cache@v4
         id: sd
-        with: {path: sdbin, key: sdcpp-1-ubuntu-24.04}
+        with: {path: sdbin, key: sdcpp-avx2-2}
       - if: steps.sd.outputs.cache-hit != 'true'
         run: |
-          git clone -q --depth 1 --recursive --shallow-submodules https://github.com/leejet/stable-diffusion.cpp s; cmake -S s -B b -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=OFF -DGGML_AVX2=ON -DGGML_FMA=ON -DGGML_F16C=ON > /dev/null; cmake --build b -j4 --config Release > /tmp/b.log 2>&1 || (tail -30 /tmp/b.log; exit 1)
+          git clone -q --depth 1 --recursive --shallow-submodules https://github.com/leejet/stable-diffusion.cpp s; cmake -S s -B b -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=OFF -DGGML_AVX=ON -DGGML_AVX2=ON -DGGML_FMA=ON -DGGML_F16C=ON -DGGML_BMI2=ON > /dev/null; cmake --build b -j4 --config Release > /tmp/b.log 2>&1 || (tail -30 /tmp/b.log; exit 1)
           mkdir -p sdbin; cp b/bin/* sdbin/
       - uses: actions/cache@v4
         id: mo

@@ -110,21 +110,21 @@
 9 N woman in a flowing yellow summer dress running on a white coastal terrace, sea behind
 10 N contemporary clothes boutique with curved rails, warm plaster walls and few garments, evening light
 = chaussures
-1 S clean unbranded white leather sneakers balancing on toes, hard shadow, sky blue backdrop
-2 N person's legs walking in unbranded modern trail shoes along a sunlit pavement, motion blur
+1 S clean white leather sneakers balancing on toes, hard shadow, sky blue backdrop
+2 N person's legs walking in modern trail shoes along a sunlit pavement, motion blur
 3 S cognac leather derby shoe with a brush and a drop of polish, deep green backdrop
-4 S feet in colourful unbranded cushioned running shoes resting high on a wall, relaxed, coral backdrop
+4 S feet in colourful cushioned running shoes resting high on a wall, relaxed, coral backdrop
 5 S glossy black ankle boot splashing in a puddle, water crown frozen by flash, yellow backdrop
 6 N single pair of shoes on a lit shelf niche in a minimalist boutique, a hand taking them
 7 S tiny soft leather baby shoes standing next to huge adult sneakers, pastel yellow backdrop
 8 D cobbler's hands stitching a leather sole, close-up, warm workshop light
 9 S tan leather sandals on wet sand with a wave of water arriving, hard sun
-10 S row of five different unbranded shoes stepping forward in line, graphic shadows, orange backdrop
+10 S row of five different shoes stepping forward in line, graphic shadows, orange backdrop
 = bijoux
 1 S thin gold ring resting on the tip of a wet green leaf, macro, dark green backdrop
 2 D hand opening a small velvet box with a sparkling solitaire ring, candle bokeh
 3 S silver chain being lifted out of clear bubbling water, bright reflections, ice blue backdrop
-4 S unbranded minimalist steel watch on a wrist holding an alarm clock, playful, beige backdrop
+4 S minimalist steel watch on a wrist holding an alarm clock, playful, beige backdrop
 5 S profile of a young woman with large sculptural gold earrings, slicked hair, burnt orange backdrop
 6 N jeweller sketching a ring design with pencil next to loose gemstones, bright studio
 7 S delicate gold pendant necklace on a collarbone, warm skin, soft shadow of leaves, cream backdrop
@@ -149,21 +149,21 @@
 4 S small vintage hatchback with a plaster bandage on its bonnet, humorous, mint backdrop
 5 D modern car LED headlight switching on in fog, crisp light beam
 6 N car keys being dropped into a mechanic's gloved hand, bright clean contemporary garage
-7 N unbranded electric family car loaded with surfboards on a coastal road, summer light
+7 N electric family car loaded with surfboards on a coastal road, summer light
 8 N mechanic showing a worn brake disc to a customer, clean modern workshop, friendly
 9 S car wing mirror covered in white foam and rainbow bubbles, blue backdrop
-10 N open road through golden hills seen above an unbranded steering wheel, sunrise
+10 N open road through golden hills seen above an steering wheel, sunrise
 = telephones
 1 D gloved fingers lifting a new smartphone screen with tweezers, glowing circuit board, orange edge light
 2 S hand holding a smartphone with a dramatically shattered screen catching the light, red backdrop
 3 S smartphone standing like a battery being filled with glowing green liquid, dark green backdrop
 4 S panicked young man biting his phone cable, comic expression, yellow backdrop
-5 S unbranded wireless earbuds floating above their case, soft gradient, lavender backdrop
+5 S wireless earbuds floating above their case, soft gradient, lavender backdrop
 6 N tidy repair counter with labelled small drawers and one phone on a mat, bright shop
 7 N hand holding a phone above a table covered with printed family photos, warm light
 8 D exploded view of a smartphone with all its parts floating in order, black background
 9 S smartphone falling in mid-air towards the floor, frozen, a hand trying to catch it, orange backdrop
-10 S open unbranded laptop being cleaned with a soft brush, dust particles sparkling, blue backdrop
+10 S open laptop being cleaned with a soft brush, dust particles sparkling, blue backdrop
 = renovation
 1 N bright new kitchen with oak fronts, large island and terrazzo worktop, morning light
 2 N half demolished wall revealing old bricks next to a smooth new white wall, person with a hammer hesitating
@@ -210,7 +210,7 @@
 10 N sunbeams crossing a clean minimalist room with a polished wooden floor
 = sport
 1 D athletic woman lifting a heavy barbell, chalk dust in the air, dramatic red side light
-2 S alarm clock wearing a sweatband next to unbranded trainers, humorous, orange backdrop
+2 S alarm clock wearing a sweatband next to trainers, humorous, orange backdrop
 3 N man in his sixties stretching with a smile on a mat, bright modern studio
 4 S empty sofa with a small gym bag sitting on it like a person, humorous, violet backdrop
 5 D boxer's wrapped fists hitting a heavy bag, sweat drops frozen, blue and orange light
@@ -227,7 +227,7 @@
 5 N coffee cup on a balcony railing with a wide city view at sunrise
 6 N hand with a key opening a bright green door, light coming through
 7 N children running through the hallway of a big bright modern family house
-8 N photographer's camera on a tripod in a beautiful sunlit living room
+8 N photographer's tripod and camera in a beautiful sunlit living room
 9 N modern house with a turquoise pool and a parasol, hard summer sun
 10 N aerial view of a charming Mediterranean neighbourhood with trees and small squares, golden hour
 = jardin
