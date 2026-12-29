@@ -40,7 +40,7 @@ function h(tag, attrs, ...enfants) {
   return e;
 }
 // Icônes au trait, d'une seule couleur (comme les grandes applications) : chaque émoji de l'interface devient une icône sobre.
-const ICONES_PRO = {"signet": "M7 4h10a1 1 0 0 1 1 1v15l-6-4.200L6 20V5a1 1 0 0 1 1-1z", "calendrier": "M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM4 10h16M8 3v4M16 3v4M9 14.5l2 2 4-4", "barres": "M4 7h16M4 12h16M4 17h16", "valide": "M5 12.5 10 17.5 19 7", "ok": "M22 11.1V12a10 10 0 1 1-5.9-9.1M22 4 12 14l-3-3", "colis": "M16.5 9.4 7.5 4.2M21 16V8a2 2 0 0 0-1-1.7l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.7l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16zM3.3 7 12 12l8.7-5M12 22V12", "camion": "M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2M15 18H9M19 18h2a1 1 0 0 0 1-1v-3.6a1 1 0 0 0-.2-.6l-3.5-4.4A1 1 0 0 0 17.5 8H14M7 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM17 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4z", "chariot": "M3 4h3l2.5 11h10L21 8H7M10 20a1 1 0 1 0 0-2 1 1 0 0 0 0 2zM18 20a1 1 0 1 0 0-2 1 1 0 0 0 0 2z", "repere": "M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0zM12 13a3 3 0 1 0 0-6 3 3 0 0 0 0 6z", "bulle": "M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z", "sac": "M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4zM3 6h18M16 10a4 4 0 0 1-8 0", "billet": "M2 6h20v12H2zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM6 12h.01M18 12h.01", "etincelle": "M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2zM19 3v4M21 5h-4", "accord": "M8 13l3 3 5-5M2 11l4-4 4 2 4-3 4 2 4 3v4l-6 6-2-1-2 1-6-6z", "film": "M3 3h18v18H3zM7 3v18M17 3v18M3 7.5h4M3 12h18M3 16.5h4M17 7.5h4M17 16.5h4", "cadenas": "M5 11h14v10H5zM7 11V7a5 5 0 0 1 10 0v4", "coeur": "M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7z", "sablier": "M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9", "liste": "M8 2h8v4H8zM16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2M9 12h6M9 16h4", "carte": "M2 5h20v14H2zM2 10h20", "scooter": "M5 18a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19 18a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM8 15h7l2-6h3M14 9h-3", "appel": "M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z", "ecran": "M3 6h18v12H3zM8 21h8M10 9.5l5 2.5-5 2.5z", "recu": "M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1zM8 8h8M8 12h8M8 16h5", "lien": "M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7", "cloche": "M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0", "etiquette": "M12.6 2.6a2 2 0 0 0-1.4-.6H4a2 2 0 0 0-2 2v7.2a2 2 0 0 0 .6 1.4l8.7 8.7a2.4 2.4 0 0 0 3.4 0l6.6-6.6a2.4 2.4 0 0 0 0-3.4zM7.5 8h.01", "courrier": "M2 4h20v16H2zM22 7l-10 6L2 7", "rond": "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z", "boutique": "M4 10h16l-2-5H6zM6 10v9h12v-9M10 19v-5h4v5", "corbeille": "M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6", "stylo": "M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z", "image": "M3 3h18v18H3zM9 10a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM21 15l-5-5L5 21", "alerte": "M12 3l10 18H2zM12 10v5M12 18h.01", "plus": "M12 5v14M5 12h14", "robot": "M5 8h14v12H5zM12 8V4M9 13v2M15 13v2M2 14h3M19 14h3", "bouclier": "M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z", "main": "M18 11V6a2 2 0 0 0-4 0M14 10V4a2 2 0 0 0-4 0v2M10 10.5V6a2 2 0 0 0-4 0v8M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.9-6-2.4l-3.6-3.6a2 2 0 0 1 2.8-2.8L7 15", "point": "M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8z", "question": "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17h.01", "photo": "M4 8h4l2-3h4l2 3h4v11H4zM12 17a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z", "pouce": "M7 10v12M15 5.9 14 10h5.8a2 2 0 0 1 2 2.3l-1.4 8A2 2 0 0 1 18.4 22H7V10l4-8a3 3 0 0 1 4 3.9z", "croix": "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM15 9l-6 6M9 9l6 6", "fleche": "M5 12h14M13 6l6 6-6 6", "accueil": "M3 11l9-8 9 8M5 9.5V21h5v-6h4v6h5V9.5", "affaires": "M8 13l3 3 5-5M2 11l4-4 4 2 4-3 4 2 4 3v4l-6 6-2-1-2 1-6-6z", "retour": "M19 12H5M11 18l-6-6 6-6", "trophee": "M6 9H4a2 2 0 0 1 0-4h2M18 9h2a2 2 0 0 0 0-4h-2M6 3h12v6a6 6 0 0 1-12 0zM12 15v4M8 21h8", "son": "M4 9v6h4l5 4V5L8 9zM16 8a5 5 0 0 1 0 8M19 5a9 9 0 0 1 0 14", "muet": "M11 5 6 9H2v6h4l5 4zM22 9l-6 6M16 9l6 6", "disquette": "M5 3h11l5 5v13H5zM7 3v5h8M7 21v-7h10v7", "globe": "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18", "personne": "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0", "porte-voix": "M3 10v4h3l6 4V6L6 10zM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12", "loupe": "M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4", "plan": "M9 4 3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14", "oeil": "M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z", "bol": "M2 12h20a10 10 0 0 1-20 0zM7 12a5 5 0 0 1 10 0", "pousse": "M12 22V10M12 10c0-4 3-6 7-6 0 4-3 6-7 6zM12 14c0-3-2-5-6-5 0 3 2 5 6 5z", "vetement": "M20.4 6.6 16 4a4 4 0 0 1-8 0L3.6 6.6 5 11h2v9h10v-9h2z", "mobile": "M7 2h10v20H7zM11 18h2", "briques": "M3 4h18v16H3zM3 9h18M3 14h18M9 4v5M15 9v5M9 14v6", "engrenage": "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1", "voiture": "M5 17h14v-5l-2-5H7l-2 5zM5 12h14M7 20a1 1 0 1 0 0-2M17 20a1 1 0 1 0 0-2", "canape": "M4 10V7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v3M2 11a2 2 0 0 1 4 0v3h12v-3a2 2 0 0 1 4 0v6H2zM5 17v2M19 17v2", "flamme": "M12 22c4 0 7-3 7-7 0-4-3-6-4-9-1 2-2 3-4 4 0-2-1-4-2-5-1 4-4 6-4 10 0 4 3 7 7 7z", "palette": "M12 22a10 10 0 1 1 10-10c0 2.8-2.2 4-4 4h-2a2 2 0 0 0-1.5 3.3A2 2 0 0 1 12 22zM7.5 11.5h.01M10.5 7.5h.01M15.5 8.5h.01", "actualiser": "M21 12a9 9 0 0 1-15 6.7L3 16M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M3 21v-5h5", "dossier": "M3 5h6l2 3h10v11H3z", "partage": "M4 12v8h16v-8M12 3v13M7 8l5-5 5 5", "boussole": "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM16 8l-2 6-6 2 2-6z", "musique": "M9 18V5l12-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM21 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z", "fusee": "M5 15c-1.5 1.3-2 5-2 5s3.7-.5 5-2c.7-.8.7-2.1-.1-2.9a2.2 2.2 0 0 0-2.9-.1zM12 15l-3-3a22 22 0 0 1 2-4A12.9 12.9 0 0 1 22 2c0 2.7-.8 7.5-6 11a22 22 0 0 1-4 2z", "cle": "M15.5 7.5l3 3L22 7l-3-3M21 2l-9.6 9.6M7.5 21a5.5 5.5 0 1 0 0-11 5.5 5.5 0 0 0 0 11z", "livre": "M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5zM4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5", "immeuble": "M4 21V3h10v18M14 9h6v12M8 7h2M8 11h2M8 15h2M2 21h20", "couronne": "M2 18h20M3 7l4 5 5-7 5 7 4-5-2 11H5z", "diplome": "M22 10 12 5 2 10l10 5zM6 12v5c3 2 9 2 12 0v-5", "sortie": "M9 21H5V3h4M16 17l5-5-5-5M21 12H9", "bouee": "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM5.6 5.6l3.6 3.6M14.8 14.8l3.6 3.6M14.8 9.2l3.6-3.6M5.6 18.4l3.6-3.6", "usine": "M2 20V9l6 4V9l6 4V4h8v16zM17 16h1M12 16h1M7 16h1", "batiment": "M3 22h18M6 18v-7M10 18v-7M14 18v-7M18 18v-7M12 2l10 6H2z", "cadenas-ouvert": "M5 11h14v10H5zM7 11V7a5 5 0 0 1 9.9-1", "boite": "M3 8l9-5 9 5v8l-9 5-9-5zM3 8l9 5 9-5M12 13v8"};
+const ICONES_PRO = {"annuler": "M8 5L4 9l4 4M4 9h10a5.500 5.500 0 0 1 0 11h-4", "ciseaux": "M6 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM6 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM20 4L8.100 15.900M14.500 14.500L20 20M8.100 8.100L12 12", "texte": "M5 7V5h14v2M12 5v14M9.500 19h5", "grand": "M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5", "calques": "M4 4h11v11H4zM9 20h11V9", "filtre": "M7.500 9a4.500 4.500 0 1 0 9 0a4.500 4.500 0 1 0-9 0M3.500 15.500a4.500 4.500 0 1 0 9 0a4.500 4.500 0 1 0-9 0M11.500 15.500a4.500 4.500 0 1 0 9 0a4.500 4.500 0 1 0-9 0", "reglages": "M4 8h8M16 8h4M4 16h4M12 16h8M12 8a2 2 0 1 0 4 0a2 2 0 1 0-4 0M8 16a2 2 0 1 0 4 0a2 2 0 1 0-4 0", "disposition": "M4 4h16v16H4zM12 4v16M12 12h8", "vitesse": "M4.500 17.500a9 9 0 1 1 15 0M12 14l3.500-5", "sourire": "M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0M9 9.500v.500M15 9.500v.500M8.500 14.500a4.500 4.500 0 0 0 7 0", "baguette": "M5 19L15 9M14 3v3M21 10h-3M18.500 5.500L17 7M9 4v2M20 15h-2", "idee": "M9 18h6M10 21h4M12 3a6 6 0 0 0-3.500 10.900V15h7v-1.100A6 6 0 0 0 12 3z", "signet": "M7 4h10a1 1 0 0 1 1 1v15l-6-4.200L6 20V5a1 1 0 0 1 1-1z", "calendrier": "M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM4 10h16M8 3v4M16 3v4M9 14.5l2 2 4-4", "barres": "M4 7h16M4 12h16M4 17h16", "valide": "M5 12.5 10 17.5 19 7", "ok": "M22 11.1V12a10 10 0 1 1-5.9-9.1M22 4 12 14l-3-3", "colis": "M16.5 9.4 7.5 4.2M21 16V8a2 2 0 0 0-1-1.7l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.7l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16zM3.3 7 12 12l8.7-5M12 22V12", "camion": "M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2M15 18H9M19 18h2a1 1 0 0 0 1-1v-3.6a1 1 0 0 0-.2-.6l-3.5-4.4A1 1 0 0 0 17.5 8H14M7 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM17 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4z", "chariot": "M3 4h3l2.5 11h10L21 8H7M10 20a1 1 0 1 0 0-2 1 1 0 0 0 0 2zM18 20a1 1 0 1 0 0-2 1 1 0 0 0 0 2z", "repere": "M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0zM12 13a3 3 0 1 0 0-6 3 3 0 0 0 0 6z", "bulle": "M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z", "sac": "M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4zM3 6h18M16 10a4 4 0 0 1-8 0", "billet": "M2 6h20v12H2zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM6 12h.01M18 12h.01", "etincelle": "M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2zM19 3v4M21 5h-4", "accord": "M8 13l3 3 5-5M2 11l4-4 4 2 4-3 4 2 4 3v4l-6 6-2-1-2 1-6-6z", "film": "M3 3h18v18H3zM7 3v18M17 3v18M3 7.5h4M3 12h18M3 16.5h4M17 7.5h4M17 16.5h4", "cadenas": "M5 11h14v10H5zM7 11V7a5 5 0 0 1 10 0v4", "coeur": "M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7z", "sablier": "M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9", "liste": "M8 2h8v4H8zM16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2M9 12h6M9 16h4", "carte": "M2 5h20v14H2zM2 10h20", "scooter": "M5 18a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19 18a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM8 15h7l2-6h3M14 9h-3", "appel": "M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z", "ecran": "M3 6h18v12H3zM8 21h8M10 9.5l5 2.5-5 2.5z", "recu": "M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1zM8 8h8M8 12h8M8 16h5", "lien": "M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7", "cloche": "M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0", "etiquette": "M12.6 2.6a2 2 0 0 0-1.4-.6H4a2 2 0 0 0-2 2v7.2a2 2 0 0 0 .6 1.4l8.7 8.7a2.4 2.4 0 0 0 3.4 0l6.6-6.6a2.4 2.4 0 0 0 0-3.4zM7.5 8h.01", "courrier": "M2 4h20v16H2zM22 7l-10 6L2 7", "rond": "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z", "boutique": "M4 10h16l-2-5H6zM6 10v9h12v-9M10 19v-5h4v5", "corbeille": "M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6", "stylo": "M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z", "image": "M3 3h18v18H3zM9 10a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM21 15l-5-5L5 21", "alerte": "M12 3l10 18H2zM12 10v5M12 18h.01", "plus": "M12 5v14M5 12h14", "robot": "M5 8h14v12H5zM12 8V4M9 13v2M15 13v2M2 14h3M19 14h3", "bouclier": "M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z", "main": "M18 11V6a2 2 0 0 0-4 0M14 10V4a2 2 0 0 0-4 0v2M10 10.5V6a2 2 0 0 0-4 0v8M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.9-6-2.4l-3.6-3.6a2 2 0 0 1 2.8-2.8L7 15", "point": "M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8z", "question": "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17h.01", "photo": "M4 8h4l2-3h4l2 3h4v11H4zM12 17a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z", "pouce": "M7 10v12M15 5.9 14 10h5.8a2 2 0 0 1 2 2.3l-1.4 8A2 2 0 0 1 18.4 22H7V10l4-8a3 3 0 0 1 4 3.9z", "croix": "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM15 9l-6 6M9 9l6 6", "fleche": "M5 12h14M13 6l6 6-6 6", "accueil": "M3 11l9-8 9 8M5 9.5V21h5v-6h4v6h5V9.5", "affaires": "M8 13l3 3 5-5M2 11l4-4 4 2 4-3 4 2 4 3v4l-6 6-2-1-2 1-6-6z", "retour": "M19 12H5M11 18l-6-6 6-6", "trophee": "M6 9H4a2 2 0 0 1 0-4h2M18 9h2a2 2 0 0 0 0-4h-2M6 3h12v6a6 6 0 0 1-12 0zM12 15v4M8 21h8", "son": "M4 9v6h4l5 4V5L8 9zM16 8a5 5 0 0 1 0 8M19 5a9 9 0 0 1 0 14", "muet": "M11 5 6 9H2v6h4l5 4zM22 9l-6 6M16 9l6 6", "disquette": "M5 3h11l5 5v13H5zM7 3v5h8M7 21v-7h10v7", "globe": "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18", "personne": "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0", "porte-voix": "M3 10v4h3l6 4V6L6 10zM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12", "loupe": "M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4", "plan": "M9 4 3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14", "oeil": "M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z", "bol": "M2 12h20a10 10 0 0 1-20 0zM7 12a5 5 0 0 1 10 0", "pousse": "M12 22V10M12 10c0-4 3-6 7-6 0 4-3 6-7 6zM12 14c0-3-2-5-6-5 0 3 2 5 6 5z", "vetement": "M20.4 6.6 16 4a4 4 0 0 1-8 0L3.6 6.6 5 11h2v9h10v-9h2z", "mobile": "M7 2h10v20H7zM11 18h2", "briques": "M3 4h18v16H3zM3 9h18M3 14h18M9 4v5M15 9v5M9 14v6", "engrenage": "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1", "voiture": "M5 17h14v-5l-2-5H7l-2 5zM5 12h14M7 20a1 1 0 1 0 0-2M17 20a1 1 0 1 0 0-2", "canape": "M4 10V7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v3M2 11a2 2 0 0 1 4 0v3h12v-3a2 2 0 0 1 4 0v6H2zM5 17v2M19 17v2", "flamme": "M12 22c4 0 7-3 7-7 0-4-3-6-4-9-1 2-2 3-4 4 0-2-1-4-2-5-1 4-4 6-4 10 0 4 3 7 7 7z", "palette": "M12 22a10 10 0 1 1 10-10c0 2.8-2.2 4-4 4h-2a2 2 0 0 0-1.5 3.3A2 2 0 0 1 12 22zM7.5 11.5h.01M10.5 7.5h.01M15.5 8.5h.01", "actualiser": "M21 12a9 9 0 0 1-15 6.7L3 16M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M3 21v-5h5", "dossier": "M3 5h6l2 3h10v11H3z", "partage": "M4 12v8h16v-8M12 3v13M7 8l5-5 5 5", "boussole": "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM16 8l-2 6-6 2 2-6z", "musique": "M9 18V5l12-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM21 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z", "fusee": "M5 15c-1.5 1.3-2 5-2 5s3.7-.5 5-2c.7-.8.7-2.1-.1-2.9a2.2 2.2 0 0 0-2.9-.1zM12 15l-3-3a22 22 0 0 1 2-4A12.9 12.9 0 0 1 22 2c0 2.7-.8 7.5-6 11a22 22 0 0 1-4 2z", "cle": "M15.5 7.5l3 3L22 7l-3-3M21 2l-9.6 9.6M7.5 21a5.5 5.5 0 1 0 0-11 5.5 5.5 0 0 0 0 11z", "livre": "M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5zM4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5", "immeuble": "M4 21V3h10v18M14 9h6v12M8 7h2M8 11h2M8 15h2M2 21h20", "couronne": "M2 18h20M3 7l4 5 5-7 5 7 4-5-2 11H5z", "diplome": "M22 10 12 5 2 10l10 5zM6 12v5c3 2 9 2 12 0v-5", "sortie": "M9 21H5V3h4M16 17l5-5-5-5M21 12H9", "bouee": "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM5.6 5.6l3.6 3.6M14.8 14.8l3.6 3.6M14.8 9.2l3.6-3.6M5.6 18.4l3.6-3.6", "usine": "M2 20V9l6 4V9l6 4V4h8v16zM17 16h1M12 16h1M7 16h1", "batiment": "M3 22h18M6 18v-7M10 18v-7M14 18v-7M18 18v-7M12 2l10 6H2z", "cadenas-ouvert": "M5 11h14v10H5zM7 11V7a5 5 0 0 1 9.9-1", "boite": "M3 8l9-5 9 5v8l-9 5-9-5zM3 8l9 5 9-5M12 13v8"};
 const EMOJI_ICONE = {"ℹ": "question", "🗓": "liste", "🔍": "loupe", "🛠": "engrenage", "📌": "repere", "💼": "boutique", "🏬": "boutique", "✅": "ok", "✔": "ok", "📦": "colis", "🚚": "camion", "🛒": "chariot", "📍": "repere", "💬": "bulle", "🛍": "sac", "💶": "billet", "💸": "billet", "💰": "billet", "✨": "etincelle", "🤝": "accord", "🎬": "film", "🔒": "cadenas", "🔓": "cadenas-ouvert", "❤": "coeur", "⏳": "sablier", "📋": "liste", "💳": "carte", "🛵": "scooter", "📞": "appel", "📺": "ecran", "🧾": "recu", "🔗": "lien", "🔔": "cloche", "🏷": "etiquette", "✉": "courrier", "📨": "courrier", "⚪": "rond", "🟢": "point", "🟠": "point", "🏪": "boutique", "🗑": "corbeille", "✍": "stylo", "📝": "stylo", "🖼": "image", "⚠": "alerte", "➕": "plus", "🤖": "robot", "🛡": "bouclier", "👋": "main", "❓": "question", "📸": "photo", "👍": "pouce", "✖": "croix", "❌": "croix", "⛔": "croix", "👉": "fleche", "🏆": "trophee", "🔊": "son", "🔇": "muet", "💾": "disquette", "🌐": "globe", "🌍": "globe", "🙋": "main", "👤": "personne", "📣": "porte-voix", "🔎": "loupe", "🗺": "plan", "👀": "oeil", "👁": "oeil", "🍚": "bol", "🌾": "pousse", "👗": "vetement", "📱": "mobile", "🧱": "briques", "⚙": "engrenage", "🚗": "voiture", "🛋": "canape", "🔥": "flamme", "🎨": "palette", "🔄": "actualiser", "📁": "dossier", "📤": "partage", "🧭": "boussole", "🎵": "musique", "🚀": "fusee", "🔑": "cle", "📚": "livre", "🏙": "immeuble", "👑": "couronne", "🎓": "diplome", "🚪": "sortie", "🆘": "bouee", "🏭": "usine", "🏛": "batiment", "📄": "liste", "📰": "liste", "📊": "liste", "👥": "personne", "📈": "fleche", "🔐": "cadenas", "📢": "porte-voix", "🎉": "etincelle", "💡": "etincelle", "📅": "liste", "⭐": "etincelle", "🌅": "etincelle", "🏠": "boutique", "✈": "fleche", "🌟": "etincelle", "🎁": "boite"};
 const TEXTE_BRUT = new Set(['textarea', 'option', 'title', 'pre', 'script', 'style', 'input']);
 const RE_EMOJI = new RegExp('(' + Object.keys(EMOJI_ICONE).sort((a, b) => b.length - a.length).map(k => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')\uFE0F?', 'gu');
@@ -418,6 +418,8 @@ function afficher() {
     if (ancre.startsWith('inscription')) return afficherConnexion('inscription', null, ancre.split('-')[1]);
     return afficherConnexion();
   }
+  // Notification touchée sur le téléphone : on ouvre l'endroit exact
+  if (location.hash.startsWith('#notif/')) { const [, t, l] = location.hash.split('/').map(x => { try { return decodeURIComponent(x); } catch (e) { return ''; } }); history.replaceState(null, '', lienNotif(t, l)); }
   let ancre = location.hash.slice(1);
   // Le carnet et les calculs s'ouvrent avant la pièce d'identité ; tout ce qui touche d'autres membres la demande toujours
   const maison = moi.role === 'vendeur' && moi.statut === 'a_verifier' && espace() === 'vendeur' ? 'outils/carnet' : (ESPACES[espace()] || ESPACES.acheteur).accueil;
@@ -530,6 +532,31 @@ function afficherBienvenue(role) {
     h('main', {class: 'app-corps', id: 'principal'}, window.MakAccueil({h, iconePro, boutonLire, ESPACES, role, creer: r => { history.replaceState(null, '', '#inscription-' + r); afficherConnexion('inscription', null, r); window.scrollTo(0, 0); }, entrer: () => { history.replaceState(null, '', '#'); afficherConnexion(); window.scrollTo(0, 0); }}))));
   window.scrollTo(0, 0);
 }
+// Le pays, deviné d'après l'horloge du téléphone. La personne peut le changer.
+const paysDevine = () => ({'Europe/Madrid': 'Espagne', 'Atlantic/Canary': 'Espagne', 'Africa/Ceuta': 'Espagne', 'Europe/Paris': 'France', 'Europe/Brussels': 'Belgique', 'Europe/Luxembourg': 'Luxembourg', 'Europe/Zurich': 'Suisse', 'Europe/Berlin': 'Allemagne', 'Europe/Rome': 'Italie', 'Europe/Lisbon': 'Portugal', 'Europe/London': 'Royaume-Uni', 'Africa/Bamako': 'Mali', 'Africa/Dakar': 'Sénégal', 'Africa/Abidjan': 'Côte d’Ivoire', 'Africa/Casablanca': 'Maroc'})[(() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (e) { return ''; } })()] || '';
+// Un seul choix à la fois : le métier choisi, et « Changer » pour voir les autres
+const METIERS = [['client', 'acheteur', 'Acheter', 'Commander et suivre mes colis'], ['vendeur', 'vendeur', 'Vendre', 'Ouvrir ma boutique'], ['livreur', 'livreur', 'Livrer', 'Recevoir des courses'], ['fournisseur', 'fournisseur', 'Fournir en gros', 'Vendre aux boutiques'], ['usine', 'usine', 'Fabriquer', 'Vendre ma production'], ['partenaire', 'partenaire', 'Collaborer', 'Présenter mon offre']];
+function choixMetier(prevu) {
+  const zone = h('fieldset', {class: 'metiers' + (METIERS.some(m => m[0] === prevu) ? ' choisi' : '')}, h('legend', {}, 'Que voulez-vous faire ?'), METIERS.map(([r, e, t, d]) => h('label', {class: 'metier'}, h('input', {type: 'radio', name: 'role', value: r, checked: r === prevu, required: true, onclick: () => { zone.classList.add('choisi'); regler(); }, onchange: () => { zone.classList.add('choisi'); regler(); }}), iconePro(ESPACES[e].ico), h('span', {}, h('strong', {}, t), h('small', {}, d)))),
+    h('button', {type: 'button', class: 'bascule metier-changer', onclick: () => zone.classList.remove('choisi')}, 'Changer'));
+  // Chaque métier ne demande que ce dont il a besoin
+  const regler = () => {
+    const f = zone.closest('form'); if (!f) return;
+    const r = (zone.querySelector('input:checked') || {}).value || 'client', pro = ['fournisseur', 'usine', 'partenaire'].includes(r);
+    const mettre = (c, vu, requis) => { const l = f.querySelector(c), i = l.querySelector('input'); l.hidden = !vu; i.required = !!(vu && requis); if (!vu) i.value = ''; };
+    mettre('.champ-entreprise', r === 'vendeur' || pro, pro); f.querySelector('.champ-entreprise span').textContent = pro ? 'Nom de votre entreprise' : 'Nom de votre commerce (facultatif)';
+    mettre('.champ-ville', r === 'livreur', true); mettre('.champ-tel', r === 'livreur', true);
+    const suite = f.querySelector('.suite-metier'); if (suite) suite.textContent = r === 'client' ? 'Gratuit. Votre adresse sera demandée seulement quand vous achetez.' : r === 'livreur' ? 'Gratuit. Ensuite, une pièce d’identité et votre date de naissance.' : pro ? 'Gratuit. Ensuite, une pièce d’identité et la preuve de votre entreprise.' : 'Gratuit. Ensuite, une pièce d’identité pour mettre vos produits en vente.';
+  };
+  setTimeout(regler, 0); return zone;
+}
+// Après l'inscription : une seule chose à faire, ouvrir ses emails
+function apresInscription(email) {
+  const m = h('div'), site = {'gmail.com': ['Ouvrir Gmail', 'https://mail.google.com/'], 'outlook.com': ['Ouvrir Outlook', 'https://outlook.live.com/mail/'], 'hotmail.com': ['Ouvrir Outlook', 'https://outlook.live.com/mail/'], 'yahoo.com': ['Ouvrir Yahoo', 'https://mail.yahoo.com/'], 'yahoo.fr': ['Ouvrir Yahoo', 'https://mail.yahoo.com/']}[email.split('@')[1]?.toLowerCase()];
+  const encore = h('button', {type: 'button', class: 'bouton', onclick: async () => { encore.disabled = true; const e = await compte('renvoyer', {email}).then(() => null, x => x); m.replaceChildren(alerte(e ? erreurLisible(e) : 'Un nouvel email est parti.', e ? undefined : 'ok')); setTimeout(() => { encore.disabled = false; }, 30000); }}, 'Renvoyer l’email');
+  document.querySelector('.accueil-connexion').replaceChildren(h('section', {class: 'accueil-formulaire carte pile entree-email'}, h('span', {class: 'entree-email-ico'}, iconePro('courrier')), h('h1', {}, 'Ouvrez vos emails'), h('p', {}, 'Nous avons écrit à ', h('strong', {'data-pas-traduire': ''}, email), '. Touchez « Confirmer mon compte » : vous entrez directement.'), site ? h('a', {class: 'bouton bouton-indigo', href: site[1], target: '_blank', rel: 'noopener'}, site[0]) : null, m, encore, h('p', {class: 'aide'}, 'Rien reçu ? Regardez dans les indésirables (spam).'), h('button', {type: 'button', class: 'bascule', onclick: () => afficherConnexion('inscription')}, 'Mon email est faux, recommencer')));
+  window.scrollTo(0, 0);
+}
 function afficherConnexion(mode = 'connexion', message, rolePrevu) {
   const msg = h('div');
   if (message) msg.append(message);
@@ -542,41 +569,14 @@ function afficherConnexion(mode = 'connexion', message, rolePrevu) {
     champMotDePasse(true),
     h('label', {}, 'Pays', h('select', {name: 'pays', required: true}, PAYS_INSCRIPTION.map(([n]) => h('option', {value: n}, n))))
   ] : mode === 'inscription' ? [
-    h('fieldset', {style: 'border:0;padding:0;margin:0'}, h('legend', {class: 'etape-form'}, h('span', {}, '1'), 'Je suis'),
-      h('div', {class: 'choix-roles roles-images roles-cinq'}, [['client', 'catalogue', 'J’achète'], ['vendeur', 'vendre', 'Je vends'], ['fournisseur', 'boite', 'Je fournis en gros'], ['usine', 'usine', 'Je fabrique (usine)'], ['partenaire', 'accord', 'Je collabore'], ['livreur', 'livrer', 'Je livre']].map(([r, ic, l]) =>
-        h('label', {}, h('input', {type: 'radio', name: 'role', value: r, checked: r === (rolePrevu || 'client'), onchange: () => {
-          const c = form.querySelector('.champ-entreprise'), entreprise = ['fournisseur', 'usine', 'partenaire'].includes(r);
-          c.hidden = r === 'client'; c.querySelector('input').required = entreprise;
-          c.replaceChild(document.createTextNode(entreprise ? 'Nom de votre entreprise' : 'Nom de votre commerce (facultatif)'), c.firstChild);
-          form.querySelector('.aide-entreprise').hidden = !entreprise;
-        }}), icone(ic), h('span', {}, l)))),
-      h('p', {class: 'aide aide-entreprise', hidden: !['fournisseur', 'usine', 'partenaire'].includes(rolePrevu)}, 'Fournisseurs, usines et collaborateurs : après l’inscription, vous envoyez la preuve de votre entreprise (registre du commerce, licence ou facture à son nom). MAKCISS la vérifie.'),
-      h('button', {type: 'button', class: 'bouton-exemple', onclick: () => ouvrirGuide(PARCOURS_ROLE[(form.querySelector('input[name=role]:checked') || {}).value || 'client'])},
-        icone('aide'), 'Voir l’exemple en images')),
-    h('h3', {class: 'etape-form'}, h('span', {}, '2'), 'Mon compte'),
-    h('label', {}, 'Email', h('input', {name: 'email', type: 'email', required: true, autocomplete: 'email'})),
+    choixMetier(rolePrevu),
+    h('label', {class: 'champ-entreprise'}, h('span', {}, 'Nom de votre commerce'), h('input', {name: 'entreprise', maxlength: 120, autocomplete: 'organization'})),
+    h('label', {}, 'Votre nom', h('input', {name: 'nom', required: true, maxlength: 120, autocomplete: 'name'})),
+    h('label', {}, 'Email', h('input', {name: 'email', type: 'email', required: true, autocomplete: 'email', inputmode: 'email'})),
     champMotDePasse(true),
-    h('h3', {class: 'etape-form'}, h('span', {}, '3'), 'Mes informations'),
-    h('label', {}, 'Prénom', h('input', {name: 'prenom', required: true, maxlength: 60, autocomplete: 'given-name'})),
-    h('label', {}, 'Deuxième prénom (si vous en avez un)', h('input', {name: 'deuxieme_prenom', maxlength: 60, autocomplete: 'additional-name'})),
-    h('label', {}, 'Nom de famille', h('input', {name: 'nom_famille', required: true, maxlength: 60, autocomplete: 'family-name'})),
-    (() => {
-      const devine = (navigator.language || '').toLowerCase().startsWith('es') ? 'Espagne' : (navigator.language || '').toLowerCase() === 'fr-fr' ? 'France' : '';
-      const autre = h('input', {name: 'pays_autre', placeholder: 'Votre pays', hidden: true, 'aria-label': 'Votre pays'});
-      const sel = h('select', {name: 'pays', required: true, autocomplete: 'country-name', onchange: () => {
-        autre.hidden = sel.value !== 'autre'; autre.required = sel.value === 'autre';
-        const ind = (PAYS_INSCRIPTION.find(p => p[0] === sel.value) || [])[1]; const tel = form.querySelector('input[name=telephone]');
-        if (tel) { tel.placeholder = (ind || '+') + ' …'; if (ind && !tel.value.trim()) tel.value = ind + ' '; }
-      }}, h('option', {value: ''}, 'Choisissez votre pays'), PAYS_INSCRIPTION.map(([n]) => h('option', {value: n, selected: n === devine}, n)), h('option', {value: 'autre'}, 'Autre pays'));
-      if (devine) setTimeout(() => sel.dispatchEvent(new Event('change')), 0);
-      return h('label', {}, 'Pays', sel, autre);
-    })(),
-    h('label', {}, 'Ville', h('input', {name: 'ville', required: true, maxlength: 80, autocomplete: 'address-level2'})),
-    h('label', {}, 'Quartier', h('input', {name: 'quartier', maxlength: 80, autocomplete: 'address-level3'})),
-    h('label', {}, 'Rue et numéro', h('input', {name: 'rue', required: true, maxlength: 160, autocomplete: 'street-address'})),
-    h('label', {}, 'Code postal (s’il y en a un chez vous)', h('input', {name: 'code_postal', maxlength: 16, autocomplete: 'postal-code'})),
-    h('label', {}, 'Téléphone', h('input', {name: 'telephone', type: 'tel', required: true, placeholder: '+34 …', autocomplete: 'tel'}), h('span', {class: 'aide'}, 'Avec l’indicatif du pays. Il sert au vendeur ou au livreur pour vous joindre.')),
-    h('label', {class: 'champ-entreprise', hidden: !rolePrevu || rolePrevu === 'client'}, ['fournisseur', 'usine', 'partenaire'].includes(rolePrevu) ? 'Nom de votre entreprise' : 'Nom de votre commerce (facultatif)', h('input', {name: 'entreprise', autocomplete: 'organization', required: ['fournisseur', 'usine', 'partenaire'].includes(rolePrevu)}))
+    h('label', {class: 'champ-pays'}, 'Pays', h('select', {name: 'pays', required: true, autocomplete: 'country-name', onchange: e => { const a = form.querySelector('[name=pays_autre]'); a.hidden = e.target.value !== 'autre'; a.required = !a.hidden; }}, h('option', {value: ''}, 'Choisissez votre pays'), PAYS_INSCRIPTION.map(([n]) => h('option', {value: n, selected: n === paysDevine()}, n)), h('option', {value: 'autre'}, 'Autre pays')), h('input', {name: 'pays_autre', placeholder: 'Votre pays', hidden: true, 'aria-label': 'Votre pays'})),
+    h('label', {class: 'champ-ville', hidden: true}, 'Ville où vous livrez', h('input', {name: 'ville', maxlength: 80, autocomplete: 'address-level2'})),
+    h('label', {class: 'champ-tel', hidden: true}, 'Téléphone', h('input', {name: 'telephone', type: 'tel', placeholder: '+34 …', autocomplete: 'tel'}))
   ] : [];
   const form = h('form', {class: 'form', onsubmit: async (ev) => {
     ev.preventDefault();
@@ -589,7 +589,7 @@ function afficherConnexion(mode = 'connexion', message, rolePrevu) {
       } else {
         await compte('inscrire', {email: f.get('email'), motdepasse: f.get('motdepasse'),
           data: {role: f.get('role'), nom: f.get('nom') || ['prenom', 'deuxieme_prenom', 'nom_famille'].map(k => String(f.get(k) || '').trim()).filter(Boolean).join(' '), prenom: f.get('prenom'), deuxieme_prenom: f.get('deuxieme_prenom'), nom_famille: f.get('nom_famille'), rue: f.get('rue'), quartier: f.get('quartier'), code_postal: f.get('code_postal'), telephone: f.get('telephone'), pays: f.get('pays') === 'autre' ? String(f.get('pays_autre') || '').trim() : f.get('pays'), ville: f.get('ville'), entreprise: f.get('entreprise'), invite: codeInvite()}});
-        afficherConnexion('connexion', alerte('Regardez vos emails : touchez « Confirmer mon compte » dans le message de MAKCISS CAPITAL. Regardez aussi dans les indésirables.', 'ok'));
+        return apresInscription(String(f.get('email')).trim());
       }
     } catch (e) {
       msg.replaceChildren(alerte(erreurLisible(e)));
@@ -604,7 +604,7 @@ function afficherConnexion(mode = 'connexion', message, rolePrevu) {
     mode === 'connexion' ? h('label', {}, 'Email', h('input', {name: 'email', type: 'email', required: true, autocomplete: 'email'})) : null,
     mode === 'connexion' ? champMotDePasse(false) : null,
     h('button', {class: 'bouton bouton-indigo', type: 'submit'}, mode === 'connexion' ? 'Se connecter' : 'Créer mon compte'),
-    commerce ? h('p', {class: 'aide'}, 'Le carnet, les reçus et les calculs s’ouvrent tout de suite. Pour vendre ou envoyer un suivi à un client, une pièce d’identité sera demandée. Vos données sont traitées selon notre ', h('a', {href: 'confidentialite.html'}, 'politique de confidentialité'), '.') : mode === 'inscription' ? h('p', {class: 'aide'}, 'Pour acheter, votre date de naissance suffit. Pour vendre, fournir ou livrer, une pièce d’identité est demandée. Vos données sont traitées selon notre ', h('a', {href: 'confidentialite.html'}, 'politique de confidentialité'), '.') : null,
+    commerce ? h('p', {class: 'aide'}, 'Le carnet, les reçus et les calculs s’ouvrent tout de suite. Pour vendre ou envoyer un suivi à un client, une pièce d’identité sera demandée. Vos données sont traitées selon notre ', h('a', {href: 'confidentialite.html'}, 'politique de confidentialité'), '.') : mode === 'inscription' ? [h('p', {class: 'aide suite-metier'}), h('p', {class: 'aide'}, h('a', {href: 'confidentialite.html'}, 'Comment vos données sont protégées'))] : null,
     mode === 'connexion' ? h('p', {}, h('button', {type: 'button', class: 'bascule', onclick: async () => {
       const email = form.querySelector('input[name=email]').value.trim();
       if (!email) return msg.replaceChildren(alerte('Saisissez d’abord votre email, puis touchez « Mot de passe oublié ».', 'info'));
@@ -616,21 +616,20 @@ function afficherConnexion(mode = 'connexion', message, rolePrevu) {
       if (!email) return msg.replaceChildren(alerte('Écrivez d’abord votre email, puis touchez « Entrer sans mot de passe ».', 'info'));
       const error = await compte('lien', {email}).then(() => null, e => e); attendre(form);
       msg.replaceChildren(error ? alerte(erreurLisible(error)) : alerte('Regardez vos emails : si un compte existe, un lien pour entrer vient de partir. Rien reçu après 2 minutes ? Touchez « Créer un compte ».', 'ok'));
-    }}, 'Entrer sans mot de passe (lien par email)')) : null,
-    h('p', {}, mode === 'connexion' ? 'Pas encore de compte ? ' : 'Déjà inscrit ? ',
-      h('button', {type: 'button', class: 'bascule', onclick: () => afficherConnexion(mode === 'connexion' ? 'inscription' : 'connexion')}, mode === 'connexion' ? 'Créer un compte' : 'Se connecter')));
+    }}, 'Recevoir un lien par email, sans mot de passe')) : null,
+    commerce ? h('p', {}, 'Déjà inscrit ? ', h('button', {type: 'button', class: 'bascule', onclick: () => afficherConnexion()}, 'Se connecter')) : null);
   const direct = h('span', {}, 'Le marché est ouvert, partout dans le monde');
   racine.replaceChildren(h('div', {class: 'app'},
     h('header', {class: 'app-haut'}, h('div', {class: 'contenu'}, h('a', {class: 'logo', href: 'index.html'}, h('img', {src: 'assets/logo.svg', alt: '', width: 32, height: 32}), h('span', {}, 'MAKCISS CAPITAL')),
       h('div', {class: 'app-droite'}, boutonsAide(PARCOURS_ROLE[rolePrevu === 'vendeur' ? 'vendeur' : rolePrevu === 'livreur' ? 'livreur' : 'client'])))),
-    h('main', {class: 'app-corps', id: 'principal'}, h('div', {class: 'contenu accueil-connexion'},
-      h('section', {class: 'accueil-vitrine'},
+    h('main', {class: 'app-corps', id: 'principal'}, h('div', {class: 'contenu accueil-connexion' + (commerce ? '' : ' entree-simple')},
+      !commerce ? null : h('section', {class: 'accueil-vitrine'},
         h('p', {class: 'accueil-direct'}, h('span', {class: 'point-direct'}), direct),
         h('h1', {}, commerce ? 'Votre commerce dans votre téléphone' : 'Une seule application. Chacun son espace.'),
         commerce ? null : h('p', {class: 'entree-phrase'}, 'Connectez-vous : votre compte ouvre directement le bon espace, sur téléphone comme sur ordinateur.'),
         h('ul', {class: 'accueil-garanties'}, h('li', {}, '✓ Vendeurs vérifiés'), h('li', {}, '🔒 Vous payez le vendeur directement'), h('li', {}, '🚚 Livraison confirmée par photo'))),
-      h('section', {class: 'accueil-formulaire carte'}, h('h2', {}, mode === 'connexion' ? 'Connexion' : commerce ? 'Ouvrir mon carnet' : 'Créer un compte'), form, h('a', {class: 'bouton', href: 'catalogue.html'}, 'Voir le marché sans compte'),
-        mode === 'connexion' ? h('a', {class: 'bouton entree-tv', href: 'tv.html'}, iconePro('ecran'), 'Regarder MAKCISS TV sans compte') : null, mode === 'connexion' && window.MakAccueil ? h('button', {type: 'button', class: 'bouton', onclick: () => { history.replaceState(null, '', '#bienvenue'); afficherBienvenue(); }}, iconePro('boussole'), 'Comment ça marche ?') : null, mode === 'connexion' ? h('div', {class: 'entree-portes'}, h('strong', {}, 'Nouveau ? Choisissez votre espace'), h('div', {}, [['client', 'acheteur', 'J’achète'], ['vendeur', 'vendeur', 'Je vends'], ['fournisseur', 'fournisseur', 'Je fournis'], ['usine', 'usine', 'Je fabrique'], ['partenaire', 'partenaire', 'Je collabore'], ['livreur', 'livreur', 'Je livre']].map(([r, e, t]) => h('button', {type: 'button', 'data-porte': r, onclick: () => { afficherConnexion('inscription', null, r); window.scrollTo(0, 0); }}, iconePro(ESPACES[e].ico), h('span', {}, t))))) : null)))));
+      h('section', {class: 'accueil-formulaire carte'}, commerce ? h('h2', {}, 'Ouvrir mon carnet') : h('div', {class: 'deux-marches entree-onglets', role: 'group'}, [['connexion', 'Se connecter'], ['inscription', 'Créer un compte']].map(([m, t]) => h('button', {type: 'button', 'aria-current': m === mode ? 'page' : null, onclick: () => { if (m === mode) return; history.replaceState(null, '', m === 'inscription' ? '#inscription' : '#'); afficherConnexion(m); }}, t))),
+        form, h('div', {class: 'entree-sans'}, h('p', {}, 'Ou regardez sans compte'), h('div', {}, h('a', {href: 'catalogue.html'}, iconePro('sac'), 'Le marché'), h('a', {href: 'tv.html'}, iconePro('ecran'), 'MAKCISS TV'), window.MakAccueil ? h('button', {type: 'button', onclick: () => { history.replaceState(null, '', '#bienvenue'); afficherBienvenue(); }}, iconePro('boussole'), 'Comment ça marche') : null)))))));
   montrerPortes(form, commerce);
   sb.rpc('marche_en_direct').then(({data}) => { if (data && data.total) direct.textContent = Number(data.total).toLocaleString(LOC) + ' achats ouverts dans ' + data.pays + ' pays en ce moment'; }).catch(() => {});
 }
@@ -797,7 +796,15 @@ function vueRayons(C) {
     zone.replaceChildren(...(l.length ? RAYONS.univers.map(u => { const k = l.filter(r => r.univers === u.cle); return k.length ? h('section', {}, h('h2', {class: 'marche-titre'}, u.nom), h('div', {class: 'rayons-grille'}, k.map(carte))) : null; }).filter(Boolean) : [vide('Aucune catégorie trouvée', 'Essayez un autre mot.')])); };
   montrer(); return [h('div', {class: 'marche-tete'}, h('h1', {}, 'Catégories'), h('label', {for: 'chercher-rayon'}, icone('chercher')), q), zone];
 }
+// Deux marchés, côte à côte : les produits, et les créations que MAKCISS fabrique (vidéos, sites, affiches)
+const deuxMarches = ici => h('nav', {class: 'deux-marches', 'aria-label': 'Les marchés'}, h('a', {href: '#catalogue', 'aria-current': ici === 'produits' ? 'page' : null}, iconePro('sac'), 'Produits'), h('a', {href: '#catalogue/creations', 'aria-current': ici === 'creations' ? 'page' : null}, iconePro('film'), 'Créations'));
+function vueCreations() {
+  const zone = h('div', {class: 'cr'}, h('p', {class: 'meta'}, 'Chargement…'));
+  coque('catalogue', [deuxMarches('creations'), h('div', {class: 'titre-vue'}, h('h1', {}, 'Créations')), zone]); racine.querySelector('.app-corps > .contenu')?.classList.add('large-marche');
+  if (window.MakCreations) window.MakCreations.poser(zone, sb); else zone.replaceChildren(alerte('Les créations ne se chargent pas. Rouvrez l’application.'));
+}
 async function vueCatalogue(mode) {
+  if (mode === 'creations') return vueCreations();
   if (mode === 'infos' && !['acheteur', 'livreur'].includes(espace())) return vueInfosMarche();
   const deGros = FOURNISSEURS_DE[espace()], gros = !!deGros && mode === 'gros', [, cleR, numS] = /^r-([a-z]+)(?:--(\d+))?$/.exec(mode || '') || [], R = RAYONS.parCle[cleR], S = R && numS != null ? R.sous[+numS] : null;
   const corps = h('div', {class: 'marche-corps'}, h('div', {class: 'grille-produits'}, attenteMarche()));
@@ -812,7 +819,7 @@ async function vueCatalogue(mode) {
     espace() === 'acheteur' ? h('a', {href: '#demandes'}, iconePro('loupe'), 'Je cherche') : null,
     espace() === 'acheteur' || deGros ? h('a', {href: '#panier'}, iconePro('chariot'), 'Panier') : null,
     h('a', {href: '#profil/favoris'}, iconePro('coeur'), 'Favoris'));
-  coque('catalogue', [R ? fil : null, h('div', {class: 'marche-tete'}, h('h1', {}, gros ? 'En gros' : 'Le marché'), h('label', {for: 'chercher-marche'}, icone('chercher')), q), corps, debutant, raccourcisMarche,
+  coque('catalogue', [R ? fil : gros ? null : deuxMarches('produits'), h('div', {class: 'marche-tete'}, h('h1', {}, gros ? 'En gros' : 'Le marché'), h('label', {for: 'chercher-marche'}, icone('chercher')), q), corps, debutant, raccourcisMarche,
     !['acheteur', 'proprietaire'].includes(espace()) && !gros ? h('p', {class: 'meta'}, 'Vous regardez les prix du marché. Pour acheter pour vous, il faut un compte acheteur.') : null].filter(Boolean)); large();
   (async () => {
     if (moi.role === 'fondateur') return;
@@ -1441,7 +1448,7 @@ function blocVentesMakciss() {
   }
   charger(); return z;
 }
-async function vueCommandes() {
+async function vueCommandes(numero) {
   const zone = h('div', {class: 'pile'});
   coque('commandes', [h('div', {class: 'titre-vue'}, h('h1', {}, moi.role === 'livreur' ? '🛵 Mes courses' : moi.role === 'fondateur' ? '📦 Toutes les commandes' : VEND_EN_GROS() ? '🏭 Mes commandes en gros' : moi.role === 'vendeur' ? '📦 Mes ventes' : '📦 Mes achats'),
     moi.role === 'client' ? h('a', {class: 'bouton bouton-petit bouton-indigo', href: '#panier'}, '🛒 Panier') : null), moi.role === 'vendeur' ? blocVentesMakciss() : null, zone, blocAchatsPartenaires()]);
@@ -1454,7 +1461,8 @@ async function vueCommandes() {
   // L'ordre du travail : payer, préparer, transporter, livrer
   const GROUPES = [['payer', moi.role === 'vendeur' ? 'Attendent le paiement' : 'À payer', aPayer], ['envoyer', {vendeur: 'À envoyer', livreur: 'À récupérer'}[moi.role] || 'En préparation', c => c.statut === 'acceptee' && !aPayer(c)], ['route', 'En route', c => c.statut === 'en_livraison'], ['livree', 'Livrées', c => c.statut === 'livree'], ['fin', 'Annulées', c => ['refusee', 'annulee'].includes(c.statut)], ['tout', 'Toutes', () => true]];
   if (moi.role === 'vendeur') { GROUPES.forEach(g => { const f = g[2]; g[2] = c => c.vendeur_id === moi.id && f(c); }); if (data.some(c => c.client_id === moi.id)) GROUPES.push(['achats', 'Mes achats de stock', c => c.client_id === moi.id]); }
-  let choix = (GROUPES.find(g => data.some(g[2])) || GROUPES[0])[0];
+  const voulue = numero && data.find(c => c.numero === numero);
+  let choix = ((voulue && GROUPES.find(g => g[2](voulue))) || GROUPES.find(g => data.some(g[2])) || GROUPES[0])[0];
   const barre = h('div', {class: 'cc-onglets filtres-commandes'}), liste = h('div', {class: 'pile'});
   const dessiner = () => {
     barre.replaceChildren(...GROUPES.filter(([k, , f]) => k === choix || data.some(f)).map(([k, t, f]) => { const n = data.filter(f).length; return h('button', {type: 'button', class: 'cc-onglet' + (k === choix ? ' actif' : ''), onclick: () => { choix = k; dessiner(); }}, t, h('span', {class: 'cc-nb'}, String(n))); }));
@@ -1463,6 +1471,7 @@ async function vueCommandes() {
   };
   dessiner();
   zone.replaceChildren(barre, liste);
+  if (voulue) { const el = liste.children[data.filter(GROUPES.find(g => g[0] === choix)[2]).indexOf(voulue)]; if (el) { el.classList.add('carte-visee'); setTimeout(() => el.scrollIntoView({block: 'center'}), 60); } }
 }
 // Suivi en étapes, comme sur les grands marchés : le client voit d'un coup d'œil où en est sa commande
 function suiviCommande(c) {
@@ -2115,30 +2124,42 @@ async function vueActivite(page) {
   const montrer = () => { filtres.replaceChildren(...F.map(([k, t]) => h('button', {type: 'button', 'aria-pressed': String(k === choix), onclick: () => { choix = k; montrer(); }}, t))); const l = L.filter(x => choix === 'tous' || x.famille === choix); zone.replaceChildren(...(l.length ? l.map(dessin) : [vide(...VIDE[choix])])); };
   montrer();
 }
+// Une notification mène là où l'on peut agir, jamais à une page générale
+function lienNotif(titre, lien) {
+  const t = String(titre || ''), l = String(lien || ''), num = (t.match(/MK-\d{6}-[0-9A-F]+/) || [])[0];
+  if (l === '#commandes' && num) return '#commandes/' + num;
+  if (l === '#vendre') return /acheteur cherche/i.test(t) ? '#catalogue/infos' : '#vendre/produits';
+  if (moi?.role !== 'fondateur' || !/^#prive(\/(revenus|agents|reseaux))?$/.test(l)) return l || '#notifications';
+  const R = [[/pièce d.identité/i, '#prive/identites'], [/produit à valider/i, '#prive/produits'], [/paiement.*(déclaré|vérifier)/i, '#prive/argent'], [/dossier prêt|radar .*trouv/i, ancreRubrique('Radar privé')], [/négociateur/i, '#prive/negociateur'], [/vos appels/i, '#prive/appels'], [/attaque/i, ancreRubrique('Bouclier contre les attaques')], [/compte suspect/i, ancreRubrique('Surveillance des membres')],
+    [/préparé des annonces/i, '#prive/ventes'], [/bloque vos ventes/i, '#prive/porte'], [/création (du jour|publiée)/i, '#prive/videos'], [/nouveau produit en vente/i, '#prive/mes-produits'], [/tiktok : une publication/i, '#prive/tiktok'], [/échec|retard|bloqué|autorisation refusée|à vérifier|douteuse/i, ancreRubrique('Alertes des agents')]];
+  return (R.find(([m]) => m.test(t)) || [0, l === '#prive' ? ancreRubrique('Alertes des agents') : l])[1];
+}
 async function vueNotifications(cote) {
   if (cote === 'tv') return vueActivite(location.hash.split('/')[2]);
   if (!['tv', 'boutique'].includes(cote)) cote = null;
   const zone = h('div', {class: 'pile'}), filtres = h('div', {class: 'cc-onglets'});
-  coque('notifications', [cote ? hautTV(cote === 'tv' ? 'Notifications de la TV' : 'Notifications de la boutique', cote === 'tv' ? '#profil' : '#vendeur/' + moi.id) : h('div', {class: 'titre-vue'}, h('h1', {}, '🔔 Notifications')), cote ? '' : filtres, zone, h('details', {class: 'carte explication'}, h('summary', {}, '🔔 Recevoir les notifications sur le téléphone'), blocPush())]);
+  coque('notifications', [cote ? hautTV(cote === 'tv' ? 'Notifications de la TV' : 'Notifications de la boutique', cote === 'tv' ? '#profil' : '#vendeur/' + moi.id) : h('div', {class: 'titre-vue'}, h('h1', {}, 'Notifications')), h('details', {class: 'carte explication notif-regler'}, h('summary', {}, iconePro('engrenage'), 'Régler les notifications du téléphone'), blocPush()), cote ? '' : filtres, zone]);
   let demande = sb.from('notifications').select('*'); if (cote) demande = notifsCote(demande, cote);
   const {data, error} = await demande.order('cree_le', {ascending: false}).limit(100);
   if (error) return zone.replaceChildren(alerte(erreurLisible(error)));
   // Familles de notifications, chacune avec son icône
-  const FAMILLES = [['tout', '📋 Tout', () => true], ['achats', '📦 Commandes', n => ['commande', 'livraison', 'produit'].includes(n.type)], ['messages', '💬 Messages', n => ['message', 'appel'].includes(n.type)],
-    ['argent', '💶 Argent', n => n.type === 'argent'], ['autres', '🔔 Autres', n => !['commande', 'livraison', 'produit', 'message', 'appel', 'argent'].includes(n.type)]];
+  const FAMILLES = [['tout', 'Tout', () => true], ['achats', 'Commandes', n => ['commande', 'livraison', 'produit'].includes(n.type)], ['messages', 'Messages', n => ['message', 'appel'].includes(n.type)],
+    ['argent', 'Argent', n => n.type === 'argent'], ['autres', 'Autres', n => !['commande', 'livraison', 'produit', 'message', 'appel', 'argent'].includes(n.type)]];
   const nonLues = new Set(data.filter(n => !n.lu).map(n => n.id));
+  // Le même message répété ne prend qu'une ligne : la plus récente, avec le nombre de fois
+  const vus = new Map(), lignes = data.filter(n => { const k = n.titre + '|' + n.lien + (['message', 'commande', 'suivi', 'livraison'].includes(n.type) ? n.id : ''), d = vus.get(k); if (d) { d.fois++; if (nonLues.has(n.id)) nonLues.add(d.id); return false; } n.fois = 1; vus.set(k, n); return true; });
   let choix = 'tout';
   const jour = d => { const x = new Date(d), a = new Date(); const diff = Math.floor((new Date(a.toDateString()) - new Date(x.toDateString())) / 864e5);
     return diff === 0 ? 'Aujourd’hui' : diff === 1 ? 'Hier' : diff < 7 ? 'Cette semaine' : 'Plus ancien'; };
   const dessiner = () => {
-    filtres.replaceChildren(...FAMILLES.map(([k, t, f]) => { const n = data.filter(f).length, neuf = data.filter(x => nonLues.has(x.id) && f(x)).length; return n || k === 'tout' ? h('button', {type: 'button', class: 'cc-onglet' + (k === choix ? ' actif' : ''), onclick: () => { choix = k; dessiner(); }}, t, neuf ? h('span', {class: 'nb-conv'}, String(neuf)) : null) : null; }).filter(Boolean));
-    const l = data.filter(FAMILLES.find(f => f[0] === choix)[2]);
+    filtres.replaceChildren(...FAMILLES.map(([k, t, f]) => { const n = lignes.filter(f).length, neuf = lignes.filter(x => nonLues.has(x.id) && f(x)).length; return n || k === 'tout' ? h('button', {type: 'button', class: 'cc-onglet' + (k === choix ? ' actif' : ''), onclick: () => { choix = k; dessiner(); }}, t, neuf ? h('span', {class: 'nb-conv'}, String(neuf)) : null) : null; }).filter(Boolean));
+    const l = lignes.filter(FAMILLES.find(f => f[0] === choix)[2]);
     if (!l.length && cote) return zone.replaceChildren(vide('Rien de nouveau', cote === 'tv' ? 'Vos nouveaux abonnés, les j’aime et les commentaires arrivent ici.' : 'Vos commandes, vos messages et vos paiements arrivent ici.'));
     if (!l.length) return zone.replaceChildren(videIcones('🔔', 'Rien ici pour le moment', [['📦', 'Vos commandes', '#commandes'], ['💬', 'Vos messages', '#messages'], ['💶', 'Vos paiements', '#portefeuille']]));
     const groupes = []; l.forEach(n => { const g = jour(n.cree_le); let G = groupes.find(x => x[0] === g); if (!G) groupes.push(G = [g, []]); G[1].push(n); });
-    zone.replaceChildren(...groupes.flatMap(([g, ns]) => [h('h2', {class: 'titre-groupe'}, g), h('div', {class: 'groupe-menu'}, ns.map(n => h('a', {class: 'ligne-notif' + (nonLues.has(n.id) ? ' non-lue' : ''), href: n.lien || '#notifications'},
+    zone.replaceChildren(...groupes.flatMap(([g, ns]) => [h('h2', {class: 'titre-groupe'}, g), h('div', {class: 'groupe-menu'}, ns.map(n => h('a', {class: 'ligne-notif' + (nonLues.has(n.id) ? ' non-lue' : ''), href: lienNotif(n.titre, n.lien)},
       h('span', {class: 'sect-ico'}, icone(ICONE_NOTIF[n.type] || 'cloche')),
-      h('span', {class: 'notif-texte'}, h('strong', {}, n.titre), n.corps ? h('span', {class: 'notif-corps'}, n.corps) : null),
+      h('span', {class: 'notif-texte'}, h('strong', {}, String(n.titre).replace(/^[🚨⚠🤝️\s]+/u, '')), n.fois > 1 ? h('span', {class: 'meta'}, n.fois + ' fois') : null, n.corps ? h('span', {class: 'notif-corps'}, n.corps) : null),
       h('span', {class: 'meta heure-conv'}, new Date(n.cree_le).toLocaleTimeString(LOC, {hour: '2-digit', minute: '2-digit'})))))]));
   };
   dessiner();
@@ -3032,9 +3053,9 @@ async function vueGererTV() {
     f.legende.closest('label').after(aideMention(f.legende));
     const d = h('dialog', {class: 'carte feuille-achat', 'aria-label': 'Modifier la vidéo', onclose: () => d.remove()}, f); document.body.append(d); d.showModal(); };
   zone.replaceChildren(ajouter, h('div', {class: 'liste-suivi'}, l.map(v => h('div', {class: 'tv-gerer'}, h('a', {href: '#tv/' + moi.id + '/' + v.id, 'aria-label': 'Voir : ' + v.titre}, h('video', {src: videoPublique(v.chemin) + '#t=0.5', muted: true, playsinline: true, preload: 'metadata', tabindex: '-1'})),
-    h('div', {}, h('strong', {}, v.titre), h('span', {class: 'meta'}, v.statut === 'publie' ? 'En ligne' : v.statut === 'retire' ? 'Cachée' : 'En vérification'), h('span', {class: 'meta'}, compteTV(v.nb_vues) + ' vues · ' + compteTV(v.nb_jaime) + ' j’aime')),
+    h('div', {}, h('strong', {}, v.titre), h('span', {class: 'meta'}, ({publie: 'Tout le monde', amis: 'Mes amis', retire: 'Cachée', brouillon: 'Moi seul'})[v.statut] || 'En vérification'), h('span', {class: 'meta'}, compteTV(v.nb_vues) + ' vues · ' + compteTV(v.nb_jaime) + ' j’aime')),
     h('div', {class: 'actions'}, h('button', {type: 'button', class: 'bouton bouton-petit', onclick: () => modifier(v)}, 'Modifier'), h('button', {type: 'button', class: 'bouton bouton-petit', onclick: () => gererCollab(v)}, 'Collaborer'),
-      h('button', {type: 'button', class: 'bouton bouton-petit', onclick: () => maj(v, {statut: v.statut !== 'retire' ? 'retire' : moi.role === 'fondateur' ? 'publie' : 'en_verification'})}, v.statut === 'retire' ? 'Remettre en ligne' : 'Cacher'),
+      h('button', {type: 'button', class: 'bouton bouton-petit', onclick: () => maj(v, {statut: !['retire', 'brouillon'].includes(v.statut) ? 'retire' : moi.role === 'fondateur' ? 'publie' : 'en_verification'})}, ['retire', 'brouillon'].includes(v.statut) ? 'Montrer à tous' : 'Cacher'),
       h('button', {type: 'button', class: 'bouton bouton-petit tv-danger', onclick: async () => { if (!confirm('Supprimer cette vidéo ?')) return; const {error} = await sb.from('videos').delete().eq('id', v.id); if (error) return toast(erreurLisible(error)); await sb.storage.from('videos').remove([v.chemin]); vueGererTV(); }}, 'Supprimer'))))));
 }
 // ---------- Page d'un son : toutes les vidéos qui l'utilisent, et « Utiliser ce son » ----------
@@ -4158,7 +4179,7 @@ function carteVideo(v, jaime, obs, nbComm, article, info = {}, garde = {nb: 0, m
     enLigne ? [coeur, action('bulle', 'Commenter', zero(nbComms), () => ouvrirCommentairesVideo(v, n => { nbComms.textContent = compteTV(n); })), garder] : null,
     action('partager', 'Partager', zero(nbRep), partager), disque);
   const carte = h('article', {class: 'tv-carte tv-membre' + (v.robot ? ' tv-robot' + (v.texteBas ? ' tv-entiere' : v.pro ? ' tv-pro' + (mention ? ' tv-dite' : '') : v.bouton && v.bouton.achat ? ' tv-produit' : '') : '')}, h('div', {class: 'tv-voile', 'aria-hidden': 'true'}, v.robot ? h('canvas', {width: 8, height: 96}) : null), h('div', {class: 'tv-image'}, video, eclat, h('span', {class: 'tv-reprendre', 'aria-hidden': 'true'}, dessinTV('lire'))),
-    mention && enLigne ? mention : null, enLigne ? null : h('span', {class: 'tv-etat'}, v.statut === 'retire' ? 'Non publiée' : 'En vérification : visible par vous seul'),
+    mention && enLigne ? mention : null, enLigne ? null : h('span', {class: 'tv-etat'}, v.statut === 'retire' ? 'Non publiée' : v.statut === 'brouillon' ? 'Vous seul la voyez' : v.statut === 'amis' ? 'Visible par vos amis' : 'En vérification : visible par vous seul'),
     h('div', {class: 'tv-bas'}, h('div', {class: 'tv-rang'}, infos, boutons), h('span', {class: 'tv-avance', 'aria-hidden': 'true'}, avance)));
   obs.observe(carte); return carte;
 }
@@ -4196,44 +4217,48 @@ const FILTRES_VIDEO = [
   ['vif', 'Vif', 'contrast(1.18) saturate(1.45)'], ['doux', 'Doux', 'contrast(.92) brightness(1.06) saturate(.9)'],
   ['nb', 'Noir et blanc', 'grayscale(1) contrast(1.1)'], ['vintage', 'Vintage', 'sepia(.45) contrast(.95) brightness(1.02) saturate(.85)']];
 const DUREE_MAX_VIDEO = 60;
+// Des idées simples. Le texte s'affiche à l'écran pendant que la personne filme ; elle change ce qu'elle veut
+const IDEES_VIDEO = [['Montrer le produit de près', 'Posez-le près d’une fenêtre. Filmez-le devant, derrière, puis dans la main.', 'Regardez bien. Voici la matière, voici les détails. Il coûte … et je l’ai en stock.'], ['Avant et après', 'Filmez la situation sans le produit, puis avec. Deux vidéos courtes suffisent.', 'Avant, c’était comme ça. Et maintenant, regardez la différence.'], ['Répondre à une question', 'Prenez la question que vos clients posent le plus souvent.', 'On me demande souvent si … La réponse est simple.'], ['Préparer une commande', 'Filmez l’emballage, du produit jusqu’au colis fermé.', 'Une commande part aujourd’hui. Voici comment je la prépare pour qu’elle arrive bien.'], ['Un conseil pour ne pas gaspiller', 'Dites aussi quand votre produit n’est pas le bon choix : on vous croira.', 'N’achetez pas ça si … Par contre, si vous avez besoin de …, c’est le bon.'], ['Présenter votre commerce', 'Commencez dehors, puis entrez. Finissez par vos horaires.', 'Bienvenue chez … Nous sommes à … et nous ouvrons à …']];
 
 function formVideo(msg) {
   const zone = h('div', {class: 'studio-video'});
-  const etat = {fichiers: [], genre: null, filtre: 'normal', texte: '', posTexte: 'bas', styleTexte: 'fond', couleurTexte: '#FFFFFF', tx: null, ty: null, effets: [], autocollants: [], transition: 'fondu', cadre: 'remplir', lum: 100, con: 100, sat: 100, debut: 0, fin: null, vitesse: 1, son: true, parPhoto: 3, produit: null, musique: SON_PRESELECTION || null, desc: '', titre: '', duo: null, blob: null, filmee: false};
+  const etat = {fichiers: [], genre: null, filtre: 'normal', textes: [], effets: [], clips: null, zoom: 1, zx: 0, zy: 0, volSon: 1, volMus: .8, autocollants: [], transition: 'fondu', cadre: 'remplir', lum: 100, con: 100, sat: 100, debut: 0, fin: null, vitesse: 1, son: true, parPhoto: 3, produit: null, musique: SON_PRESELECTION || null, desc: '', titre: '', duo: null, blob: null, filmee: false, voir: 'tous'};
   let source = null;
   SON_PRESELECTION = null; const photosPretes = PHOTOS_PRESELECTION; PHOTOS_PRESELECTION = null;
+  const fermerPlein = () => document.body.classList.remove('mt-ouvert');
   const fermerCamera = () => { if (etat.flux) { etat.flux.getTracks().forEach(t => t.stop()); etat.flux = null; } };
-  window.addEventListener('hashchange', fermerCamera, {once: true});
+  window.addEventListener('hashchange', () => { fermerCamera(); fermerPlein(); }, {once: true});
 
   // 1. Choisir : galerie, caméra ou photos d'un produit
   function choisir() {
-    fermerCamera(); if (source) source.liberer(); source = null; etat.blob = null; etat.cadreVu = etat.montee = false;
+    fermerCamera(); if (source) source.liberer(); source = null; etat.blob = null; etat.clips = null; etat.textes = []; etat.effets = []; etat.autocollants = []; etat.filtre = 'normal'; etat.vitesse = 1; etat.zoom = 1; etat.zx = etat.zy = 0; etat.lum = etat.con = etat.sat = 100; etat.cadreVu = etat.montee = false;
     const galerie = h('input', {type: 'file', accept: 'video/*,image/*', multiple: true, class: 'fichier-cache', onchange: () => {
       const l = [...galerie.files];
       if (!l.length) return;
       const videos = l.filter(f => f.type.startsWith('video/')), photos = l.filter(f => f.type.startsWith('image/'));
-      if (videos.length) { etat.genre = 'video'; etat.fichiers = [videos[0]]; }
+      if (videos.length) { etat.genre = 'video'; etat.fichiers = videos.slice(0, 6); }
       else { etat.genre = 'photos'; etat.fichiers = photos.slice(0, 12); }
-      etat.debut = 0; etat.fin = null; etat.filmee = false; finir();
+      etat.clips = null; etat.filmee = false; finir();
     }});
     const tuile = (ic, t, s, action) => h('button', {class: 'studio-tuile', type: 'button', onclick: action}, h('span', {class: 'studio-tuile-ico'}, icone(ic)), h('strong', {}, t), h('span', {class: 'meta'}, s));
     zone.replaceChildren(
       h('div', {class: 'ligne-titre-studio'}, h('h2', {}, 'Choisissez votre vidéo')),
       h('div', {class: 'studio-choix'},
-        h('label', {class: 'studio-tuile'}, galerie, h('span', {class: 'studio-tuile-ico'}, icone('image')), h('strong', {}, 'Galerie'), h('span', {class: 'meta'}, 'Une vidéo, ou plusieurs photos')),
-        tuile('ecran', 'Filmer', 'Vidéo ou photo, avec la caméra', camera)),
+        h('label', {class: 'studio-tuile'}, galerie, h('span', {class: 'studio-tuile-ico'}, icone('image')), h('strong', {}, 'Galerie'), h('span', {class: 'meta'}, 'Vidéos ou photos')),
+        tuile('photo', 'Filmer', 'Effets, musique, zoom', () => camera())),
+      h('section', {class: 'studio-idees'}, h('h3', {}, iconePro('idee'), 'Des idées pour vendre'), IDEES_VIDEO.map(([t, quoi, dire]) => h('details', {}, h('summary', {}, t), h('p', {}, quoi), h('p', {class: 'studio-dire'}, '« ' + dire + ' »'), h('button', {type: 'button', class: 'bouton bouton-petit bouton-plein', onclick: () => camera(dire)}, 'Filmer avec ce texte')))),
       h('details', {class: 'studio-plus'}, h('summary', {}, 'Ma vidéo est dans une autre application'), h('p', {class: 'aide'}, 'Enregistrez-la d’abord sur votre appareil, puis touchez Galerie.')));
   }
 
   // Caméra : filmer directement
-  async function camera() {
+  async function camera(idee) {
     if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
       // Appareil sans enregistreur : on passe par la caméra du téléphone
       const i = h('input', {type: 'file', accept: 'video/*', capture: 'environment', class: 'fichier-cache', onchange: () => { if (i.files[0]) { etat.genre = 'video'; etat.fichiers = [i.files[0]]; finir(); } }});
       zone.append(i); return i.click();
     }
     // compte à rebours, texte qui défile, lampe, musique choisie avant de filmer, photo
-    let face = 'user', enreg = null, morceaux = [], debutEnreg = 0, minuteur = null, max = 30, attente = 0, rebours = null, texteLu = '', allure = 34, lampe = false, annule = false, musique = null, ecoute = null;
+    let texteDepart = typeof idee === 'string' ? idee : ''; let face = 'user', enreg = null, morceaux = [], debutEnreg = 0, minuteur = null, max = 30, attente = 0, rebours = null, texteLu = '', allure = 34, lampe = false, annule = false, musique = null, ecoute = null;
     const apercu = h('video', {autoplay: true, muted: true, playsinline: true, class: 'studio-camera'}); apercu.muted = true;
     const temps = h('span', {class: 'studio-temps'}, '0 s'), compte = h('div', {class: 'cam-compte', 'aria-live': 'assertive', hidden: true}), prompteur = h('div', {class: 'cam-prompteur', hidden: true});
     const durees = h('div', {class: 'studio-puces'}, ...[[15, '15 s'], [30, '30 s'], [60, '60 s'], [0, 'Photo']].map(([d, t]) => h('button', {type: 'button', class: 'puce' + (d === max ? ' actif' : ''), 'aria-pressed': String(d === max), onclick: e => { max = d; temps.hidden = !d; rond.classList.toggle('photo', !d); rond.setAttribute('aria-label', d ? 'Enregistrer' : 'Prendre la photo'); durees.querySelectorAll('.puce').forEach(b => { const oui = b === e.currentTarget; b.classList.toggle('actif', oui); b.setAttribute('aria-pressed', String(oui)); }); }}, t)));
@@ -4243,7 +4268,20 @@ function formVideo(msg) {
     const bTexte = outil('liste', 'Prompteur', reglerTexte), bSon = h('button', {class: 'cam-son', type: 'button', onclick: choisirSon});
     const bLampe = outil('flamme', 'Lampe', async () => { const piste = etat.flux?.getVideoTracks()[0]; if (!piste) return; try { await piste.applyConstraints({advanced: [{torch: !lampe}]}); lampe = !lampe; bLampe.classList.toggle('actif', lampe); } catch (e) { toast('La lampe ne marche pas sur cet appareil'); } });
     const bFace = outil('actualiser', 'Retourner', () => { face = face === 'user' ? 'environment' : 'user'; ouvrir(); });
-    const cote = h('div', {class: 'cam-cote'}, bFace, bLampe, bRebours, bTexte), reglages = oui => { cote.hidden = bSon.hidden = durees.hidden = !oui; };
+    const bVitesse = outil('vitesse', 'Vitesse', () => { etat.vitesse = etat.vitesse === 1 ? 2 : etat.vitesse === 2 ? .5 : 1; bVitesse.firstChild.textContent = etat.vitesse === 1 ? 'Vitesse' : etat.vitesse === 2 ? 'Rapide ×2' : 'Lent ×0,5'; bVitesse.classList.toggle('actif', etat.vitesse !== 1); });
+    const PLANS = ['deux', 'trois', 'quatre'], bPlan = outil('disposition', 'Disposition', () => { const k = PLANS.findIndex(x => etat.effets.includes(x)), n = PLANS[k + 1]; etat.effets = etat.effets.filter(x => !PLANS.includes(x)).slice(0, 2).concat(n ? [n] : []); direEffets(); });
+    const bRetouche = outil('sourire', 'Retouche', () => { const oui = etat.filtre !== 'doux'; etat.filtre = oui ? 'doux' : 'normal'; etat.lum = oui ? 108 : 100; bRetouche.classList.toggle('actif', oui); });
+    // Les effets se voient tout de suite dans la caméra. Ils sont posés sur la vidéo à la fin : on peut encore les changer
+    const toile = h('canvas', {width: 540, height: 960, class: 'studio-camera cam-toile', hidden: true}), gt = toile.getContext('2d'), t0 = performance.now();
+    const vue = () => { if (annule || !document.body.contains(apercu)) return; const oui = etat.effets.length || etat.filtre !== 'normal' || etat.zoom > 1; toile.hidden = !oui; if (oui && apercu.videoWidth) dessinerImage(gt, 540, 960, {video: apercu}, {...etat, miroirVue: face === 'user', cadre: 'remplir'}, (performance.now() - t0) / 1000); setTimeout(vue, 33); };
+    const panneauCam = h('div', {class: 'cam-panneau', hidden: true}), bEffets = h('button', {type: 'button', class: 'cam-coin', onclick: () => {
+      const c = h('canvas', {width: 108, height: 144}); if (apercu.videoWidth) dessinerImage(c.getContext('2d'), 108, 144, {video: apercu}, {cadre: 'remplir', filtre: 'normal', miroirVue: face === 'user'}, 0); else { const x = c.getContext('2d'); x.fillStyle = '#3A4170'; x.fillRect(0, 0, 108, 144); }
+      panneauCam.replaceChildren(h('div', {class: 'mt-panneau-tete'}, h('strong', {}, 'Effets'), h('button', {type: 'button', 'aria-label': 'Fermer les effets', onclick: () => { panneauCam.hidden = true; }}, iconePro('ok'))), h('div', {class: 'mt-corps'}, panneauEffets(c, etat, direEffets))); panneauCam.hidden = false; }}, iconePro('etincelle'), h('span', {}, 'Effets'));
+    function direEffets() { const k = PLANS.find(x => etat.effets.includes(x)); bPlan.classList.toggle('actif', !!k); bPlan.firstChild.textContent = k ? window.MakEffets.nom(k) : 'Disposition'; bEffets.classList.toggle('actif', !!etat.effets.length); bEffets.lastChild.textContent = etat.effets.length ? etat.effets.length + (etat.effets.length > 1 ? ' effets' : ' effet') : 'Effets'; }
+    const bGalerie = h('button', {type: 'button', class: 'cam-coin', onclick: () => { annule = true; clearInterval(rebours); arreter(); taireSon(); document.body.classList.remove('mt-ouvert'); choisir(); zone.querySelector('.studio-choix input[type=file]').click(); }}, iconePro('image'), h('span', {}, 'Galerie'));
+    // Deux doigts sur l'image : zoom
+    const doigts = new Map(); let ecart = 0, zoom0 = 1; const dist = () => { const [a, c] = [...doigts.values()]; return Math.hypot(a[0] - c[0], a[1] - c[1]); }, zoomer = el => { el.addEventListener('pointerdown', e => { doigts.set(e.pointerId, [e.clientX, e.clientY]); if (doigts.size === 2) { ecart = dist(); zoom0 = etat.zoom; } }); el.addEventListener('pointermove', e => { if (!doigts.has(e.pointerId)) return; doigts.set(e.pointerId, [e.clientX, e.clientY]); if (doigts.size === 2) etat.zoom = Math.min(3, Math.max(1, zoom0 * dist() / (ecart || 1))); }); ['pointerup', 'pointercancel', 'pointerleave'].forEach(n => el.addEventListener(n, e => doigts.delete(e.pointerId))); }; zoomer(apercu); zoomer(toile);
+    const cote = h('div', {class: 'cam-cote'}, bFace, bLampe, bRebours, bPlan, bRetouche, bTexte, bVitesse), reglages = oui => { cote.hidden = bSon.hidden = durees.hidden = bEffets.hidden = bGalerie.hidden = !oui; if (!oui) panneauCam.hidden = true; };
     const direSon = () => bSon.replaceChildren(iconePro('musique'), h('span', {}, etat.musique ? etat.musique.titre : 'Ajouter un son')); direSon();
     const taireSon = () => { [musique, ecoute].forEach(a => a && a.pause()); musique = ecoute = null; };
     async function ouvrir() {
@@ -4254,7 +4292,7 @@ function formVideo(msg) {
         const flux = await navigator.mediaDevices.getUserMedia({video, audio: true}).catch(() => navigator.mediaDevices.getUserMedia({video}).then(x => { toast('Le micro est fermé : la vidéo sera sans voix'); return x; }));
         if (annule || !document.body.contains(apercu)) return flux.getTracks().forEach(t => t.stop());
         etat.flux = flux; apercu.srcObject = flux; apercu.classList.toggle('miroir', face === 'user'); bLampe.hidden = !flux.getVideoTracks()[0]?.getCapabilities?.().torch;
-      } catch (e) { zone.replaceChildren(alerte('La caméra n’est pas accessible : autorisez-la dans les réglages du navigateur, ou choisissez une vidéo dans la galerie.'), h('button', {class: 'bouton bouton-ligne', type: 'button', onclick: choisir}, 'Retour')); }
+      } catch (e) { fermerPlein(); zone.replaceChildren(alerte('La caméra n’est pas accessible : autorisez-la dans les réglages du navigateur, ou choisissez une vidéo dans la galerie.'), h('button', {class: 'bouton bouton-ligne', type: 'button', onclick: choisir}, 'Retour')); }
     }
     // Le texte à lire monte doucement pendant l'enregistrement ; il n'est jamais dans la vidéo
     function reglerTexte() {
@@ -4297,7 +4335,7 @@ function formVideo(msg) {
       enreg.ondataavailable = e => e.data.size && morceaux.push(e.data);
       enreg.onstop = () => {
         const genre = enreg.mimeType || 'video/webm'; clearInterval(minuteur); taireSon(); fermerCamera(); enreg = null; if (annule || !document.body.contains(apercu)) return;
-        etat.genre = 'video'; etat.fichiers = [new Blob(morceaux, {type: genre})]; etat.debut = 0; etat.fin = null; etat.filmee = true; finir();
+        etat.genre = 'video'; etat.fichiers = [new Blob(morceaux, {type: genre})]; etat.clips = null; etat.filmee = true; finir();
       };
       enreg.start(250); debutEnreg = Date.now(); rond.classList.add('actif'); rond.setAttribute('aria-label', 'Arrêter'); reglages(false); prompteur.scrollTop = 0;
       if (etat.musique?.url) { musique = new Audio(etat.musique.url); musique.play().catch(() => {}); }
@@ -4306,134 +4344,187 @@ function formVideo(msg) {
     function arreter() { if (enreg && enreg.state !== 'inactive') enreg.stop(); }
     window.addEventListener('hashchange', () => { annule = true; clearInterval(rebours); arreter(); taireSon(); }, {once: true});
     zone.replaceChildren(
-      h('div', {class: 'studio-cadre cam-cadre'}, apercu, prompteur, compte, h('div', {class: 'studio-haut'},
-        h('button', {class: 'studio-mini', type: 'button', 'aria-label': 'Fermer la caméra', onclick: () => { annule = true; clearInterval(rebours); arreter(); taireSon(); choisir(); }}, iconePro('croix')), bSon, temps),
-        cote, h('div', {class: 'studio-bas'}, durees, rond)));
-    ouvrir();
+      h('div', {class: 'studio-cadre cam-cadre cam-plein'}, apercu, toile, prompteur, compte, h('div', {class: 'studio-haut'},
+        h('button', {class: 'studio-mini', type: 'button', 'aria-label': 'Fermer la caméra', onclick: () => { annule = true; clearInterval(rebours); arreter(); taireSon(); fermerPlein(); choisir(); }}, iconePro('croix')), bSon, temps),
+        cote, h('div', {class: 'studio-bas'}, durees, h('div', {class: 'cam-rang'}, bEffets, rond, bGalerie)), panneauCam));
+    document.body.classList.add('mt-ouvert'); if (texteDepart) { texteLu = texteDepart; prompteur.replaceChildren(h('p', {}, texteLu)); prompteur.hidden = false; bTexte.classList.add('actif'); }
+    ouvrir(); vue();
   }
 
   // La vidéo ou les photos sont lues une seule fois. Une image en largeur reste entière au lieu d'être coupée
   async function preparer() {
-    if (source) return true;
+    fermerPlein(); if (source) return true;
     zone.replaceChildren(alerte('Préparation…', 'info'));
     try { source = await chargerSource(etat); } catch (e) { zone.replaceChildren(alerte(e.message), h('button', {class: 'bouton bouton-ligne', type: 'button', onclick: choisir}, 'Retour')); return false; }
-    if (etat.genre === 'video' && etat.fin == null) etat.fin = Math.min(source.video.duration || DUREE_MAX_VIDEO, DUREE_MAX_VIDEO);
+    // Plusieurs vidéos se suivent, une minute en tout
+    if (source.videos && !etat.clips) { let reste = DUREE_MAX_VIDEO; etat.clips = []; source.videos.forEach((v, i) => { const d = Math.min(v.duration || reste, reste); if (d > .3) { etat.clips.push({v: i, debut: 0, fin: d}); reste -= d; } }); }
     if (etat.cadreVu) return true; etat.cadreVu = true;
     const formes = source.video ? [source.video.videoWidth / (source.video.videoHeight || 1)] : source.images.map(i => i.width / i.height); etat.cadre = formes.some(f => f > .95) ? 'entier' : 'remplir';
     return true;
   }
 
-  // Facultatif, montage : filtres, texte, coupe, vitesse, son
+  // Montage : l'image en haut, la ligne de temps au milieu, les outils en bas. Chaque outil change vraiment la vidéo finale
   async function monter(premier) {
     if (!await preparer()) return;
     etat.blob = null; etat.montee = true;
-    const cv = h('canvas', {width: 540, height: 960, class: 'studio-toile'}), g = cv.getContext('2d');
-    let anime = true, t0 = performance.now(); etat.apercu = cv;
-    if (source.video) { const v = source.video; v.muted = true; v.loop = false; v.currentTime = etat.debut; v.playbackRate = etat.vitesse; v.play().catch(() => {}); }
+    const cv = h('canvas', {width: 540, height: 960, class: 'studio-toile'}), g = cv.getContext('2d'), L = lecteurMontage(source, etat), PPS = 46; etat.apercu = cv;
+    const video = !!source.videos, bandes = [];
+    let choisi = null, panneauOuvert = null, tenu = false, base = null, musique = null, ecoute = null, ouvert = true;
+    // Annuler et refaire : on garde une photo des réglages après chaque geste
+    const CLES = ['filtre', 'textes', 'effets', 'autocollants', 'transition', 'cadre', 'lum', 'con', 'sat', 'zoom', 'zx', 'zy', 'vitesse', 'son', 'parPhoto', 'musique', 'clips', 'volSon', 'volMus'];
+    const copier = x => Array.isArray(x) ? x.map(e => e && typeof e === 'object' && !(e instanceof Element) ? {...e} : e) : x && typeof x === 'object' ? {...x} : x;
+    const prendre = () => ({...Object.fromEntries(CLES.map(k => [k, copier(etat[k])])), images: source.images ? [...source.images] : null}), numero = new Map();
+    const cleDe = p => JSON.stringify(p, (k, v) => v instanceof Element ? (numero.has(v) || numero.set(v, numero.size), 'i' + numero.get(v)) : v);
+    const depart = prendre(); let histo = [depart], ou = 0, vu = cleDe(depart);
+    const remettre = p => { CLES.forEach(k => { etat[k] = copier(p[k]); }); if (p.images) source.images = [...p.images]; vu = cleDe(prendre()); choisi = null; if (video) L.chercher(Math.min(L.temps(), L.duree() - .1)); ligne(); if (panneauOuvert) outil(panneauOuvert); boutonsHisto(); };
+    const bAnnuler = h('button', {type: 'button', 'aria-label': 'Annuler', onclick: () => { if (ou > 0) remettre(histo[--ou]); }}, iconePro('annuler')), bRefaire = h('button', {type: 'button', class: 'mt-refaire', 'aria-label': 'Refaire', onclick: () => { if (ou < histo.length - 1) remettre(histo[++ou]); }}, iconePro('annuler'));
+    const boutonsHisto = () => { bAnnuler.disabled = ou === 0; bRefaire.disabled = ou >= histo.length - 1; }; boutonsHisto();
+    const veille = setInterval(() => { if (!ouvert || !document.body.contains(cv)) return clearInterval(veille); if (tenu) return; const p = prendre(), c = cleDe(p); if (c === vu) return; vu = c; histo = histo.slice(0, ou + 1).concat([p]).slice(-40); ou = histo.length - 1; boutonsHisto(); ligne(); }, 350);
+    // Lecture, avec le son de la vidéo et la musique
+    const mmss = s => ('0' + Math.floor(s / 60)).slice(-2) + ':' + ('0' + Math.floor(s % 60)).slice(-2);
+    const horloge = h('span', {class: 'mt-temps'}), bLire = h('button', {type: 'button', class: 'mt-lire', onclick: () => L.joue ? pause() : lire()});
+    const direLire = () => { bLire.replaceChildren(h('span', {class: L.joue ? 'mt-pause' : 'mt-jouer', 'aria-hidden': 'true'})); bLire.setAttribute('aria-label', L.joue ? 'Pause' : 'Lire'); };
+    const sonner = () => { if (video) source.videos.forEach(v => { v.muted = !etat.son; try { v.volume = etat.volSon; } catch (e) {} }); if (musique && (!etat.musique || musique.dataset.url !== etat.musique.url)) { musique.pause(); musique = null; } if (etat.musique?.url && !musique) { musique = new Audio(etat.musique.url); musique.dataset.url = etat.musique.url; musique.loop = true; } if (musique) { try { musique.volume = etat.volMus; } catch (e) {} } };
+    const caler = () => { if (musique && isFinite(musique.duration)) try { musique.currentTime = ((etat.musique.debut || 0) + L.temps()) % musique.duration; } catch (e) {} };
+    function lire() { taire(); sonner(); L.jouer(); caler(); musique?.play().catch(() => {}); direLire(); }
+    function pause() { L.pause(); musique?.pause(); direLire(); setTimeout(() => { delete defil.dataset.auto; }, 60); }
+    const taire = () => { if (ecoute) { ecoute.pause(); ecoute = null; } };
+    const quitter = () => { ouvert = false; clearInterval(veille); taire(); musique?.pause(); L.pause(); document.body.classList.remove('mt-ouvert'); }; window.addEventListener('hashchange', quitter, {once: true});
     const boucle = () => {
-      if (!anime || !document.body.contains(cv)) { anime = false; if (etat.apercu === cv) source.video?.pause(); return; }
-      if (window.__studioSansApercu) return; // réservé aux tests automatiques
-      if (source.video) { const v = source.video; if (v.currentTime >= etat.fin || v.ended) { v.currentTime = etat.debut; v.play().catch(() => {}); } }
-      dessinerImage(g, 540, 960, source, etat, (performance.now() - t0) / 1000);
-      setTimeout(boucle, 40); // 25 images par seconde suffisent pour l'aperçu
-    };
-    const outils = h('div', {class: 'studio-outil'});
-    const onglets = [['effets', 'etincelle', 'Effets'], ['filtres', 'palette', 'Filtres'], ['texte', 'stylo', 'Texte'], ['autocollants', 'coeur', 'Autocollants'], ['retouche', 'engrenage', 'Retouche'],
-      ...(etat.genre === 'video' ? [['couper', 'sablier', 'Couper'], ['vitesse', 'fleche', 'Vitesse'], ['son', 'son', 'Son']] : [['photos', 'image', 'Photos'], ['duree', 'sablier', 'Durée'], ['son', 'son', 'Son']])];
-    const barre = h('div', {class: 'studio-onglets', 'aria-label': 'Outils de montage'});
+      if (!ouvert || !document.body.contains(cv)) return quitter();
+      if (!window.__studioSansApercu) { if (L.avancer()) { pause(); L.chercher(0); }
+        const t = L.temps(); dessinerImage(g, 540, 960, source, etat, t); horloge.replaceChildren(h('b', {}, mmss(t)), ' / ' + mmss(L.duree()));
+        if (L.joue) { defil.dataset.auto = '1'; defil.scrollLeft = t * PPS; } }
+      setTimeout(boucle, 40); };
+
+    // ---- La ligne de temps : on la fait glisser pour chercher un moment ----
+    const defil = h('div', {class: 'mt-defil', tabindex: 0, 'aria-label': 'Ligne de temps', onpointerdown: () => { if (L.joue) pause(); }, onscroll: () => { if (L.joue) return; if (defil.dataset.auto) { delete defil.dataset.auto; return; } clearTimeout(defil._t); defil._t = setTimeout(() => L.chercher(defil.scrollLeft / PPS), 30); }});
+    const zoneLigne = h('div', {class: 'mt-ligne'}, defil, h('span', {class: 'mt-tete', 'aria-hidden': 'true'}), h('button', {type: 'button', class: 'mt-plus', 'aria-label': video ? 'Ajouter une vidéo' : 'Ajouter des photos', onclick: () => ajout.click()}, iconePro('plus')));
+    const ajout = h('input', {type: 'file', accept: video ? 'video/*' : 'image/*', multiple: true, class: 'fichier-cache', onchange: async () => {
+      const l = [...ajout.files].slice(0, 6); ajout.value = ''; if (!l.length) return; toast('Ajout…');
+      try { const s = await chargerSource({genre: etat.genre, fichiers: l});
+        if (video) s.videos.forEach((v, i) => { const reste = DUREE_MAX_VIDEO - dureeMontage(source, etat) * etat.vitesse; if (reste < 1) return toast('Une minute au maximum. Coupez un passage d’abord.'); source.videos.push(v); etat.fichiers.push(l[i]); etat.clips.push({v: source.videos.length - 1, debut: 0, fin: Math.min(v.duration, reste)}); bande(source.videos.length - 1); });
+        else { source.images = source.images.concat(s.images).slice(0, 12); etat.fichiers = etat.fichiers.concat(l).slice(0, 12); }
+        const avant = source.liberer; source.liberer = () => { avant(); s.liberer(); }; ligne(); } catch (e) { toast(e.message); } }});
+    // Les petites images de la vidéo, lues une fois avec un lecteur à part
+    async function bande(n) {
+      const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.preload = 'auto'; v.src = source.videos[n].src; const d = source.videos[n].duration || 1, k = Math.max(1, Math.min(20, Math.ceil(d * PPS / 46))), c = h('canvas', {width: k * 46, height: 62}), x = c.getContext('2d');
+      await new Promise(r => { v.onloadeddata = r; v.onerror = r; setTimeout(r, 4000); }); if (!v.videoWidth) return;
+      for (let i = 0; i < k && ouvert; i++) { v.currentTime = (i + .5) / k * d; await new Promise(r => { v.onseeked = r; setTimeout(r, 900); }); const e = Math.max(46 / v.videoWidth, 62 / v.videoHeight); x.save(); x.beginPath(); x.rect(i * 46, 0, 46, 62); x.clip(); x.drawImage(v, i * 46 + (46 - v.videoWidth * e) / 2, (62 - v.videoHeight * e) / 2, v.videoWidth * e, v.videoHeight * e); x.restore(); if (i === 3 || i === k - 1) { bandes[n] = c.toDataURL('image/jpeg', .7); ligne(); } }
+      v.removeAttribute('src'); v.load();
+    }
+    const piste = (ic, nom, de, a, ou2, cls) => h('button', {type: 'button', class: 'mt-piste' + (cls ? ' ' + cls : ''), style: 'margin-left:' + de * PPS + 'px;width:' + Math.max(40, (a - de) * PPS) + 'px', onclick: () => outil(ou2)}, iconePro(ic), h('span', {}, nom));
+    function ligne() {
+      if (tenu || !ouvert) return; const D = L.duree(), garde = L.temps();
+      const regle = h('div', {class: 'mt-regle'}, Array.from({length: Math.floor(D / 2) + 1}, (_, i) => h('span', {style: 'left:' + i * 2 * PPS + 'px'}, mmss(i * 2))));
+      const blocs = video ? etat.clips.map((c, i) => {
+        const el = h('div', {class: 'mt-clip' + (choisi === i ? ' choisi' : ''), role: 'button', tabindex: 0, 'aria-label': 'Passage ' + (i + 1), onclick: () => { choisi = i; if (L.temps() < L.debutDe(i) || L.temps() > L.debutDe(i) + (c.fin - c.debut) / etat.vitesse) { L.chercher(L.debutDe(i) + .02); defil.dataset.auto = '1'; defil.scrollLeft = L.debutDe(i) * PPS; } ligne(); outil('modifier', true); }});
+        const tailler = () => { el.style.width = (c.fin - c.debut) / etat.vitesse * PPS + 'px'; el.style.backgroundSize = source.videos[c.v].duration / etat.vitesse * PPS + 'px 100%'; el.style.backgroundPosition = -c.debut / etat.vitesse * PPS + 'px 0'; }; tailler(); if (bandes[c.v]) el.style.backgroundImage = 'url(' + bandes[c.v] + ')';
+        // Tirer un bord raccourcit ou rallonge le passage
+        const poignee = cote => h('span', {class: 'mt-poignee ' + cote, 'aria-hidden': 'true', onclick: e => e.stopPropagation(), onpointerdown: e => { e.stopPropagation(); e.preventDefault(); pause(); tenu = true; const p = e.currentTarget, x0 = e.clientX, d0 = c.debut, f0 = c.fin, max = source.videos[c.v].duration, autres = etat.clips.reduce((s, y) => s + (y === c ? 0 : y.fin - y.debut), 0); p.setPointerCapture(e.pointerId);
+          p.onpointermove = m => { const d = (m.clientX - x0) / PPS * etat.vitesse; if (cote === 'gauche') { c.debut = Math.min(c.fin - .5, Math.max(0, c.fin - (DUREE_MAX_VIDEO - autres), d0 + d)); source.videos[c.v].currentTime = c.debut; } else { c.fin = Math.max(c.debut + .5, Math.min(max, c.debut + DUREE_MAX_VIDEO - autres, f0 + d)); source.videos[c.v].currentTime = c.fin - .05; } tailler(); };
+          p.onpointerup = p.onpointercancel = () => { p.onpointermove = p.onpointerup = p.onpointercancel = null; tenu = false; L.chercher(L.debutDe(i) + .02); ligne(); }; }});
+        if (choisi === i) el.append(poignee('gauche'), poignee('droite')); return el; })
+        : source.images.map((im, i) => h('div', {class: 'mt-clip', role: 'button', tabindex: 0, 'aria-label': 'Photo ' + (i + 1), style: 'width:' + etat.parPhoto * PPS + 'px;background-size:auto 100%;background-image:url(' + (im._v || (im._v = vignette(im))) + ')', onclick: () => outil('photos')}));
+      const P = [etat.musique ? piste('musique', etat.musique.titre, 0, D, 'son') : null, ...etat.textes.map((x, i) => piste('texte', x.t || 'Texte', Math.min(x.de, D), Math.min(D, x.a == null ? D : x.a), 'texte:' + i)), etat.effets.length ? piste('etincelle', etat.effets.map(k => window.MakEffets.nom(k, EFFETS_VIDEO)).join(', '), 0, D, 'effets') : null, etat.filtre !== 'normal' ? piste('filtre', FILTRES_VIDEO.find(f => f[0] === etat.filtre)[1], 0, D, 'filtres') : null].filter(Boolean);
+      defil.dataset.auto = '1'; defil.replaceChildren(h('div', {class: 'mt-interieur', style: 'width:calc(' + D * PPS + 'px + 100%)'}, regle, h('div', {class: 'mt-clips'}, blocs), P.length ? P : h('p', {class: 'mt-aide'}, 'Touchez un outil en bas pour ajouter un son, un texte ou un effet.'))); defil.scrollLeft = garde * PPS;
+      setTimeout(() => { delete defil.dataset.auto; }, 60);
+    }
+    const vignette = im => { const c = h('canvas', {width: 92, height: 124}), e = Math.max(92 / im.width, 124 / im.height); c.getContext('2d').drawImage(im, (92 - im.width * e) / 2, (124 - im.height * e) / 2, im.width * e, im.height * e); return c.toDataURL('image/jpeg', .7); };
+
+    // ---- Les outils ----
+    const titreP = h('strong'), corps = h('div', {class: 'mt-corps'}), panneau = h('section', {class: 'mt-panneau', hidden: true}, h('div', {class: 'mt-panneau-tete'}, titreP, h('button', {type: 'button', 'aria-label': 'Valider', onclick: () => fermer()}, iconePro('ok'))), corps);
     const puces = (liste, actuel, choisirV) => h('div', {class: 'studio-puces'}, ...liste.map(([v, t]) => h('button', {type: 'button', class: 'puce' + (v === actuel ? ' actif' : ''), 'aria-pressed': String(v === actuel), onclick: e => { choisirV(v); e.currentTarget.parentNode.querySelectorAll('.puce').forEach(b => { const oui = b === e.currentTarget; b.classList.toggle('actif', oui); b.setAttribute('aria-pressed', String(oui)); }); }}, t)));
-    const curseur = (nom, k, min, max, pas = 1, base = 100) => h('label', {class: 'curseur'}, nom, h('input', {type: 'range', min, max, step: pas, value: etat[k] == null ? base : etat[k], oninput: e => { etat[k] = +e.currentTarget.value; }}));
-    // Le texte et les autocollants se déplacent au doigt sur l'image
-    let pris = null; const ou = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]; };
-    cv.addEventListener('pointerdown', e => { const [x, y] = ou(e), yT = etat.ty != null ? etat.ty : {haut: .15, milieu: .5, bas: .72}[etat.posTexte], P = etat.autocollants.map(a => [a, Math.hypot(a.x - x, (a.y - y) * 1.78) - .06 * a.k]); if (etat.texte) P.push(['texte', Math.max(Math.abs((etat.tx == null ? .5 : etat.tx) - x) - .25, Math.abs(yT - y) * 1.78 - .04)]); P.sort((a, b) => a[1] - b[1]); if (!P.length || P[0][1] > .12) return; pris = P[0][0]; cv.setPointerCapture(e.pointerId); e.preventDefault(); });
-    cv.addEventListener('pointermove', e => { if (!pris) return; const [x, y] = ou(e).map(v => Math.min(.96, Math.max(.04, v))); if (pris === 'texte') { etat.tx = x; etat.ty = y; } else { pris.x = x; pris.y = y; } });
-    ['pointerup', 'pointercancel'].forEach(n => cv.addEventListener(n, () => { pris = null; }));
-    function outil(nom) {
-      barre.querySelectorAll('button').forEach(b => { b.classList.toggle('actif', b.dataset.o === nom); b.setAttribute('aria-pressed', String(b.dataset.o === nom)); });
-      if (nom === 'effets') outils.replaceChildren(h('div', {class: 'studio-puces'}, EFFETS_VIDEO.map(([k, t]) => h('button', {type: 'button', class: 'puce' + (etat.effets.includes(k) ? ' actif' : ''), 'aria-pressed': String(etat.effets.includes(k)), onclick: () => {
-        if (etat.effets.includes(k)) etat.effets = etat.effets.filter(x => x !== k); else { if (etat.effets.length >= 3) return toast('Trois effets au maximum'); etat.effets.push(k); if (k === 'fondu') t0 = performance.now(); } outil('effets'); }}, t))), etat.effets.length ? h('button', {type: 'button', class: 'bouton bouton-petit', onclick: () => { etat.effets = []; outil('effets'); }}, 'Tout enlever') : h('p', {class: 'meta'}, 'Choisissez jusqu’à trois effets.'));
-      if (nom === 'filtres') outils.replaceChildren(puces(FILTRES_VIDEO.map(f => [f[0], f[1]]), etat.filtre, v => etat.filtre = v));
-      if (nom === 'texte') {
-        const t = h('input', {maxlength: 80, value: etat.texte, placeholder: 'Votre texte sur la vidéo', 'aria-label': 'Votre texte sur la vidéo', oninput: () => etat.texte = t.value});
-        outils.replaceChildren(t, puces([['haut', 'En haut'], ['milieu', 'Au milieu'], ['bas', 'En bas']], etat.ty == null ? etat.posTexte : null, v => { etat.posTexte = v; etat.tx = etat.ty = null; }), puces([['fond', 'Avec fond'], ['contour', 'Contour'], ['neon', 'Néon'], ['simple', 'Simple']], etat.styleTexte, v => etat.styleTexte = v),
-          h('div', {class: 'studio-couleurs'}, COULEURS_TEXTE.map(([c, n]) => h('button', {type: 'button', 'aria-label': n, 'aria-pressed': String(etat.couleurTexte === c), style: 'background:' + c, onclick: e => { etat.couleurTexte = c; [...e.currentTarget.parentNode.children].forEach(b => b.setAttribute('aria-pressed', String(b === e.currentTarget))); }}))), curseur('Taille', 'tailleTexte', .7, 1.8, .1, 1), h('p', {class: 'meta'}, 'Déplacez le texte avec le doigt sur l’image.'));
-      }
-      if (nom === 'autocollants') outils.replaceChildren(h('div', {class: 'studio-emojis'}, ['🔥', '❤️', '😍', '👏', '🎉', '⭐', '✅', '👉', '🛍️', '💰', '🚚', '🎁', '🆕', '💯', '🌍', '😂'].map(x => h('button', {type: 'button', 'aria-label': 'Ajouter ' + x, onclick: () => { if (etat.autocollants.length >= 6) return toast('Six autocollants au maximum'); etat.autocollants.push({e: x, x: .5, y: .3 + .07 * etat.autocollants.length, k: 1}); outil('autocollants'); }}, x))),
-        ...etat.autocollants.map((a, i) => h('div', {class: 'studio-pose'}, h('span', {}, a.e), h('input', {type: 'range', min: .5, max: 2.5, step: .1, value: a.k, 'aria-label': 'Taille de ' + a.e, oninput: e => { a.k = +e.currentTarget.value; }}), h('button', {type: 'button', class: 'bouton bouton-petit', onclick: () => { etat.autocollants.splice(i, 1); outil('autocollants'); }}, 'Enlever'))), h('p', {class: 'meta'}, etat.autocollants.length ? 'Déplacez-les avec le doigt sur l’image.' : 'Touchez un autocollant pour le poser.'));
-      if (nom === 'retouche') outils.replaceChildren(puces([['remplir', 'Plein écran'], ['entier', 'Image entière']], etat.cadre, v => etat.cadre = v), curseur('Lumière', 'lum', 60, 140), curseur('Contraste', 'con', 60, 140), curseur('Couleurs', 'sat', 0, 180),
-        h('div', {class: 'actions'}, h('button', {type: 'button', class: 'bouton bouton-petit', onclick: () => { etat.lum = etat.con = etat.sat = 100; outil('retouche'); }}, 'Remettre à zéro'), h('button', {type: 'button', class: 'bouton bouton-petit', onclick: () => {
-          const c = document.createElement('canvas'); c.width = 1080; c.height = 1920; dessinerImage(c.getContext('2d'), 1080, 1920, source, etat, Math.max(1.3, (performance.now() - t0) / 1000)); c.toBlob(b => { if (!b) return toast('Image impossible sur cet appareil'); const u = URL.createObjectURL(b); h('a', {href: u, download: 'makciss-image.jpg'}).click(); setTimeout(() => URL.revokeObjectURL(u), 10000); }, 'image/jpeg', .92); }}, 'Enregistrer cette image')));
-      if (nom === 'photos') outils.replaceChildren(h('div', {class: 'studio-vignettes'}, source.images.map((im, i) => { const c = h('canvas', {width: 90, height: 120}), e = Math.max(90 / im.width, 120 / im.height); c.getContext('2d').drawImage(im, (90 - im.width * e) / 2, (120 - im.height * e) / 2, im.width * e, im.height * e);
-          return h('div', {}, c, h('div', {}, h('button', {type: 'button', 'aria-label': 'Mettre avant', disabled: i === 0, onclick: () => { source.images.splice(i - 1, 0, source.images.splice(i, 1)[0]); outil('photos'); }}, '‹'), h('button', {type: 'button', 'aria-label': 'Enlever cette photo', disabled: source.images.length < 2, onclick: () => { source.images.splice(i, 1); outil('photos'); }}, '✕'))); })),
-        ...(source.images.length > 1 ? [h('strong', {}, 'Passage d’une photo à l’autre'), puces([['fondu', 'Fondu'], ['glisse', 'Glisser'], ['zoom', 'Zoom'], ['aucune', 'Direct']], etat.transition, v => etat.transition = v)] : []));
-      if (nom === 'couper') {
-        const d = source.video.duration || DUREE_MAX_VIDEO, lib = h('span', {class: 'meta'});
-        const maj = () => { lib.textContent = 'De ' + etat.debut.toFixed(1) + ' s à ' + etat.fin.toFixed(1) + ' s (' + (etat.fin - etat.debut).toFixed(1) + ' s)'; };
-        const a = h('input', {type: 'range', min: 0, max: d, step: .1, value: etat.debut, 'aria-label': 'Début', oninput: () => { etat.debut = Math.min(+a.value, etat.fin - 1); source.video.currentTime = etat.debut; maj(); }});
-        const b = h('input', {type: 'range', min: 0, max: d, step: .1, value: etat.fin, 'aria-label': 'Fin', oninput: () => { etat.fin = Math.max(+b.value, etat.debut + 1); if (etat.fin - etat.debut > DUREE_MAX_VIDEO) etat.fin = etat.debut + DUREE_MAX_VIDEO; maj(); }});
-        maj(); outils.replaceChildren(h('label', {}, 'Début', a), h('label', {}, 'Fin', b), lib);
-      }
-      if (nom === 'vitesse') outils.replaceChildren(puces([[0.5, 'Lent ×0,5'], [1, 'Normal'], [1.5, '×1,5'], [2, 'Rapide ×2']], etat.vitesse, v => { etat.vitesse = v; source.video.playbackRate = v; }));
-      if (nom === 'duree') outils.replaceChildren(puces([[2, '2 s par photo'], [3, '3 s'], [4, '4 s']], etat.parPhoto, v => etat.parPhoto = v));
-      if (nom === 'son') outilSon();
+    const regler = (nom, o, k, min, max, pas, dire = v => String(Math.round(v)), apres) => { const n = h('output', {}, dire(o[k])); return h('label', {class: 'mt-regler'}, h('span', {}, nom), h('input', {type: 'range', min, max, step: pas, value: o[k], oninput: e => { o[k] = +e.currentTarget.value; n.textContent = dire(o[k]); if (apres) apres(); }}), n); };
+    const geste = (ic, t, faire, non) => h('button', {type: 'button', class: 'mt-geste', disabled: !!non, onclick: faire}, iconePro(ic), h('span', {}, t));
+    const NOMS = {modifier: 'Modifier', photos: 'Photos', son: 'Son', texte: 'Texte', effets: 'Effets', magie: 'Magie', superposition: 'Superposition', autocollants: 'Autocollants', filtres: 'Filtres', ajuster: 'Ajuster'};
+    const barre = h('nav', {class: 'mt-outils', 'aria-label': 'Outils de montage'}, [video ? ['modifier', 'ciseaux'] : ['photos', 'image'], ['son', 'musique'], ['texte', 'texte'], ['effets', 'etincelle'], ['magie', 'baguette'], ['superposition', 'calques'], ['autocollants', 'sourire'], ['filtres', 'filtre'], ['ajuster', 'reglages']].map(([n, ic]) => h('button', {type: 'button', 'data-o': n, onclick: () => outil(n)}, iconePro(ic), h('span', {}, NOMS[n]))));
+    const fermer = () => { panneauOuvert = null; panneau.hidden = true; zoneLigne.hidden = barre.hidden = false; taire(); ligne(); };
+    // Un clip choisi garde la ligne de temps visible : on tire ses bords et on se sert des gestes
+    function outil(nom, clip) {
+      const [n, i] = String(nom).split(':'); panneauOuvert = nom; titreP.textContent = NOMS[n]; panneau.hidden = false; barre.hidden = true; zoneLigne.hidden = n !== 'modifier'; panneau.classList.toggle('mt-bas', n === 'modifier'); taire(); if (n === 'modifier' && choisi == null) { choisi = L.i || 0; ligne(); } if (n !== 'modifier') choisi = null;
+      base = base || imageBase(); ({modifier, photos, son, texte, effets, magie, superposition, autocollants, filtres, ajuster})[n](i == null ? null : +i); corps.scrollTop = 0;
     }
-    // Onglet Son : garder le son, couper le son, ou ajouter une musique réutilisable
-    let lecteurSon = null;
-    const arreterLecteur = () => { if (lecteurSon) { lecteurSon.pause(); lecteurSon = null; } };
-    window.addEventListener('hashchange', arreterLecteur, {once: true});
-    async function outilSon() {
-      const choisie = h('div', {class: 'studio-son-choix'});
-      const majChoisie = () => {
-        if (etat.musique) choisie.replaceChildren(h('div', {class: 'studio-son-actuelle'}, icone('son'),
-          h('div', {class: 'studio-son-info'}, h('strong', {}, etat.musique.titre), etat.musique.artiste ? h('span', {class: 'meta'}, etat.musique.artiste) : null),
-          h('button', {type: 'button', class: 'bouton bouton-petit', onclick: () => { etat.musique = null; etat.son = true; outilSon(); }}, 'Enlever')));
-        else choisie.replaceChildren();
-      };
-      const liste = h('div', {class: 'studio-son-liste'});
-      const ligneSon = s => {
-        const url = sonPublique(s.chemin);
-        return h('div', {class: 'studio-son-ligne'},
-          h('button', {type: 'button', class: 'studio-son-play', 'aria-label': 'Écouter ' + s.titre, onclick: () => { const rejouer = lecteurSon && lecteurSon.dataset.id === s.id; arreterLecteur(); if (rejouer || !url) return; lecteurSon = new Audio(url); lecteurSon.dataset.id = s.id; lecteurSon.play().catch(() => {}); }}, icone('son')),
-          h('div', {class: 'studio-son-info'}, h('strong', {}, s.titre), h('span', {class: 'meta'}, (s.artiste || 'Musique libre') + (s.nb_videos ? ' · ' + s.nb_videos + ' vidéos' : ''))),
-          h('button', {type: 'button', class: 'bouton bouton-petit bouton-plein', onclick: () => { arreterLecteur(); etat.musique = {id: s.id, titre: s.titre, artiste: s.artiste || '', url, debut: 0}; etat.son = false; toast('Musique ajoutée'); outilSon(); }}, 'Utiliser'));
-      };
+    const imageBase = () => { const c = h('canvas', {width: 108, height: 144}); dessinerImage(c.getContext('2d'), 108, 144, source, {cadre: 'remplir', parPhoto: 3, filtre: 'normal'}, 0); return c; };
+    function modifier() {
+      const c = etat.clips[choisi], t = L.temps(), ici = c && t > L.debutDe(choisi) + .3 && t < L.debutDe(choisi) + (c.fin - c.debut) / etat.vitesse - .3, refaire = () => { ligne(); modifier(); };
+      corps.replaceChildren(h('div', {class: 'mt-gestes'},
+        geste('ciseaux', 'Diviser', () => { const t2 = L.temps(), k = choisi, x = etat.clips[k], p = x.debut + (t2 - L.debutDe(k)) * etat.vitesse; if (p < x.debut + .3 || p > x.fin - .3) return toast('Faites glisser la ligne de temps jusqu’à l’endroit à couper'); etat.clips.splice(k, 1, {...x, fin: p}, {...x, debut: p}); choisi = k + 1; L.chercher(t2); refaire(); }),
+        geste('corbeille', 'Supprimer', () => { if (etat.clips.length < 2) return toast('Il faut garder au moins un passage'); etat.clips.splice(choisi, 1); choisi = Math.min(choisi, etat.clips.length - 1); L.chercher(L.debutDe(choisi) + .02); refaire(); }, etat.clips.length < 2),
+        geste('calques', 'Copier', () => { const x = etat.clips[choisi]; if (dureeMontage(source, etat) * etat.vitesse + x.fin - x.debut > DUREE_MAX_VIDEO) return toast('Une minute au maximum'); etat.clips.splice(choisi + 1, 0, {...x}); choisi++; refaire(); }),
+        geste('retour', 'Avancer', () => { const x = etat.clips.splice(choisi, 1)[0]; etat.clips.splice(--choisi, 0, x); L.chercher(L.debutDe(choisi) + .02); refaire(); }, choisi === 0),
+        geste('image', 'Garder l’image', garderImage)),
+        h('p', {class: 'meta'}, 'Tirez les bords du passage pour le raccourcir.'),
+        h('strong', {}, 'Vitesse'), puces([[.5, 'Lent ×0,5'], [1, 'Normal'], [1.5, '×1,5'], [2, 'Rapide ×2']], etat.vitesse, v => { etat.vitesse = v; L.chercher(0); ligne(); }));
+    }
+    function garderImage() { const c = document.createElement('canvas'); c.width = 1080; c.height = 1920; dessinerImage(c.getContext('2d'), 1080, 1920, source, etat, L.temps()); c.toBlob(b => { if (!b) return toast('Image impossible sur cet appareil'); const u = URL.createObjectURL(b); h('a', {href: u, download: 'makciss-image.jpg'}).click(); setTimeout(() => URL.revokeObjectURL(u), 10000); toast('Image enregistrée'); }, 'image/jpeg', .92); }
+    function photos() {
+      const l = source.images; corps.replaceChildren(h('div', {class: 'studio-vignettes'}, l.map((im, i) => h('div', {}, h('img', {src: im._v || (im._v = vignette(im)), alt: 'Photo ' + (i + 1)}), h('div', {}, h('button', {type: 'button', 'aria-label': 'Mettre avant', disabled: i === 0, onclick: () => { l.splice(i - 1, 0, l.splice(i, 1)[0]); photos(); }}, '‹'), h('button', {type: 'button', 'aria-label': 'Enlever cette photo', disabled: l.length < 2, onclick: () => { l.splice(i, 1); photos(); }}, '✕'))))),
+        geste('plus', 'Ajouter des photos', () => ajout.click()), h('strong', {}, 'Durée de chaque photo'), puces([[1.5, '1,5 s'], [2, '2 s'], [3, '3 s'], [4, '4 s']], etat.parPhoto, v => { etat.parPhoto = v; }),
+        ...(l.length > 1 ? [h('strong', {}, 'Passage d’une photo à l’autre'), puces([['fondu', 'Fondu'], ['glisse', 'Glisser'], ['zoom', 'Zoom'], ['aucune', 'Direct']], etat.transition, v => { etat.transition = v; })] : []), geste('image', 'Garder l’image', garderImage));
+    }
+    function son() {
+      const liste = h('div', {class: 'studio-son-liste'}), choisie = etat.musique, pc = v => Math.round(v * 100) + ' %';
       const charger = async q => {
-        liste.replaceChildren(h('p', {class: 'meta'}, 'Recherche…'));
-        let r = sb.from('sons').select('id,titre,artiste,chemin,nb_videos').eq('statut', 'publie').eq('public', true).neq('genre', 'original');
-        if (q) r = r.or('titre.ilike.%' + q + '%,artiste.ilike.%' + q + '%');
+        q = q.replace(/[,()%*]/g, ' ').trim(); let r = sb.from('sons').select('id,titre,artiste,chemin,nb_videos').eq('statut', 'publie').eq('public', true).neq('genre', 'original'); if (q) r = r.or('titre.ilike.%' + q + '%,artiste.ilike.%' + q + '%');
         const {data, error} = await r.order('nb_videos', {ascending: false}).limit(40);
-        if (error) return liste.replaceChildren(h('p', {class: 'meta'}, 'Musiques indisponibles pour le moment.'));
-        if (!data.length) return liste.replaceChildren(h('p', {class: 'meta'}, q ? 'Aucune musique trouvée.' : 'La bibliothèque arrive bientôt. En attendant, gardez le son de votre vidéo : il devient réutilisable par les autres.'));
-        liste.replaceChildren(...data.map(ligneSon));
+        liste.replaceChildren(...(error || !data?.length ? [h('p', {class: 'meta'}, error ? 'Musiques indisponibles pour le moment.' : 'Aucune musique trouvée.')] : data.map(s => { const url = sonPublique(s.chemin); return h('div', {class: 'studio-son-ligne'},
+          h('button', {type: 'button', class: 'studio-son-play', 'aria-label': 'Écouter ' + s.titre, onclick: () => { const meme = ecoute && ecoute.dataset.id === String(s.id); taire(); if (meme || !url) return; pause(); ecoute = new Audio(url); ecoute.dataset.id = s.id; ecoute.play().catch(() => {}); }}, iconePro('musique')),
+          h('div', {class: 'studio-son-info'}, h('strong', {}, s.titre), h('span', {class: 'meta'}, s.artiste || 'Musique libre')),
+          h('button', {type: 'button', class: 'bouton bouton-petit', onclick: () => { taire(); etat.musique = {id: s.id, titre: s.titre, artiste: s.artiste || '', url, debut: 0}; son(); lire(); }}, choisie && choisie.id === s.id ? 'Choisie' : 'Utiliser')); })));
       };
-      const rech = h('input', {type: 'search', placeholder: 'Chercher une musique (titre, artiste)', 'aria-label': 'Chercher une musique', oninput: () => { clearTimeout(rech._t); rech._t = setTimeout(() => charger(rech.value.trim()), 300); }});
-      majChoisie();
-      const estVideo = etat.genre === 'video';
-      outils.replaceChildren(...[
-        estVideo ? puces([[true, 'Garder le son'], [false, 'Sans son']], etat.musique ? null : etat.son, v => { etat.son = v; }) : null,
-        h('p', {class: 'meta'}, estVideo ? 'Ou ajoutez une musique — et le son que vous gardez devient réutilisable par les autres.' : 'Ajoutez une musique à vos photos.'),
-        choisie, rech, liste].filter(Boolean));
-      charger('');
+      const rech = h('input', {type: 'search', placeholder: 'Titre ou artiste', 'aria-label': 'Chercher une musique', oninput: () => { clearTimeout(rech._t); rech._t = setTimeout(() => charger(rech.value), 300); }});
+      corps.replaceChildren(...[video ? regler('Son de la vidéo', etat, 'volSon', 0, 1, .05, pc, () => { etat.son = etat.volSon > 0; sonner(); }) : null,
+        choisie ? regler('Musique', etat, 'volMus', 0, 1, .05, pc, sonner) : null, choisie ? h('div', {class: 'mt-choix'}, iconePro('musique'), h('span', {}, h('strong', {}, choisie.titre), h('small', {}, choisie.artiste)), h('button', {type: 'button', class: 'bouton bouton-petit', onclick: () => { etat.musique = null; sonner(); son(); }}, 'Enlever')) : null, rech, liste].filter(Boolean)); charger('');
     }
-    barre.replaceChildren(...onglets.map(([n, ic, t]) => h('button', {type: 'button', 'data-o': n, onclick: () => outil(n)}, icone(ic), h('span', {}, t))));
-    outil(typeof premier === 'string' ? premier : 'effets');
-    setTimeout(boucle, 0);
-    zone.replaceChildren(
-      h('div', {class: 'studio-montage'}, cv, h('div', {class: 'studio-panneau'}, barre, outils,
-        h('div', {class: 'boutons'},
-          h('button', {class: 'bouton bouton-plein', type: 'button', onclick: () => { anime = false; finir(); }}, 'Terminé')))));
+    function texte(i) {
+      if (i == null || !etat.textes[i]) return corps.replaceChildren(...etat.textes.map((x, k) => h('button', {type: 'button', class: 'mt-choix', onclick: () => texte(k)}, iconePro('stylo'), h('span', {}, h('strong', {}, x.t || 'Texte vide'), h('small', {}, x.de || x.a != null ? 'De ' + x.de.toFixed(1) + ' s à ' + (x.a == null ? L.duree() : x.a).toFixed(1) + ' s' : 'Toute la vidéo')))),
+        etat.textes.length < 8 ? geste('plus', 'Ajouter un texte', () => { etat.textes.push({t: '', x: .5, y: .3 + .1 * (etat.textes.length % 5), style: 'fond', coul: '#FFFFFF', k: 1, de: 0, a: null}); texte(etat.textes.length - 1); corps.querySelector('textarea')?.focus(); }) : h('p', {class: 'meta'}, 'Huit textes au maximum.'));
+      const x = etat.textes[i], D = L.duree(), t = h('textarea', {rows: 2, maxlength: 120, placeholder: 'Écrivez votre texte', 'aria-label': 'Votre texte', oninput: () => { x.t = t.value; }}), s = v => v.toFixed(1) + ' s', T = {get a() { return x.a == null ? D : x.a; }, set a(v) { x.a = v >= D - .05 ? null : Math.max(v, x.de + .3); }}; t.value = x.t;
+      corps.replaceChildren(t, puces([['fond', 'Avec fond'], ['contour', 'Contour'], ['neon', 'Néon'], ['simple', 'Simple']], x.style, v => { x.style = v; }), h('div', {class: 'studio-couleurs'}, COULEURS_TEXTE.map(([c, n]) => h('button', {type: 'button', 'aria-label': n, 'aria-pressed': String(x.coul === c), style: 'background:' + c, onclick: e => { x.coul = c; [...e.currentTarget.parentNode.children].forEach(b => b.setAttribute('aria-pressed', String(b === e.currentTarget))); }}))),
+        regler('Taille', x, 'k', .6, 2.4, .1, v => '×' + v.toFixed(1)), regler('Apparaît à', x, 'de', 0, Math.max(0, D - .3), .1, s, () => { if (x.a != null && x.a < x.de + .3) x.a = x.de + .3; L.chercher(x.de + .05); }), regler('Disparaît à', T, 'a', .3, D, .1, s), h('p', {class: 'meta'}, 'Déplacez le texte avec le doigt sur l’image.'),
+        h('div', {class: 'mt-gestes'}, geste('plus', 'Autre texte', () => texte()), geste('corbeille', 'Enlever', () => { etat.textes.splice(i, 1); texte(); })));
+    }
+    function effets() { corps.replaceChildren(panneauEffets(base, etat, () => { if (!L.joue) lire(); })); }
+    function magie() {
+      corps.replaceChildren(h('p', {class: 'meta'}, 'Un toucher règle les couleurs et les effets.'), h('div', {class: 'mt-effets'}, window.MakEffets.MODELES.map(([nom, m]) => { const c = h('canvas', {width: 108, height: 144}); apercuEffet(c, base, m.effets, m.filtre); return h('button', {type: 'button', 'aria-pressed': String(etat.filtre === m.filtre && etat.effets.join() === m.effets.join()), onclick: () => { etat.filtre = m.filtre; etat.effets = [...m.effets]; magie(); lire(); }}, c, h('span', {}, nom)); })), etat.effets.length || etat.filtre !== 'normal' ? geste('croix', 'Tout enlever', () => { etat.effets = []; etat.filtre = 'normal'; magie(); }) : '');
+    }
+    const poses = (test, vider) => etat.autocollants.map((a, i) => test(a) ? h('div', {class: 'studio-pose'}, a.img ? h('img', {src: a.img._v || (a.img._v = vignette(a.img)), alt: ''}) : h('span', {}, a.e), h('input', {type: 'range', min: .4, max: 3, step: .1, value: a.k, 'aria-label': 'Taille', oninput: e => { a.k = +e.currentTarget.value; }}), h('button', {type: 'button', class: 'bouton bouton-petit', onclick: () => { etat.autocollants.splice(i, 1); vider(); }}, 'Enlever')) : null).filter(Boolean);
+    function superposition() {
+      const f = h('input', {type: 'file', accept: 'image/*', class: 'fichier-cache', onchange: async () => { if (!f.files[0]) return; try { const s = await chargerSource({genre: 'photos', fichiers: [f.files[0]]}); etat.autocollants.push({img: s.images[0], x: .5, y: .35, k: 1}); s.liberer(); superposition(); } catch (e) { toast('Cette photo ne s’ouvre pas'); } }});
+      corps.replaceChildren(f, h('p', {class: 'meta'}, 'Posez une photo ou votre logo sur la vidéo, puis déplacez-la avec le doigt.'), etat.autocollants.length < 8 ? geste('image', 'Choisir une photo', () => f.click()) : '', ...poses(a => a.img, superposition));
+    }
+    function autocollants() {
+      corps.replaceChildren(h('div', {class: 'studio-emojis'}, ['🔥', '❤️', '😍', '👏', '🎉', '⭐', '✅', '👉', '🛍️', '💰', '🚚', '🎁', '🆕', '💯', '🌍', '😂', '🥳', '🎆', '🍾', '👇'].map(x => h('button', {type: 'button', 'aria-label': 'Ajouter ' + x, onclick: () => { if (etat.autocollants.length >= 8) return toast('Huit au maximum'); etat.autocollants.push({e: x, x: .5, y: .3 + .06 * etat.autocollants.length, k: 1}); autocollants(); }}, x))), ...poses(a => a.e, autocollants), h('p', {class: 'meta'}, 'Déplacez-les avec le doigt sur l’image.'));
+    }
+    function filtres() { corps.replaceChildren(h('div', {class: 'mt-effets'}, FILTRES_VIDEO.map(([k, nom]) => { const c = h('canvas', {width: 108, height: 144}); apercuEffet(c, base, [], k); return h('button', {type: 'button', 'aria-pressed': String(etat.filtre === k), onclick: () => { etat.filtre = k; filtres(); }}, c, h('span', {}, nom)); }))); }
+    function ajuster() {
+      const pc = v => (v > 100 ? '+' : '') + Math.round(v - 100); corps.replaceChildren(puces([['remplir', 'Plein écran'], ['entier', 'Image entière']], etat.cadre, v => { etat.cadre = v; }), regler('Zoom', etat, 'zoom', 1, 3, .05, v => '×' + v.toFixed(1)), regler('Lumière', etat, 'lum', 60, 140, 1, pc), regler('Contraste', etat, 'con', 60, 140, 1, pc), regler('Couleurs', etat, 'sat', 0, 180, 1, pc), h('p', {class: 'meta'}, 'Écartez deux doigts sur l’image pour zoomer. Un doigt déplace l’image zoomée.'), geste('actualiser', 'Remettre à zéro', () => { etat.lum = etat.con = etat.sat = 100; etat.zoom = 1; etat.zx = etat.zy = 0; ajuster(); }));
+    }
+
+    // Avec le doigt sur l'image : déplacer un texte ou un autocollant, zoomer à deux doigts, déplacer l'image zoomée
+    const doigts = new Map(); let pris = null, ecart = 0, zoom0 = 1, la = null; const pos = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]; }, distance = () => { const [a, b] = [...doigts.values()]; return Math.hypot(a[0] - b[0], (a[1] - b[1]) * 1.78); };
+    cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); const [x, y] = pos(e); doigts.set(e.pointerId, [x, y]); tenu = true; if (doigts.size === 2) { pris = null; ecart = distance(); zoom0 = etat.zoom; return; }
+      const t = L.temps(), P = etat.autocollants.map(a => [a, Math.hypot(a.x - x, (a.y - y) * 1.78) - (a.img ? .15 : .06) * a.k]).concat(etat.textes.filter(a => a.t && t >= a.de && (a.a == null || t <= a.a)).map(a => [a, Math.max(Math.abs(a.x - x) - .25, Math.abs(a.y - y) * 1.78 - .05 * a.k)])).sort((a, b) => a[1] - b[1]); pris = P.length && P[0][1] < .1 ? P[0][0] : etat.zoom > 1 ? 'image' : null; la = [x, y]; });
+    cv.addEventListener('pointermove', e => { if (!doigts.has(e.pointerId)) return; const [x, y] = pos(e); doigts.set(e.pointerId, [x, y]); if (doigts.size === 2) { etat.zoom = Math.min(3, Math.max(1, zoom0 * distance() / (ecart || 1))); if (etat.zoom === 1) etat.zx = etat.zy = 0; return; } if (pris === 'image') { const m = (etat.zoom - 1) / 2; etat.zx = Math.min(m, Math.max(-m, etat.zx + x - la[0])); etat.zy = Math.min(m, Math.max(-m, etat.zy + y - la[1])); la = [x, y]; } else if (pris) { pris.x = Math.min(.96, Math.max(.04, x)); pris.y = Math.min(.96, Math.max(.04, y)); } });
+    ['pointerup', 'pointercancel'].forEach(n => cv.addEventListener(n, e => { doigts.delete(e.pointerId); if (!doigts.size) { pris = null; tenu = false; } }));
+
+    const plein = h('button', {type: 'button', 'aria-label': 'Voir en grand', onclick: () => { boite.classList.toggle('mt-plein'); }}, iconePro('grand'));
+    const boite = h('div', {class: 'mt'}, h('div', {class: 'mt-haut'}, h('button', {type: 'button', class: 'mt-rond', 'aria-label': 'Quitter sans garder', onclick: () => { if (ou > 0 && !confirm('Quitter le montage sans garder vos changements ?')) return; quitter(); CLES.forEach(k => { etat[k] = copier(depart[k]); }); if (depart.images) source.images = depart.images; finir(); }}, iconePro('retour')), h('button', {type: 'button', class: 'mt-rond mt-suite', 'aria-label': 'Garder et continuer', onclick: () => { quitter(); etat.textes = etat.textes.filter(x => x.t.trim()); finir(); }}, iconePro('fleche'))),
+      h('div', {class: 'mt-image', onclick: e => { if (boite.classList.contains('mt-plein') && e.target !== cv) boite.classList.remove('mt-plein'); }}, cv), h('div', {class: 'mt-lecture'}, horloge, bLire, h('div', {}, bAnnuler, bRefaire, plein)), zoneLigne, barre, panneau, ajout);
+    direLire(); zone.replaceChildren(boite); document.body.classList.add('mt-ouvert'); ligne(); L.chercher(0); setTimeout(boucle, 0); if (video) source.videos.reduce((p, _, i) => p.then(() => bande(i)), Promise.resolve()); if (typeof premier === 'string') outil(premier);
   }
 
   // 2. Un seul écran : l'image, une phrase, « Publier ». Tout le reste est facultatif
   async function finir() {
     if (!await preparer()) return;
-    const cv = h('canvas', {width: 540, height: 960, class: 'studio-toile'}), g = cv.getContext('2d'), depart = performance.now(); etat.apercu = cv;
-    if (source.video) { const v = source.video; v.muted = true; v.loop = false; v.currentTime = etat.debut; v.playbackRate = etat.vitesse; v.play().catch(() => {}); }
+    const cv = h('canvas', {width: 540, height: 960, class: 'studio-toile'}), g = cv.getContext('2d'); etat.apercu = cv;
+    if (source.videos) source.videos.forEach(v => { v.muted = true; }); const L = lecteurMontage(source, etat); L.chercher(0); L.jouer();
     const boucle = () => {
       if (etat.apercu !== cv || !document.body.contains(cv)) { if (etat.apercu === cv) source?.video?.pause(); return; }
       if (window.__studioSansApercu) return;
-      if (source.video) { const v = source.video; if (v.currentTime >= etat.fin || v.ended) { v.currentTime = etat.debut; v.play().catch(() => {}); } }
-      dessinerImage(g, 540, 960, source, etat, (performance.now() - depart) / 1000); setTimeout(boucle, 40); };
+      if (L.avancer()) L.chercher(0);
+      dessinerImage(g, 540, 960, source, etat, L.temps()); setTimeout(boucle, 40); };
     const garder = k => e => { etat[k] = e.currentTarget.value; };
     const desc = h('textarea', {rows: 3, maxlength: 300, value: etat.desc, placeholder: 'Dites en une phrase ce qu’on voit', oninput: garder('desc')}); desc.value = etat.desc;
     const titre = h('input', {maxlength: 90, value: etat.titre, placeholder: 'Sinon, votre phrase sert de titre', oninput: garder('titre')});
@@ -4444,7 +4535,14 @@ function formVideo(msg) {
     else sb.from('produits_partenaires').select('id, titre, partenaire_nom').eq('statut', 'publie').order('titre').limit(500).then(({data}) => (data || []).forEach(p => ajouterProduit('p:' + p.id, p.titre + ' · ' + p.partenaire_nom)));
     const duoNom = h('div', {class: 'duo-choisi'}), direDuo = () => duoNom.replaceChildren(...(etat.duo ? ['Avec ' + etat.duo.nom + ' ', h('button', {type: 'button', class: 'bouton bouton-petit', onclick: () => { etat.duo = null; direDuo(); }}, 'Retirer')] : [])); direDuo();
     const champDuo = h('details', {class: 'champ-duo'}, h('summary', {}, 'Publier avec quelqu’un'), duoNom, choisirMembre(m => { etat.duo = m; direDuo(); }));
-    const tags = h('div', {class: 'studio-puces'}, ['MAKCISS', 'marche', 'bonplan', 'commerce', 'Afrique', 'monde'].map(t => h('button', {type: 'button', class: 'puce', onclick: () => { if (!desc.value.includes('#' + t)) { desc.value = (desc.value.trim() + ' #' + t).trim().slice(0, 300); etat.desc = desc.value; } }}, '#' + t)));
+    // Les mots proposés viennent de la phrase et du produit
+    const VIDES = new Set('avec avez cette comme dans dites elle elles encore entre est fait leur leurs mais mes moins nous notre pour plus quand que qui sans ses sont sous sur tous tout toute très une vers voici votre vous mon avis produit'.split(' '));
+    const motsUtiles = () => [...new Set((desc.value.replace(/#\S+/g, '') + ' ' + titre.value + ' ' + (produitSel.value ? produitSel.selectedOptions[0].textContent : '')).toLowerCase().match(/[\p{L}\p{N}]{4,20}/gu) || [])].filter(m => !VIDES.has(m)).slice(0, 5);
+    const tags = h('div', {class: 'studio-puces'}), direTags = () => tags.replaceChildren(...motsUtiles().concat(['bonplan', 'commerce', 'MAKCISS']).filter(t => !desc.value.includes('#' + t)).map(t => h('button', {type: 'button', class: 'puce', onclick: () => { if (!desc.value.includes('#' + t)) { desc.value = (desc.value.trim() + ' #' + t).trim().slice(0, 300); etat.desc = desc.value; } direTags(); }}, '#' + t))); direTags(); [desc, titre].forEach(x => x.addEventListener('input', () => { clearTimeout(tags._t); tags._t = setTimeout(direTags, 400); })); produitSel.addEventListener('change', direTags);
+    // Qui peut voir : la base décide elle-même, un brouillon n'est lisible que par son auteur
+    const voir = h('fieldset', {class: 'qui-voit'}, h('legend', {}, 'Qui peut voir cette vidéo ?')), direVoir = amis => voir.replaceChildren(voir.firstChild, ...[['tous', 'globe', 'Tout le monde'], ...(amis ? [['amis', 'personne', 'Mes amis']] : []), ['moi', 'cadenas', 'Moi seul']].map(([k, ic, t]) => h('label', {}, h('input', {type: 'radio', name: 'voir', value: k, checked: etat.voir === k, onchange: () => { etat.voir = k; direFin(); }}), iconePro(ic), h('span', {}, t))));
+    const noteFin = h('p', {class: 'meta'}), bPublier = h('button', {class: 'bouton bouton-plein studio-grand', type: 'submit'}), direFin = () => { bPublier.textContent = etat.voir === 'moi' ? 'Garder pour moi' : 'Publier'; noteFin.replaceChildren(h('span', {}, (etat.voir === 'moi' ? 'Vous seul la verrez, sur votre profil.' : etat.voir === 'amis' ? 'Vos amis : ceux que vous suivez et qui vous suivent.' : moi.role === 'fondateur' ? 'Visible par tous tout de suite.' : 'Visible par tous après vérification.')), ' ', h('span', {}, 'Interdit : numéro de téléphone, contenu choquant ou copié.')); };
+    direVoir(false); direFin(); sb.rpc('tv_amis_pret').then(({data}) => { if (data === true) direVoir(true); }, () => {});
     const msg = h('div'), boutonIA = h('span');
     iaStatut().then(st => { if (!st.texte) return; boutonIA.append(h('button', {class: 'bouton bouton-petit bouton-ligne', type: 'button', onclick: async e => {
       const b = e.currentTarget; b.disabled = true; msg.replaceChildren(alerte('L’IA écrit votre phrase…', 'info'));
@@ -4457,7 +4555,7 @@ function formVideo(msg) {
       if (etat.blob) return etat.blob;
       if (!source) source = await chargerSource(etat);
       const brut = etat.fichiers[0], v = source.video;
-      if (etat.filmee && !etat.montee && !etat.musique && /^video\/mp4/.test(brut.type) && brut.size < 45e6 && v && v.videoHeight > v.videoWidth) return etat.blob = new Blob([brut], {type: 'video/mp4'});
+      if (etat.filmee && !etat.montee && !etat.musique && !etat.effets.length && etat.filtre === 'normal' && etat.vitesse === 1 && etat.zoom === 1 && etat.lum === 100 && /^video\/mp4/.test(brut.type) && brut.size < 45e6 && v && v.videoHeight > v.videoWidth) return etat.blob = new Blob([brut], {type: 'video/mp4'});
       const barre = h('progress', {max: 100, value: 0, class: 'studio-progression'}); etat.apercu = null; msg.replaceChildren(h('p', {class: 'meta', role: 'status'}, 'Votre vidéo se prépare. Gardez l’écran allumé.'), barre);
       try { return etat.blob = await exporterVideo(source, etat, p => { barre.value = p; }); } catch (e) { throw new Error('La vidéo n’a pas pu être fabriquée sur cet appareil : ' + e.message); }
       finally { if (source && source.video) { source.liberer(); source = null; } } }; // le son d'une vidéo ne se branche qu'une fois : on la relira si besoin
@@ -4468,21 +4566,20 @@ function formVideo(msg) {
       catch (e) { msg.replaceChildren(alerte(e.message)); }
       occupe(false); }},
       h('label', {}, 'Votre phrase (facultatif)', desc), aideMention(desc), boutonIA,
-      source.video && source.video.duration > DUREE_MAX_VIDEO && etat.debut === 0 ? h('p', {class: 'aide'}, 'Votre vidéo est longue : seule la première minute sera publiée. ', h('button', {type: 'button', class: 'lien-bouton', onclick: () => monter('couper')}, 'Choisir un autre passage')) : null,
+      source.videos && !etat.montee && source.videos.reduce((x, v) => x + v.duration, 0) > DUREE_MAX_VIDEO + .5 ? h('p', {class: 'aide'}, 'Votre vidéo est longue : seule la première minute sera publiée. ', h('button', {type: 'button', class: 'lien-bouton', onclick: () => monter('modifier')}, 'Choisir un autre passage')) : null,
       etat.musique ? h('p', {class: 'aide'}, 'Musique : ' + etat.musique.titre) : null,
-      msg, h('button', {class: 'bouton bouton-plein studio-grand', type: 'submit'}, 'Publier'),
-      h('button', {class: 'bouton bouton-ligne', type: 'button', onclick: monter}, iconePro('etincelle'), 'Texte, musique, effets'),
-      h('details', {class: 'studio-plus'}, h('summary', {}, 'Plus d’options'), h('div', {class: 'pile'}, h('label', {}, 'Titre', titre), champProduit, champDuo, h('div', {}, h('p', {class: 'meta'}, 'Mots pour être trouvé'), tags),
+      h('div', {}, h('p', {class: 'meta'}, 'Mots pour être trouvé'), tags), voir, msg, bPublier,
+      h('details', {class: 'studio-plus'}, h('summary', {}, 'Plus d’options'), h('div', {class: 'pile'}, h('label', {}, 'Titre', titre), champProduit, champDuo,
         h('button', {class: 'bouton bouton-petit bouton-ligne', type: 'button', onclick: async () => { occupe(true); try { enregistrerFichier(await fabriquer()); msg.replaceChildren(alerte('Vidéo enregistrée sur votre appareil.', 'ok')); } catch (e) { msg.replaceChildren(alerte(e.message)); } occupe(false); }}, 'Enregistrer sans publier'))),
-      h('p', {class: 'meta'}, moi.role === 'fondateur' ? 'Visible par tous tout de suite.' : 'Visible par tous après vérification.', ' Interdit : numéro de téléphone, contenu choquant ou copié.'),
+      noteFin,
       h('button', {class: 'lien-bouton', type: 'button', onclick: choisir}, 'Changer de vidéo'));
-    zone.replaceChildren(h('div', {class: 'studio-montage studio-simple'}, cv, form)); setTimeout(boucle, 0);
+    zone.replaceChildren(h('div', {class: 'studio-montage studio-simple'}, h('div', {class: 'studio-vue'}, cv, h('button', {class: 'bouton bouton-ligne', type: 'button', onclick: () => monter()}, iconePro('ciseaux'), 'Modifier la vidéo')), form)); setTimeout(boucle, 0);
   }
 
   // 3. C'est publié : voir, envoyer ailleurs, recommencer
   function publiee(blob, fait, titre) {
     const fichier = new File([blob], 'makciss-video.' + (blob.type.includes('mp4') ? 'mp4' : 'webm'), {type: blob.type}), partage = !!(navigator.canShare && navigator.canShare({files: [fichier]})), F = moi.role === 'fondateur';
-    zone.replaceChildren(h('div', {class: 'carte studio-fini', role: 'status'}, iconePro('ok'), h('h2', {}, F ? 'Votre vidéo est en ligne' : 'Votre vidéo est envoyée'), h('p', {}, F ? 'Tout le monde peut la voir sur MAKCISS TV.' : 'Elle est sur votre profil. Les autres la verront après vérification.'), fait.suite ? h('p', {class: 'meta'}, fait.suite) : null,
+    zone.replaceChildren(h('div', {class: 'carte studio-fini', role: 'status'}, iconePro('ok'), h('h2', {}, etat.voir === 'moi' ? 'Votre vidéo est gardée' : F || etat.voir === 'amis' ? 'Votre vidéo est en ligne' : 'Votre vidéo est envoyée'), h('p', {}, etat.voir === 'moi' ? 'Vous seul pouvez la voir, sur votre profil.' : etat.voir === 'amis' ? 'Vos amis peuvent la voir.' : F ? 'Tout le monde peut la voir sur MAKCISS TV.' : 'Elle est sur votre profil. Les autres la verront après vérification.'), fait.suite ? h('p', {class: 'meta'}, fait.suite) : null,
       h('a', {class: 'bouton bouton-plein studio-grand', href: '#tv/' + moi.id + '/' + fait.id}, 'Voir ma vidéo'),
       h('button', {class: 'bouton bouton-ligne', type: 'button', onclick: async () => { if (!partage) return enregistrerFichier(blob); try { await navigator.share({files: [fichier], title: titre}); } catch (e) { if (e.name !== 'AbortError') enregistrerFichier(blob); } }}, iconePro(partage ? 'partage' : 'film'), partage ? 'Envoyer sur mes réseaux…' : 'Enregistrer pour mes réseaux'),
       h('button', {class: 'bouton bouton-ligne', type: 'button', onclick: () => zone.replaceWith(formVideo(msg))}, 'Publier une autre vidéo')));
@@ -4507,15 +4604,44 @@ function typeEnregistrement() {
   return ['video/mp4;codecs=avc1.640028,mp4a.40.2', 'video/mp4;codecs=avc1.4D0028,mp4a.40.2', 'video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4;codecs=avc1,mp4a.40.2', 'video/mp4;codecs=avc1.42E01E', 'video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'].find(t => MediaRecorder.isTypeSupported(t)) || '';
 }
 
+// Durée de la vidéo finale, en secondes
+const dureeMontage = (source, etat) => source.videos ? etat.clips.reduce((s, c) => s + c.fin - c.debut, 0) / etat.vitesse : Math.min(source.images.length * etat.parPhoto, DUREE_MAX_VIDEO);
+// Joue les passages les uns après les autres : le même lecteur sert à l'aperçu et à la vidéo finale
+function lecteurMontage(source, etat) {
+  const L = {i: 0, joue: false, h0: 0, pose: 0, duree: () => dureeMontage(source, etat), debutDe: i => etat.clips.slice(0, i).reduce((s, c) => s + c.fin - c.debut, 0) / etat.vitesse,
+    temps() { if (!source.videos) return L.joue ? Math.min(L.duree(), (performance.now() - L.h0) / 1000) : L.pose; const c = etat.clips[L.i] || etat.clips[0]; return L.debutDe(L.i) + Math.min(c.fin - c.debut, Math.max(0, source.video.currentTime - c.debut)) / etat.vitesse; },
+    aller(i, ou) { const c = etat.clips[i], v = source.videos[c.v], suite = ou == null && v === source.video && Math.abs(v.currentTime - c.debut) < .12; L.i = i; if (suite) return; source.videos.forEach(x => { if (x !== v) x.pause(); }); source.video = v; v.playbackRate = etat.vitesse; v.currentTime = ou == null ? c.debut : ou; if (L.joue) v.play().catch(() => {}); else v.pause(); },
+    chercher(t) { t = Math.max(0, Math.min(t, L.duree() - .03)); if (!source.videos) { L.pose = t; L.h0 = performance.now() - t * 1000; return; } let i = etat.clips.length - 1; while (i > 0 && L.debutDe(i) > t) i--; L.aller(i, etat.clips[i].debut + (t - L.debutDe(i)) * etat.vitesse); },
+    jouer() { if (L.temps() >= L.duree() - .08) L.chercher(0); if (!source.videos) L.h0 = performance.now() - L.pose * 1000; L.joue = true; if (source.videos) { source.video.playbackRate = etat.vitesse; source.video.play().catch(() => {}); } },
+    pause() { if (!source.videos) L.pose = L.temps(); L.joue = false; if (source.videos) source.videos.forEach(v => v.pause()); },
+    // Vrai quand tout est fini
+    avancer() { if (!L.joue) return false; if (!source.videos) return L.temps() >= L.duree(); const c = etat.clips[L.i], v = source.video; if (!v.seeking && (v.currentTime >= c.fin - .02 || v.ended)) { if (L.i >= etat.clips.length - 1) return true; L.aller(L.i + 1); } return false; }};
+  return L;
+}
+// L'aperçu d'un effet se fait sur la vraie image de la personne
+function apercuEffet(c, base, effets, filtre = 'normal') { dessinerImage(c.getContext('2d'), c.width, c.height, {images: [base]}, {cadre: 'remplir', parPhoto: 9, filtre, effets}, 2.3); }
+// Les effets, rangés par familles. Trois au plus en même temps
+function panneauEffets(base, etat, apres) {
+  let cat = 'tendance'; const grille = h('div', {class: 'mt-effets'}), M = window.MakEffets;
+  const onglets = h('div', {class: 'mt-cats'}, h('button', {type: 'button', class: 'mt-aucun', 'aria-label': 'Enlever tous les effets', onclick: () => { etat.effets = []; remplir(); if (apres) apres(); }}, iconePro('croix')), M.CATS.map(([k, t]) => h('button', {type: 'button', 'data-c': k, onclick: () => { cat = k; remplir(); }}, t)));
+  const marquer = () => { onglets.querySelectorAll('[data-c]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.c === cat))); grille.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(etat.effets.includes(b.dataset.e)))); onglets.firstChild.disabled = !etat.effets.length; };
+  const remplir = () => { grille.replaceChildren(...M.liste(cat, EFFETS_VIDEO).map(([k, nom]) => { const c = h('canvas', {width: 108, height: 144}); apercuEffet(c, base, [k]); return h('button', {type: 'button', 'data-e': k, onclick: () => { if (etat.effets.includes(k)) etat.effets = etat.effets.filter(x => x !== k); else { if (etat.effets.length >= 3) return toast('Trois effets au maximum'); etat.effets = etat.effets.concat([k]); } marquer(); if (apres) apres(k); }}, c, h('span', {}, nom)); })); marquer(); };
+  remplir(); return h('div', {class: 'mt-bloc-effets'}, onglets, grille);
+}
+
 async function chargerSource(etat) {
   const urls = [];
   const url = f => { if (typeof f === 'string') return f; const u = URL.createObjectURL(f); urls.push(u); return u; };
   const liberer = () => urls.forEach(u => URL.revokeObjectURL(u));
   if (etat.genre === 'video') {
-    const v = document.createElement('video'); v.playsInline = true; v.muted = true; v.preload = 'auto'; v.crossOrigin = 'anonymous'; v.src = url(etat.fichiers[0]);
+    const videos = [];
+    for (const f of etat.fichiers) {
+    const v = document.createElement('video'); v.playsInline = true; v.muted = true; v.preload = 'auto'; v.crossOrigin = 'anonymous'; v.src = url(f);
     await new Promise((ok, ko) => { v.onloadeddata = ok; v.onerror = () => ko(new Error('cette vidéo ne peut pas être lue ici')); setTimeout(ok, 8000); });
     if (!isFinite(v.duration)) { v.currentTime = 1e9; await new Promise(r => { v.ondurationchange = r; setTimeout(r, 1500); }); v.currentTime = 0; }
-    return {video: v, liberer};
+    videos.push(v);
+    }
+    return {video: videos[0], videos, liberer};
   }
   const images = [];
   for (const f of etat.fichiers) {
@@ -4560,11 +4686,11 @@ function dessinerImage(g, W, H, source, etat, t) {
   const zEff = (eff.includes('zoom') ? 1 + .12 * (.5 - .5 * Math.cos(t * .5)) : 1) * (eff.includes('battement') ? 1 + .06 * Math.pow(Math.max(0, Math.sin(t * Math.PI * 1.6)), 6) : 1) * (eff.includes('secousse') ? 1.05 : 1);
   const n10 = Math.floor(t * 10), dx = eff.includes('secousse') ? (hasard(n10) - .5) * W * .035 : 0, dy = eff.includes('secousse') ? (hasard(n10 + 50) - .5) * W * .035 : 0;
   const poser = (el, iw, ih, zoom = 1, alpha = 1, gx = 0) => {
-    const e = Math.max(W / iw, H / ih) * zoom * zEff, w = iw * e, hh = ih * e; g.globalAlpha = alpha; g.drawImage(el, (W - w) / 2 + dx + gx, (H - hh) / 2 + dy, w, hh);
-    if (etat.cadre === 'entier') { g.fillStyle = 'rgba(8,12,34,.72)'; g.fillRect(gx, 0, W, H); const e2 = Math.min(W / iw, H / ih) * zoom * zEff; g.drawImage(el, (W - iw * e2) / 2 + dx + gx, (H - ih * e2) / 2 + dy, iw * e2, ih * e2); }
+    zoom *= etat.zoom || 1; gx += (etat.zx || 0) * W; const gy = (etat.zy || 0) * H; const e = Math.max(W / iw, H / ih) * zoom * zEff, w = iw * e, hh = ih * e; g.globalAlpha = alpha; g.drawImage(el, (W - w) / 2 + dx + gx, (H - hh) / 2 + dy + gy, w, hh);
+    if (etat.cadre === 'entier') { g.fillStyle = 'rgba(8,12,34,.72)'; g.fillRect(gx - (etat.zx || 0) * W, 0, W, H); const e2 = Math.min(W / iw, H / ih) * zoom * zEff; g.drawImage(el, (W - iw * e2) / 2 + dx + gx, (H - ih * e2) / 2 + dy + gy, iw * e2, ih * e2); }
     g.globalAlpha = 1;
   };
-  if (source.video) { if (source.video.videoWidth) poser(source.video, source.video.videoWidth, source.video.videoHeight); }
+  if (source.video) { if (source.video.videoWidth) { if (etat.miroirVue) { g.save(); g.translate(W, 0); g.scale(-1, 1); } poser(source.video, source.video.videoWidth, source.video.videoHeight); if (etat.miroirVue) g.restore(); } }
   else {
     const n = source.images.length, d = etat.parPhoto, tt = t % (n * d), i = Math.min(n - 1, Math.floor(tt / d)), f = (tt % d) / d, im = source.images[i], tr = etat.transition || 'fondu', p = n > 1 && tr !== 'aucune' && f > .85 ? (f - .85) / .15 : 0, s = source.images[(i + 1) % n];
     if (p && tr === 'glisse') { poser(im, im.width, im.height, 1 + .08 * f, 1, -W * p); poser(s, s.width, s.height, 1, 1, W * (1 - p)); }
@@ -4576,17 +4702,20 @@ function dessinerImage(g, W, H, source, etat, t) {
     const l = c01(etat.lum) - 1, co = c01(etat.con) - 1, s = c01(etat.sat) - 1;
     if (l) calque('soft-light', l > 0 ? 'rgba(255,255,255,' + l * 1.6 + ')' : 'rgba(0,0,0,' + -l * 1.6 + ')'); if (co) calque(co > 0 ? 'overlay' : 'normal', 'rgba(128,128,128,' + Math.abs(co) * (co > 0 ? 1.4 : .7) + ')'); if (s) calque('saturation', s > 0 ? 'rgba(255,0,0,' + s * .5 + ')' : 'rgba(128,128,128,' + -s * 2 + ')');
   }
-  dessinerEffets(g, W, H, etat, t);
-  (etat.autocollants || []).forEach(a => { g.font = Math.round(W * .16 * a.k) + 'px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.fillText(a.e, a.x * W, a.y * H); });
-  if (etat.texte) {
-    const taille = Math.round(W * .062 * (etat.tailleTexte || 1)), coul = etat.couleurTexte || '#FFFFFF', style = etat.styleTexte || 'fond', sombre = coul === '#0E1638'; g.font = '700 ' + taille + 'px "Atkinson Hyperlegible", system-ui, sans-serif';
-    const lignes = []; let l = ''; for (const m of etat.texte.split(/\s+/)) { const essai = l ? l + ' ' + m : m; if (g.measureText(essai).width > W * .8 && l) { lignes.push(l); l = m; } else l = essai; } if (l) lignes.push(l);
-    const hl = taille * 1.3, hb = lignes.length * hl + taille * .8, cx = (etat.tx == null ? .5 : etat.tx) * W, y0 = etat.ty != null ? etat.ty * H - hb / 2 : etat.posTexte === 'haut' ? H * .1 : etat.posTexte === 'milieu' ? (H - hb) / 2 : H * .66, lb = Math.max(...lignes.map(x => g.measureText(x).width)) + taille * 1.2;
+  dessinerEffets(g, W, H, etat, t); window.MakEffets?.dessiner(g, W, H, etat, t);
+  (etat.autocollants || []).forEach(a => { if (a.img) { const l = W * .34 * a.k, ht = l * a.img.height / a.img.width; g.drawImage(a.img, a.x * W - l / 2, a.y * H - ht / 2, l, ht); return; } g.font = Math.round(W * .16 * a.k) + 'px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.fillText(a.e, a.x * W, a.y * H); });
+  (etat.textes || []).forEach(x => {
+    if (!x.t || t < x.de || (x.a != null && t > x.a)) return;
+    const taille = Math.round(W * .062 * (x.k || 1)), coul = x.coul || '#FFFFFF', style = x.style || 'fond', sombre = coul === '#0E1638'; g.font = '700 ' + taille + 'px "Atkinson Hyperlegible", system-ui, sans-serif';
+    const lignes = []; for (const p of x.t.split('\n')) { let l = ''; for (const m of p.split(/\s+/)) { const essai = l ? l + ' ' + m : m; if (g.measureText(essai).width > W * .8 && l) { lignes.push(l); l = m; } else l = essai; } lignes.push(l); }
+    const hl = taille * 1.3, hb = lignes.length * hl + taille * .8, cx = x.x * W, y0 = x.y * H - hb / 2, lb = Math.max(...lignes.map(l => g.measureText(l).width)) + taille * 1.2;
+    // Le texte arrive en douceur
+    g.save(); g.globalAlpha = x.de ? Math.min(1, (t - x.de) / .25) : 1;
     if (style === 'fond') { g.fillStyle = sombre ? 'rgba(255,255,255,.9)' : 'rgba(14,22,56,.72)'; g.beginPath(); g.roundRect ? g.roundRect(cx - lb / 2, y0, lb, hb, taille * .5) : g.rect(cx - lb / 2, y0, lb, hb); g.fill(); }
     g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; if (style === 'neon') { g.shadowColor = coul; g.shadowBlur = taille * .7; }
-    lignes.forEach((x, k) => { const y = y0 + taille * .4 + hl * (k + .5); if (style === 'contour') { g.strokeStyle = sombre ? '#fff' : '#0E1638'; g.lineWidth = taille * .22; g.strokeText(x, cx, y); } g.fillStyle = style === 'neon' ? '#fff' : coul; g.fillText(x, cx, y); });
-    g.shadowBlur = 0;
-  }
+    lignes.forEach((l, k) => { const y = y0 + taille * .4 + hl * (k + .5); if (style === 'contour') { g.strokeStyle = sombre ? '#fff' : '#0E1638'; g.lineWidth = taille * .22; g.strokeText(l, cx, y); } g.fillStyle = style === 'neon' ? '#fff' : coul; g.fillText(l, cx, y); });
+    g.restore();
+  });
   g.restore();
 }
 
@@ -4598,39 +4727,37 @@ async function exporterVideo(source, etat, progres) {
   const W = petite ? 720 : 1080, H = petite ? 1280 : 1920, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
   const g = cv.getContext('2d'), flux = cv.captureStream(30); g.imageSmoothingQuality = 'high';
   let audio = null, musEl = null;
-  const v = source.video;
-  if (window.AudioContext && ((v && etat.son) || etat.musique)) {
+  const L = lecteurMontage(source, etat), V = source.videos || [];
+  if (window.AudioContext && ((V.length && etat.son) || etat.musique)) {
     try {
-      audio = new AudioContext(); const dest = audio.createMediaStreamDestination();
-      if (v && etat.son) { audio.createMediaElementSource(v).connect(dest); v.muted = false; }
-      if (etat.musique && etat.musique.url) {
-        musEl = new Audio(); musEl.crossOrigin = 'anonymous'; musEl.src = etat.musique.url; musEl.loop = true;
-        audio.createMediaElementSource(musEl).connect(dest);
-      }
+      audio = new AudioContext(); audio.resume?.(); const dest = audio.createMediaStreamDestination(), brancher = (el, volume) => { const n = audio.createGain(); n.gain.value = volume; audio.createMediaElementSource(el).connect(n); n.connect(dest); };
+      if (etat.son) V.forEach(v => { brancher(v, etat.volSon ?? 1); v.muted = false; try { v.volume = 1; } catch (e) {} });
+      if (etat.musique && etat.musique.url) { musEl = new Audio(); musEl.crossOrigin = 'anonymous'; musEl.src = etat.musique.url; musEl.loop = true; brancher(musEl, etat.volMus ?? 1); }
       dest.stream.getAudioTracks().forEach(t => flux.addTrack(t));
     } catch (e) { audio = null; musEl = null; }
   }
   const type = typeEnregistrement();
-  const duree = v ? (etat.fin - etat.debut) / etat.vitesse : Math.min(source.images.length * etat.parPhoto, DUREE_MAX_VIDEO);
+  const duree = L.duree();
   const debit = Math.round(Math.min(petite ? 5e6 : 8e6, POIDS_MAX_VIDEO * 8 / Math.max(1, duree) - 2e5));
   const rec = new MediaRecorder(flux, type ? {mimeType: type, videoBitsPerSecond: debit} : undefined), morceaux = [];
   rec.ondataavailable = e => e.data.size && morceaux.push(e.data);
   const fini = new Promise(ok => rec.onstop = ok);
-  if (v) { v.pause(); v.currentTime = etat.debut; await new Promise(r => { v.onseeked = r; setTimeout(r, 1500); }); v.playbackRate = etat.vitesse; }
-  rec.start(500);
-  if (v) await v.play().catch(() => {});
+  L.chercher(0); if (V.length) await new Promise(r => { if (!source.video.seeking) return r(); source.video.onseeked = r; setTimeout(r, 1500); });
+  rec.start(500); L.jouer();
   if (musEl) { try { musEl.currentTime = etat.musique.debut || 0; } catch (e) {} await musEl.play().catch(() => {}); }
   const t0 = performance.now();
   await new Promise(ok => {
     (function image() {
-      const t = (performance.now() - t0) / 1000;
-      dessinerImage(g, W, H, source, etat, t);
-      progres(Math.min(99, Math.round(t / duree * 100)));
-      if ((v && (v.currentTime >= etat.fin || v.ended)) || t >= duree + .2) return ok();
+      const fini2 = L.avancer(), v = source.video, attend = V.length && (v.seeking || v.readyState < 2);
+      // Entre deux passages, l'enregistrement attend que l'image suivante soit prête : pas de trou dans la vidéo
+      if (attend && !fini2) { if (rec.state === 'recording') { rec.pause(); musEl?.pause(); } }
+      else { if (rec.state === 'paused') { rec.resume(); musEl?.play().catch(() => {}); } dessinerImage(g, W, H, source, etat, L.temps()); }
+      progres(Math.min(99, Math.round(L.temps() / duree * 100)));
+      if (fini2 || (performance.now() - t0) / 1000 > duree * 2 + 20) return ok();
       requestAnimationFrame(image);
     })();
   });
-  v?.pause(); musEl?.pause(); rec.stop(); await fini; audio?.close();
+  L.pause(); musEl?.pause(); if (rec.state === 'paused') rec.resume(); rec.stop(); await fini; audio?.close();
   progres(100);
   return new Blob(morceaux, {type: (rec.mimeType || type || 'video/webm').split(';')[0]});
 }
@@ -4641,10 +4768,12 @@ async function envoyerVideo(blob, titre, legende, produitId, etat, form, duo, mo
   const chemin = moi.id + '/' + Date.now() + '.' + ext;
   const {error: e1} = await sb.storage.from('videos').upload(chemin, blob, {contentType: type.split(';')[0]});
   if (e1) { etat.replaceChildren(alerte(erreurLisible(e1))); return null; }
-  const {data: creee, error: e2} = await sb.from('videos').insert({auteur_id: moi.id, titre: titre.trim(), legende: legende.trim(), chemin, ...(moi.role === 'fondateur' ? {statut: 'publie'} : {}), ...(montage.musique ? {son_id: montage.musique.id, son_debut: montage.musique.debut || 0} : {}), ...(String(produitId || '').startsWith('p:') ? {partenaire_produit_id: produitId.slice(2)} : {produit_id: produitId})}).select('id').single();
+  const {data: creee, error: e2} = await sb.from('videos').insert({auteur_id: moi.id, titre: titre.trim(), legende: legende.trim(), chemin, ...(['moi', 'amis'].includes(montage.voir) ? {statut: 'brouillon'} : moi.role === 'fondateur' ? {statut: 'publie'} : {}), ...(montage.musique ? {son_id: montage.musique.id, son_debut: montage.musique.debut || 0} : {}), ...(String(produitId || '').startsWith('p:') ? {partenaire_produit_id: produitId.slice(2)} : {produit_id: produitId})}).select('id, statut').single();
   if (e2) { await sb.storage.from('videos').remove([chemin]); etat.replaceChildren(alerte(erreurLisible(e2))); return null; }
+  if (montage.voir === 'moi' && creee.statut !== 'brouillon') { const {error} = await sb.from('videos').update({statut: 'brouillon'}).eq('id', creee.id); if (error) { await sb.from('videos').delete().eq('id', creee.id); await sb.storage.from('videos').remove([chemin]); etat.replaceChildren(alerte(erreurLisible(error))); return null; } }
+  if (montage.voir === 'amis') { const {error} = await sb.rpc('tv_pour_amis', {p_video: creee.id}); if (error) { await sb.from('videos').delete().eq('id', creee.id); await sb.storage.from('videos').remove([chemin]); etat.replaceChildren(alerte(erreurLisible(error))); return null; } }
   // Son original : le son gardé de cette vidéo devient réutilisable par les autres
-  if (creee && montage.genre === 'video' && !montage.musique && montage.son) {
+  if (creee && montage.genre === 'video' && !montage.musique && montage.son && (montage.voir || 'tous') === 'tous') {
     const {data: sonCree} = await sb.from('sons').insert({titre: 'Son original · ' + (moi.nom || 'Membre'), artiste: moi.nom || '', genre: 'original', video_origine_id: creee.id, auteur_id: moi.id, statut: moi.role === 'fondateur' ? 'publie' : 'en_verification'}).select('id').single();
     if (sonCree) await sb.from('videos').update({son_id: sonCree.id}).eq('id', creee.id);
   }
@@ -4993,6 +5122,7 @@ function blocPorteRevenus() {
     const jour = d => new Date(d + 'T12:00:00').toLocaleDateString('fr-FR', {day: 'numeric', month: 'long'});
     const ligne = x => h('article', {class: 'carte pile'}, h('h3', {}, x.titre), h('p', {class: 'meta'}, [x.constat, x.commission_eur != null ? 'Commission annoncée : ' + argent(x.commission_eur, 'EUR') + ' par vente' : null, x.echeance ? 'Avant le ' + jour(x.echeance) : null].filter(Boolean).join(' · ')),
       h('div', {class: 'actions'}, h('a', {class: 'bouton bouton-petit' + (x.rang >= 80 ? ' bouton-plein' : ''), href: x.lien}, x.geste)));
+    const deja = new Set(); data.pistes = data.pistes.filter(x => { const k = x.titre + x.geste; return !deja.has(k) && deja.add(k); });
     const proches = data.pistes.filter(x => x.rang >= 80), autres = data.pistes.filter(x => x.rang < 80);
     z.replaceChildren(
       proches.length ? h('h3', {class: 'titre-groupe'}, 'À faire en premier (' + proches.length + ')') : vide('Rien d’urgent', 'Les agents continuent de chercher.'), ...proches.map(ligne),
@@ -5213,10 +5343,10 @@ function blocProspection() {
 // Le chemin vers le premier revenu : ce qui bloque, dans l'ordre, avec le bouton qui débloque
 function blocChemin(aller) {
   const z = h('div', {class: 'carte pile'}, h('p', {class: 'meta'}, 'Chargement…'));
-  sb.rpc('chemin_revenus').then(({data: d, error}) => {
+  Promise.all([sb.rpc('chemin_revenus'), sb.rpc('finances_fondateur')]).then(([{data: d, error}, {data: F}]) => {
     if (error) return z.replaceChildren(alerte(erreurLisible(error)));
     if (!d) return marquerVide(z);
-    const enc = Object.entries(d.encaisse || {}).map(([k, v]) => argent(v, k)).join(' + ') || '0';
+    const enc = argent(F ? F.encaisse.total : (d.encaisse || {}).EUR || 0, 'EUR');
     const E = [
       [d.comptes > 0, 'Dire où on vous paie', d.comptes ? d.comptes + ' compte(s) de réception' : 'Aucun compte : personne ne peut vous payer', 'Ajouter mon compte', () => { location.hash = '#portefeuille'; }],
       [d.programmes > 0, 'Rejoindre un programme à commission', d.programmes ? d.programmes + ' programme(s) rejoint(s)' : 'Gratuit, sans stock', 'Choisir', () => aller('Centre des revenus (sans stock)')],
@@ -5761,7 +5891,7 @@ function blocOrigine() {
   }
   function dessiner() {
     const S = sures(), A = autres();
-    z.replaceChildren(h('div', {class: 'chiffre-origine'}, h('span', {class: 'meta'}, 'Total justifié'), h('strong', {}, totaux(S))), h('p', {class: 'meta'}, 'Qui a payé, pour quoi, et avec quelle preuve. L’argent reste sur votre compte en banque : ici, on garde seulement son histoire.'),
+    z.replaceChildren(h('div', {class: 'chiffre-origine'}, h('span', {class: 'meta'}, 'Total justifié'), h('strong', {}, totaux(S)), A.length ? h('span', {class: 'meta'}, 'Et ' + totaux(A) + ' noté à la main, sans preuve : non compté ici') : null), h('p', {class: 'meta'}, 'Qui a payé, pour quoi, et avec quelle preuve. L’argent reste sur votre compte en banque : ici, on garde seulement son histoire.'),
       h('div', {class: 'duo-champs'}, h('label', {}, 'Du', du), h('label', {}, 'Au', au)), h('div', {class: 'actions'}, h('button', {type: 'button', class: 'bouton bouton-plein', onclick: () => document_(true)}, iconePro('billet'), 'Document pour la banque (espagnol)'), h('button', {type: 'button', class: 'bouton bouton-ligne', onclick: () => document_(false)}, iconePro('billet'), 'En français')), m,
       ...(d.lignes.length ? [...S].reverse().concat([...A].reverse()).map(ligne) : [vide('Aucune somme reçue sur cette période', 'La première somme payée apparaîtra ici toute seule, avec sa preuve.')]));
   }
@@ -5790,8 +5920,8 @@ function blocMission(aller) {
     const B = d.brigade || {}, total = Object.values(B).reduce((a, x) => a + x.n, 0), max = Math.max(1, ...d.semaines.map(x => x.n));
     z.replaceChildren(h('div', {class: 'bloc-tete'}, h('h2', {}, iconePro('trophee'), 'Mission : 1 020 ventes par semaine'), h('span', {class: 'pastille-resume'}, nb(total) + ' agents de vente')),
       h('div', {class: 'entreprise-but'}, h('p', {}, h('strong', {}, nb(d.ventes)), ' vente(s) payée(s) cette semaine · prochain palier : ', h('strong', {}, nb(d.palier))), h('div', {class: 'mission-barre', role: 'img', 'aria-label': d.ventes + ' sur ' + d.palier}, h('span', {style: 'width:' + Math.min(100, 100 * d.ventes / d.palier) + '%'})),
-        h('p', {class: 'meta'}, nb(d.visites) + ' visite(s) cette semaine. Il en faut environ ' + nb(d.visites_palier) + ' pour ce palier, ' + nb(d.visites_but) + ' pour 1 020 ventes' + (d.mesure ? ' (votre taux réel : ' : ' (hypothèse, pas encore mesuré : ') + String(d.taux).replace('.', ',') + ' % des visiteurs achètent).')),
-      h('button', {type: 'button', class: 'ligne-a-faire', onclick: () => aller('Ventes et publicités')}, h('span', {class: 'ico-a-faire'}, iconePro('partage')), h('strong', {}, nb(d.a_partager)), h('span', {}, 'publicité(s) prête(s) : votre geste du jour'), h('span', {class: 'fleche-a-faire'}, '›')),
+        h('p', {class: 'meta'}, nb(d.visites) + ' visite(s) depuis lundi. Il en faut environ ' + nb(d.visites_palier) + ' pour ce palier, ' + nb(d.visites_but) + ' pour 1 020 ventes' + (d.mesure ? ' (votre taux réel : ' : ' (hypothèse, pas encore mesuré : ') + String(d.taux).replace('.', ',') + ' % des visiteurs achètent).')),
+      !d.a_partager ? '' : h('button', {type: 'button', class: 'ligne-a-faire', onclick: () => aller('Ventes et publicités')}, h('span', {class: 'ico-a-faire'}, iconePro('partage')), h('strong', {}, nb(d.a_partager)), h('span', {}, 'publicité(s) prête(s) : votre geste du jour'), h('span', {class: 'fleche-a-faire'}, '›')),
       ...Object.entries(M).filter(([k]) => B[k]).map(([k, [i, t, txt, ou]]) => h('details', {class: 'entreprise-service'}, h('summary', {}, iconePro(i), ' ' + t + ' · ' + nb(B[k].travail) + ' / ' + nb(B[k].n) + ' au travail'),
         h('p', {class: 'meta'}, txt + '. Essais : ' + nb(B[k].essais) + ' · ' + (k === 'vendeur' ? 'visites : ' : 'réponses : ') + nb(B[k].signes) + ' · gagnés : ' + nb(B[k].gagnes)),
         ...(d.meilleurs || []).filter(x => x.metier === k).map(x => h('div', {class: 'entreprise-agent'}, h('strong', {}, k === 'vendeur' ? x.titre : x.secteur + ' · ' + x.pays), k === 'vendeur' ? h('span', {class: 'meta'}, (CANAUX[x.canal] || CANAUX.site)[1] + ' · commence par ' + (ANGLE[x.angle] || x.angle)) : null, h('span', {}, x.resultat || 'Premier passage à venir'))),
@@ -5810,12 +5940,12 @@ function blocCaisse() {
     const liste = h('div', {class: 'pile'}), barre = h('div', {class: 'cc-onglets'});
     const dessiner = () => { barre.replaceChildren(...F.map(([k, t]) => h('button', {type: 'button', class: 'cc-onglet' + (k === choix ? ' actif' : ''), onclick: () => { choix = k; dessiner(); }}, t)));
       const l = d.fil.filter(x => !choix || x.genre === choix || (choix === 'achat' && x.genre === 'reservation'));
-      liste.replaceChildren(...(l.length ? l.map(x => h('div', {class: 'entreprise-ligne'}, h('span', {}, iconePro(G[x.genre]), ' ', h('strong', {}, x.titre), h('small', {class: 'meta', style: 'display:block'}, [x.detail, new Date(x.le).toLocaleString(LOC, {dateStyle: 'short', timeStyle: 'short'}), x.etat].filter(Boolean).join(' · '))),
-        x.montant != null ? h('span', {style: 'text-align:right'}, x.essai ? h('strong', {style: 'display:block'}, 'Essai, non compté') : [x.genre === 'facture' ? null : argent(x.montant, x.devise), h('strong', {style: 'display:block'}, 'Ma part : ' + argent(x.part, x.devise))],
+      liste.replaceChildren(...(l.length ? l.map(x => h('div', {class: 'entreprise-ligne'}, h('span', {}, iconePro(G[x.genre]), ' ', h('strong', {}, x.genre === 'facture' && x.etat === 'reçu' ? x.titre.replace(/ vous doit$/, ' a payé') : x.titre), h('small', {class: 'meta', style: 'display:block'}, [x.detail, new Date(x.le).toLocaleString(LOC, {dateStyle: 'short', timeStyle: 'short'}), x.etat].filter(Boolean).join(' · '))),
+        x.etat === 'annulé' ? h('strong', {style: 'text-align:right'}, 'Annulé, 0 €') : x.montant != null ? h('span', {style: 'text-align:right'}, x.essai ? h('strong', {style: 'display:block'}, 'Essai, non compté') : [x.genre === 'facture' ? null : argent(x.montant, x.devise), h('strong', {style: 'display:block'}, 'Ma part : ' + argent(x.part, x.devise))],
           h('button', {type: 'button', class: 'bouton bouton-petit', onclick: async ev => { if (!confirm(x.essai ? 'Compter cette ligne comme réelle ?' : 'C’est un essai ? Il ne comptera plus dans les ventes ni dans l’argent.')) return; ev.currentTarget.disabled = true; const {error: er} = await sb.rpc('marquer_essai', {p_ref: x.ref, p_oui: !x.essai}); if (er) return toast(erreurLisible(er)); x.essai = !x.essai; toast('Fait'); dessiner(); }}, x.essai ? 'C’est réel' : 'C’est un essai')) : null)) : [h('p', {class: 'meta'}, 'Rien ici.')])); };
     dessiner();
     z.replaceChildren(h('div', {class: 'bloc-tete'}, h('h2', {}, iconePro('billet'), 'Caisse : tout ce qui passe')),
-      h('div', {class: 'accueil-chiffres'}, ...[[d.prevue, 'ma part, ventes payées en cours'], [d.a_recevoir, 'commissions à recevoir'], [d.recue, 'gagné']].map(([v, t]) => h('div', {class: 'accueil-chiffre'}, h('strong', {}, argent(v, 'EUR')), h('span', {}, t)))), barre, liste,
+      chiffres([[argent(d.recue, 'EUR'), 'Gagné depuis le début'], [argent(d.a_recevoir, 'EUR'), 'Commissions à recevoir'], [argent(d.prevue, 'EUR'), 'Ma part des ventes en cours']]), barre, liste,
       h('p', {class: 'aide'}, 'Votre part vient des ventes : 5 % (Gratuit), 3 % (Pro) ou 1,5 % (Entreprise), et toute la marge sur votre boutique. S’inscrire reste gratuit.'));
   });
   return z;
@@ -5832,19 +5962,18 @@ function blocEntreprise(aller) {
         const {error: er} = await sb.rpc('livre_ajouter', {p_type: v.get('type') === 'publicite' ? 'depense' : v.get('type'), p_categorie: v.get('type') === 'publicite' ? 'publicite' : 'autre', p_libelle: v.get('libelle'), p_montant: n}); if (er) return m.replaceChildren(alerte(erreurLisible(er))); toast('Noté'); charger(true);
       }}, h('label', {}, 'Quoi ?', h('select', {name: 'type'}, h('option', {value: 'depense'}, 'J’ai dépensé'), h('option', {value: 'publicite'}, 'J’ai payé de la publicité'), h('option', {value: 'gain'}, 'J’ai gagné (hors de l’application)'))),
       h('label', {}, 'Pour quoi ?', h('input', {name: 'libelle', required: true, minlength: 2, maxlength: 120, placeholder: 'Ordinateur'})), h('label', {}, 'Combien, en euros ?', h('input', {name: 'montant', required: true, inputmode: 'decimal', maxlength: 12, placeholder: '250'})), m, h('button', {class: 'bouton bouton-plein'}, 'Noter'));
-    z.replaceChildren(...[h('div', {class: 'bloc-tete'}, h('h2', {}, iconePro('immeuble'), 'Mon entreprise'), h('span', {class: 'pastille-resume'}, actifs + ' / ' + gens.length + ' au travail')),
+    z.replaceChildren(...[h('div', {class: 'bloc-tete'}, h('h2', {}, iconePro('immeuble'), 'Mon entreprise')),
       d.depense ? h('div', {class: 'entreprise-but'}, h('p', {}, h('strong', {}, eur(d.gagne)), ' regagnés sur ' + eur(d.depense)), h('div', {class: 'mission-barre', role: 'img', 'aria-label': pct + ' %'}, h('span', {style: 'width:' + pct + '%'})),
           h('p', {class: 'meta'}, d.reste > 0 ? 'Il manque ' + eur(d.reste) + (d.ventes_a_faire ? ' : environ ' + d.ventes_a_faire + ' vente(s), à ' + eur(d.marge) + ' de marge chacune, avant impôts.' : '.') : 'Tout est regagné. Maintenant, on grandit.'))
         : h('p', {}, 'Notez ce que vous avez dépensé (ordinateur, domaine…). Toute l’équipe travaille d’abord à le regagner.'),
-      d.cap ? h('div', {class: 'entreprise-cap'}, h('p', {class: 'meta'}, 'Le cap du Visionnaire'), h('p', {}, h('strong', {}, d.cap.constat)), h('button', {type: 'button', class: 'bouton bouton-plein', onclick: () => aller(d.cap.section)}, d.cap.action), d.cap.horizon ? h('p', {class: 'meta'}, d.cap.horizon) : null) : null,
-      h('div', {class: 'entreprise-ligne'}, h('span', {}, h('strong', {}, 'Proposer l’application aux commerces'), h('small', {class: 'meta'}, ' · carnet, reçus, dettes, appels')), h('button', {type: 'button', class: 'bouton bouton-petit bouton-plein', onclick: async () => { const txt = '¿Tiene un comercio? Lleve sus ventas, recibos y lo que le deben en el móvil, gratis: ' + location.origin + '/petit-commerce.html?l=es'; try { if (navigator.share) await navigator.share({text: txt}); else { await navigator.clipboard.writeText(txt); toast('Message copié : collez-le'); } } catch (e) {} }}, iconePro('partage'), 'Partager')),
       h('details', {open: ouvert || !d.depense ? true : null}, h('summary', {}, 'Dépenses et gains'), f, ...d.livre.map(l => h('div', {class: 'entreprise-ligne'}, h('span', {}, l.libelle, h('small', {class: 'meta'}, ' · ' + new Date(l.le).toLocaleDateString(LOC))), h('strong', {}, (l.type === 'gain' ? '+ ' : '− ') + eur(l.montant)),
           h('button', {type: 'button', class: 'bouton bouton-petit bouton-ligne', 'aria-label': 'Annuler ' + l.libelle, onclick: async () => { if (!confirm('Annuler « ' + l.libelle + ' » ?')) return; const {error: er} = await sb.rpc('livre_annuler', {p_id: l.id}); if (er) return toast(erreurLisible(er)); charger(true); }}, 'Annuler'))),
         ...d.gains.map(g => h('div', {class: 'entreprise-ligne'}, h('span', {}, g.source + (g.libelle ? ' : ' + g.libelle : ''), h('small', {class: 'meta'}, ' · ' + new Date(g.le).toLocaleDateString(LOC))), h('strong', {}, '+ ' + eur(g.montant)))),
         h('p', {class: 'meta'}, 'Les ventes payées et les commissions reçues dans l’application s’ajoutent seules : ne les notez pas ici.')),
       h('details', {}, h('summary', {}, 'Les paliers pour grandir'), ...d.paliers.map((p, i) => { const ok = p.but > 0 && p.fait >= p.but; return h('div', {class: 'chemin-etape' + (ok ? ' fait' : i === suivant ? ' suivante' : '')}, h('span', {class: 'chemin-num'}, ok ? iconePro('ok') : String(i + 1)), h('div', {}, h('strong', {}, p.titre), h('p', {class: 'meta'}, p.but > 0 ? (p.code === 'vendeurs10' ? p.fait + ' / ' + p.but : eur(p.fait) + ' / ' + eur(p.but)) : 'Notez d’abord vos dépenses'))); })),
-      h('details', {}, h('summary', {}, 'Mes travailleurs, par service'), ...d.services.map(x => h('details', {class: 'entreprise-service'}, h('summary', {}, iconePro(ICO[x.nom] || 'robot'), ' ' + x.nom + ' · ' + x.gens.filter(g => g.actif).length + ' / ' + x.gens.length),
-        ...x.gens.map(g => h('div', {class: 'entreprise-agent'}, h('strong', {}, g.nom), h('span', {class: 'meta'}, g.poste), h('span', {}, g.resultat || 'Pas encore passé'), h('small', {class: 'meta'}, g.quand ? new Date(g.quand).toLocaleString('fr-FR', {dateStyle: 'short', timeStyle: 'short'}) : ''))))))].filter(Boolean));
+      d.cap ? h('details', {}, h('summary', {}, 'Le conseil du jour'), h('p', {}, h('strong', {}, /^Aucun produit n/.test(d.cap.constat) ? 'Votre propre boutique n’a pas encore de produit. Les 205 autres viennent de partenaires.'.replace('Les 205 autres', 'Ceux en ligne') : d.cap.constat)), h('button', {type: 'button', class: 'bouton bouton-plein', onclick: () => aller(d.cap.section)}, d.cap.action), d.cap.horizon ? h('p', {class: 'meta'}, d.cap.horizon) : null) : null,
+      h('details', {}, h('summary', {}, 'Faire connaître l’application'), h('div', {class: 'entreprise-ligne'}, h('span', {}, h('strong', {}, 'Proposer l’application aux commerces'), h('small', {class: 'meta'}, ' · carnet, reçus, dettes, appels')), h('button', {type: 'button', class: 'bouton bouton-petit bouton-plein', onclick: async () => { const txt = '¿Tiene un comercio? Lleve sus ventas, recibos y lo que le deben en el móvil, gratis: ' + location.origin + '/petit-commerce.html?l=es'; try { if (navigator.share) await navigator.share({text: txt}); else { await navigator.clipboard.writeText(txt); toast('Message copié : collez-le'); } } catch (e) {} }}, iconePro('partage'), 'Partager'))),
+      h('div', {class: 'liste-prive'}, lignePrive('robot', 'Mes agents', actifs + ' au travail sur ' + gens.length, undefined, {href: '#prive/les-agents'}))].filter(Boolean));
   }
   charger(); return z;
 }
@@ -6647,7 +6776,7 @@ const RANGEMENT = {
   Produits: [['Vendre', [['Mes produits', 'sac', 'Tout ce que vous vendez', [['Tous', 'p:mes-produits'], ['CJ', 'Produits CJ (vente sans stock)'], ['Boutiques', 'Boutiques partenaires (vente sans stock)'], ['Matériel confié', 'Matériel confié : trouver l’acheteur']], 'produits'], ['Ma boutique', 'boutique', 'Ce que voient vos clients', [['', 'e:vendeur']]], ['Mon stock', 'boite', 'Ce qu’il vous reste', [['', 'e:stock']]], ['Prix du marché', 'etiquette', 'Comparer avant de fixer un prix', [['', 'e:catalogue/infos']]]]],
     ['Montrer', [['Publier', 'porte-voix', 'Vidéos, textes et annonces prêts', [['Vidéos et affiches', 'Vidéos et affiches de l’IA'], ['Textes', 'Textes prêts à poster'], ['Annonces', 'Ventes et publicités']]], ['Créer', 'etincelle', 'Une image ou une vidéo avec l’IA', [['', 'e:creer']]], ['Mon LIVE', 'ecran', 'Préparer ce que vous direz', [['', 'p:live']]], ['Créateurs', 'film', 'Ceux qui filment vos produits', [['', 'Créateurs : produits et vidéos']]], ['Actualités', 'globe', 'Les nouvelles du commerce', [['', 'Actualités']]]]],
     ['Sites et réseaux', [['Mes sites', 'lien', 'Sites et programmes', [['Tous', 'p:connexions'], ['Programmes', 'Centre des revenus (sans stock)'], ['Comptes', 'Mes plateformes']]], ['Réseaux sociaux', 'pouce', 'Facebook, TikTok, YouTube', [['Facebook', 'Mes réseaux : Facebook et Instagram'], ['TikTok et YouTube', 'TikTok automatique'], ['Vitrine', 'Ma vitrine TikTok sur le site'], ['Règles', 'Règles et monétisation']]]]]],
-  Clients: [['Les gens', [['Mes clients', 'personne', 'Numéros, notes et dettes', [['', 'p:mes-clients']]], ['Membres', 'bouclier', 'Voir ou limiter un compte', [['Tous', 'p:membres'], ['Surveillance', 'Surveillance des membres'], ['Contrôle', 'Centre de contrôle']], 'membres'], ['Questions', 'bouee', 'Ils attendent votre réponse', [['Assistance', 'Assistance : questions des membres'], ['Aides demandées', 'Aides demandées']], '#questions'], ['Messages', 'bulle', 'Vos conversations', [['', 'e:messages']]]]],
+  Clients: [['Les gens', [['Mes clients', 'personne', 'Numéros, notes et dettes', [['', 'p:mes-clients']]], ['Membres', 'bouclier', 'Voir ou limiter un compte', [['Tous', 'p:membres'], ['Surveillance', 'Surveillance des membres'], ['Tout chercher', 'Centre de contrôle']], 'membres'], ['Questions', 'bouee', 'Ils attendent votre réponse', [['Assistance', 'Assistance : questions des membres'], ['Aides demandées', 'Aides demandées']], '#questions'], ['Messages', 'bulle', 'Vos conversations', [['', 'e:messages']]]]],
     ['Vendre', [['Ventes de vidéos', 'film', 'Commandes, devis et argent reçu', [['', 'Ventes de vidéos']]], ['Négociations', 'accord', 'Messages à valider avant envoi', [['', 'Affaires du Négociateur']], '#acheteurs'], ['Demandes d’achat', 'chariot', 'Ce que les visiteurs cherchent', [['Demandes', 'Recherches des acheteurs'], ['Mots cherchés', 'Ce que les gens cherchent']]]]],
     ['Trouver des clients', [['Entreprises à contacter', 'courrier', 'Email, appel ou message', [['Emails', 'Prospection : commerces et livraison'], ['Appels', 'Mes appels'], ['Commerces', 'Ma tournée des commerces']], '#vendeurs'], ['Achats publics', 'boussole', 'Des administrations qui achètent', [['Pour vous', 'Radar privé'], ['Abonnés', 'Radars VIP']]], ['Partenaires', 'porte-voix', 'Propositions et ambassadeurs', [['Propositions', 'Partenariats'], ['Ambassadeurs', 'Ambassadeurs (qui fait venir du monde)']]]]]],
   Argent: [['Mon argent', [['Finances', 'billet', 'Gains et dépenses', [['Résultat', 'Mes finances'], ['Paiements', 'Caisse : tout ce qui passe']], 'gagne'], ['Sources de revenus', 'trophee', 'D’où vient votre argent', [['Sources', 'Mes portes de revenus'], ['À faire', 'Porte des revenus'], ['Étapes', 'Vers le premier revenu']]], ['Commandes', 'colis', 'Celles de vos clients', [['', 'e:commandes']]], ['Portefeuille', 'carte', 'Votre solde sur le site', [['', 'e:portefeuille']]]]],
@@ -7553,11 +7682,11 @@ function blocApparence(z) {
 const PARTIES_OUVERTES = new Map();
 function rangerParties(corps, titre) {
   const boites = [...corps.children].flatMap(x => [x, ...x.children]).filter(x => x.matches('.pile,.carte')).concat(corps);
-  boites.forEach(b => { const T = [...b.children].filter(x => x.tagName === 'H3' || (x.tagName === 'DETAILS' && !x.className)); if (T.filter(x => x.tagName === 'H3').length < 2 || b.closest('dialog,form')) return;
+  boites.forEach(b => { const T = [...b.children].filter(x => x.tagName === 'H3' || (x.tagName === 'DETAILS' && !x.className)); const debut = T.length && [...b.children].indexOf(T[0]) > 0; if ((T.length < 2 && !(T.length === 1 && T[0].tagName === 'H3' && debut)) || b.closest('dialog,form,article,.partie')) return;
     T.forEach((t, i) => { const d = t.tagName === 'DETAILS' ? t : h('details', {}), nom = (t.tagName === 'DETAILS' ? t.querySelector('summary') || t : t).textContent.trim(), cle = titre + '|' + nom.replace(/\d+/g, '');
       if (d !== t) { const suite = []; let n = t.nextElementSibling; while (n && n.tagName !== 'H3' && !(n.tagName === 'DETAILS' && !n.className)) { suite.push(n); n = n.nextElementSibling; } const fin = suite.length && !T[i + 1] && suite[suite.length - 1].matches('p.aide,p.meta') && suite.length > 1 ? suite.pop() : null;
         t.before(d); d.append(h('summary', {}, ...t.childNodes), h('div', {class: 'partie-corps'}, suite)); t.remove(); if (fin) d.after(fin); }
-      d.className = 'partie'; d.open = PARTIES_OUVERTES.has(cle) ? PARTIES_OUVERTES.get(cle) : i === 0; d.addEventListener('toggle', () => PARTIES_OUVERTES.set(cle, d.open)); }); });
+      d.className = 'partie'; d.open = PARTIES_OUVERTES.has(cle) ? PARTIES_OUVERTES.get(cle) : i === 0 && T.length > 1; d.addEventListener('toggle', () => PARTIES_OUVERTES.set(cle, d.open)); }); });
 }
 let priveMonte = null, pageOuverte = null;
 // Après une décision, les listes sont relues et on reste sur la même page
@@ -7688,16 +7817,12 @@ async function vuePrive(cible) {
     if (!t) return;
     const aValider = (t.a_verifier || 0) + (t.produits_attente || 0) + (t.videos_attente || 0) + (t.signalements || 0);
     badgePrive('decider', aValider);
-    const c = (chiffre, libelle, lien, alerteSi) => h(lien ? 'a' : 'div', {class: 'stat' + (alerteSi ? ' stat-alerte' : ''), href: lien || null}, h('strong', {}, String(chiffre ?? 0)), h('span', {}, libelle));
-    vueEnsemble.replaceChildren(h('div', {class: 'carte tableau-bord tableau-fondateur'},
-      h('div', {class: 'bloc-tete'}, h('h2', {}, iconePro('liste'), 'Vue d’ensemble du marché')),
-      h('div', {class: 'stats'},
-        c(t.membres, 'membres (+' + t.membres_7j + ' en 7 j)', '#prive/membres'), c(t.vendeurs, 'vendeurs', '#prive/membres'), c(t.clients, 'clients', '#prive/membres'), c(t.livreurs, 'livreurs', '#prive/membres'),
-        c(t.a_verifier, 'identités à vérifier', ancreRubrique('Identités à contrôler'), t.a_verifier > 0), c(t.produits_attente, 'produits à valider', ancreRubrique('Produits à valider'), t.produits_attente > 0),
-        c(t.produits_publies, 'produits en ligne', '#prive/mes-produits'), c(t.commandes_7j, 'commandes (7 j)', '#commandes'), c(t.livrees_30j, 'livrées (30 j)', '#commandes'),
-        c(t.vues_7j, 'visites produits (7 j)', '#prive/direct'), c(t.videos_attente, 'vidéos à valider', ancreRubrique('Vidéos MAKCISS TV à valider'), t.videos_attente > 0), c(t.signalements, 'signalements ouverts', ancreRubrique('Signalements'), t.signalements > 0),
-        c(t.opportunites, 'opportunités radar', ancreRubrique('Radar privé')), c(t.invites, 'membres invités', ancreRubrique('Ambassadeurs (qui fait venir du monde)')), c(t.agents_ok + '/' + t.agents_total, 'agents à l’heure', '#prive/les-agents', t.agents_ok < t.agents_total)),
-      h('p', {class: 'meta'}, 'Ventes livrées (30 j) : ' + (t.volume_30j || 'aucune') + ' · Commissions à recevoir : ' + (t.commissions_dues || 'aucune') + ' · Encaissé ce mois : ' + (t.encaisse_mois || '0'))));
+    const groupe = (nom, l) => [h('h3', {}, nom), chiffres(l)], V = ancreRubrique;
+    Promise.all([sb.rpc('finances_fondateur'), sb.from('produits_partenaires').select('id', {count: 'exact', head: true}).eq('statut', 'publie')]).then(([{data: F}, {count: pp}]) => vueEnsemble.replaceChildren(h('div', {class: 'pile'},
+      ...groupe('Argent et ventes', [[F ? argent(F.encaisse.mois, 'EUR') : '—', 'Gagné ce mois', V('Mes finances')], [t.commandes_7j || 0, 'Commandes en 7 jours', '#commandes'], [t.livrees_30j || 0, 'Livrées en 30 jours', '#commandes'], [t.commissions_dues || '0 €', 'Commissions à recevoir', V('Caisse : tout ce qui passe')]]),
+      ...groupe('Membres', [[t.membres, 'Membres', '#prive/membres'], [t.membres_7j, 'Nouveaux en 7 jours', '#prive/membres'], [t.vendeurs, 'Vendeurs', '#prive/membres'], [t.clients, 'Acheteurs', '#prive/membres'], [t.livreurs, 'Livreurs', '#prive/membres'], [t.invites, 'Venus par une invitation', V('Ambassadeurs (qui fait venir du monde)')]]),
+      ...groupe('Produits', [[(t.produits_publies || 0) + (pp || 0), 'Produits en ligne', '#prive/mes-produits'], [t.vues_7j || 0, 'Visites en 7 jours', '#prive/direct'], [t.opportunites || 0, 'Achats publics ouverts', V('Radar privé')]]),
+      ...groupe('À valider', [[t.a_verifier || 0, 'Identités', V('Identités à contrôler')], [t.produits_attente || 0, 'Produits', V('Produits à valider')], [t.videos_attente || 0, 'Vidéos', V('Vidéos MAKCISS TV à valider')], [t.signalements || 0, 'Signalements', V('Signalements')]]))));
   });
   const bout = k => h('span', {class: 'bout-prive'}, h('b', {class: 'onglet-nb', hidden: true}), h('span', {class: 'chevron', 'aria-hidden': 'true'}, '›'));
   const pilotage = h('div', {class: 'tc-tuiles ge-trois'}), groupeAccueil = (nom, l) => h('section', {class: 'groupe-reglages'}, h('h2', {class: 'titre-liste-prive'}, nom), h('div', {class: 'liste-prive'}, l));
@@ -8114,11 +8239,11 @@ async function vuePageMembre(id, onglet) {
     return zone.replaceChildren(...(blocs.length ? [h('p', {class: 'meta profil-note'}, 'Vous seul voyez cette page.'), ...blocs] : [vide('Rien de gardé', 'Touchez Garder sur une vidéo ou ♡ sur un produit.', h('a', {class: 'bouton', href: '#tv'}, 'Voir MAKCISS TV'))]));
   }
   let q = sb.from('videos').select('*').order('cree_le', {ascending: false}).limit(200);
-  if (ici === 'aimees') { const {data: a} = await sb.from('videos_jaime').select('video_id').eq('profil_id', moi.id); q = q.eq('statut', 'publie').in('id', (a || []).map(x => x.video_id)); } else if (ici === 'republiees') { const {data: a} = await sb.from('tv_republications').select('video_id').eq('profil_id', id); q = q.eq('statut', 'publie').in('id', (a || []).map(x => x.video_id)); } else if (ici === 'privees') q = q.eq('auteur_id', id).eq('statut', 'retire');
-  else { const {data: a} = await sb.from('tv_collaborations').select('video_id').eq('invite_id', id).eq('statut', 'accepte'), duo = (a || []).map(x => x.video_id); q = duo.length ? q.or('auteur_id.eq.' + id + ',id.in.(' + duo.join(',') + ')') : q.eq('auteur_id', id); q = aMoi ? q.neq('statut', 'retire') : q.eq('statut', 'publie'); }
+  if (ici === 'aimees') { const {data: a} = await sb.from('videos_jaime').select('video_id').eq('profil_id', moi.id); q = q.eq('statut', 'publie').in('id', (a || []).map(x => x.video_id)); } else if (ici === 'republiees') { const {data: a} = await sb.from('tv_republications').select('video_id').eq('profil_id', id); q = q.eq('statut', 'publie').in('id', (a || []).map(x => x.video_id)); } else if (ici === 'privees') q = q.eq('auteur_id', id).in('statut', ['retire', 'brouillon']);
+  else { const {data: a} = await sb.from('tv_collaborations').select('video_id').eq('invite_id', id).eq('statut', 'accepte'), duo = (a || []).map(x => x.video_id); q = duo.length ? q.or('auteur_id.eq.' + id + ',id.in.(' + duo.join(',') + ')') : q.eq('auteur_id', id); q = q.not('statut', 'in', aMoi ? '(retire,brouillon)' : '(retire,brouillon,en_verification)'); }
   const {data, error} = await q; if (error) return zone.replaceChildren(alerte(erreurLisible(error)));
   // Une vidéo envoyée se voit tout de suite sur son propre profil, même si elle attend encore
-  const l = (data || []).filter(v => !/\/ia-/.test(v.chemin) && (v.statut === 'publie' || v.auteur_id === moi.id)), attente = aMoi && ici === 'videos' ? l.filter(v => v.statut === 'en_verification') : [], publier = t => h('a', {class: 'bouton bouton-plein', href: peut ? '#tv/publier' : '#verification'}, t);
+  const l = (data || []).filter(v => !/\/ia-/.test(v.chemin) && (['publie', 'amis'].includes(v.statut) || v.auteur_id === moi.id)), attente = aMoi && ici === 'videos' ? l.filter(v => v.statut === 'en_verification') : [], publier = t => h('a', {class: 'bouton bouton-plein', href: peut ? '#tv/publier' : '#verification'}, t);
   zone.replaceChildren(...attente.map(v => h('div', {class: 'video-attente'}, h('span', {}, h('strong', {}, v.titre), h('small', {}, moi.role === 'fondateur' ? 'Pas encore en ligne' : 'En vérification : vous seul la voyez')), moi.role === 'fondateur' ? h('button', {type: 'button', class: 'bouton bouton-plein bouton-petit', onclick: async e => { const b = e.currentTarget; b.disabled = true; const {error} = await sb.from('videos').update({statut: 'publie'}).eq('id', v.id); if (error) { b.disabled = false; return toast(erreurLisible(error)); } toast('Vidéo en ligne'); vuePageMembre(id); }}, 'Mettre en ligne') : null)), l.length ? grilleVideos(l, ici === 'aimees' ? null : id) : !aMoi && ici === 'republiees' ? vide('Rien de republié', 'Ce membre n’a pas republié de vidéo.') : !aMoi ? vide('Pas encore de vidéo', 'Suivez ce membre pour voir la première.') : ici === 'aimees' ? vide('Pas encore de vidéo aimée', 'Touchez le cœur sur une vidéo pour la retrouver ici.') : ici === 'republiees' ? vide('Rien de republié', 'Sur une vidéo, touchez Partager, puis Republier.') : ici === 'privees' ? vide('Rien de privé', 'Vos vidéos cachées sont ici. Vous seul les voyez.')
     : vide('Votre première vidéo', 'Racontez votre métier, montrez un produit ou un moment de votre journée.', publier('Publier ma première vidéo')));
 }

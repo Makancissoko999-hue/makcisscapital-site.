@@ -1,7 +1,7 @@
 {
- "app.js": "assets/min/app.e678d6c3f5.js",
- "site.js": "assets/min/site.0c50fed9d9.js",
- "langues.js": "assets/min/langues.5bddb417d5.js",
+ "app.js": "assets/min/app.f89da32985.js",
+ "site.js": "assets/min/site.0e7f113d09.js",
+ "langues.js": "assets/min/langues.645e63f055.js",
  "tvfil.js": "assets/min/tvfil.e670a4d6b5.js",
  "outils.js": "assets/min/outils.55084119c9.js",
  "atelier.js": "assets/min/atelier.8ca0368ce8.js",
@@ -14,9 +14,11 @@
  "une.js": "assets/min/une.484eb4cde4.js",
  "categories.js": "assets/min/categories.7720ccd5c9.js",
  "config.js": "assets/min/config.1193e63ce0.js",
+ "creations.js": "assets/min/creations.89dc07ded7.js",
+ "effets.js": "assets/min/effets.d7782c84ee.js",
  "app.css": "assets/min/app.87c559cb84.css",
- "theme.css": "assets/min/theme.f3072d00ae.css",
- "style.css": "assets/min/style.7ff4374586.css",
+ "theme.css": "assets/min/theme.08efc367db.css",
+ "style.css": "assets/min/style.b2543c659b.css",
  "sobre.css": "assets/min/sobre.c28b212447.css",
  "polices/polices.css": "assets/min/polices.ab39ed0837.css"
 }

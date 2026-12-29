@@ -918,6 +918,9 @@ var codeCreateur = null; try { var qc = new URLSearchParams(location.search), cc
         var ok = el('div', 'outil'); ok.setAttribute('role', 'status'); ok.appendChild(el('h2', null, 'Demande reçue')); ok.appendChild(el('p', null, 'Nos agents cherchent. Nous vous répondons si nous trouvons quelque chose qui convient.')); besF.replaceWith(ok); });
     });
   }
+  // Le marché des créations, sur la page des services
+  var crZ = document.getElementById('creations-zone');
+  if (crZ && window.MakCreations) window.MakCreations.poser(crZ, window.supabase && window.MAKCISS_CONFIG ? sbPublic() : null);
   // Les sites créés par les agents et publiés par le fondateur
   var sitesL = document.getElementById('sites-liste');
   if (sitesL) fetch('data/sites.json').then(function (r) { return r.ok ? r.json() : []; }).then(function (l) { l.slice(0, 9).forEach(function (x) { if (!/^[\d-]+$/.test(x.cle)) return; var a = el('a'), im = el('img'); a.href = 'sites/' + x.cle + '/' + (document.documentElement.lang === 'es' ? 'index' : 'fr') + '.html'; im.src = 'sites/' + x.cle + '/vue.jpg'; im.alt = ''; im.loading = 'lazy'; im.width = 1200; im.height = 750; a.appendChild(im); a.appendChild(el('strong', null, x.nom)); sitesL.appendChild(a); }); if (sitesL.children.length) document.getElementById('sites').hidden = false; }, function () {});

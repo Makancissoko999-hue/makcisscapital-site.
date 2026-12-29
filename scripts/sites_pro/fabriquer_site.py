@@ -33,7 +33,7 @@ def langues(f, g):
 def page(f, g, titre, desc, css, corps, js, conf):
     demo = f'<aside class="demo"><span>{M[g]["demo"]}</span><a href="https://makcisscapital.com/video-pro.html">{M[g]["vouloir"]}</a></aside>' if f.get("exemple") else ""
     return f"""<!doctype html>
-<html lang="{g}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{e(titre)}</title><meta name="description" content="{e(desc)}">{'<meta name="robots" content="noindex">' if f.get("exemple") else ""}
+<html lang="{g}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{e(titre)}</title><meta name="description" content="{e(desc)}">{'<meta name="robots" content="noindex"><script src="/assets/essai.js" defer></script>' if f.get("exemple") else ""}
 <meta property="og:title" content="{e(titre)}"><meta property="og:description" content="{e(desc)}"><meta property="og:image" content="{e(f.get("url", ""))}partage.jpg">
 <style>{BASE}{css}</style></head><body><a class="saut" href="#contenu">{M[g]["aller"]}</a>{demo}{corps}
 <script>(function(){{var C={json.dumps(conf, ensure_ascii=False).replace("<", chr(92) + "u003c")};{ENVOI}{js}}})();</script></body></html>"""

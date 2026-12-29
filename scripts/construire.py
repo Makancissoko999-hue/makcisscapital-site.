@@ -10,7 +10,7 @@ import hashlib, json, os, re, subprocess, sys
 RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 A = os.path.join(RACINE, "assets")
 SORTIE = os.path.join(A, "min")
-FICHIERS = ["app.js", "site.js", "langues.js", "tvfil.js", "outils.js", "atelier.js", "apparence.js", "guide.js", "exemples.js", "installer.js", "accueil.js", "rayons.js", "une.js", "categories.js", "config.js",
+FICHIERS = ["app.js", "site.js", "langues.js", "tvfil.js", "outils.js", "atelier.js", "apparence.js", "guide.js", "exemples.js", "installer.js", "accueil.js", "rayons.js", "une.js", "categories.js", "config.js", "creations.js", "effets.js",
             "app.css", "theme.css", "style.css", "sobre.css", "polices/polices.css"]
 
 def esbuild(entree, sortie):

@@ -39,7 +39,9 @@ self.addEventListener('push', e => {
 });
 self.addEventListener('notificationclick', e => {
   e.notification.close();
-  const url = '/app.html' + (e.notification.data && e.notification.data.lien ? e.notification.data.lien : '');
+  const lien = (e.notification.data && e.notification.data.lien) || '';
+  // L'application choisit l'endroit exact d'après le titre
+  const url = '/app.html' + (lien.startsWith('#') ? '#notif/' + encodeURIComponent(e.notification.title) + '/' + encodeURIComponent(lien) : lien);
   e.waitUntil(self.clients.matchAll({type: 'window', includeUncontrolled: true}).then(liste => {
     for (const c of liste) if (c.url.includes('/app.html')) { c.navigate(url); return c.focus(); }
     return self.clients.openWindow(url);
