@@ -25,7 +25,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  # GitHub donne 20 machines en même temps. Quand l'Agent Image travaille (6 machines), l'école en prend 12 : les commandes des clients et le chef n'attendent jamais. Sinon elle en prend 18.
+  # GitHub donne 20 machines en même temps. Tant que des images manquent, l'Agent Image en prend 6 et l'école 12 : les commandes des clients et le chef n'attendent jamais. Sinon elle en prend 18.
   salles:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -35,7 +35,8 @@ jobs:
         env: {GH_TOKEN: "${{ github.token }}", R: "${{ github.repository }}"}
         run: |
           i=$(gh api "repos/$R/actions/workflows/images.yml/runs?per_page=5" --jq '[.workflow_runs[]|select(.status!="completed")]|length' || echo 0)
-          [ "$i" = 0 ] && n=18 || n=12; echo "Salles ouvertes : $n"; echo "liste=[$(seq -s, 1 $n)]" >> "$GITHUB_OUTPUT"
+          m=$(curl -fsS "https://raw.githubusercontent.com/$R/claude/chef-memoire/chef.json" | jq -r '.images.manquent // 0' || echo 0)
+          [ "$i" = 0 ] && [ "${m:-0}" = 0 ] && n=18 || n=12; echo "Salles ouvertes : $n"; echo "liste=[$(seq -s, 1 $n)]" >> "$GITHUB_OUTPUT"
   ecole:
     needs: salles
     runs-on: ubuntu-24.04
