@@ -50,7 +50,7 @@ def textes(fr, es, nom):
     else: raise SystemExit("REFUSÉ : les textes ne passent pas le contrôle")
     for essai in range(3):
         f = penser("Tu traduis de l'espagnol vers un français simple et naturel, avec les accents. Vouvoie toujours (vous, votre), jamais « tu ». Garde le sens exact, les mêmes services dans le même ordre et les mêmes prix. N'ajoute rien.", json.dumps(t, ensure_ascii=False), SCHEMA)
-        if not controle(f) and not re.search(r"\\b(tu|ton|ta|tes|toi)\\b", json.dumps(f, ensure_ascii=False), re.I) and [s["euros"] for s in f["services"]] == [s["euros"] for s in t["services"]]: return t, f
+        if not controle(f) and not re.search(r"\b(tu|ton|ta|tes|toi)\b", json.dumps(f, ensure_ascii=False), re.I) and [s["euros"] for s in f["services"]] == [s["euros"] for s in t["services"]]: return t, f
     raise SystemExit("REFUSÉ : la traduction ne passe pas le contrôle")
 
 
