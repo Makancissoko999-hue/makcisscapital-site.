@@ -1,0 +1,41 @@
+name: Essai images modernes
+on:
+  push:
+    branches: ["claude/modeles"]
+    paths: ["scripts/modeles/images/essai.json", ".github/workflows/images-essai.yml"]
+permissions: {contents: write}
+jobs:
+  creer:
+    strategy: {fail-fast: false, matrix: {os: [ubuntu-24.04, ubuntu-24.04-arm], n: [0, 1]}}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        id: sd
+        with: {path: sdbin, key: "sdcpp-1-${{ matrix.os }}"}
+      - if: steps.sd.outputs.cache-hit != 'true'
+        run: |
+          git clone -q --depth 1 --recursive --shallow-submodules https://github.com/leejet/stable-diffusion.cpp s; cmake -S s -B b -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=ON > /dev/null; cmake --build b -j4 --config Release > /tmp/b.log 2>&1 || (tail -30 /tmp/b.log; exit 1)
+          mkdir -p sdbin; cp b/bin/* sdbin/; ls sdbin
+      - uses: actions/cache@v4
+        id: mo
+        with: {path: mo, key: zimage-turbo-q4-1, enableCrossOsArchive: true}
+      - if: steps.mo.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p mo; H=https://huggingface.co
+          curl -fsSL --retry 4 -o mo/d.gguf $H/jayn7/Z-Image-Turbo-GGUF/resolve/main/z_image_turbo-Q4_K_M.gguf
+          curl -fsSL --retry 4 -o mo/t.gguf $H/unsloth/Qwen3-4B-GGUF/resolve/main/Qwen3-4B-Q4_K_M.gguf
+          curl -fsSL --retry 4 -o mo/v.safetensors $H/Comfy-Org/z_image_turbo/resolve/main/split_files/vae/ae.safetensors
+          ls -la mo
+      - run: |
+          B=$(ls sdbin/sd-cli sdbin/sd 2>/dev/null | head -1); mkdir -p sortie; lscpu | grep -E "Model name|^CPU\(s\)"
+          python3 - <<'P'
+          import json,subprocess,time,os
+          L=json.load(open('scripts/modeles/images/essai.json')); n=int(os.environ['N'])+(2 if 'arm' in os.environ['OS'] else 0); x=L[n]; b=os.environ['B'] if 'B' in os.environ else [f for f in ('sdbin/sd-cli','sdbin/sd') if os.path.exists(f)][0]
+          t=time.time(); r=subprocess.run([b,'--diffusion-model','mo/d.gguf','--llm','mo/t.gguf','--vae','mo/v.safetensors','-p',x['p'],'--cfg-scale','1.0','--steps','8','-W','832','-H','1040','--seed','7','-o','sortie/'+x['cle']+'.png','-t','4','--diffusion-fa']); print('DUREE',x['cle'],round(time.time()-t),'s',r.returncode)
+          P
+        env: {N: "${{ matrix.n }}", OS: "${{ matrix.os }}"}
+      - run: |
+          git config user.name "Agent Image"; git config user.email "agents@makcisscapital.com"
+          git checkout -q --orphan c; git rm -rfq --cached .; git add -f sortie; git commit -qm "Essai"; git push -f origin HEAD:refs/heads/claude/images-essai-${{ matrix.os }}-${{ matrix.n }}
