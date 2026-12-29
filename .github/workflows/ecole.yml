@@ -25,7 +25,19 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # GitHub donne 20 machines en même temps. Quand l'Agent Image travaille (6 machines), l'école en prend 12 : les commandes des clients et le chef n'attendent jamais. Sinon elle en prend 18.
+  salles:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs: {liste: "${{ steps.n.outputs.liste }}"}
+    steps:
+      - id: n
+        env: {GH_TOKEN: "${{ github.token }}", R: "${{ github.repository }}"}
+        run: |
+          i=$(gh api "repos/$R/actions/workflows/images.yml/runs?per_page=5" --jq '[.workflow_runs[]|select(.status!="completed")]|length' || echo 0)
+          [ "$i" = 0 ] && n=18 || n=12; echo "Salles ouvertes : $n"; echo "liste=[$(seq -s, 1 $n)]" >> "$GITHUB_OUTPUT"
   ecole:
+    needs: salles
     runs-on: ubuntu-24.04
     timeout-minutes: 180
     # Dix-huit salles de classe en même temps : le maximum raisonnable (GitHub autorise 20 jobs en parallèle ; on garde une marge + le job "suite").
@@ -33,7 +45,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        salle: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18]
+        salle: ${{ fromJSON(needs.salles.outputs.liste) }}
     steps:
       - name: Arrêt d'urgence ?
         id: marche
@@ -86,6 +98,9 @@ jobs:
         run: |
           r=$(curl -fsS --retry 3 -X POST -H "apikey: sb_publishable_SpeotWapYAw7NnPf1fwngw_2QrM_8Ei" -H "Content-Type: application/json" -d '{}' https://enwpmycfpbuavyvihiov.supabase.co/rest/v1/rpc/agents_autorises || echo inconnu)
           [ "$r" = "true" ] || { echo "Agents à l'arrêt : pas de suite"; exit 0; }
+          # L'école surveille le chef, et le chef surveille l'école : si l'un s'endort, l'autre le réveille.
+          t=$(gh api "repos/$R/actions/workflows/chef.yml/runs?per_page=1" --jq '.workflow_runs[0].created_at // "2000-01-01T00:00:00Z"' || date -u +%FT%TZ)
+          [ $(( $(date +%s) - $(date -d "$t" +%s) )) -lt 7200 ] || gh workflow run chef.yml -R "$R" --ref main || true
           d=$(gh api "repos/$R/actions/runs/${{ github.run_id }}" --jq '.run_started_at'); m=$(( ($(date +%s) - $(date -d "$d" +%s)) / 60 ))
           echo "Classe de $m minutes"; [ "$m" -ge 2 ] || exit 0
           gh workflow run ecole.yml -R "$R" --ref main

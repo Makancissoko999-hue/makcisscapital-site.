@@ -1,0 +1,61 @@
+name: Agent Contrôleur (il regarde chaque image)
+
+# Il garde les belles images, fait refaire les autres, retient les fautes, et range les bonnes dans « Créations ».
+on:
+  schedule:
+    - cron: "52 */3 * * *"
+  workflow_dispatch:
+    inputs: {minutes: {description: "Durée en minutes", default: "100"}}
+permissions: {contents: write, id-token: write}
+concurrency: {group: images-controle, cancel-in-progress: false}
+jobs:
+  controler:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prendre la mémoire et les images
+        id: du
+        run: |
+          U="https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY.git"; mkdir -p etat sorties; pip install -q pillow
+          git clone -q --depth 1 -b claude/images-controle "$U" ctl 2>/dev/null && cp ctl/controle.json etat/ || true
+          for p in 0 1 2 3 4 5; do git clone -q --depth 1 -b claude/imgs-$p "$U" b$p 2>/dev/null && cp b$p/*.jpg sorties/ || true; rm -rf b$p; done
+          n=$(python3 - <<'P'
+          import json, os, sys; sys.path.insert(0, "scripts/modeles/images"); import creer
+          C = json.load(open("etat/controle.json")) if os.path.exists("etat/controle.json") else {}
+          print(sum(os.path.exists(f"sorties/{c}.jpg") for c, _ in creer.sujets(C)))
+          P
+          ); echo "Images à regarder : $n"; [ "$n" = 0 ] || echo "oui=1" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        if: steps.du.outputs.oui == '1'
+        id: ia
+        with: {path: ia, key: qwen3vl-8b-q4-1}
+      - name: IA libre (Qwen3-VL 8B, Apache 2.0)
+        if: steps.du.outputs.oui == '1' && steps.ia.outputs.cache-hit != 'true'
+        env: {GH_TOKEN: "${{ github.token }}"}
+        run: |
+          mkdir -p ia/bin && cd ia
+          U=$(gh api 'repos/ggml-org/llama.cpp/releases?per_page=15' --jq '[.[].assets[]|select(.name|test("ubuntu(-[0-9.]+)?-x64(-cpu)?\\.(tar\\.gz|zip)$|ubuntu-cpu-x64"))|.browser_download_url][0] // ""')
+          curl -fsSL --retry 4 -o l "$U"; case "$U" in *.zip) unzip -q l -d bin;; *) tar xzf l -C bin;; esac; rm -f l
+          H=https://huggingface.co/Qwen/Qwen3-VL-8B-Instruct-GGUF/resolve/main
+          curl -fsSL --retry 4 -o m.gguf $H/Qwen3VL-8B-Instruct-Q4_K_M.gguf
+          curl -fsSL --retry 4 -o v.gguf $H/mmproj-Qwen3VL-8B-Instruct-F16.gguf
+      - name: Regarder
+        if: steps.du.outputs.oui == '1'
+        env: {PYTHONUNBUFFERED: "1", MINUTES: "${{ inputs.minutes || '100' }}"}
+        run: |
+          S=$(find ia/bin -name llama-server | head -1); chmod +x "$S"; export LD_LIBRARY_PATH=$(dirname "$S")
+          "$S" -m ia/m.gguf --mmproj ia/v.gguf -c 8192 -np 1 -t $(nproc) --host 127.0.0.1 --port 8080 > /tmp/ia.log 2>&1 &
+          for i in $(seq 1 90); do curl -fs http://127.0.0.1:8080/health > /dev/null && break; sleep 2; done
+          if [ "$GITHUB_REF" != refs/heads/main ]; then python3 scripts/modeles/images/controleur.py examen; exit; fi
+          python3 scripts/modeles/images/controleur.py regarder "$MINUTES" || { tail -20 /tmp/ia.log; exit 1; }
+          rm -rf s; git init -q s; cp etat/controle.json s/; cd s; git config user.name "Agent Contrôleur"; git config user.email "agents@makcisscapital.com"; git add -A; git commit -qm "Images regardées"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY.git" HEAD:refs/heads/claude/images-controle
+      - name: Ranger les bonnes dans Créations
+        if: github.ref == 'refs/heads/main'
+        run: |
+          pkill llama-server || true; python3 scripts/modeles/images/controleur.py ranger; F=$(cat "$RUNNER_TEMP/rangees.txt"); [ -n "$F" ] || exit 0
+          pip install -q playwright; python3 -m playwright install --with-deps chromium > /dev/null; python3 -m http.server 8098 > /dev/null 2>&1 & sleep 1; python3 scripts/modeles/vignettes.py $F
+          git config user.name "Agent Contrôleur"; git config user.email "agents@makcisscapital.com"
+          git add data/modeles.json data/modeles-photos.json modeles; git diff --cached --quiet && exit 0; git commit -qm "Créations : $(echo $F | wc -w) image(s) moderne(s)"
+          for i in 1 2 3 4 5; do git pull -q --rebase origin main && git push -q origin HEAD:main && exit 0; sleep $((i * 7)); done; exit 1

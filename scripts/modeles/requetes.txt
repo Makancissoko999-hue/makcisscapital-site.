@@ -1,0 +1,15 @@
+coiffure ; hairdresser ; hairstyle ; hair ; hairbrush ; blonde
+barbier ; barber ; beard ; shaving ; razor ; haircut
+beaute ; nails ; spa ; massage ; makeup ; lipstick ; cosmetics ; skincare ; soap ; towels ; bath
+bijoux ; ring ; necklace ; earrings ; watch ; jewelry ; diamond ; bracelet ; pearls
+telephones ; smartphone ; phone ; electronics ; charger ; laptop repair ; tablet ; screwdriver
+renovation ; construction ; painting wall ; tiles ; scaffolding ; ladder ; architecture interior ; paintbrush ; renovation
+plombier ; faucet ; sink ; shower ; bathroom ; bathtub ; pipes ; tap water ; toilet ; plumbing
+menuiserie ; carpenter ; woodworking ; wood table ; saw ; workshop ; wooden door ; hammer ; carpentry ; drill
+menage ; cleaning ; broom ; clean room ; bed linen ; window light ; laundry ; kitchen clean ; dishes ; mop
+sport ; gym ; dumbbells ; barbell ; boxing ; running ; kettlebell ; fitness ; workout ; weights
+jardin ; gardening ; lawn ; watering can ; plants pots ; vegetable garden ; garden tools ; tree pruning ; terrace garden
+animaux ; dog ; puppy ; cat ; dog bath ; kitten ; pet
+pizzeria ; pizza ; mozzarella ; basil ; dough ; pizza oven ; tomatoes ; olive oil
+immobilier ; house ; keys ; apartment ; front door ; kitchen ; balcony ; living room
+deco ; sofa ; armchair ; lamp ; interior ; cushion ; vase ; bedroom

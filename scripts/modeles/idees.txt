@@ -1,0 +1,267 @@
+# metier ; français ; espagnol ; anglais ; nom imaginaire
+# puis 10 idées : recherche de photo ; prix ; accroche FR / service FR ; ES / ES ; EN / EN
+# les 10 angles, toujours dans cet ordre : vedette, question, conseil, sourire, nouveau, rendez-vous, cadeau, geste, aujourd'hui, ambiance
+= coiffure ; Salon de coiffure ; Peluquería ; Hair salon ; Salón Nudo
+woman long hair back ; 35 € ; La coupe qui vous ressemble / Coupe et brushing ; El corte que va contigo / Corte y peinado ; The cut that suits you / Cut and blow-dry
+woman hair wind ; 29 € ; Vos pointes vous parlent ? / Soin et pointes ; ¿Tus puntas te hablan? / Tratamiento y puntas ; Are your ends talking to you? / Treatment and trim
+hair brush comb ; 22 € ; Moins de chaleur, plus de brillance / Soin profond ; Menos calor, más brillo / Tratamiento profundo ; Less heat, more shine / Deep treatment
+curly hair woman ; 35 € ; Lundi, mais bien coiffée / Coupe et brushing ; Es lunes, pero bien peinada / Corte y peinado ; It's Monday, but good hair / Cut and blow-dry
+blonde hair color ; 65 € ; Changer, sans tout changer / Balayage naturel ; Cambiar, sin cambiarlo todo / Mechas naturales ; Change, without changing it all / Natural highlights
+hair salon chair ; 35 € ; Votre place est réservée / Sur rendez-vous ; Tu sitio está reservado / Con cita previa ; Your seat is reserved / By appointment
+bride hair flowers ; 90 € ; Le grand jour, coiffée comme vous / Coiffure de mariée ; El gran día, peinada como tú / Peinado de novia ; The big day, styled like you / Bridal hair
+hairdresser scissors ; 25 € ; Un millimètre, ça compte / Coupe de précision ; Un milímetro importa / Corte de precisión ; A millimetre matters / Precision cut
+woman hair cafe ; 20 € ; Une heure pour vous, aujourd’hui / Brushing express ; Una hora para ti, hoy / Peinado exprés ; One hour for you, today / Express blow-dry
+salon interior mirror ; 35 € ; Entrez, on s’occupe de vous / Coupe et brushing ; Pasa, nos ocupamos de ti / Corte y peinado ; Come in, we'll take care of you / Cut and blow-dry
+= barbier ; Barbier ; Barbería ; Barber ; Barbería Norte
+barber cutting hair ; 15 € ; Net. Tout simplement / Coupe homme ; Limpio. Así de simple / Corte de hombre ; Sharp. Simple as that / Men's cut
+beard man portrait ; 12 € ; Barbe ou broussaille ? / Taille de barbe ; ¿Barba o matorral? / Arreglo de barba ; Beard or bush? / Beard trim
+barber shaving brush ; 14 € ; L’eau chaude d’abord, la lame après / Rasage traditionnel ; Primero agua caliente, luego la navaja / Afeitado clásico ; Hot water first, blade second / Classic shave
+barber chair ; 15 € ; Asseyez-vous, on répare lundi / Coupe homme ; Siéntate, arreglamos el lunes / Corte de hombre ; Sit down, we'll fix Monday / Men's cut
+barber shop tools ; 24 € ; Coupe et barbe, d’un seul geste / Coupe et barbe ; Corte y barba, de una vez / Corte y barba ; Cut and beard, in one go / Cut and beard
+barber shop interior ; 15 € ; Pas d’attente, juste votre heure / Sur rendez-vous ; Sin esperas, a tu hora / Con cita previa ; No waiting, just your time / By appointment
+father son ; 22 € ; Père et fils, même fauteuil / Coupe père et fils ; Padre e hijo, el mismo sillón / Corte padre e hijo ; Father and son, same chair / Father and son cut
+hair clipper barber ; 17 € ; Le dégradé, au millimètre / Dégradé précis ; El degradado, al milímetro / Degradado preciso ; The fade, to the millimetre / Skin fade
+man suit tie ; 15 € ; Un rendez-vous ce soir ? / Coupe homme ; ¿Tienes una cita esta noche? / Corte de hombre ; Got a date tonight? / Men's cut
+barber pole ; 15 € ; Le quartier passe par ici / Coupe homme ; El barrio pasa por aquí / Corte de hombre ; The neighbourhood stops here / Men's cut
+= beaute ; Institut de beauté ; Centro de belleza ; Beauty salon ; Estética Lino
+nail polish hands ; 25 € ; Des mains qu’on remarque / Manucure soignée ; Manos que se notan / Manicura cuidada ; Hands people notice / Neat manicure
+towel spa stones ; 40 € ; Quand avez-vous soufflé ? / Massage détente ; ¿Cuándo paraste por última vez? / Masaje relajante ; When did you last breathe out? / Relaxing massage
+skincare cream ; 35 € ; Votre peau aime la régularité / Soin du visage ; Tu piel agradece la constancia / Limpieza facial ; Your skin loves routine / Facial
+woman relaxing bath ; 40 € ; Mode avion, version peau / Soin du visage ; Modo avión, versión piel / Tratamiento facial ; Flight mode, skin edition / Facial
+makeup brushes ; 45 € ; Un maquillage qui reste vous / Maquillage de fête ; Un maquillaje que sigue siendo tú / Maquillaje de fiesta ; Make-up that's still you / Party make-up
+spa candle ; 40 € ; Une heure sans téléphone / Sur rendez-vous ; Una hora sin móvil / Con cita previa ; One hour, no phone / By appointment
+gift box ribbon ; 50 € ; Offrez-lui du calme / Carte cadeau ; Regálale calma / Tarjeta regalo ; Give her some calm / Gift card
+massage hands ; 40 € ; Le bon geste, au bon endroit / Massage du dos ; El gesto justo, en su sitio / Masaje de espalda ; The right touch, the right place / Back massage
+eye lashes makeup ; 30 € ; Un regard, sans mascara / Rehaussement de cils ; Una mirada, sin rímel / Lifting de pestañas ; A look, no mascara / Lash lift
+flowers spa white ; 35 € ; Poussez la porte, respirez / Soin du visage ; Abre la puerta, respira / Tratamiento facial ; Open the door, breathe / Facial
+= restaurant ; Restaurant ; Restaurante ; Restaurant ; Casa Lumbre
+paella ; 14 € ; Le riz n’attend pas / Paella du dimanche ; El arroz no espera / Paella del domingo ; Rice waits for no one / Sunday paella
+restaurant plate dinner ; 12 € ; Qui cuisine ce soir ? / Menu du soir ; ¿Quién cocina esta noche? / Menú de noche ; Who's cooking tonight? / Evening menu
+vegetables market cooking ; 12 € ; Ce qui est de saison a plus de goût / Menu du marché ; Lo de temporada sabe mejor / Menú de mercado ; In season tastes better / Market menu
+empty plate fork ; 12 € ; La vaisselle, c’est pour nous / Menu du jour ; Los platos los fregamos nosotros / Menú del día ; We'll do the dishes / Menu of the day
+grilled fish lemon ; 16 € ; Du port à l’assiette / Poisson grillé ; Del puerto al plato / Pescado a la plancha ; From harbour to plate / Grilled fish
+restaurant table wine glasses ; 12 € ; Votre table vous attend / Réservation ; Tu mesa te espera / Reserva ; Your table is waiting / Bookings
+people toast wine dinner ; 25 € ; Fêtez-le chez nous / Menu à partager ; Celébralo con nosotros / Menú para compartir ; Celebrate it with us / Sharing menu
+chef cooking pan fire ; 15 € ; Tout commence par le feu / Grillade du chef ; Todo empieza con el fuego / Parrilla del chef ; It all starts with fire / Chef's grill
+salad lunch bowl ; 9 € ; Midi, vite et bon / Formule midi ; Mediodía, rápido y rico / Menú de mediodía ; Lunch, quick and good / Lunch deal
+restaurant interior evening ; 12 € ; Ce soir, on prend le temps / Menu du soir ; Esta noche, sin prisa / Menú de noche ; Tonight, take your time / Evening menu
+= pizzeria ; Pizzeria ; Pizzería ; Pizzeria ; Pizzería Leña
+pizza basil ; 9 € ; Tomate, basilic, silence / Margherita ; Tomate, albahaca, silencio / Margarita ; Tomato, basil, silence / Margherita
+pizza slice ; 9 € ; La dernière part, elle est à qui ? / Pizza à partager ; ¿De quién es el último trozo? / Pizza para compartir ; Who gets the last slice? / Pizza to share
+pizza dough flour ; 9 € ; Une bonne pâte se repose / Pâte maison ; Una buena masa descansa / Masa casera ; Good dough takes a rest / Homemade dough
+pizza eating friends ; 9 € ; Le régime commence demain / Pizza au choix ; La dieta empieza mañana / Pizza a elegir ; The diet starts tomorrow / Any pizza
+pizza vegetables arugula ; 11 € ; Croquante, fraîche, nouvelle / Pizza roquette ; Crujiente, fresca, nueva / Pizza de rúcula ; Crisp, fresh, new / Rocket pizza
+pizza box ; 9 € ; Commandez, elle part au four / À emporter ; Pide, y entra al horno / Para llevar ; Order, and into the oven / Takeaway
+pizza table party ; 24 € ; Plus on est, plus on coupe / Trois pizzas ; Cuantos más, más trozos / Tres pizzas ; The more, the slicier / Three pizzas
+pizza oven fire ; 9 € ; Deux minutes, tout le feu / Cuisson au feu de bois ; Dos minutos, todo el fuego / Horno de leña ; Two minutes, all the fire / Wood-fired
+pizza dark ; 9 € ; Rien de prévu ce soir ? / Pizza du soir ; ¿Nada previsto esta noche? / Pizza de noche ; No plans tonight? / Evening pizza
+italian restaurant ; 9 € ; Un coin d’Italie près de chez vous / Pizza et boisson ; Un rincón de Italia cerca de ti / Pizza y bebida ; A corner of Italy near you / Pizza and drink
+= burger ; Burger et snack ; Hamburguesería ; Burger bar ; Burger Doce
+burger ; 8 € ; Prenez-le à deux mains / Burger maison ; Con las dos manos / Hamburguesa casera ; Grab it with both hands / House burger
+burger fries ; 10 € ; Avec ou sans partager les frites ? / Menu burger ; ¿Compartes las patatas o no? / Menú hamburguesa ; Sharing the fries or not? / Burger meal
+burger bun bread ; 8 € ; Un bon burger commence par le pain / Burger maison ; Una buena hamburguesa empieza por el pan / Hamburguesa casera ; A good burger starts with the bun / House burger
+burger bite eating ; 8 € ; Serviettes offertes. Vous en aurez besoin / Burger double ; Servilletas gratis. Harán falta / Doble hamburguesa ; Free napkins. You'll need them / Double burger
+chicken sandwich ; 9 € ; Le croustillant est arrivé / Burger poulet ; Ha llegado lo crujiente / Hamburguesa de pollo ; Crispy has landed / Chicken burger
+street food truck ; 8 € ; Commandez, passez, mangez / À emporter ; Pide, pasa, come / Para llevar ; Order, drop by, eat / Takeaway
+friends eating burgers ; 30 € ; Quatre amis, quatre burgers / Formule à quatre ; Cuatro amigos, cuatro hamburguesas / Menú para cuatro ; Four friends, four burgers / Meal for four
+grill meat fire ; 8 € ; Saisi, jamais écrasé / Steak grillé ; Marcada, nunca aplastada / Carne a la parrilla ; Seared, never squashed / Flame grilled
+french fries ; 3 € ; Une petite faim, là, maintenant / Frites maison ; Un poco de hambre, ahora mismo / Patatas caseras ; A little hungry, right now / Homemade fries
+diner restaurant neon ; 8 € ; La nuit a faim aussi / Ouvert le soir ; La noche también tiene hambre / Abierto por la noche ; The night gets hungry too / Open late
+= cafe ; Café ; Cafetería ; Café ; Café Alba
+latte art coffee ; 2 € ; Le meilleur moment du matin / Café crème ; El primer placer del día / Café con leche ; The good part of the morning / Flat white
+coffee cup morning ; 4 € ; Déjà pris votre pause ? / Café et tartine ; ¿Ya has hecho tu pausa? / Café y tostada ; Had your break yet? / Coffee and toast
+coffee beans ; 9 € ; Moulu au dernier moment / Café en grains ; Molido en el último momento / Café en grano ; Ground at the last moment / Coffee beans
+coffee mug sleepy ; 2 € ; Avant café. Après café / Expresso ; Antes del café. Después del café / Expreso ; Before coffee. After coffee / Espresso
+iced coffee ; 3 € ; Le café prend le frais / Café glacé ; El café se refresca / Café con hielo ; Coffee, cooling off / Iced coffee
+laptop coffee shop ; 5 € ; Votre bureau sent bon le café / Café et wifi ; Tu oficina huele a café / Café y wifi ; Your office smells of coffee / Coffee and wifi
+coffee friends hands ; 6 € ; Deux cafés, mille choses à dire / Café pour deux ; Dos cafés, mil cosas que contar / Café para dos ; Two coffees, a thousand stories / Coffee for two
+barista espresso machine ; 2 € ; Vingt-cinq secondes, pas une de plus / Expresso ; Veinticinco segundos, ni uno más / Expreso ; Twenty-five seconds, not one more / Espresso
+breakfast croissant coffee ; 5 € ; Le petit-déjeuner est servi / Formule matin ; El desayuno está servido / Desayuno completo ; Breakfast is served / Morning deal
+cafe interior window ; 2 € ; La table près de la fenêtre / Café crème ; La mesa junto a la ventana / Café con leche ; The table by the window / Flat white
+= boulangerie ; Boulangerie-pâtisserie ; Panadería y pastelería ; Bakery ; Horno Miga
+bread loaf ; 3 € ; Écoutez la croûte / Pain de campagne ; Escucha la corteza / Pan de pueblo ; Listen to the crust / Country loaf
+croissant ; 1,50 € ; Un seul croissant ? Vraiment ? / Croissant au beurre ; ¿Solo un cruasán? ¿En serio? / Cruasán de mantequilla ; Just one croissant? Really? / Butter croissant
+bread flour dough hands ; 3 € ; Le temps, notre ingrédient secret / Pain au levain ; El tiempo, nuestro ingrediente secreto / Pan de masa madre ; Time, our secret ingredient / Sourdough
+donut ; 2 € ; Le trou est sans calories / Beignet ; El agujero no tiene calorías / Dónut ; The hole has no calories / Doughnut
+berry tart ; 4 € ; La saison des fruits commence / Tarte aux fruits ; Empieza la temporada de fruta / Tarta de frutas ; Fruit season is here / Fruit tart
+birthday cake ; 28 € ; Commandez, soufflez, partagez / Gâteau sur commande ; Encarga, sopla, comparte / Tarta por encargo ; Order, blow, share / Cake to order
+cake celebration ; 28 € ; Une année de plus, une part de plus / Gâteau d’anniversaire ; Un año más, un trozo más / Tarta de cumpleaños ; One year older, one more slice / Birthday cake
+baker hands bread ; 3 € ; Fait à la main, avant le jour / Pain de campagne ; Hecho a mano, antes del alba / Pan de pueblo ; Made by hand, before dawn / Country loaf
+baguette bread basket ; 1 € ; Encore chaude. Dépêchez-vous / Baguette ; Aún caliente. Date prisa / Barra de pan ; Still warm. Hurry / Baguette
+bakery shop ; 2 € ; Suivez l’odeur / Pain et douceurs ; Sigue el olor / Pan y dulces ; Follow the smell / Bread and treats
+= epicerie ; Épicerie et fruits ; Frutería y alimentación ; Grocery and fruit ; La Huerta Clara
+fruit market ; 2 €/kg ; Cueilli, posé, goûté / Fruits de saison ; Recogido, colocado, probado / Fruta de temporada ; Picked, stacked, tasted / Seasonal fruit
+oranges ; 1,50 €/kg ; Combien d’oranges pour un matin ? / Oranges à jus ; ¿Cuántas naranjas para una mañana? / Naranjas de zumo ; How many oranges in a morning? / Juicing oranges
+tomatoes ; 2 €/kg ; Jamais au frigo, la tomate / Tomates ; El tomate, nunca en la nevera / Tomates ; Never in the fridge, tomatoes / Tomatoes
+vegetables carrots ; 1 €/kg ; Moche mais délicieuse / Légumes à petit prix ; Fea pero deliciosa / Verdura a buen precio ; Ugly but delicious / Wonky veg
+strawberries ; 3 € ; Les premières sont arrivées / Barquette de fraises ; Ya han llegado las primeras / Fresas ; The first ones are here / Strawberries
+vegetable basket box ; 15 € ; Votre panier, prêt à emporter / Panier de la semaine ; Tu cesta, lista para llevar / Cesta de la semana ; Your basket, ready to go / Weekly basket
+fruit basket grapes ; 20 € ; Un cadeau qui se mange / Corbeille de fruits ; Un regalo que se come / Cesta de fruta ; A gift you can eat / Fruit basket
+spices market ; 2 € ; Une pincée change tout / Épices ; Una pizca lo cambia todo / Especias ; A pinch changes everything / Spices
+avocado ; 1 € ; Mûr aujourd’hui, pas demain / Avocats ; Maduro hoy, no mañana / Aguacates ; Ripe today, not tomorrow / Avocados
+market stall vegetables ; 2 €/kg ; Le marché, tous les jours / Fruits et légumes ; El mercado, todos los días / Fruta y verdura ; The market, every day / Fruit and veg
+= vetements ; Boutique de vêtements ; Tienda de ropa ; Clothes shop ; Tienda Percal
+clothes rack fashion ; 39 € ; La pièce qu’on remet sans arrêt / Chemise en lin ; La prenda que repites / Camisa de lino ; The one you keep wearing / Linen shirt
+woman wardrobe clothes ; 29 € ; « Je n’ai rien à me mettre » ? / Nouvelle collection ; ¿«No tengo nada que ponerme»? / Nueva colección ; "I have nothing to wear"? / New collection
+folded clothes ; 25 € ; Achetez moins, choisissez mieux / Coton épais ; Compra menos, elige mejor / Algodón grueso ; Buy less, choose better / Heavy cotton
+t-shirt hanger ; 19 € ; Repassé ? Presque / T-shirt en coton ; ¿Planchada? Casi / Camiseta de algodón ; Ironed? Almost / Cotton t-shirt
+denim jeans ; 45 € ; Le bon jean existe / Jean droit ; El vaquero perfecto existe / Vaquero recto ; The right jeans exist / Straight jeans
+fashion store interior ; 29 € ; Essayez tranquillement / Essayage sur rendez-vous ; Pruébatelo con calma / Prueba con cita ; Try it on in peace / Fitting by appointment
+scarf sweater winter ; 35 € ; Un cadeau à la bonne taille / Pull doux ; Un regalo de su talla / Jersey suave ; A gift that fits / Soft jumper
+sewing fabric thread ; 39 € ; Regardez les coutures / Finitions soignées ; Mira las costuras / Acabados cuidados ; Look at the stitching / Careful finish
+summer dress woman ; 35 € ; Il fait beau, sortez-la / Robe d’été ; Hace sol, sácalo / Vestido de verano ; The sun's out, wear it / Summer dress
+boutique window mannequin ; 29 € ; La vitrine n’est qu’un début / Nouvelle collection ; El escaparate es solo el principio / Nueva colección ; The window is just the start / New collection
+= chaussures ; Chaussures ; Zapatería ; Shoe shop ; Zapatos Paso
+sneakers ; 59 € ; Elles vont avec tout / Baskets blanches ; Van con todo / Zapatillas blancas ; They go with everything / White trainers
+running shoes ; 69 € ; Et si vous rentriez à pied ? / Chaussures de marche ; ¿Y si vuelves andando? / Zapatillas para andar ; What if you walked home? / Walking shoes
+leather shoes polish ; 85 € ; Le cuir se nourrit aussi / Chaussures en cuir ; El cuero también se alimenta / Zapatos de piel ; Leather needs feeding too / Leather shoes
+shoes feet up ; 59 € ; Vos pieds ont voté pour / Baskets confort ; Tus pies han votado que sí / Zapatillas cómodas ; Your feet voted yes / Comfy trainers
+boots ; 89 € ; Prêtes pour la pluie / Bottines ; Listos para la lluvia / Botines ; Ready for rain / Ankle boots
+shoes store shelf ; 59 € ; Votre pointure est de côté / Réservez votre paire ; Tu número está guardado / Reserva tu par ; Your size is set aside / Reserve your pair
+baby shoes ; 29 € ; Ses premiers pas / Chaussures bébé ; Sus primeros pasos / Zapatos de bebé ; Their first steps / Baby shoes
+shoemaker leather workshop ; 25 € ; Réparer, c’est garder / Ressemelage ; Reparar es conservar / Cambio de suelas ; Repairing is keeping / Resoling
+sandals beach ; 35 € ; La mer est au bout / Sandales ; El mar está al final / Sandalias ; The sea is just ahead / Sandals
+shoes street walking ; 59 € ; Un pas de plus / Nouvelle collection ; Un paso más / Nueva colección ; One more step / New collection
+= bijoux ; Bijouterie ; Joyería ; Jewellery ; Joyas Nácar
+gold ring jewelry ; 120 € ; Petit. Pour longtemps / Bague en or ; Pequeño. Para mucho tiempo / Anillo de oro ; Small. For a long time / Gold ring
+engagement ring ; 290 € ; Et si c’était ce soir ? / Bague de fiançailles ; ¿Y si es esta noche? / Anillo de compromiso ; What if it's tonight? / Engagement ring
+jewelry silver ; 10 € ; L’argent aime être porté / Nettoyage de bijoux ; La plata quiere que la lleves / Limpieza de joyas ; Silver likes to be worn / Jewellery cleaning
+watch wrist ; 95 € ; À l’heure. Enfin / Montre ; Puntual. Por fin / Reloj ; On time. At last / Watch
+earrings ; 45 € ; Un détail qu’on voit de loin / Boucles d’oreilles ; Un detalle que se ve de lejos / Pendientes ; A detail seen from afar / Earrings
+jewelry box display ; 60 € ; On vous garde le vôtre / Sur commande ; Te guardamos el tuyo / Por encargo ; We'll keep yours safe / Made to order
+necklace gift ; 60 € ; Elle ne le dira pas. Elle l’espère / Collier ; No lo dirá. Lo espera / Collar ; She won't say it. She's hoping / Necklace
+jeweler workshop hands ; 20 € ; Chaque pierre à sa place / Réparation ; Cada piedra en su sitio / Reparación ; Every stone in place / Repairs
+bracelet ; 35 € ; Sans raison, c’est encore mieux / Bracelet ; Sin motivo es aún mejor / Pulsera ; No reason is even better / Bracelet
+pearls ; 80 € ; Ce qui se transmet / Perles ; Lo que se hereda / Perlas ; What gets passed on / Pearls
+= fleurs ; Fleuriste ; Floristería ; Florist ; Flores Rama
+bouquet flowers ; 25 € ; Dites-le sans un mot / Bouquet du jour ; Dilo sin palabras / Ramo del día ; Say it without a word / Today's bouquet
+roses ; 30 € ; À qui pensez-vous, là ? / Roses ; ¿En quién estás pensando? / Rosas ; Who's on your mind? / Roses
+tulips vase ; 15 € ; Coupez les tiges en biais / Tulipes ; Corta los tallos en diagonal / Tulipanes ; Cut the stems at an angle / Tulips
+cactus succulent ; 9 € ; Pour ceux qui oublient d’arroser / Petites plantes ; Para quien olvida regar / Plantas pequeñas ; For people who forget to water / Small plants
+peony flowers ; 28 € ; Trois semaines par an, c’est maintenant / Pivoines ; Tres semanas al año, y es ahora / Peonías ; Three weeks a year, and it's now / Peonies
+wedding flowers ; 90 € ; Votre mariage, en fleurs / Sur rendez-vous ; Tu boda, en flor / Con cita previa ; Your wedding, in bloom / By appointment
+flower gift woman hands ; 25 € ; Maman mérite un vrai bouquet / Bouquet à offrir ; Mamá merece un ramo de verdad / Ramo para regalar ; Mum deserves a real bouquet / Gift bouquet
+florist hands ; 25 € ; Composé devant vous / Bouquet sur mesure ; Hecho delante de ti / Ramo a medida ; Made in front of you / Custom bouquet
+sunflowers ; 12 € ; Du soleil à emporter / Tournesols ; Sol para llevar / Girasoles ; Sunshine to go / Sunflowers
+flower shop ; 15 € ; Entrez juste pour sentir / Fleurs fraîches ; Entra solo para oler / Flores frescas ; Come in just to smell / Fresh flowers
+= garage ; Garage automobile ; Taller mecánico ; Car garage ; Taller Rumbo
+car engine ; 79 € ; Votre moteur vous dira merci / Vidange ; Tu motor te dará las gracias / Cambio de aceite ; Your engine will thank you / Oil change
+car dashboard ; 25 € ; Ce voyant, depuis quand ? / Diagnostic ; Esa luz, ¿desde cuándo? / Diagnóstico ; That light, since when? / Diagnostics
+car tire ; 15 € ; Un pneu se vérifie chaque mois / Contrôle des pneus ; Una rueda se revisa cada mes / Revisión de ruedas ; Check your tyres every month / Tyre check
+old car vintage ; 49 € ; Elle en a vu d’autres / Révision ; Ha visto cosas peores / Revisión ; She's seen worse / Service
+car headlight ; 39 € ; Voir la nuit, comme en plein jour / Rénovation des phares ; Ver de noche como de día / Pulido de faros ; See at night like daytime / Headlight restoration
+car garage workshop ; 49 € ; Le matin déposée, le soir prête / Sur rendez-vous ; Por la mañana la dejas, por la tarde lista / Con cita previa ; Dropped off at nine, ready by evening / By appointment
+road trip car ; 49 € ; Avant la route, un petit tour chez nous / Contrôle vacances ; Antes del viaje, pasa por aquí / Revisión de viaje ; Before the road, stop by / Holiday check
+mechanic hands tools ; 45 € ; On vous montre la pièce / Réparation expliquée ; Te enseñamos la pieza / Reparación explicada ; We show you the part / Repairs, explained
+car wash ; 15 € ; Comme au premier jour / Lavage complet ; Como el primer día / Lavado completo ; Like day one / Full wash
+car road sunset ; 49 € ; Roulez l’esprit tranquille / Révision ; Conduce con tranquilidad / Revisión ; Drive with peace of mind / Service
+= telephones ; Réparation de téléphones ; Reparación de móviles ; Phone repair ; Pantalla Nueva
+smartphone hand ; 59 € ; Un écran neuf, le même téléphone / Changement d’écran ; Pantalla nueva, el mismo móvil / Cambio de pantalla ; New screen, same phone / Screen repair
+broken phone screen ; 59 € ; Vous lisez entre les fissures ? / Changement d’écran ; ¿Lees entre las grietas? / Cambio de pantalla ; Reading between the cracks? / Screen repair
+phone charging cable ; 39 € ; Entre 20 et 80, la batterie dure / Changement de batterie ; Entre 20 y 80, la batería dura / Cambio de batería ; Between 20 and 80, batteries last / Battery swap
+phone table coffee ; 39 € ; 1 %. La panique / Changement de batterie ; 1 %. Pánico / Cambio de batería ; 1%. Panic / Battery swap
+headphones ; 25 € ; Le son, sans les nœuds / Écouteurs ; El sonido, sin nudos / Auriculares ; Sound, minus the knots / Headphones
+electronics repair desk ; 59 € ; Réservez, on prépare la pièce / Sur rendez-vous ; Reserva, preparamos la pieza / Con cita previa ; Book, we'll get the part ready / By appointment
+phone photo camera ; 15 € ; Vos photos valent plus que le téléphone / Sauvegarde ; Tus fotos valen más que el móvil / Copia de seguridad ; Your photos are worth more than the phone / Backup
+circuit board electronics ; 30 € ; On répare ce que d’autres jettent / Réparation ; Reparamos lo que otros tiran / Reparación ; We fix what others throw away / Repairs
+phone case ; 12 € ; Il tombera. Pas grave / Coque et verre ; Se caerá. No pasa nada / Funda y cristal ; It will fall. That's fine / Case and glass
+laptop phone desk ; 40 € ; Votre ordinateur aussi / Nettoyage d’ordinateur ; Tu ordenador también / Limpieza de ordenador ; Your laptop too / Laptop clean-up
+= renovation ; Maçonnerie et rénovation ; Albañilería y reformas ; Building and renovation ; Obras Nivel
+modern kitchen ; Devis ; La cuisine dont vous parlez depuis des années / Rénovation de cuisine ; La cocina de la que llevas años hablando / Reforma de cocina ; The kitchen you've talked about for years / Kitchen renovation
+house renovation room ; Devis ; On casse ou on garde ? / Rénovation ; ¿Tiramos o conservamos? / Reformas ; Knock it down or keep it? / Renovation
+blueprint plan tools ; Devis ; Un bon chantier commence sur le papier / Plan et devis ; Una buena obra empieza en el papel / Plano y presupuesto ; A good job starts on paper / Plan and quote
+brick wall ; Devis ; Droit. Comme promis / Maçonnerie ; Recto. Como prometimos / Albañilería ; Straight. As promised / Masonry
+bathroom modern ; Devis ; Une salle de bain neuve, sans surprise / Salle de bain ; Un baño nuevo, sin sorpresas / Baños ; A new bathroom, no surprises / Bathrooms
+house keys door ; Devis ; On vient voir, on chiffre, vous décidez / Visite et devis ; Vamos, calculamos, tú decides / Visita y presupuesto ; We visit, we quote, you decide / Visit and quote
+family house home ; Devis ; Une pièce de plus pour la famille / Agrandissement ; Una habitación más para la familia / Ampliación ; One more room for the family / Extensions
+construction worker tools ; Devis ; Le geste sûr, le chantier propre / Travaux ; Mano segura, obra limpia / Obras ; Steady hands, tidy site / Building work
+roof tiles ; Devis ; La pluie arrive. Votre toit est prêt ? / Toiture ; Viene la lluvia. ¿Tu tejado está listo? / Tejados ; Rain is coming. Is your roof ready? / Roofing
+living room interior ; Devis ; Chez vous, en mieux / Rénovation complète ; Tu casa, pero mejor / Reforma integral ; Your home, only better / Full renovation
+= plombier ; Plombier ; Fontanería ; Plumber ; Fontanería Cauce
+faucet water ; 45 € ; Goutte à goutte, ça chiffre / Réparation de fuite ; Gota a gota, sale caro / Reparación de fugas ; Drip by drip, it adds up / Leak repair
+shower water ; 60 € ; L’eau chaude s’arrête à la mousse ? / Chauffe-eau ; ¿Se acaba el agua caliente con el champú? / Calentador ; Hot water stops at the shampoo? / Water heater
+water tap kitchen ; 45 € ; Repérez votre arrivée d’eau, maintenant / Dépannage ; Localiza hoy tu llave de paso / Averías ; Find your stopcock today / Call-out
+rubber duck bath ; 45 € ; Lui, il aime les fuites / Réparation de fuite ; A él le gustan las fugas / Reparación de fugas ; He loves leaks / Leak repair
+bathroom sink ; 80 € ; Nouvelle vasque, nouveau matin / Pose de lavabo ; Lavabo nuevo, mañana nueva / Instalación de lavabo ; New basin, new morning / Basin fitting
+plumber pipes ; 45 € ; Une heure fixée, une heure tenue / Sur rendez-vous ; Una hora dada, una hora cumplida / Con cita previa ; A time set, a time kept / By appointment
+bathtub bathroom ; Devis ; Offrez-vous un vrai bain / Pose de baignoire ; Regálate un baño de verdad / Instalación de bañera ; Treat yourself to a real bath / Bath fitting
+wrench tools ; 45 € ; La bonne clé, du premier coup / Dépannage ; La llave justa, a la primera / Averías ; The right spanner, first time / Call-out
+kitchen sink dishes ; 50 € ; Bouché avant le dîner ? / Débouchage ; ¿Atascado antes de cenar? / Desatascos ; Blocked before dinner? / Unblocking
+radiator heating home ; 60 € ; L’hiver se prépare en automne / Entretien chauffage ; El invierno se prepara en otoño / Revisión de calefacción ; Winter starts in autumn / Heating service
+= menuiserie ; Menuiserie ; Carpintería ; Carpentry ; Carpintería Veta
+wooden table ; Devis ; Une table pour vingt ans de repas / Table sur mesure ; Una mesa para veinte años de comidas / Mesa a medida ; A table for twenty years of meals / Custom table
+bookshelf ; Devis ; Vos livres dorment par terre ? / Bibliothèque ; ¿Tus libros duermen en el suelo? / Librería ; Books sleeping on the floor? / Bookshelves
+wood texture grain ; 40 € ; Le bois se nourrit une fois par an / Entretien du bois ; La madera se nutre una vez al año / Cuidado de la madera ; Feed your wood once a year / Wood care
+wood chair ; 35 € ; Elle ne grince plus. Vous, oui / Réparation de chaise ; Ya no cruje. Tú, sí / Reparación de sillas ; It stopped creaking. You didn't / Chair repair
+wooden door ; Devis ; Une porte qui ferme vraiment / Portes ; Una puerta que cierra de verdad / Puertas ; A door that really shuts / Doors
+measuring wood carpenter ; Devis ; On mesure deux fois / Prise de mesures ; Medimos dos veces / Toma de medidas ; We measure twice / Measuring visit
+wooden toy ; 25 € ; Un cadeau sans piles / Jouets en bois ; Un regalo sin pilas / Juguetes de madera ; A gift with no batteries / Wooden toys
+carpenter workshop ; Devis ; Tout part d’une planche / Meubles sur mesure ; Todo sale de una tabla / Muebles a medida ; It all starts with a plank / Custom furniture
+wooden stairs ; Devis ; Montez, elles ne disent rien / Escaliers ; Sube, no dicen nada / Escaleras ; Go up, they won't say a word / Stairs
+wood interior kitchen ; Devis ; La chaleur du bois, chez vous / Cuisine en bois ; El calor de la madera, en casa / Cocina de madera ; The warmth of wood, at home / Wooden kitchen
+= menage ; Ménage et nettoyage ; Limpieza ; Cleaning ; Limpiezas Brisa
+clean living room ; 15 €/h ; Rentrez, c’est déjà fait / Ménage à domicile ; Llega a casa, ya está hecho / Limpieza a domicilio ; Come home, it's done / Home cleaning
+window light curtains ; 25 € ; Il fait gris, ou c’est la vitre ? / Vitres ; ¿Está nublado o es el cristal? / Cristales ; Grey day, or is it the window? / Windows
+lemon cleaning ; 15 €/h ; Citron et vinaigre font des miracles / Cuisine à fond ; Limón y vinagre hacen milagros / Cocina a fondo ; Lemon and vinegar work wonders / Deep kitchen clean
+laundry ; 15 € ; La chaise à linge peut souffler / Lavage et repassage ; La silla de la ropa puede descansar / Lavado y plancha ; The laundry chair can rest / Wash and iron
+clean kitchen white ; 60 € ; Une cuisine comme neuve / Grand nettoyage ; Una cocina como nueva / Limpieza a fondo ; A kitchen like new / Deep clean
+bed bedroom white ; 40 € ; Entre deux voyageurs, tout est prêt / Location de vacances ; Entre dos huéspedes, todo listo / Pisos turísticos ; Between two guests, all set / Holiday lets
+relaxing sofa book ; 45 € ; Offrez un samedi libre / Bon cadeau ménage ; Regala un sábado libre / Bono regalo ; Give someone a free Saturday / Gift voucher
+cleaning gloves spray ; 15 €/h ; Les coins, on commence par là / Ménage à domicile ; Las esquinas, por ahí empezamos / Limpieza a domicilio ; Corners first / Home cleaning
+office desk clean ; 18 €/h ; Lundi, le bureau sent le propre / Bureaux ; El lunes, la oficina huele a limpio / Oficinas ; Monday, and the office smells fresh / Offices
+sunny room plants ; 15 €/h ; La lumière adore les maisons propres / Ménage à domicile ; La luz adora las casas limpias / Limpieza a domicilio ; Light loves a clean home / Home cleaning
+= sport ; Salle de sport ; Gimnasio ; Gym ; Gimnasio Pulso
+gym weights ; 29 €/mois ; Un kilo de plus que hier / Abonnement ; Un kilo más que ayer / Cuota mensual ; One kilo more than yesterday / Membership
+running shoes woman ; 29 €/mois ; Demain, c’est quand ? / Premier mois ; Mañana, ¿cuándo es? / Primer mes ; When exactly is tomorrow? / First month
+stretching yoga ; 10 € ; Cinq minutes d’étirement changent la journée / Cours de mobilité ; Cinco minutos de estiramiento cambian el día / Movilidad ; Five minutes of stretching change your day / Mobility class
+push up exercise ; 29 €/mois ; Le canapé comprendra / Abonnement ; El sofá lo entenderá / Cuota mensual ; The sofa will understand / Membership
+boxing gloves ; 12 € ; Laissez la semaine au vestiaire / Cours de boxe ; Deja la semana en el vestuario / Clase de boxeo ; Leave the week in the locker / Boxing class
+dumbbells ; 25 € ; Un coach, une heure, vous / Séance avec coach ; Un entrenador, una hora, tú / Sesión con entrenador ; One coach, one hour, you / Coached session
+people fitness group ; 45 €/mois ; À deux, on ne triche pas / Abonnement duo ; En pareja no se hace trampa / Cuota para dos ; In pairs, no cheating / Duo membership
+rope training athlete ; 25 € ; Le bon mouvement, avant le poids / Technique ; Primero el movimiento, luego el peso / Técnica ; Movement first, weight later / Technique
+yoga mat ; 10 € ; Une heure pour respirer / Cours de yoga ; Una hora para respirar / Clase de yoga ; An hour to breathe / Yoga class
+gym interior ; 29 €/mois ; Venez comme vous êtes / Séance découverte ; Ven como eres / Sesión de prueba ; Come as you are / Trial session
+= immobilier ; Agence immobilière ; Inmobiliaria ; Estate agent ; Inmobiliaria Patio
+white house ; Visite ; Et si vous étiez déjà chez vous ? / Maison à vendre ; ¿Y si ya estuvieras en casa? / Casa en venta ; What if you were already home? / House for sale
+apartment building ; Estimation ; Votre bien, il vaut combien ? / Estimation ; ¿Cuánto vale tu casa? / Valoración ; What is your place worth? / Valuation
+documents house keys ; Conseil ; Visitez deux fois, à deux heures différentes / Conseil d’achat ; Visita dos veces, a dos horas distintas / Consejo de compra ; Visit twice, at two different times / Buying advice
+moving boxes ; Visite ; Vos cartons s’impatientent / Appartement à louer ; Tus cajas se impacientan / Piso en alquiler ; Your boxes are getting impatient / Flat to rent
+balcony terrace view ; Visite ; Le café du matin aura une vue / Appartement avec terrasse ; El café de la mañana tendrá vistas / Piso con terraza ; Morning coffee, with a view / Flat with terrace
+front door house ; Visite ; Choisissez l’heure, on ouvre la porte / Visite ; Elige la hora, abrimos la puerta / Visita ; Pick a time, we'll open the door / Viewing
+family garden house ; Visite ; Une chambre pour chacun / Maison familiale ; Una habitación para cada uno / Casa familiar ; A room for everyone / Family house
+interior design room light ; Conseil ; La lumière vend mieux que les mots / Photos de votre bien ; La luz vende más que las palabras / Fotos de tu casa ; Light sells better than words / Photos of your home
+swimming pool house ; Visite ; L’été commence ici / Maison avec piscine ; El verano empieza aquí / Casa con piscina ; Summer starts here / House with pool
+city street spain ; Visite ; On connaît chaque rue / Agence de quartier ; Conocemos cada calle / Inmobiliaria de barrio ; We know every street / Local agency
+= jardin ; Jardinier ; Jardinería ; Gardener ; Jardín Savia
+garden plants ; 25 €/h ; Un jardin qui se tient bien / Entretien de jardin ; Un jardín bien llevado / Mantenimiento ; A well-behaved garden / Garden care
+grass lawn ; 30 € ; La pelouse ou la jungle ? / Tonte ; ¿Césped o selva? / Corte de césped ; Lawn or jungle? / Mowing
+watering plants ; 25 €/h ; Arrosez le soir, jamais à midi / Conseil et entretien ; Riega por la tarde, nunca a mediodía / Consejos y cuidado ; Water in the evening, never at noon / Advice and care
+garden gnome flowers pot ; 25 €/h ; Lui ne taille rien. Nous, si / Taille ; Él no poda nada. Nosotros sí / Poda ; He trims nothing. We do / Pruning
+flower garden spring ; 60 € ; Le printemps se plante maintenant / Plantation ; La primavera se planta ahora / Plantación ; Plant spring now / Planting
+garden tools ; Devis ; On passe, on regarde, on vous dit / Visite et devis ; Pasamos, miramos, te decimos / Visita y presupuesto ; We come, we look, we tell you / Visit and quote
+tree planting hands ; 45 € ; Un arbre, le cadeau qui grandit / Arbre à planter ; Un árbol, el regalo que crece / Árbol para plantar ; A tree, the gift that grows / Tree planting
+pruning shears ; 25 €/h ; Couper juste, pour mieux pousser / Taille ; Cortar bien para crecer mejor / Poda ; Cut right, grow better / Pruning
+herbs pots ; 20 € ; Du basilic à portée de main / Potager de balcon ; Albahaca al alcance de la mano / Huerto de balcón ; Basil within reach / Balcony garden
+garden bench ; 25 €/h ; Il ne manque plus que vous / Jardin prêt ; Solo faltas tú / Jardín listo ; All it needs is you / Garden, ready
+= animaux ; Animaux et toilettage ; Mascotas y peluquería canina ; Pets and grooming ; Patas Felices
+dog portrait ; 30 € ; Il a fière allure, et il le sait / Toilettage ; Está guapo, y lo sabe / Peluquería canina ; Looking good, and he knows it / Grooming
+dog wet bath ; 25 € ; Qui sent le chien mouillé ? / Bain et séchage ; ¿Quién huele a perro mojado? / Baño y secado ; Who smells of wet dog? / Bath and dry
+dog brush fur ; 30 € ; Un coup de brosse par jour suffit / Toilettage ; Un cepillado al día basta / Peluquería canina ; One brush a day is enough / Grooming
+cat funny ; 20 € ; Il vous juge. Avec affection / Garde de chat ; Te juzga. Con cariño / Cuidado de gatos ; Judging you. With love / Cat sitting
+puppy ; 25 € ; Bienvenue à la maison, petit / Premier bain ; Bienvenido a casa, pequeño / Primer baño ; Welcome home, little one / First bath
+dog waiting ; 30 € ; Il a déjà noté l’heure / Sur rendez-vous ; Ya tiene la hora apuntada / Con cita previa ; He's already noted the time / By appointment
+dog toy ball ; 9 € ; Son anniversaire compte aussi / Jouets et friandises ; Su cumpleaños también cuenta / Juguetes y premios ; Their birthday counts too / Toys and treats
+dog paw hand ; 12 € ; Des mains douces pour ses pattes / Griffes ; Manos suaves para sus patas / Corte de uñas ; Gentle hands for paws / Nail trim
+dog walking ; 10 € ; Vous travaillez, il se promène / Promenade ; Tú trabajas, él pasea / Paseo ; You work, he walks / Dog walking
+dog cat together ; 20 € ; Tous les amis sont les bienvenus / Garde et soins ; Todos los amigos son bienvenidos / Cuidado y mimos ; All friends welcome / Care and boarding
+= deco ; Meubles et décoration ; Muebles y decoración ; Furniture and decor ; Casa Trama
+sofa living room ; 390 € ; Le meilleur endroit du dimanche / Canapé ; El sitio favorito del domingo / Sofá ; Sunday's favourite spot / Sofa
+lamp light interior ; 49 € ; Et si tout changeait avec une lampe ? / Lampe ; ¿Y si todo cambia con una lámpara? / Lámpara ; What if one lamp changed it all? / Lamp
+interior design plants ; 25 € ; Trois objets, jamais deux / Petits objets ; Tres objetos, nunca dos / Objetos ; Three objects, never two / Small objects
+bed pillows ; 45 € ; Le réveil peut attendre / Linge de lit ; El despertador puede esperar / Ropa de cama ; The alarm can wait / Bed linen
+armchair chair design ; 180 € ; Il ne quittera plus ce coin / Fauteuil ; No saldrá de ese rincón / Sillón ; It will never leave that corner / Armchair
+dining table interior ; 290 € ; Venez l’essayer, assis / Table à manger ; Ven a probarla, sentado / Mesa de comedor ; Come and try it, sitting down / Dining table
+candles home ; 15 € ; Un cadeau qui éclaire / Bougies ; Un regalo que ilumina / Velas ; A gift that glows / Candles
+pottery ceramic hands ; 22 € ; Aucune pièce n’est pareille / Céramique artisanale ; Ninguna pieza es igual / Cerámica artesanal ; No two are the same / Handmade ceramics
+cushion blanket cozy ; 35 € ; Ce soir, on reste là / Plaid et coussins ; Esta noche nos quedamos aquí / Manta y cojines ; Tonight, we're staying in / Throw and cushions
+scandinavian interior ; 25 € ; Une maison qui vous raconte / Décoration ; Una casa que habla de ti / Decoración ; A home that tells your story / Decor

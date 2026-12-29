@@ -1,0 +1,107 @@
+"""L'Agent Contrôleur. Il regarde chaque image de l'Agent Image comme un directeur artistique, garde les belles, fait refaire les autres, et retient les fautes.
+
+Sa mémoire est le fichier controle.json de la branche claude/images-controle (l'Agent Image et l'Agent Penseur la lisent) :
+  images : {"bijoux-01": {"k": 0, "etat": "bonne" | "refaire" | "aide", "raison": "...", "x": 50, "y": 50, "scene": "nouvelle scène si l'ancienne ratait toujours"}}      fautes : ce qui a raté, pour ne plus le refaire
+Une image refaite porte un numéro : bijoux-01, puis bijoux-01_1, bijoux-01_2…   Après deux ratées, un cerveau fort réécrit la scène. Après six, il demande l'aide du fondateur.
+Usage : controleur.py regarder MINUTES | ranger | examen     (dossiers : etat/ = mémoire, sorties/ = images)"""
+import base64, collections, io, json, os, re, subprocess, sys, time, urllib.request
+from pathlib import Path
+from PIL import Image, ImageDraw, ImageFilter
+ICI = Path(__file__).resolve().parent; R = ICI.parents[2]; sys.path[:0] = [str(ICI), str(ICI.parent)]; import creer
+ETAT = R / "etat/controle.json"; IMG = R / "sorties"
+note = {"type": "integer", "minimum": 0, "maximum": 10}; oui = {"type": "boolean"}; pc = {"type": "integer", "minimum": 0, "maximum": 100}
+P = dict(objets={"type": "string", "minLength": 5, "maxLength": 200}, en_trop={"type": "string", "maxLength": 90}, objet_en_trop=oui, texte_ou_logo=oui, corps_deforme=oui, erreur={"type": "string", "maxLength": 110}, geste_impossible=oui, scene=note, qualite=note, sujet_x=pc, sujet_y=pc)
+
+
+def lire(): return json.loads(ETAT.read_text("utf8")) if ETAT.exists() else dict(images={}, fautes=[])
+def ecrire(C): ETAT.parent.mkdir(exist_ok=True); C["fautes"] = C["fautes"][-300:]; ETAT.write_text(json.dumps(C, ensure_ascii=False, indent=0), "utf8")
+
+
+def demander(im, texte, props):
+    p = im.copy(); p.thumbnail((896, 896)); b = io.BytesIO(); p.save(b, "JPEG", quality=90)
+    d = json.dumps({"messages": [{"role": "system", "content": "Tu contrôles des images de publicité avant la vente. Tu décris seulement ce que tu vois vraiment, coins et bords compris."}, {"role": "user", "content": [{"type": "image_url", "image_url": {"url": "data:image/jpeg;base64," + base64.b64encode(b.getvalue()).decode()}}, {"type": "text", "text": texte}]}],
+                    "max_tokens": 420, "temperature": 0, "response_format": {"type": "json_schema", "json_schema": {"name": "r", "schema": {"type": "object", "properties": props, "required": list(props), "additionalProperties": False}}}}).encode()
+    with urllib.request.urlopen(urllib.request.Request("http://127.0.0.1:8080/v1/chat/completions", d, {"Content-Type": "application/json"}), timeout=900) as r: return json.loads(json.loads(r.read())["choices"][0]["message"]["content"])
+
+
+def juger(im, scene):
+    """Renvoie (raison du refus ou "", avis)."""
+    im = im.convert("RGB"); g = im.convert("L").resize((400, 500)); nettete = max(sum(v * v for v in l) / len(l) for l in [[p - 128 for p in g.filter(ImageFilter.Kernel((3, 3), (0, 1, 0, 1, -4, 1, 0, 1, 0), 1, 128)).crop((x, y, x + 100, y + 100)).getdata()] for x in range(0, 400, 100) for y in range(0, 500, 100)])
+    if nettete < 25: return "image floue ou vide", dict(nettete=round(nettete))
+    a = demander(im, f"On avait demandé cette scène : « {scene} ».\nobjets : la liste de tout ce que tu vois, coin par coin. en_trop : l'objet qui n'a rien à faire dans cette scène (appareil photo collé dans un coin, membre en plus, objet flottant sans raison), sinon « rien ». objet_en_trop : vrai seulement s'il y en a un. "
+        "texte_ou_logo : il y a un mot, des lettres, des chiffres, une marque, un logo ou un filigrane, même petit, coupé, flou ou illisible. corps_deforme : une main, un visage, un corps ou un animal est mal formé (doigts en trop, bras impossible, yeux de travers). erreur : ce qui ferait rire quelqu'un du métier (un liquide versé à côté, un outil tenu à l'envers, un objet fondu dans un autre), sinon « rien ». geste_impossible : vrai seulement s'il y a une telle erreur. scene : l'image montre bien le sujet demandé (0 à 10). "
+        "qualite : photo de publicité de 2026, nette, belle lumière, digne d'une agence (0 à 10). sujet_x et sujet_y : le centre du sujet principal, en pour cent depuis la gauche et depuis le haut.", P)
+    a["nettete"] = round(nettete)
+    for faute, r in ((a["objet_en_trop"], "objet en trop : " + a["en_trop"]), (a["texte_ou_logo"] or bool(re.search(r"\b(lettres?|inscriptions?|logos?|filigranes?|chiffres?|textes?)\b", re.sub(r"(sans|aucune?|pas de) [^,.]*", "", a["objets"].lower()))), "texte ou logo visible"), (a["corps_deforme"], "corps ou mains mal formés"), (a["geste_impossible"], "geste impossible : " + a["erreur"]), (a["scene"] < 7, "ne montre pas la scène demandée"), (a["qualite"] < 7, "pas assez belle")):
+        if faute: return r, a
+    return "", a
+
+
+def nouvelle_scene(cle, scene, x, C):
+    """Deux ratées de suite : ce n'est pas la chance, c'est la consigne. Un cerveau fort l'écrit autrement, avec la mémoire des fautes."""
+    from penseur import grand
+    F = "\n".join(f"- {f['raison']} (scène : {f['scene'][:110]})" for f in C["fautes"][-25:])
+    r = grand("inventer", "Tu écris en anglais des scènes pour une IA qui crée des photos de publicité. Une scène simple, un seul sujet fort, peu de mains visibles, rien de technique : ne nomme jamais l'appareil photo, l'objectif ni le studio, sinon l'IA les dessine. Aucun texte, aucune marque, aucune célébrité.",
+              f"Cette scène rate toujours : « {scene} ». Raisons : {'; '.join(x.get('raisons', []))}.\nFautes déjà connues :\n{F}\nÉcris une nouvelle scène, même métier et même idée, de 12 à 28 mots, plus facile à réussir. Réponds en JSON : {{\"scene\":\"...\"}}")
+    s = str(r.get("scene", "")).strip(); return s if 8 <= len(s.split()) <= 40 else None
+
+
+def regarder(minutes):
+    C = lire(); S = {c: (l, s) for c, l, s in creer.scenes()}; fin = time.time() + minutes * 60; n = collections.Counter()
+    for cle, (lum, scene) in S.items():
+        x = C["images"].get(cle, {}); k = x.get("k", 0) + (x.get("etat") == "refaire"); f = IMG / f"{creer.nom(cle, k)}.jpg"
+        if x.get("etat") in ("bonne", "aide") or not f.exists(): continue
+        if time.time() > fin: n["pas encore vues"] += 1; continue
+        sc = x.get("scene") or scene
+        try: raison, a = juger(Image.open(f), sc)
+        except Exception as e: print("avis impossible, il regardera au prochain passage :", f.stem, type(e).__name__); n["sans avis"] += 1; continue
+        print("REFUSÉE" if raison else "BONNE  ", f.stem, raison, json.dumps(a, ensure_ascii=False), flush=True)
+        y = dict(x, k=k, x=a.get("sujet_x", 50), y=a.get("sujet_y", 50))
+        if not raison: y.update(etat="bonne", raison=""); n["bonnes"] += 1
+        else:
+            y.update(etat="refaire", raison=raison, raisons=(x.get("raisons", []) + [raison])[-6:]); C["fautes"].append(dict(raison=raison, scene=sc)); n["refusées"] += 1
+            if k >= 5: y["etat"] = "aide"; n["demande votre aide"] += 1
+            elif k >= 1:
+                try: y["scene"] = nouvelle_scene(cle, sc, y, C) or sc; print("   nouvelle scène :", y["scene"])
+                except Exception as e: print("   cerveaux forts indisponibles, on change seulement le tirage :", str(e)[:120])
+        C["images"][cle] = y; ecrire(C)
+    ecrire(C); print("BILAN", dict(n), "| total bonnes :", sum(x["etat"] == "bonne" for x in C["images"].values()), "sur", len(S))
+
+
+def ranger():
+    """Met chaque image acceptée dans le marché, à sa place. Il n'agit que si « Créations » est déjà publié. Il écrit la liste des idées touchées pour refaire leurs vignettes."""
+    from lire_idees import metiers; from teintes import teintes
+    fd, fp = R / "data/modeles.json", R / "data/modeles-photos.json"; so = Path(os.environ.get("RUNNER_TEMP", "/tmp")) / "rangees.txt"; so.write_text("")
+    if not fd.exists(): print("Créations n'est pas encore publié : rien à ranger"); return
+    D, S, C = json.loads(fd.read_text("utf8")), json.loads(fp.read_text("utf8")), lire(); M = {m["cle"]: m for m in D["metiers"]}; faites = []
+    for m in metiers():
+        for i in m["idees"]:
+            c = C["images"].get(i["cle"], {}); f = IMG / f"{creer.nom(i['cle'], c.get('k', 0))}.jpg"
+            if c.get("etat") != "bonne" or not f.exists(): continue
+            n = f"modeles/{i['cle']}.webp"; d = M.get(m["cle"]) or dict(cle=m["cle"], noms=m["noms"], enseigne=m["enseigne"], idees=[]); a = next((x for x in d["idees"] if x["cle"] == i["cle"]), None)
+            if a and S.get(n, {}).get("version") == f.stem: continue
+            im = Image.open(f).convert("RGB"); im.save(R / n, quality=84, method=6); p = im.copy(); p.thumbnail((560, 560)); p.save(R / f"modeles/{i['cle']}-p.webp", quality=76, method=6)
+            v = dict(cle=i["cle"], angle=i["angle"], prix=i["prix"], t=i["t"], photo=dict(f=n, x=c["x"], y=c["y"]), teintes=teintes(im)); S[n] = dict(source="image créée par IA", auteur="Agent Image, Z-Image-Turbo", licence="Apache 2.0", version=f.stem)
+            if a: a.update(v)
+            else: d["idees"].append(v); d["idees"].sort(key=lambda x: int(x["cle"].rsplit("-", 1)[1]))
+            if m["cle"] not in M: M[m["cle"]] = d; D["metiers"].append(d)
+            faites.append(i["cle"])
+    if not faites: print("Rien de nouveau à ranger"); return
+    fd.write_text(json.dumps(D, ensure_ascii=False, separators=(",", ":")), "utf8"); fp.write_text(json.dumps(S, ensure_ascii=False, indent=0), "utf8"); so.write_text(" ".join(faites)); print(len(faites), "rangées :", *faites)
+
+
+def examen():
+    """L'examen du contrôleur : il doit accepter les belles et refuser les ratées. On le repasse à chaque changement de ses règles."""
+    S = {c: s for c, _, s in creer.scenes()}; B = [IMG / f"{c}.jpg" for c in ("animaux-01", "beaute-01", "bijoux-01", "coiffure-01") if (IMG / f"{c}.jpg").exists()]; E = [(f"belle {f.stem}", Image.open(f).convert("RGB"), S[f.stem], True) for f in B]
+    for f, c in (("objet-en-trop", "bijoux-01"), ("lettres-et-huile-a-cote", "garage-01"), ("lettres-au-bord", "cafe-01")): E.append((f, Image.open(ICI / f"examen/{f}.jpg"), S[c], False))
+    if len(B) > 1: E.append(("mauvais sujet", Image.open(B[0]).convert("RGB"), S[B[1].stem], False))
+    im = Image.open(B[0]).convert("RGB"); E.append(("floue", im.filter(ImageFilter.GaussianBlur(9)), S[B[0].stem], False))
+    t = im.copy(); d = ImageDraw.Draw(t)
+    from PIL import ImageFont
+    d.text((90, 760), "SHUTTERSTOCK", fill="white", font=ImageFont.load_default(84)); E.append(("filigrane", t, S[B[0].stem], False)); juste = 0
+    for nom, im, sc, bien in E:
+        r, a = juger(im, sc); ok = (not r) == bien; juste += ok; print("JUSTE" if ok else "ERREUR", "|", nom, "| réponse :", r or "bonne", "|", json.dumps(a, ensure_ascii=False), flush=True)
+    print(f"EXAMEN : {juste} sur {len(E)}"); sys.exit(juste < len(E))
+
+
+if __name__ == "__main__": {"regarder": lambda: regarder(float(sys.argv[2])), "ranger": ranger, "examen": examen}[sys.argv[1]]()

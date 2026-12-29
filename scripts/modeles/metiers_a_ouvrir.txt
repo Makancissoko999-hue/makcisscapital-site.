@@ -1,0 +1,60 @@
+electricien ; Électricien ; Electricista ; Electrician ; Luz Norte ; nette
+peintre ; Peintre en bâtiment ; Pintor ; House painter ; Pinturas Cal ; ronde
+tapas ; Bar à tapas ; Bar de tapas ; Tapas bar ; Bar Barrica ; douce
+sushi ; Restaurant de sushis ; Restaurante de sushi ; Sushi restaurant ; Sushi Ola ; large
+glacier ; Glacier ; Heladería ; Ice cream shop ; Helados Nube ; ronde
+chocolat ; Chocolaterie ; Chocolatería ; Chocolate shop ; Cacao Norte ; douce
+traiteur ; Traiteur ; Catering ; Caterer ; Mesa Larga ; douce
+boucherie ; Boucherie ; Carnicería ; Butcher ; Carnes Roble ; forte
+poissonnerie ; Poissonnerie ; Pescadería ; Fishmonger ; Pescados Marea ; nette
+fromagerie ; Fromagerie ; Quesería ; Cheese shop ; Quesos Cueva ; douce
+cave ; Cave à vin ; Vinoteca ; Wine shop ; Vinos Loma ; douce
+jus ; Bar à jus ; Zumería ; Juice bar ; Zumos Sol ; ronde
+foodtruck ; Food truck ; Food truck ; Food truck ; Rueda Rica ; forte
+hotel ; Petit hôtel ; Hotel pequeño ; Small hotel ; Hotel Azotea ; large
+gite ; Maison de vacances ; Casa rural ; Holiday home ; Casa Encina ; douce
+photographe ; Photographe ; Fotógrafo ; Photographer ; Foto Marea ; large
+mariage ; Organisation de mariages ; Organización de bodas ; Wedding planner ; Bodas Lirio ; douce
+ongles ; Bar à ongles ; Salón de uñas ; Nail bar ; Uñas Coral ; large
+tatouage ; Tatoueur ; Estudio de tatuaje ; Tattoo studio ; Tinta Norte ; forte
+yoga ; Cours de yoga ; Clases de yoga ; Yoga classes ; Yoga Calma ; douce
+danse ; École de danse ; Escuela de baile ; Dance school ; Baile Compás ; large
+piscine ; Piscines et entretien ; Piscinas y mantenimiento ; Pools and care ; Piscinas Azul ; nette
+velo ; Vélos et réparation ; Bicicletas y reparación ; Bikes and repair ; Bicis Cadena ; forte
+moto ; Atelier moto ; Taller de motos ; Motorbike workshop ; Motos Curva ; forte
+lavage ; Lavage auto ; Lavado de coches ; Car wash ; Lavado Brillo ; nette
+pneus ; Pneus ; Neumáticos ; Tyre shop ; Neumáticos Giro ; nette
+taxi ; Taxi et transferts ; Taxi y traslados ; Taxi and transfers ; Taxi Faro ; nette
+demenagement ; Déménagement ; Mudanzas ; Removals ; Mudanzas Puente ; nette
+serrurier ; Serrurier ; Cerrajero ; Locksmith ; Cerrajería Llave ; nette
+clim ; Climatisation ; Aire acondicionado ; Air conditioning ; Clima Brisa ; nette
+solaire ; Panneaux solaires ; Placas solares ; Solar panels ; Solar Tejado ; nette
+vitrerie ; Vitrerie ; Cristalería ; Glazier ; Cristales Clara ; nette
+couture ; Couture et retouches ; Costura y arreglos ; Sewing and alterations ; Costura Hilo ; douce
+cordonnerie ; Cordonnerie ; Zapatero ; Shoe repair ; Zapatero Suela ; ronde
+pressing ; Pressing ; Tintorería ; Dry cleaner ; Tintorería Lino ; ronde
+lunettes ; Opticien ; Óptica ; Optician ; Óptica Vista ; large
+librairie ; Librairie ; Librería ; Bookshop ; Librería Hoja ; douce
+jouets ; Jouets ; Juguetería ; Toy shop ; Juguetes Peonza ; ronde
+bebe ; Vêtements d’enfants ; Ropa infantil ; Children’s clothes ; Ropa Cometa ; ronde
+ceramique ; Atelier de céramique ; Taller de cerámica ; Pottery studio ; Cerámica Barro ; douce
+bougies ; Bougies faites main ; Velas artesanas ; Handmade candles ; Velas Cera ; douce
+savon ; Savons artisanaux ; Jabones artesanos ; Handmade soap ; Jabones Oliva ; douce
+antiquites ; Brocante ; Antigüedades ; Antiques ; Rastro Viejo ; douce
+matelas ; Literie ; Colchonería ; Bed shop ; Colchones Luna ; ronde
+cuisine ; Cuisines sur mesure ; Cocinas a medida ; Fitted kitchens ; Cocinas Encimera ; large
+eclairage ; Luminaires ; Lámparas ; Lighting shop ; Lámparas Halo ; large
+informatique ; Dépannage informatique ; Reparación de ordenadores ; Computer repair ; PC Rescate ; nette
+langues ; Cours de langues ; Clases de idiomas ; Language classes ; Idiomas Puente ; ronde
+soutien ; Soutien scolaire ; Clases particulares ; Tutoring ; Clases Pizarra ; ronde
+musique ; École de musique ; Escuela de música ; Music school ; Música Clave ; large
+permis ; Auto-école ; Autoescuela ; Driving school ; Autoescuela Ruta ; nette
+surf ; École de surf ; Escuela de surf ; Surf school ; Surf Levante ; forte
+padel ; Club de padel ; Club de pádel ; Padel club ; Pádel Pared ; forte
+equitation ; Centre équestre ; Hípica ; Riding school ; Hípica Trote ; douce
+bateau ; Sorties en bateau ; Paseos en barco ; Boat trips ; Barco Poniente ; large
+tissus ; Tissus et wax ; Telas ; Fabric shop ; Telas Baobab ; large
+sacs ; Sacs et cuir ; Bolsos y cuero ; Bags and leather ; Bolsos Cuero ; douce
+parfum ; Parfumerie ; Perfumería ; Perfume shop ; Perfumes Azahar ; douce
+bio ; Magasin bio ; Tienda ecológica ; Organic shop ; Eco Surco ; ronde
+the ; Salon de thé ; Tetería ; Tea room ; Tetería Menta ; douce
