@@ -49,7 +49,7 @@ jobs:
           for i in $(seq 1 90); do curl -fs http://127.0.0.1:8080/health > /dev/null && break; sleep 2; done
           if [ "$GITHUB_REF" != refs/heads/main ]; then python3 scripts/modeles/images/controleur.py examen; exit; fi
           python3 scripts/modeles/images/controleur.py regarder "$MINUTES" || { tail -20 /tmp/ia.log; exit 1; }
-          rm -rf s; git init -q s; cp etat/controle.json s/; cd s; git config user.name "Agent Contrôleur"; git config user.email "agents@makcisscapital.com"; git add -A; git commit -qm "Images regardées"
+          rm -rf s; git init -q s; cp etat/controle.json s/; cd s; echo '{"git": {"deploymentEnabled": false}}' > vercel.json; git config user.name "Agent Contrôleur"; git config user.email "agents@makcisscapital.com"; git add -A; git commit -qm "Images regardées"
           git push -q -f "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY.git" HEAD:refs/heads/claude/images-controle
       - name: Ranger les bonnes dans Créations
         if: github.ref == 'refs/heads/main'

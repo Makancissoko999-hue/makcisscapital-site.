@@ -20,6 +20,9 @@ Deno.serve(async (req) => {
   if (d.action === "prendre") { const { data, error } = await sb.rpc("ecole_prendre"); return rep(data, error); }
   if (d.action === "lecon") { const { data, error } = await sb.rpc("ecole_rendre_lecon", { p_id: d.id, p_utile: d.utile === true, p_branches: Array.isArray(d.branches) ? d.branches.map(Number).filter(Number.isInteger) : [], p_titre: String(d.titre ?? ""), p_contenu: String(d.contenu ?? ""), p_questions: Array.isArray(d.questions) ? d.questions : [] }); return rep(data, error); }
   if (d.action === "eleve") { const { data, error } = await sb.rpc("ecole_rendre_eleve", { p_examen: d.examen, p_lecon: d.lecon ?? null, p_note: String(d.note ?? ""), p_reponses: d.reponses && typeof d.reponses === "object" ? d.reponses : {} }); return rep(data, error); }
+  // --- Bibliothécaire : la base donne la recherche de la classe la plus pauvre, puis range plusieurs textes d'un coup ---
+  if (d.action === "a_lire") { const { data, error } = await sb.rpc("ecole_a_lire"); return rep(data, error); }
+  if (d.action === "ranger_lot") { const { data, error } = await sb.rpc("ecole_ranger", { p_source: Number(d.source), p_lus: Math.min(Math.max(Number(d.lus) || 0, 0), 20), p_textes: (Array.isArray(d.textes) ? d.textes : []).slice(0, 40) }); return rep(data, error); }
   // --- Bibliothécaire : choisir les sujets à chercher, branches les plus pauvres en leçons d'abord ---
   if (d.action === "sources") {
     const n = Math.min(Math.max(Number(d.n) || 20, 1), 40);
