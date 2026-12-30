@@ -1,1 +1,64 @@
-{"journaux": [], "totaux": {}}
+{
+ "journaux": [
+  {
+   "id": "journal-2026-12-30-18-soir-en",
+   "type": "journal",
+   "edition": "soir",
+   "langue": "en",
+   "titre": "Evening news, Wednesday 30 December",
+   "lien": "radar-vip.html",
+   "appel": "See these tenders",
+   "legende": "Evening news, Wednesday 30 December. Numbers, countries and one tip.",
+   "hashtags": "#MAKCISSTV #MAKCISS",
+   "produit_id": null,
+   "modele": 12,
+   "video": "tv/journal/journal-2026-12-30-18-soir-en.mp4",
+   "voix": "tv/journal/journal-2026-12-30-18-soir-en.mp4",
+   "image": "tv/journal/journal-2026-12-30-18-soir-en.jpg",
+   "musique": "My Way, AudioWay, freesound.org (CC BY 4.0)",
+   "duree": 26.04,
+   "cree": "2026-12-30T17:43:52Z"
+  },
+  {
+   "id": "journal-2026-12-30-18-soir-es",
+   "type": "journal",
+   "edition": "soir",
+   "langue": "es",
+   "titre": "Las noticias de la noche, miércoles 30 de diciembre",
+   "lien": "radar-vip.html",
+   "appel": "Ver estas compras",
+   "legende": "Las noticias de la noche, miércoles 30 de diciembre. Cifras, países y un consejo.",
+   "hashtags": "#MAKCISSTV #MAKCISS",
+   "produit_id": null,
+   "modele": 12,
+   "video": "tv/journal/journal-2026-12-30-18-soir-es.mp4",
+   "voix": "tv/journal/journal-2026-12-30-18-soir-es.mp4",
+   "image": "tv/journal/journal-2026-12-30-18-soir-es.jpg",
+   "musique": "My Way, AudioWay, freesound.org (CC BY 4.0)",
+   "duree": 28.09,
+   "cree": "2026-12-30T17:43:52Z"
+  },
+  {
+   "id": "journal-2026-12-30-18-soir-fr",
+   "type": "journal",
+   "edition": "soir",
+   "langue": "fr",
+   "titre": "Le journal du soir, mercredi 30 décembre",
+   "lien": "radar-vip.html",
+   "appel": "Voir ces achats",
+   "legende": "Le journal du soir, mercredi 30 décembre. Des nombres, des pays, un conseil.",
+   "hashtags": "#MAKCISSTV #MAKCISS",
+   "produit_id": null,
+   "modele": 12,
+   "video": "tv/journal/journal-2026-12-30-18-soir-fr.mp4",
+   "voix": "tv/journal/journal-2026-12-30-18-soir-fr.mp4",
+   "image": "tv/journal/journal-2026-12-30-18-soir-fr.jpg",
+   "musique": "My Way, AudioWay, freesound.org (CC BY 4.0)",
+   "duree": 23.19,
+   "cree": "2026-12-30T17:43:52Z"
+  }
+ ],
+ "totaux": {
+  "2026-12-30": 3323
+ }
+}
