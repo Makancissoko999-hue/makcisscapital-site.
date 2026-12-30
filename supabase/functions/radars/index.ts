@@ -377,7 +377,7 @@ Deno.serve(async (req) => {
   let ted: Promise<unknown> = Promise.resolve();
   const lancer = ([nom, f]: [string, () => Promise<Agent>]): Promise<Agent> => {
     if (f !== radarEurope && f !== radarFournisseurs) return f();
-    if (age(nom) < 4.5) return Promise.resolve({ nom, statut: "ok", resultat: vieux[nom].resultat, dernier_passage: maintenant() });
+    if (age(nom) < 4.5) return Promise.resolve({ nom, statut: "ok", resultat: /^Error|TED 4/.test(vieux[nom].resultat ?? "") ? `Dernière lecture il y a ${Math.round(age(nom))} h. Prochaine lecture dans quelques heures` : vieux[nom].resultat, dernier_passage: maintenant() });
     const p = ted.then(f).catch((e) => { // une lecture reportée n'est pas une panne tant que la dernière date de moins d'un jour
       if (String(e).includes(ATTENDRE) && age(nom) < 26) return { nom, statut: "ok", resultat: `Le site officiel demande d’attendre. Nouvel essai dans une heure. Dernière lecture il y a ${Math.round(age(nom))} h`, dernier_passage: maintenant() };
       throw e; });
