@@ -1,7 +1,7 @@
 """Les équipes : Éclaireur → Stratège → Atelier → Contrôleur → Clients. Chacun lit le travail du précédent, écrit ce qu'il a vraiment fait, et donne la suite.
 Règle : un fait non lu reste « non lu ». Rien n'est estimé à la place d'une source. Aucun achat, aucun message, aucune mise en vente : cela reste au fondateur.
 essai : python equipes.py --essai   (n'écrit pas dans la base)"""
-import json, os, sys, math, time, urllib.request, urllib.parse, datetime, tempfile, hashlib
+import json, os, sys, math, time, html, urllib.request, urllib.parse, datetime, tempfile, hashlib
 ICI = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, ICI)
 PORTE = "https://enwpmycfpbuavyvihiov.supabase.co/functions/v1/equipes"; ESSAI = "--essai" in sys.argv
 UA = {"User-Agent": "MAKCISS-CAPITAL-equipes/1.0 (https://makcisscapital.com; contact@makcisscapital.com)", "Accept": "application/json"}
@@ -35,8 +35,8 @@ def eclaireur(faits):
         for q in b["extensions"]:
             d = lire("https://api.wordpress.org/plugins/info/1.2/?" + urllib.parse.urlencode({"action": "query_plugins", "request[search]": q, "request[per_page]": 24, "request[fields][sections]": 0})); lus += bool(d)
             for p in (d or {}).get("plugins", []):
-                txt = (p.get("name", "") + " " + p.get("short_description", "")).lower()
-                if any(m in txt for m in b["mots"]): outils[p["slug"]] = dict(nom=p["name"].split(" – ")[0].split(" - ")[0][:60], n=int(p.get("active_installs") or 0), lien="https://wordpress.org/plugins/" + p["slug"] + "/")
+                vrai = html.unescape(p.get("name", "")); txt = vrai.lower() + " " + p["slug"]   # le nom même de l'outil doit parler de ce besoin
+                if any(m in txt for m in b["mots"]): outils[p["slug"]] = dict(nom=vrai.replace(" – ", " - ").replace(": ", " - ").split(" - ")[0][:60], n=int(p.get("active_installs") or 0), lien="https://wordpress.org/plugins/" + p["slug"] + "/")
             time.sleep(.5)
         top = sorted(outils.values(), key=lambda x: -x["n"])[:5]; wiki, tend = {}, []
         for lg, art in b["wiki"].items():
@@ -44,7 +44,7 @@ def eclaireur(faits):
             v = [i["views"] for i in (d or {}).get("items", [])]
             if v: wiki[lg] = round(sum(v[-3:]) / len(v[-3:])); tend.append((sum(v[:3]), sum(v[-3:])))
             time.sleep(.2)
-        a, z = sum(x for x, _ in tend), sum(y for _, y in tend); chez = sum(int((faits.get("idees") or {}).get(m, 0)) for m in b["metiers"]); clients = sum(int((faits.get("commerces") or {}).get(g, 0)) for g in b["genres"])
+        a, z = sum(x for x, _ in tend), sum(y for _, y in tend); chez = sum(int((faits.get("idees") or {}).get(m, 0)) for m in b["metiers"]); clients = sum(int((faits.get("commerces") or {}).get(m, 0)) for m in b["metiers"])
         etudes.append(dict(cle=b["cle"], nom=b["nom"], client=b["client"], outils=top, installations=sum(x["n"] for x in top), wiki=wiki, lectures=sum(wiki.values()), tendance=round((z / a - 1) * 100) if a else None, chez_nous=chez, commerces=clients, gratuit=b.get("gratuit"), repere=b.get("repere"), recette=b.get("recette")))
     if lus < len(B["besoins"]) * 2: raise SystemExit("L’Éclaireur n’a presque rien pu lire : il préfère ne rien dire.")
     mission("marche", "Éclaireur de marché", "Stratège des produits", f"{len(etudes)} besoins étudiés", "Savoir ce que les gens cherchent avant de fabriquer.", "faite", f"{lus} lectures réussies : outils utilisés dans le monde, encyclopédie en 3 langues, nos visiteurs", [dict(nom="Outils WordPress", lien="https://wordpress.org/plugins/"), dict(nom="Lectures Wikipédia", lien="https://pageviews.wmcloud.org/")])
@@ -52,9 +52,8 @@ def eclaireur(faits):
 
 # 2. Le Stratège : une note expliquée, un seul produit à la fois, et le bon endroit pour le vendre.
 def stratege(etudes, faits):
-    faits_ = faits.get("produits") or {}
     for e in etudes:
-        n = e["installations"]; e["points"] = dict(usage=round(min(35, 7 * max(0, math.log10(n + 1) - 1.5))), interet=round(min(25, 7 * max(0, math.log10(e["lectures"] + 1) - 1))), chez_nous=min(20, e["chez_nous"]), clients=min(20, round(e["commerces"] / 15))); e["note"] = sum(e["points"].values())
+        n = e["installations"]; e["points"] = dict(usage=round(min(35, 7 * max(0, math.log10(n + 1) - 1.5))), interet=round(min(15, 5 * max(0, math.log10(e["lectures"] + 1) - 1))), chez_nous=min(25, e["chez_nous"]), clients=min(25, round(e["commerces"] / 16))); e["note"] = sum(e["points"].values())
         e["decision"] = "Atelier" if e["recette"] else "À apprendre"
     etudes.sort(key=lambda e: -e["note"]); faisables = [e for e in etudes if e["recette"]]; choix = faisables[0] if faisables else None; premier = etudes[0]
     if choix:
@@ -96,11 +95,11 @@ def clients(faits):
     return lieux
 
 if __name__ == "__main__":
-    faits = {} if ESSAI else base({"action": "faits"})
+    faits = json.loads(os.environ.get("FAITS") or "{}") if ESSAI else base({"action": "faits"})
     if faits.get("arret"): print("Arrêt d’urgence : rien n’est fait."); sys.exit(0)
     etudes = eclaireur(faits); choix = stratege(etudes, faits); produit = atelier(choix, faits) if choix else None; lieux = clients(faits)
     print(json.dumps([dict(nom=e["nom"], note=e["note"], points=e["points"], outils=e["installations"], lectures=e["lectures"], tendance=e["tendance"], top=[x["nom"] for x in e["outils"][:3]]) for e in etudes], ensure_ascii=False, indent=1))
-    if ESSAI: sys.exit(0)
+    if ESSAI: print("BILAN" + json.dumps(dict(missions=MISSIONS, etudes=etudes, produit={k: v for k, v in (produit or {}).items() if k != "dossier"}, lieux=lieux), ensure_ascii=False)); sys.exit(0)
     if produit:
         dossier = produit.pop("dossier"); depots = base({"action": "deposer", "cle": produit["cle"], "empreinte": produit["empreinte"], "noms": [f["nom"] for f in produit["fichiers"]]})["depots"]
         for f in produit["fichiers"]:

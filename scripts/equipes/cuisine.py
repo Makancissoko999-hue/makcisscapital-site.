@@ -245,7 +245,7 @@ def fabriquer(lg, rempli, chemin):
     for z_, k in zip(lc.series, (NUIT, SAFRAN)): z_.graphicalProperties.line.solidFill = k; z_.graphicalProperties.line.width = 28000; z_.smooth = False
     sem.add_chart(lc, "K5")
     # Tableau de bord ; colonnes N à Q : rangs, cachées
-    tete(tab, F[1], t["tab_aide"], 6); largeurs(tab, [38, 20, 18, 18, 20, 20]); K = t["tab"]; M, Fv = C("M"), C("F")
+    tete(tab, F[1], t["tab_aide"], 6); largeurs(tab, [38, 20, 18, 20, 22, 18]); K = t["tab"]; M, Fv = C("M"), C("F")
     vals = [(f'=COUNTIF({C("A")},"?*")', "0"), (f'=IF(SUMPRODUCT(N(+SUM({M})))=0,"",SUMPRODUCT(({C("G")}<>"")*1,{Fv},N("x")+1*({C("A")}<>"")))', "0.0%")]
     for i in range(NP):
         r, p = D0 + i, D0 + i; m = q(4)
@@ -264,8 +264,8 @@ def fabriquer(lg, rempli, chemin):
         for c, (k, f) in enumerate((("A", None), ("J", "0.0%"), ("D", eur), ("K", eur))): case(tab, r, c + 1, f'=IF({a},"",INDEX({C(k)},{ligne}))', f, gras=c in (0, 3))
         case(tab, r, 5, f'=IF({a},"",LARGE($P${D0}:$P${FP},{i+1}))', ent, gras=True)
         r = 18 + i; a = f"LARGE($Q${D0}:$Q${FP},{i+1})<=0"; case(tab, r, 1, f'=IF({a},"",INDEX({C("A")},MATCH(LARGE($Q${D0}:$Q${FP},{i+1}),$Q${D0}:$Q${FP},0)))', gras=True); case(tab, r, 2, f'=IF({a},"",LARGE($Q${D0}:$Q${FP},{i+1}))', ent, gras=True)
-    bc = BarChart(); bc.type = "bar"; bc.title = t["tab_g"]; bc.height, bc.width = 7.5, 19; bc.add_data(Reference(tab, min_col=2, min_row=18, max_row=22)); bc.set_categories(Reference(tab, min_col=1, min_row=18, max_row=22)); bc.legend = None; bc.gapWidth = 45; bc.y_axis.delete = bc.x_axis.delete = False; bc.x_axis.scaling.orientation = "maxMin"; bc.y_axis.number_format = ent; bc.series[0].graphicalProperties.solidFill = NUIT; bc.y_axis.majorGridlines = None
-    tab.add_chart(bc, "C16")
+    bc = BarChart(); bc.type = "bar"; bc.title = t["tab_g"]; bc.height, bc.width = 7, 14.2; bc.add_data(Reference(tab, min_col=2, min_row=18, max_row=22)); bc.set_categories(Reference(tab, min_col=1, min_row=18, max_row=22)); bc.legend = None; bc.gapWidth = 45; bc.y_axis.delete = True; bc.x_axis.delete = False; bc.x_axis.scaling.orientation = "maxMin"; bc.y_axis.number_format = ent; bc.series[0].graphicalProperties.solidFill = NUIT; bc.y_axis.majorGridlines = None
+    tab.add_chart(bc, "C16"); tab.page_setup.fitToHeight = 1
     for s, f in ((ing, "B6"), (rec, "A6"), (car, "B6"), (dec, "B6"), (alr, "B6"), (sem, "B6")): s.freeze_panes = f; s.print_title_rows = "5:5"
     for s, h0, r0 in [(x, 5, 6) for x in S[2:]] + [(sim, s0 - 1, s0), (tab, 9, 10), (tab, 17, 18)]:   # titres alignés comme leurs chiffres
         for c in range(2, 14):
