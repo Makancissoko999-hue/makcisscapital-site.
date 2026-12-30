@@ -154,7 +154,9 @@ def presenter(so, cle, nom, metier):
             if k == "pc" and g.locator("[data-tout]").count(): g.click("[data-tout]"); g.wait_for_timeout(1800)
             if g.evaluate("document.documentElement.scrollWidth") > w: fautes.append("la page déborde : " + k)
             if g.evaluate("[...document.images].some(i=>i.complete&&!i.naturalWidth)"): fautes.append("image cassée")
-            V[k] = Image.open(io.BytesIO(g.screenshot())).convert("RGB"); g.fill("[name=nom]", "Ana"); g.locator("form button, button[form]").last.click()
+            V[k] = Image.open(io.BytesIO(g.screenshot())).convert("RGB"); [b.click() for b in g.locator("[data-plus]").all()[:2]]
+            if g.locator("[data-plus]").count() and "2 " not in g.locator("[data-total]").inner_text(): fautes.append("le total ne se calcule pas")
+            g.fill("[name=nom]", "Ana"); g.locator("form button, button[form]").last.click()
             if not g.locator("[data-reponse]").is_visible(): fautes.append("le formulaire ne répond pas")
         n.close()
     if fautes: raise SystemExit("REFUSÉ : " + ", ".join(sorted(set(fautes))))
