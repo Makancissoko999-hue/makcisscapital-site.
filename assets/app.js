@@ -458,6 +458,7 @@ function afficher() {
   if (ancre.startsWith('inscription')) { ancre = maison; history.replaceState(null, '', '#' + maison); }
   const [vue, id] = (ancre || maison).split('/');
   if (vue === 'exemple') return vueExemple(id);
+  if (vue === 'ma-boutique') { location.replace('ma-boutique.html' + (/^\d+$/.test(id || '') ? '#' + id : '')); return; }
   if (vue === 'mon-site') { location.replace('mon-site.html' + (/^\d+$/.test(id || '') ? '#' + id : '')); return; }
   if ((PAS_ICI[espace()] || []).includes(vue)) { history.replaceState(null, '', '#' + maison); return afficher(); }
   if (moi.role !== 'fondateur' && moi.statut !== 'actif' && !['profil', 'notifications'].includes(vue) && !(moi.statut === 'a_verifier' && ['outils', 'clients', 'catalogue', 'offre', 'produit', 'tv', 'vendeur'].includes(vue))) return vueVerification();

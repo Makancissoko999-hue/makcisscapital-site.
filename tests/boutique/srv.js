@@ -1,0 +1,4 @@
+const K=JSON.parse(require('fs').readFileSync('/tmp/leger/data/boutiques-exemples.json')).fruteria;process.chdir('/tmp/leger');K.nom='Frutería <b>"Ana"</b> $& x';
+global.fetch=async(u)=>({ok:true,json:async()=>u.includes('publiques')?[{slug:'a-b',le:'2026-12-30T1'}]:{ouvert:!global.f,essai:false,K}});
+const h=require('/tmp/leger/api/boutique.js');const go=async(u)=>{let o={setHeader(){},end(b){this.b=b}};await h({url:u},o);return o};
+(async()=>{let r=await go('/b/x?nom=fruteria&l=es');console.log(r.statusCode,r.b.includes('<b>"'),r.b.length,r.b.match(/<title>.*?<\/title>/)[0],r.b.match(/description" content="[^"]*/)[0]);JSON.parse(r.b.match(/ld\+json">(.*?)<\/script>/)[1]);console.log((await go('/?plan=1')).b.split('\n')[2]);global.f=1;console.log((await go('/?nom=zz')).statusCode,(await go('/?nom=../x')).statusCode)})()
