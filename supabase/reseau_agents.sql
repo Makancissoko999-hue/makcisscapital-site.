@@ -1,3 +1,4 @@
 -- Appliqué le 30/12/2026 (migrations reseau_agents_complet, diagnostic_ferme_quand_repare, alertes_echecs_de_suite).
 -- reseau_echanges(depuis) réunit tous les vrais échanges entre agents (chaine_journal, equipe_messages, equipe_taches, reparations, alertes, radar_envois) : le Centre de commande les dessine.
 -- relais_du_jour(de, vers, fait) : écrit au moment où un agent utilise le travail d'un autre, une fois par jour au plus par couple.
+-- 30/12/2026 (migration equipe_sans_arret) : equipe_tourner reprend deux dossiers « sans vendeur » par minute, chacun une fois par jour au plus.
