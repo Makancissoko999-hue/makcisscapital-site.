@@ -6,14 +6,15 @@ from playwright.sync_api import sync_playwright
 R = Path(__file__).resolve().parents[2]; sys.path[:0] = [str(Path(__file__).resolve().parent), str(R / "scripts/video_pro/auto")]
 from teintes import teintes
 from PIL import Image, ImageOps
-F = 30; NOMS = {"fr": ["Affiche A4", "Publication", "Story", "Liste de prix", "Carte cadeau", "Carte de visite", "Vidéo"], "es": ["Cartel A4", "Publicación", "Story", "Lista de precios", "Tarjeta regalo", "Tarjeta de visita", "Vídeo"], "en": ["A4 poster", "Post", "Story", "Price list", "Gift card", "Business card", "Video"]}
+F = 30; NOMS = {"fr": ["Affiche A4", "Publication", "Story", "Liste de prix", "Carte cadeau", "Carte de visite", "Vidéo", "Vidéo pour Instagram et Facebook", "Vidéo écran large", "Vidéo sans la voix", "Image de couverture"], "es": ["Cartel A4", "Publicación", "Story", "Lista de precios", "Tarjeta regalo", "Tarjeta de visita", "Vídeo", "Vídeo para Instagram y Facebook", "Vídeo pantalla ancha", "Vídeo sin la voz", "Imagen de portada"], "en": ["A4 poster", "Post", "Story", "Price list", "Gift card", "Business card", "Video", "Video for Instagram and Facebook", "Widescreen video", "Video without the voice", "Cover image"]}
 LANGUES = {"fr": "français", "es": "español", "en": "English"}; IA = {"fr": "Voix créée par IA", "es": "Voz creada con IA", "en": "AI-made voice"}; MUS = {"fr": "Musique", "es": "Música", "en": "Music"}
 # format : (largeur CSS, hauteur CSS, échelle, taille du fichier)
-TAILLE = {"a4": (827, 1170, 3, (2480, 3508)), "affiche": (540, 675, 2, (1080, 1350)), "video": (540, 960, 2, (1080, 1920)), "carte": (510, 330, 3, (1530, 990))}
+TAILLE = {"a4": (827, 1170, 3, (2480, 3508)), "affiche": (540, 675, 2, (1080, 1350)), "video": (540, 960, 2, (1080, 1920)), "carte": (510, 330, 3, (1530, 990)), "ecran": (960, 540, 2, (1920, 1080))}
 
 
-def trouver(cle):
-    for m in json.loads((R / "data/modeles.json").read_text("utf8"))["metiers"]:
+def trouver(cle, dos=None):
+    vu = dos and dos / "modeles.json"   # la version que le client a vue le jour de sa commande
+    for m in json.loads((vu if vu and vu.exists() else R / "data/modeles.json").read_text("utf8"))["metiers"]:
         for i in m["idees"]:
             if i["cle"] == cle: return m, i
     print("REFUSÉE : idée inconnue"); sys.exit(2)
@@ -44,11 +45,11 @@ def donnees(c, m, i, g, photos):
 
 
 def main(dos):
-    c = json.loads((dos / "commande.json").read_text("utf8")); m, i = trouver(c["idee"]); niv = c.get("niveau") or "simple"; aff = c["offre"] == "affiche"; P = []
+    c = json.loads((dos / "commande.json").read_text("utf8")); m, i = trouver(c["idee"], dos); niv = c.get("niveau") or "simple"; aff = c["offre"] == "affiche"; P = []
     for n, f in enumerate(c.get("photos") or []):
         im = ImageOps.exif_transpose(Image.open(dos / f)).convert("RGB"); im.thumbnail((3200, 3200)); im.save(dos / f"photo-{n}.jpg", quality=93); P.append(dict(photo=f"__client/photo-{n}.jpg", x=50, y=50, teintes=teintes(im)))
     if not aff and not os.environ.get("MUSIQUE") and not os.environ.get("SANS_MUSIQUE"): print("REFUSÉE : musique absente"); return 4
-    Porte.dos = dos; sv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Porte, directory=str(R))); threading.Thread(target=sv.serve_forever, daemon=True).start(); u = f"http://127.0.0.1:{sv.server_port}/"; sorties, faute = [], []
+    MUSIQUE = os.environ.get("MUSIQUE"); Porte.dos = dos; sv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Porte, directory=str(R))); threading.Thread(target=sv.serve_forever, daemon=True).start(); u = f"http://127.0.0.1:{sv.server_port}/"; sorties, faute = [], []
     langues = [c["langue"]] + ([g for g in ("fr", "es", "en") if g != c["langue"]] if niv == "max" else []); N0 = NOMS[c["langue"]]
     with sync_playwright() as p:
         b = p.chromium.launch()
@@ -65,18 +66,31 @@ def main(dos):
                     g = page(d, js, fmt); im = ImageOps.fit(Image.open(io.BytesIO(g.screenshot())).convert("RGB"), TAILLE[fmt][3], Image.LANCZOS); f = f"{len(sorties) + 1}.jpg.fini"; im.save(dos / f, "JPEG", quality=94, dpi=(300, 300), subsampling=0); g.close(); sorties.append(dict(fichier=f, nom=N0[k] + suf))
                 continue
             import fabriquer as fb
-            credit = os.environ.get("CREDIT", ""); d["credit"] = (f"{MUS[lg]} : {credit}. " if credit else "") + IA[lg]; g = page(d, f"MakModeles.creer(d,'video','{niv}')", "video"); D = g.evaluate("R.duree"); S = g.evaluate("R.scenes||null"); de = {"fr": "à partir de", "es": "desde", "en": "from"}[lg]; pr = f"{d['service']}" + (f", {de} {d['prix']}" if re.match(r"\s*\d", d["prix"] or "") else "")
+            import numpy as np
+            credit = os.environ.get("CREDIT", ""); d["credit"] = (f"{MUS[lg]} : {credit}. " if credit else "") + IA[lg]
+            if niv != "simple" and MUSIQUE:   # les coupes tombent sur les temps de la musique
+                import rythme; d["tempo"] = rythme.preparer(MUSIQUE, dos / "musique-prete.wav", 38); os.environ["MUSIQUE"] = str(dos / "musique-prete.wav")
+            g = page(d, f"MakModeles.creer(d,'video','{niv}')", "video"); D = g.evaluate("R.duree"); S = g.evaluate("R.scenes||null"); de = {"fr": "à partir de", "es": "desde", "en": "from"}[lg]; pr = f"{d['service']}" + (f", {de} {d['prix']}" if re.match(r"\s*\d", d["prix"] or "") else "")
             if S:
-                dits = [x["dit"] for x in S]; dits[-1] = d["nom"]; dits = [re.sub(r"[?!.]?$", lambda z: z[0] or ".", x, count=1) for x in dits]; k = next((n for n, x in enumerate(S) if n and x["dit"] == S[-3 if niv == "max" else -2]["dit"]), 1); dits[k] = pr + "."; T = [x["t"] + (.7 if not n else .45) for n, x in enumerate(S)]
+                P_ = [x for x in S if x["dit"]]; dits = [x["dit"] for x in P_]; dits[-1] = d["nom"]; dits = [re.sub(r"[?!.]?$", lambda z: z[0] or ".", x, count=1) for x in dits]; k = next((n for n, x in enumerate(P_) if n and x["dit"] == g.evaluate("l=>MakModeles.MOTS[l].prix", lg)), len(dits) - 2); dits[k] = pr + "."; T = [x["t"] + (.5 if x is S[0] else .4) for x in P_]
             else: dits = [d["accroche"] + ("" if d["accroche"][-1] in "?!." else "."), pr + ".", d["nom"] + "."]; T = [.7, 0, 0]
             V = fb.voix(dits, lg); L = [len(a) / fb.SR for a in V]
             if not S: T[1] = max(T[0] + L[0] + .5, 3.4); T[2] = min(max(T[1] + L[1] + .4, 11.8), D - .3 - L[2])
             for n in range(1, len(T)): T[n] = max(T[n], T[n - 1] + L[n - 1] + .12)
             assert T[-1] + L[-1] <= D - .1, "la voix dépasse"
-            fb.bande(V, [(t, t + x) for t, x in zip(T, L)], D, dos); f = f"{len(sorties) + 1}.mp4"
-            q = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "image2pipe", "-framerate", str(F), "-c:v", "mjpeg", "-i", "-", "-i", str(dos / "son.wav"), "-map", "0:v", "-map", "1:a", "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-t", f"{D:.3f}", "-movflags", "+faststart", str(dos / f)], stdin=subprocess.PIPE)
-            for n in range(round(F * D)): g.evaluate("t=>R.aller(t)", n / F); q.stdin.write(g.screenshot(type="jpeg", quality=93))
-            q.stdin.close(); assert q.wait() == 0; g.close(); x, rate = fb.controler(dos / f); faute += [r for r in rate if r != "15 à 20 secondes" and not (r == "silence")]; sorties.append(dict(fichier=f, nom=N0[6] + suf)); print(f"{lg} {x:.1f} s", rate or "")
+            coups = [x["t"] for x in S[1:]] if S else None; fb.bande(V, [(t, t + x) for t, x in zip(T, L)], D, dos, coups)
+            def filmer(g, fmt, nom):
+                f = f"{len(sorties) + 1}.mp4"
+                q = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "image2pipe", "-framerate", str(F), "-c:v", "mjpeg", "-i", "-", "-i", str(dos / "son.wav"), "-map", "0:v", "-map", "1:a", "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-maxrate", "11M", "-bufsize", "22M", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-t", f"{D:.3f}", "-movflags", "+faststart", str(dos / f)], stdin=subprocess.PIPE)
+                for n in range(round(F * D)): g.evaluate("t=>R.aller(t)", n / F); q.stdin.write(g.screenshot(type="jpeg", quality=93))
+                q.stdin.close(); assert q.wait() == 0; g.close(); fb.W, fb.H = TAILLE[fmt][3]; x, rate = fb.controler(dos / f); rate = [r for r in rate if r not in ("15 à 20 secondes", "silence")]; faute.extend(rate); sorties.append(dict(fichier=f, nom=N0[nom] + suf)); print(f"{lg} {fmt} {x:.1f} s", rate or "", flush=True); return f
+            g.evaluate("R.aller(R.couv)"); couverture = g.screenshot(type="jpeg", quality=95); f1 = filmer(g, "video", 6)
+            if lg == langues[0] and niv != "simple":
+                filmer(page(d, f"MakModeles.creer(Object.assign(d,{{film:'affiche'}}),'video','{niv}')", "affiche"), "affiche", 7)
+                if niv == "max": filmer(page(d, "MakModeles.ecran(d,'max')", "ecran"), "ecran", 8)
+                fb.bande([np.zeros(200)], [(0, .01)], D, dos, coups); f = f"{len(sorties) + 1}.mp4"
+                subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(dos / f1), "-i", str(dos / "son.wav"), "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-t", f"{D:.3f}", "-movflags", "+faststart", str(dos / f)], check=True, timeout=120); sorties.append(dict(fichier=f, nom=N0[9] + suf))
+            f = f"{len(sorties) + 1}.jpg.fini"; (dos / f).write_bytes(couverture); sorties.append(dict(fichier=f, nom=N0[10] + suf))
     for x in sorties:
         if x["fichier"].endswith(".fini"): (dos / x["fichier"]).rename(dos / x["fichier"].replace(".jpg.fini", "-fini.jpg")); x["fichier"] = x["fichier"].replace(".jpg.fini", "-fini.jpg")
     (dos / "livraison.json").write_text(json.dumps(sorties, ensure_ascii=False), "utf8"); print(("À REVOIR : " + ", ".join(sorted(set(faute)))) if faute else "BON", len(sorties), "fichier(s)"); return 3 if faute else 0

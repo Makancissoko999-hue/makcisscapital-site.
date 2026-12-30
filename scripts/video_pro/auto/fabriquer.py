@@ -64,11 +64,11 @@ def temps(sons):
     return D, round(max(t - trou + 1.6, 15.2), 2)
 
 
-def bande(sons, D, T, dos):
+def bande(sons, D, T, dos, coups=None):
     n = int(T * SR); v = np.zeros(n); r = np.random.default_rng(5)
     for a, (t, _) in zip(sons, D): i = int(t * SR); m = min(len(a), n - i); v[i:i + m] += a[:m]
     s = np.zeros(n)
-    for t, _ in D[1:]:                                   # un impact grave et court à chaque changement d'image
+    for t in (coups if coups is not None else [x for x, _ in D[1:]]):                                   # un impact grave et court à chaque changement d'image
         u = np.arange(int(.7 * SR)) / SR; b = np.tanh(np.sin(2 * np.pi * (48 * u + 55 * (1 - np.exp(-u * 28)) / 28)) * np.exp(-u * 5) * 1.6); i = int((t - .12) * SR); m = min(len(b), n - i); s[i:i + m] += b[:m] * .3
     sf.write(dos / "voix.wav", v * .8, SR); sf.write(dos / "effets.wav", s, SR); mus = os.environ.get("MUSIQUE")
     chaine = "[0:a]highpass=f=70,equalizer=f=350:t=q:w=1.2:g=-2,equalizer=f=3600:t=q:w=1:g=2,acompressor=threshold=-20dB:ratio=3:attack=6:release=90:makeup=3,asplit[v1][v2];"
