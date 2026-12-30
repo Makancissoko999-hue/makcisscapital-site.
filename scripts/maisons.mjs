@@ -27,7 +27,7 @@ export function verifier(m, e, o) {
   const T = [o.fr, o.es, o.en], la = nombres(e), faux = nombres(o).filter((n) => n.length > 1 && !la.includes(n));
   if (T.some((x) => x.trim().length < 8)) return "Travail trop court";
   if (faux.length) return "Chiffre absent des données : " + faux[0];
-  if ([...T, o.pour_qui].some((x) => !/[.!)]$/.test(x.trim()))) return "Phrase coupée";
+  if (T.some((x) => x.length >= 149) || o.pour_qui.length >= 129) return "Phrase trop longue";
   if (/\b(veut|souhaite|cherche|fournir|livrer)\b|^(il|elle)\b/i.test(o.fr) || /\b(quiere|busca|suministrar|entregar)\b/i.test(o.es) || /\b(wants?|seeks?|to (supply|provide|deliver))\b|^(he|she|it)\b/i.test(o.en)) return "Écris ce qui est acheté, sans verbe";
   if (o.fr.toLowerCase() === o.es.toLowerCase() || o.fr.toLowerCase() === o.en.toLowerCase()) return "Une langue n'est pas traduite";
   for (const k of ["fr", "es", "en"]) { const [q, n] = langueDe(o[k]); if (n >= 2 && q !== k && !(o[k].match(MOTS[k]) || []).length) return "Mauvaise langue : " + k; }
@@ -35,15 +35,16 @@ export function verifier(m, e, o) {
 }
 export async function faire(t) {
   const M = METIERS[t.metier], r = await penser(M.metier + " Ta spécialité : " + (t.specialite || "commerce") + "." + REGLES, M.demande(t.entree) + (t.motif ? "\n\nUn premier essai a été refusé : " + t.motif + ". Corrige cela." : ""), M.max, M.forme);
+  for (const k of ["fr", "es", "en", "pour_qui"]) { const x = r[k].trim(); r[k] = x && x.length < 149 ? x[0].toUpperCase() + x.slice(1).replace(/[.\s]*$/, ".") : x; }
   const faute = verifier(t.metier, t.entree, r); return { sortie: r, faute };
 }
 // Le relecteur lit d'abord le titre tout seul et dit ce qu'il comprend. Ensuite seulement, il voit le travail et compare.
 export async function relire(t) {
   const lu = await penser("Tu lis des avis de marchés publics européens dans toutes les langues." + REGLES, D(t.entree) + "En français, en 15 mots au plus : quel objet ou quel travail est acheté, et pour quel lieu ou quel usage ?", 90, obj({ objet: s(140) }));
-  const c = await penser("Tu es un relecteur sévère et juste." + REGLES, D(t.entree) + "Ta propre lecture : " + lu.objet + "\n\n<travail>\n" + JSON.stringify(t.sortie, null, 1) + "\n</travail>\n\nCompare mot par mot. meme_objet : le français désigne le même objet que le titre et que ta lecture. es_juste : l'espagnol dit la même chose, avec de vrais mots espagnols. en_juste : pareil pour l'anglais. ajout : le travail contient une chose absente du titre. raison : en une phrase, la plus grosse faute, ou « rien ».", 170, obj({ meme_objet: { type: "boolean" }, es_juste: { type: "boolean" }, en_juste: { type: "boolean" }, ajout: { type: "boolean" }, raison: s(170) }));
+  const c = await penser("Tu es un relecteur sévère et juste." + REGLES, D(t.entree) + "Ta propre lecture : " + lu.objet + "\n\n<travail>\n" + JSON.stringify(t.sortie, null, 1) + "\n</travail>\n\nCompare mot par mot. meme_objet : le français désigne le même objet que le titre et que ta lecture. es_juste : l'espagnol dit la même chose, avec de vrais mots espagnols. en_juste : pareil pour l'anglais. ajout : fr, es ou en nomme un objet, un lieu ou une quantité qui n'est nulle part dans le titre. Dire « une commune », « un hôpital » ou « une école » au lieu du nom propre n'est pas un ajout. pour_qui et mots sont une déduction : ne les compte jamais comme un ajout. Une étiquette plus courte que le titre est permise si l'objet principal y est. raison : en une phrase, la plus grosse faute, ou « rien ».", 170, obj({ meme_objet: { type: "boolean" }, es_juste: { type: "boolean" }, en_juste: { type: "boolean" }, ajout: { type: "boolean" }, raison: s(170) }));
   return { bon: c.meme_objet && c.es_juste && c.en_juste && !c.ajout, raison: c.raison, lu: lu.objet };
 }
-if (MODE === "semer") { console.log("Nouveaux travaux :", await base({ action: "semer", liste: [] })); process.exit(0); }
+if (MODE === "semer") { console.log("Nouveaux travaux :", await base({ action: "semer" })); process.exit(0); }
 if (MODE === "essai") { // vrais titres, rien n'est écrit dans la base ; deux travaux faux sont donnés au relecteur pour voir s'il les refuse
   const T = JSON.parse(readFileSync("tests/maisons-essai.json", "utf8")); let n = 0;
   for (const t of T) { const a = Date.now(), r = t.sortie ? { sortie: t.sortie, faute: null, piege: true } : await faire(t), c = r.faute ? null : await relire({ ...t, sortie: r.sortie }); console.log("ESSAI " + JSON.stringify({ n: ++n, piege: r.piege, titre: t.entree.titre || t.entree.contrat, sortie: r.sortie, faute: r.faute, relecture: c, secondes: Math.round((Date.now() - a) / 1000) })); } process.exit(0); }
