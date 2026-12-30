@@ -48,11 +48,11 @@ jobs:
         env: {PYTHONUNBUFFERED: "1", MINUTES: "${{ inputs.minutes || '200' }}"}
         run: |
           python scripts/modeles/penseur.py "$MINUTES" || { tail -20 /tmp/ia.log; exit 1; }
-          F=$(cat "$RUNNER_TEMP/faites.txt"); if [ -n "$F" ]; then python -m http.server 8098 > /dev/null 2>&1 & sleep 1; python scripts/modeles/vignettes.py $F || true; fi
+          F=$(cat "$RUNNER_TEMP/faites.txt"); if [ -n "$F" ]; then python -m http.server 8098 > /dev/null 2>&1 & sleep 1; python scripts/modeles/styliste.py || true; V=$(echo $F $(cat "$RUNNER_TEMP/stylees.txt") | tr ' ' '\n' | sort -u); python scripts/modeles/vignettes.py $V || true; python scripts/modeles/social.py $F || true; fi
       - name: Ranger
         run: |
           git config user.name "Agent Penseur"; git config user.email "agents@makcisscapital.com"
-          git add data/modeles.json data/modeles-photos.json modeles scripts/modeles/journal.json; git diff --cached --quiet && exit 0
+          git add data/modeles.json data/modeles-photos.json data/social.json modeles scripts/modeles/journal.json; git diff --cached --quiet && exit 0
           git commit -qm "Créations : $(wc -w < "$RUNNER_TEMP/faites.txt") nouvelle(s) idée(s)"
           if [ "$GITHUB_REF" != "refs/heads/main" ]; then git push -f origin HEAD:refs/heads/claude/essai-penseur; exit 0; fi
           for i in 1 2 3 4 5; do git pull -q --rebase origin main && git push -q origin HEAD:main && exit 0; sleep $((i * 7)); done; exit 1

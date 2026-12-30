@@ -28,9 +28,10 @@ class Porte(http.server.SimpleHTTPRequestHandler):
 def donnees(c, m, i, g, photos):
     """La même construction que donnees() et lister() dans assets/creations.js."""
     f = lambda x: dict(photo=x["photo"]["f"], x=x["photo"]["x"], y=x["photo"]["y"], teintes=x["teintes"], accroche=x["t"][g][0], service=x["t"][g][1], prix=x["prix"]); vu, L = set(), []
-    for x in [i] + [y for y in m["idees"] if y is not i]:
+    k0 = m["idees"].index(i)
+    for x in [i] + m["idees"][k0 + 1:] + m["idees"][:k0]:   # comme apres() dans assets/creations.js
         if x["t"][g][1] not in vu: vu.add(x["t"][g][1]); L.append(f(x))
-    t = (c.get("textes") or {}).get(g) or {}; d = dict(f(i), angle=i["angle"], metier=m["cle"], metierNom=m["noms"][g], voix=m.get("voix"), langue=g, nom=c["commerce"], tel=c["appel"], format="a4", prix=c.get("prix") or "")
+    t = (c.get("textes") or {}).get(g) or {}; d = dict(f(i), angle=i["angle"], st=i.get("st"), metier=m["cle"], metierNom=m["noms"][g], voix=m.get("voix"), langue=g, nom=c["commerce"], tel=c["appel"], format="a4", prix=c.get("prix") or "")
     if g == c["langue"]: d.update(accroche=c["atout1"], service=c["nom"])
     else: d.update(accroche=t.get("accroche") or d["accroche"], service=t.get("service") or d["service"])
     lignes = [x.strip() for x in (t.get("liste") or "").split("\n") if x.strip()][:7]
@@ -57,9 +58,9 @@ def main(dos):
         for lg in langues:
             d = donnees(c, m, i, lg, P); suf = f" · {LANGUES[lg]}" if len(langues) > 1 else ""
             if aff:
-                pro = "Object.assign({},d,{angle:MakModeles.PRO[MakModeles.ANGLES.indexOf(d.angle)]"
+                pro = "Object.assign({},d,{angle:MakModeles.proDe(d)"
                 pieces = {"simple": [(0, "MakModeles.dessiner(d)", "a4")], "pro": [(k, f"MakModeles.dessiner({pro},format:'{f}'}}))", f) for k, f in ((0, "a4"), (1, "affiche"), (2, "video"))],
-                    "max": [(k, f"MakModeles.dessiner(Object.assign({{}},d,{{angle:MakModeles.PIECES[{n}][0]||({n}?d.angle:(MakModeles.PRO[MakModeles.ANGLES.indexOf(d.angle)]==='tarifs'?'magazine':MakModeles.PRO[MakModeles.ANGLES.indexOf(d.angle)])),format:'{f}'}}))", f) for n, (k, f) in enumerate(((0, "a4"), (2, "video"), (3, "a4"), (4, "carte"), (5, "carte")))]}[niv]
+                    "max": [(k, f"MakModeles.dessiner(Object.assign({{}},d,{{angle:MakModeles.pieceDe(d,{n}),format:'{f}'}}))", f) for n, (k, f) in enumerate(((0, "a4"), (2, "video"), (3, "a4"), (4, "carte"), (5, "carte")))]}[niv]
                 for k, js, fmt in pieces:
                     g = page(d, js, fmt); im = ImageOps.fit(Image.open(io.BytesIO(g.screenshot())).convert("RGB"), TAILLE[fmt][3], Image.LANCZOS); f = f"{len(sorties) + 1}.jpg.fini"; im.save(dos / f, "JPEG", quality=94, dpi=(300, 300), subsampling=0); g.close(); sorties.append(dict(fichier=f, nom=N0[k] + suf))
                 continue

@@ -1,0 +1,47 @@
+name: Agent Publicitaire (nos créations, trois langues)
+
+# Deux fois par jour, il fait un film pour nos affiches, nos sites ou nos vidéos : jamais le même métier ni la même phrase de suite. L'Agent Atelier le publie partout. Rien à faire.
+on:
+  schedule:
+    - cron: "43 4,13 * * *"
+  workflow_dispatch:
+    inputs: {jour: {description: "Numéro du film (vide : il choisit)", default: ""}}
+permissions: {contents: write}
+concurrency: {group: publicite, cancel-in-progress: false}
+jobs:
+  film:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy: {fail-fast: false, matrix: {langue: [fr, es, en]}}
+    env: {VOIX_DIR: voix-modele, LG: "${{ matrix.langue }}"}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - uses: actions/cache@v4
+        id: voix
+        with: {path: voix-modele, key: kokoro-v1-int8}
+      - run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
+          pip install -q pillow numpy soundfile opencv-python-headless fonttools brotli kokoro-onnx==0.6.1 playwright && python -m playwright install --with-deps chromium > /dev/null
+          [ "${{ steps.voix.outputs.cache-hit }}" = "true" ] || { mkdir -p voix-modele; for f in kokoro-v1.0.int8.onnx voices-v1.0.bin; do curl -fsSL --retry 4 -o voix-modele/$f https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/$f; done; }
+      - name: Fabriquer et contrôler
+        env: {JOUR: "${{ inputs.jour }}"}
+        run: |
+          H=$(TZ=Europe/Madrid date +%H); S=$([ "$H" -lt 12 ] && echo 0 || echo 1); N=${JOUR:-$(( $(date +%s) / 86400 * 2 + S ))}
+          K=$(case $LG in fr) echo 1;; es) echo 2;; en) echo 3;; esac); CLE=$(TZ=Europe/Madrid date +%F)-$((2 + S))$K; echo "CLE=$CLE" >> "$GITHUB_ENV"
+          # Une vraie musique, différente à chaque film ; si elle ne répond pas, la suivante
+          python - "$N" > /tmp/m.txt <<'P'
+          import re, sys
+          L = re.search(r"const BEATS = (\[.*?\]\]);", open("scripts/atelier_clients.mjs", encoding="utf8").read(), re.S)[1]; base = "https://incompetech.com/music/royalty-free/mp3-royaltyfree/"
+          B = re.findall(r'\["([^"]+)",\s*(L \+ )?"([^"]+)",\s*"([^"]+)"\]', L); n = int(sys.argv[1]) % len(B)
+          for t, l, u, lic in B[n:] + B[:n]: print(f"{(base if l else '') + u}\t{t} ({lic})")
+          P
+          while IFS=$'\t' read -r U C; do curl -fsSL --retry 2 -A "MakcissCapital/1.0 (https://makcisscapital.com)" -o /tmp/musique.mp3 "$U" && export MUSIQUE=/tmp/musique.mp3 CREDIT="$C" && break; done < /tmp/m.txt
+          echo "Film $N, musique : $CREDIT"; [ -n "$MUSIQUE" ]; python scripts/modeles/publicite.py "$N" "$LG" "$CLE"
+      - name: Déposer pour l'Agent Atelier
+        run: |
+          B=claude/atelier-$CLE; [ "$GITHUB_REF" = refs/heads/main ] || B=claude/essai-publicite-$LG
+          rm -rf d; git init -q d; mkdir -p d/creations; cp -r "creations/$CLE" d/creations/; cd d; echo '{"git": {"deploymentEnabled": false}}' > vercel.json
+          git config user.name "Agent Publicitaire"; git config user.email "agents@makcisscapital.com"; git add -A; git commit -qm "Publicité de nos créations ($LG)"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY.git" HEAD:refs/heads/$B; echo "Déposé : $B"

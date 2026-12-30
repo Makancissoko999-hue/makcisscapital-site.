@@ -16,7 +16,7 @@ async function ranger(seau: string, nom: string, b: Uint8Array, type: string) { 
 async function ramasser(): Promise<O[]> {
   const refs = await (await fetch("https://github.com/" + DEPOT + "/info/refs?service=git-upload-pack", { signal: AbortSignal.timeout(20000) })).text();
   const { data: connues, error } = await sb.rpc("atelier_connues"); if (error) throw new Error(error.message);
-  const neuves = [...refs.matchAll(/([0-9a-f]{40}) refs\/heads\/claude\/atelier-(\d{4}-\d{2}-\d{2}(?:-\d)?)\n/g)].filter((m) => !(connues ?? []).includes(m[2])).sort((a, b) => b[2].localeCompare(a[2])).slice(0, 2);
+  const neuves = [...refs.matchAll(/([0-9a-f]{40}) refs\/heads\/claude\/atelier-(\d{4}-\d{2}-\d{2}(?:-\d{1,2})?)\n/g)].filter((m) => !(connues ?? []).includes(m[2])).sort((a, b) => b[2].localeCompare(a[2])).slice(0, 2);
   const out: O[] = [];
   for (const [, sha, cle] of neuves) {
     try {
