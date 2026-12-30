@@ -4,3 +4,4 @@ jardin-01
 restaurant-01
 beaute-02
 coiffure-02
+jardin-02
