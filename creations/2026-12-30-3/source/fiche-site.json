@@ -1,0 +1,274 @@
+{
+ "modele": "vitrine",
+ "action": "commande",
+ "exemple": true,
+ "nom": "Horno Miga",
+ "langues": [
+  "es",
+  "fr",
+  "en"
+ ],
+ "palette": "brique",
+ "lettres": "ronde",
+ "mise": "cote",
+ "tel": "600 000 000",
+ "whatsapp": "",
+ "fuseau": "Europe/Madrid",
+ "horaires": [
+  [
+   "09:30-14:00",
+   "17:00-20:30"
+  ],
+  [
+   "09:30-14:00",
+   "17:00-20:30"
+  ],
+  [
+   "09:30-14:00",
+   "17:00-20:30"
+  ],
+  [
+   "09:30-14:00",
+   "17:00-20:30"
+  ],
+  [
+   "09:30-14:00",
+   "17:00-20:30"
+  ],
+  [
+   "10:00-14:00"
+  ],
+  []
+ ],
+ "url": "https://makcisscapital.com/sites/2026-12-30-3/",
+ "sources_photos": [
+  "https://commons.wikimedia.org/wiki/File:Trays_of_Baked_Goods_(Unsplash).jpg",
+  "https://commons.wikimedia.org/wiki/File:Alisa_Anton_2016-03-12_(Unsplash).jpg",
+  "https://commons.wikimedia.org/wiki/File:Artisan_Loaves_of_Bread_(Unsplash).jpg",
+  "https://commons.wikimedia.org/wiki/File:Fresh_Bread_and_Butter_(Unsplash).jpg",
+  "https://commons.wikimedia.org/wiki/File:Top_view_of_fruit_pies_and_a_coffee_pot_(Unsplash).jpg"
+ ],
+ "galerie": 3,
+ "credit_photo": {
+  "es": "Fotos libres de derechos",
+  "fr": "Photos libres de droits",
+  "en": "Royalty-free photos"
+ },
+ "photos": {
+  "une": {
+   "fichier": "p0.jpg",
+   "large": 1700
+  },
+  "detail": {
+   "fichier": "p1.jpg",
+   "large": 1300
+  },
+  "partage": {
+   "fichier": "p0.jpg",
+   "large": 1200
+  },
+  "ga": {
+   "fichier": "p2.jpg",
+   "large": 900
+  },
+  "gb": {
+   "fichier": "p3.jpg",
+   "large": 900
+  },
+  "gc": {
+   "fichier": "p4.jpg",
+   "large": 900
+  }
+ },
+ "textes": {
+  "es": {
+   "metier": "panadería",
+   "titre": "El pan se corta en el mostrador",
+   "accroche": "Horno Miga. Pan fresco, hecho aquí, en Jerez. Sin intermediarios. Sin promesas. Solo pan y trabajo real.",
+   "alt_une": "Pan y dulces",
+   "alt_detail": "Cruasán de mantequilla",
+   "alt_galerie": [
+    "Barra de pan",
+    "Pan de masa madre",
+    "Tarta de frutas"
+   ],
+   "services": [
+    [
+     "Pan de molde",
+     "Pan redondo, con corteza crujiente. Ideal para el desayuno. Envasado en bolsa de papel. 2,50 €.",
+     "250 €"
+    ],
+    [
+     "Pan con aceite",
+     "Pan recién horneado, con aceite de oliva y sal. Ideal para merendar. 2,75 €.",
+     "275 €"
+    ],
+    [
+     "Pan de centeno",
+     "Pan integral de centeno. Más oscuro, más sabor. 2,80 €.",
+     "280 €"
+    ],
+    [
+     "Pan de ajo",
+     "Pan con ajo y hierbas. Perfecto para el almuerzo. 3,00 €.",
+     "300 €"
+    ],
+    [
+     "Pan con tomate",
+     "Pan con tomate fresco y aceite. Ideal para la cena. 3,20 €.",
+     "320 €"
+    ]
+   ],
+   "note_prix": "Precios de ejemplo.",
+   "maison": [
+    "Cada pan, un día de trabajo",
+    "Despertamos a las 5.30. Preparamos la masa. La dejamos reposar. La horneamos. La dejamos enfriar. La cortamos. La empaquetamos. La entregamos. Todo en menos de 12 horas.",
+    "No usamos moldeadores ni máquinas. Solo manos y fuego. La masa se mueve con el tiempo. No con el motor."
+   ],
+   "questions": [
+    [
+     "¿Cuándo está listo?",
+     "El pan se entrega a partir de las 9.00. Si pides más tarde, lo dejamos en el mostrador hasta las 18.00."
+    ],
+    [
+     "¿Cuánto cuesta?",
+     "Todos los panes cuestan entre 2,50 y 3,20 euros. Sin impuestos. Sin extras."
+    ],
+    [
+     "¿Cómo lo recojo?",
+     "Solo tienes que venir. Lleva tu bolsa. No necesitas nada más. Lo dejamos en tu mano."
+    ]
+   ],
+   "adresse": [
+    "Calle del Ejemplo, 8",
+    "11400 Jerez de la Frontera"
+   ]
+  },
+  "fr": {
+   "metier": "boulangerie",
+   "titre": "Le pain se coupe au comptoir",
+   "accroche": "Four Miga. Pain frais, fait ici, à Jerez. Sans intermédiaires. Sans promesses. Seulement du pain et du travail réel.",
+   "alt_une": "Pain et douceurs",
+   "alt_detail": "Croissant au beurre",
+   "alt_galerie": [
+    "Baguette",
+    "Pain au levain",
+    "Tarte aux fruits"
+   ],
+   "services": [
+    [
+     "Pain de mie",
+     "Pain rond, croquant à la croûte. Idéal pour le petit déjeuner. Emballé dans un sachet en papier. 2,50 €.",
+     "250 €"
+    ],
+    [
+     "Pain avec huile",
+     "Pain récemment sorti du four, avec de l'huile d'olive et du sel. Idéal pour le goûter. 2,75 €.",
+     "275 €"
+    ],
+    [
+     "Pain de seigle",
+     "Pain complet au seigle. Plus sombre, plus savoureux. 2,80 €.",
+     "280 €"
+    ],
+    [
+     "Pain à l'ail",
+     "Pain avec de l'ail et des herbes. Parfait pour le déjeuner. 3,00 €.",
+     "300 €"
+    ],
+    [
+     "Pain avec tomate",
+     "Pain avec de la tomate fraîche et de l'huile. Idéal pour le dîner. 3,20 €.",
+     "320 €"
+    ]
+   ],
+   "note_prix": "Prix d’exemple.",
+   "maison": [
+    "Chaque pain, une journée de travail",
+    "Nous nous levons à 5h30. Nous préparons la pâte. Nous la laissons reposer. Nous la faisons cuire. Nous la laissons refroidir. Nous la tranchons. Nous l'emballons. Nous la livrons. Tout en moins de 12 heures.",
+    "Nous ne utilisons ni moules ni machines. Seulement des mains et du feu. La pâte se déplace avec le temps. Pas avec le moteur."
+   ],
+   "questions": [
+    [
+     "Quand est-il prêt ?",
+     "Le pain est disponible à partir de 9h00. Si vous commandez plus tard, nous le laissons sur le comptoir jusqu'à 18h00."
+    ],
+    [
+     "Combien coûte-t-il ?",
+     "Tous les pains coûtent entre 2,50 et 3,20 euros. Sans taxes. Sans suppléments supplémentaires."
+    ],
+    [
+     "Comment le récupérer ?",
+     "Vous n'avez qu'à venir. Apportez votre sac. Vous n'avez besoin de rien d'autre. Nous le mettons directement dans vos mains."
+    ]
+   ],
+   "adresse": [
+    "Calle del Ejemplo, 8",
+    "11400 Jerez de la Frontera"
+   ]
+  },
+  "en": {
+   "metier": "bakery",
+   "titre": "Bread is cut at the counter",
+   "accroche": "Oven Miga. Fresh bread, made here, in Jerez. No intermediaries. No promises. Just bread and real work.",
+   "alt_une": "Bread and treats",
+   "alt_detail": "Butter croissant",
+   "alt_galerie": [
+    "Baguette",
+    "Sourdough",
+    "Fruit tart"
+   ],
+   "services": [
+    [
+     "Sliced bread",
+     "Round loaf, with a crisp crust. Ideal for breakfast. Packaged in paper bag. 2,50 €.",
+     "250 €"
+    ],
+    [
+     "Bread with olive oil",
+     "Freshly baked bread, with olive oil and salt. Ideal for snacking. 2,75 €.",
+     "275 €"
+    ],
+    [
+     "Rye bread",
+     "Wholemeal rye bread. Darker, more flavour. 2,80 €.",
+     "280 €"
+    ],
+    [
+     "Garlic bread",
+     "Bread with garlic and herbs. Perfect for lunch. 3,00 €.",
+     "300 €"
+    ],
+    [
+     "Tomato bread",
+     "Bread with fresh tomato and oil. Ideal for dinner. 3,20 €.",
+     "320 €"
+    ]
+   ],
+   "note_prix": "Sample prices.",
+   "maison": [
+    "Every loaf, a day’s work",
+    "We wake up at 5.30. We prepare the dough. We let it rest. We bake it. We let it cool. We slice it. We package it. We deliver it. All within 12 hours.",
+    "We don’t use moulders or machines. Just hands and fire. The dough moves with time. Not with the motor."
+   ],
+   "questions": [
+    [
+     "When is it ready?",
+     "Bread is available from 9.00. If you order later, we’ll leave it at the counter until 6.00 pm."
+    ],
+    [
+     "How much does it cost?",
+     "All loaves cost between 2,50 and 3,20 euros. No taxes. No extras."
+    ],
+    [
+     "How do I collect it?",
+     "Just come along. Bring your bag. You don’t need anything else. We’ll hand it to you."
+    ]
+   ],
+   "adresse": [
+    "Calle del Ejemplo, 8",
+    "11400 Jerez de la Frontera"
+   ]
+  }
+ }
+}
