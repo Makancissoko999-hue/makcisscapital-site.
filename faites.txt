@@ -9,3 +9,4 @@ burger-04
 pizzeria-04
 burger-05
 pizzeria-05
+burger-06
