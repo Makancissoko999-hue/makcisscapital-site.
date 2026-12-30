@@ -8,3 +8,4 @@ telephones-04
 epicerie-05
 telephones-05
 epicerie-06
+telephones-06
