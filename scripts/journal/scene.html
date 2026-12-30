@@ -76,7 +76,7 @@ function dessiner(t) {
   E.forEach((e, i) => e.style.visibility = i === k ? 'visible' : 'hidden');
   if (s.im) { const sens = k % 2 ? 1 : -1, z = 1.16 - .1 * out(u / .9) + .05 * u / d1; s.im.style.transform = `scale(${z}) translate(${sens * (1.6 - 3 * u / d1)}%,0)`; s.im.style.objectPosition = s.cadre || '50% 60%'; }
   s.ent.forEach((e, i) => { const x = out((u - .06 - i * .1) / .5); e.style.opacity = Math.min(1, x * 1.4); e.style.transform = e.className === 'rang' ? `scale(${1.5 - .5 * rebond((u - .02) / .35)})` : `translateY(${(1 - x) * 70}px)`; if (e.className === 'rang') { e.style.transformOrigin = '0 60%'; } });
-  s.nbs.forEach(([e, n], i) => { const d0 = s.points ? .85 + i * .5 : .1; e.textContent = nf(n * out((u - d0) / 1.2)); });
+  s.nbs.forEach(([e, n], i) => { const d0 = s.points ? .85 + i * .5 : .1; e.textContent = nf(n * out((u - d0) / .75)); });
   s.imgs.forEach(([i, o], n) => { const x = out((u - .1 - n * .22) / .75); i.style.opacity = Math.min(1, x * 2); i.style.transform = `translateY(${(1 - x) * 900}px) rotate(${o.a + (1 - x) * 12 - u * .5}deg) scale(${1 + u * .016})`; });
   $('eclair').style.opacity = k ? .55 * Math.max(0, 1 - u / .13) : 0; $('src').textContent = s.source || '';
   const b = s.blocs.find((x, i) => t < (s.blocs[i + 1] ? s.blocs[i + 1][0][1] : 1e9)), cle = b && t >= b[0][1] - .1 ? k + ':' + s.blocs.indexOf(b) : ''; const z = $('mots');
