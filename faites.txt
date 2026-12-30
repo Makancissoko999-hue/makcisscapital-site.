@@ -15,3 +15,4 @@ animaux-06
 garage-06
 garage-01_2
 garage-03_1
+garage-04_1
