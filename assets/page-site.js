@@ -21,7 +21,7 @@
     var corps = '<div class="pg"><h1>' + sur(V.nom) + '</h1><p>' + sur(metier + (V.adresse ? ' · ' + V.adresse : '')) + '</p>' + (dit(V.propos) ? '<p>' + sur(dit(V.propos)) + '</p>' : '')
       + '<h2>' + m[0] + '</h2><ul>' + S.map(function (s) { return '<li><span>' + sur(dit(s.n)) + (dit(s.d) ? (g === 'fr' ? ' : ' : ': ') + sur(dit(s.d)) : '') + '</span><strong>' + sur(s.p) + '</strong></li>'; }).join('') + '</ul>'
       + '<h2>' + m[1] + '</h2><dl>' + JOURS[g].map(function (j, i) { return '<div><dt>' + j + '</dt><dd>' + sur((H[i] || []).map(function (h) { return h[0] + ' – ' + h[1]; }).join(', ') || m[3]) + '</dd></div>'; }).join('') + '</dl>'
-      + (V.adresse || V.tel ? '<h2>' + m[2] + '</h2>' : '') + (V.adresse ? '<p>' + sur(V.adresse) + '</p>' : '') + (V.tel ? '<p><a href="tel:' + sur(V.tel.replace(/[^\d+]/g, '')) + '">' + m[4] + ' · ' + sur(V.tel) + '</a></p>' : '') + '</div>';
+      + (V.adresse || V.tel ? '<h2>' + m[2] + '</h2>' : '') + (V.adresse ? '<p>' + sur(V.adresse) + '</p>' : '') + (V.tel ? '<p><a href="tel:' + sur(V.tel.replace(/[^\d+]/g, '')) + '">' + m[4] + ' · ' + sur(V.tel) + '</a></p>' : '') + (V.titulaire ? '<p>' + sur([V.titulaire, V.nif, V.courriel].filter(Boolean).join(' · ')) + '</p>' : '') + '</div>';
     return {langue: g, tete: tete, corps: corps};
   };
 });
