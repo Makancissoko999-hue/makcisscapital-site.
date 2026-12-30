@@ -6,7 +6,7 @@ from PIL import Image, ImageOps
 from playwright.sync_api import sync_playwright
 sys.path.insert(0, str(Path(__file__).resolve().parent)); from fabriquer_idee import donnees
 R = Path(__file__).resolve().parents[2]; D = json.loads((R / "data/modeles.json").read_text("utf8"))["metiers"]; S = json.loads((R / "data/modeles-photos.json").read_text("utf8")); SO = R / "modeles/social"; SO.mkdir(exist_ok=True); F = R / "data/social.json"
-L = json.loads(F.read_text("utf8"))["idees"] if F.exists() else []; deja = {x["idee"] for x in L}; veut = set(sys.argv[1:])
+L = json.loads(F.read_text("utf8"))["idees"] if F.exists() else []; deja = {x["idee"] for x in L}; veut = {a for a in sys.argv[1:] if "-" in a[1:]}
 
 
 class Muet(http.server.SimpleHTTPRequestHandler):
@@ -25,4 +25,13 @@ with sync_playwright() as p:
                 q.evaluate("async d=>{d.prix=MakModeles.prixDans(d.prix,d.langue);const r=MakModeles.dessiner(d);document.body.appendChild(r);await r.pret;await Promise.all([...document.images].map(i=>i.decode()));await document.fonts.ready;if(r.ajuster)r.ajuster()}", d)
                 ImageOps.fit(Image.open(io.BytesIO(q.screenshot())).convert("RGB"), (1080, 1350), Image.LANCZOS).save(SO / f"{i['cle']}-{g}.jpg", quality=88); q.close()
             L = [x for x in L if x["idee"] != i["cle"]] + [dict(idee=i["cle"], metier=m["cle"], noms=m["noms"], t=i["t"])]; n += 1
+    # Nos sites aussi : la présentation du site Pro, trois nouveaux au plus à chaque passage
+    from styliste import forme
+    k = 0
+    for i, m in sorted(((i, m) for m in D for i in m["idees"] if forme(i["cle"]) == "site" and i["cle"] not in {x["idee"] for x in L}), key=lambda x: (sum(y["metier"] == x[1]["cle"] and y.get("genre") == "site" for y in L), x[0]["cle"])):
+        V = [R / f"modeles/{i['cle']}-s2-{g}.webp" for g in ("fr", "es", "en")]
+        if k >= int(sys.argv[sys.argv.index("--sites") + 1] if "--sites" in sys.argv else 3) or not all(f.exists() for f in V): continue
+        for g, f in zip(("fr", "es", "en"), V): ImageOps.fit(Image.open(f).convert("RGB"), (1080, 1350), Image.LANCZOS).save(SO / f"{i['cle']}-{g}.jpg", quality=84)
+        L.append(dict(idee=i["cle"], metier=m["cle"], noms=m["noms"], t=i["t"], genre="site")); k += 1
+    print(k, "site(s) prêts pour les réseaux")
 F.write_text(json.dumps(dict(idees=L), ensure_ascii=False, separators=(",", ":")), "utf8"); print(n, "affiche(s) prêtes en trois langues,", len(L), "au total")

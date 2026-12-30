@@ -82,8 +82,9 @@
     var lg = (window.MakLangue && window.MakLangue.langue) || 'fr';
     // Les vidéos que le fondateur a cachées (Contrôle de la TV) ne passent pas à l'antenne
     var cachees = sb ? Promise.resolve(sb.from('tv_ia_cachees').select('video')).then(function (r) { return (r.data || []).map(function (x) { return x.video; }); }, function () { return []; }) : Promise.resolve([]);
-    return Promise.all([fetch('data/videos-ia.json', {cache: 'no-store'}).then(function (x) { return x.ok ? x.json() : []; }), cachees]).then(function (r) {
-      var l = r[0].filter(function (e) { return e.voix && r[1].indexOf(e.id) < 0; });
+    return Promise.all([fetch('data/videos-ia.json', {cache: 'no-store'}).then(function (x) { return x.ok ? x.json() : []; }), cachees, sb ? Promise.resolve(sb.rpc('tv_nos_publicites')).then(function (r) { return (r && r.data) || []; }, function () { return []; }) : []]).then(function (r) {
+      // Les publicités de nos créations, faites chaque jour par l'Agent Publicitaire, passent en premier parmi celles de la maison
+      var l = r[2].concat(r[0]).filter(function (e) { return e.voix && r[1].indexOf(e.id) < 0; });
       var a = l.filter(function (e) { return e.langue === lg; }); if (!a.length) a = l.filter(function (e) { return e.langue === 'es'; });
       var g = function (t) { return a.filter(function (e) { return e.type === t; }); };
       var jt = g('journal').sort(function (x, y) { return x.id < y.id ? 1 : -1; }), p = g('produit'), m = g('maison'), af = g('affilie'), fil = jt.splice(0, 1);

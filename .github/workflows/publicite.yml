@@ -6,9 +6,6 @@ on:
     - cron: "43 4,13 * * *"
   workflow_dispatch:
     inputs: {jour: {description: "Numéro du film (vide : il choisit)", default: ""}}
-  push:
-    branches: ["claude/styliste"]
-    paths: ["scripts/modeles/publicite.*", ".github/workflows/publicite.yml"]
 permissions: {contents: write}
 concurrency: {group: publicite, cancel-in-progress: false}
 jobs:
