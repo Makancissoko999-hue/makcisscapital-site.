@@ -9,3 +9,4 @@ deco-05
 sport-05
 deco-06
 sport-06
+deco-07
