@@ -48,8 +48,8 @@ def parler(texte, langue):
 
 
 # Le présentateur de MAKCISS TV : une voix d'homme, la même dans les trois langues, tirée d'une vraie voix donnée librement (CC0).
-# Moteur : Pocket TTS de Kyutai (code MIT, modèles CC BY 4.0), calculé ici : ni abonnement ni clé. Choix du fondateur (30/12/2026) : une voix d'homme, humaine.
-PRESENTATEUR = os.environ.get("VOIX_NOM") or "stuart_bell"
+# Moteur : Pocket TTS de Kyutai (code MIT, modèles CC BY 4.0), calculé ici : ni abonnement ni clé. Choix du fondateur (30/12/2026) : la voix B, après trois essais.
+PRESENTATEUR = os.environ.get("VOIX_NOM") or "peter_yearsley"
 MODELES = {"fr": "french_24l", "es": "spanish_24l", "en": "english"}
 _moteurs = {}
 
