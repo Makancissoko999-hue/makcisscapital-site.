@@ -41,7 +41,7 @@ concurrency:
 jobs:
   atelier:
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 55
     steps:
       - name: Arrêt d'urgence ?
         id: marche
@@ -54,6 +54,7 @@ jobs:
       - name: Une commande payée ?
         if: steps.marche.outputs.oui == '1'
         id: prise
+        env: {GH_TOKEN: "${{ github.token }}"}
         run: node scripts/atelier_clients.mjs prendre
       - uses: actions/setup-python@v5
         if: steps.prise.outputs.travail == '1'
