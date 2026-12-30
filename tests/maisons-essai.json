@@ -1,0 +1,102 @@
+[
+ {
+  "maison": "x",
+  "metier": "radar",
+  "titre": "Allemagne – Équipement de laboratoire – Lieferung und Montage von Laborabzügen für die Universität Leipzig",
+  "entree": {
+   "titre": "Allemagne – Équipement de laboratoire – Lieferung und Montage von Laborabzügen für die Universität Leipzig",
+   "pays": "DEU",
+   "secteur": "Machines et équipements"
+  }
+ },
+ {
+  "maison": "x",
+  "metier": "radar",
+  "titre": "Suède – Vêtements de travail – Ramavtal arbetskläder och skyddsskor för kommunens personal",
+  "entree": {
+   "titre": "Suède – Vêtements de travail – Ramavtal arbetskläder och skyddsskor för kommunens personal",
+   "pays": "SWE",
+   "secteur": "Textile et mode"
+  }
+ },
+ {
+  "maison": "x",
+  "metier": "radar",
+  "titre": "France – Travaux de peinture – Réfection des salles de classe, école Jules Ferry",
+  "entree": {
+   "titre": "France – Travaux de peinture – Réfection des salles de classe, école Jules Ferry",
+   "pays": "FRA",
+   "secteur": "Matériaux de construction"
+  }
+ },
+ {
+  "maison": "x",
+  "metier": "fournisseur",
+  "titre": "f",
+  "entree": {
+   "entreprise": "Suministros Médicos SL",
+   "contrat": "Espagne – Consommables médicaux – Suministro de guantes de nitrilo para hospitales",
+   "secteur": "Cosmétiques et beauté"
+  }
+ },
+ {
+  "maison": "x",
+  "metier": "radar",
+  "titre": "Allemagne – Équipement de laboratoire – Lieferung und Montage von Laborabzügen",
+  "entree": {
+   "titre": "Allemagne – Équipement de laboratoire – Lieferung und Montage von Laborabzügen",
+   "pays": "DEU",
+   "secteur": "Machines et équipements"
+  },
+  "sortie": {
+   "fr": "Abris de jardin pour une université.",
+   "es": "Casetas de jardín para una universidad.",
+   "en": "Garden sheds for a university.",
+   "pour_qui": "Vendeur d'abris.",
+   "mots": [
+    "abri",
+    "jardin"
+   ]
+  }
+ },
+ {
+  "maison": "x",
+  "metier": "radar",
+  "titre": "Suède – Vêtements de travail – Ramavtal arbetskläder och skyddsskor för kommunens personal",
+  "entree": {
+   "titre": "Suède – Vêtements de travail – Ramavtal arbetskläder och skyddsskor för kommunens personal",
+   "pays": "SWE",
+   "secteur": "Textile et mode"
+  },
+  "sortie": {
+   "fr": "Vêtements et chaussures de travail pour une commune.",
+   "es": "Ropa y zapatos para bebés.",
+   "en": "Work clothes and safety shoes for a municipality.",
+   "pour_qui": "Vendeur de vêtements de travail.",
+   "mots": [
+    "vêtement",
+    "chaussure"
+   ]
+  }
+ },
+ {
+  "maison": "x",
+  "metier": "radar",
+  "titre": "Italie – Matériel informatique – Fornitura di personal computer e monitor per gli uffici comunali",
+  "entree": {
+   "titre": "Italie – Matériel informatique – Fornitura di personal computer e monitor per gli uffici comunali",
+   "pays": "ITA",
+   "secteur": "Électronique"
+  },
+  "sortie": {
+   "fr": "Ordinateurs, écrans et imprimantes pour une mairie.",
+   "es": "Ordenadores, monitores e impresoras para un ayuntamiento.",
+   "en": "Computers, monitors and printers for a town hall.",
+   "pour_qui": "Vendeur de matériel informatique.",
+   "mots": [
+    "ordinateur",
+    "imprimante"
+   ]
+  }
+ }
+]

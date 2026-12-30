@@ -1,0 +1,55 @@
+name: Maisons (les agents au travail, IA libre)
+
+# Six maisons, chacune avec son métier. Un agent écrit, un programme vérifie les faits, un autre agent relit. Aucun abonnement, aucun achat, aucun envoi.
+on:
+  schedule:
+    - cron: "19,49 * * * *"
+  workflow_dispatch:
+  push:
+    branches: [main, "essai-maisons"]
+    paths: ["scripts/maisons.mjs", ".github/workflows/maisons.yml"]
+permissions: {contents: read, id-token: write, actions: write}
+concurrency: {group: "maisons-${{ github.ref_name }}", cancel-in-progress: false}
+jobs:
+  semer:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs: {salles: "${{ steps.s.outputs.salles }}"}
+    steps:
+      - uses: actions/checkout@v4
+      - id: s
+        run: |
+          if [ "$GITHUB_REF" != refs/heads/main ]; then echo 'salles=[1]' >> "$GITHUB_OUTPUT"; exit 0; fi
+          r=$(curl -fsS --retry 3 -X POST -H "apikey: sb_publishable_SpeotWapYAw7NnPf1fwngw_2QrM_8Ei" -H "Content-Type: application/json" -d '{}' https://enwpmycfpbuavyvihiov.supabase.co/rest/v1/rpc/agents_autorises || echo inconnu)
+          [ "$r" = "true" ] || { echo "Agents à l'arrêt"; echo 'salles=[]' >> "$GITHUB_OUTPUT"; exit 0; }
+          node scripts/maisons.mjs semer; echo 'salles=[1,2,3,4]' >> "$GITHUB_OUTPUT"
+  travailler:
+    needs: semer
+    if: needs.semer.outputs.salles != '[]'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix: {salle: "${{ fromJSON(needs.semer.outputs.salles) }}"}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        id: ia
+        with: {path: ia, key: qwen3vl-8b-q4-1}
+      - name: IA libre (Qwen3-VL 8B, Apache 2.0)
+        if: steps.ia.outputs.cache-hit != 'true'
+        env: {GH_TOKEN: "${{ github.token }}"}
+        run: |
+          mkdir -p ia/bin && cd ia
+          U=$(gh api 'repos/ggml-org/llama.cpp/releases?per_page=15' --jq '[.[].assets[]|select(.name|test("ubuntu(-[0-9.]+)?-x64(-cpu)?\\.(tar\\.gz|zip)$|ubuntu-cpu-x64"))|.browser_download_url][0] // ""'); [ -n "$U" ]
+          curl -fsSL --retry 4 -o l "$U"; case "$U" in *.zip) unzip -q l -d bin;; *) tar xzf l -C bin;; esac; rm -f l
+          H=https://huggingface.co/Qwen/Qwen3-VL-8B-Instruct-GGUF/resolve/main
+          curl -fsSL --retry 4 -o m.gguf $H/Qwen3VL-8B-Instruct-Q4_K_M.gguf; curl -fsSL --retry 4 -o v.gguf $H/mmproj-Qwen3VL-8B-Instruct-F16.gguf
+      - name: Travailler
+        env: {MINUTES: "150"}
+        run: |
+          S=$(find ia/bin -name llama-server | head -1); chmod +x "$S"; export LD_LIBRARY_PATH=$(dirname "$S")
+          "$S" -m ia/m.gguf -c 6144 -np 1 -t $(nproc) --host 127.0.0.1 --port 8080 > /tmp/ia.log 2>&1 &
+          for i in $(seq 1 90); do curl -fs http://127.0.0.1:8080/health > /dev/null && break; sleep 2; done
+          sleep $(( ${{ matrix.salle }} * 3 ))
+          node scripts/maisons.mjs ${{ github.ref != 'refs/heads/main' && 'essai' || '' }} || { tail -20 /tmp/ia.log; exit 1; }
