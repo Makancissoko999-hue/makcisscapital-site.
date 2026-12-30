@@ -53,7 +53,7 @@ def main(dos):
     with sync_playwright() as p:
         b = p.chromium.launch()
         def page(d, js, fmt):
-            w, h, k, _ = TAILLE[fmt]; g = b.new_page(viewport={"width": w, "height": h}, device_scale_factor=k); g.goto(u + "robots.txt"); g.set_content(f'<base href="{u}"><style>body{{margin:0;overflow:hidden}}</style><script charset=utf-8 src="/assets/modeles.js"></script>'); g.wait_for_function("window.MakModeles")
+            w, h, k, _ = TAILLE[fmt]; g = b.new_page(viewport={"width": w, "height": h}, device_scale_factor=k); g.goto(u + "robots.txt"); g.set_content(f'<base href="{u}"><style>body{{margin:0;overflow:hidden}}</style><script charset=utf-8 src="/assets/vendor/qrcode-2.js"></script><script charset=utf-8 src="/assets/modeles.js"></script>'); g.wait_for_function("window.MakModeles")
             g.evaluate("async ([d,f])=>{const r=(new Function('d','return '+f))(d);document.body.appendChild(r);await r.pret;await Promise.all([...document.images].map(i=>i.decode()));await document.fonts.ready;if(r.ajuster)r.ajuster();window.R=r}", [d, js]); return g
         for lg in langues:
             d = donnees(c, m, i, lg, P); suf = f" · {LANGUES[lg]}" if len(langues) > 1 else ""
