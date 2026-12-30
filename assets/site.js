@@ -9,6 +9,14 @@ window.MK_PAS = function (etape, idee) {
   fetch(C.supabaseUrl + '/rest/v1/rpc/parcours_pas', {method: 'POST', keepalive: true, headers: {'Content-Type': 'application/json', apikey: C.supabaseAnonKey}, body: JSON.stringify({p_canal: window.MK_CANAL, p_etape: etape, p_idee: idee || ''})}).catch(function () {});
 };
 if (!/(^\/p\/|produit\.html)/.test(location.pathname)) window.MK_PAS('visite');
+// Les prix écrits sur les pages viennent de la base : quand le fondateur les change, ils changent ici. Un lot n'est montré que s'il coûte moins cher que les vidéos séparées.
+(function () {
+  var P = document.querySelectorAll('[data-prix]'), K = document.querySelectorAll('[data-pack]'), C = window.MAKCISS_CONFIG; if (!(P.length + K.length) || !C || !window.fetch) return;
+  fetch(C.supabaseUrl + '/rest/v1/rpc/idees_lecons', {method: 'POST', headers: {'Content-Type': 'application/json', apikey: C.supabaseAnonKey}, body: '{}'}).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) { var T = d && d.prix; if (!T) return;
+    [].forEach.call(P, function (x) { var n = Number((T[x.dataset.prix] || {}).simple); if (n) x.textContent = x.textContent.replace(/\d+(\s*€)/, n + '$1'); });
+    var une = Number((T.video || {}).simple), N = {trois: 3, cinq: 5, mois: 4}; [].forEach.call(K, function (x) { var s = x.querySelector('strong'), n = N[x.dataset.pack], v = parseInt(s.textContent, 10); if (x.dataset.pack === 'une' && une) s.textContent = une + '\u00a0€'; if (n) x.hidden = !(une && v < une * n); });
+  }).catch(function () {});
+})();
 (function () {
   // Menu mobile
   var bouton = document.querySelector('.menu-bouton');

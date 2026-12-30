@@ -5608,7 +5608,9 @@ function tourneeCarnet() {
 // Mes prix et mes offres : le fondateur règle le nom, le prix et la mise en vente de chaque affiche, vidéo et site. Le client, lui, ne voit que le résultat
 function blocOffres() {
   const z = h('div', {class: 'pile'}, h('p', {class: 'meta'}, 'Chargement…')), GENRES = [['site', 'Sites', 'lien'], ['video', 'Vidéos', 'film'], ['affiche', 'Affiches', 'image']], NIV = {simple: 'Simple', pro: 'Pro', max: 'Pro Max'}, LG = [['fr', 'Français'], ['es', 'Español'], ['en', 'English']];
-  let ici = 'site', O = null;
+  let ici = 'site', O = null, Q = {};
+  // Ce que l'Agent Client mystère a trouvé en achetant cette offre
+  const essai = o => { const x = Q[o.genre + '-' + o.niveau]; return x ? h('p', {class: 'offre-essai' + (x.ok ? '' : ' voir')}, iconePro(x.ok ? 'ok' : 'alerte'), h('span', {}, (x.ok ? 'Achetée et vérifiée par l’agent, ' : 'À corriger, ') + new Date(x.le).toLocaleDateString(LOC, {day: 'numeric', month: 'long'}) + (x.ok ? '' : ' : ' + x.fautes.join(' ; ')))) : null; };
   const dire = o => (o.noms || {}).fr || NIV[o.niveau], prix = o => argent(o.prix, 'EUR');
   const carte = o => {
     let ouvert = o.ouvert; const m = h('div', {role: 'status'}), nom = {}, tete = h('strong', {}), somme = h('strong', {});
@@ -5623,7 +5625,7 @@ function blocOffres() {
         if (mal && !confirm('Attention : « ' + dire(mal) + ' » coûte ' + prix(mal) + '. Le plus complet doit coûter plus cher. Enregistrer quand même ?')) return;
         b.disabled = true; const {error} = await sb.rpc('creations_offre_regler', {p_genre: o.genre, p_niveau: o.niveau, p_prix: n, p_noms: Object.fromEntries(LG.map(([l]) => [l, nom[l].value.trim()])), p_ouvert: ouvert}); b.disabled = false;
         if (error) return m.replaceChildren(alerte(erreurLisible(error))); toast('Enregistré. Les clients le voient maintenant.'); charger(); }},
-      h('div', {class: 'offre-tete'}, tete, somme), h('div', {class: 'offre-vente'}, h('span', {}, 'Les clients peuvent l’acheter'), vente),
+      h('div', {class: 'offre-tete'}, tete, somme), essai(o), h('div', {class: 'offre-vente'}, h('span', {}, 'Les clients peuvent l’acheter'), vente),
       h('label', {}, 'Prix en euros', val), h('label', {}, 'Nom de l’offre', nom.fr),
       h('details', {}, h('summary', {}, 'Le nom en espagnol et en anglais'), h('label', {}, 'Español', nom.es), h('label', {}, 'English', nom.en)),
       recoit.length ? h('details', {}, h('summary', {}, 'Ce que le client reçoit'), h('ul', {}, recoit.map(x => h('li', {}, x)))) : null, m, h('button', {type: 'submit', class: 'bouton bouton-plein'}, 'Enregistrer'));
@@ -5632,7 +5634,7 @@ function blocOffres() {
     h('div', {class: 'rayons-boutique', role: 'group', 'aria-label': 'Ce que vous vendez'}, GENRES.map(([g, n]) => h('button', {type: 'button', 'aria-pressed': String(g === ici), onclick: () => { ici = g; peindre(); }}, h('span', {}, n)))),
     h('div', {class: 'offres'}, ['simple', 'pro', 'max'].map(k => O.find(o => o.genre === ici && o.niveau === k)).filter(Boolean).map(carte)),
     h('a', {class: 'bouton', href: 'services.html?g=' + ici, target: '_blank', rel: 'noopener'}, 'Voir comme un client'));
-  async function charger() { const {data, error} = await sb.rpc('creations_offres'); if (error || !Array.isArray(data) || !data.length) return z.replaceChildren(alerte(error ? erreurLisible(error) : 'Vos offres ne se chargent pas. Réessayez.', 'info')); O = data; peindre(); }
+  async function charger() { const {data, error} = await sb.rpc('creations_offres'); if (error || !Array.isArray(data) || !data.length) return z.replaceChildren(alerte(error ? erreurLisible(error) : 'Vos offres ne se chargent pas. Réessayez.', 'info')); O = data; peindre(); if (!Object.keys(Q).length) try { const f = await fetch('data/qualite.json', {cache: 'no-store'}); if (f.ok) { Q = (await f.json()).offres || {}; peindre(); } } catch (e) { /* pas encore de bilan */ } }
   charger(); return z;
 }
 // Radars VIP : un radar par secteur et par pays ; les entreprises s'inscrivent, le VIP se paie au mois
