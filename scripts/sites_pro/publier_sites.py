@@ -1,12 +1,13 @@
 """Met en ligne les sites que le fondateur a publiés dans « Créations du jour », et seulement ceux-là. Usage : python publier_sites.py (à la racine du dépôt)."""
 import json, re, shutil, subprocess, urllib.request
 from pathlib import Path
+RETIRES = {"2026-12-29-3", "2026-12-29-4"}      # retirés par le fondateur : textes coupés. Leur copie reste dans les branches claude/atelier-…
 B, K = "https://enwpmycfpbuavyvihiov.supabase.co", "sb_publishable_SpeotWapYAw7NnPf1fwngw_2QrM_8Ei"
 with urllib.request.urlopen(urllib.request.Request(B + "/rest/v1/rpc/atelier_publiques", b"{}", {"apikey": K, "Content-Type": "application/json"}), timeout=40) as r: L = json.loads(r.read())
 liste = Path("data/sites.json"); D = json.loads(liste.read_text("utf8")) if liste.exists() else []; n = 0
 for c in L:
     m = re.search(r"/atelier/(\d{4}-\d{2}-\d{2}(?:-\d)?)/creation\.jpg", c["url"] or "")
-    if c["genre"] != "site" or not m or any(x["cle"] == m[1] for x in D): continue
+    if c["genre"] != "site" or not m or m[1] in RETIRES or any(x["cle"] == m[1] for x in D): continue
     cle = m[1]; ref = f"refs/heads/claude/atelier-{cle}"
     if subprocess.run(["git", "fetch", "-q", "--depth=1", "origin", ref]).returncode: continue
     d = Path("sites") / cle; tmp = Path("/tmp/site-" + cle); shutil.rmtree(tmp, ignore_errors=True); tmp.mkdir()
