@@ -7,3 +7,4 @@ deco-04
 sport-04
 deco-05
 sport-05
+deco-06
