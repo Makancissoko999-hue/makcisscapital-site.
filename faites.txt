@@ -2,3 +2,4 @@ beaute-01
 coiffure-01
 jardin-01
 restaurant-01
+beaute-02
