@@ -249,7 +249,7 @@ def page(fichier, titre, description, corps):
 {'<script src="' + A("rayons.js") + '" defer></script>' if fichier in ("catalogue.html", "index.html", "vu-en-video.html") else ""}{'<script src="' + A("creations.js") + '" defer></script>' if fichier in ("services.html", "video-pro.html") else ""}
 <script src="{A("apparence.js")}" defer></script>
 <script src="{A("langues.js")}" defer></script>
-{'<script src="' + A("une.js") + '" defer></script>' if fichier in ("catalogue.html", "index.html") else ""}
+{'<script src="' + A("une.js") + '" defer></script>' if fichier in ("catalogue.html", "index.html") else ""}{'<script src="' + A("accueil.js") + '" defer></script>' if fichier == "index.html" else ""}
 {'<script src="' + A("tvfil.js") + '" defer></script>' if fichier == "tv.html" else ""}
 {'<script src="' + A("outils.js") + '" defer></script>' if fichier == "outils.html" else ""}
 <script src="{A("installer.js")}" defer></script>
@@ -368,13 +368,34 @@ def quelques_partenaires(titre="Chez nos partenaires"):
   </div>
 </section>"""
 
-PAGES["index.html"] = ("MAKCISS CAPITAL — de vrais produits, livrés chez vous",
-"MAKCISS CAPITAL ouvre bientôt à 100 %. Les inscriptions sont ouvertes et gratuites : venez tester.",
-f"""<section id="alaune"></section>
+PAGES["index.html"] = ("MAKCISS CAPITAL — un vrai site pour votre commerce, et de vrais produits",
+"Un site avec vos prix et vos réservations, que vous changez depuis votre téléphone. Essai gratuit de 7 jours, sans carte bancaire.",
+f"""<section class="ac-site" id="site-commerce">
+  <div class="contenu">
+    <div class="ac-mots">
+      <h1>Un vrai site pour votre commerce.</h1>
+      <p>Vos clients voient vos prix et réservent, même quand vous êtes fermé. Vous changez tout depuis votre téléphone.</p>
+      <p class="ac-choix" id="ac-choix">Quel est votre métier ?</p>
+      <div class="ac-puces" role="group" aria-labelledby="ac-choix"><button type="button" data-m="barbier" aria-pressed="true">Coiffeur</button><button type="button" data-m="restaurant" aria-pressed="false">Restaurant</button><button type="button" data-m="beaute" aria-pressed="false">Beauté</button><button type="button" data-m="boulangerie" aria-pressed="false">Boulangerie</button><button type="button" data-m="garage" aria-pressed="false">Garage</button><button type="button" data-m="fleurs" aria-pressed="false">Fleuriste</button></div>
+    </div>
+    <a class="ac-tel" id="ac-voir" href="modele-site.html?i=barbier-01&amp;n=pro"><img id="ac-photo" src="assets/accueil/barbier-fr.webp" width="624" height="1264" alt="Exemple de site" fetchpriority="high"></a>
+    <div class="ac-suite">
+      <div class="boutons">
+        <a class="bouton bouton-plein" id="ac-essai" href="mon-site.html?idee=barbier-01&amp;n=pro">Essayer 7 jours, gratuit</a>
+        <a class="bouton bouton-ligne-sombre" id="ac-ouvrir" href="modele-site.html?i=barbier-01&amp;n=pro">{pro("oeil", 20)} Visiter cet exemple</a>
+      </div>
+      <p class="ac-prix" id="ac-prix" hidden><span>À partir de</span> <strong></strong><span>, une seule fois, avec 12 mois en ligne.</span></p>
+      <p class="ac-note">Sans carte bancaire. Exemples : commerces imaginés, images créées par IA.</p>
+      <p class="ac-aussi"><a href="services.html?g=affiche">Des affiches</a> <a href="services.html?g=video">Des vidéos</a></p>
+    </div>
+  </div>
+</section>
+
+<section id="alaune"></section>
 <section class="accueil-mot">
   <div class="contenu">
     <div>
-      <h1>De vrais produits, livrés chez vous.</h1>
+      <h2>De vrais produits, livrés chez vous.</h2>
       <p>MAKCISS CAPITAL ouvre bientôt à 100 %. Les inscriptions sont ouvertes : venez tester.</p>
     </div>
     <div class="boutons">
