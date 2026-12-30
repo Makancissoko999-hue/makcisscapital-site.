@@ -1,6 +1,6 @@
 name: Maisons (les agents au travail, IA libre)
 
-# Six maisons, chacune avec son métier. Un agent écrit, un programme vérifie les faits, un autre agent relit. Aucun abonnement, aucun achat, aucun envoi.
+# Huit maisons, chacune avec son métier. Un agent écrit, un programme vérifie les faits, un autre agent relit. Aucun abonnement, aucun achat, aucun envoi.
 on:
   schedule:
     - cron: "19,49 * * * *"

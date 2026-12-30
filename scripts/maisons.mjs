@@ -23,12 +23,21 @@ const nombres = (x) => (JSON.stringify(x).match(/\d+(?:[.,]\d+)?/g) || []).map((
 const MOTS = { fr: /\b(le|la|les|des|une|vous|pour|avec|est)\b/gi, es: /\b(el|la|los|las|una|para|con|que|es|tu)\b/gi, en: /\b(the|and|you|for|with|your|is|of|to)\b/gi };
 const langueDe = (t) => Object.entries(MOTS).map(([k, r]) => [k, (t.match(r) || []).length]).sort((a, b) => b[1] - a[1])[0];
 // Ce qu'un programme peut prouver, il le prouve : l'IA n'est pas crue sur parole
+// Fautes trouvées en relisant les vrais travaux : [mots de l'annonce, mots faux, langue du travail, ce qu'il faut écrire]. On en ajoute à chaque faute trouvée.
+const PIEGES = [
+  [/papier hygi/i, /toallas? higi|compresas?/i, "es", "En espagnol, papier hygiénique se dit « papel higiénico »"],
+  [/quatre-quatre|véhicul|vehicul|voiture|camion/i, /\bboats?\b|\bships?\b|\bvessels?\b/i, "en", "Ce sont des véhicules de route, pas des bateaux"],
+  [/quatre-quatre|véhicul|vehicul|voiture|camion/i, /patrullero|lancha|barco|buque/i, "es", "Ce sont des véhicules de route, pas des bateaux"],
+  [/défenses d'accostage/i, /defen[cs]es?\b/i, "en", "En anglais, défenses d'accostage se dit « fenders »"],
+  [/réverbère|alumbrado|éclairage public/i, /bâtons?/i, "fr", "Dis « mâts », pas « bâtons »"],
+  [/^france – .*\blocation\b|^belgique – .*\blocation\b|\balquiler\b|\barrendamiento\b|\bnoleggio\b|\bvermietung\b/i, /^(?!.*(locat|louer|loué)).*$/i, "fr", "C'est une location : écris-le"]];
 export function verifier(m, e, o) {
   const T = [o.fr, o.es, o.en], la = nombres(e), faux = nombres(o).filter((n) => n.length > 1 && !la.includes(n));
   if (T.some((x) => x.trim().length < 8)) return "Travail trop court";
   if (faux.length) return "Chiffre absent des données : " + faux[0];
   if (T.some((x) => x.length >= 149) || o.pour_qui.length >= 129) return "Phrase trop longue";
   if (/\b(veut|souhaite|cherche|fournir|livrer)\b|^(il|elle)\b/i.test(o.fr) || /\b(quiere|busca|suministrar|entregar)\b/i.test(o.es) || /\b(wants?|seeks?|to (supply|provide|deliver))\b|^(he|she|it)\b/i.test(o.en)) return "Écris ce qui est acheté, sans verbe";
+  const brut = String(e.titre || e.contrat || ""), piege = PIEGES.find(([a, b, l]) => a.test(brut) && b.test(String(o[l] || ""))); if (piege) return piege[3];
   const titre = String(e.titre || e.contrat || "").toLowerCase(), garde = (o.fr.toLowerCase().match(/\p{L}{6,}/gu) || []).find((w) => /[oaąęłżźśćńőűșțčřšžěůäöõ]$|[ąęłżźśćńőűșțčřšžěůäöõ]/.test(w) && titre.includes(w)); if (garde) return "Mot étranger gardé en français : " + garde;
   if (o.fr.toLowerCase() === o.es.toLowerCase() || o.fr.toLowerCase() === o.en.toLowerCase()) return "Une langue n'est pas traduite";
   for (const k of ["fr", "es", "en"]) { const [q, n] = langueDe(o[k]); if (n >= 2 && q !== k && !(o[k].match(MOTS[k]) || []).length) return "Mauvaise langue : " + k; }
