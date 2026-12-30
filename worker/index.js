@@ -14,6 +14,7 @@ import { apiAssistant } from "./assistant.js";
 import { apiPilote } from "./pilote.js";
 import { apiLibre } from "./libre.js";
 import { creerImage } from "./creer.js";
+import { lirePhoto } from "./lire-photo.js";
 import { apiWhatsApp } from "./whatsapp.js";
 import { enrichirActus, apiActus, imageActu } from "./actus.js";
 
@@ -56,6 +57,7 @@ const USAGES = ['fond', 'analyste', 'veille', 'trad', 'lot', 'assistant', 'pilot
 function coutEstime(modele, entree) {
   if (/flux-2/.test(modele)) return 115; // une image de 1024 points, avec ou sans photo de départ
   if (/flux/.test(modele)) return 10 + 8 * (entree?.steps || 4); // une image : ~42 à 58
+  if (entree?.messages?.some?.((m) => Array.isArray(m.content) && m.content.some((c) => c.image_url))) return Math.ceil(30 + (entree?.max_tokens || 600) * 0.2); // une photo compte pour elle-même, pas pour la longueur de son code
   const lu = JSON.stringify(entree?.messages || entree?.prompt || "").length / 4; // jetons lus (environ)
   return Math.ceil(lu * 0.03 + (entree?.max_tokens || 600) * 0.2);
 }
@@ -187,6 +189,11 @@ async function ia(req, env) {
       const r = await creerImage(env, ecrire, action, corps);
       if (r.refus) { await rpc(jeton, "ia_rendre", { p_usage: ok.usage }); return json(req, { erreur: r.refus }, 400); }
       return json(req, { resultat: { image: r.image }, reste: ok.reste ?? null });
+    }
+    if (action === "lire_photo") {
+      const r = await lirePhoto(env, corps);
+      if (r.refus) { await rpc(jeton, "ia_rendre", { p_usage: ok.usage }); return json(req, { erreur: r.refus }, 400); }
+      return json(req, { resultat: r, reste: ok.reste ?? null });
     }
     if (action === "message") {
       const texte = String(corps.texte || "").slice(0, 2000);
