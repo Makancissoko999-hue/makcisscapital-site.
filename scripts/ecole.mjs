@@ -29,6 +29,12 @@ async function lecon(t) {
     const v = await penser("Tu réponds seulement d'après la leçon." + NEUTRE, "<source>\n" + l.contenu + "\n</source>\n\n" + q.map((x, i) => "q" + i + " : " + x.enonce).join("\n") + "\n\nChaque affirmation est-elle vraie, fausse, ou impossible à juger avec cette leçon ?", 200, examen(q.map((_, i) => i)));
     q = q.filter((x, i) => v["q" + i] === (x.reponse ? "vrai" : "faux"));
   }
+  // Contrôleur : il relit la leçon à côté de sa source. Un fait inventé, un sens contraire ou un sujet étranger au métier, et la leçon ne sort pas.
+  if (l.utile) {
+    const c = await penser("Tu es contrôleur d'école, très sévère. Tu compares une leçon avec sa source." + NEUTRE, "<source>\n" + t.titre + "\n" + t.contenu + "\n</source>\n\nLEÇON : " + l.titre + "\n" + l.contenu + "\n\nfidele : chaque fait de la leçon est dans la source, rien n'est inventé. contraire : la leçon dit au moins une chose opposée à la source. utile_au_metier : un agent peut s'en servir pour vendre, acheter, servir un client, créer un site ou une publicité, ou gérer une entreprise. raison : en une phrase.",
+      220, obj({ fidele: { type: "boolean" }, contraire: { type: "boolean" }, utile_au_metier: { type: "boolean" }, raison: { type: "string", maxLength: 200 } }));
+    if (!c.fidele || c.contraire || !c.utile_au_metier) { console.log("contrôleur | refusée |", l.titre, "|", c.raison); l.utile = false; }
+  }
   const n = await base({ action: "lecon", id: t.id, utile: !!l.utile, branches: l.branches, titre: l.titre, contenu: l.contenu, questions: q });
   console.log("leçon |", n ? "gardée" : "écartée", "|", String(t.titre).slice(0, 70), "|", q.length, "question(s)");
 }

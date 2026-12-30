@@ -523,7 +523,7 @@ async function vueAccueil() {
   };
   coque('accueil', [h('section', {class: 'accueil-espace'},
     h('div', {class: 'accueil-bandeau'}, h('span', {class: 'accueil-bandeau-ico'}, iconePro(E.ico)),
-      h('div', {}, h('span', {class: 'accueil-bandeau-nom'}, E.nom), h('h1', {}, 'Bonjour' + (prenom ? ' ' + prenom : '')))),
+      h('div', {}, h('span', {class: 'accueil-bandeau-nom'}, E.nom), h('h1', {}, h('span', {}, 'Bonjour'), prenom ? ' ' + prenom : ''))),
     chiffres, h('h2', {class: 'titre-liste-prive'}, 'Mes outils'), tuilesOutils(...((PAS_ICI[es] || []).includes('clients') ? [] : [['personne', 'Mes clients', 'Notes, et qui me doit', '#clients']])),
     h('div', {class: 'groupes-espace'}, GROUPES[es].map(([nom, l]) => h('section', {class: 'groupe-reglages'}, h('h2', {class: 'titre-liste-prive'}, nom), h('div', {class: 'liste-prive'}, l.map(([ico, titre, texte, lien]) => lignePrive(ico, titre, texte, undefined, {href: lien})))))),
     ['fournisseur', 'usine', 'partenaire'].includes(es) ? blocPreuveEntreprise() : null,
@@ -5414,9 +5414,9 @@ function blocChemin(aller) {
 }
 // La tournée : deux ventes possibles, une vidéo ou le carnet
 function blocTournee() {
-  const zone = h('div'), choix = [['Vendre une vidéo', tourneeVideos], ['Messages prêts', tourneeMessages], ['Le carnet', tourneeCarnet]].map(([t, f]) => h('button', {type: 'button', 'aria-pressed': 'false', onclick: e => montrer(e.currentTarget, f)}, t));
+  const zone = h('div'), choix = [['Commerces à aider', tourneeBesoins], ['Vendre une vidéo', tourneeVideos], ['Messages prêts', tourneeMessages], ['Le carnet', tourneeCarnet]].map(([t, f]) => h('button', {type: 'button', 'aria-pressed': 'false', onclick: e => montrer(e.currentTarget, f)}, t));
   const montrer = (b, f) => { choix.forEach(x => x.setAttribute('aria-pressed', String(x === b))); zone.replaceChildren(f()); };
-  montrer(choix[0], tourneeVideos); return h('div', {class: 'pile'}, h('div', {class: 'filtres-prive', role: 'group', 'aria-label': 'Que voulez-vous vendre ?'}, choix), zone);
+  montrer(choix[0], tourneeBesoins); return h('div', {class: 'pile'}, h('div', {class: 'filtres-prive', role: 'group', 'aria-label': 'Que voulez-vous vendre ?'}, choix), zone);
 }
 function montrerCode(titre, image, nom, texte) {
   const f = h('dialog', {class: 'carte tournee-qr'}, h('h2', {lang: 'es'}, titre), h('img', {src: image, alt: nom, width: 260, height: 260}), h('p', {lang: 'es'}, texte), h('button', {type: 'button', class: 'bouton bouton-plein', onclick: () => { f.close(); f.remove(); }}, 'Fermer'));
@@ -5451,6 +5451,30 @@ function venteSurPlace(l, fini) {
   document.body.append(f); f.addEventListener('close', () => { f.remove(); if (pret.fini && fini) fini(); }); f.showModal();
 }
 // Vendre une vidéo : un commerce à la fois, une idée pour lui, les phrases à dire et la demande qu'il remplit lui-même
+// Les commerces sans site : leur problème, la solution déjà prête à leur nom, et la phrase à dire. On appelle d'abord ; le lien part seulement si la personne dit oui.
+function tourneeBesoins() {
+  const z = h('div', {class: 'pile'}, h('p', {class: 'meta'}, 'Chargement…')), QUOI = {site: ['un site', 'una web'], affiche: ['une affiche', 'un cartel'], video: ['une vidéo', 'un vídeo']}, RESTE = {interesse: 'Intéressé', inscrit: 'Inscrit'}; let ville = null;
+  const exemple = l => location.origin + '/modele-site.html?i=' + l.idee + '&l=es#nom=' + encodeURIComponent(l.nom) + (l.telephone ? '&tel=' + encodeURIComponent(l.telephone) : '');
+  const noter = async (l, res, demander) => { let note = null; if (demander) { note = prompt('Une note ? (prénom, jour pour revenir…)', l.note || ''); if (note === null) return; } const {error} = await sb.rpc('tournee_noter', {p_osm: l.osm, p_resultat: res, p_note: note}); if (error) return toast(erreurLisible(error)); toast('Noté'); charger(); };
+  const bouton = (ico, t, f, plein) => h('button', {type: 'button', class: 'bouton bouton-petit' + (plein ? ' bouton-plein' : ''), onclick: f}, iconePro(ico), t);
+  const lien = (href, ico, t, plein) => h('a', {class: 'bouton bouton-petit' + (plein ? ' bouton-plein' : ''), href, ...(/^tel:/.test(href) ? {} : {target: '_blank', rel: 'noopener'})}, iconePro(ico), t);
+  const fiche = l => { const q = QUOI[l.solution] || QUOI.site, es = 'Hola, buenas. Soy de MAKCISS CAPITAL, en Jerez. He preparado ' + q[1] + ' de ejemplo con el nombre de ' + l.nom + '. ¿Se lo puedo enviar para que lo vea? Es gratis verlo.', message = 'Hola. Como hemos hablado, este es el ejemplo para ' + l.nom + ': ' + exemple(l) + ' Si le gusta, lo hacemos con sus fotos y sus precios.';
+    return h('article', {class: 'carte pile'}, h('div', {class: 'bloc-tete'}, h('h3', {}, l.nom), h('span', {class: 'pastille-resume'}, 'dès ' + Math.round(l.prix) + ' €')), h('p', {class: 'meta'}, [l.adresse, l.ville].filter(Boolean).join(' · ')),
+      h('div', {}, h('strong', {}, 'Ce qui manque'), h('ul', {}, (l.manque || []).map(x => h('li', {}, x)))),
+      h('blockquote', {class: 'tournee-dire'}, h('p', {class: 'meta'}, 'À dire au téléphone'), h('p', {lang: 'es'}, h('strong', {}, '« ' + es + ' »')), h('p', {class: 'meta'}, 'Bonjour. J’ai préparé ' + q[0] + ' d’exemple au nom de ce commerce. Puis-je l’envoyer ? Le voir est gratuit.')),
+      h('div', {class: 'actions'}, lien(exemple(l), 'oeil', 'Voir son exemple', true), l.telephone ? lien('tel:' + l.telephone.replace(/[^+\d]/g, ''), 'appel', 'Appeler') : null, lien('https://www.google.com/search?q=' + encodeURIComponent(l.nom + ' ' + l.ville), 'recherche', 'Vérifier'), bouton('partage', 'Copier le message', async () => { await navigator.clipboard.writeText(message); toast('Copié. Envoyez-le seulement si la personne a dit oui.'); })),
+      h('div', {class: 'actions'}, bouton('pouce', 'Intéressé', () => noter(l, 'interesse', true)), bouton('actualiser', 'Rappeler', () => noter(l, 'repasser', true)), bouton('croix', 'Non', () => noter(l, 'non')))); };
+  async function charger() {
+    const {data: d, error} = await sb.rpc('commerces_a_aider', {p_ville: ville}); if (error) return z.replaceChildren(alerte(erreurLisible(error))); if (!d || !d.liste) return marquerVide(z);
+    const total = d.villes.reduce((s, v) => s + v.n, 0);
+    z.replaceChildren(...[h('div', {class: 'stats'}, ...[[total, 'commerces sans site trouvé'], [d.villes.length, 'villes'], [d.suivis.length, 'intéressés']].map(([n, t]) => h('div', {class: 'stat'}, h('strong', {}, String(n)), h('span', {}, t)))),
+      h('div', {class: 'filtres-prive', role: 'group', 'aria-label': 'Ville'}, [null].concat(d.villes.map(v => v.ville)).map(v => h('button', {type: 'button', 'aria-pressed': String(v === ville), onclick: () => { ville = v; charger(); }}, v || 'Toutes'))),
+      ...(d.liste.length ? d.liste.map(fiche) : [vide('Personne à aider ici', 'L’agent cherche une autre ville trois fois par jour.')]),
+      d.suivis.length ? h('details', {open: true, class: 'carte'}, h('summary', {}, 'À suivre (' + d.suivis.length + ')'), ...d.suivis.map(l => h('div', {class: 'entreprise-ligne deja-vu'}, h('span', {}, l.nom, h('small', {class: 'meta'}, ' · ', h('span', {}, RESTE[l.statut]), ' · ' + [l.ville, l.note].filter(Boolean).join(' · ')))))) : null,
+      h('p', {class: 'meta'}, 'Source : carte publique OpenStreetMap. Un commerce peut avoir un site que la carte ne montre pas : touchez « Vérifier » avant d’appeler.')].filter(Boolean));
+  }
+  charger(); return z;
+}
 function tourneeVideos() {
   const z = h('div', {class: 'pile'}, h('p', {class: 'meta'}, 'Chargement…')), PAGE = 'video-pro.html?l=es'; let tout = false;
   // Une adresse qui nomme déjà une autre ville garde la sienne, sans imposer le trajet à pied

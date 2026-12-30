@@ -27,6 +27,7 @@ concurrency:
 jobs:
   # GitHub donne 20 machines en même temps. Tant que des images manquent, l'Agent Image en prend 12 et l'école 6 : les commandes des clients et le chef n'attendent jamais. Sinon elle en prend 18.
   salles:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     outputs: {liste: "${{ steps.n.outputs.liste }}"}
@@ -43,7 +44,9 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
-      - run: node scripts/bibliotheque.mjs
+      - run: |
+          if [ "$GITHUB_REF" != refs/heads/main ]; then node scripts/bibliotheque.mjs essai "impôt sur les sociétés" "facture obligatoire mentions" "accessibilité HTML images" "livraison client retard"; exit; fi
+          node scripts/bibliotheque.mjs
   ecole:
     needs: salles
     runs-on: ubuntu-24.04
