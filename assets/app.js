@@ -741,7 +741,7 @@ async function vueInfosMarche() {
 
 // ---------- Fiches du marché : qui vend, quoi, où, et comment on paie ----------
 const vendeurOffre = x => (/^Vendu par (.+?) sur TikTok Shop/.exec(x.description || '') || [])[1] || x.partenaire_nom || 'Partenaire';
-const enMaLangue = x => { const t = x['titre_' + ((window.MakLangue && window.MakLangue.langue) || 'fr')]; if (t) { x.titre_source = x.titre; x.titre = t; } return x; };
+const enMaLangue = x => { const g = (window.MakLangue && window.MakLangue.langue) || 'fr', t = x['titre_' + g]; if (x['description_' + g]) x.description = x['description_' + g]; if (t) { x.titre_source = x.titre; x.titre = t; } return x; };
 const imageOffre = x => RAYONS.esim(x.titre, x.image) || photoVendeur(x);
 const photoVendeur = x => x.image ? h('img', {src: x.image, alt: '', loading: 'lazy', decoding: 'async', referrerpolicy: 'no-referrer', onerror: ev => ev.target.replaceWith(sansPhoto(x))}) : sansPhoto(x);
 const carteOffre = x => h('a', {class: 'produit produit-partenaire', href: '#offre/' + x.id}, h('div', {class: 'produit-image'}, imageOffre(x)),
@@ -752,7 +752,7 @@ const carteBoutique = ({nom, photo, logo, sous, note, chiffres, lien}) => h(lien
 async function vueOffre(id) {
   window.scrollTo(0, 0);
   coque('catalogue', h('p', {class: 'meta'}, 'Chargement…'));
-  const champs = 'id, titre, titre_fr, titre_en, titre_es, description, prix, devise, image, categorie, rayon, partenaire_nom, pays, maj_le';
+  const champs = 'id, titre, titre_fr, titre_en, titre_es, description, description_es, description_en, prix, devise, image, categorie, rayon, partenaire_nom, pays, maj_le';
   const {data: x, error} = await sb.from('produits_partenaires').select(champs).eq('id', id).eq('statut', 'publie').maybeSingle();
   if (error || !x) return coque('catalogue', vide('Ce produit n’est plus en vente', 'Le marché a d’autres produits.', h('a', {class: 'bouton bouton-plein', href: '#catalogue'}, 'Voir le marché')));
   const place = RAYONS.ranger(x), leRayon = RAYONS.parCle[place.rayon]; enMaLangue(x);
@@ -763,7 +763,7 @@ async function vueOffre(id) {
     h('div', {class: 'fiche-corps'}, h('p', {class: 'fiche-cat'}, h('span', {}, 'Publicité'), ' · ', h('span', {}, place.sous || leRayon.nom)), h('h1', {class: 'fiche-titre'}, x.titre), x.prix != null ? h('div', {class: 'fiche-prix'}, h('strong', {}, argent(x.prix, x.devise || 'EUR'))) : null,
       carteBoutique({nom: boutique, sous: tiktok ? 'Boutique partenaire' : 'Marque partenaire'}),
       !tiktok && x.description ? h('p', {class: 'fiche-desc'}, x.description) : null,
-      infosFiche([['Livré en', (x.pays || []).join(', ')], ['Paiement et livraison', 'Par ' + ou], ['Prix vu le', vu ? vu + '. Le prix final est celui de ' + ou + '.' : null], ['Retour ou problème', tiktok ? 'Avec la boutique' : 'Avec la boutique, sur ' + ou], ['Publicité', 'MAKCISS CAPITAL peut recevoir une commission sur cet achat.']]))),
+      infosFiche([['Livré en', (x.pays || []).length ? h('span', {}, ...x.pays.flatMap((y, i) => i ? [', ', h('span', {}, y)] : [h('span', {}, y)])) : null], ['Paiement et livraison', 'Par ' + ou], ['Prix vu le', vu ? vu + '. Le prix final est celui de ' + ou + '.' : null], ['Retour ou problème', tiktok ? 'Avec la boutique' : 'Avec la boutique, sur ' + ou], ['Publicité', 'MAKCISS CAPITAL peut recevoir une commission sur cet achat.']]))),
     autres, h('div', {class: 'barre-achat'}, (() => { const dans = () => lirePanierVisiteur().some(y => y.id === x.id), b = h('button', {type: 'button', class: 'bouton', onclick: () => { ecrirePanierVisiteur(dans() ? lirePanierVisiteur().filter(y => y.id !== x.id) : [{id: x.id, titre: x.titre, prix: x.prix, devise: x.devise, image: x.image}, ...lirePanierVisiteur()]); b.textContent = dans() ? 'Dans le panier' : 'Mettre au panier'; toast(dans() ? 'Dans votre panier' : 'Retiré du panier'); }}, dans() ? 'Dans le panier' : 'Mettre au panier'); return b; })(), acheter())]);
   let r = sb.from('produits_partenaires').select(champs).eq('statut', 'publie').eq('complet', true).neq('id', x.id).limit(300); if (moi.pays) r = r.or('pays.is.null,pays.cs.{"' + moi.pays.replace(/["\\{},()]/g, '') + '"}');
   const l = (await r).data || [], pl = new Map(l.map(y => [y, RAYONS.ranger(y)])), proche = l.filter(y => pl.get(y).rayon === place.rayon).sort((a, b) => (pl.get(b).sous === place.sous) - (pl.get(a).sous === place.sous)), meme = l.filter(y => vendeurOffre(y) === boutique && pl.get(y).rayon !== place.rayon).slice(0, 6), rayon = proche.slice(0, 12); l.forEach(enMaLangue); const bloc = (t, k) => k.length ? h('section', {}, h('h2', {class: 'marche-titre'}, t), h('div', {class: 'grille-produits'}, k.map(carteOffre))) : null;
@@ -4183,7 +4183,7 @@ const boutonRobot = v => v.bouton && v.bouton.achat ? [v.bouton.article ? h('but
 // Le panier d'une publicité : la fiche monte par-dessus la vidéo. On la ferme, et la vidéo est toujours là
 async function acheterPub(id, bouton) {
   if (bouton) bouton.disabled = true;
-  const {data: x, error} = await sb.from('produits_partenaires').select('id, titre, titre_fr, titre_en, titre_es, description, prix, devise, image, categorie, rayon, partenaire_nom, pays, maj_le').eq('id', id).eq('statut', 'publie').maybeSingle(); if (bouton) bouton.disabled = false;
+  const {data: x, error} = await sb.from('produits_partenaires').select('id, titre, titre_fr, titre_en, titre_es, description, description_es, description_en, prix, devise, image, categorie, rayon, partenaire_nom, pays, maj_le').eq('id', id).eq('statut', 'publie').maybeSingle(); if (bouton) bouton.disabled = false;
   if (error) return toast(erreurLisible(error));
   if (!x) { const f = feuille('Plus en vente', h('p', {}, 'Ce produit n’est plus disponible. Le marché en a d’autres.'), h('button', {type: 'button', class: 'bouton bouton-plein', onclick: () => { f.close(); location.hash = '#catalogue'; }}, 'Voir le marché')); return; }
   enMaLangue(x); ouvrirPartenaire(x);
@@ -6380,12 +6380,16 @@ function blocVideosIA() {
   Promise.all([lireJournaux(true), videosIA()]).then(([jx, vx]) => {
     const l = [...jx, ...vx.filter(e => e.type !== 'journal')].filter(e => e.voix); if (!l.length) return zone.replaceChildren(vide('Pas encore de vidéo', 'La fabrique passe toutes les 2 heures.'));
     const M = new Map(); l.forEach(e => { const k = e.id.replace(/-(fr|es|en)$/, ''); M.set(k, [...(M.get(k) || []), e]); }); const G = [...M.values()].map(g => g.sort((a, b) => ORDRE.indexOf(a.langue) - ORDRE.indexOf(b.langue)));
-    const ONG = [['sac', 'Produits', g => /affilie|produit/.test(g[0].type)], ['porte-voix', 'Nos publicités', g => g[0].type === 'maison'], ['ecran', 'Journal', g => g[0].type === 'journal']].map(([i, n, f]) => [i, n, G.filter(f)]).filter(x => x[2].length); let ici = 0, n = 36;
+    const ONG = [['sac', 'Produits', g => /affilie|produit/.test(g[0].type)], ['porte-voix', 'Nos publicités', g => g[0].type === 'maison'], ['ecran', 'Journal', g => g[0].type === 'journal']].map(([i, n, f]) => [i, n, G.filter(f)]).filter(x => x[2].length); let ici = 0, n = 36, plusVues = false;
+    // Les vues, les j'aime et les commentaires mesurés sur MAKCISS TV : les trois langues d'une même vidéo sont additionnées
+    const K = {}, somme = (g, c) => g.reduce((s, e) => s + ((K[e.id] || {})[c] || 0), 0), abrege = x => new Intl.NumberFormat(LOC, {notation: 'compact', maximumFractionDigits: 1}).format(x); let mesure = false;
+    (async () => { const ids = l.map(e => e.id); try { const R = await Promise.all(Array.from({length: Math.ceil(ids.length / 500)}, (_, i) => sb.rpc('tv_ia_infos', {p_ids: ids.slice(i * 500, i * 500 + 500)}))); if (R.some(x => x.error || !x.data)) return; R.forEach(x => Object.assign(K, x.data)); mesure = true; trier.hidden = false; dessiner(); } catch (e) { /* sans réseau : la grille reste, sans les vues */ } })();
+    const trier = h('button', {type: 'button', class: 'bouton', hidden: true, 'aria-pressed': 'false', onclick: () => { plusVues = !plusVues; n = 36; trier.setAttribute('aria-pressed', String(plusVues)); dessiner(); }}, 'Les plus vues');
     const cherche = h('input', {type: 'search', placeholder: 'Chercher une vidéo', 'aria-label': 'Chercher une vidéo', oninput: () => { n = 36; dessiner(); }}), grille = h('div', {class: 'vi-grille'}), suite = h('button', {type: 'button', class: 'bouton grille-suite', onclick: () => { n += 36; dessiner(); }});
     const onglets = h('div', {class: 'rayons-boutique', role: 'group', 'aria-label': 'Genres de vidéos'}, ONG.map(([ico, nom, x], i) => h('button', {type: 'button', 'aria-pressed': String(!i), onclick: () => { ici = i; n = 36; [...onglets.children].forEach((b, k) => b.setAttribute('aria-pressed', String(k === i))); dessiner(); }}, h('span', {}, nom), ' · ' + x.length)));
     const plat = x => String(x).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-    function dessiner() { const m = plat(cherche.value.trim()), V = ONG[ici][2].filter(g => !m || g.some(e => plat(e.titre).includes(m)));
-      grille.replaceChildren(...(V.length ? V.slice(0, n).map((g, i) => { const e = enVue(g); return h('button', {type: 'button', class: 'vi-case', onclick: () => ouvrir(V, i)}, h('span', {class: 'vi-photo'}, h('img', {src: e.image, alt: '', loading: 'lazy', decoding: 'async'}), h('b', {}, dessinTV('lire'), e.duree ? minutes(e.duree) : '')), h('strong', {}, e.titre), e.type === 'journal' ? h('small', {}, resteJournal(e)) : null); }) : [h('p', {class: 'meta vi-rien'}, 'Aucune vidéo avec ce mot.')]));
+    function dessiner() { const m = plat(cherche.value.trim()), V = ONG[ici][2].filter(g => !m || g.some(e => plat(e.titre).includes(m))); if (plusVues) V.sort((a, b) => somme(b, 'vues') - somme(a, 'vues'));
+      grille.replaceChildren(...(V.length ? V.slice(0, n).map((g, i) => { const e = enVue(g); return h('button', {type: 'button', class: 'vi-case', onclick: () => ouvrir(V, i)}, h('span', {class: 'vi-photo'}, h('img', {src: e.image, alt: '', loading: 'lazy', decoding: 'async'}), mesure ? h('b', {'aria-label': somme(g, 'vues') + ' vues'}, dessinTV('lire'), abrege(somme(g, 'vues'))) : h('b', {}, dessinTV('lire'), e.duree ? minutes(e.duree) : '')), h('strong', {}, e.titre), e.type === 'journal' ? h('small', {}, resteJournal(e)) : null); }) : [h('p', {class: 'meta vi-rien'}, 'Aucune vidéo avec ce mot.')]));
       suite.hidden = V.length <= n; suite.textContent = 'Voir plus · ' + (V.length - n); }
     function ouvrir(V, i) { const d = h('dialog', {class: 'vi-ouverte', 'aria-label': 'Vidéo', onclick: ev => { if (ev.target === d) d.close(); }}); let langue = enVue(V[i]).langue;
       const aller = k => { i = (k + V.length) % V.length; if (!V[i].some(e => e.langue === langue)) langue = enVue(V[i]).langue; peindre(); };
@@ -6395,13 +6399,14 @@ function blocVideosIA() {
         d.replaceChildren(h('div', {class: 'vi-film'}, film), h('div', {class: 'vi-detail'},
           h('div', {class: 'vi-haut'}, h('button', {type: 'button', class: 'vi-rond', 'aria-label': 'Vidéo précédente', onclick: () => aller(i - 1)}, '‹'), h('span', {class: 'meta'}, (i + 1) + ' sur ' + V.length), h('button', {type: 'button', class: 'vi-rond', 'aria-label': 'Vidéo suivante', onclick: () => aller(i + 1)}, '›'), h('button', {type: 'button', class: 'bouton', onclick: () => d.close()}, 'Fermer')),
           h('h2', {}, e.titre), h('p', {class: 'meta'}, [ONG[ici][1], e.type === 'journal' ? resteJournal(e) : null, e.cree ? dateExacte(e.cree) : null, e.duree ? Math.round(e.duree) + ' secondes' : null].filter(Boolean).join(' · ')),
+          mesure ? h('dl', {class: 'vi-chiffres'}, [['Vues', 'vues'], ['J’aime', 'jaime'], ['Commentaires', 'commentaires']].map(([nom, c]) => h('div', {}, h('dt', {}, nom), h('dd', {}, abrege(somme(g, c)))))) : null,
           g.length > 1 ? h('div', {class: 'rayons-boutique', role: 'group', 'aria-label': 'Langue de la vidéo'}, g.map(x => h('button', {type: 'button', lang: x.langue, 'data-pas-traduire': '', 'aria-pressed': String(x === e), onclick: () => { langue = x.langue; peindre(); }}, LANGUES[x.langue] || x.langue))) : null,
           h('label', {class: 'vi-texte'}, 'Texte de la publication', texte), msg,
           h('button', {type: 'button', class: 'bouton bouton-plein', onclick: partager}, iconePro('partage'), 'Partager la vidéo'),
           h('div', {class: 'vi-actions'}, h('button', {type: 'button', class: 'bouton', onclick: async ev => { const b = ev.currentTarget; await navigator.clipboard?.writeText(texte.value); b.textContent = 'Texte copié'; }}, 'Copier le texte'), h('a', {class: 'bouton', href: e.video, download: nom + '.mp4'}, 'Télécharger'), h('a', {class: 'bouton', href: e.image, download: nom + '.jpg'}, 'Affiche')),
           e.musique ? h('p', {class: 'meta vi-credit'}, 'Musique : ' + e.musique) : null)); d.scrollTop = 0; }
       d.addEventListener('keydown', ev => { if (/TEXTAREA|VIDEO/.test(ev.target.tagName)) return; if (ev.key === 'ArrowRight') aller(i + 1); if (ev.key === 'ArrowLeft') aller(i - 1); }); d.addEventListener('close', () => d.remove()); document.body.append(d); peindre(); d.showModal(); }
-    dessiner(); zone.replaceChildren(onglets, ...(l.length > 30 ? [cherche] : []), grille, suite);
+    dessiner(); zone.replaceChildren(onglets, h('div', {class: 'vi-outils'}, l.length > 30 ? cherche : null, trier), grille, suite);
   });
   return h('div', {class: 'pile'}, zone, h('details', {class: 'explication'}, h('summary', {}, 'Comment ça marche ?'),
     h('p', {}, 'Le journal sort trois fois par jour, en trois langues, et disparaît après 24 heures. La fabrique prépare aussi une publicité pour chaque produit réellement en vente, avec une voix créée par IA. Elles passent seules sur MAKCISS TV. Un produit retiré perd sa vidéo. Vous pouvez aussi les partager sur vos réseaux.')));
