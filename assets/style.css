@@ -812,3 +812,5 @@ body.mt-ouvert{overflow:hidden}.mt{position:fixed;inset:0;z-index:400;display:gr
 /* Mes prix et mes offres */
 .offres{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));align-items:start}.carte-offre{border:1px solid #D5DAE8;border-radius:16px;padding:1.1rem;background:#fff;color:#0E1433}.offre-tete{display:flex;justify-content:space-between;gap:.8rem;font-size:1.25rem;overflow-wrap:anywhere}.offre-tete strong:last-child{white-space:nowrap}.offre-vente{display:flex;justify-content:space-between;align-items:center;gap:.8rem;flex-wrap:wrap}a.cr-regler{display:flex;align-items:center;min-height:48px;font-weight:700;color:inherit}
 .offre-essai{display:flex;gap:.5rem;align-items:flex-start;margin:0}.offre-essai svg{flex:none;width:1.3rem;height:1.3rem}.offre-essai.voir{font-weight:700}
+
+.nu-vues{display:grid;gap:2rem}.nu-vues figure{margin:0}.nu-vues img{width:100%;height:auto;border:1px solid #D5DAE8;border-radius:14px;background:#fff}.nu-vues figcaption{margin-top:.6rem}
