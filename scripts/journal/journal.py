@@ -7,7 +7,7 @@ Chaque journal reste 24 heures à l'antenne, comme une story. Ensuite il quitte 
   python journal.py [matin|midi|soir] [fr,es,en]      sans rien : l'édition qui manque à cette heure
 Variables : VOIX_DIR, MUSIQUES (dossier), ESSAI=1 (écrit dans /tmp/journal et ne touche pas au site)
 """
-import json, os, shutil, subprocess, sys, tempfile, urllib.request
+import json, os, re, shutil, subprocess, sys, tempfile, urllib.request
 from concurrent.futures import ProcessPoolExecutor
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -55,38 +55,51 @@ def en_pays(c, g):                                                     # « en E
     x = le_pays(c, g); return "au " + x[3:] if x.startswith("le ") else "aux " + x[4:] if x.startswith("les ") else "à " + x if x == PAYS[c]["fr"] else "en " + PAYS[c]["fr"]
 
 
+M = "modeles/{}.webp".format
+PHOTOS = {"Machines et équipements": M("garage-08"), "Agriculture et matières premières": M("jardin-05"), "Maison et mobilier": M("deco-05"), "Agroalimentaire": M("epicerie-05"), "Textile et mode": M("vetements-03"), "Cosmétiques et beauté": M("beaute-03"), "Électronique": M("telephones-08"), "Automobile et pièces": M("garage-05"), "Matériaux de construction": M("renovation-02")}
+PHOTOS_CONSEILS = [M("plombier-06"), M("plombier-01"), M("epicerie-04"), M("vetements-02"), M("garage-06"), M("jardin-05"), M("renovation-03")]   # dans l'ordre de CONSEILS
+
+
 def ecrire(ed, g, quand, r):
-    """Le texte et les scènes d'une édition. r : les chiffres lus à l'instant."""
-    k = {"fr": 0, "es": 1, "en": 2}[g]; T = lambda fr, es, en: (fr, es, en)[k]; maj = lambda s: s[0].upper() + s[1:]; S = []
-    jour = f"{JOURS[g][quand.weekday()]} {quand.day} {T('', 'de ', '')}{MOIS[g][quand.month - 1]}"; n_jour = quand.timetuple().tm_yday; num = lambda c: str(PAYS[c]["id"]).zfill(3); monde = (12, 40, 640, 1330)
-    vise = lambda c, z=1500: (*CENTRES[c], z, 1090); src = T("Source : journaux officiels, relevés par nos radars", "Fuente: boletines oficiales, según nuestros radares", "Source: official journals, tracked by our radars")
-    nom_ed = {"matin": T("du matin", "de la mañana", "Morning"), "midi": T("de midi", "del mediodía", "Midday"), "soir": T("du soir", "de la noche", "Evening")}[ed]
-    titre = T(f"Le journal {nom_ed}", f"Las noticias {nom_ed}", f"{nom_ed} news"); bonjour = {"matin": T("Bonjour", "Buenos días", "Good morning"), "midi": T("Bonjour", "Buenas tardes", "Hello"), "soir": T("Bonsoir", "Buenas noches", "Good evening")}[ed]
-    S.append(dict(genre="titre", titre=titre, sous=maj(jour), camera=(60, 30, 560, 1330), dit=T(f"{bonjour}, et bienvenue sur Maxis TV. Voici {titre.lower()}, {jour}.", f"{bonjour}, y bienvenido a Maxis TV. Estas son {titre.lower()}, {jour}.", f"{bonjour}, and welcome to Maxis TV. Here is the {titre.lower()} for {jour}.")))
-    par_pays, par_sect = r["pays"], r["secteurs"]; connus = [c for c in par_pays if c in CENTRES]; c_prix = CONSEILS[(n_jour * 3 + list(HEURES).index(ed)) % len(CONSEILS)][g]
-    if ed in ("matin", "midi"):
-        plus = r["total"] - r["hier"] if r.get("hier") else 0
-        suite = T(f" C'est {plus} de plus qu'hier.", f" Son {plus} más que ayer.", f" That is {plus} more than yesterday.") if plus > 1 else ""
+    """Le texte et les plans d'une édition. La première seconde pose une question ou un chiffre : c'est elle qui retient. r : les chiffres lus à l'instant."""
+    k = {"fr": 0, "es": 1, "en": 2}[g]; T = lambda fr, es, en: (fr, es, en)[k]; maj = lambda s: s[0].upper() + s[1:]; S = []; n_jour = quand.timetuple().tm_yday; num = lambda c: str(PAYS[c]["id"]).zfill(3)
+    jour = f"{JOURS[g][quand.weekday()]} {quand.day} {T('', 'de ', '')}{MOIS[g][quand.month - 1]}"; court = f"{quand.day} {T('', 'de ', '')}{MOIS[g][quand.month - 1]}"
+    nom_ed = {"matin": T("du matin", "de la mañana", "Morning"), "midi": T("de midi", "del mediodía", "Midday"), "soir": T("du soir", "de la noche", "Evening")}[ed]; titre = T(f"Le journal {nom_ed}", f"Las noticias {nom_ed}", f"{nom_ed} news")
+    src = T("Journaux officiels, relevés par nos radars", "Boletines oficiales, según nuestros radares", "Official journals, tracked by our radars"); monde = (14, 34, 760, 1500); sec = lambda x: SECTEURS[x][k]; Sec = lambda x: SECTEURS[x][3 + k]
+    PLACE = {"DEU": (10.4, 51.2), "POL": (19.3, 52.2), "FRA": (2.4, 46.6)}; pt = lambda c, n: dict(id=num(c), nom=PAYS[c][g], n=n, lon=PLACE.get(c, CENTRES[c])[0], lat=PLACE.get(c, CENTRES[c])[1])
+
+    def epingles(L):                                                   # les étiquettes ne se couvrent jamais : la plus à l'ouest part à gauche, la plus à l'est à droite, la troisième en haut ou en bas
+        P = [pt(c, n) for c, n in L]; o = sorted(P, key=lambda x: x["lon"]); m = o[1]; o[0].update(dx=-330, dy=60); o[2].update(dx=20, dy=60); m.update(dx=-120, dy=(-150 if m["lat"] >= sum(x["lat"] for x in P) / 3 else 260)); return P
+
+    def carte(L):
+        E = [c for c, _ in L if c not in ("CAN", "USA")]; x = [CENTRES[c] for c in (E or [c for c, _ in L])]; lo, la = [a for a, _ in x], [b for _, b in x]; ecart = max((max(lo) - min(lo)) * .62, max(la) - min(la), 8); return ((max(lo) + min(lo)) / 2, (max(la) + min(la)) / 2 - 1, max(1000, min(1900, 20500 / ecart)), 960)
+    par_pays, par_sect = r["pays"], r["secteurs"]; connus = [c for c in par_pays if c in CENTRES and c not in ("CAN", "USA")]; ic = (n_jour * 3 + list(HEURES).index(ed)) % len(CONSEILS); conseil = CONSEILS[ic][g]
     if ed == "matin":
-        S.append(dict(genre="nombre", n=r["total"], titre=T("achats publics ouverts", "compras públicas abiertas", "open public tenders"), sous=T(f"dans {len(par_pays)} pays", f"en {len(par_pays)} países", f"in {len(par_pays)} countries"), camera=monde, source=src, dit=T(f"En ce moment, nos radars suivent {r['total']} achats publics ouverts, dans {len(par_pays)} pays.{suite}", f"Ahora mismo, nuestros radares siguen {r['total']} compras públicas abiertas, en {len(par_pays)} países.{suite}", f"Right now, our radars are tracking {r['total']} open public tenders, in {len(par_pays)} countries.{suite}")))
-        a, b, c = connus[:3]; S.append(dict(genre="liste", titre=T("Les pays qui achètent le plus", "Los países que más compran", "The countries buying the most"), lignes=[[PAYS[x][g], par_pays[x]] for x in (a, b, c)], pays=[num(x) for x in (a, b, c)], camera=(12, 47, 1250, 1120), source=src, dit=T(f"En tête, {le_pays(a, g)}, avec {par_pays[a]} achats. Puis {le_pays(b, g)}, {par_pays[b]} et {le_pays(c, g)}, {par_pays[c]}.", f"En cabeza, {le_pays(a, g)}, con {par_pays[a]} compras. Después {le_pays(b, g)}, {par_pays[b]} y {le_pays(c, g)}, {par_pays[c]}.", f"First comes {le_pays(a, g)}, with {par_pays[a]} tenders. Then {le_pays(b, g)}, {par_pays[b]} and {le_pays(c, g)}, {par_pays[c]}.")))
-        f = [x for x in connus[:10] if x not in (a, b, c)][n_jour % max(1, len([x for x in connus[:10] if x not in (a, b, c)]))]; f = "ESP" if n_jour % 2 == 0 and "ESP" in par_pays else f
-        d = sorted(r["detail"][f].items(), key=lambda x: -x[1])[:3]
-        S.append(dict(genre="liste", titre=T(f"{maj(en_pays(f, g))}, {par_pays[f]} achats ouverts", f"{maj(en_pays(f, g))}, {par_pays[f]} compras abiertas", f"{maj(en_pays(f, g))}, {par_pays[f]} open tenders"), lignes=[[SECTEURS[x][3 + k], v] for x, v in d], pays=[num(f)], camera=vise(f), source=src, dit=T(f"{maj(en_pays(f, g))}, {par_pays[f]} achats sont ouverts. Ce qui est le plus demandé : {SECTEURS[d[0][0]][k]}.", f"{maj(en_pays(f, g))} hay {par_pays[f]} compras abiertas. Lo más pedido: {SECTEURS[d[0][0]][k]}.", f"{maj(en_pays(f, g))}, {par_pays[f]} tenders are open. Most in demand: {SECTEURS[d[0][0]][k]}.")))
+        S.append(dict(genre="depart", n=r["total"], titre=T("achats publics ouverts", "compras públicas abiertas", "open public tenders"), sous=T("Qui achète le plus ?", "¿Quién compra más?", "Who buys the most?"), camera=monde, source=src, dit=T(f"{r['total']} achats publics sont ouverts en ce moment, dans {len(par_pays)} pays. Qui achète le plus ?", f"Hay {r['total']} compras públicas abiertas ahora mismo, en {len(par_pays)} países. ¿Quién compra más?", f"{r['total']} public tenders are open right now, in {len(par_pays)} countries. Who buys the most?")))
+        a, b, c = connus[:3]; L = [(x, par_pays[x]) for x in (a, b, c)]
+        S.append(dict(genre="carte", titre=T(f"{PAYS[a][g]} en tête", f"{PAYS[a][g]}, en cabeza", f"{PAYS[a][g]} leads"), petit=1, points=epingles(L), camera=carte(L), source=src, dit=T(f"En Europe, {le_pays(a, g)}, avec {par_pays[a]} achats. Juste derrière, {le_pays(b, g)} et {le_pays(c, g)}.", f"En Europa, {le_pays(a, g)}, con {par_pays[a]} compras. Justo detrás, {le_pays(b, g)} y {le_pays(c, g)}.", f"In Europe, {le_pays(a, g)}, with {par_pays[a]} tenders. Right behind, {le_pays(b, g)} and {le_pays(c, g)}.")))
+        autres = [x for x in connus[:10] if x not in (a, b, c) and len(r["detail"][x]) >= 2]; f = "ESP" if n_jour % 2 == 0 and "ESP" in par_pays else autres[n_jour % len(autres)]; d = sorted(r["detail"][f].items(), key=lambda x: -x[1])[:2]
+        S.append(dict(genre="photo", photo=PHOTOS[d[0][0]], n=d[0][1], titre=Sec(d[0][0]), sous=maj(en_pays(f, g)), source=src, dit=T(f"Et {en_pays(f, g)} ? {par_pays[f]} achats ouverts. Le plus demandé : {sec(d[0][0])}.", f"¿Y {en_pays(f, g)}? {par_pays[f]} compras abiertas. Lo más pedido: {sec(d[0][0])}.", f"And {en_pays(f, g)}? {par_pays[f]} open tenders. Most in demand: {sec(d[0][0])}.")))
+        S.append(dict(genre="photo", photo=PHOTOS[d[1][0]], n=d[1][1], titre=Sec(d[1][0]), sous=maj(en_pays(f, g)), source=src, dit=T(f"Et tout de suite après, {sec(d[1][0])}.", f"Y justo después, {sec(d[1][0])}.", f"And right after that, {sec(d[1][0])}.")))
     if ed == "midi":
-        s6 = list(par_sect.items())[:6]; S.append(dict(genre="liste", titre=T("Ce que les pays achètent", "Lo que compran los países", "What countries are buying"), lignes=[[SECTEURS[x][3 + k], v] for x, v in s6], camera=(12, 40, 640, 1560), source=src, dit=T(f"Que veulent les acheteurs publics aujourd'hui ? D'abord {SECTEURS[s6[0][0]][k]}, avec {s6[0][1]} achats ouverts. Puis {SECTEURS[s6[1][0]][k]}, avec {s6[1][1]}.{suite and ' Au total, ' + str(r['total']) + '.'}", f"¿Qué buscan hoy los compradores públicos? Primero, {SECTEURS[s6[0][0]][k]}, con {s6[0][1]} compras abiertas. Después, {SECTEURS[s6[1][0]][k]}, con {s6[1][1]}.", f"What do public buyers want today? First, {SECTEURS[s6[0][0]][k]}, with {s6[0][1]} open tenders. Then {SECTEURS[s6[1][0]][k]}, with {s6[1][1]}.")))
-        choix = [x for x in par_sect if len([c for c in r["detail"] if x in r["detail"][c] and c in CENTRES]) >= 3]; q = choix[n_jour % len(choix)]; P = sorted([(c, r["detail"][c][q]) for c in r["detail"] if q in r["detail"][c] and c in CENTRES], key=lambda x: -x[1])[:3]
-        S.append(dict(genre="liste", titre=T(f"Qui achète\u00a0: {SECTEURS[q][k]}", f"Quién compra: {SECTEURS[q][k]}", f"Who is buying: {SECTEURS[q][k]}"), lignes=[[PAYS[c][g], v] for c, v in P], pays=[num(c) for c, _ in P], camera=(12, 47, 1250, 1120) if P[0][0] not in ("CAN", "USA") else vise(P[0][0], 900), source=src, dit=T(f"Zoom du jour : {SECTEURS[q][k]}. Le plus gros acheteur, c'est {le_pays(P[0][0], g)}, avec {P[0][1]} achats. Ensuite, {le_pays(P[1][0], g)} et {le_pays(P[2][0], g)}.", f"El foco del día: {SECTEURS[q][k]}. Quien más compra es {le_pays(P[0][0], g)}, con {P[0][1]} compras. Después, {le_pays(P[1][0], g)} y {le_pays(P[2][0], g)}.", f"Today's focus: {SECTEURS[q][k]}. The biggest buyer is {le_pays(P[0][0], g)}, with {P[0][1]} tenders. Next come {le_pays(P[1][0], g)} and {le_pays(P[2][0], g)}.")))
+        top = list(par_sect.items())[:5]
+        S.append(dict(genre="depart", titre=T("Que veulent acheter les pays ?", "¿Qué quieren comprar los países?", "What do countries want to buy?"), sous=T("Les cinq premiers", "Los cinco primeros", "The top five"), camera=monde, source=src, dit=T("Que veulent acheter les pays aujourd'hui ? Voici les cinq premiers.", "¿Qué quieren comprar hoy los países? Estos son los cinco primeros.", "What do countries want to buy today? Here are the top five.")))
+        ORD = T(("", "", "En deux", "En trois", "En quatre", "En cinq"), ("", "", "En segundo lugar", "Tercero", "Cuarto", "Quinto"), ("", "", "Number two", "Number three", "Number four", "Number five"))
+        for q in (5, 4, 3, 2): x, n = top[q - 1]; S.append(dict(genre="rang", rang=str(q), photo=PHOTOS[x], titre=Sec(x), petit=1, sous=f"{n} " + T("achats ouverts", "compras abiertas", "open tenders"), source=src, dit=f"{ORD[q]}, {sec(x)}."))
+        x, n = top[0]; S.append(dict(genre="rang", rang="1", photo=PHOTOS[x], titre=Sec(x), petit=1, sous=f"{n} " + T("achats ouverts", "compras abiertas", "open tenders"), source=src, dit=T(f"Et en premier, {sec(x)}, avec {n} achats ouverts.", f"Y en primer lugar, {sec(x)}, con {n} compras abiertas.", f"And number one, {sec(x)}, with {n} open tenders.")))
+        choix = [x for x in par_sect if len([c for c in connus if x in r["detail"][c]]) >= 3]; q = choix[n_jour % len(choix)]; P = sorted([(c, r["detail"][c][q]) for c in connus if q in r["detail"][c]], key=lambda x: -x[1])[:3]
+        S.append(dict(genre="carte", titre=T(f"En Europe\u00a0: {sec(q)}", f"En Europa: {sec(q)}", f"In Europe: {sec(q)}"), petit=1, points=epingles(P), camera=carte(P), source=src, dit=T(f"Et {sec(q)} ? En Europe, c'est {le_pays(P[0][0], g)} qui en achète le plus.", f"¿Y {sec(q)}? En Europa, quien más compra es {le_pays(P[0][0], g)}.", f"What about {sec(q)}? In Europe, the biggest buyer is {le_pays(P[0][0], g)}.")))
     if ed == "soir":
-        S.append(dict(genre="images", titre=T(f"{r['produits']} produits sur notre marché", f"{r['produits']} productos en nuestro mercado", f"{r['produits']} products on our market"), images=[dict(src=str(p), l=460, h=480, x=x, y=y, a=a) for p, x, y, a in zip(r["affiches"][g], (290, 790, 540), (850, 890, 1150), (-6, 6, -1))], camera=monde, dit=T(f"Chez nous, ce soir, {r['produits']} produits sont en ligne sur le marché. Dont {r['esim']} forfaits internet pour voyager.", f"En nuestro mercado, esta noche hay {r["produits"]} productos en línea. {r['esim']} son tarifas de internet para viajar.", f"On our own market tonight, {r['produits']} products are online. {r['esim']} of them are travel internet plans.")))
-        V = RACINE / "scripts" / "video_pro" / "services"; v = "es" if g == "es" else "fr"
-        S.append(dict(genre="images", titre=T("Affiches, vidéos, sites : faits par nous", "Carteles, vídeos y webs: hechos por nosotros", "Posters, videos, websites: made by us"), images=[dict(src=str(V / f"site-restaurant-pc-{v}.jpg"), l=900, h=562, x=560, y=860, a=-3), dict(src=str(V / f"affiche-{g}.jpg"), l=430, h=608, x=290, y=1180, a=-6), dict(src=str(V / f"site-restaurant-tel-{v}.jpg"), l=330, h=714, x=800, y=1190, a=5)], camera=(0, 35, 700, 1330), dit=T("Pour les commerces, nos ateliers fabriquent des affiches, des vidéos et des sites internet. Les exemples sont sur notre page Créations.", "Para los comercios, nuestros talleres hacen carteles, vídeos y páginas web. Los ejemplos están en nuestra página de creaciones.", "For shops and businesses, our studio makes posters, videos and websites. The examples are on our Creations page.")))
+        A = r["affiches"][g]; S.append(dict(genre="depart", n=r["produits"], titre=T("produits sur notre marché", "productos en nuestro mercado", "products on our market"), images=[dict(src=str(p), l=430, h=390, x=x, y=y, a=a) for p, x, y, a in zip(A, (265, 815), (1050, 1070), (-6, 5))], camera=monde, dit=T(f"{r['produits']} produits vous attendent ce soir sur notre marché.", f"{r['produits']} productos te esperan esta noche en nuestro mercado.", f"{r['produits']} products are waiting for you on our market tonight.")))
+        S.append(dict(genre="voyage", titre=T("Vous partez en voyage ?", "¿Te vas de viaje?", "Going on a trip?"), petit=1, images=[dict(src=str(p), l=420, h=520, x=x, y=y, a=a) for p, x, y, a in zip(r["cartes"][g], (270, 810, 540), (900, 880, 960), (-9, 9, 0))], camera=(30, 24, 900, 1500), dit=T(f"Vous partez en voyage ? {r['esim']} forfaits internet sont prêts, à installer avant de partir.", f"¿Te vas de viaje? Hay {r['esim']} tarifas de internet listas para instalar antes de salir.", f"Going on a trip? {r['esim']} internet plans are ready to install before you leave.")))
+        V = "scripts/video_pro/services/"; v = "es" if g == "es" else "fr"
+        S.append(dict(genre="ateliers", titre=T("Votre commerce, en mieux", "Tu negocio, mejor", "Your business, better"), petit=1, images=[dict(src=f"{V}site-restaurant-pc-{v}.jpg", l=930, h=580, x=560, y=850, a=-3), dict(src=f"{V}affiche-{g}.jpg", l=400, h=566, x=270, y=960, a=-7), dict(src=f"{V}site-restaurant-tel-{v}.jpg", l=290, h=628, x=820, y=960, a=6)], camera=(0, 35, 760, 1500), dit=T("Vous avez un commerce ? Nous fabriquons vos affiches, vos vidéos et votre site.", "¿Tienes un negocio? Hacemos tus carteles, tus vídeos y tu página web.", "Do you run a business? We make your posters, your videos and your website.")))
         u, x = r["usd"], round(r["xof"]); f3 = f"{u:.3f}"; f3 = f3 if g == "en" else f3.replace(".", ",")
-        S.append(dict(genre="change", titre=T("Un euro, aujourd’hui", "Un euro, hoy", "One euro, today"), lignes=[[T("Dollar américain", "Dólar estadounidense", "US dollar"), f3 + " $"], [T("Franc CFA", "Franco CFA", "CFA franc"), f"{x} F"]], camera=(-25, 25, 680, 1400), source=T("Source : Banque centrale européenne, ", "Fuente: Banco Central Europeo, ", "Source: European Central Bank, ") + "/".join(reversed(r["bce"].split("-"))), dit=T(f"Côté change, un euro vaut {int(u)} dollar et {round(u % 1 * 100)} centimes, ou {x} francs CFA.", f"En el cambio, un euro vale {int(u)} dólar y {round(u % 1 * 100)} centavos, o {x} francos CFA.", f"On exchange rates, one euro is worth {int(u)} dollar and {round(u % 1 * 100)} cents, or {x} CFA francs.")))
-    S.append(dict(genre="conseil", label=T("Notre conseil", "Nuestro consejo", "Our advice"), titre=c_prix[0], camera=(20, 20, 760, 1430), dit=c_prix[1]))
-    apres = {"matin": T("à midi", "al mediodía", "at midday"), "midi": T("ce soir", "esta noche", "this evening"), "soir": T("demain matin", "mañana por la mañana", "tomorrow morning")}[ed]
-    S.append(dict(genre="fin", titre=T(f"La suite {apres}", f"Volvemos {apres}", f"More {apres}"), sous=T("Ce journal disparaît dans 24 heures", "Estas noticias desaparecen en 24 horas", "This news disappears in 24 hours"), notes=[T("Voix créée par IA (Kyutai)", "Voz creada con IA (Kyutai)", "AI-generated voice (Kyutai)"), T("Musique : ", "Música: ", "Music: ") + r["credit"]], camera=(60, 30, 560, 1330), dit=T(f"Retrouvez tout sur makciss capital point com. La suite {apres}.", f"Todo está en makciss capital punto com. Volvemos {apres}.", f"Find it all on makciss capital dot com. More {apres}.")))
-    return dict(titre=f"{titre}, {jour}", edition=maj(nom_ed) + ("" if g != "en" else " edition") if g == "en" else T("Édition ", "Edición ", "") + nom_ed, scenes=S)
+        S.append(dict(genre="change", titre=T("Un euro, aujourd’hui", "Un euro, hoy", "One euro, today"), petit=1, lignes=[[T("Dollar", "Dólar", "Dollar"), f3 + " $"], [T("Franc CFA", "Franco CFA", "CFA franc"), f"{x} F"]], camera=(-20, 22, 820, 1420), source=T("Banque centrale européenne, ", "Banco Central Europeo, ", "European Central Bank, ") + "/".join(reversed(r["bce"].split("-"))), dit=T(f"Votre argent : un euro vaut {int(u)} dollar et {round(u % 1 * 100)} centimes, ou {x} francs CFA.", f"Tu dinero: un euro vale {int(u)} dólar y {round(u % 1 * 100)} centavos, o {x} francos CFA.", f"Your money: one euro is worth {int(u)} dollar and {round(u % 1 * 100)} cents, or {x} CFA francs.")))
+    S.append(dict(genre="conseil", photo=PHOTOS_CONSEILS[ic], label=T("Notre conseil", "Nuestro consejo", "Our advice"), titre=conseil[0], dit=conseil[1]))
+    S.append(dict(genre="fin", titre=T("Vous vendez ?", "¿Vendes?", "Do you sell?") if ed != "soir" else T("À demain", "Hasta mañana", "See you tomorrow"), sous=T("Voyez qui achète chez vous", "Mira quién compra en tu país", "See who is buying near you") if ed != "soir" else T("Tout est ici", "Todo está aquí", "It is all here"), lien=1, notes=[T("Ce journal disparaît dans 24 heures", "Estas noticias desaparecen en 24 horas", "This news disappears in 24 hours"), T("Voix créée par IA (Kyutai) · Photos d’illustration", "Voz creada con IA (Kyutai) · Fotos ilustrativas", "AI-generated voice (Kyutai) · Illustration photos"), T("Images de la Terre : NASA", "Imágenes de la Tierra: NASA", "Earth images: NASA"), T("Musique : ", "Música: ", "Music: ") + r["credit"]], camera=(20, 30, 640, 1720), muet=1,
+                  dit=T("Vous vendez ? Voyez qui achète, sur makciss capital point com.", "¿Vendes? Mira quién compra, en makciss capital punto com.", "Do you sell? See who is buying, at makciss capital dot com.") if ed != "soir" else T("Tout est sur makciss capital point com. À demain.", "Todo está en makciss capital punto com. Hasta mañana.", "It is all at makciss capital dot com. See you tomorrow.")))
+    return dict(titre=f"{titre}, {jour}", edition=T(f"Journal {nom_ed} · {court}", f"Noticias {nom_ed}", f"{nom_ed} news · {court}"), scenes=S)
 
 
 def chiffres():
@@ -95,23 +108,35 @@ def chiffres():
         if x["s"] not in SECTEURS or x["p"] not in PAYS: continue
         detail.setdefault(x["p"], {})[x["s"]] = x["n"]; pays[x["p"]] = pays.get(x["p"], 0) + x["n"]; sect[x["s"]] = sect.get(x["s"], 0) + x["n"]
     tri = lambda d: dict(sorted(d.items(), key=lambda x: -x[1])); f = "produits_partenaires?select=id&statut=eq.publie&complet=eq.true"; dev = json.loads((RACINE / "data" / "devises.json").read_text(encoding="utf-8"))
-    films = json.loads((RACINE / "data" / "videos-ia.json").read_text(encoding="utf-8")); auj = datetime.now().timetuple().tm_yday; A = {}
+    films = json.loads((RACINE / "data" / "videos-ia.json").read_text(encoding="utf-8")); auj = datetime.now().timetuple().tm_yday; A, C = {}, {}
     for g in LANGUES:
         L = [e for e in films if e["type"] == "affilie" and e["langue"] == g and not e["titre"].startswith("eSIM") and (e.get("modele") or 0) >= 12]; E = [e for e in films if e["type"] == "affilie" and e["langue"] == g and e["titre"].startswith("eSIM")]
-        A[g] = [RACINE / e["image"] for e in (L[auj * 2 % len(L)], L[(auj * 2 + 1) % len(L)], E[auj % len(E)])]
-    return dict(total=sum(pays.values()), pays=tri(pays), secteurs=tri(sect), detail=detail, produits=lire(f, compte=True) + lire("produits?select=id&statut=eq.publie", compte=True), esim=lire(f + "&titre=ilike.eSIM*", compte=True), usd=dev["taux"]["USD"], xof=dev["taux"]["XOF"], bce=dev.get("date_bce", ""), affiches=A)
+        A[g] = [e["image"] for e in (L[auj * 2 % len(L)], L[(auj * 2 + 1) % len(L)])]; C[g] = [E[(auj + x) % len(E)]["image"] for x in range(3)]
+    return dict(total=sum(pays.values()), pays=tri(pays), secteurs=tri(sect), detail=detail, produits=lire(f, compte=True) + lire("produits?select=id&statut=eq.publie", compte=True), esim=lire(f + "&titre=ilike.eSIM*", compte=True), usd=dev["taux"]["USD"], xof=dev["taux"]["XOF"], bce=dev.get("date_bce", ""), affiches=A, cartes=C)
+
+
+def plans(e, g, r, duree):
+    """Ce que la page doit dessiner : les adresses des images et le texte affiché (le nom de la marque s'écrit comme il faut)."""
+    ecrit = lambda s: re.sub(r"makciss capital (point|punto|dot) com", "makcisscapital.com", s).replace("Maxis TV", "MAKCISS TV"); adr = lambda p: (RACINE / p).resolve().as_uri(); L = []
+    for s in e["scenes"]:
+        x = {k: v for k, v in s.items() if k != "dit"}; x["texte"] = ecrit(s["dit"])
+        if "photo" in x: x["photo"] = adr(x["photo"])
+        if "images" in x: x["images"] = [{**i, "src": adr(i["src"])} for i in x["images"]]
+        L.append(x)
+    return dict(langue=g, edition=e["edition"], duree=duree, scenes=L)
 
 
 def filmer(d, video, son, affiche):
     from playwright.sync_api import sync_playwright
     ff = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "image2pipe", "-framerate", str(FPS), "-c:v", "mjpeg", "-i", "-", "-i", str(son), "-vf", "scale=out_range=tv:out_color_matrix=bt709:flags=accurate_rnd+full_chroma_int,format=yuv420p", "-c:v", "libx264", "-preset", "slow", "-crf", "28", "-maxrate", "1500k", "-bufsize", "4M", "-g", "60", "-color_range", "tv", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-c:a", "aac", "-b:a", "96k", "-movflags", "+faststart", "-shortest", str(video)], stdin=subprocess.PIPE) if video else None
     with sync_playwright() as p:
-        n = p.chromium.launch(args=["--allow-file-access-from-files"]); g = n.new_page(viewport=dict(width=1080, height=1920)); pb = []; g.on("pageerror", lambda e: pb.append(str(e))); g.goto((ICI / "scene.html").as_uri())
-        g.evaluate("([d,m]) => preparer(d,m)", [d, json.loads((ICI / "monde.json").read_text())])
+        n = p.chromium.launch(args=["--allow-file-access-from-files", "--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"]); g = n.new_page(viewport=dict(width=1080, height=1920)); pb = []; g.on("pageerror", lambda e: pb.append(str(e))); g.goto((ICI / "scene.html").as_uri())
+        g.evaluate("([d,m,a,b]) => preparer(d,m,a,b)", [d, json.loads((ICI / "monde.json").read_text()), (ICI / "terre-nuit.jpg").as_uri(), (ICI / "terre-jour.jpg").as_uri()])
         # Rien ne dépasse, rien ne se cache sous les boutons de l'application (bas de l'écran)
         for i, s in enumerate(d["scenes"]):
-            g.evaluate("t => dessiner(t)", s["t1"] - .3); bas = g.evaluate("i => { const L = [...E[i].querySelectorAll('h1,h2,p,.nb,.l,.ch div,.u,li')].map(e => e.getBoundingClientRect()); return [Math.max(...L.map(r => r.bottom)), Math.max(...[...E[i].querySelectorAll('h1,h2,p,.nb,.l span,.l b,.ch div,.u,li')].map(e => e.scrollWidth > e.clientWidth + 4 && e.clientWidth ? 9999 : e.getBoundingClientRect().right))]; }", i); assert bas[0] < 1400 and bas[1] < 1030, f"texte trop grand, scène {i} : {bas}"
-        T = [s["t0"] + min(1.9, (s["t1"] - s["t0"]) * .7) for s in d["scenes"]]
+            g.evaluate("t => dessiner(t)", s["t1"] - .3); bas = g.evaluate("i => { const L = [...E[i].querySelectorAll('.t > *, .pin')].filter(e => e.textContent).map(e => e.getBoundingClientRect()), c = document.createRange(); let d = 0; E[i].querySelectorAll('h1,h2,p,.nb,.ligne,.u,.notes div').forEach(e => { c.selectNodeContents(e); d = Math.max(d, c.getBoundingClientRect().right); }); return [Math.max(...L.map(r => r.bottom)), Math.max(d, ...L.filter(r => r.width < 700).map(r => r.right)), Math.min(...L.map(r => r.left))]; }", i)
+            assert bas[0] < (1400 if s["genre"] == "fin" else 1240) and bas[1] < 1062 and bas[2] > 14, f"texte trop grand ou hors cadre, scène {i} ({s['genre']}) : {bas}"
+        T = [s["t0"] + min(2.3, (s["t1"] - s["t0"]) * .8) for s in d["scenes"]]
         g.evaluate("t => dessiner(t)", T[0]); g.screenshot(path=str(affiche), type="jpeg", quality=88)
         if ff:
             for k in range(round(d["duree"] * FPS)): g.evaluate("t => dessiner(t)", k / FPS); ff.stdin.write(g.screenshot(type="jpeg", quality=92))
@@ -125,13 +150,12 @@ def fabriquer(ed, g, quand, r, dossier, nom):
     import fabriquer as A
     e = ecrire(ed, g, quand, r); S = e["scenes"]; dos = Path(tempfile.mkdtemp())
     try:
-        sons = A.voix([s["dit"] for s in S], g); t = .25; D = []
+        sons = A.voix([s["dit"] for s in S], g); t = .18; D = []
         for s, a in zip(S, sons):
-            n = len(a) / A.SR; s["t0"] = round(max(0, t - .25), 3); D.append((t, t + n)); t += max(n + .5, 2.6); s["t1"] = round(t - .25, 3)
-        S[0]["t0"] = 0; duree = round(t + .9, 2); S[-1]["t1"] = duree; A.bande(sons, D, duree, dos)
-        d = dict(langue=g, edition=e["edition"], duree=duree, valeurs={str(PAYS[c]["id"]).zfill(3): v for c, v in r["pays"].items()}, scenes=[{**{k: v for k, v in s.items() if k != "dit"}, **({"images": [{**i, "src": Path(i["src"]).resolve().as_uri()} for i in s["images"]]} if "images" in s else {})} for s in S])
+            n = len(a) / A.SR; s["t0"] = round(max(0, t - .16), 3); s["v0"], s["v1"] = round(t, 3), round(t + n, 3); D.append((t, t + n)); t += max(n + .26, 1.5); s["t1"] = round(t - .16, 3)
+        S[0]["t0"] = 0; duree = round(t + 1.3, 2); S[-1]["t1"] = duree; A.bande(sons, D, duree, dos); d = plans(e, g, r, duree)
         dossier.mkdir(parents=True, exist_ok=True); v, i = (dossier / f"{nom}.{x}" for x in ("mp4", "jpg")); filmer(d, v, dos / "son.wav", i)
-        assert 18 < duree < 75, duree
+        assert 15 < duree < 75, duree
         return e, duree
     finally: shutil.rmtree(dos, ignore_errors=True)
 
