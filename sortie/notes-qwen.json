@@ -1,0 +1,38 @@
+{
+ "en-qwen-Aiden": [
+  0.966,
+  0.813
+ ],
+ "en-qwen-Eric": [
+  0.941,
+  0.75
+ ],
+ "en-qwen-Ryan": [
+  1.0,
+  0.76
+ ],
+ "es-qwen-Aiden": [
+  0.978,
+  0.837
+ ],
+ "es-qwen-Eric": [
+  0.945,
+  0.849
+ ],
+ "es-qwen-Ryan": [
+  0.945,
+  0.83
+ ],
+ "fr-qwen-Aiden": [
+  1.0,
+  0.778
+ ],
+ "fr-qwen-Eric": [
+  1.0,
+  0.774
+ ],
+ "fr-qwen-Ryan": [
+  0.968,
+  0.779
+ ]
+}
