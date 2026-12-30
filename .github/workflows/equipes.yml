@@ -1,0 +1,27 @@
+name: Équipes (marché, atelier, clients)
+
+# Chaque jour : l'Éclaireur cherche ce que les gens veulent, le Stratège choisit, l'Atelier fabrique, le Contrôleur refait les comptes, l'équipe Clients regarde d'où viennent les visites.
+# Aucun achat, aucun message, aucune mise en vente : le fondateur décide. Aucune donnée de client n'est écrite ici.
+on:
+  schedule:
+    - cron: "47 3 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main, "essai-equipes"]
+    paths: ["scripts/equipes/**", ".github/workflows/equipes.yml"]
+permissions: {contents: read, id-token: write}
+concurrency: {group: equipes, cancel-in-progress: false}
+jobs:
+  travailler:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - name: Préparer
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends libreoffice-calc > /dev/null
+          pip install -q openpyxl==3.1.5
+      - name: Travailler
+        run: python scripts/equipes/equipes.py ${{ github.ref != 'refs/heads/main' && '--essai' || '' }}
