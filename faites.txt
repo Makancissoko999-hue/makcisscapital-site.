@@ -11,3 +11,4 @@ burger-05
 pizzeria-05
 burger-06
 pizzeria-06
+burger-07
