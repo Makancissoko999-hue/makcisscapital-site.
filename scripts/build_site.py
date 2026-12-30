@@ -224,6 +224,7 @@ def page(fichier, titre, description, corps):
         <h2>Services</h2>
         <ul>
           <li><a href="services.html">Vidéos, affiches et sites</a></li>
+          <li><a href="metiers/">Un site pour votre métier</a></li>
           <li><a href="rendez-vous.html">Rendez-vous en ligne</a></li>
           <li><a href="outils.html">Outils gratuits</a></li>
         </ul>
@@ -1153,7 +1154,7 @@ def main():
         f'  <url><loc>{SITE}/{"" if f == "index.html" else f}</loc></url>\n' for f in pages_publiques) + '</urlset>\n', encoding="utf-8")
     # Robots qui aspirent les pages pour entraîner des IA : refusés. Les moteurs de recherche restent les bienvenus.
     ROBOTS_IA = ("GPTBot", "CCBot", "Google-Extended", "Applebot-Extended", "ClaudeBot", "anthropic-ai", "Bytespider", "meta-externalagent", "Amazonbot", "cohere-ai", "Diffbot", "omgili")
-    (RACINE / "robots.txt").write_text("".join(f"User-agent: {r}\n" for r in ROBOTS_IA) + f"Disallow: /\n\nUser-agent: *\nDisallow: /app.html\nAllow: /data/modeles.json\nDisallow: /data/\nDisallow: /agents/\nSitemap: {SITE}/sitemap.xml\nSitemap: {SITE}/sitemap-produits.xml\nSitemap: {SITE}/sitemap-marches.xml\nSitemap: {SITE}/sitemap-partenaires.xml\nSitemap: {SITE}/sitemap-clients.xml\nSitemap: {SITE}/sitemap-boutiques.xml\n", encoding="utf-8")
+    (RACINE / "robots.txt").write_text("".join(f"User-agent: {r}\n" for r in ROBOTS_IA) + f"Disallow: /\n\nUser-agent: *\nDisallow: /app.html\nAllow: /data/modeles.json\nDisallow: /data/\nDisallow: /agents/\nSitemap: {SITE}/sitemap.xml\nSitemap: {SITE}/sitemap-produits.xml\nSitemap: {SITE}/sitemap-marches.xml\nSitemap: {SITE}/sitemap-metiers.xml\nSitemap: {SITE}/sitemap-partenaires.xml\nSitemap: {SITE}/sitemap-clients.xml\nSitemap: {SITE}/sitemap-boutiques.xml\n", encoding="utf-8")
     (RACINE / "assets" / "logo.svg").write_text(
         LOGO.replace('<svg viewBox', '<svg xmlns="http://www.w3.org/2000/svg" viewBox').replace(' aria-hidden="true"', ''),
         encoding="utf-8")

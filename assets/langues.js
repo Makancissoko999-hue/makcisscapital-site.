@@ -340,6 +340,7 @@
     ['Publicité : MAKCISS peut recevoir une commission.', 'Publicidad: MAKCISS puede recibir una comisión.', 'Ad: MAKCISS may earn a commission.'],
     ['Prix vu le', 'Precio visto el', 'Price seen on'],
     ['Livré en', 'Se entrega en', 'Delivered to'],
+    ['Un site pour votre métier', 'Una web para tu oficio', 'A website for your trade'],
     ['Les plus vues', 'Más vistos', 'Most viewed'],
     ['Vues', 'Visualizaciones', 'Views'],
     ['Paiement et livraison', 'Pago y entrega', 'Payment and delivery'],

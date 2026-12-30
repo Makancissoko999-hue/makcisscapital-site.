@@ -20,7 +20,7 @@ def contenu(h):
 def main():
     avant = json.loads(MEMOIRE.read_text(encoding="utf-8")) if MEMOIRE.exists() else {}
     apres, jour = {}, dt.datetime.now(dt.timezone.utc).date().isoformat()
-    for plan in ("sitemap.xml", "sitemap-produits.xml", "sitemap-marches.xml"):
+    for plan in ("sitemap.xml", "sitemap-produits.xml", "sitemap-marches.xml", "sitemap-metiers.xml"):
         f = RACINE / plan
         s = re.sub(r"<lastmod>[^<]*</lastmod>", "", f.read_text(encoding="utf-8"))
 
