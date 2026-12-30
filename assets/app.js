@@ -2820,7 +2820,7 @@ async function vueTrace() {
   const ajoute = (genre, le, quoi, titre, href, image) => { if (le) E.push({genre, le: new Date(le), quoi, titre: titre || 'Sans titre', href, image}); };
   const [prod, vids, avis, cmd, part, films, dif] = await Promise.all([lire(sb.from('produits').select('id, titre, photos, cree_le, modifie_le').eq('vendeur_id', moi.id).order('cree_le', {ascending: false}).limit(500)), lire(sb.from('videos').select('id, titre, cree_le').eq('auteur_id', moi.id).order('cree_le', {ascending: false}).limit(500)),
     lire(sb.from('avis').select('id, note, commentaire, cree_le').eq('vendeur_id', moi.id).order('cree_le', {ascending: false}).limit(300)), lire(sb.from('commandes').select('id, numero, cree_le').eq('vendeur_id', moi.id).order('cree_le', {ascending: false}).limit(300)),
-    F ? lire(sb.from('produits_partenaires').select('id, titre, titre_fr, titre_en, titre_es, description, image, importe_le').eq('statut', 'publie').eq('complet', true).limit(500)) : [], F ? videosIA() : [], F ? lire(sb.rpc('trace_reseaux')) : []]);
+    F ? lire(sb.from('produits_partenaires').select('id, titre, titre_fr, titre_en, titre_es, description, image, importe_le').eq('statut', 'publie').eq('complet', true).limit(500)) : [], F ? Promise.all([lireJournaux(true), videosIA()]).then(([a, b]) => [...a, ...b.filter(e => e.type !== 'journal')]) : [], F ? lire(sb.rpc('trace_reseaux')) : []]);
   prod.forEach(p => { const i = p.photos && p.photos[0] ? photoPublique(p.photos[0]) : null; ajoute('produits', p.cree_le, 'Produit ajouté', p.titre, '#produit/' + p.id, i); if (p.modifie_le && new Date(p.modifie_le) - new Date(p.cree_le) > 60000) ajoute('produits', p.modifie_le, 'Produit modifié', p.titre, '#produit/' + p.id, i); });
   part.map(enMaLangue).forEach(p => ajoute('produits', p.importe_le, 'Produit partenaire ajouté', p.titre, '#offre/' + p.id, p.image)); vids.forEach(v => ajoute('videos', v.cree_le, 'Vidéo envoyée sur MAKCISS TV', v.titre, '#tv/' + moi.id + '/' + v.id));
   films.forEach(v => ajoute('videos', v.cree, ({fr: 'Vidéo en français', es: 'Vidéo en espagnol', en: 'Vidéo en anglais'})[v.langue] || 'Vidéo', v.titre, '#tv/v-' + v.id, v.image)); dif.filter(d => d.statut === 'publiee').forEach(d => ajoute('reseaux', d.le, 'Publié sur ' + (RESEAU[d.reseau] || d.reseau), d.titre || ({partenaire: 'Produit partenaire', vendeurs: 'Appel aux vendeurs', annonce: 'Publicité MAKCISS'})[d.genre]));
@@ -3168,7 +3168,10 @@ async function profilSon(son, vids, v) {
 const caseIA = e => h('a', {href: '#tv/v-' + e.id, 'aria-label': e.titre}, h('img', {src: e.image, alt: '', loading: 'lazy'}));
 // Les vidéos des robots (journal, publicités), dans la même forme que celles des membres, avec leurs vrais compteurs
 let SONS_LIBRES = null; const sonsLibres = () => SONS_LIBRES || (SONS_LIBRES = sb.from('sons').select('id,titre,artiste,genre').eq('genre', 'bibliotheque').eq('statut', 'publie').limit(200).then(r => r.data || [], () => []));
-let TOUTES_IA = null; const toutesIA = () => TOUTES_IA || (TOUTES_IA = fetch('data/videos-ia.json').then(r => r.ok ? r.json() : [], () => []));
+let TOUTES_IA = null; const toutesIA = () => TOUTES_IA || (TOUTES_IA = Promise.all([fetch('data/videos-ia.json').then(r => r.ok ? r.json() : [], () => []), lireJournaux()]).then(([a, b]) => [...b, ...a.filter(e => e.type !== 'journal')]));
+// Le journal : 24 heures à l'antenne, comme une story. Après, seul le fondateur revoit la copie gardée 3 jours
+const lireJson = f => fetch(f, {cache: 'no-store'}).then(r => r.ok ? r.json() : null).catch(() => null), agePasse = e => Date.now() - new Date(e.cree) >= 864e5;
+const lireJournaux = async tout => { const [d, a] = await Promise.all([lireJson('data/journaux.json'), tout ? lireJson('data/journaux-archives.json') : null]); return [...((d && d.journaux) || []).filter(e => tout || !agePasse(e)), ...(a || [])]; };
 const imageIA = id => toutesIA().then(l => (l.find(e => e.id === id) || {}).image);
 async function videosRobots(onglet, seule) {
   const seul = seule && (await toutesIA()).find(e => e.id === seule), l = [...(seul ? [seul] : []), ...(await window.MakTV.liste(sb)).filter(e => !seul || e.id !== seul.id)].filter(e => e === seul || (onglet === 'pour-vous' ? e.type !== 'produit' : (e.type === 'journal') === (onglet === 'actus')));
@@ -6370,18 +6373,19 @@ async function videosIA() {
 }
 // Rangées comme sur un profil TikTok : des onglets, trois petites vidéos par ligne ou plus. On touche, elle s'ouvre avec son texte et ses boutons.
 // Une vidéo existe en trois langues : une seule case, la langue se choisit une fois la vidéo ouverte
+const resteJournal = e => { const m = Math.floor((new Date(e.cree).getTime() + 864e5 - Date.now()) / 6e4); return m <= 0 ? 'Retiré : vous seul le voyez' : 'Encore ' + (m >= 60 ? Math.floor(m / 60) + ' h ' : '') + m % 60 + ' min'; };
 function blocVideosIA() {
   const zone = h('div', {class: 'vi-zone'}, h('p', {class: 'meta'}, 'Chargement…')), LANGUES = {fr: 'Français', es: 'Español', en: 'English'}, ORDRE = ['fr', 'es', 'en'], voulue = String(LOC).slice(0, 2);
   const enVue = g => g.find(e => e.langue === voulue) || g.find(e => e.langue === 'fr') || g[0], minutes = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
-  videosIA().then(liste => {
-    const l = liste.filter(e => e.voix); if (!l.length) return zone.replaceChildren(vide('Pas encore de vidéo', 'La fabrique passe toutes les 2 heures.'));
+  Promise.all([lireJournaux(true), videosIA()]).then(([jx, vx]) => {
+    const l = [...jx, ...vx.filter(e => e.type !== 'journal')].filter(e => e.voix); if (!l.length) return zone.replaceChildren(vide('Pas encore de vidéo', 'La fabrique passe toutes les 2 heures.'));
     const M = new Map(); l.forEach(e => { const k = e.id.replace(/-(fr|es|en)$/, ''); M.set(k, [...(M.get(k) || []), e]); }); const G = [...M.values()].map(g => g.sort((a, b) => ORDRE.indexOf(a.langue) - ORDRE.indexOf(b.langue)));
     const ONG = [['sac', 'Produits', g => /affilie|produit/.test(g[0].type)], ['porte-voix', 'Nos publicités', g => g[0].type === 'maison'], ['ecran', 'Journal', g => g[0].type === 'journal']].map(([i, n, f]) => [i, n, G.filter(f)]).filter(x => x[2].length); let ici = 0, n = 36;
     const cherche = h('input', {type: 'search', placeholder: 'Chercher une vidéo', 'aria-label': 'Chercher une vidéo', oninput: () => { n = 36; dessiner(); }}), grille = h('div', {class: 'vi-grille'}), suite = h('button', {type: 'button', class: 'bouton grille-suite', onclick: () => { n += 36; dessiner(); }});
     const onglets = h('div', {class: 'rayons-boutique', role: 'group', 'aria-label': 'Genres de vidéos'}, ONG.map(([ico, nom, x], i) => h('button', {type: 'button', 'aria-pressed': String(!i), onclick: () => { ici = i; n = 36; [...onglets.children].forEach((b, k) => b.setAttribute('aria-pressed', String(k === i))); dessiner(); }}, h('span', {}, nom), ' · ' + x.length)));
     const plat = x => String(x).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
     function dessiner() { const m = plat(cherche.value.trim()), V = ONG[ici][2].filter(g => !m || g.some(e => plat(e.titre).includes(m)));
-      grille.replaceChildren(...(V.length ? V.slice(0, n).map((g, i) => { const e = enVue(g); return h('button', {type: 'button', class: 'vi-case', onclick: () => ouvrir(V, i)}, h('span', {class: 'vi-photo'}, h('img', {src: e.image, alt: '', loading: 'lazy', decoding: 'async'}), h('b', {}, dessinTV('lire'), e.duree ? minutes(e.duree) : '')), h('strong', {}, e.titre)); }) : [h('p', {class: 'meta vi-rien'}, 'Aucune vidéo avec ce mot.')]));
+      grille.replaceChildren(...(V.length ? V.slice(0, n).map((g, i) => { const e = enVue(g); return h('button', {type: 'button', class: 'vi-case', onclick: () => ouvrir(V, i)}, h('span', {class: 'vi-photo'}, h('img', {src: e.image, alt: '', loading: 'lazy', decoding: 'async'}), h('b', {}, dessinTV('lire'), e.duree ? minutes(e.duree) : '')), h('strong', {}, e.titre), e.type === 'journal' ? h('small', {}, resteJournal(e)) : null); }) : [h('p', {class: 'meta vi-rien'}, 'Aucune vidéo avec ce mot.')]));
       suite.hidden = V.length <= n; suite.textContent = 'Voir plus · ' + (V.length - n); }
     function ouvrir(V, i) { const d = h('dialog', {class: 'vi-ouverte', 'aria-label': 'Vidéo', onclick: ev => { if (ev.target === d) d.close(); }}); let langue = enVue(V[i]).langue;
       const aller = k => { i = (k + V.length) % V.length; if (!V[i].some(e => e.langue === langue)) langue = enVue(V[i]).langue; peindre(); };
@@ -6390,7 +6394,7 @@ function blocVideosIA() {
         const partager = async () => { try { const f = new File([await (await fetch(e.video)).blob()], nom + '.mp4', {type: 'video/mp4'}); if (navigator.canShare && navigator.canShare({files: [f]})) await navigator.share({files: [f], text: texte.value}); else { await navigator.clipboard?.writeText(texte.value); const a = h('a', {href: e.video, download: f.name}); document.body.append(a); a.click(); a.remove(); msg.replaceChildren(alerte('Vidéo téléchargée et texte copié : collez-le sur vos réseaux.', 'info')); } } catch (x) { if (x.name !== 'AbortError') msg.replaceChildren(alerte(x.message || String(x))); } };
         d.replaceChildren(h('div', {class: 'vi-film'}, film), h('div', {class: 'vi-detail'},
           h('div', {class: 'vi-haut'}, h('button', {type: 'button', class: 'vi-rond', 'aria-label': 'Vidéo précédente', onclick: () => aller(i - 1)}, '‹'), h('span', {class: 'meta'}, (i + 1) + ' sur ' + V.length), h('button', {type: 'button', class: 'vi-rond', 'aria-label': 'Vidéo suivante', onclick: () => aller(i + 1)}, '›'), h('button', {type: 'button', class: 'bouton', onclick: () => d.close()}, 'Fermer')),
-          h('h2', {}, e.titre), h('p', {class: 'meta'}, [ONG[ici][1], e.cree ? dateExacte(e.cree) : null, e.duree ? Math.round(e.duree) + ' secondes' : null].filter(Boolean).join(' · ')),
+          h('h2', {}, e.titre), h('p', {class: 'meta'}, [ONG[ici][1], e.type === 'journal' ? resteJournal(e) : null, e.cree ? dateExacte(e.cree) : null, e.duree ? Math.round(e.duree) + ' secondes' : null].filter(Boolean).join(' · ')),
           g.length > 1 ? h('div', {class: 'rayons-boutique', role: 'group', 'aria-label': 'Langue de la vidéo'}, g.map(x => h('button', {type: 'button', lang: x.langue, 'data-pas-traduire': '', 'aria-pressed': String(x === e), onclick: () => { langue = x.langue; peindre(); }}, LANGUES[x.langue] || x.langue))) : null,
           h('label', {class: 'vi-texte'}, 'Texte de la publication', texte), msg,
           h('button', {type: 'button', class: 'bouton bouton-plein', onclick: partager}, iconePro('partage'), 'Partager la vidéo'),
@@ -6400,7 +6404,7 @@ function blocVideosIA() {
     dessiner(); zone.replaceChildren(onglets, ...(l.length > 30 ? [cherche] : []), grille, suite);
   });
   return h('div', {class: 'pile'}, zone, h('details', {class: 'explication'}, h('summary', {}, 'Comment ça marche ?'),
-    h('p', {}, 'Toutes les 2 heures, la fabrique prépare le journal du jour, une publicité pour chaque produit réellement en vente et nos propres publicités, avec une voix créée par IA. Elles passent seules sur MAKCISS TV. Un produit retiré perd sa vidéo. Vous pouvez aussi les partager sur vos réseaux.')));
+    h('p', {}, 'Le journal sort trois fois par jour, en trois langues, et disparaît après 24 heures. La fabrique prépare aussi une publicité pour chaque produit réellement en vente, avec une voix créée par IA. Elles passent seules sur MAKCISS TV. Un produit retiré perd sa vidéo. Vous pouvez aussi les partager sur vos réseaux.')));
 }
 
 // ---------- Chasseur de marques : la marque, le message prêt, la réponse, puis les produits ----------
@@ -8510,7 +8514,7 @@ async function vueControleTV() {
     const ok = x => !cherche || ((x.titre || '') + ' ' + (x.texte || '') + ' ' + (x.auteur_affiche || '')).toLowerCase().includes(cherche), l = ici === 'commentaires' ? coms.filter(ok) : ici === 'robots' ? robots.filter(ok) : vids.filter(v => v.statut === ici && ok(v));
     liste.replaceChildren(...(l.length ? ici === 'commentaires' ? [h('div', {class: 'liste-suivi'}, l.map(ligneCom))] : l.map(ici === 'robots' ? carteRobot : carte) : [vide('Rien ici', cherche ? 'Essayez un autre mot.' : ici === 'en_verification' ? 'Aucune vidéo n’attend votre accord.' : 'La liste est vide.')]));
   }
-  const [a, b, r, m] = await Promise.all([sb.from('videos').select('*').order('cree_le', {ascending: false}).limit(300), sb.from('commentaires').select('*').order('cree_le', {ascending: false}).limit(100), videosIA(), sb.from('tv_ia_cachees').select('video')]);
+  const [a, b, r, m] = await Promise.all([sb.from('videos').select('*').order('cree_le', {ascending: false}).limit(300), sb.from('commentaires').select('*').order('cree_le', {ascending: false}).limit(100), Promise.all([lireJournaux(true), videosIA()]).then(([a, b]) => [...a, ...b.filter(e => e.type !== 'journal')]), sb.from('tv_ia_cachees').select('video')]);
   robots = r.filter(e => e.voix); cachees = new Set((m.data || []).map(x => x.video));
   if (a.error || b.error) return liste.replaceChildren(alerte(erreurLisible(a.error || b.error))); vids = a.data || []; coms = (b.data || []).filter(c => c.video_id); peindre();
 }

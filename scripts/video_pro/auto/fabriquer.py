@@ -56,7 +56,10 @@ _moteur = None
 def en_lettres(texte, langue):
     """Les nombres sont écrits en lettres : la voix ne se trompe jamais sur un prix ou un total."""
     from num2words import num2words
-    return re.sub(r"\d+", lambda m: num2words(int(m.group()), lang=langue), texte)
+    v = {"fr": "virgule", "es": "coma", "en": "point"}[langue]; dit = lambda n: num2words(int(n), lang=langue)
+    texte = re.sub(r"(\d+)[.,](\d{1,2})(?!\d)", lambda m: f"{dit(m[1])} {v} {dit(m[2])}", texte)
+    texte = re.sub(r"(?<=[^\W\d])(?=\d)|(?<=\d)(?=[^\W\d])", " ", texte)                       # « 5GB » se lit « 5 GB »
+    return re.sub(r"\d+", lambda m: dit(m[0]), texte)
 
 
 def voix(phrases, langue, nom=None):

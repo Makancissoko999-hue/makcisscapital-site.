@@ -45,7 +45,10 @@ jobs:
         if: steps.marche.outputs.oui == '1'
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg tesseract-ocr > /dev/null
-          pip install -q pillow numpy soundfile opencv-python-headless fonttools brotli kokoro-onnx==0.6.1
+          pip install -q pillow numpy soundfile opencv-python-headless fonttools brotli kokoro-onnx==0.6.1 supertonic==1.3.1 num2words
+      - uses: actions/cache@v4
+        if: steps.marche.outputs.oui == '1'
+        with: {path: ~/.cache/supertonic3, key: supertonic3-v1}
       - uses: actions/cache@v4
         if: steps.marche.outputs.oui == '1'
         id: voix
