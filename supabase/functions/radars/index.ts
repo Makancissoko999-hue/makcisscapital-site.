@@ -43,8 +43,10 @@ const MOTS: [RegExp, string][] = [
 const secteurMots = (t: string) => { for (const [r, s] of MOTS) if (r.test(t)) return s; return null; };
 const jour = (s: string) => (/^\d{4}-\d{2}-\d{2}/.test(s) ? s.slice(0, 10) : null);
 
-async function deposer(table: string, lignes: Record<string, unknown>[], cle: string) {
+async function deposer(table: string, recues: Record<string, unknown>[], cle: string) {
   let n = 0;
+  // Un avis qui change de page pendant la lecture arrive deux fois : on garde le dernier, sinon la base refuse tout le paquet
+  const lignes = [...new Map(recues.map((l) => [cle.split(",").map((c) => String(l[c.trim()])).join("|"), l])).values()];
   for (let i = 0; i < lignes.length; i += 500) {
     const { error, count } = await sb.from(table).upsert(lignes.slice(i, i + 500), { onConflict: cle, count: "exact" });
     if (error) throw new Error(table + " : " + error.message);
