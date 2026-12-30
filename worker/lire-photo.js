@@ -33,7 +33,8 @@ export async function lirePhoto(env, corps) {
     const r = await Promise.race([env.AI.run(m, { messages, max_tokens: genre === "produit" ? 400 : 2400, temperature: 0.1 }), new Promise((_, non) => setTimeout(() => non(new Error("IA trop lente")), 55000))]);
     const t = typeof r?.response === "string" ? r.response : (r?.choices?.[0]?.message?.content ?? ""), x = lireLignes(t, genre === "produit" ? 1 : 30);
     if (x.produits.length) return x; vide = true;
-  } catch (e) { derniere = e; console.log("lire photo", m, String(e?.message || e).slice(0, 160)); }
+  } catch (e) { derniere = e; if (/4006|daily free allocation/i.test(String(e?.message || e))) throw e; // la ration du jour est finie : inutile d'essayer l'autre moteur
+    console.log("lire photo", m, String(e?.message || e).slice(0, 160)); }
   if (vide) return { refus: "Aucun produit lu sur cette photo. Prenez-la de face, bien éclairée, sans reflet." };
   throw derniere || new Error("IA indisponible");
 }
