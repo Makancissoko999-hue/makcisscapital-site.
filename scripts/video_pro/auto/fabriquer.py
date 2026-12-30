@@ -47,12 +47,33 @@ def parler(texte, langue):
     return re.sub(r"(?<=\w)\.(?=[a-z]{2,6}\b)", {"fr": " point ", "es": " punto ", "en": " dot "}[langue], texte)
 
 
-def voix(phrases, langue):
-    from kokoro_onnx import Kokoro
-    d = Path(os.environ.get("VOIX_DIR", "voix-modele")); k = Kokoro(str(d / "kokoro-v1.0.int8.onnx"), str(d / "voices-v1.0.bin")); r = []
+# La présentatrice de MAKCISS TV : la même voix dans les trois langues (Supertonic 3, licence OpenRAIL-M, usage commercial permis).
+# Choisie le 30/12/2026 parmi 37 essais : la plus claire, la plus vivante, et la mieux comprise à la réécoute par une machine.
+PRESENTATRICE = os.environ.get("VOIX_NOM", "F3")
+_moteur = None
+
+
+def en_lettres(texte, langue):
+    """Les nombres sont écrits en lettres : la voix ne se trompe jamais sur un prix ou un total."""
+    from num2words import num2words
+    return re.sub(r"\d+", lambda m: num2words(int(m.group()), lang=langue), texte)
+
+
+def voix(phrases, langue, nom=None):
+    global _moteur; r = []
+    try:
+        if _moteur is None:
+            from supertonic import TTS
+            _moteur = TTS(auto_download=True)
+        style = _moteur.get_voice_style(voice_name=nom or PRESENTATRICE)
+        dire = lambda p: (np.asarray(_moteur.synthesize(en_lettres(parler(p, langue), langue), voice_style=style, lang=langue, total_steps=16, speed=1.08)[0]).squeeze(), getattr(_moteur, "sample_rate", 44100))
+    except Exception as e:                                             # la nouvelle voix ne répond pas : l'ancienne prend la suite, rien ne s'arrête
+        print("voix de secours (Kokoro) :", repr(e)[:160])
+        from kokoro_onnx import Kokoro
+        d = Path(os.environ.get("VOIX_DIR", "voix-modele")); modele = Kokoro(str(d / "kokoro-v1.0.int8.onnx"), str(d / "voices-v1.0.bin"))
+        dire = lambda p: modele.create(parler(p, langue), voice=VOIX[langue][0], speed=.96, lang=VOIX[langue][1])
     for p in phrases:
-        a, sr = k.create(parler(p, langue), voice=VOIX[langue][0], speed=.96, lang=VOIX[langue][1])
-        n = np.flatnonzero(abs(a) > .012); a = a[max(0, n[0] - 200):n[-1] + 1200]; a = np.interp(np.arange(0, len(a), sr / SR), np.arange(len(a)), a); r.append(a / abs(a).max())
+        a, sr = dire(p); n = np.flatnonzero(abs(a) > .012); a = a[max(0, n[0] - 200):n[-1] + 1200]; a = np.interp(np.arange(0, len(a), sr / SR), np.arange(len(a)), a); r.append(a / abs(a).max())
     return r
 
 

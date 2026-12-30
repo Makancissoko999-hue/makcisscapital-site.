@@ -1,0 +1,63 @@
+<!doctype html><meta charset="utf-8">
+<style>
+@font-face{font-family:T;src:url(../../assets/polices/bricolage-grotesque-latin-wght-normal.woff2);font-weight:200 800;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+2000-206F,U+20AC,U+2122}
+@font-face{font-family:T;src:url(../../assets/polices/bricolage-grotesque-latin-ext-wght-normal.woff2);font-weight:200 800;unicode-range:U+0100-02FF,U+1E00-1EFF}
+@font-face{font-family:C;src:url(../../assets/polices/atkinson-hyperlegible-latin-700-normal.woff2);font-weight:700}
+*{box-sizing:border-box;margin:0}body{width:1080px;height:1920px;overflow:hidden;background:#0A1029;color:#fff;font-family:C;font-weight:700}
+canvas,#voile{position:absolute;inset:0}#voile{background:linear-gradient(#0A1029 0,#0A1029f2 26%,#0A102900 58%,#0A102900 74%,#0A1029 100%)}
+#haut{position:absolute;left:70px;right:70px;top:96px;display:flex;align-items:center;gap:22px;font-size:36px}#haut img{width:76px;height:76px;border-radius:18px}#haut b{font:700 40px T}#haut span{margin-left:auto;color:#F5B700}
+.s{position:absolute;inset:0;padding:250px 70px 0;visibility:hidden}.s h1{font:800 150px/.98 T;letter-spacing:-.035em;text-wrap:balance}.s h2{font:800 84px/1.04 T;letter-spacing:-.025em;text-wrap:balance}
+.s p{font-size:50px;line-height:1.25;margin-top:30px;color:#D5DBF2;text-wrap:balance}.nb{font:800 330px/.9 T;letter-spacing:-.05em;margin-left:-10px;font-variant-numeric:tabular-nums}.long .nb{font-size:270px}
+.l{position:relative;margin-top:30px;padding:0 0 26px}.l div{display:flex;justify-content:space-between;align-items:baseline;gap:30px;font:700 62px/1.1 T}.l div b{font:800 76px/1 T;font-variant-numeric:tabular-nums}.l i{position:absolute;left:0;bottom:0;height:12px;border-radius:6px;background:#5B74E8}.l.un i{background:#F5B700}.six .l{margin-top:20px;padding-bottom:22px}.six .l div{font-size:48px}.six .l div b{font-size:58px}
+.img{position:absolute;border-radius:26px;box-shadow:0 40px 90px #000a;object-fit:cover;object-position:50% 100%;transform-origin:50% 50%}
+.ch{display:grid;gap:26px;margin-top:60px}.ch div{font:800 118px/1 T;letter-spacing:-.03em;font-variant-numeric:tabular-nums}.ch div small{display:block;font:700 44px C;letter-spacing:0;color:#D5DBF2;margin-bottom:8px}
+#fin{text-align:left}#fin .u{display:inline-block;margin-top:56px;padding:30px 48px;border-radius:70px;background:#fff;color:#0A1029;font:800 62px T}#fin ul{list-style:none;padding:0;margin-top:60px;font-size:34px;line-height:1.5;color:#AEB8DC}
+#pied{position:absolute;left:70px;right:70px;top:1320px;font-size:32px;color:#fff}#pied:not(:empty){width:max-content;max-width:940px;padding:14px 24px;border-radius:18px;background:#0A1029d9}#fil{position:absolute;left:0;top:0;height:10px;background:#F5B700}
+</style>
+<canvas id="c" width="1080" height="1920"></canvas><div id="voile"></div><div id="fil"></div><div id="haut"><img src="../../assets/icone-192.png"><b>MAKCISS TV</b><span></span></div><div id="scenes"></div><div id="pied"></div>
+<script src="geo.min.js"></script>
+<script>
+const doux = x => (x = Math.max(0, Math.min(1, x)), x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2), out = x => 1 - Math.pow(1 - Math.max(0, Math.min(1, x)), 4);
+let D, M, pays, cotes, ctx = document.getElementById('c').getContext('2d'), E = [];
+const el = (t, h, c) => { const e = document.createElement(t); if (c) e.className = c; if (h != null) e.textContent = h; return e; };
+async function preparer(d, monde) {
+  D = d; M = monde; pays = Geo.feature(M, M.objects.countries).features; cotes = Geo.mesh(M, M.objects.countries, (a, b) => a !== b);
+  document.querySelector('#haut span').textContent = d.edition;
+  for (const s of d.scenes) { const z = el('section', null, 's'); s.nbs = []; s.ent = []; const ajoute = (e, parent = z) => { parent.append(e); s.ent.push(e); return e; };
+    const compte = (e, n) => { s.nbs.push([e, n]); return e; };
+    if (s.genre === 'titre') { ajoute(el('h1', s.titre)); ajoute(el('p', s.sous)); }
+    if (s.genre === 'nombre') { if (s.n > 999) z.classList.add('long'); ajoute(compte(el('div', '', 'nb'), s.n)); ajoute(el('h2', s.titre)); if (s.sous) ajoute(el('p', s.sous)); }
+    if (s.genre === 'liste') { ajoute(el('h2', s.titre)); if (s.lignes.length > 4) z.classList.add('six'); const max = s.lignes[0][1]; s.barres = s.lignes.map(([n, v], i) => { const l = ajoute(el('div', null, 'l' + (i ? '' : ' un'))), r = el('div'); r.append(el('span', n), compte(el('b'), v)); const b = el('i'); l.append(r, b); return [b, v / max]; }); }
+    if (s.genre === 'images') { ajoute(el('h2', s.titre)); if (s.sous) ajoute(el('p', s.sous)); s.imgs = s.images.map(o => { const i = el('img', null, 'img'); i.src = o.src; Object.assign(i.style, {width: o.l + 'px', height: o.h + 'px', left: o.x - o.l / 2 + 'px', top: o.y - o.h / 2 + 'px'}); z.append(i); return [i, o]; }); }
+    if (s.genre === 'change') { ajoute(el('h2', s.titre)); const g = el('div', null, 'ch'); z.append(g); s.lignes.forEach(([a, b]) => { const x = el('div'); x.append(el('small', a), b); ajoute(x, g); }); }
+    if (s.genre === 'conseil') { const e = ajoute(el('p', s.label)); e.style.color = '#F5B700'; const h = ajoute(el('h1', s.titre)); h.style.cssText = 'font-size:124px;margin-top:30px'; }
+    if (s.genre === 'fin') { z.id = 'fin'; ajoute(el('h1', s.titre)).style.fontSize = '128px'; ajoute(el('p', s.sous)); ajoute(el('span', 'makcisscapital.com', 'u')); const u = ajoute(el('ul')); s.notes.forEach(n => u.append(el('li', n))); }
+    document.getElementById('scenes').append(z); E.push(z); }
+  await document.fonts.ready; await Promise.all([...document.images].map(i => i.decode()));
+}
+const nf = n => Math.round(n).toLocaleString(D.langue === 'en' ? 'en-GB' : D.langue === 'es' ? 'es-ES' : 'fr-FR', {useGrouping: 'always'});
+function dessiner(t) {
+  const S = D.scenes; let k = 0; while (k < S.length - 1 && t >= S[k + 1].t0) k++;
+  const s = S[k], u = t - s.t0, p = S[Math.max(0, k - 1)].camera, a = s.camera, q = k ? doux(u / 1.15) : 1, derive = t * 1.3;
+  let dl = a[0] - p[0]; if (dl > 180) dl -= 360; if (dl < -180) dl += 360;
+  const lon = p[0] + dl * q + Math.sin(t / 7) * 3, lat = p[1] + (a[1] - p[1]) * q, z = p[2] + (a[2] - p[2]) * q - (k ? Math.sin(Math.PI * q) * Math.min(120, Math.abs(dl) * 4) : 0), cy = p[3] + (a[3] - p[3]) * q;
+  const proj = Geo.geoOrthographic().rotate([-lon, -lat]).scale(z).translate([540, cy]).clipAngle(90).precision(.3), ch = Geo.geoPath(proj, ctx);
+  ctx.fillStyle = '#0A1029'; ctx.fillRect(0, 0, 1080, 1920);
+  let g = ctx.createRadialGradient(540, cy, z * .9, 540, cy, z * 1.22); g.addColorStop(0, 'rgba(74,104,232,.5)'); g.addColorStop(1, 'rgba(74,104,232,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, 1080, 1920);
+  g = ctx.createRadialGradient(540 - z * .3, cy - z * .4, z * .1, 540, cy, z); g.addColorStop(0, '#23347F'); g.addColorStop(1, '#101A48'); ctx.beginPath(); ch({type: 'Sphere'}); ctx.fillStyle = g; ctx.fill();
+  ctx.beginPath(); ch(Geo.geoGraticule10()); ctx.strokeStyle = 'rgba(160,178,255,.10)'; ctx.lineWidth = 1.5; ctx.stroke();
+  const max = Math.max(...Object.values(D.valeurs)), allume = i => out((t - .5 - (i % 12) * .09) / .8);
+  pays.forEach((f, i) => { const v = D.valeurs[f.id], fort = (s.pays || []).indexOf(f.id); ctx.beginPath(); ch(f); if (v) { const x = .22 + .5 * Math.sqrt(v / max); ctx.fillStyle = '#2F4193'; ctx.fill(); ctx.globalAlpha = x * allume(i); ctx.fillStyle = '#8EA3FF'; ctx.fill(); ctx.globalAlpha = 1; } else { ctx.fillStyle = '#2F4193'; ctx.fill(); }
+    if (fort >= 0) { ctx.globalAlpha = out((u - .5 - fort * .3) / .5) * (fort ? .75 : 1); ctx.fillStyle = '#F5B700'; ctx.fill(); ctx.globalAlpha = 1; } });
+  ctx.beginPath(); ch(cotes); ctx.strokeStyle = 'rgba(10,16,41,.75)'; ctx.lineWidth = 1.6; ctx.stroke();
+  const sombre = s.genre === 'images' || s.genre === 'conseil' || s.genre === 'fin' ? .72 : 0; if (sombre) { ctx.fillStyle = 'rgba(10,16,41,' + sombre * doux(u / .8) + ')'; ctx.fillRect(0, 0, 1080, 1920); }
+  E.forEach((e, i) => e.style.visibility = i === k ? 'visible' : 'hidden');
+  const sort = k < S.length - 1 ? doux((t - (S[k + 1].t0 - .22)) / .22) : 0; E[k].style.opacity = 1 - sort;
+  s.ent.forEach((e, i) => { const x = out((u - .12 - i * .13) / .6); e.style.opacity = x; e.style.transform = `translateY(${(1 - x) * 46}px)`; });
+  s.nbs.forEach(([e, n], i) => { e.textContent = nf(n * out((u - .2 - i * .12) / 1.3)); });
+  (s.barres || []).forEach(([b, v], i) => { b.style.width = 100 * v * out((u - .35 - i * .12) / 1.1) + '%'; });
+  (s.imgs || []).forEach(([i, o], n) => { const x = out((u - .15 - n * .22) / .8); i.style.opacity = Math.min(1, x * 2); i.style.transform = `translateY(${(1 - x) * 700}px) rotate(${o.a + (1 - x) * 9 - u * .25}deg) scale(${1 + u * .008})`; });
+  const pied = document.getElementById('pied'); pied.textContent = s.source || ''; pied.style.opacity = (1 - sort) * out((u - .4) / .5);
+  document.getElementById('fil').style.width = 100 * t / D.duree + '%';
+}
+</script>
