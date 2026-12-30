@@ -1,6 +1,6 @@
 name: Studio (carrousels professionnels)
 
-# Trois fois par jour : il lit sa mémoire, choisit un métier, une histoire et un style qui n'ont pas servi, fait les images, les contrôle et les dépose. L'Agent Diffuseur publie.
+# Le Studio, trois fois par jour : il lit sa mémoire, choisit un métier, une histoire et un style qui n'ont pas servi, fait les images, les contrôle et les dépose. L'Agent Diffuseur publie.
 on:
   schedule:
     - cron: "33 5,10,15 * * *"
