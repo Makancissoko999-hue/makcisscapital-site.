@@ -923,6 +923,10 @@ def main():
             print("monté :", s["id"], duree, "s |", points, "contrôles réussis | musique :", CREDIT.split(",")[0])
         except Exception as e:
             print("échec", s["id"], ":", repr(e))
+    # Le son est déjà dans la vidéo : la copie .m4a prenait 144 Mo pour rien. Le lecteur lit le son du .mp4 (comme pour les publicités de nos créations)
+    for e in index:
+        if str(e.get("voix")).endswith(".m4a"):
+            e["voix"] = e["video"]
     gardes = {Path(e[k]).name for e in index for k in ("video", "voix", "image")}
     for f in SORTIE.iterdir():
         if f.name not in gardes:
