@@ -1,6 +1,6 @@
 """Usine à vidéos de MAKCISS TV : de vraies vidéos verticales, avec une voix qui parle.
 
-  1. Le journal du marché, chaque jour (français et espagnol) : achats publics réels, taux de change réels, source affichée.
+  1. Le journal est fait ailleurs, trois fois par jour : scripts/journal.
   2. Une publicité par produit réellement en vente (ses photos, son prix). Produit retiré ou prix changé : la vidéo est refaite ou supprimée.
   3. Nos publicités : de vrais écrans de l'application (tv/ecrans).
 
@@ -45,9 +45,9 @@ VOIX_DIR = Path(os.environ.get("VOIX_DIR", "/tmp/voix"))
 L, H, FPS = 1080, 1920, 30
 MAX_PAR_PASSAGE = 60
 # Décision du fondateur (30/12) : publier jusqu'à la limite des réseaux, avec des vidéos professionnelles. Au plus 60 vidéos de produits par jour (vingt produits, trois langues) :
-# d'abord les produits nouveaux ou au prix changé, puis les anciennes vidéos simples, remplacées peu à peu par le modèle professionnel (décision du 29/12). Le journal sort une fois par semaine, le lundi.
-PRODUITS_PAR_JOUR, JOUR_DU_JOURNAL = 60, 0
-MODELE = 12                                                                   # 12 : le modèle professionnel, scripts/video_pro/produits. Les vidéos d'un ancien numéro sont refaites, quelques-unes par jour
+# d'abord les produits nouveaux ou au prix changé, puis les anciennes vidéos simples, remplacées peu à peu par le modèle professionnel (décision du 29/12).
+PRODUITS_PAR_JOUR = 60
+MODELE = 13                                                                   # 13 : la nouvelle voix (30/12) ; 12 : le modèle professionnel, scripts/video_pro/produits. Les vidéos d'un ancien numéro sont refaites, quelques-unes par jour
 DUREE_PASSAGE = 70 * 60                                                     # on s'arrête avant la limite de GitHub : ce qui est monté est toujours enregistré
 # Qualité : une photo n'est jamais agrandie plus de 1,4 fois, et une photo trop petite n'est pas filmée
 PHOTO_MINI, AGRANDIR_MAX = 500, 1.4
@@ -663,97 +663,9 @@ def lire_sb(chemin):
         return json.loads(r.read())
 
 
-# ---------- 1. Le journal du marché ----------
-JOURS = {"fr": ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"], "es": ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"], "en": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]}
-MOIS = {"fr": "janvier février mars avril mai juin juillet août septembre octobre novembre décembre".split(), "es": "enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre".split(), "en": "January February March April May June July August September October November December".split()}
-SECTEUR_ES = {"machines et équipements": "maquinaria y equipos", "agriculture et matières premières": "agricultura y materias primas", "maison et mobilier": "hogar y mobiliario", "agroalimentaire": "alimentación", "textile et mode": "textil y moda",
-              "cosmétiques et beauté": "cosmética y belleza", "électronique": "electrónica", "automobile et pièces": "automóvil y recambios", "matériaux de construction": "materiales de construcción"}
-SECTEUR_EN = {"machines et équipements": "machinery and equipment", "agriculture et matières premières": "farming and raw materials", "maison et mobilier": "home and furniture", "agroalimentaire": "food", "textile et mode": "textiles and fashion",
-              "cosmétiques et beauté": "cosmetics and beauty", "électronique": "electronics", "automobile et pièces": "cars and parts", "matériaux de construction": "building materials"}
-ILL = {"une": 17, "achats": 21, "avis": 20, "change": 27, "omc": 16}
-INTERDIT = re.compile(r"arme|munition|militaire|blind|missile|explosi|défense|police", re.I)
-
-
-def ill(n):
-    try:
-        return telecharger_image(MOTEUR + "/img/ex/ex-%04d.jpg" % ILL[n])
-    except Exception:
-        return None
-
-
 def nombre(x, langue, d=2):
     t = f"{x:,.{d}f}".replace(",", " ")
     return t.replace(".", ",")
-
-
-def journaux(deja):
-    auj = datetime.now(ZoneInfo("Europe/Madrid"))
-    if auj.hour < 5 or auj.weekday() != JOUR_DU_JOURNAL:
-        return []
-    a_faire = [g for g in LANGUES if f"journal-{auj:%Y-%m-%d}-{g}" not in deja]
-    if not a_faire:
-        return []
-    actus = lire_sb("tv_actus?select=type,titre,texte,source,cree_le&type=eq.achat&order=cree_le.desc&limit=120")
-    # Le résumé par secteur sort une fois par semaine : lu à part, sinon les achats du jour le cachent et il n'y a plus de journal espagnol ni anglais
-    actus += lire_sb(f"tv_actus?select=type,titre,texte,source,cree_le&type=eq.opportunites&cree_le=gte.{datetime.now(ZoneInfo('UTC')) - timedelta(days=7):%Y-%m-%dT%H:%M:%SZ}&order=cree_le.desc&limit=40")
-    taux = json.loads((RACINE / "data" / "devises.json").read_text(encoding="utf-8"))
-    opps = []
-    for a in actus:
-        m = re.match(r"(\d+) achats publics en (.+) cette semaine", a["titre"]) if a["type"] == "opportunites" else None
-        p = re.search(r"dans (\d+) pays", a["texte"] or "")
-        if m and p and not any(o[1] == m.group(2) for o in opps):
-            opps.append((int(m.group(1)), m.group(2), int(p.group(1))))
-    opps.sort(reverse=True)
-    k = auj.timetuple().tm_yday
-    opps = opps[k % max(1, len(opps)):] + opps[: k % max(1, len(opps))]
-    avis = []
-    for a in actus:
-        m = re.match(r"(.+?) : (.+?) achète — (.+)", a["titre"]) if a["type"] == "achat" else None
-        if m and not INTERDIT.search(a["titre"]) and len(m.group(3)) < 70 and len(m.group(2)) < 48 and not any(v[0] == m.group(1) for v in avis):
-            q = re.search(r"avant le (\d\d)/(\d\d)/(\d{4})", a["texte"] or "")
-            if q and datetime(int(q[3]), int(q[2]), int(q[1])) < datetime.now() + timedelta(days=5):
-                continue
-            qui = re.sub(r"\b(De|Du|Des|La|Le|Les|Et|D|L)\b", lambda x: x.group(0).lower(), m.group(2).title()) if m.group(2).isupper() else m.group(2)
-            qui = qui[0].upper() + qui[1:]
-            avis.append((m.group(1), qui, m.group(3), f"{int(q[1])} {MOIS['fr'][int(q[2]) - 1]}" if q else ""))
-    t, out = taux["taux"], []
-    if "en" in a_faire:
-        a_faire.remove("en")
-        d, usd, xof = f"{JOURS['en'][auj.weekday()]}, {MOIS['en'][auj.month - 1]} {auj.day}", t["USD"], t["XOF"]
-        sc = [{"texte": "The market news", "sur": d, "genre": "plein", "image": ill("une"), "dit": f"Welcome to Maxis TV. Here is the market news for {d}."}]
-        for nb, sect, pays in opps[:3]:
-            s2 = SECTEUR_EN.get(sect.lower())
-            if s2:
-                sc.append({"texte": f"{nb} public tenders: {s2}", "sur": f"{pays} countries", "genre": "plein", "image": ill("achats"), "source": "Official journals, 7 days", "dit": f"This week, our radars found {nb} public tenders for {s2}, in {pays} countries."})
-        sc.append({"texte": f"€1 = ${usd:.3f}  ·  {xof:.0f} CFA francs", "sur": "Today's exchange rates", "genre": "plein", "image": ill("change"), "source": "European Central Bank, " + taux.get("date_bce", ""),
-                   "dit": f"Exchange rates: one euro is worth {int(usd)} dollar {round(usd % 1 * 100):02d}, and {int(round(xof))} CFA francs."})
-        if len(sc) >= 4:
-            titre = f"The market news, {d}"
-            out.append({"id": f"journal-{auj:%Y-%m-%d}-en", "type": "journal", "langue": "en", "titre": titre, "etiquette": "News", "appel": "Sell to these buyers", "lien": "radar-vip.html", "legende": titre + ". Public tenders and exchange rates, official sources.", "hashtags": "#MAKCISSTV #MAKCISS", "scenes": sc, "dit_fin": "Do you sell these products? " + MOTS["en"]["fin"]})
-    for g in a_faire:
-        d = f"{JOURS[g][auj.weekday()]} {auj.day} {'de ' if g == 'es' else ''}{MOIS[g][auj.month - 1]}"
-        fr, sc = g == "fr", []
-        sc.append({"texte": "Le journal du marché" if fr else "Las noticias del mercado", "sur": d.capitalize(), "genre": "plein", "image": ill("une"),
-                   "dit": f"Bienvenue sur Maxis TV. Voici le journal du marché du {d}." if fr else f"Bienvenido a Maxis TV. Estas son las noticias del mercado del {d}."})
-        for nb, sect, pays in opps[: 2 if fr else 3]:
-            s2 = sect if fr else SECTEUR_ES.get(sect.lower())
-            if s2:
-                sc.append({"texte": f"{nb} achats publics : {s2}" if fr else f"{nb} compras públicas: {s2}", "sur": f"{pays} pays" if fr else f"{pays} países", "genre": "plein", "image": ill("achats"), "source": "Journaux officiels, 7 jours" if fr else "Boletines oficiales, 7 días",
-                           "dit": f"Cette semaine, nos radars ont relevé {nb} achats publics en {s2}, dans {pays} pays." if fr else f"Esta semana, nuestros radares han encontrado {nb} compras públicas de {s2}, en {pays} países."})
-        if fr:
-            for pays, qui, quoi, fin in avis[:2]:
-                sc.append({"texte": quoi[0].upper() + quoi[1:], "sur": (re.sub(r"( \S{1,3})+$", "", couper(f"{pays} · {qui}", police(42), L - 140)[0]).rstrip(" ,-·") if qui and lisible(qui) else pays), "genre": "plein", "image": ill("avis"), "source": "Avis officiel d’achat public",
-                           "dit": f"{pays}. {qui} veut acheter : {quoi}." + (f" Réponse avant le {fin}." if fin else "")})
-        usd, xof = t["USD"], t["XOF"]
-        sc.append({"texte": f"1 € = {nombre(usd, g, 3)} $  ·  {nombre(xof, g, 0)} F CFA", "sur": "Les devises du jour" if fr else "Las divisas del día", "genre": "plein", "image": ill("change"), "source": ("Banque centrale européenne, " if fr else "Banco Central Europeo, ") + taux.get("date_bce", ""),
-                   "dit": (f"Côté change : un euro vaut {int(usd)} dollar {round(usd % 1 * 100):02d}, et {int(round(xof))} francs CFA." if fr else f"En divisas: un euro vale {int(usd)} dólar con {round(usd % 1 * 100):02d}, y {int(round(xof))} francos CFA.")})
-        if len(sc) < 4:
-            continue
-        titre = f"Le journal du marché, {d}" if fr else f"Las noticias del mercado, {d}"
-        out.append({"id": f"journal-{auj:%Y-%m-%d}-{g}", "type": "journal", "langue": g, "titre": titre, "etiquette": "Actualités" if fr else "Noticias", "appel": "Vendre à ces acheteurs" if fr else "Vender a estos compradores", "lien": "radar-vip.html",
-                    "legende": titre + ". " + ("Achats publics et devises, sources officielles." if fr else "Compras públicas y divisas, fuentes oficiales."), "hashtags": "#MAKCISSTV #MAKCISS", "scenes": sc,
-                    "dit_fin": "Vous vendez ces produits ? " + MOTS[g]["fin"] if fr else "¿Vendes estos productos? " + MOTS[g]["fin"]})
-    return out
 
 
 # ---------- 2. Les produits réellement en vente ----------
@@ -950,10 +862,10 @@ def main():
         print("numéros illisibles :", repr(e)); rang = {}
     affilies_src.sort(key=lambda p: rang.get(p["id"], 9000 + (p.get("categorie") == "Nutrition")))
     place_de = {cle_affilie(p): i for i, p in enumerate(affilies_src) if p.get("prix")}
-    # Ce qui n'est plus vrai s'en va : anciennes vidéos sans voix, produit retiré, ancien prix, journal de plus de 7 jours
-    vivants, limite = {cle_produit(p) for p in en_vente}, f"journal-{datetime.now(ZoneInfo('Europe/Madrid')) - timedelta(days=7):%Y-%m-%d}"
+    # Ce qui n'est plus vrai s'en va : anciennes vidéos sans voix, produit retiré, ancien prix. Le journal vit ailleurs : scripts/journal
+    vivants = {cle_produit(p) for p in en_vente}
     vivants_aff = {cle_affilie(p) for p in affilies_src if (p.get("image") or "").strip() and (p.get("lien") or "").strip() and p.get("devise") == "EUR"}
-    vrai = lambda e: bool(e.get("voix")) and "MAXIS" not in e.get("hashtags", "") and (e["type"] == "maison" or (e["type"] == "journal" and e["id"] >= limite) or (e["type"] == "produit" and e["id"][8:-3] in vivants) or (e["type"] == "affilie" and e["id"][8:-3] in vivants_aff))
+    vrai = lambda e: bool(e.get("voix")) and "MAXIS" not in e.get("hashtags", "") and (e["type"] == "maison" or (e["type"] == "produit" and e["id"][8:-3] in vivants) or (e["type"] == "affilie" and e["id"][8:-3] in vivants_aff))
     # Décision du fondateur (24/12) : pas de nouvelle vidéo de produit sans lien à commission. Les produits déjà filmés restent refaits et publiés.
     filmes = {e.get("produit_id") for e in index if e["type"] == "produit"}
     try:
@@ -968,7 +880,7 @@ def main():
     reste = max(0, PRODUITS_PAR_JOUR - sum(e["type"] in ("produit", "affilie") and e.get("cree", "")[:10] == auj for e in index))
     chercher_musique()
     debut = time.monotonic()
-    for source in (lambda: journaux(deja), lambda: maison(deja), lambda: produits(deja, [p for p in en_vente if p["id"] in filmes or p["id"] in avec_lien]), lambda: affilies(deja, affilies_src)):
+    for source in (lambda: maison(deja), lambda: produits(deja, [p for p in en_vente if p["id"] in filmes or p["id"] in avec_lien]), lambda: affilies(deja, affilies_src)):
         try:
             a_faire += source()
         except Exception as e:
@@ -1011,6 +923,10 @@ def main():
             print("monté :", s["id"], duree, "s |", points, "contrôles réussis | musique :", CREDIT.split(",")[0])
         except Exception as e:
             print("échec", s["id"], ":", repr(e))
+    # Le son est déjà dans la vidéo : la copie .m4a prenait 144 Mo pour rien. Le lecteur lit le son du .mp4 (comme pour les publicités de nos créations)
+    for e in index:
+        if str(e.get("voix")).endswith(".m4a"):
+            e["voix"] = e["video"]
     gardes = {Path(e[k]).name for e in index for k in ("video", "voix", "image")}
     for f in SORTIE.iterdir():
         if f.name not in gardes:

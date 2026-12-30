@@ -1,0 +1,9 @@
+exec(open('/home/claude/bqtest/bout.py').read().split('\nwith sync_playwright()')[0])
+D='{"le":"2026-12-30T15:12:46Z","ecole":{"note":89.7,"eleves":1274,"lecons":613,"dernier":new Date().toISOString(),"examens":6190,"faibles":[{"nom":"Paiement mobile","note":83}],"note_hier":90.1,"lecons_jour":580,"examens_hier":18218},"place":{"base_mo":119,"fichiers_mo":1025},"agents":{"total":97,"pannes":[],"retard":[]},"marche":{"attente":0,"produits":0,"partenaires":202},"radars":{"pays":39,"achats":3323,"dernier":new Date().toISOString()},"taches":{"total":99,"echecs":93,"pannes":[],"dernier":new Date().toISOString(),"passages":11041},"alertes":{"ouvertes":5,"urgentes":0},"membres":{"jour":0,"total":3,"verifier":0},"reseaux":{"jour":18,"dernier":new Date().toISOString()},"commandes":{"total":1,"nouvelles":0},"videos_attente":0}'
+S3=STUB.replace("rpc:function(n,p){","rpc:function(n,p){if(n==='controle_general')return Promise.resolve({data:"+D+"});")
+with sync_playwright() as p:
+    n=p.chromium.launch()
+    for w,h,k in ((390,844,'tel'),(1280,860,'pc'),(320,640,'petit')):
+        x=n.new_context(viewport=dict(width=w,height=h),locale='fr-FR',timezone_id='Europe/Madrid'); x.set_default_timeout(15000); g=x.new_page(); E=[]; g.on('pageerror',lambda e:E.append(str(e)[:160])); g.route('**/*supabase*.js*',lambda r:r.fulfill(content_type='text/javascript',body=S3))
+        g.goto('http://127.0.0.1:8098/app.html#prive/controle'); g.wait_for_selector('.cg-ligne'); g.wait_for_timeout(800); print(k,g.locator('.cg h2').inner_text(),g.locator('.cg-ligne').count(),g.locator('.cg .rayons-boutique').inner_text().replace('\n','|'),g.evaluate("[...document.querySelectorAll('.cg *')].filter(x=>x.getBoundingClientRect().right>innerWidth+1).length"),E[:2]); g.locator('.cg').screenshot(path=f'/home/claude/bqtest/cg-{k}.png'); g.screenshot(path=f'/home/claude/bqtest/cgv-{k}.png'); x.close()
+    n.close()

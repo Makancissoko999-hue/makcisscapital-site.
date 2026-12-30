@@ -82,12 +82,14 @@
     var lg = (window.MakLangue && window.MakLangue.langue) || 'fr';
     // Les vidéos que le fondateur a cachées (Contrôle de la TV) ne passent pas à l'antenne
     var cachees = sb ? Promise.resolve(sb.from('tv_ia_cachees').select('video')).then(function (r) { return (r.data || []).map(function (x) { return x.video; }); }, function () { return []; }) : Promise.resolve([]);
-    return Promise.all([fetch('data/videos-ia.json', {cache: 'no-store'}).then(function (x) { return x.ok ? x.json() : []; }), cachees, sb ? Promise.resolve(sb.rpc('tv_nos_publicites')).then(function (r) { return (r && r.data) || []; }, function () { return []; }) : []]).then(function (r) {
+    // Le journal vit 24 heures, comme une story : ensuite il n'est plus à l'antenne, même si le fichier n'est pas encore retiré
+    var journaux = fetch('data/journaux.json', {cache: 'no-store'}).then(function (x) { return x.ok ? x.json() : {}; }).then(function (d) { return (d.journaux || []).filter(function (e) { return Date.now() - new Date(e.cree) < 864e5; }); }, function () { return []; });
+    return Promise.all([fetch('data/videos-ia.json', {cache: 'no-store'}).then(function (x) { return x.ok ? x.json() : []; }), cachees, sb ? Promise.resolve(sb.rpc('tv_nos_publicites')).then(function (r) { return (r && r.data) || []; }, function () { return []; }) : [], journaux]).then(function (r) {
       // Les publicités de nos créations, faites chaque jour par l'Agent Publicitaire, passent en premier parmi celles de la maison
-      var l = r[2].concat(r[0]).filter(function (e) { return e.voix && r[1].indexOf(e.id) < 0; });
+      var l = r[3].concat(r[2], r[0].filter(function (e) { return e.type !== 'journal'; })).filter(function (e) { return e.voix && r[1].indexOf(e.id) < 0; });
       var a = l.filter(function (e) { return e.langue === lg; }); if (!a.length) a = l.filter(function (e) { return e.langue === 'es'; });
       var g = function (t) { return a.filter(function (e) { return e.type === t; }); };
-      var jt = g('journal').sort(function (x, y) { return x.id < y.id ? 1 : -1; }), p = g('produit'), m = g('maison'), af = g('affilie'), fil = jt.splice(0, 1);
+      var jt = g('journal').sort(function (x, y) { return x.cree < y.cree ? 1 : -1; }), p = g('produit'), m = g('maison'), af = g('affilie'), fil = jt.splice(0, 1);
       // Trop de publicités d'un coup alourdit le téléphone : 80 par jour, et la suite le lendemain. Une vidéo ouverte par un lien partagé reste toujours là.
       if (af.length > 80) {
         var d = Math.floor(Date.now() / 864e5) * 80 % af.length, demandee = new URLSearchParams(location.search).get('v'), tour = af.slice(d).concat(af.slice(0, d));

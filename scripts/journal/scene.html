@@ -1,0 +1,85 @@
+<!doctype html><meta charset="utf-8">
+<style>
+@font-face{font-family:T;src:url(../../assets/polices/bricolage-grotesque-latin-wght-normal.woff2);font-weight:200 800;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+2000-206F,U+20AC,U+2122}
+@font-face{font-family:T;src:url(../../assets/polices/bricolage-grotesque-latin-ext-wght-normal.woff2);font-weight:200 800;unicode-range:U+0100-02FF,U+1E00-1EFF}
+*{box-sizing:border-box;margin:0}body{width:1080px;height:1920px;overflow:hidden;background:#03060F;color:#fff;font-family:T;font-weight:700}
+canvas,.s,.ph,.ph img,.ph:after{position:absolute;inset:0;width:100%;height:100%}
+#haut{position:absolute;z-index:9;left:64px;right:64px;top:176px;display:flex;align-items:center;gap:20px;font-size:36px;text-shadow:0 2px 14px #000a}#haut img{width:72px;height:72px;border-radius:17px}#haut span{margin-left:auto;font-weight:600}
+.s{visibility:hidden;padding:320px 64px 0;overflow:hidden}.t{position:relative;z-index:3;text-shadow:0 4px 40px #0009}
+h1{font:800 150px/.96 T;letter-spacing:-.04em;text-wrap:balance}h2{font:800 96px/1 T;letter-spacing:-.03em;text-wrap:balance}.t p{font-size:54px;line-height:1.18;font-weight:600;margin-top:22px;text-wrap:balance}
+.nb{font:800 350px/.84 T;letter-spacing:-.06em;margin:0 0 26px -14px;font-variant-numeric:tabular-nums;white-space:nowrap}.nb.l{font-size:330px}
+.ph{overflow:hidden}.ph img{object-fit:cover}.ph:after{content:'';background:linear-gradient(#03060Fd9 0,#03060F99 30%,#03060F00 52%,#03060F00 60%,#03060Fd0 86%,#03060F 100%)}
+.rang{font:800 430px/.8 T;letter-spacing:-.07em;color:#F5B700;margin-left:-16px}.img{position:absolute;border-radius:28px;box-shadow:0 50px 110px #000c;object-fit:cover;object-position:50% 100%}
+.ligne{display:flex;align-items:baseline;justify-content:space-between;font:800 150px/1 T;letter-spacing:-.04em;margin-top:44px;font-variant-numeric:tabular-nums}.ligne small{font:600 52px T;letter-spacing:0}
+.pin{position:absolute;z-index:4;left:0;top:0;transform-origin:0 100%;padding:12px 24px 14px;border-radius:20px 20px 20px 4px;background:#fff;color:#0A1029;font:800 46px/1.05 T;box-shadow:0 18px 50px #000a;white-space:nowrap}.pin b{display:block;font-size:80px;letter-spacing:-.04em;line-height:.95;font-variant-numeric:tabular-nums}.pin.un{background:#F5B700}
+.u{display:inline-block;margin-top:46px;padding:28px 46px;border-radius:60px;background:#F5B700;color:#0A1029;font:800 66px T;letter-spacing:-.02em;text-shadow:none}.notes{margin-top:40px;font-size:30px;line-height:1.45;font-weight:600;color:#C9D2EE}
+#mots{position:absolute;z-index:8;left:60px;right:60px;top:1236px;height:150px;display:flex;flex-wrap:wrap;gap:0 18px;justify-content:center;align-content:center;font:800 62px/1.16 T;letter-spacing:-.01em;text-align:center;text-shadow:0 3px 6px #000,0 0 26px #000c}#mots i{font-style:normal}#mots i.v{color:#F5B700}
+#src{position:absolute;z-index:8;left:64px;top:1420px;font-size:28px;font-weight:600;color:#C9D2EE;text-shadow:0 2px 8px #000}#eclair{position:absolute;inset:0;z-index:7;background:#fff;opacity:0}
+</style>
+<canvas id="terre" width="1080" height="1920"></canvas><canvas id="c" width="1080" height="1920"></canvas><div id="scenes"></div><div id="eclair"></div>
+<div id="haut"><img src="../../assets/icone-192.png"><b>MAKCISS TV</b><span></span></div><div id="mots"></div><div id="src"></div>
+<script src="geo.min.js"></script>
+<script>
+const $ = i => document.getElementById(i), doux = x => (x = Math.max(0, Math.min(1, x)), x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2), out = x => 1 - Math.pow(1 - Math.max(0, Math.min(1, x)), 4), rebond = x => { x = Math.max(0, Math.min(1, x)); return x === 1 ? 1 : 1 + 2.2 * Math.pow(x - 1, 3) + 1.2 * Math.pow(x - 1, 2); };
+const el = (t, h, c) => { const e = document.createElement(t); if (c) e.className = c; if (h != null) e.textContent = h; return e; };
+let D, pays, cotes, gl, U, ctx = $('c').getContext('2d'), E = [], alea = [];
+// La vraie Terre vue de l'espace (images NASA) : jour assombri, lumières des villes, halo de l'atmosphère
+const FRAG = `precision highp float;uniform vec2 c;uniform float R,lon,lat,jour;uniform sampler2D N,J;
+vec3 terre(vec2 p){float z=sqrt(max(0.,1.-dot(p,p)));float sa=sin(lat),ca=cos(lat);float y=p.y*ca+z*sa,zz=z*ca-p.y*sa;float lo=lon+atan(p.x,zz),la=asin(clamp(y,-1.,1.));vec2 uv=vec2(fract(lo/6.2831853+.5),la/3.1415927+.5);
+vec3 n=texture2D(N,uv).rgb,d=texture2D(J,uv).rgb;float g=dot(d,vec3(.3,.55,.15));float v=max(0.,n.r-n.b*.92);vec3 sol=mix(vec3(g),d,.45)*vec3(.34,.46,.86)*jour;vec3 feu=vec3(1.,.70,.32)*pow(clamp(v*4.6,0.,1.),.95)*2.1;float soleil=.42+.75*max(0.,dot(normalize(vec3(-.55,.55,.62)),vec3(p,z)));
+float f=pow(1.-z,2.6);return sol*soleil+feu+vec3(.18,.42,1.)*f*1.05;}
+float h(vec2 q){return fract(sin(dot(q,vec2(127.1,311.7)))*43758.5453);}
+void main(){vec2 f=vec2(gl_FragCoord.x,gl_FragCoord.y);vec2 p=(f-c)/R;float r=length(p);vec3 col=vec3(.008,.016,.045);vec2 q=floor(f/3.);float e=h(q);if(e>.9984)col+=vec3(.75,.85,1.)*(e-.9984)*560.*.8;
+if(r<1.002){vec3 s=(terre(p)+terre(p+vec2(.33/R,.66/R)*1.)+terre(p+vec2(-.33/R,.33/R)))/3.;col=mix(s,col,smoothstep(.998,1.002,r));}
+if(r>=.998){float a=exp(-(r-1.)*11.)*.62+exp(-(r-1.)*42.)*.55;col+=vec3(.16,.42,1.)*a*smoothstep(-1.3,.8,dot(p,vec2(-.5,.6)));}
+gl_FragColor=vec4(col,1.);}`;
+async function image(src) { const i = new Image(); i.src = src; await i.decode(); return i; }
+async function preparer(d, M, nuit, jour) {
+  D = d; pays = Geo.feature(M, M.objects.countries).features; cotes = Geo.mesh(M, M.objects.countries, (a, b) => a !== b);
+  gl = $('terre').getContext('webgl', {preserveDrawingBuffer: true, antialias: false}); const P = gl.createProgram();
+  [[gl.VERTEX_SHADER, 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}'], [gl.FRAGMENT_SHADER, FRAG]].forEach(([k, s]) => { const x = gl.createShader(k); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(x)); gl.attachShader(P, x); });
+  gl.linkProgram(P); gl.useProgram(P); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.bindAttribLocation(P, 0, 'a'); gl.vertexAttribPointer(gl.getAttribLocation(P, 'a'), 2, gl.FLOAT, false, 0, 0);
+  U = n => gl.getUniformLocation(P, n); for (const [k, s, n] of [[0, nuit, 'N'], [1, jour, 'J']]) { const im = await image(s); gl.activeTexture(gl.TEXTURE0 + k); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, im); [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]].forEach(([a, b]) => gl.texParameteri(gl.TEXTURE_2D, a, b)); gl.uniform1i(U(n), k); }
+  document.querySelector('#haut span').textContent = d.edition;
+  for (const s of d.scenes) { const z = el('section', null, 's'), t = el('div', null, 't'); s.nbs = []; s.ent = []; const aj = (e, p = t) => { p.append(e); s.ent.push(e); return e; }, cp = (e, n) => { s.nbs.push([e, n]); return e; };
+    if (s.photo) { const p = el('div', null, 'ph'), i = el('img'); i.src = s.photo; p.append(i); z.append(p); s.im = i; }
+    if (s.rang) aj(el('div', s.rang, 'rang'));
+    if (s.n != null) aj(cp(el('div', '', 'nb' + (s.n > 999 ? ' l' : '')), s.n));
+    if (s.label) aj(el('p', s.label)).style.cssText = 'color:#F5B700;margin:0 0 14px';
+    if (s.titre) aj(el(s.n != null || s.petit ? 'h2' : 'h1', s.titre)); if (s.sous) aj(el('p', s.sous));
+    (s.lignes || []).forEach(([a, b]) => { const l = el('div', null, 'ligne'); l.append(el('small', a), b); aj(l); });
+    s.imgs = (s.images || []).map(o => { const i = el('img', null, 'img'); i.src = o.src; Object.assign(i.style, {width: o.l + 'px', height: o.h + 'px', left: o.x - o.l / 2 + 'px', top: o.y - o.h / 2 + 'px'}); z.append(i); return [i, o]; });
+    s.pins = (s.points || []).map((o, i) => { const p = el('div', o.nom, 'pin' + (i ? '' : ' un')), b = el('b'); p.append(cp(b, o.n)); z.append(p); return [p, o]; });
+    if (s.lien) aj(el('span', 'makcisscapital.com', 'u')); if (s.notes) { const n = aj(el('div', null, 'notes')); s.notes.forEach(x => n.append(el('div', x))); }
+    z.append(t); $('scenes').append(z); E.push(z);
+    // Les mots suivent la voix : trois ou quatre à la fois, celui qui est dit est en or
+    const M = s.texte.split(/\s+/), poids = M.map(m => m.replace(/[^\p{L}\p{N}]/gu, '').length + 1.6 + (/[.?!:]$/.test(m) ? 3 : /,$/.test(m) ? 1.6 : 0)), tot = poids.reduce((a, b) => a + b, 0); let x = s.v0; const W = M.map((m, i) => { const a = x; x += poids[i] / tot * (s.v1 - s.v0); return [m, a, x]; }); s.blocs = []; let b = [];
+    W.forEach((w, i) => { b.push(w); if (b.map(y => y[0]).join(' ').length > 19 || /[.?!:]$/.test(w[0]) || i === W.length - 1) { s.blocs.push(b); b = []; } }); }
+  await document.fonts.ready; await Promise.all([...document.images].map(i => i.decode()));
+}
+const nf = n => Math.round(n).toLocaleString(D.langue === 'en' ? 'en-GB' : D.langue === 'es' ? 'es-ES' : 'fr-FR', {useGrouping: 'always'});
+let motsVus = '';
+function dessiner(t) {
+  const S = D.scenes; let k = 0; while (k < S.length - 1 && t >= S[k + 1].t0) k++; const s = S[k], u = t - s.t0, d1 = s.t1 - s.t0;
+  const globe = !s.photo; $('terre').style.visibility = $('c').style.visibility = globe ? 'visible' : 'hidden';
+  if (globe) { let j = k - 1; while (j >= 0 && S[j].photo) j--; const a = s.camera, p = k && j >= 0 ? S[j].camera : [a[0] - 50, a[1] - 14, a[2] * .62, a[3] + 260], q = k ? doux(u / 1.5) : out(u / 2.6); let dl = a[0] - p[0]; if (dl > 180) dl -= 360; if (dl < -180) dl += 360;
+    const lon = p[0] + dl * q + u * 1.1, lat = p[1] + (a[1] - p[1]) * q, R = (p[2] + (a[2] - p[2]) * q) * (1 + u * .012), cy = p[3] + (a[3] - p[3]) * q;
+    gl.uniform2f(U('c'), 540, 1920 - cy); gl.uniform1f(U('R'), R); gl.uniform1f(U('lon'), lon * Math.PI / 180); gl.uniform1f(U('lat'), lat * Math.PI / 180); gl.uniform1f(U('jour'), s.jour || 1.5); gl.drawArrays(gl.TRIANGLES, 0, 3);
+    const proj = Geo.geoOrthographic().rotate([-lon, -lat]).scale(R).translate([540, cy]).clipAngle(90).precision(.3), ch = Geo.geoPath(proj, ctx); ctx.clearRect(0, 0, 1080, 1920);
+    if (s.points) { ctx.beginPath(); ch(cotes); ctx.strokeStyle = 'rgba(190,210,255,.30)'; ctx.lineWidth = 1.6; ctx.stroke(); }
+    (s.points || []).forEach((o, i) => { const f = pays.find(x => x.id === o.id), x = out((u - .55 - i * .5) / .7); if (!f || !x) return; ctx.save(); ctx.globalAlpha = x; ctx.beginPath(); ch(f); ctx.shadowColor = '#F5B700'; ctx.shadowBlur = 40; ctx.fillStyle = i ? 'rgba(245,183,0,.42)' : 'rgba(245,183,0,.78)'; ctx.fill(); ctx.shadowBlur = 0; ctx.strokeStyle = '#FFE9A8'; ctx.lineWidth = 4; ctx.stroke(); ctx.restore(); });
+    // Les étiquettes restent sous le titre, au-dessus des sous-titres, et ne se couvrent jamais
+    const B = []; (s.pins || []).forEach(([e, o], i) => { const [x, y] = proj([o.lon, o.lat]), w = e.offsetWidth, h1 = e.offsetHeight; const b = {e, i, w, h: h1, x: Math.max(44, Math.min(1036 - w, x + (o.dx || 0))), y: Math.max(560, Math.min(1205 - h1, y + (o.dy || 0) - h1))}; for (let n = 0; n < 6; n++) for (const a of B) if (b.x < a.x + a.w + 14 && a.x < b.x + b.w + 14 && b.y < a.y + a.h + 14 && a.y < b.y + b.h + 14) b.y = b.y >= a.y && a.y + a.h + 16 + b.h < 1205 ? a.y + a.h + 16 : Math.max(560, a.y - b.h - 16); B.push(b); });
+    B.forEach(({e, i, x, y}) => { e.style.opacity = Math.min(1, Math.max(0, (u - .8 - i * .5) / .12)); e.style.transform = `translate(${x}px,${y}px) scale(${rebond((u - .8 - i * .5) / .45)})`; });
+    if (!s.points) { const g = ctx.createLinearGradient(0, 0, 0, 1920); g.addColorStop(0, 'rgba(3,6,15,.72)'); g.addColorStop(.42, 'rgba(3,6,15,.28)'); g.addColorStop(.6, 'rgba(3,6,15,0)'); g.addColorStop(1, 'rgba(3,6,15,.8)'); ctx.fillStyle = g; ctx.fillRect(0, 0, 1080, 1920); }
+    else { const g = ctx.createLinearGradient(0, 0, 0, 1920); g.addColorStop(0, 'rgba(3,6,15,.9)'); g.addColorStop(.3, 'rgba(3,6,15,.35)'); g.addColorStop(.4, 'rgba(3,6,15,0)'); g.addColorStop(.62, 'rgba(3,6,15,0)'); g.addColorStop(1, 'rgba(3,6,15,.85)'); ctx.fillStyle = g; ctx.fillRect(0, 0, 1080, 1920); } }
+  E.forEach((e, i) => e.style.visibility = i === k ? 'visible' : 'hidden');
+  if (s.im) { const sens = k % 2 ? 1 : -1, z = 1.16 - .1 * out(u / .9) + .05 * u / d1; s.im.style.transform = `scale(${z}) translate(${sens * (1.6 - 3 * u / d1)}%,0)`; s.im.style.objectPosition = s.cadre || '50% 60%'; }
+  s.ent.forEach((e, i) => { const x = out((u - .06 - i * .1) / .5); e.style.opacity = Math.min(1, x * 1.4); e.style.transform = e.className === 'rang' ? `scale(${1.5 - .5 * rebond((u - .02) / .35)})` : `translateY(${(1 - x) * 70}px)`; if (e.className === 'rang') { e.style.transformOrigin = '0 60%'; } });
+  s.nbs.forEach(([e, n], i) => { const d0 = s.points ? .85 + i * .5 : .1; e.textContent = nf(n * out((u - d0) / .75)); });
+  s.imgs.forEach(([i, o], n) => { const x = out((u - .1 - n * .22) / .75); i.style.opacity = Math.min(1, x * 2); i.style.transform = `translateY(${(1 - x) * 900}px) rotate(${o.a + (1 - x) * 12 - u * .5}deg) scale(${1 + u * .016})`; });
+  $('eclair').style.opacity = k ? .55 * Math.max(0, 1 - u / .13) : 0; $('src').textContent = s.source || '';
+  const b = s.blocs.find((x, i) => t < (s.blocs[i + 1] ? s.blocs[i + 1][0][1] : 1e9)), cle = b && t >= b[0][1] - .1 ? k + ':' + s.blocs.indexOf(b) : ''; const z = $('mots');
+  if (cle !== motsVus) { motsVus = cle; z.replaceChildren(...(cle && !s.muet ? b.map(w => el('i', w[0])) : [])); } if (cle && !s.muet) { b.forEach((w, i) => z.children[i].className = t >= w[1] && t < w[2] ? 'v' : ''); const x = rebond((t - b[0][1] + .1) / .22); z.style.transform = `scale(${.86 + .14 * x})`; }
+}
+</script>
