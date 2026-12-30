@@ -2740,35 +2740,47 @@ const cotesProfil = (id, ici) => h('nav', {class: 'profil-cotes', 'aria-label': 
 const lienBoutique = id => location.origin + '/boutique.html?v=' + id;
 async function partagerBoutique(v) { const t = v.nom + ' — sa boutique sur MAKCISS CAPITAL', url = lienBoutique(v.id); try { if (navigator.share) await navigator.share({title: v.nom, text: t, url}); else { await navigator.clipboard.writeText(url); toast('Lien copié'); } } catch (e) {} }
 async function vueVendeur(id) {
-  const aMoi = id === moi.id, vue = aMoi && moi.role === 'vendeur' ? 'vendre' : 'catalogue', zone = h('div', {class: 'boutique-zone'}, h('p', {class: 'meta'}, 'Chargement…')), tete = h('section', {class: 'profil-tv'}), signal = h('div');
+  const aMoi = id === moi.id, vue = aMoi && moi.role === 'vendeur' ? 'vendre' : 'catalogue', zone = h('div', {class: 'boutique-zone'}, h('p', {class: 'meta'}, 'Chargement…')), tete = h('section', {class: 'profil-tv bqp-tete'}), signal = h('div');
   coque(vue, [barreProfil(aMoi ? 'Ma boutique' : 'Boutique', aMoi, 'boutique'), tete, signal, zone]);
   const {data: v, error} = await sb.rpc('boutique_vendeur', {p_vendeur: id});
   if (!aMoi) await lireSuivis();
   if (error || !v) return zone.replaceChildren(vide('Cette boutique n’est pas disponible', 'Retournez au marché ou cherchez un autre vendeur.', h('a', {class: 'bouton bouton-plein', href: '#catalogue'}, 'Aller au marché')));
-  const depuis = new Date(v.depuis).toLocaleDateString(LOC, {month: 'long', year: 'numeric'}), repartition = [5, 4, 3, 2, 1].map(n => [n, v.avis.filter(a => a.note === n).length]), stat = (n, t) => h('span', {}, h('strong', {}, n), t);
+  // Le même rangement que le côté TV : la tête, trois chiffres, trois boutons, des onglets, puis une grille
+  const P = v.produits.map(p => ({id: p.id, titre: p.titre, prix: p.prix, avant: p.prix_barre, devise: p.devise, rayon: p.categorie || 'Autre', href: '#produit/' + p.id, image: p.photos && p.photos[0] ? () => h('img', {src: photoPublique(p.photos[0]), alt: '', loading: 'lazy', decoding: 'async'}) : null, panier: !aMoi && peutAcheter({vendeur_type: v.type}) ? () => ajouterAuPanier(p.id) : null}));
+  // La boutique MAKCISS montre aussi les produits des marques partenaires, avec leur nom et le mot « Publicité »
+  if (v.logo) { const {data} = await sb.from('produits_partenaires').select('id, titre, titre_fr, titre_en, titre_es, description, prix, devise, image, rayon, categorie, partenaire_nom').eq('statut', 'publie').eq('complet', true).order('maj_le', {ascending: false}).limit(500);
+    (data || []).filter(x => x.prix != null).map(enMaLangue).forEach(x => P.push({id: x.id, titre: x.titre, prix: x.prix, devise: x.devise || 'EUR', rayon: x.rayon || x.categorie || 'Autre', href: '#offre/' + x.id, image: () => imageOffre(x), marque: vendeurOffre(x)})); }
+  const depuis = new Date(v.depuis).toLocaleDateString(LOC, {month: 'long', year: 'numeric'}), repartition = [5, 4, 3, 2, 1].map(n => [n, v.avis.filter(a => a.note === n).length]);
   const badges = h('div', {class: 'profil-badges'}, h('span', {class: 'badge-statut ok'}, 'Vendeur vérifié'), h('span', {class: 'badge-role'}, 'Depuis ' + depuis));
   sb.rpc('confiance_compte', {p_profil: v.id}).then(({data}) => { const c = badgeConfiance(data && {niveau: data.niveau}); if (c) badges.append(c); });
   sb.rpc('statut_entreprise', {p_profil: v.id}).then(({data}) => { if (data && TYPE_COMPTE[data.type]) badges.append(h('span', {class: 'badge-confiance'}, icone(TYPE_COMPTE[data.type][0]), h('span', {}, TYPE_COMPTE[data.type][1] + (data.verifiee ? ' vérifié' : '')))); });
-  tete.replaceChildren(...[avecPlus(v.id, h('span', {class: 'tv-portrait', 'aria-hidden': 'true'}, v.logo ? h('img', {src: 'assets/icone-192.png', alt: ''}) : v.photo ? h('img', {src: photoProfil(v.photo), alt: ''}) : String(v.nom).trim().charAt(0).toUpperCase())),
-    h('h1', {}, v.nom), v.ville || v.pays ? h('p', {class: 'meta'}, [v.ville, v.pays].filter(Boolean).join(', ')) : null, cotesProfil(v.id, 'boutique'),
-    h('div', {class: 'profil-chiffres'}, stat(String(v.produits.length), 'Produits'), stat(v.note ? String(v.note).replace('.', ',') : '—', 'Note'), stat(String(v.ventes), 'Ventes livrées')),
-    h('div', {class: 'profil-actions'}, aMoi ? h('a', {class: 'bouton', href: '#profil/boutique'}, 'Modifier la boutique') : boutonSuivre(v.id), h('button', {type: 'button', class: 'bouton', onclick: () => partagerBoutique(v)}, 'Partager'), aMoi ? h('a', {class: 'bouton bouton-plein', href: moi.role === 'fondateur' ? '#prive/cj' : '#vendre/ajouter'}, 'Ajouter un produit') : boutonSignaler({cible_profil: v.id}, signal)),
-    v.bio ? h('p', {class: 'tv-bio'}, v.bio) : aMoi ? h('a', {class: 'profil-ajout', href: '#profil/boutique'}, '+ Présenter ma boutique') : null, badges].filter(Boolean));
-  const produits = h('div', {}, rayons(v.produits),
-    v.produits.length ? h('div', {class: 'grille-produits'}, v.produits.map(p => h('a', {class: 'produit', href: '#produit/' + p.id, 'data-rayon': p.categorie || 'Autre'},
-      h('div', {class: 'produit-image'}, p.photos && p.photos[0] ? h('img', {src: photoPublique(p.photos[0]), alt: '', loading: 'lazy'}) : 'Pas de photo',
-        !aMoi && peutAcheter({vendeur_type: v.type}) ? boutonPanierRapide(() => ajouterAuPanier(p.id)) : null),
-      h('div', {class: 'produit-corps'}, h('h3', {}, p.titre), h('span', {class: 'prix'}, argent(p.prix, p.devise), h('span', {class: 'meta'}, ' / ' + p.unite))))))
-      : vide('Pas encore de produit', aMoi ? 'Ajoutez votre premier produit : il apparaît ici.' : 'Cette boutique prépare ses premiers produits.'));
-  const avis = h('div', {hidden: true}, v.nb_avis ? h('div', {class: 'carte pile'},
+  const promos = P.filter(p => Number(p.avant) > Number(p.prix)), parties = [], onglets = h('div', {class: 'profil-onglets', role: 'group', 'aria-label': 'Contenus de la boutique'});
+  const montrer = cle => parties.forEach(([k, , , z], i) => { z.hidden = k !== cle; onglets.children[i].setAttribute('aria-pressed', String(k === cle)); }), stat = (n, t, cle) => h('button', {type: 'button', onclick: () => montrer(cle)}, h('strong', {}, n), t);
+  const ajouter = () => { location.hash = moi.role === 'fondateur' ? '#prive/cj' : '#vendre/ajouter'; };
+  parties.push(['produits', 'sac', 'Produits', P.length ? grilleBoutique(P) : vide(aMoi ? 'Votre premier produit' : 'Pas encore de produit', aMoi ? 'Une photo, un nom, un prix : il apparaît ici.' : 'Cette boutique prépare ses premiers produits.', aMoi ? h('button', {type: 'button', class: 'bouton bouton-plein', onclick: ajouter}, 'Ajouter un produit') : null)]);
+  if (promos.length) parties.push(['promos', 'etiquette', 'Promos', grilleBoutique(promos)]);
+  parties.push(['avis', 'trophee', 'Avis', h('div', {class: 'pile'}, badges, v.nb_avis ? h('div', {class: 'carte pile'},
       h('div', {class: 'resume-avis'}, h('div', {class: 'note-grande'}, h('strong', {}, String(v.note).replace('.', ',')), etoiles(v.note, v.nb_avis)),
         h('div', {class: 'barres-avis'}, repartition.map(([n, k]) => h('div', {class: 'barre-avis'}, h('span', {}, n + ' ★'), h('span', {class: 'barre'}, h('span', {style: 'width:' + Math.round(100 * k / v.nb_avis) + '%'})), h('span', {class: 'meta'}, String(k)))))),
       ...v.avis.map(a => h('div', {class: 'avis-client'}, h('div', {class: 'ligne'}, h('strong', {}, a.client), h('span', {class: 'meta'}, new Date(a.cree_le).toLocaleDateString(LOC))),
         h('span', {class: 'etoiles'}, '★'.repeat(a.note) + '☆'.repeat(5 - a.note)), a.commentaire ? h('p', {}, a.commentaire) : null)))
-    : vide('Pas encore d’avis', 'Seuls les clients qui ont reçu leur commande peuvent noter : les avis sont donc vrais.'));
-  const parties = [['boutique', 'Produits', produits], ['trophee', 'Avis' + (v.nb_avis ? ' (' + v.nb_avis + ')' : ''), avis]], onglets = h('div', {class: 'profil-onglets', role: 'group', 'aria-label': 'Contenus de la boutique'});
-  onglets.append(...parties.map(([ico, t, z], i) => h('button', {type: 'button', 'aria-pressed': String(!i), onclick: e => { parties.forEach(p => { p[2].hidden = p[2] !== z; }); [...onglets.children].forEach(b => b.setAttribute('aria-pressed', String(b === e.currentTarget))); }}, iconePro(ico), t)));
-  zone.replaceChildren(...[aMoi ? blocMaBoutique(v) : null, onglets, produits, avis].filter(Boolean));
+    : vide('Pas encore d’avis', 'Seuls les clients qui ont reçu leur commande peuvent noter : les avis sont donc vrais.'))]);
+  const nb = h('span', {class: 'cloche-nb', hidden: true}); if (aMoi) parties.push(['gerer', 'engrenage', 'Gérer', blocMaBoutique(v, nb)]);
+  onglets.append(...parties.map(([k, ico, nom]) => h('button', {type: 'button', onclick: () => montrer(k)}, iconePro(ico), h('span', {}, nom), k === 'gerer' ? nb : null)));
+  tete.replaceChildren(...[avecPlus(v.id, h('span', {class: 'tv-portrait', 'aria-hidden': 'true'}, v.logo ? h('img', {src: LOGO_ROND, alt: ''}) : v.photo ? h('img', {src: photoProfil(v.photo), alt: ''}) : String(v.nom).trim().charAt(0).toUpperCase())),
+    h('h1', {}, v.nom), h('p', {class: 'meta'}, ['Vendeur vérifié', [v.ville, v.pays].filter(Boolean).join(', ')].filter(Boolean).join(' · ')), cotesProfil(v.id, 'boutique'),
+    h('div', {class: 'profil-chiffres'}, stat(P.length.toLocaleString(LOC), 'Produits', 'produits'), stat(v.note ? String(v.note).replace('.', ',') : '—', 'Note', 'avis'), stat(Number(v.ventes || 0).toLocaleString(LOC), 'Ventes', aMoi ? 'gerer' : 'avis')),
+    h('div', {class: 'profil-actions'}, aMoi ? h('a', {class: 'bouton', href: '#profil/boutique', 'aria-label': 'Modifier la boutique'}, 'Modifier') : boutonSuivre(v.id), h('button', {type: 'button', class: 'bouton', onclick: () => partagerBoutique(v)}, 'Partager'), aMoi ? h('button', {type: 'button', class: 'bouton bouton-plein', 'aria-label': 'Ajouter un produit', onclick: ajouter}, 'Ajouter') : boutonSignaler({cible_profil: v.id}, signal)),
+    v.bio ? h('p', {class: 'tv-bio'}, v.bio) : aMoi ? h('a', {class: 'profil-ajout', href: '#profil/boutique'}, '+ Présenter ma boutique') : null].filter(Boolean));
+  zone.replaceChildren(onglets, ...parties.map(p => p[3])); montrer('produits');
+}
+// La grille des produits, comme celle des vidéos : la photo d'abord, le prix dessus, le nom dessous
+function grilleBoutique(P) {
+  const R = [...P.reduce((m, p) => m.set(p.rayon, (m.get(p.rayon) || 0) + 1), new Map())].sort((a, b) => b[1] - a[1]).map(x => x[0]), g = h('div', {class: 'grille-boutique'}), suite = h('button', {type: 'button', class: 'bouton grille-suite', onclick: () => { n += 30; dessiner(); }}); let rayon = null, n = 30;
+  const tuile = p => h('div', {class: 'bqp-case'}, h('a', {href: p.href}, h('span', {class: 'bqp-photo'}, (p.image && p.image()) || iconePro('colis'), h('b', {}, argent(p.prix, p.devise)), Number(p.avant) > Number(p.prix) ? h('em', {}, '-' + Math.round(100 - 100 * p.prix / p.avant) + ' %') : null), h('strong', {}, p.titre), p.marque ? h('small', {}, 'Publicité · ' + p.marque) : null), p.panier ? boutonPanierRapide(p.panier) : null);
+  function dessiner() { const l = P.filter(p => !rayon || p.rayon === rayon); g.replaceChildren(...l.slice(0, n).map(tuile)); suite.hidden = l.length <= n; suite.textContent = 'Voir plus · ' + (l.length - n); }
+  const chips = R.length > 1 ? h('div', {class: 'rayons-boutique', role: 'group', 'aria-label': 'Rayons'}, [null, ...R].map(x => h('button', {type: 'button', 'aria-pressed': String(!x), onclick: e => { rayon = x; n = 30; [...e.currentTarget.parentNode.children].forEach(b => b.setAttribute('aria-pressed', String(b === e.currentTarget))); dessiner(); }}, x ? x.charAt(0).toUpperCase() + x.slice(1) : 'Tout'))) : null;
+  dessiner(); return h('div', {class: 'boutique-produits'}, ...[chips, g, suite].filter(Boolean));
 }
 // Ce qui n'appartient qu'à la boutique. Le nom et la photo se changent à un seul endroit, pour les deux côtés
 function vueReglBoutique() {
@@ -2778,17 +2790,11 @@ function vueReglBoutique() {
   pageRegl('Modifier la boutique', groupeRegl('Commun à la boutique et à la TV', h('a', {class: 'tv-reglage param', href: '#profil/infos'}, photoMoi('petit'), h('strong', {}, moi.role === 'fondateur' ? 'MAKCISS CAPITAL' : moi.entreprise || moi.nom), h('small', {}, 'Photo et nom'), h('span', {'aria-hidden': 'true'}, '›'))),
     h('section', {}, h('h2', {}, 'Seulement dans la boutique'), h('div', {class: 'carte pile'}, f, h('p', {class: 'meta'}, moi.role === 'fondateur' ? 'Le vendeur ou la marque envoie le colis. Son lieu de départ est sur chaque fiche.' : 'Votre ville et votre pays y sont affichés : le client doit savoir d’où part le colis.'))));
 }
-// Rayons : une touche ne montre que cette catégorie (utile à partir de deux catégories)
-function rayons(produits) {
-  const c = [...new Set(produits.map(p => p.categorie || 'Autre'))]; if (c.length < 2) return null;
-  const z = h('div', {class: 'rayons', role: 'group', 'aria-label': 'Rayons'});
-  const montrer = (x, b) => { z.querySelectorAll('button').forEach(k => k.setAttribute('aria-pressed', String(k === b))); document.querySelectorAll('.produit[data-rayon]').forEach(e => { e.hidden = !!x && e.dataset.rayon !== x; }); };
-  z.append(...[null, ...c].map(x => { const b = h('button', {type: 'button', class: 'bouton bouton-petit', 'aria-pressed': String(!x), onclick: () => montrer(x, b)}, x || 'Tout'); return b; })); return z;
-}
 // Le propriétaire voit ce qui manque pour vendre, dans l'ordre
-function blocMaBoutique(v) {
+function blocMaBoutique(v, nb) {
   const z = h('div', {class: 'carte pile'}, h('p', {class: 'meta'}, 'Chargement…')), lienPub = location.origin + '/boutique.html?v=' + v.id;
   Promise.all([sb.from('paiement_vendeur').select('moyens').eq('vendeur_id', v.id).maybeSingle(), sb.from('commandes').select('id', {count: 'exact', head: true}).eq('vendeur_id', v.id).eq('statut', 'nouvelle')]).then(([{data: pv}, {count}]) => {
+    if (nb && count) { nb.textContent = count > 99 ? '99+' : count; nb.hidden = false; }
     const paie = pv && pv.moyens && pv.moyens.length, n = v.produits.length, fond = moi.role === 'fondateur';
     const partager = async () => { const t = 'Ma boutique ' + v.nom + ' : ' + lienPub; try { if (navigator.share) await navigator.share({text: t}); else { await navigator.clipboard.writeText(t); toast('Lien copié'); } } catch (e) {} };
     const E = [[!!paie, 'billet', 'Dire comment on vous paie', paie ? pv.moyens.join(', ') : 'Sans cela, le client ne peut pas payer', paie ? 'Voir' : 'Ajouter', () => { location.hash = '#portefeuille'; }],
@@ -4969,7 +4975,7 @@ function champPhoto(nom, titre, aide, iconeNom, camera, requis) {
     const f = entree.files[0]; if (!f) return;
     apercu.replaceChildren(h('img', {src: URL.createObjectURL(f), alt: ''})); bloc.classList.add('rempli');
   }});
-  const bloc = h('label', {class: 'case-photo'}, entree, apercu, h('strong', {}, titre), h('span', {class: 'aide'}, aide), h('span', {class: 'bouton bouton-petit bouton-indigo'}, icone('photo'), 'Prendre la photo'));
+  const bloc = h('label', {class: 'bqp-photo'}, entree, apercu, h('strong', {}, titre), h('span', {class: 'aide'}, aide), h('span', {class: 'bouton bouton-petit bouton-indigo'}, icone('photo'), 'Prendre la photo'));
   return bloc;
 }
 // La date de naissance vient avant la pièce : 18 ans pour acheter ou vendre. Elle reste privée.
@@ -6333,39 +6339,39 @@ const nomVideoIA = e => e.video.split('/').pop().replace(/\.mp4$/, '');
 async function videosIA() {
   try { const r = await fetch('data/videos-ia.json', {cache: 'no-store'}); return r.ok ? await r.json() : []; } catch (e) { return []; }
 }
+// Rangées comme sur un profil TikTok : des onglets, trois petites vidéos par ligne ou plus. On touche, elle s'ouvre avec son texte et ses boutons.
+// Une vidéo existe en trois langues : une seule case, la langue se choisit une fois la vidéo ouverte
 function blocVideosIA() {
-  const zone = h('div', {class: 'pile'}), etat = h('p', {class: 'meta'}, 'Chargement…');
-  async function charger() {
-    const attente = (await videosIA()).filter(e => e.voix);
-    etat.textContent = attente.length ? attente.length + ' vidéo(s) avec voix à l’antenne' : '';
-    if (!attente.length) return zone.replaceChildren(vide('Pas encore de vidéo', 'La fabrique passe toutes les 2 heures.'));
-    zone.replaceChildren(...attente.map(carteVideoIA));
-  }
-  function carteVideoIA(e) {
-    const msg = h('div');
-    const texte = h('textarea', {rows: 3, maxlength: 300, 'aria-label': 'Texte de la publication'}, [e.legende, e.hashtags].filter(Boolean).join('\n'));
-    const fini = t => { msg.replaceChildren(alerte(t, 'ok')); setTimeout(charger, 1200); };
-    const partager = h('button', {class: 'bouton bouton-petit bouton-indigo', type: 'button', onclick: async () => {
-      try {
-        const f = new File([await (await fetch(e.video)).blob()], 'makciss-' + nomVideoIA(e) + '.mp4', {type: 'video/mp4'});
-        if (navigator.canShare && navigator.canShare({files: [f]})) await navigator.share({files: [f], text: texte.value});
-        else { await navigator.clipboard?.writeText(texte.value); const a = h('a', {href: e.video, download: f.name}); document.body.append(a); a.click(); a.remove(); msg.replaceChildren(alerte('Vidéo téléchargée et texte copié : collez-le sur vos réseaux.', 'info')); }
-      } catch (x) { if (x.name !== 'AbortError') msg.replaceChildren(alerte(x.message || String(x))); }
-    }}, '📤 Partager');
-    return h('article', {class: 'carte pile carte-video-ia'},
-      h('div', {class: 'ligne'}, h('h3', {}, e.titre), h('span', {class: 'etat etat-service'}, ({journal: 'Journal', produit: 'Produit', maison: 'MAKCISS'}[e.type] || '') + ' · ' + String(e.langue || '').toUpperCase())),
-      h('video', {src: e.video, poster: e.image, controls: true, playsinline: true, preload: 'none', class: 'video-ia'}),
-      h('div', {class: 'form'}, h('label', {}, '✍️ Texte de la publication', texte)),
-      msg,
-      h('div', {class: 'actions'},
-        partager,
-        h('a', {class: 'bouton bouton-petit', href: e.video, download: 'makciss-' + nomVideoIA(e) + '.mp4'}, '⬇️ Vidéo'),
-        h('a', {class: 'bouton bouton-petit', href: e.image, download: 'makciss-' + nomVideoIA(e) + '.jpg'}, '🖼️ Affiche'),
-        h('button', {class: 'bouton bouton-petit', type: 'button', onclick: ev => { navigator.clipboard?.writeText(texte.value); ev.target.textContent = '✓ Copié'; }}, '📋 Copier le texte')));
-  }
-  charger();
-  return h('div', {class: 'pile'}, h('details', {class: 'explication'}, h('summary', {}, 'Comment ça marche ?'),
-    h('p', {}, 'Toutes les 2 heures, la fabrique prépare le journal du jour, une publicité pour chaque produit réellement en vente et nos propres publicités, en français et en espagnol, avec une voix créée par IA. Elles passent seules sur MAKCISS TV. Un produit retiré perd sa vidéo. Vous pouvez aussi les partager sur vos réseaux.')), etat, zone);
+  const zone = h('div', {class: 'vi-zone'}, h('p', {class: 'meta'}, 'Chargement…')), LANGUES = {fr: 'Français', es: 'Español', en: 'English'}, ORDRE = ['fr', 'es', 'en'], voulue = String(LOC).slice(0, 2);
+  const enVue = g => g.find(e => e.langue === voulue) || g.find(e => e.langue === 'fr') || g[0], minutes = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+  videosIA().then(liste => {
+    const l = liste.filter(e => e.voix); if (!l.length) return zone.replaceChildren(vide('Pas encore de vidéo', 'La fabrique passe toutes les 2 heures.'));
+    const M = new Map(); l.forEach(e => { const k = e.id.replace(/-(fr|es|en)$/, ''); M.set(k, [...(M.get(k) || []), e]); }); const G = [...M.values()].map(g => g.sort((a, b) => ORDRE.indexOf(a.langue) - ORDRE.indexOf(b.langue)));
+    const ONG = [['sac', 'Produits', g => /affilie|produit/.test(g[0].type)], ['porte-voix', 'Nos publicités', g => g[0].type === 'maison'], ['ecran', 'Journal', g => g[0].type === 'journal']].map(([i, n, f]) => [i, n, G.filter(f)]).filter(x => x[2].length); let ici = 0, n = 36;
+    const cherche = h('input', {type: 'search', placeholder: 'Chercher une vidéo', 'aria-label': 'Chercher une vidéo', oninput: () => { n = 36; dessiner(); }}), grille = h('div', {class: 'vi-grille'}), suite = h('button', {type: 'button', class: 'bouton grille-suite', onclick: () => { n += 36; dessiner(); }});
+    const onglets = h('div', {class: 'profil-onglets', role: 'group', 'aria-label': 'Genres de vidéos'}, ONG.map(([ico, nom, x], i) => h('button', {type: 'button', 'aria-pressed': String(!i), onclick: () => { ici = i; n = 36; [...onglets.children].forEach((b, k) => b.setAttribute('aria-pressed', String(k === i))); dessiner(); }}, iconePro(ico), h('span', {}, nom + ' · ' + x.length))));
+    const plat = x => String(x).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    function dessiner() { const m = plat(cherche.value.trim()), V = ONG[ici][2].filter(g => !m || g.some(e => plat(e.titre).includes(m)));
+      grille.replaceChildren(...(V.length ? V.slice(0, n).map((g, i) => { const e = enVue(g); return h('button', {type: 'button', class: 'vi-case', onclick: () => ouvrir(V, i)}, h('span', {class: 'vi-photo'}, h('img', {src: e.image, alt: '', loading: 'lazy', decoding: 'async'}), h('b', {}, dessinTV('lire'), e.duree ? minutes(e.duree) : '')), h('strong', {}, e.titre)); }) : [h('p', {class: 'meta vi-rien'}, 'Aucune vidéo avec ce mot.')]));
+      suite.hidden = V.length <= n; suite.textContent = 'Voir plus · ' + (V.length - n); }
+    function ouvrir(V, i) { const d = h('dialog', {class: 'vi-ouverte', 'aria-label': 'Vidéo', onclick: ev => { if (ev.target === d) d.close(); }}); let langue = enVue(V[i]).langue;
+      const aller = k => { i = (k + V.length) % V.length; if (!V[i].some(e => e.langue === langue)) langue = enVue(V[i]).langue; peindre(); };
+      function peindre() { const g = V[i], e = g.find(x => x.langue === langue) || g[0], nom = 'makciss-' + nomVideoIA(e), msg = h('div'), texte = h('textarea', {rows: 6, maxlength: 600, 'aria-label': 'Texte de la publication'}, [e.legende, e.hashtags].filter(Boolean).join('\n'));
+        const film = h('video', {src: e.video, poster: e.image, controls: true, autoplay: true, loop: true, playsinline: true, preload: 'metadata'});
+        const partager = async () => { try { const f = new File([await (await fetch(e.video)).blob()], nom + '.mp4', {type: 'video/mp4'}); if (navigator.canShare && navigator.canShare({files: [f]})) await navigator.share({files: [f], text: texte.value}); else { await navigator.clipboard?.writeText(texte.value); const a = h('a', {href: e.video, download: f.name}); document.body.append(a); a.click(); a.remove(); msg.replaceChildren(alerte('Vidéo téléchargée et texte copié : collez-le sur vos réseaux.', 'info')); } } catch (x) { if (x.name !== 'AbortError') msg.replaceChildren(alerte(x.message || String(x))); } };
+        d.replaceChildren(h('div', {class: 'vi-film'}, film), h('div', {class: 'vi-detail'},
+          h('div', {class: 'vi-haut'}, h('button', {type: 'button', class: 'vi-rond', 'aria-label': 'Vidéo précédente', onclick: () => aller(i - 1)}, '‹'), h('span', {class: 'meta'}, (i + 1) + ' sur ' + V.length), h('button', {type: 'button', class: 'vi-rond', 'aria-label': 'Vidéo suivante', onclick: () => aller(i + 1)}, '›'), h('button', {type: 'button', class: 'bouton', onclick: () => d.close()}, 'Fermer')),
+          h('h2', {}, e.titre), h('p', {class: 'meta'}, [ONG[ici][1], e.cree ? new Date(e.cree).toLocaleDateString(LOC, {day: 'numeric', month: 'long'}) : null, e.duree ? Math.round(e.duree) + ' secondes' : null].filter(Boolean).join(' · ')),
+          g.length > 1 ? h('div', {class: 'rayons-boutique', role: 'group', 'aria-label': 'Langue de la vidéo'}, g.map(x => h('button', {type: 'button', lang: x.langue, 'data-pas-traduire': '', 'aria-pressed': String(x === e), onclick: () => { langue = x.langue; peindre(); }}, LANGUES[x.langue] || x.langue))) : null,
+          h('label', {class: 'vi-texte'}, 'Texte de la publication', texte), msg,
+          h('button', {type: 'button', class: 'bouton bouton-plein', onclick: partager}, iconePro('partage'), 'Partager la vidéo'),
+          h('div', {class: 'vi-actions'}, h('button', {type: 'button', class: 'bouton', onclick: async ev => { const b = ev.currentTarget; await navigator.clipboard?.writeText(texte.value); b.textContent = 'Texte copié'; }}, 'Copier le texte'), h('a', {class: 'bouton', href: e.video, download: nom + '.mp4'}, 'Télécharger'), h('a', {class: 'bouton', href: e.image, download: nom + '.jpg'}, 'Affiche')),
+          e.musique ? h('p', {class: 'meta vi-credit'}, 'Musique : ' + e.musique) : null)); d.scrollTop = 0; }
+      d.addEventListener('keydown', ev => { if (/TEXTAREA|VIDEO/.test(ev.target.tagName)) return; if (ev.key === 'ArrowRight') aller(i + 1); if (ev.key === 'ArrowLeft') aller(i - 1); }); d.addEventListener('close', () => d.remove()); document.body.append(d); peindre(); d.showModal(); }
+    dessiner(); zone.replaceChildren(onglets, ...(l.length > 30 ? [cherche] : []), grille, suite);
+  });
+  return h('div', {class: 'pile'}, zone, h('details', {class: 'explication'}, h('summary', {}, 'Comment ça marche ?'),
+    h('p', {}, 'Toutes les 2 heures, la fabrique prépare le journal du jour, une publicité pour chaque produit réellement en vente et nos propres publicités, avec une voix créée par IA. Elles passent seules sur MAKCISS TV. Un produit retiré perd sa vidéo. Vous pouvez aussi les partager sur vos réseaux.')));
 }
 
 // ---------- Chasseur de marques : la marque, le message prêt, la réponse, puis les produits ----------
