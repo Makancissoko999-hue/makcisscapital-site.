@@ -74,6 +74,7 @@ async function mdn(q) {
   const T = []; try {
     const d = await (await fetch("https://developer.mozilla.org/api/v1/search?" + new URLSearchParams({ q, locale: "fr", size: "4" }), { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(20000) })).json();
     for (const x of (d.documents || []).slice(0, 3)) {
+      if (!mots(q).some((m) => simple(x.title).includes(m.slice(0, 6)))) continue;   // un guide qui parle vraiment du sujet
       if (!/^\/fr\//.test(x.mdn_url)) continue; const j = await (await fetch("https://developer.mozilla.org" + x.mdn_url + "/index.json", { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(20000) })).json(); await dort(400);
       const t = (j.doc?.body || []).filter((b) => b.type === "prose").map((b) => (b.value.title ? "\n" + b.value.title + "\n" : "") + String(b.value.content || "").replace(/<pre[\s\S]*?<\/pre>/g, " ").replace(/<\/(p|li|h\d|dd|dt)>/g, "\n").replace(/<[^>]+>/g, "").replace(/&\w+;/g, " ")).join("\n").replace(/[ \t]+/g, " ");
       parties(t).slice(0, 3).forEach((p, i) => T.push({ titre: x.title, texte: p.texte, source: "https://developer.mozilla.org" + x.mdn_url + (i ? "#partie-" + (i + 1) : "") }));
