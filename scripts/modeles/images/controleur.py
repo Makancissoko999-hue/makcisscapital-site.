@@ -81,7 +81,7 @@ def ranger():
             n = f"modeles/{i['cle']}.webp"; d = M.get(m["cle"]) or dict(cle=m["cle"], noms=m["noms"], enseigne=m["enseigne"], idees=[]); a = next((x for x in d["idees"] if x["cle"] == i["cle"]), None)
             if a and S.get(n, {}).get("version") == f.stem: continue
             im = Image.open(f).convert("RGB"); im.save(R / n, quality=84, method=6); p = im.copy(); p.thumbnail((560, 560)); p.save(R / f"modeles/{i['cle']}-p.webp", quality=76, method=6)
-            v = dict(cle=i["cle"], angle=i["angle"], prix=i["prix"], t=i["t"], photo=dict(f=n, x=c["x"], y=c["y"]), teintes=teintes(im)); S[n] = dict(source="image créée par IA", auteur="Agent Image, Z-Image-Turbo", licence="Apache 2.0", version=f.stem)
+            v = dict(cle=i["cle"], angle=i["angle"], prix=i["prix"], t=i["t"], photo=dict(f=n, x=c["x"], y=c["y"]), teintes=teintes(im), neuf=1); S[n] = dict(source="image créée par IA", auteur="Agent Image, Z-Image-Turbo", licence="Apache 2.0", version=f.stem)
             if a: a.update(v)
             else: d["idees"].append(v); d["idees"].sort(key=lambda x: int(x["cle"].rsplit("-", 1)[1]))
             if m["cle"] not in M: M[m["cle"]] = d; D["metiers"].append(d)
