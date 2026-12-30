@@ -47,7 +47,7 @@ jobs:
           for t, l, u, lic in B[n:] + B[:n]: print(f"{(base if l else '') + u}\t{t} ({lic})")
           P
           while IFS=$'\t' read -r U C; do curl -fsSL --retry 2 -A "MakcissCapital/1.0 (https://makcisscapital.com)" -o /tmp/musique.mp3 "$U" && export MUSIQUE=/tmp/musique.mp3 CREDIT="$C" && break; done < /tmp/m.txt; [ -n "$MUSIQUE" ]
-          if [ "$GITHUB_REF" = refs/heads/main ]; then python scripts/journal/journal.py; else for e in matin midi soir; do ESSAI=1 python scripts/journal/journal.py $e; done; fi
+          if [ "$GITHUB_REF" = refs/heads/main ]; then python scripts/journal/journal.py; else for e in soir matin midi; do ESSAI=1 python scripts/journal/journal.py $e; done; fi
       - name: Mettre à l'antenne
         if: steps.travail.outputs.oui == '1' && github.ref == 'refs/heads/main'
         run: |

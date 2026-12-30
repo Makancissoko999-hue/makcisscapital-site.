@@ -8,6 +8,7 @@ Chaque journal reste 24 heures à l'antenne, comme une story. Ensuite il quitte 
 Variables : VOIX_DIR, MUSIQUES (dossier), ESSAI=1 (écrit dans /tmp/journal et ne touche pas au site)
 """
 import json, os, shutil, subprocess, sys, tempfile, urllib.request
+from concurrent.futures import ProcessPoolExecutor
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -168,10 +169,11 @@ def main():
     ok = 0; rate = 0
     if ed:
         r = chiffres(); r["credit"] = os.environ.get("CREDIT", ""); r["hier"] = index["totaux"].get(f"{quand - timedelta(days=1):%Y-%m-%d}"); assert r["total"] > 100, "les radars ne répondent pas"
-        for g in langues:
-            nom = f"journal-{quand:%Y-%m-%d}-{HEURES[ed]:02d}-{ed}-{g}"
-            if not essai and any(e["id"] == nom for e in index["journaux"]): continue
-            try: e, duree = fabriquer(ed, g, quand, r, Path("/tmp/journal") if essai else SORTIE, nom)
+        noms = {g: f"journal-{quand:%Y-%m-%d}-{HEURES[ed]:02d}-{ed}-{g}" for g in langues}; reste = [g for g in langues if essai or not any(e["id"] == noms[g] for e in index["journaux"])]
+        with ProcessPoolExecutor(3) as pool: films = {g: pool.submit(fabriquer, ed, g, quand, r, Path("/tmp/journal") if essai else SORTIE, noms[g]) for g in reste}
+        for g in reste:
+            nom = noms[g]
+            try: e, duree = films[g].result()
             except Exception as x: rate += 1; print("échec", nom, repr(x)); continue
             T = lambda fr, es, en: {"fr": fr, "es": es, "en": en}[g]
             index["journaux"].insert(0, dict(id=nom, type="journal", edition=ed, langue=g, titre=e["titre"], lien="radar-vip.html", appel=T("Voir ces achats", "Ver estas compras", "See these tenders"), legende=e["titre"] + ". " + T("Des nombres, des pays, un conseil.", "Cifras, países y un consejo.", "Numbers, countries and one tip."), hashtags="#MAKCISSTV #MAKCISS", produit_id=None, modele=12, video=f"tv/journal/{nom}.mp4", voix=f"tv/journal/{nom}.m4a", image=f"tv/journal/{nom}.jpg", musique=r["credit"], duree=duree, cree=f"{datetime.now(timezone.utc):%Y-%m-%dT%H:%M:%SZ}")); ok += 1; print("monté :", nom, duree, "s")
