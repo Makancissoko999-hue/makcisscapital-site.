@@ -12,3 +12,4 @@ garage-04
 animaux-05
 garage-05
 animaux-06
+garage-06
