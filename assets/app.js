@@ -7197,7 +7197,7 @@ function tableauControle(z, aller) {
   const frais = h('button', {type: 'button', class: 'bouton bouton-petit', onclick: () => charger()}, iconePro('actualiser'), 'Actualiser');
   // Les agents écrivent « 3 message(s) » : ici on lit « 3 messages ». Un refus de Facebook est dit en français.
   const clair = texteAgent;
-  const centre = centreCommande(aller);
+  const centre = centreCommande(aller), general = blocControleGeneral();
   let mots = '', filtre = 'tous', occupe = false;
   const listeMembres = h('div', {class: 'tc-lignes'}), cherche = h('input', {type: 'search', placeholder: 'Chercher un nom ou un pays', 'aria-label': 'Chercher un membre', maxlength: 60, oninput: () => { mots = cherche.value; membres(); }}), filtres = h('div', {class: 'filtres-prive'});
   let D = {};
@@ -7264,7 +7264,7 @@ function tableauControle(z, aller) {
     membres(); if (foyer) cherche.focus();
   }
   async function charger() {
-    if (occupe) return; occupe = true; frais.disabled = true;
+    if (occupe) return; occupe = true; frais.disabled = true; general.charger();
     const finances = lire(sb.rpc('finances_fondateur')); centre.charger(finances);
     const [Q, L, m, T, F, C, E, B, A, P, G, portes, acad, mem, conn, v, part, V] = await Promise.all([lire(sb.rpc('equipe_fondateur')), lire(sb.rpc('equipe_salon')), lire(sb.rpc('membres_surveillance')), lire(sb.rpc('tableau_fondateur')), finances, lire(sb.rpc('centre_controle', {p_onglet: 'compteurs'})), lire(sb.rpc('ecole_tableau')), lire(sb.rpc('bouclier_tableau')), lire(sb.from('prive_agents').select('nom, statut, resultat, dernier_passage')).then(sansNomReseau), lire(sb.from('prive_postes').select('nom, mission, frequence')).then(sansNomReseau), lire(sb.rpc('organisation_fondateur')),
       lire(sb.rpc('portes_fondateur')), lire(sb.from('prive_academie').select('titre, theme, cree_le').order('cree_le', {ascending: false}).limit(1000)), lire(sb.from('memoire_revenus').select('libelle, verdict').limit(1000)), etatConnexions().then(x => x.liste, () => null), sb.from('videos').select('id', {count: 'exact', head: true}).eq('statut', 'publie').then(r => r.error ? null : r.count, () => null), sb.from('produits_partenaires').select('id', {count: 'exact', head: true}).eq('statut', 'publie').then(r => r.count, () => null), lire(sb.rpc('video_liste'))]);
@@ -7276,10 +7276,38 @@ function tableauControle(z, aller) {
   const surPlein = () => { if (!z.isConnected) { document.removeEventListener('fullscreenchange', surPlein); document.body.classList.remove('cdc-plein'); return; } const oui = !!document.fullscreenElement; document.body.classList.toggle('cdc-plein', oui); plein.lastChild.textContent = oui ? 'Quitter' : 'Plein écran'; };
   if (plein) document.addEventListener('fullscreenchange', surPlein);
   addEventListener('hashchange', function part() { if (/^#prive\/controle/.test(location.hash)) return; removeEventListener('hashchange', part); if (document.body.classList.contains('cdc-plein') && document.fullscreenElement) document.exitFullscreen(); document.body.classList.remove('cdc-plein'); });
-  z.classList.add('cdc-page'); z.replaceChildren(h('div', {class: 'tc-tete'}, h('span', {class: 'tc-direct'}, 'Lecture chaque minute'), heure, frais, plein), mot, centre, h('details', {class: 'cdc-detail'}, h('summary', {}, h('strong', {}, 'Tout le détail'), h('span', {}, 'Membres, métiers, école, mémoire et interrupteurs')), corps));
+  z.classList.add('cdc-page'); z.replaceChildren(h('div', {class: 'tc-tete'}, h('span', {class: 'tc-direct'}, 'Lecture chaque minute'), heure, frais, plein), mot, general, centre, h('details', {class: 'cdc-detail'}, h('summary', {}, h('strong', {}, 'Tout le détail'), h('span', {}, 'Membres, métiers, école, mémoire et interrupteurs')), corps));
   corps.replaceChildren(h('p', {class: 'meta'}, 'Chargement…')); charger();
   // Relu chaque minute, seulement si la page est regardée et si rien n'est en train d'être écrit
   const tour = setInterval(() => { if (!z.isConnected) return clearInterval(tour); if (!document.hidden && z.offsetParent && document.activeElement !== cherche && !document.querySelector('dialog[open]')) charger(); }, 60000);
+}
+// ---------- Tout le système d'un coup d'œil : chaque partie, son état vrai, son dernier signe de vie. On touche une ligne, elle s'ouvre ----------
+function blocControleGeneral() {
+  const z = h('section', {class: 'cg'}, h('p', {class: 'meta'}, 'Lecture du système…')), nf = n => Number(n || 0).toLocaleString(LOC), min = d => d ? (Date.now() - new Date(d)) / 6e4 : Infinity, vers = ancreRubrique; let garde = 'tout';
+  z.charger = async () => {
+    const [{data: d, error}, J, V] = await Promise.all([sb.rpc('controle_general'), lireJournaux(), videosIA()]); if (error || !d) return z.replaceChildren(alerte(error ? erreurLisible(error) : 'L’état général ne répond pas.', 'info'));
+    const E = d.ecole, T = d.taches, P = d.place, ed = J.map(x => x.cree).sort().pop(), film = V.map(x => x.cree).sort().pop(), baisse = E.examens < E.examens_hier * .6, recule = E.note != null && E.note_hier != null && E.note < E.note_hier - 2, faible = (E.faibles || [])[0];
+    // [icône, nom, état, phrase, dernier signe de vie, adresse]. État : ok, voir (à regarder), stop (en panne)
+    const L = [
+      ['livre', 'École des agents', min(E.dernier) > 60 ? 'stop' : recule || baisse ? 'voir' : 'ok', nf(E.examens) + ' examens en 24 heures, ' + Math.round(E.note || 0) + ' % de bonnes réponses. Hier : ' + nf(E.examens_hier) + ' examens, ' + Math.round(E.note_hier || 0) + ' %. ' + (recule ? 'Le niveau baisse.' : baisse ? 'Le niveau tient, mais elle travaille moins qu’hier.' : 'Elle garde son niveau.') + (faible ? ' Classe la plus faible : ' + faible.nom + ', ' + faible.note + ' %.' : ''), E.dernier, vers('École des agents')],
+      ['robot', 'Agents', d.agents.pannes.length ? 'stop' : d.agents.retard.length ? 'voir' : 'ok', d.agents.pannes.length ? 'En panne : ' + d.agents.pannes.slice(0, 3).join(', ') + '.' : nf(d.agents.total) + ' agents, aucun en panne.', null, '#prive/les-agents'],
+      ['engrenage', 'Automatisation', T.pannes.length || min(T.dernier) > 15 ? 'stop' : 'ok', T.pannes.length ? 'À réparer : ' + T.pannes.slice(0, 3).join(', ') + '.' : nf(T.total) + ' tâches automatiques. ' + nf(T.passages) + ' passages en 24 heures, dont ' + nf(T.echecs) + ' ratés. La dernière fois, toutes ont réussi.', T.dernier, vers('La chaîne des agents')],
+      ['ecran', 'Journal', !ed ? 'voir' : min(ed) > 900 ? 'stop' : 'ok', ed ? J.length + ' journaux à l’antenne. Chacun disparaît après 24 heures.' : 'Aucun journal à l’antenne pour le moment.', ed, '#profil/maison'],
+      ['film', 'Vidéos et publicités', d.videos_attente || min(film) > 2880 ? 'voir' : 'ok', nf(V.filter(x => x.type !== 'journal').length) + ' vidéos à l’antenne.' + (d.videos_attente ? ' ' + d.videos_attente + ' à valider.' : ''), film, '#profil/maison'],
+      ['pouce', 'Réseaux sociaux', min(d.reseaux.dernier) > 1440 ? 'voir' : 'ok', nf(d.reseaux.jour) + ' publications en 24 heures.', d.reseaux.dernier, vers('Mes réseaux : Facebook et Instagram')],
+      ['sac', 'Marché', d.marche.attente ? 'voir' : 'ok', nf(d.marche.partenaires) + ' produits partenaires et ' + nf(d.marche.produits) + ' produits de vendeurs en ligne.' + (d.marche.attente ? ' ' + d.marche.attente + ' à valider.' : ''), null, '#prive/mes-produits'],
+      ['colis', 'Commandes', d.commandes.nouvelles ? 'voir' : 'ok', d.commandes.nouvelles ? d.commandes.nouvelles + ' à préparer.' : 'Aucune en attente. ' + nf(d.commandes.total) + ' depuis le début.', null, '#commandes'],
+      ['personne', 'Membres', d.membres.verifier ? 'voir' : 'ok', nf(d.membres.total) + ' au total. Nouveaux en 24 heures : ' + nf(d.membres.jour) + '.' + (d.membres.verifier ? ' À vérifier : ' + d.membres.verifier + '.' : ''), null, '#prive/membres'],
+      ['boussole', 'Radars d’achats publics', min(d.radars.dernier) > 180 ? 'stop' : 'ok', nf(d.radars.achats) + ' achats ouverts dans ' + d.radars.pays + ' pays.', d.radars.dernier, vers('Radar privé')],
+      ['alerte', 'Alertes', d.alertes.urgentes ? 'stop' : d.alertes.ouvertes ? 'voir' : 'ok', d.alertes.ouvertes ? 'À lire : ' + nf(d.alertes.ouvertes) + '. Urgentes : ' + nf(d.alertes.urgentes) + '.' : 'Rien à signaler.', null, vers('Alertes des agents')],
+      ['disquette', 'Place pour les fichiers', P.fichiers_mo >= 900 ? 'voir' : 'ok', nf(P.fichiers_mo) + ' Mo de photos et vidéos.' + (P.fichiers_mo >= 900 ? ' L’offre gratuite s’arrête vers 1 000 Mo : il faut alléger les photos.' : ''), null, vers('Sauvegarde de mon compte')]];
+    const O = {stop: 0, voir: 1, ok: 2}, nb = s => L.filter(x => x[2] === s).length, M = {ok: ['bien', 'Marche'], voir: ['voir', 'À regarder'], stop: ['stop', 'En panne']}; L.sort((a, b) => O[a[2]] - O[b[2]]); if (garde !== 'tout' && !nb(garde)) garde = 'tout';
+    const dit = (n, un, des) => n + ' ' + (n > 1 ? des : un), phrase = nb('stop') ? dit(nb('stop'), 'partie en panne', 'parties en panne') : nb('voir') ? dit(nb('voir'), 'partie à regarder', 'parties à regarder') : 'Tout marche', liste = h('div', {class: 'liste-suivi'});
+    const peindre = () => liste.replaceChildren(...L.filter(x => garde === 'tout' || x[2] === garde).map(([ico, nom, s, texte, le, href]) => h('a', {class: 'cg-ligne', href}, h('span', {class: 'ico-regl'}, iconePro(ico)), h('span', {class: 'cg-texte'}, h('span', {class: 'cg-haut'}, h('strong', {}, nom), h('span', {class: 'tc-etat ' + M[s][0]}, M[s][1])), h('span', {}, texte), le ? h('time', {datetime: le}, dateExacte(le)) : null))));
+    const chips = h('div', {class: 'rayons-boutique', role: 'group', 'aria-label': 'État'}, [['tout', 'Tout', L.length], ['stop', 'En panne', nb('stop')], ['voir', 'À regarder', nb('voir')], ['ok', 'Marche', nb('ok')]].filter(x => x[2]).map(([k, t, n]) => h('button', {type: 'button', 'aria-pressed': String(garde === k), onclick: e => { garde = k; [...chips.children].forEach(b => b.setAttribute('aria-pressed', String(b === e.currentTarget))); peindre(); }}, h('span', {}, t), ' · ' + n)));
+    peindre(); z.replaceChildren(h('h2', {}, phrase), chips, liste);
+  };
+  return z;
 }
 // ---------- Mes clients : fiches, notes et comptes. Chacun voit seulement les siennes (règle dans la base). ----------
 // data-langue-fixe : un nom, un numéro ou une note ne part jamais vers le traducteur.
