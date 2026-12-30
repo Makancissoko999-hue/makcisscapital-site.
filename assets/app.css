@@ -648,3 +648,6 @@ button.bouton{cursor:pointer;font:inherit;font-weight:700}
 .entree-secours{display:grid;gap:.6rem;margin-top:.3rem}.entree-secours .bouton{justify-content:center}
 .bandeau-installer{box-sizing:border-box;max-width:calc(100vw - 1.4rem)}
 .feuille-achat .entree-email{text-align:center;justify-items:center}
+
+/* Le chemin des clients : un réseau, quatre nombres */
+.chemin{display:grid;grid-template-columns:1fr 1fr;gap:.6rem 1rem;padding:.9rem 0;border-bottom:1px solid #E2E5EF}.chemin-nom{grid-column:1/-1;display:flex;align-items:center;gap:.5rem}.chemin div strong{display:block;font-size:1.5rem;line-height:1.2}.chemin div span{font-size:1rem}
