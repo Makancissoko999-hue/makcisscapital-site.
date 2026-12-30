@@ -246,7 +246,7 @@ def page(fichier, titre, description, corps):
     </div>
   </div>
 </footer>
-{'<script src="' + A("config.js") + '" defer></script><script src="assets/vendor/supabase-2.120.1.js" defer></script><script src="' + A("exemples.js") + '" defer></script>' if fichier in ("catalogue.html", "index.html", "partenaires.html", "produit.html", "reservation.html", "boutique.html", "tv.html", "vendre.html", "desinscription.html", "materiel.html", "outils.html", "accord.html", "je-cherche.html", "video-pro.html", "services.html", "radar-vip.html", "dette.html", "rendez-vous.html", "vu-en-video.html") else ""}
+{'<script src="' + A("config.js") + '" defer></script><script src="assets/vendor/supabase-2.120.1.js" defer></script><script src="' + A("exemples.js") + '" defer></script>' if fichier in ("catalogue.html", "index.html", "partenaires.html", "produit.html", "reservation.html", "boutique.html", "tv.html", "vendre.html", "desinscription.html", "materiel.html", "outils.html", "accord.html", "je-cherche.html", "video-pro.html", "cuisine-rentable.html", "services.html", "radar-vip.html", "dette.html", "rendez-vous.html", "vu-en-video.html") else ""}
 {'<script src="' + A("rayons.js") + '" defer></script>' if fichier in ("catalogue.html", "index.html", "vu-en-video.html") else ""}{'<script src="' + A("creations.js") + '" defer></script>' if fichier in ("services.html", "video-pro.html") else ""}
 <script src="{A("apparence.js")}" defer></script>
 <script src="{A("langues.js")}" defer></script>
@@ -814,6 +814,29 @@ PAGES["services.html"] = ("Vidéos, affiches et sites pour votre commerce — MA
 <section class="section section-claire"><div class="contenu etroit"><h2>Comment commander</h2><ol class="sv-etapes"><li>Vous envoyez vos photos et vos mots.</li><li>Vous voyez le prix et le contrat, puis vous payez.</li><li>L’atelier crée, contrôle et vous prévient par email.</li></ol><p class="meta">Les textes, les voix et certaines images d’exemple sont créés avec l’IA. Nous ne promettons ni vues ni ventes.</p></div></section>""")
 
 
+# ---------- Produit numérique : la page ne propose l'achat que si le fondateur l'a mis en vente ----------
+PAGES["cuisine-rentable.html"] = ("Cuisine rentable, le classeur des restaurants — MAKCISS CAPITAL",
+"Le vrai coût de chaque plat, le prix minimum, les allergènes et l’effet d’une hausse de prix. Un classeur Excel en français, espagnol et anglais.",
+"""<section class="tete-page"><div class="contenu"><h1>Cuisine rentable</h1><p>Sachez ce que chaque plat vous rapporte vraiment, et quoi changer demain.</p><div class="boutons nu-vente" hidden><a class="bouton bouton-plein" href="#acheter"><span>Acheter</span> <strong data-nu-prix></strong></a></div><p class="nu-ferme" hidden>Ce produit n’est pas en vente en ce moment.</p></div></section>
+<section class="section"><div class="contenu nu-vues">
+  <figure><img data-capture="tableau" src="assets/numerique/tableau-fr.webp" alt="Le tableau de bord du classeur" width="1500" height="1062"><figcaption>Le tableau de bord : les plats à corriger d’abord, et combien il vous manque par semaine.</figcaption></figure>
+  <figure><img data-capture="decisions" src="assets/numerique/decisions-fr.webp" alt="La feuille Décisions du classeur" width="1500" height="450" loading="lazy"><figcaption>Décisions : quoi garder, quoi mieux vendre, quoi retirer.</figcaption></figure>
+  <figure><img data-capture="hausse" src="assets/numerique/hausse-fr.webp" alt="La feuille Hausse de prix du classeur" width="1500" height="900" loading="lazy"><figcaption>Un ingrédient augmente ? Vous voyez tout de suite les plats touchés et le nouveau prix.</figcaption></figure>
+  <p class="meta">Vraies images du classeur. Le restaurant et les prix sont inventés pour l’exemple.</p></div></section>
+<section class="section section-claire"><div class="contenu etroit"><h2>Ce que vous recevez</h2><ul class="vp-inclus"><li>Un classeur Excel vide, à remplir avec vos plats.</li><li>Un exemple déjà rempli, pour comprendre vite.</li><li>Les trois langues : français, espagnol, anglais.</li><li>150 ingrédients, 60 plats, 52 semaines de suivi.</li><li>Les 14 allergènes de chaque plat, remplis d’après vos ingrédients.</li><li>Un seul paiement, sans abonnement.</li></ul>
+<h2>À savoir avant d’acheter</h2><ul class="vp-inclus"><li>Il faut Excel, LibreOffice ou Google Sheets. Sur téléphone, on peut lire ; pour remplir, un ordinateur est plus facile.</li><li>Il compte les ingrédients. Il ne compte ni les salaires, ni le loyer, ni l’énergie.</li><li>Vous changez d’avis sous 14 jours : remboursé.</li><li>Nous ne promettons pas de gains.</li></ul></div></section>
+<section class="section nu-vente" id="acheter" hidden><div class="contenu etroit"><h2>Acheter</h2>
+  <form class="outil materiel-form" id="numerique-form" data-cle="cuisine">
+    <label>Votre restaurant<input name="commerce" required minlength="2" maxlength="40" autocomplete="organization"></label>
+    <label>Votre nom<input name="nom" required minlength="2" maxlength="80" autocomplete="name"></label>
+    <div class="materiel-deux"><label>Votre email<input name="email" type="email" required maxlength="160" autocomplete="email"></label><label>Votre pays<input name="pays" required minlength="2" maxlength="60" autocomplete="country-name"></label></div>
+    <label class="materiel-case"><input name="accord" type="checkbox" required><span>J’ai lu ce que je reçois et les limites.</span></label>
+    <label class="materiel-piege" aria-hidden="true">Site<input name="site" tabindex="-1" autocomplete="off"></label>
+    <button class="bouton bouton-plein" type="submit">Voir le contrat et payer</button><p id="numerique-message" role="alert"></p>
+    <p class="source">Vous payez après avoir accepté le contrat. <a href="confidentialite.html">Confidentialité</a></p>
+  </form></div></section>""")
+
+
 # ---------- Service vidéo payant : commande, devis, contrat et livraison sur la même page (le jeton du client reste après le #) ----------
 OFFRES_VIDEO = (("une", "1 vidéo", "14 €", "Un produit ou un service, une langue."), ("trois", "1 vidéo en 3 langues", "59 €", "Français, espagnol et anglais."), ("cinq", "5 vidéos", "119 €", "Cinq produits, une langue."), ("mois", "4 vidéos par mois", "89 €", "Pour un mois. Rien n’est renouvelé sans votre accord."), ("montage", "Montage de vos images", "Sur devis", "Vous avez filmé, nous montons."))
 PAGES["video-pro.html"] = ("Une vidéo pour votre commerce — MAKCISS CAPITAL",
@@ -1146,10 +1169,12 @@ def main():
             html = html.replace('<head>', '<head>\n<base href="/">', 1)
         if fichier in ("accord.html", "reservation.html", "dette.html"):  # page privée, ouverte seulement par son lien
             html = html.replace('<meta name="robots" content="index, follow">', '<meta name="robots" content="noindex, nofollow">')
+        if fichier == "cuisine-rentable.html":  # pas proposée à Google tant que le fondateur ne vend pas ce produit
+            html = html.replace('<meta name="robots" content="index, follow">', '<meta name="robots" content="noindex, follow">')
         if fichier in VIDES:  # vide sans numéro de produit ou de boutique : Google ne doit pas la proposer
             html = html.replace('<meta name="robots" content="index, follow">', '<meta name="robots" content="noindex, follow">')
         (RACINE / fichier).write_text(html, encoding="utf-8")
-    pages_publiques = [f for f in PAGES if f not in ("404.html", "accord.html", "reservation.html", "dette.html", *VIDES)]
+    pages_publiques = [f for f in PAGES if f not in ("404.html", "accord.html", "reservation.html", "dette.html", "cuisine-rentable.html", *VIDES)]
     (RACINE / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(
         f'  <url><loc>{SITE}/{"" if f == "index.html" else f}</loc></url>\n' for f in pages_publiques) + '</urlset>\n', encoding="utf-8")
     # Robots qui aspirent les pages pour entraîner des IA : refusés. Les moteurs de recherche restent les bienvenus.
