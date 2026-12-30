@@ -1,0 +1,5 @@
+-- Le Surveillant prévient si le TikTok principal n'a rien publié depuis 15 heures (le 2e compte cachait la panne)
+do $m$ declare d text := pg_get_functiondef('public.surveillance_constats()'::regprocedure); n text; begin
+  if position('tiktok-principal' in d) > 0 then return; end if;
+  n := replace(d, '  union all select ''base-chargee''', '  union all select ''tiktok-principal'', ''Agent TikTok'', ''le TikTok principal n’a rien publié depuis '' || coalesce(to_char((select max(cree_le) from tiktok_envois where compte = ''makcisscapital'' and statut = ''publiee'') at time zone ''Europe/Madrid'', ''DD/MM HH24:MI''), ''toujours''), null::text where (select nullif(valeur, '''')::jsonb from prive_config where cle = ''buffer'') @> ''{"etat":"ok","auto":true}'' and not agents_arretes() and extract(hour from now() at time zone ''Europe/Madrid'') between 10 and 22 and not exists (select 1 from tiktok_envois where compte = ''makcisscapital'' and statut = ''publiee'' and cree_le > now() - interval ''15 hours'')' || E'\n' || '  union all select ''base-chargee''');
+  if n = d then raise exception 'surveillance_constats a changé : relire avant'; end if; execute n; end $m$;
