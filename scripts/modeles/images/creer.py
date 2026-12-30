@@ -42,7 +42,7 @@ def une(cle, texte, sortie, graine=None, w=800, h=1000):
 
 if __name__ == "__main__":
     k, n, mn, so = int(sys.argv[1]), int(sys.argv[2]), float(sys.argv[3]), Path(sys.argv[4]); so.mkdir(parents=True, exist_ok=True); fin = time.time() + mn * 60; dur = 0
-    faits = set((so / "faites.txt").read_text().split()) if (so / "faites.txt").exists() else set(); C = json.loads((R / 'etat/controle.json').read_text('utf8')) if (R / 'etat/controle.json').exists() else {}; L = list(sujets(C))
+    faits = {x for f in (so / "faites.txt", R / "autres.txt") if f.exists() for x in f.read_text().split()}; C = json.loads((R / 'etat/controle.json').read_text('utf8')) if (R / 'etat/controle.json').exists() else {}; L = list(sujets(C))
     # un métier après l'autre dans chaque part, pour que tous avancent ensemble
     rang = {c: i for i, (c, _, _) in enumerate(sorted(scenes(), key=lambda x: (x[0].split("-")[1], x[0])))}   # le rang ne change jamais : chaque image reste dans sa part
     L = sorted((x for x in L if rang[x[0].split("_")[0]] % n == k and x[0] not in faits), key=lambda x: rang[x[0].split("_")[0]])

@@ -63,7 +63,7 @@ def images(memoire, now):
     """L'Agent Image doit tourner tant qu'il manque une image."""
     sys.path.insert(0, str(R / "scripts/modeles/images")); import creer
     e = R / "etat/controle.json"; C = json.loads(e.read_text("utf8")) if e.exists() else {}; faites = set()
-    for p in range(6):
+    for p in range(12):
         try: faites |= set(urllib.request.urlopen(f"https://raw.githubusercontent.com/{DEPOT}/claude/imgs-{p}/faites.txt", timeout=20).read().decode().split())
         except Exception: pass
     manque = [c for c, _ in creer.sujets(C) if c not in faites]; L = [c for c in gh("actions/workflows/images.yml/runs?per_page=6")["workflow_runs"]]; memoire["images"] = dict(manquent=len(manque), faites=len(faites))
@@ -73,7 +73,7 @@ def images(memoire, now):
     if len(courtes) == 3 and now - heure(L[0]["created_at"]) < dt.timedelta(hours=6): return "prevenir", f"l'Agent Image s'arrête tout de suite, trois fois de suite (course {L[0]['id']})"
     # L'école ouvre moins de salles quand des images manquent. On attend qu'elle ait laissé la place : sinon les commandes des clients feraient la queue.
     E = [r for r in gh("actions/workflows/ecole.yml/runs?per_page=4")["workflow_runs"] if r["status"] != "completed"]; pris = sum(j["status"] != "completed" and j["name"].startswith("ecole") for r in E for j in gh(f"actions/runs/{r['id']}/jobs?per_page=50")["jobs"])
-    if pris > 12: print(f"Images : l'école occupe {pris} machines, l'Agent Image partira dès qu'elle passe à 12"); return None, ""
+    if pris > 6: print(f"Images : l'école occupe {pris} machines, l'Agent Image partira dès qu'elle passe à 6"); return None, ""
     return "lancer", f"{len(manque)} images manquent"
 
 

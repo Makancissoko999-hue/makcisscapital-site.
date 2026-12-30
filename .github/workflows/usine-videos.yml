@@ -3,7 +3,7 @@ name: Usine à vidéos (IA)
 # Toutes les heures : le journal du jour, les produits en vente et nos publicités, avec la voix. Elles passent directement sur MAKCISS TV.
 on:
   schedule:
-    - cron: "17 6 * * *"   # une fois par jour : peu de vidéos, seulement utiles
+    - cron: "17 5,10,15,20 * * *"   # quatre fois par jour, 60 vidéos professionnelles au plus
   workflow_dispatch:
   push:
     branches: [main]
@@ -24,7 +24,7 @@ concurrency:
 jobs:
   usine:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 120
     steps:
       - name: Arrêt d'urgence ?
         id: marche

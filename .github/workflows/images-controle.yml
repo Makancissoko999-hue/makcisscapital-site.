@@ -19,7 +19,7 @@ jobs:
         run: |
           U="https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY.git"; mkdir -p etat sorties; pip install -q pillow
           git clone -q --depth 1 -b claude/images-controle "$U" ctl 2>/dev/null && cp ctl/controle.json etat/ || true
-          for p in 0 1 2 3 4 5; do git clone -q --depth 1 -b claude/imgs-$p "$U" b$p 2>/dev/null && cp b$p/*.jpg sorties/ || true; rm -rf b$p; done
+          for p in $(seq 0 11); do git clone -q --depth 1 -b claude/imgs-$p "$U" b$p 2>/dev/null && cp b$p/*.jpg sorties/ || true; rm -rf b$p; done
           n=$(python3 - <<'P'
           import json, os, sys; sys.path.insert(0, "scripts/modeles/images"); import creer
           C = json.load(open("etat/controle.json")) if os.path.exists("etat/controle.json") else {}

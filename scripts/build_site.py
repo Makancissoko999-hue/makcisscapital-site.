@@ -155,7 +155,7 @@ def page(fichier, titre, description, corps):
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https:; media-src 'self' blob: data: https: https://enwpmycfpbuavyvihiov.supabase.co; connect-src 'self' https://makcisscapital-site.makancissoko999.workers.dev https://enwpmycfpbuavyvihiov.supabase.co wss://enwpmycfpbuavyvihiov.supabase.co; worker-src 'self'; manifest-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https:; media-src 'self' blob: data: https: https://enwpmycfpbuavyvihiov.supabase.co; connect-src 'self' https://makcisscapital-site.makancissoko999.workers.dev https://enwpmycfpbuavyvihiov.supabase.co wss://enwpmycfpbuavyvihiov.supabase.co; worker-src 'self'; manifest-src 'self'; object-src 'none'; frame-src {"'self'" if fichier in ('services.html', 'video-pro.html') else "'none'"}; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>{titre}</title>
 <meta name="description" content="{description}">
@@ -246,7 +246,7 @@ def page(fichier, titre, description, corps):
   </div>
 </footer>
 {'<script src="' + A("config.js") + '" defer></script><script src="assets/vendor/supabase-2.120.1.js" defer></script><script src="' + A("exemples.js") + '" defer></script>' if fichier in ("catalogue.html", "index.html", "partenaires.html", "produit.html", "reservation.html", "boutique.html", "tv.html", "vendre.html", "desinscription.html", "materiel.html", "outils.html", "accord.html", "je-cherche.html", "video-pro.html", "services.html", "radar-vip.html", "dette.html", "rendez-vous.html", "vu-en-video.html") else ""}
-{'<script src="' + A("rayons.js") + '" defer></script>' if fichier in ("catalogue.html", "index.html", "vu-en-video.html") else ""}{'<script src="' + A("creations.js") + '" defer></script>' if fichier == "services.html" else ""}
+{'<script src="' + A("rayons.js") + '" defer></script>' if fichier in ("catalogue.html", "index.html", "vu-en-video.html") else ""}{'<script src="' + A("creations.js") + '" defer></script>' if fichier in ("services.html", "video-pro.html") else ""}
 <script src="{A("apparence.js")}" defer></script>
 <script src="{A("langues.js")}" defer></script>
 {'<script src="' + A("une.js") + '" defer></script>' if fichier in ("catalogue.html", "index.html") else ""}

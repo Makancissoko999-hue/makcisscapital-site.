@@ -6,6 +6,14 @@ const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SE
 const CLES = createRemoteJWKSet(new URL("https://token.actions.githubusercontent.com/.well-known/jwks")), DEPOT = "Makancissoko999-hue/makcisscapital-site.", BOITE = "commandes-video", SITE = "https://makcisscapital.com";
 const RESEND = Deno.env.get("RESEND_API_KEY") ?? "", DE = Deno.env.get("MAKCISS_EXPEDITEUR") || "MAKCISS CAPITAL <contact@makcisscapital.com>";
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/, nom = (c: { jeton: string; version: number; offre: string }) => `${c.jeton}/livraison-${c.version}.${c.offre === "affiche" ? "jpg" : "mp4"}`;
+// Une idée de « Créations » donne 1, 3 ou 15 fichiers selon le niveau. Le premier garde le nom habituel, les autres portent un numéro.
+type Mots = { idee?: string; niveau?: string } | null; const LG: Record<string, string> = { fr: "Français", es: "Español", en: "English" };
+const PIECES: Record<string, string[]> = { fr: ["Affiche A4", "Publication", "Story", "Liste de prix", "Carte cadeau", "Carte de visite", "Vidéo"], es: ["Cartel A4", "Publicación", "Story", "Lista de precios", "Tarjeta regalo", "Tarjeta de visita", "Vídeo"], en: ["A4 poster", "Post", "Story", "Price list", "Gift card", "Business card", "Video"] };
+function pieces(c: { offre: string; langue: string; mots: Mots }) {
+  const n = c.mots?.idee ? c.mots.niveau ?? "simple" : "simple", N = PIECES[c.langue] ?? PIECES.fr, L = c.offre === "affiche" ? (n === "max" ? [0, 2, 3, 4, 5] : n === "pro" ? [0, 1, 2] : [0]) : [6];
+  return n === "max" ? [c.langue, ...["fr", "es", "en"].filter((g) => g !== c.langue)].flatMap((g) => L.map((k) => `${N[k]} · ${LG[g]}`)) : L.map((k) => N[k]);
+}
+const numero = (f: string, k: number) => k ? f.replace(/\.(jpg|mp4)$/, `-${k + 1}.$1`) : f;
 async function verifie(j: string | null) {
   if (!j) return false;
   try {
@@ -37,6 +45,12 @@ async function ranger() {
 }
 Deno.serve(async (req) => {
   if (req.method === "GET") {
+    const tous = new URL(req.url).searchParams.get("liste") ?? "";
+    if (UUID.test(tous)) {
+      const CORS = { "Access-Control-Allow-Origin": "*", "Cache-Control": "no-store" }, { data: c } = await sb.from("commandes_video").select("jeton,offre,version:corrections,mots,langues_video").eq("jeton", tous).in("statut", ["livree", "terminee"]).not("mots", "is", null).maybeSingle(); if (!c) return Response.json({ fichiers: [] }, { status: 404, headers: CORS });
+      const P = pieces({ ...c, langue: c.langues_video[0] }), { data: s } = await sb.storage.from(BOITE).createSignedUrls(P.map((_, k) => numero(nom(c), k)), 3600);
+      return Response.json({ fichiers: P.map((x, k) => ({ nom: x, url: s?.[k]?.signedUrl })).filter((x) => x.url) }, { headers: CORS });
+    }
     const j = new URL(req.url).searchParams.get("fichier") ?? ""; if (!UUID.test(j)) return new Response("Introuvable", { status: 404 });
     const { data: c } = await sb.from("commandes_video").select("jeton,offre,version:corrections,statut").eq("jeton", j).in("statut", ["livree", "terminee"]).not("mots", "is", null).maybeSingle();
     const { data: s } = c ? await sb.storage.from(BOITE).createSignedUrl(nom(c), 3600) : { data: null };
@@ -50,7 +64,9 @@ Deno.serve(async (req) => {
     const B = sb.storage.from(BOITE), { data: f } = await B.list(c.jeton), photos = (f ?? []).map((x) => x.name).filter((x) => /^[1-6]\.jpg$/.test(x)).sort();
     const { data: lire } = await B.createSignedUrls(photos.map((x) => `${c.jeton}/${x}`), 3600), { data: ecrire, error: e2 } = await B.createSignedUploadUrl(nom(c), { upsert: true });
     if (e2 || !ecrire) { await sb.rpc("atelier_clients_rate", { p_id: c.id, p_faute: "dépôt impossible", p_fin: false }); return Response.json({ erreur: "dépôt" }, { status: 500 }); }
-    const { jeton: _, ...reste } = c; return Response.json({ commande: { ...reste, photos: (lire ?? []).map((x) => x.signedUrl), depot: ecrire.signedUrl } });
+    let depots: string[] = [ecrire.signedUrl];
+    if (c.mots?.idee) { const E = await Promise.all(pieces(c).slice(1).map((_, k) => B.createSignedUploadUrl(numero(nom(c), k + 1), { upsert: true }))); if (E.some((x) => !x.data)) { await sb.rpc("atelier_clients_rate", { p_id: c.id, p_faute: "dépôt impossible", p_fin: false }); return Response.json({ erreur: "dépôt" }, { status: 500 }); } depots = depots.concat(E.map((x) => x.data!.signedUrl)); }
+    const { jeton: _, ...reste } = c; return Response.json({ commande: { ...reste, photos: (lire ?? []).map((x) => x.signedUrl), depot: ecrire.signedUrl, depots } });
   }
   if (d.action === "livrer") { const { data: c, error } = await sb.rpc("atelier_clients_livrer", { p_id: Number(d.id) }); if (error || !c) return Response.json({ erreur: error?.message ?? "fichier absent" }, { status: 409 }); return Response.json({ livre: true, email: await prevenir(c).catch(() => "échec") }); }
   if (d.action === "rate") { const { error } = await sb.rpc("atelier_clients_rate", { p_id: Number(d.id), p_faute: String(d.faute ?? "").slice(0, 200), p_fin: d.fin === true }); return Response.json({ note: !error }); }

@@ -44,11 +44,11 @@ LOGO = RACINE / "assets" / "icone-512.png"
 VOIX_DIR = Path(os.environ.get("VOIX_DIR", "/tmp/voix"))
 L, H, FPS = 1080, 1920, 30
 MAX_PAR_PASSAGE = 60
-# Décision du fondateur (27/12) : on publie d'abord ce qui existe. Au plus 9 vidéos de produits par jour (trois produits, trois langues) :
+# Décision du fondateur (30/12) : publier jusqu'à la limite des réseaux, avec des vidéos professionnelles. Au plus 60 vidéos de produits par jour (vingt produits, trois langues) :
 # d'abord les produits nouveaux ou au prix changé, puis les anciennes vidéos simples, remplacées peu à peu par le modèle professionnel (décision du 29/12). Le journal sort une fois par semaine, le lundi.
-PRODUITS_PAR_JOUR, JOUR_DU_JOURNAL = 9, 0
+PRODUITS_PAR_JOUR, JOUR_DU_JOURNAL = 60, 0
 MODELE = 12                                                                   # 12 : le modèle professionnel, scripts/video_pro/produits. Les vidéos d'un ancien numéro sont refaites, quelques-unes par jour
-DUREE_PASSAGE = 30 * 60                                                     # on s'arrête avant la limite de GitHub : ce qui est monté est toujours enregistré
+DUREE_PASSAGE = 70 * 60                                                     # on s'arrête avant la limite de GitHub : ce qui est monté est toujours enregistré
 # Qualité : une photo n'est jamais agrandie plus de 1,4 fois, et une photo trop petite n'est pas filmée
 PHOTO_MINI, AGRANDIR_MAX = 500, 1.4
 TROP_PETITES = set()
@@ -939,6 +939,14 @@ def main():
     index = json.loads(INDEX.read_text(encoding="utf-8")) if INDEX.exists() else []
     en_vente = lire_sb("produits?select=id,titre,description,prix,devise,photos,pays_livraison,vendeur_type&statut=eq.publie&order=cree_le.desc&limit=60")
     affilies_src = lire_sb("produits_partenaires?select=id,titre,description,image,prix,devise,lien,categorie,partenaire_nom,rayon,titre_fr,titre_en,titre_es&statut=eq.publie&order=importe_le.desc&limit=400")
+    # Les produits qui ont un numéro et un texte prêts pour les réseaux passent d'abord ; les compléments alimentaires, jamais annoncés, en dernier
+    try:
+        q = urllib.request.Request(SB + "/rest/v1/rpc/numeros_video", data=b"{}", headers={"apikey": cle_publique(), "Content-Type": "application/json", "User-Agent": "MAKCISS-usine"})
+        rang = {x["id"]: x["n"] for x in json.loads(urllib.request.urlopen(q, timeout=60).read())}
+    except Exception as e:
+        print("numéros illisibles :", repr(e)); rang = {}
+    affilies_src.sort(key=lambda p: rang.get(p["id"], 9000 + (p.get("categorie") == "Nutrition")))
+    place_de = {cle_affilie(p): i for i, p in enumerate(affilies_src) if p.get("prix")}
     # Ce qui n'est plus vrai s'en va : anciennes vidéos sans voix, produit retiré, ancien prix, journal de plus de 7 jours
     vivants, limite = {cle_produit(p) for p in en_vente}, f"journal-{datetime.now(ZoneInfo('Europe/Madrid')) - timedelta(days=7):%Y-%m-%d}"
     vivants_aff = {cle_affilie(p) for p in affilies_src if (p.get("image") or "").strip() and (p.get("lien") or "").strip() and p.get("devise") == "EUR"}
@@ -965,7 +973,7 @@ def main():
     index = [e for e in index if not any(i in e["id"] for i in TROP_PETITES)]   # leur ancienne vidéo, floue, s'en va aussi
     # Il reste de la place aujourd'hui : les plus anciennes vidéos simples sont refaites. L'ancienne reste à l'antenne jusqu'à ce que la nouvelle soit réussie
     place = reste - sum(s["type"] in ("produit", "affilie") for s in a_faire)
-    vieux = [e["id"] for e in sorted(index, key=lambda e: e.get("cree", "")) if e["type"] == "affilie" and (e.get("modele") or 0) < MODELE][:max(0, place)]
+    vieux = [e["id"] for e in sorted(index, key=lambda e: place_de.get(e["id"][8:-3], 99999)) if e["type"] == "affilie" and (e.get("modele") or 0) < MODELE][:max(0, place)]
     if vieux:
         base = {i[:-3] for i in vieux}
         try:
