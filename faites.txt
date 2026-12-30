@@ -11,3 +11,4 @@ coiffure-07
 restaurant-02_1
 restaurant-07
 coiffure-08
+restaurant-08
