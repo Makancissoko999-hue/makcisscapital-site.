@@ -7,3 +7,4 @@ coiffure-02
 jardin-02
 beaute-03
 jardin-03
+beaute-04
