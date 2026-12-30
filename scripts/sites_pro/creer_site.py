@@ -105,6 +105,11 @@ def controle(t):
     if (m := INTERDIT.search(plat)): f.append(f"mot interdit « {m[0]} »")
     if len({s["nom"].lower() for s in t["services"]}) < 5: f.append("services répétés")
     if len({s["euros"] for s in t["services"]}) < 3: f.append("prix tous pareils")
+    # Le 30/12/2026, un pain à 2,50 € est sorti à 250 € : la description et la case du prix doivent dire la même chose
+    for i, s in enumerate(t["services"], 1):
+        lus = [float(x.replace(",", ".")) for x in re.findall(r"(\d+(?:[.,]\d{1,2})?)\s*(?:€|euros?)", s["description"])]
+        if lus and all(abs(x - float(s["euros"])) > .005 for x in lus): f.append(f"service {i} : la description dit {lus[0]:g} € mais le prix dit {s['euros']} € : enlève le prix de la description et écris le bon prix")
+        elif lus: f.append(f"service {i} : n'écris pas le prix dans la description")
     if len(t["titre"].split()) < 3: f.append("titre trop court")
     if t["titre"].isupper(): f.append("titre en majuscules")
     for k in ("titre", "accroche", "maison_titre", "maison_1", "maison_2"):
