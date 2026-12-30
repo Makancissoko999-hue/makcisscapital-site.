@@ -16,6 +16,12 @@ Le prix vient après le travail. Un produit n'est mis en vente que si **toutes**
 
 Une ligne manque : on ne vend pas ce produit, ou on baisse son prix, jusqu'à ce que ce soit réparé.
 
+## Qui vérifie
+
+L'Agent Client mystère (`scripts/qualite/client_mystere.py`) achète nos créations chaque nuit, avec le même programme que les commandes payées, et compte ce qu'il reçoit. Le bilan est dans `data/qualite.json` et dans « Mes prix et mes offres ». Une affiche avec un texte coupé, caché ou posé sur un autre ne part jamais chez un client.
+
+Les prix se règlent dans l'application (« Mes prix et mes offres ») : ce sont ceux-là qui comptent, pas ceux écrits ici. Un lot ne coûte jamais plus cher que les mêmes choses achetées une par une.
+
 ## État au 30/12/2026
 
 | Produit | Prix affiché | Ce qui manque |

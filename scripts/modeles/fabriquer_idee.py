@@ -11,6 +11,14 @@ LANGUES = {"fr": "français", "es": "español", "en": "English"}; IA = {"fr": "V
 # format : (largeur CSS, hauteur CSS, échelle, taille du fichier)
 TAILLE = {"a4": (827, 1170, 3, (2480, 3508)), "affiche": (540, 675, 2, (1080, 1350)), "video": (540, 960, 2, (1080, 1920)), "carte": (510, 330, 3, (1530, 990)), "ecran": (960, 540, 2, (1920, 1080))}
 
+# Le Contrôleur d'affiches regarde chaque pièce avant qu'elle parte : aucun texte coupé, posé sur un autre ou caché par le code QR. Les bandes décoratives (.rb, .tr1) dépassent exprès.
+CONTROLE = """() => { const r = document.body.lastElementChild, B = r.getBoundingClientRect(), F = [], T = [], w = document.createTreeWalker(r, NodeFilter.SHOW_TEXT); let n;
+  while (n = w.nextNode()) { const e = n.parentElement, s = getComputedStyle(e); if (!n.data.trim() || e.closest('.rb,.tr1,.fin') || s.visibility === 'hidden' || +s.opacity < .05) continue; const g = document.createRange(); g.selectNodeContents(n);
+    for (const x of g.getClientRects()) if (x.width > 1) { const h = x.height * .18; T.push({t: n.data.trim().slice(0, 20), e, l: x.left, r: x.right, a: x.top + h, b: x.bottom - h}); } }
+  const Q = [...r.querySelectorAll('.qr')].map(q => q.getBoundingClientRect()), sur = (x, l, a, d, b) => Math.min(x.r, d) - Math.max(x.l, l) > 3 && Math.min(x.b, b) - Math.max(x.a, a) > 3;
+  T.forEach((x, i) => { if (x.l < B.left - 2 || x.r > B.right + 2 || x.a < B.top - 2 || x.b > B.bottom + 2) F.push('texte coupé'); if (Q.some(q => sur(x, q.left, q.top, q.right, q.bottom))) F.push('code QR sur un texte'); T.slice(0, i).forEach(y => { if (x.e !== y.e && sur(x, y.l, y.a, y.r, y.b)) F.push('textes l’un sur l’autre'); }); });
+  if (!T.length) F.push('aucun texte'); return [...new Set(F)]; }"""
+
 
 def trouver(cle, dos=None):
     vu = dos and dos / "modeles.json"   # la version que le client a vue le jour de sa commande
@@ -63,7 +71,7 @@ def main(dos):
                 pieces = {"simple": [(0, "MakModeles.dessiner(d)", "a4")], "pro": [(k, f"MakModeles.dessiner({pro},format:'{f}'}}))", f) for k, f in ((0, "a4"), (1, "affiche"), (2, "video"))],
                     "max": [(k, f"MakModeles.dessiner(Object.assign({{}},d,{{angle:MakModeles.pieceDe(d,{n}),format:'{f}'}}))", f) for n, (k, f) in enumerate(((0, "a4"), (2, "video"), (3, "a4"), (4, "carte"), (5, "carte")))]}[niv]
                 for k, js, fmt in pieces:
-                    g = page(d, js, fmt); im = ImageOps.fit(Image.open(io.BytesIO(g.screenshot())).convert("RGB"), TAILLE[fmt][3], Image.LANCZOS); f = f"{len(sorties) + 1}.jpg.fini"; im.save(dos / f, "JPEG", quality=94, dpi=(300, 300), subsampling=0); g.close(); sorties.append(dict(fichier=f, nom=N0[k] + suf))
+                    g = page(d, js, fmt); faute.extend(g.evaluate(CONTROLE)); im = ImageOps.fit(Image.open(io.BytesIO(g.screenshot())).convert("RGB"), TAILLE[fmt][3], Image.LANCZOS); f = f"{len(sorties) + 1}.jpg.fini"; im.save(dos / f, "JPEG", quality=94, dpi=(300, 300), subsampling=0); g.close(); sorties.append(dict(fichier=f, nom=N0[k] + suf))
                 continue
             import fabriquer as fb
             import numpy as np

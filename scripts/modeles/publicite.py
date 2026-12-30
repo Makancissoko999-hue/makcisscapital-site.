@@ -7,7 +7,7 @@ from playwright.sync_api import sync_playwright
 R = Path(__file__).resolve().parents[2]; sys.path[:0] = [str(Path(__file__).resolve().parent), str(R / "scripts/video_pro/auto")]
 from styliste import forme
 F = 30; ESSAI = "--essai" in sys.argv; D = json.loads((R / "data/modeles.json").read_text("utf8"))["metiers"]; GENRES = ("affiche", "site", "video", "site")   # nos sites, avec l'essai gratuit, passent une fois sur deux
-PRIX = {"affiche": {"simple": 15, "pro": 39, "max": 89}, "video": {"simple": 29, "pro": 69, "max": 149}, "site": {"simple": 149, "pro": 349, "max": 790}}
+PRIX = {"affiche": {"simple": 14, "pro": 23, "max": 30}, "video": {"simple": 14, "pro": 30, "max": 70}, "site": {"simple": 114, "pro": 290, "max": 590}}
 ACCROCHES = {
     "affiche": [("Votre vitrine parle. Que dit-elle ?", "Tu escaparate habla. ¿Qué dice?", "Your window speaks. What does it say?"), ("Une feuille écrite à la main ne vend pas.", "Una hoja escrita a mano no vende.", "A handwritten sheet does not sell."), ("Ils passent devant chez vous. Arrêtez-les.", "Pasan por delante. Haz que entren.", "They walk past your door. Stop them.")],
     "site": [("On vous cherche. On vous trouve ?", "Te buscan. ¿Te encuentran?", "They search for you. Do they find you?"), ("Fermé le soir ? Pas votre site.", "¿Cierras de noche? Tu web no.", "Closed at night? Not your website."), ("Vos prix, sans téléphoner.", "Tus precios, sin llamar.", "Your prices, no phone call needed.")],
