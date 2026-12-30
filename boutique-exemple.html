@@ -1,0 +1,5 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Boutique</title><meta name="robots" content="noindex"></head>
+<body style="margin:0"><div id="boutique"></div><script src="assets/boutique.js"></script><script>
+(function(){var q=new URLSearchParams(location.search),l=q.get('l');fetch('data/boutiques-exemples.json').then(function(r){return r.json()}).then(function(D){var K=D[q.get('d')]||D.fruteria;MakBoutique(document.getElementById('boutique'),K,{exemple:true,l:l||(navigator.language||'').slice(0,2),polices:'assets/polices'})})})();
+</script></body></html>
