@@ -5,7 +5,7 @@ Le fondateur touche Publier ou Refuser : rien n'est montré au public sans lui.
 4. il cherche des photos libres (CC0) et l'IA les regarde pour garder les meilleures ; 5. la fabrique construit le site ; 6. il l'ouvre, le contrôle et fait la photo de présentation.
 Usage : python creer_site.py SORTIE [MÉTIER]
 """
-import datetime, base64, io, json, re, subprocess, sys, time, urllib.parse, urllib.request
+import datetime, base64, io, json, re, subprocess, sys, time, urllib.error, urllib.parse, urllib.request
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
@@ -83,14 +83,28 @@ def lire(u, t=40):
     with urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "MAKCISS-createur-de-sites (contact@makcisscapital.com)"}), timeout=t) as r: return r.read(25_000_000)
 
 
+def demander(q, source):
+    """Une question à la bibliothèque. Un refus passager (429, 503) attend le temps demandé, puis recommence."""
+    if source == "commons":
+        sys.path.insert(0, str(ICI.parent / "modeles")); from photos import commons
+        f = lambda: [dict(id=r["id"], url=r["url"], width=r["l"], height=r["h"], source="commons", foreign_landing_url=r["page"]) for r in commons(q)]
+    else: f = lambda: json.loads(lire("https://api.openverse.org/v1/images/?" + urllib.parse.urlencode({"q": q, "license": "cc0,pdm", "page_size": 20}) + source))["results"]
+    for k in range(3):
+        try: return f()
+        except urllib.error.HTTPError as x:
+            if x.code not in (429, 503) or k == 2: raise
+            r = str(x.headers.get("Retry-After") or ""); n = min(int(r) if r.isdigit() else 30 * (k + 1), 90); print("  bibliothèque occupée, j'attends", n, "s"); time.sleep(n)
+
+
 def photo(recherche, metier, deja):
     """Photos libres de droits (CC0, domaine public) par Openverse. L'IA regarde chaque photo et donne son avis."""
-    vus, bonnes, mots = set(), [], recherche.split(); essais = [recherche] + ([" ".join(mots[:2])] if len(mots) > 2 else []) + [mots[0]]
-    for q, source in [(q, z) for q in essais for z in ("&source=stocksnap", "&source=rawpixel", "&license_type=commercial")]:
+    vus, bonnes, mots, occupee = set(), [], recherche.split(), 0; essais = [recherche] + ([" ".join(mots[:2])] if len(mots) > 2 else []) + [mots[0]]
+    for q, source in [(q, z) for q in essais for z in ("&source=stocksnap", "commons", "&source=rawpixel", "&license_type=commercial")]:
         if len(bonnes) >= 4 or len(vus) >= 26: break
-        try: L = json.loads(lire("https://api.openverse.org/v1/images/?" + urllib.parse.urlencode({"q": q, "license": "cc0,pdm", "page_size": 20}) + source))["results"]
-        except Exception as x: print("  recherche muette :", q, source, type(x).__name__, getattr(x, "code", "")); time.sleep(4); continue
-        print(f"  « {q} » {source[1:]} : {len(L)} photo(s)"); time.sleep(1.5)
+        if source != "commons" and occupee >= 2: continue      # elle refuse encore après l'attente : on n'insiste plus
+        try: L = demander(q, source)
+        except Exception as x: print("  recherche muette :", q, source, type(x).__name__, getattr(x, "code", "")); occupee += source != "commons"; time.sleep(4); continue
+        print(f"  « {q} » {source.lstrip(chr(38))} : {len(L)} photo(s)"); time.sleep(1.5)
         for r in L:
             if len(bonnes) >= 4 or r["id"] in vus or r["id"] in deja: continue
             if r.get("width") and r.get("height") and (min(r["width"], r["height"]) < 700 or max(r["width"], r["height"]) < 1000): continue
