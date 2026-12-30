@@ -1,3 +1,4 @@
 burger-01
 fleurs-01
 pizzeria-01
+burger-02
