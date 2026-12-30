@@ -9,3 +9,4 @@ coiffure-06
 restaurant-06
 coiffure-07
 restaurant-02_1
+restaurant-07
