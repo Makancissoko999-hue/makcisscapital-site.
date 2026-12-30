@@ -52,12 +52,15 @@ async function rpc(jeton, nom, args) {
 // Budget du quota gratuit (10 000 neurones par jour, remis à zéro à 0 h UTC) : chaque appel à l'IA est compté (estimation).
 // Les travaux de fond (galerie, vidéos, actualités) s'arrêtent dès 6 000 : le reste est gardé pour les membres (assistant, traduction, aide à la vente).
 // L'Analyste d'entreprises a sa propre réserve : comprendre un vendeur passe avant une vidéo de plus.
-const BUDGET_FOND = 5000, BUDGET_ANALYSTE = 2500, PLAFOND_JOUR = 9000, BUDGET_TRAD = 1500, BUDGET_LOT = 1500, BUDGET_JUGE = 1800;
+// Le 30/12/2026, les agents avaient tout pris à 15 h et la photo du premier client a été refusée : les clients ont maintenant leur part, que les agents ne touchent jamais.
+const RESERVE_CLIENTS = 4000, PART_AGENTS = 10000 - RESERVE_CLIENTS;
+const estPlein = (e) => /4006|daily free allocation/i.test(String(e?.message || e));
+const BUDGET_FOND = 3500, BUDGET_ANALYSTE = 2500, PLAFOND_JOUR = PART_AGENTS, BUDGET_TRAD = 1500, BUDGET_LOT = 1500, BUDGET_JUGE = 1800;
 const USAGES = ['fond', 'analyste', 'veille', 'trad', 'lot', 'assistant', 'pilote', 'whatsapp', 'ia', 'controle', 'autre'];
 function coutEstime(modele, entree) {
   if (/flux-2/.test(modele)) return 115; // une image de 1024 points, avec ou sans photo de départ
   if (/flux/.test(modele)) return 10 + 8 * (entree?.steps || 4); // une image : ~42 à 58
-  if (entree?.messages?.some?.((m) => Array.isArray(m.content) && m.content.some((c) => c.image_url))) return Math.ceil(30 + (entree?.max_tokens || 600) * 0.2); // une photo compte pour elle-même, pas pour la longueur de son code
+  if (entree?.messages?.some?.((m) => Array.isArray(m.content) && m.content.some((c) => c.image_url))) return Math.ceil(50 + (entree?.max_tokens || 600) * 0.05); // une photo compte pour elle-même, pas pour la longueur de son code
   const lu = JSON.stringify(entree?.messages || entree?.prompt || "").length / 4; // jetons lus (environ)
   return Math.ceil(lu * 0.03 + (entree?.max_tokens || 600) * 0.2);
 }
@@ -66,6 +69,7 @@ async function compterBudget(env, cout, fond, quoi = 'autre') {
   const deja = Number(await env.EXEMPLES.get(cle)) || 0;
   // Compteur par usage : on sait toujours qui consomme la ration du jour
   const cq = cle + ":u:" + quoi, parQuoi = Number(await env.EXEMPLES.get(cq)) || 0;
+  if (/^(lot|trad|controle)$/.test(quoi) && deja + cout > PART_AGENTS) throw new Error("part des agents atteinte aujourd’hui (" + deja + ") : le reste est gardé pour les clients");
   if (quoi === 'lot' && parQuoi + cout > BUDGET_LOT) throw new Error("ration de traduction des agents atteinte aujourd’hui (" + parQuoi + ") : les titres restent dans leur langue d’origine");
   if (quoi === 'trad' && parQuoi + cout > BUDGET_TRAD) throw new Error("ration de traduction atteinte aujourd’hui (" + parQuoi + ") : le texte reste dans sa langue d’origine");
   if (quoi === 'controle' && parQuoi + cout > BUDGET_JUGE) throw new Error("ration du Juge atteinte aujourd’hui (" + parQuoi + ") : il reprend demain");
@@ -208,6 +212,7 @@ async function ia(req, env) {
     return json(req, { erreur: "Action inconnue" }, 400);
   } catch (e) {
     await rpc(jeton, "ia_rendre", { p_usage: ok.usage }); // l'essai est rendu au membre
+    if (estPlein(e)) return json(req, { erreur: "L’IA gratuite a atteint sa limite du jour. Réessayez demain." }, 429);
     return json(req, { erreur: String(e?.message || e).slice(0, 200) }, 502);
   }
 }
