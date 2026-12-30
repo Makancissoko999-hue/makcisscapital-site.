@@ -1,0 +1,9 @@
+name: Essai Bibliothécaire
+on: {push: {branches: [claude/essai-biblio]}}
+jobs:
+  essai:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: node scripts/bibliotheque.mjs essai "impôt sur les sociétés" "facture mentions obligatoires" "accessibilité images" "livraison client retard" "contrat de travail apprenti"
