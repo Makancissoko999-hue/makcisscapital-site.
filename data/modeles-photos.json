@@ -114,9 +114,10 @@
 "version": "barbier-09"
 },
 "modeles/barbier-10.webp": {
-"source": "https://commons.wikimedia.org/wiki/File:Baber%27s_pole_up_close_(Unsplash).jpg",
-"auteur": "Dan Gold danielcgold",
-"licence": "CC0"
+"source": "image créée par IA",
+"auteur": "Agent Image, Z-Image-Turbo",
+"licence": "Apache 2.0",
+"version": "barbier-10"
 },
 "modeles/beaute-01.webp": {
 "source": "image créée par IA",
@@ -173,9 +174,10 @@
 "version": "beaute-09"
 },
 "modeles/beaute-10.webp": {
-"source": "https://stocksnap.io/photo/aromatherapy-spa-5A5JLDXM4R",
-"auteur": "Marina Pershina",
-"licence": "CC0"
+"source": "image créée par IA",
+"auteur": "Agent Image, Z-Image-Turbo",
+"licence": "Apache 2.0",
+"version": "beaute-10"
 },
 "modeles/restaurant-01.webp": {
 "source": "image créée par IA",
@@ -232,9 +234,10 @@
 "version": "restaurant-09"
 },
 "modeles/restaurant-10.webp": {
-"source": "https://commons.wikimedia.org/wiki/File:11_Depot_St,_Concord,_United_States_(Unsplash).jpg",
-"auteur": "Michael Browning michaelwb",
-"licence": "CC0"
+"source": "image créée par IA",
+"auteur": "Agent Image, Z-Image-Turbo",
+"licence": "Apache 2.0",
+"version": "restaurant-10"
 },
 "modeles/pizzeria-01.webp": {
 "source": "image créée par IA",
@@ -261,14 +264,16 @@
 "version": "pizzeria-08"
 },
 "modeles/pizzeria-09.webp": {
-"source": "https://commons.wikimedia.org/wiki/File:Pizza_always_in_the_way_(Unsplash).jpg",
-"auteur": "Toa Heftiba heftiba",
-"licence": "CC0"
+"source": "image créée par IA",
+"auteur": "Agent Image, Z-Image-Turbo",
+"licence": "Apache 2.0",
+"version": "pizzeria-09"
 },
 "modeles/pizzeria-10.webp": {
-"source": "https://commons.wikimedia.org/wiki/File:Table_and_chairs_in_Cologne_(Unsplash).jpg",
-"auteur": "Daniel von Appen daniel_von_appen",
-"licence": "CC0"
+"source": "image créée par IA",
+"auteur": "Agent Image, Z-Image-Turbo",
+"licence": "Apache 2.0",
+"version": "pizzeria-10"
 },
 "modeles/burger-01.webp": {
 "source": "image créée par IA",
@@ -319,9 +324,10 @@
 "version": "burger-08"
 },
 "modeles/burger-09.webp": {
-"source": "https://commons.wikimedia.org/wiki/File:Truffle_Fries_(Unsplash).jpg",
-"auteur": "Stephanie McCabe stephaniemccabe",
-"licence": "CC0"
+"source": "image créée par IA",
+"auteur": "Agent Image, Z-Image-Turbo",
+"licence": "Apache 2.0",
+"version": "burger-09"
 },
 "modeles/burger-10.webp": {
 "source": "https://commons.wikimedia.org/wiki/File:Hamburger_and_cooking_table,_Manizales,_Colombia_(Unsplash).jpg",
@@ -437,14 +443,16 @@
 "version": "boulangerie-08"
 },
 "modeles/boulangerie-09.webp": {
-"source": "https://commons.wikimedia.org/wiki/File:Artisan_Loaves_of_Bread_(Unsplash).jpg",
-"auteur": "Drew Coffman drewcoffman",
-"licence": "CC0"
+"source": "image créée par IA",
+"auteur": "Agent Image, Z-Image-Turbo",
+"licence": "Apache 2.0",
+"version": "boulangerie-09"
 },
 "modeles/boulangerie-10.webp": {
-"source": "https://commons.wikimedia.org/wiki/File:Trays_of_Baked_Goods_(Unsplash).jpg",
-"auteur": "Greta Punch gretap",
-"licence": "CC0"
+"source": "image créée par IA",
+"auteur": "Agent Image, Z-Image-Turbo",
+"licence": "Apache 2.0",
+"version": "boulangerie-10"
 },
 "modeles/epicerie-01.webp": {
 "source": "image créée par IA",
@@ -501,9 +509,10 @@
 "version": "epicerie-09"
 },
 "modeles/epicerie-10.webp": {
-"source": "https://commons.wikimedia.org/wiki/File:Carrots_and_leeks.jpg",
-"auteur": "Peter Wendt",
-"licence": "CC0"
+"source": "image créée par IA",
+"auteur": "Agent Image, Z-Image-Turbo",
+"licence": "Apache 2.0",
+"version": "epicerie-10"
 },
 "modeles/vetements-01.webp": {
 "source": "image créée par IA",
@@ -518,9 +527,10 @@
 "version": "vetements-02"
 },
 "modeles/vetements-03.webp": {
-"source": "https://commons.wikimedia.org/wiki/File:Hangers_in_a_clothes_store_(Unsplash).jpg",
-"auteur": "Artificial Photography artificialphotography",
-"licence": "CC0"
+"source": "image créée par IA",
+"auteur": "Agent Image, Z-Image-Turbo",
+"licence": "Apache 2.0",
+"version": "vetements-03_1"
 },
 "modeles/vetements-04.webp": {
 "source": "image créée par IA",
@@ -535,9 +545,10 @@
 "version": "vetements-05"
 },
 "modeles/vetements-06.webp": {
-"source": "https://commons.wikimedia.org/wiki/File:Angelina_Litvin_2015-08-31_(Unsplash_YL7Y9uZ5O98).jpg",
-"auteur": "Angelina Litvin linalitvina",
-"licence": "CC0"
+"source": "image créée par IA",
+"auteur": "Agent Image, Z-Image-Turbo",
+"licence": "Apache 2.0",
+"version": "vetements-06"
 },
 "modeles/vetements-07.webp": {
 "source": "https://commons.wikimedia.org/wiki/File:Budapest,_Hungary_(Unsplash_F5lbP40Vgh8).jpg",
@@ -545,19 +556,22 @@
 "licence": "CC0"
 },
 "modeles/vetements-08.webp": {
-"source": "https://commons.wikimedia.org/wiki/File:Vintage_sewing_machine_(Unsplash).jpg",
-"auteur": "Clem Onojeghuo clemono2",
-"licence": "CC0"
+"source": "image créée par IA",
+"auteur": "Agent Image, Z-Image-Turbo",
+"licence": "Apache 2.0",
+"version": "vetements-08"
 },
 "modeles/vetements-09.webp": {
-"source": "https://commons.wikimedia.org/wiki/File:Gorgeous_girl_with_violin_lie_on_the_tree_branch_(Unsplash).jpg",
-"auteur": "Vlad Deep vladdeep",
-"licence": "CC0"
+"source": "image créée par IA",
+"auteur": "Agent Image, Z-Image-Turbo",
+"licence": "Apache 2.0",
+"version": "vetements-09"
 },
 "modeles/vetements-10.webp": {
-"source": "https://commons.wikimedia.org/wiki/File:Woman_with_to-go_coffee_(Unsplash).jpg",
-"auteur": "Pete Bellis petebellis",
-"licence": "CC0"
+"source": "image créée par IA",
+"auteur": "Agent Image, Z-Image-Turbo",
+"licence": "Apache 2.0",
+"version": "vetements-10"
 },
 "modeles/chaussures-01.webp": {
 "source": "image créée par IA",
@@ -578,9 +592,10 @@
 "version": "chaussures-03"
 },
 "modeles/chaussures-04.webp": {
-"source": "https://commons.wikimedia.org/wiki/File:Stepping_in_puddle_(Unsplash).jpg",
-"auteur": "Dominik Martin dominikmartin",
-"licence": "CC0"
+"source": "image créée par IA",
+"auteur": "Agent Image, Z-Image-Turbo",
+"licence": "Apache 2.0",
+"version": "chaussures-04_2"
 },
 "modeles/chaussures-05.webp": {
 "source": "image créée par IA",
@@ -601,19 +616,22 @@
 "version": "chaussures-07"
 },
 "modeles/chaussures-08.webp": {
-"source": "https://commons.wikimedia.org/wiki/File:Photostockeditor_2015_(Unsplash).jpg",
-"auteur": "photostockeditor photostockeditor",
-"licence": "CC0"
+"source": "image créée par IA",
+"auteur": "Agent Image, Z-Image-Turbo",
+"licence": "Apache 2.0",
+"version": "chaussures-08_1"
 },
 "modeles/chaussures-09.webp": {
-"source": "https://commons.wikimedia.org/wiki/File:Dhruv_Deshmukh_2017_(Unsplash).jpg",
-"auteur": "Dhruv Deshmukh dhruvywuvy",
-"licence": "CC0"
+"source": "image créée par IA",
+"auteur": "Agent Image, Z-Image-Turbo",
+"licence": "Apache 2.0",
+"version": "chaussures-09"
 },
 "modeles/chaussures-10.webp": {
-"source": "https://commons.wikimedia.org/wiki/File:Wedding_shoes_(Unsplash).jpg",
-"auteur": "Nathan Walker nwphoto",
-"licence": "CC0"
+"source": "image créée par IA",
+"auteur": "Agent Image, Z-Image-Turbo",
+"licence": "Apache 2.0",
+"version": "chaussures-10"
 },
 "modeles/bijoux-01.webp": {
 "source": "image créée par IA",
@@ -658,14 +676,16 @@
 "version": "bijoux-08"
 },
 "modeles/bijoux-09.webp": {
-"source": "https://stocksnap.io/photo/woman-adult-UIOVMDUXOM",
-"auteur": "Christian Mackie",
-"licence": "CC0"
+"source": "image créée par IA",
+"auteur": "Agent Image, Z-Image-Turbo",
+"licence": "Apache 2.0",
+"version": "bijoux-09"
 },
 "modeles/bijoux-10.webp": {
-"source": "https://commons.wikimedia.org/wiki/File:London_bride_with_pearls_(Unsplash).jpg",
-"auteur": "Scott Webb scottwebb",
-"licence": "CC0"
+"source": "image créée par IA",
+"auteur": "Agent Image, Z-Image-Turbo",
+"licence": "Apache 2.0",
+"version": "bijoux-10"
 },
 "modeles/fleurs-01.webp": {
 "source": "image créée par IA",
@@ -698,29 +718,34 @@
 "version": "fleurs-05"
 },
 "modeles/fleurs-06.webp": {
-"source": "https://commons.wikimedia.org/wiki/File:22,_Bridal_bouquet_(Unsplash).jpg",
-"auteur": "Alvin Mahmudov alvinmahmudov",
-"licence": "CC0"
+"source": "image créée par IA",
+"auteur": "Agent Image, Z-Image-Turbo",
+"licence": "Apache 2.0",
+"version": "fleurs-06"
 },
 "modeles/fleurs-07.webp": {
-"source": "https://commons.wikimedia.org/wiki/File:Bridesmaid_Bouquet_(Unsplash).jpg",
-"auteur": "Désirée Fawn thatdesiree",
-"licence": "CC0"
+"source": "image créée par IA",
+"auteur": "Agent Image, Z-Image-Turbo",
+"licence": "Apache 2.0",
+"version": "fleurs-07"
 },
 "modeles/fleurs-08.webp": {
-"source": "https://commons.wikimedia.org/wiki/File:Rural_bouquet_(Unsplash).jpg",
-"auteur": "Alisa Anton alisaanton",
-"licence": "CC0"
+"source": "image créée par IA",
+"auteur": "Agent Image, Z-Image-Turbo",
+"licence": "Apache 2.0",
+"version": "fleurs-08"
 },
 "modeles/fleurs-09.webp": {
-"source": "https://commons.wikimedia.org/wiki/File:Sunflowers_in_an_armchair_(Unsplash).jpg",
-"auteur": "Kimberly Mears kimberly_erin",
-"licence": "CC0"
+"source": "image créée par IA",
+"auteur": "Agent Image, Z-Image-Turbo",
+"licence": "Apache 2.0",
+"version": "fleurs-09"
 },
 "modeles/fleurs-10.webp": {
-"source": "https://commons.wikimedia.org/wiki/File:Barcelona,_Spain_(Unsplash_oH66az_yug).jpg",
-"auteur": "Roman Kraft romankraft",
-"licence": "CC0"
+"source": "image créée par IA",
+"auteur": "Agent Image, Z-Image-Turbo",
+"licence": "Apache 2.0",
+"version": "fleurs-10"
 },
 "modeles/garage-01.webp": {
 "source": "https://commons.wikimedia.org/wiki/File:Macro_of_vintage_grille_and_headlight_(Unsplash).jpg",
@@ -739,9 +764,10 @@
 "licence": "CC0"
 },
 "modeles/garage-04.webp": {
-"source": "https://commons.wikimedia.org/wiki/File:Vintage_car_headlight_(Unsplash).jpg",
-"auteur": "Dominik Martin dominikmartin",
-"licence": "CC0"
+"source": "image créée par IA",
+"auteur": "Agent Image, Z-Image-Turbo",
+"licence": "Apache 2.0",
+"version": "garage-04_2"
 },
 "modeles/garage-05.webp": {
 "source": "image créée par IA",
@@ -756,9 +782,10 @@
 "version": "garage-06"
 },
 "modeles/garage-07.webp": {
-"source": "https://commons.wikimedia.org/wiki/File:Off-road_trip_through_the_scorching_desert_(Unsplash).jpg",
-"auteur": "Sahitya Kakarla sahitya16",
-"licence": "CC0"
+"source": "image créée par IA",
+"auteur": "Agent Image, Z-Image-Turbo",
+"licence": "Apache 2.0",
+"version": "garage-07"
 },
 "modeles/garage-08.webp": {
 "source": "https://commons.wikimedia.org/wiki/File:Tools_in_order_(Unsplash).jpg",
@@ -818,14 +845,16 @@
 "version": "telephones-08"
 },
 "modeles/telephones-09.webp": {
-"source": "https://stocksnap.io/photo/instagram-smartphone-FYBWKNX0L2",
-"auteur": "Toni Hukkanen",
-"licence": "CC0"
+"source": "image créée par IA",
+"auteur": "Agent Image, Z-Image-Turbo",
+"licence": "Apache 2.0",
+"version": "telephones-09"
 },
 "modeles/telephones-10.webp": {
-"source": "https://commons.wikimedia.org/wiki/File:Reading_mail_at_night_(Unsplash).jpg",
-"auteur": "Jay Wennington jaywennington",
-"licence": "CC0"
+"source": "image créée par IA",
+"auteur": "Agent Image, Z-Image-Turbo",
+"licence": "Apache 2.0",
+"version": "telephones-10"
 },
 "modeles/renovation-01.webp": {
 "source": "image créée par IA",
@@ -870,19 +899,22 @@
 "version": "renovation-07"
 },
 "modeles/renovation-08.webp": {
-"source": "https://stocksnap.io/photo/construction-zone-6EAB6C3900",
-"auteur": "Leeroy",
-"licence": "CC0"
+"source": "image créée par IA",
+"auteur": "Agent Image, Z-Image-Turbo",
+"licence": "Apache 2.0",
+"version": "renovation-08"
 },
 "modeles/renovation-09.webp": {
-"source": "https://commons.wikimedia.org/wiki/File:Terracotta_clay_tile_(Unsplash).jpg",
-"auteur": "Dan Gold danielcgold",
-"licence": "CC0"
+"source": "image créée par IA",
+"auteur": "Agent Image, Z-Image-Turbo",
+"licence": "Apache 2.0",
+"version": "renovation-09"
 },
 "modeles/renovation-10.webp": {
-"source": "https://commons.wikimedia.org/wiki/File:Living_room_(Unsplash).jpg",
-"auteur": "Jarosław Ceborski jarson",
-"licence": "CC0"
+"source": "image créée par IA",
+"auteur": "Agent Image, Z-Image-Turbo",
+"licence": "Apache 2.0",
+"version": "renovation-10"
 },
 "modeles/plombier-02.webp": {
 "source": "image créée par IA",
@@ -939,14 +971,16 @@
 "version": "menuiserie-08"
 },
 "modeles/menuiserie-09.webp": {
-"source": "https://commons.wikimedia.org/wiki/File:Framed_Arch_and_Stairs_at_AGO_in_Toronto_(Unsplash).jpg",
-"auteur": "C.S. MacPherson csmacpherson",
-"licence": "CC0"
+"source": "image créée par IA",
+"auteur": "Agent Image, Z-Image-Turbo",
+"licence": "Apache 2.0",
+"version": "menuiserie-09"
 },
 "modeles/menuiserie-10.webp": {
-"source": "https://commons.wikimedia.org/wiki/File:Coffee_table_by_a_wooden_wall_(Unsplash).jpg",
-"auteur": "Crew crew",
-"licence": "CC0"
+"source": "image créée par IA",
+"auteur": "Agent Image, Z-Image-Turbo",
+"licence": "Apache 2.0",
+"version": "menuiserie-10"
 },
 "modeles/menage-01.webp": {
 "source": "image créée par IA",
@@ -973,14 +1007,16 @@
 "version": "menage-06"
 },
 "modeles/menage-09.webp": {
-"source": "https://commons.wikimedia.org/wiki/File:Minimalist_meeting_room_(Unsplash).jpg",
-"auteur": "Breather breather",
-"licence": "CC0"
+"source": "image créée par IA",
+"auteur": "Agent Image, Z-Image-Turbo",
+"licence": "Apache 2.0",
+"version": "menage-09"
 },
 "modeles/menage-10.webp": {
-"source": "https://commons.wikimedia.org/wiki/File:Nordfjordeid,_Norway_(Unsplash_hmIFzdQ6U5k).jpg",
-"auteur": "Steinar Engeland steinart",
-"licence": "CC0"
+"source": "image créée par IA",
+"auteur": "Agent Image, Z-Image-Turbo",
+"licence": "Apache 2.0",
+"version": "menage-10"
 },
 "modeles/sport-01.webp": {
 "source": "image créée par IA",
@@ -1007,19 +1043,22 @@
 "version": "sport-06"
 },
 "modeles/sport-08.webp": {
-"source": "https://commons.wikimedia.org/wiki/File:Dubai_workout_(Unsplash).jpg",
-"auteur": "Keit Trysh tryshphoto",
-"licence": "CC0"
+"source": "image créée par IA",
+"auteur": "Agent Image, Z-Image-Turbo",
+"licence": "Apache 2.0",
+"version": "sport-08"
 },
 "modeles/sport-09.webp": {
-"source": "https://commons.wikimedia.org/wiki/File:Yoga_sunrise._(Unsplash).jpg",
-"auteur": "Dave Contreras basixfilms",
-"licence": "CC0"
+"source": "image créée par IA",
+"auteur": "Agent Image, Z-Image-Turbo",
+"licence": "Apache 2.0",
+"version": "sport-09"
 },
 "modeles/sport-10.webp": {
-"source": "https://commons.wikimedia.org/wiki/File:Yoga_Uyuni_Salt_Flat_(Unsplash).jpg",
-"auteur": "Farsai C. clearsky",
-"licence": "CC0"
+"source": "image créée par IA",
+"auteur": "Agent Image, Z-Image-Turbo",
+"licence": "Apache 2.0",
+"version": "sport-10"
 },
 "modeles/immobilier-01.webp": {
 "source": "image créée par IA",
@@ -1028,9 +1067,10 @@
 "version": "immobilier-01"
 },
 "modeles/immobilier-02.webp": {
-"source": "https://commons.wikimedia.org/wiki/File:Apartment_High_Rise_Building_(Unsplash).jpg",
-"auteur": "Jimmy Chang photohunter",
-"licence": "CC0"
+"source": "image créée par IA",
+"auteur": "Agent Image, Z-Image-Turbo",
+"licence": "Apache 2.0",
+"version": "immobilier-02_2"
 },
 "modeles/immobilier-03.webp": {
 "source": "image créée par IA",
@@ -1057,14 +1097,16 @@
 "version": "immobilier-08"
 },
 "modeles/immobilier-09.webp": {
-"source": "https://commons.wikimedia.org/wiki/File:Drone_pool_and_deck_chairs_(Unsplash).jpg",
-"auteur": "Tim Gouw punttim",
-"licence": "CC0"
+"source": "image créée par IA",
+"auteur": "Agent Image, Z-Image-Turbo",
+"licence": "Apache 2.0",
+"version": "immobilier-09"
 },
 "modeles/immobilier-10.webp": {
-"source": "https://commons.wikimedia.org/wiki/File:City_of_Florenz_(Unsplash).jpg",
-"auteur": "Julius Rinke juliusrinke",
-"licence": "CC0"
+"source": "image créée par IA",
+"auteur": "Agent Image, Z-Image-Turbo",
+"licence": "Apache 2.0",
+"version": "immobilier-10"
 },
 "modeles/jardin-01.webp": {
 "source": "image créée par IA",
@@ -1109,14 +1151,16 @@
 "version": "jardin-08"
 },
 "modeles/jardin-09.webp": {
-"source": "https://commons.wikimedia.org/wiki/File:Gardening_Supplies_(Unsplash).jpg",
-"auteur": "Giulia Bertelli unpeusauvage",
-"licence": "CC0"
+"source": "image créée par IA",
+"auteur": "Agent Image, Z-Image-Turbo",
+"licence": "Apache 2.0",
+"version": "jardin-09"
 },
 "modeles/jardin-10.webp": {
-"source": "https://commons.wikimedia.org/wiki/File:Lawn_chairs_(Unsplash).jpg",
-"auteur": "Kate Tandy katetandy",
-"licence": "CC0"
+"source": "image créée par IA",
+"auteur": "Agent Image, Z-Image-Turbo",
+"licence": "Apache 2.0",
+"version": "jardin-10"
 },
 "modeles/animaux-01.webp": {
 "source": "image créée par IA",
@@ -1166,14 +1210,16 @@
 "licence": "CC0"
 },
 "modeles/animaux-09.webp": {
-"source": "https://commons.wikimedia.org/wiki/File:Cute_puppy_running_(Unsplash).jpg",
-"auteur": "Leo Rivas-Micoud leorivasmicoud",
-"licence": "CC0"
+"source": "image créée par IA",
+"auteur": "Agent Image, Z-Image-Turbo",
+"licence": "Apache 2.0",
+"version": "animaux-09"
 },
 "modeles/animaux-10.webp": {
-"source": "https://commons.wikimedia.org/wiki/File:French_Bulldog_Puppy_(Unsplash).jpg",
-"auteur": "Mike Tinnion m15ky",
-"licence": "CC0"
+"source": "image créée par IA",
+"auteur": "Agent Image, Z-Image-Turbo",
+"licence": "Apache 2.0",
+"version": "animaux-10"
 },
 "modeles/deco-01.webp": {
 "source": "image créée par IA",
@@ -1206,14 +1252,16 @@
 "version": "deco-07"
 },
 "modeles/deco-08.webp": {
-"source": "https://commons.wikimedia.org/wiki/File:Kala_Ghoda_pottery_(Unsplash).jpg",
-"auteur": "Shane Albuquerque creative_shane",
-"licence": "CC0"
+"source": "image créée par IA",
+"auteur": "Agent Image, Z-Image-Turbo",
+"licence": "Apache 2.0",
+"version": "deco-08"
 },
 "modeles/deco-09.webp": {
-"source": "https://commons.wikimedia.org/wiki/File:Furnished_living_room._(Unsplash).jpg",
-"auteur": "Stephen Di Donato sdidonato",
-"licence": "CC0"
+"source": "image créée par IA",
+"auteur": "Agent Image, Z-Image-Turbo",
+"licence": "Apache 2.0",
+"version": "deco-09"
 },
 "modeles/pizzeria-04.webp": {
 "source": "image créée par IA",
@@ -1358,5 +1406,17 @@
 "auteur": "Agent Image, Z-Image-Turbo",
 "licence": "Apache 2.0",
 "version": "deco-06"
+},
+"modeles/sport-07.webp": {
+"source": "image créée par IA",
+"auteur": "Agent Image, Z-Image-Turbo",
+"licence": "Apache 2.0",
+"version": "sport-07_1"
+},
+"modeles/deco-10.webp": {
+"source": "image créée par IA",
+"auteur": "Agent Image, Z-Image-Turbo",
+"licence": "Apache 2.0",
+"version": "deco-10"
 }
 }
