@@ -12,13 +12,25 @@
       "destination": "/api/site?nom=:nom"
     },
     {
+      "source": "/b/:nom",
+      "destination": "/api/boutique?nom=:nom"
+    },
+    {
       "source": "/sitemap-clients.xml",
       "destination": "/api/site?plan=1"
+    },
+    {
+      "source": "/sitemap-boutiques.xml",
+      "destination": "/api/boutique?plan=1"
     }
   ],
   "functions": {
     "api/site.js": {
       "includeFiles": "site-client.html",
+      "maxDuration": 10
+    },
+    "api/boutique.js": {
+      "includeFiles": "boutique-client.html",
       "maxDuration": 10
     }
   },

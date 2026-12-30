@@ -12,6 +12,8 @@ Le prix vient après le travail. Un produit n'est mis en vente que si **toutes**
 6. **Les limites sont dites avant de payer.** Ce qui n'est pas compris, la durée, ce qui se passe après 12 mois.
 7. **Le client essaie d'abord.** Sept jours gratuits, sans carte.
 
+**Et il doit valoir plus que son prix.** Le client doit recevoir plus que ce qu'il paie, jamais juste assez (fondateur, 30/12/2026).
+
 Une ligne manque : on ne vend pas ce produit, ou on baisse son prix, jusqu'à ce que ce soit réparé.
 
 ## État au 30/12/2026
@@ -21,6 +23,6 @@ Une ligne manque : on ne vend pas ce produit, ou on baisse son prix, jusqu'à ce
 | Site Simple | 149 € | rien : page légale et données en place |
 | Site Pro | 349 € | rien : page légale et données en place, demandes effacées après 12 mois |
 | Site Pro Max | 790 € | 5 : le client remplit tout lui-même, un indépendant le fait à sa place pour 850 à 1 150 € |
-| Boutique | aucun | 1 : le serveur (prix, stock, total), les commandes, le suivi et la page « qui vend » sont faits et essayés sur une base d'essai ; reste l'écran du commerçant, l'adresse /b/ et la mise en place |
+| Boutique | aucun | la vitrine, les commandes, le stock, le suivi, l'écran du commerçant et l'adresse /b/ marchent, essayés du début à la fin ; reste : un essai en vrai par le fondateur, le remplissage par photo en trois langues, les jours de fermeture, la relecture des textes de vente par le gestor, puis le prix |
 
 Repères : wexpertos.com, novembre 2026, prix d'un indépendant en Espagne sans IVA (page unique 210 à 290 €, cinq pages 850 à 1 150 €, petite boutique 1 450 à 1 950 €).

@@ -73,6 +73,10 @@ declare c boutiques_commandes; k boutiques; begin select b.* into k from boutiqu
   if p_annuler then update boutiques_commandes set statut = 'annulee', maj_le = now() where jeton = p_jeton and statut = 'nouvelle' returning * into c; if c.id is not null then perform boutique_rendre(c); perform notifier(k.client_id, 'affaire', case k.langue when 'es' then 'Pedido anulado n.º ' when 'en' then 'Order cancelled no. ' else 'Commande annulée n° ' end || c.numero, c.nom, '#ma-boutique/' || k.id); end if; end if;
   select * into c from boutiques_commandes where jeton = p_jeton; return jsonb_build_object('numero', c.numero, 'statut', c.statut, 'lignes', c.lignes, 'mode', c.mode, 'jour', c.jour, 'frais', c.frais, 'total', c.total, 'boutique', k.donnees->>'nom', 'tel', k.donnees->>'tel', 'slug', k.slug, 'langue', c.langue); end $f$;
 
+-- Pour Google : seulement les boutiques gardées, jamais les essais
+create or replace function public.boutiques_publiques() returns jsonb language sql stable security definer set search_path to 'public' as $f$
+  select coalesce(jsonb_agg(jsonb_build_object('slug', z.slug, 'le', z.maj_le)), '[]') from (select k.slug, k.maj_le from boutiques k where k.statut = 'actif' and boutique_ouverte(k) order by k.maj_le desc limit 5000) z $f$;
+
 -- ---------- Le commerçant ----------
 create or replace function public.boutique_gerer(p_id bigint) returns jsonb language plpgsql stable security definer set search_path to 'public' as $f$ declare k boutiques := boutique_a_moi(p_id); begin
   return jsonb_build_object('id', k.id, 'slug', k.slug, 'url', 'https://makcisscapital.com/b/' || k.slug, 'statut', case when boutique_ouverte(k) then k.statut when k.statut = 'ferme' then 'ferme' else 'fini' end, 'fin', k.fin, 'K', boutique_vue(k, true) || jsonb_build_object('email', k.donnees->>'email'),
@@ -110,7 +114,7 @@ declare u uuid := auth.uid(); d jsonb; b text; s text; n int := 1; k boutiques; 
 create or replace function public.boutiques_effacer() returns integer language sql security definer set search_path to 'public' as $f$
   with x as (update boutiques_commandes set nom = null, tel = null, adresse = null, mot = null where cree_le < now() - interval '12 months' and tel is not null returning 1) select count(*)::int from x $f$;
 do $m$ declare f regprocedure; begin
-  for f in select p.oid::regprocedure from pg_proc p join pg_namespace s on s.oid = p.pronamespace where s.nspname = 'public' and (p.proname ~ '^boutique_(mots|entier|en_regle|ouverte|a_moi|propre|options|vue|rendre|lire|commander|suivre|gerer|mes|enregistrer|produit|decider|essayer)$' or p.proname = 'boutiques_effacer') loop execute format('revoke all on function %s from public, anon, authenticated', f); end loop; end $m$;
-grant execute on function public.boutique_lire(text), public.boutique_commander(text, jsonb), public.boutique_suivre(uuid, boolean) to anon, authenticated;
+  for f in select p.oid::regprocedure from pg_proc p join pg_namespace s on s.oid = p.pronamespace where s.nspname = 'public' and (p.proname ~ '^boutique_(mots|entier|en_regle|ouverte|a_moi|propre|options|vue|rendre|lire|commander|suivre|gerer|mes|enregistrer|produit|decider|essayer)$' or p.proname in ('boutiques_effacer','boutiques_publiques')) loop execute format('revoke all on function %s from public, anon, authenticated', f); end loop; end $m$;
+grant execute on function public.boutiques_publiques(), public.boutique_lire(text), public.boutique_commander(text, jsonb), public.boutique_suivre(uuid, boolean) to anon, authenticated;
 grant execute on function public.boutique_gerer(bigint), public.boutique_mes(), public.boutique_enregistrer(bigint, jsonb), public.boutique_produit(bigint, jsonb), public.boutique_decider(bigint, bigint, text), public.boutique_essayer(jsonb) to authenticated;
 select cron.schedule('boutiques-effacer', '41 3 * * *', 'select public.boutiques_effacer()');
