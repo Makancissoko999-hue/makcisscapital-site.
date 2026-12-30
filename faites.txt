@@ -9,3 +9,4 @@ cafe-05
 plombier-05
 cafe-06
 plombier-06
+cafe-07
