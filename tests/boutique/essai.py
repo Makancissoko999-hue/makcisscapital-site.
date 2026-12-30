@@ -30,6 +30,7 @@ def D(l,tot,**k): return {**{'lignes':l,'mode':'retrait','jour':str(J),'nom':'An
 L=lambda p,o,q:{'id':p['id'],'o':p['options'][o]['i'],'q':q}
 non('pas en règle','pas encore de commandes','boutique_commander',S,D([L(fr,0,1)],350),**V); ok('vitrine dit non',ap(C,'boutique_lire',S,**V)['K']['commande'] is False)
 G={**F,'titulaire':'Ana Ruiz','nif':'12345678z','courriel':'a@b.es'}; g=ap(C,'boutique_enregistrer',I,G,**M); ok('en règle',g['K']['commande'] is True)
+g=ap(C,'boutique_enregistrer',I,{**G,'fermetures':[[str(J),str(J)],['2020-01-01','2020-01-02'],['x','y'],[str(auj+dt.timedelta(300)),str(auj+dt.timedelta(200))]]},**M); ok('fermetures nettoyées',g['K']['fermetures']==[[str(J)]*2,[str(auj+dt.timedelta(300))]*2],g['K'].get('fermetures')); non('jour fermé','autre jour','boutique_commander',S,D([L(fr,0,1)],350),**V); g=ap(C,'boutique_enregistrer',I,G,**M); ok('rouvert',g['K']['fermetures']==[])
 r=ap(C,'boutique_lire',S,**V); ok('email caché','email' not in r['K'])
 non('faux prix','prix a changé','boutique_commander',S,D([L(fr,0,1)],1),**V); non('produit faux','plus proposé','boutique_commander',S,D([{'id':'999','o':'x','q':1}],1),**V); non('quantité négative','plus proposé','boutique_commander',S,D([L(fr,0,-2)],-700),**V)
 non('trop','plus assez','boutique_commander',S,D([L(fr,0,4)],1400),**V); non('coupé en deux','plus assez','boutique_commander',S,D([L(fr,0,2),L(fr,0,2)],1400),**V)

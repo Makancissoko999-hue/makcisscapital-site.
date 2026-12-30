@@ -42,9 +42,10 @@ with sync_playwright() as pw:
     for i in range(7):
         s=g.locator('.jour [role=switch]').nth(i+2)
         if s.get_attribute('aria-checked')=='false': s.click()
+    import datetime as dt; auj=dt.date.today(); g.locator('.b',has_text='Ajouter une fermeture').click(); g.locator('.opt.d input').nth(1).fill(str(auj+dt.timedelta(9))); g.wait_for_timeout(200)
     g.screenshot(path=S+'m3.png',full_page=True); print('réglages',dep(g)); g.locator('.pied .b').click(); g.wait_for_timeout(600); print('légal manquant encore:',g.locator('text=Il manque la page légale').count(), 'err',g.locator('.err').all_inner_texts())
     # l'acheteur commande
-    C.execute('reset role; select slug from boutiques'); slug=C.fetchone()[0]; a=page(); a.goto(f'http://127.0.0.1:8098/boutique-client.html?nom={slug}&l=es'); a.wait_for_selector('.bq-p'); a.wait_for_timeout(500); a.screenshot(path=S+'m4.png')
+    C.execute('reset role; select slug from boutiques'); slug=C.fetchone()[0]; a=page(); a.goto(f'http://127.0.0.1:8098/boutique-client.html?nom={slug}&l=es'); a.wait_for_selector('.bq-p'); a.wait_for_timeout(500); a.screenshot(path=S+'m4.png'); print('vacances:',a.locator('.bq-t p span').first.inner_text())
     a.locator('.bq-p').nth(0).locator('.bq-q button').click(); a.locator('.bq-p').nth(1).locator('.bq-q button').click(); a.locator('.opt button').nth(1).click(); a.locator('.bqd .cta').click(); a.locator('.mode button').nth(1).click(); i=a.locator('.bqd input'); i.nth(0).fill('Leo Díaz'); i.nth(1).fill('622 11 22 33'); i.nth(2).fill('Calle Sol 5, Jerez'); a.locator('.opt button').nth(1).click(); a.locator('.bqd .cta').click(); a.wait_for_timeout(500); print(a.locator('.msgb').inner_text().replace('\n',' | '))
     # le commerçant suit les étapes
     g.locator('.on button').nth(0).click(); g.wait_for_timeout(500); g.screenshot(path=S+'m5.png'); print('commande',dep(g),g.locator('.dem').inner_text().replace('\n',' | '))
