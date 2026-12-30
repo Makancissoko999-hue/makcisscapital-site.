@@ -7,3 +7,4 @@ coiffure-05
 restaurant-05
 coiffure-06
 restaurant-06
+coiffure-07
