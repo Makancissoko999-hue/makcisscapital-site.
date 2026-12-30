@@ -1,0 +1,242 @@
+{
+ "modele": "vitrine",
+ "exemple": true,
+ "nom": "Luz Norte",
+ "langues": [
+  "es",
+  "fr",
+  "en"
+ ],
+ "palette": "encre",
+ "lettres": "ronde",
+ "mise": "large",
+ "tel": "600 000 000",
+ "whatsapp": "",
+ "fuseau": "Europe/Madrid",
+ "horaires": [
+  [
+   "09:30-14:00",
+   "17:00-20:30"
+  ],
+  [
+   "09:30-14:00",
+   "17:00-20:30"
+  ],
+  [
+   "09:30-14:00",
+   "17:00-20:30"
+  ],
+  [
+   "09:30-14:00",
+   "17:00-20:30"
+  ],
+  [
+   "09:30-14:00",
+   "17:00-20:30"
+  ],
+  [
+   "10:00-14:00"
+  ],
+  []
+ ],
+ "url": "https://makcisscapital.com/sites/2026-12-30-4/",
+ "sources_photos": [
+  "https://commons.wikimedia.org/wiki/File:Moscow,_Russia_(Unsplash_1A2B4OMiYsM).jpg",
+  "https://www.rawpixel.com/image/3297692/free-photo-image-apple-images-photos-bokeh-bubble"
+ ],
+ "credit_photo": {
+  "es": "Fotos libres de derechos",
+  "fr": "Photos libres de droits",
+  "en": "Royalty-free photos"
+ },
+ "photos": {
+  "une": {
+   "fichier": "une.jpg",
+   "large": 1700
+  },
+  "detail": {
+   "fichier": "detail.jpg",
+   "large": 1300
+  },
+  "partage": {
+   "fichier": "une.jpg",
+   "large": 1200
+  }
+ },
+ "textes": {
+  "es": {
+   "metier": "electricista",
+   "titre": "Luz Norte: no te quedes sin luz",
+   "accroche": "Luz Norte: electricista en Jerez de la Frontera. Si se apaga, llamamos nosotros.",
+   "alt_une": "electricista",
+   "alt_detail": "electricista",
+   "services": [
+    [
+     "Instalación nueva",
+     "Instalación completa con cableado, interruptores y tomas. Incluye permiso municipal.",
+     "850 €"
+    ],
+    [
+     "Reparación urgente",
+     "Fallo de luz o enchufe. Llegamos en 30 minutos. Incluye materiales y mano de obra.",
+     "120 €"
+    ],
+    [
+     "Cambio de bombillas",
+     "Cambio de bombillas LED. Incluye desmontaje y montaje. No incluye material.",
+     "30 €"
+    ],
+    [
+     "Revisión anual",
+     "Revisión completa del sistema eléctrico. Incluye limpieza de contactos y prueba de tensión",
+     "150 €"
+    ],
+    [
+     "Instalación de aire acondicionado",
+     "Instalación eléctrica del aire acondicionado. Incluye cableado y conexión a la red. No señ",
+     "320 €"
+    ]
+   ],
+   "note_prix": "Precios de ejemplo.",
+   "maison": [
+    "Cada trabajo lo hacemos como si fuera el único",
+    "Llamas, nos movemos. No necesitas permiso previo. Lo hacemos en el mismo día si es posible.",
+    "No te preocupes por la electricidad. Nosotros nos encargamos de que funcione sin problemas."
+   ],
+   "questions": [
+    [
+     "¿Cuánto cuesta una instalación nueva?",
+     "850 euros. Incluye permiso municipal y cableado completo."
+    ],
+    [
+     "¿Cuánto tarda una reparación urgente?",
+     "30 minutos. Si no estás en casa, nos llevamos el material y lo instalamos en tu lugar."
+    ],
+    [
+     "¿Qué necesito llevar para una revisión anual?",
+     "Nada. Solo debes tener la luz encendida. Nosotros traemos el material y los instrumentos."
+    ]
+   ],
+   "adresse": [
+    "Calle del Ejemplo, 8",
+    "11400 Jerez de la Frontera"
+   ]
+  },
+  "fr": {
+   "metier": "électricien",
+   "titre": "Luz Norte: ne restez pas sans électricité",
+   "accroche": "Luz Norte : électricien à Jerez de la Frontera. Si la lumière s’éteint, c’est nous qui intervenons.",
+   "alt_une": "Tunnel d'ascenseurs lumineux et moderne.",
+   "alt_detail": "ampoule à filament, lumière chaude, arrière-plan flou",
+   "services": [
+    [
+     "Installation nouvelle",
+     "Installation complète avec câblage, interrupteurs et prises. Inclut le permis municipal.",
+     "850 €"
+    ],
+    [
+     "Réparation urgente",
+     "Panne électrique ou prise. Nous arrivons en 30 minutes. Inclut les matériaux et la main-d’",
+     "120 €"
+    ],
+    [
+     "Remplacement des ampoules",
+     "Remplacement d’ampoules LED. Inclut le démontage et le remontage. Ne comprend pas les mat",
+     "30 €"
+    ],
+    [
+     "Révision annuelle",
+     "Révision complète du système électrique. Inclut le nettoyage des contacts et la vérif",
+     "150 €"
+    ],
+    [
+     "Installation de climatisation",
+     "Installation électrique du climatiseur. Inclut le câblage et la connexion au réseau. Ne co",
+     "320 €"
+    ]
+   ],
+   "note_prix": "Prix d’exemple.",
+   "maison": [
+    "Chaque travail est fait comme s’il était le se",
+    "Vous appelez, nous intervenons. Aucun permis préalable nécessaire. Nous le faisons le même jour si c’est possible.",
+    "Ne vous inquiétez pas de l’électricité. Nous nous chargeons de faire fonctionner sans problème."
+   ],
+   "questions": [
+    [
+     "Combien coûte une installation nouvelle?",
+     "850 euros. Inclut le permis municipal et le câblage complet."
+    ],
+    [
+     "Combien de temps prend une réparation urgente?",
+     "30 minutes. Si vous n’êtes pas chez vous, nous emmenons les matériaux et les installons à votre endroit."
+    ],
+    [
+     "Qu’est-ce que je dois apporter pour une révision annuelle?",
+     "Rien. Vous n’avez qu’à laisser la lumière allumée. Nous apportons les matériaux et les outils."
+    ]
+   ],
+   "adresse": [
+    "Calle del Ejemplo, 8",
+    "11400 Jerez de la Frontera"
+   ]
+  },
+  "en": {
+   "metier": "electrician",
+   "titre": "Luz Norte: don't leave without light",
+   "accroche": "Luz Norte: electrician in Jerez de la Frontera. If it goes out, we'll call you.",
+   "alt_une": "electrician",
+   "alt_detail": "electrician",
+   "services": [
+    [
+     "New installation",
+     "Full installation with wiring, switches and sockets. Includes municipal permit.",
+     "850 €"
+    ],
+    [
+     "Urgent repair",
+     "Power failure or socket fault. We arrive within 30 minutes. Includes materials and labour.",
+     "120 €"
+    ],
+    [
+     "Light bulb change",
+     "LED bulb replacement. Includes disassembly and reassembly. Materials not included.",
+     "30 €"
+    ],
+    [
+     "Annual inspection",
+     "Full electrical system check-up. Includes contact cleaning and voltage test",
+     "150 €"
+    ],
+    [
+     "Air conditioning installation",
+     "Electrical installation for air conditioning. Includes wiring and connection to the grid. ",
+     "320 €"
+    ]
+   ],
+   "note_prix": "Sample prices.",
+   "maison": [
+    "We do every job as if it were the only one",
+    "You call, we move. No prior permission needed. We do it same day if possible.",
+    "Don't worry about electricity. We take care of it so it works without problems."
+   ],
+   "questions": [
+    [
+     "How much does a new installation cost?",
+     "850 euros. Includes municipal permit and full wiring."
+    ],
+    [
+     "How long does an urgent repair take?",
+     "30 minutes. If you're not home, we bring the materials and install them at your location."
+    ],
+    [
+     "What do I need to bring for an annual inspection?",
+     "Nothing. Just make sure the lights are on. We bring the materials and tools."
+    ]
+   ],
+   "adresse": [
+    "Calle del Ejemplo, 8",
+    "11400 Jerez de la Frontera"
+   ]
+  }
+ }
+}
