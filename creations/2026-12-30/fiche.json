@@ -1,0 +1,14 @@
+{
+ "titre": "Site d’une page : Pizzeria Sarment",
+ "genre": "site",
+ "commerce": "pizzeria",
+ "prix_conseille": "120 €",
+ "fichier": "creation.jpg",
+ "legende": "Vos pizzas méritent mieux qu’une carte en photo floue.\n\nVoici un exemple de site d’une page pour une pizzeria à emporter : la carte, les prix, les horaires et un bouton pour préparer sa commande, sur ordinateur et sur téléphone. (Commerce inventé.)\n\nmakcisscapital.com/video-pro.html\n\n#pizzeria #siteweb #commerce",
+ "legende_en": "Your pizzas deserve better than a blurry photo of the menu.\n\nA sample one-page website for a takeaway pizzeria: menu, prices, opening hours and a button to prepare an order, on computer and phone. (Invented business.)\n\nmakcisscapital.com/video-pro.html",
+ "legende_es": "Tus pizzas merecen algo mejor que una foto borrosa de la carta.\n\nEjemplo de web de una sola página para una pizzería para llevar: carta, precios, horarios y un botón para preparar el pedido, en ordenador y móvil. (Negocio inventado.)\n\nmakcisscapital.com/video-pro.html",
+ "note": "Vraies photos libres (CC0) dans une page codée, puis photographiée à l’écran sur ordinateur et téléphone. Moins réussi : les trois pizzas viennent de cuisines différentes, et le bouton copie la commande sans l’envoyer. Leçon : pour un vrai client, prendre ses photos et brancher la commande sur sa messagerie.",
+ "couleurs": "vert bouteille, blanc farine, rouge tomate",
+ "composition": "site : titre et bouton au-dessus d’une grande photo pleine largeur, carte en lignes ; image de présentation avec titre, fenêtre d’ordinateur et téléphone décalé à droite",
+ "photos": "17.jpg, 18.jpg, 19.jpg"
+}
