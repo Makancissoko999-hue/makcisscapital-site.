@@ -14,6 +14,21 @@ if moteur == "supertonic":
     for g in T:
         for v in ("F1", "F2", "F3", "F4", "F5", "M1", "M2", "M3", "M4", "M5"):
             d = time.time(); a, _ = t.synthesize(T[g], voice_style=t.get_voice_style(voice_name=v), lang=g, total_steps=16); garde("supertonic-" + v, g, a, t.sample_rate if hasattr(t, "sample_rate") else 44100, time.time() - d)
+elif moteur == "pocket":
+    from pocket_tts import TTSModel
+    for g, l in (("fr", "french_24l"), ("es", "spanish_24l"), ("en", "english")):
+        m = TTSModel.load_model(l)
+        for v in ("marius", "javert", "stuart_bell", "peter_yearsley", "bill_boerst", "charles", "michael"):
+            try: d = time.time(); s = m.get_state_for_audio_prompt(v); a = m.generate_audio(s, T[g]); garde("pocket-" + v, g, a.numpy(), m.sample_rate, time.time() - d)
+            except Exception as e: print("échec", g, v, repr(e)[:200], flush=True)
+elif moteur == "qwen":
+    import torch
+    from qwen_tts import Qwen3TTSModel
+    m = Qwen3TTSModel.from_pretrained("Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice", device_map="cpu", dtype=torch.float32)
+    for g, l in (("fr", "French"), ("es", "Spanish"), ("en", "English")):
+        for v in ("Ryan", "Aiden", "Eric"):
+            try: d = time.time(); a, sr = m.generate_custom_voice(text=T[g], language=l, speaker=v, instruct="Warm, confident television news presenter, natural and human."); garde("qwen-" + v, g, a[0], sr, time.time() - d)
+            except Exception as e: print("échec", g, v, repr(e)[:200], flush=True)
 elif moteur == "chatterbox":
     import torch
     from chatterbox.mtl_tts import ChatterboxMultilingualTTS
