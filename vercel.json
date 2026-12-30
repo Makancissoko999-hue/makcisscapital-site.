@@ -9,7 +9,17 @@
   "rewrites": [
     {
       "source": "/s/:nom",
-      "destination": "/site-client.html"
+      "destination": "/api/site?nom=:nom"
+    },
+    {
+      "source": "/sitemap-clients.xml",
+      "destination": "/api/site?plan=1"
     }
-  ]
+  ],
+  "functions": {
+    "api/site.js": {
+      "includeFiles": "site-client.html",
+      "maxDuration": 10
+    }
+  }
 }
