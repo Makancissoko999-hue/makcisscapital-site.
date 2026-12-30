@@ -64,17 +64,23 @@ async function deposer(table: string, recues: Record<string, unknown>[], cle: st
   return n;
 }
 
+const ATTENDRE = "Le site officiel TED demande d’attendre";
 // Radar Europe : appels d'achat publics de fournitures (Journal officiel de l'UE, TED)
 // Lit plusieurs pages TED (250 avis par page)
 async function tedPages(query: string, fields: string[], pages: number): Promise<Record<string, unknown>[]> {
   const tous: Record<string, unknown>[] = [];
   for (let page = 1; page <= pages; page++) {
-    const r = await fetch("https://api.ted.europa.eu/v3/notices/search", {
-      method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json", "User-Agent": UA },
-      body: JSON.stringify({ query, fields, limit: 250, page, scope: "ALL", paginationMode: "PAGE_NUMBER" }),
-      signal: AbortSignal.timeout(45000),
-    });
-    if (!r.ok) { if (page === 1) throw new Error("TED " + r.status + " " + (await r.text()).slice(0, 120)); break; }
+    let r!: Response;
+    for (let essai = 0; essai < 3; essai++) { // 429 ou 503 : le site officiel demande d'attendre. On attend, puis on réessaie
+      if (page > 1 || essai) await new Promise((s) => setTimeout(s, essai ? Math.min(Number(r?.headers.get("retry-after")) || 8 * essai, 20) * 1000 : 1200));
+      r = await fetch("https://api.ted.europa.eu/v3/notices/search", {
+        method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json", "User-Agent": UA },
+        body: JSON.stringify({ query, fields, limit: 250, page, scope: "ALL", paginationMode: "PAGE_NUMBER" }),
+        signal: AbortSignal.timeout(45000),
+      });
+      if (r.status !== 429 && r.status !== 503) break;
+    }
+    if (!r.ok) { await r.body?.cancel(); if (page === 1) throw new Error(r.status === 429 || r.status === 503 ? ATTENDRE : "Le site officiel TED ne répond pas (code " + r.status + ")"); break; }
     const d = await r.json();
     const l = (d.notices ?? []) as Record<string, unknown>[];
     tous.push(...l);
@@ -365,12 +371,24 @@ Deno.serve(async (req) => {
 
   const taches: [string, () => Promise<Agent>][] = [["Radar Europe", radarEurope], ["Radar Monde", radarMonde], ["Radar Fournisseurs", radarFournisseurs], ["Radar Canada", radarCanada], ["Veille", veille], ["Académie", academie]];
   // Tous les radars travaillent en même temps ; un échec n'efface rien et n'arrête pas les autres.
-  const resultats = await Promise.allSettled(taches.map(([, f]) => f()));
+  // TED publie une fois par jour : on le lit toutes les 5 heures, un radar après l'autre. Avant, on le lisait chaque heure, deux fois en même temps, et il nous bloquait.
+  const { data: avant } = await sb.from("prive_agents").select("nom,resultat,dernier_succes").in("nom", ["Radar Europe", "Radar Fournisseurs"]);
+  const vieux = Object.fromEntries((avant ?? []).map((a) => [a.nom, a])), age = (n: string) => (Date.now() - new Date(vieux[n]?.dernier_succes ?? 0).getTime()) / 36e5;
+  let ted: Promise<unknown> = Promise.resolve();
+  const lancer = ([nom, f]: [string, () => Promise<Agent>]): Promise<Agent> => {
+    if (f !== radarEurope && f !== radarFournisseurs) return f();
+    if (age(nom) < 4.5) return Promise.resolve({ nom, statut: "ok", resultat: vieux[nom].resultat, dernier_passage: maintenant() });
+    const p = ted.then(f).catch((e) => { // une lecture reportée n'est pas une panne tant que la dernière date de moins d'un jour
+      if (String(e).includes(ATTENDRE) && age(nom) < 26) return { nom, statut: "ok", resultat: `Le site officiel demande d’attendre. Nouvel essai dans une heure. Dernière lecture il y a ${Math.round(age(nom))} h`, dernier_passage: maintenant() };
+      throw e; });
+    ted = p.catch(() => null); return p;
+  };
+  const resultats = await Promise.allSettled(taches.map(lancer));
   const etats: Agent[] = [];
   for (let i = 0; i < taches.length; i++) {
     const nom = taches[i][0], r = resultats[i];
     if (r.status === "fulfilled") { etats.push(r.value); continue; }
-    etats.push({ nom, statut: "echec", resultat: String(r.reason).slice(0, 200), dernier_passage: maintenant() });
+    etats.push({ nom, statut: "echec", resultat: String(r.reason?.message ?? r.reason).replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim().slice(0, 200), dernier_passage: maintenant() });
     await sb.rpc("alerter_serveur", { p_titre: `${nom} en échec`, p_detail: String(r.reason).slice(0, 200), p_empreinte: `echec-${nom}-${maintenant().slice(0, 13)}` });
   }
   // Traduction : les titres encore en anglais passent en français (30 à la fois, un seul appel groupé à l'IA du moteur)
