@@ -6630,8 +6630,9 @@ function blocVentes() {
     const z = h('details', {class: 'carte'}, h('summary', {}, 'Le chemin des clients venus des réseaux')), nb = x => String(x || 0);
     sb.rpc('parcours_bilan').then(({data: b}) => {
       if (!b || !b.canaux.length) return z.append(h('p', {class: 'meta'}, 'Aucune visite venue des réseaux depuis 30 jours.'));
-      z.append(h('table', {class: 'table-recettes'}, h('thead', {}, h('tr', {}, ...['Réseau', 'Visites', 'Exemples', 'Essais', 'Commandes'].map(t => h('th', {scope: 'col'}, t)))), h('tbody', {}, b.canaux.map(c => h('tr', {}, h('th', {scope: 'row'}, (CANAUX[c.canal] || CANAUX.site)[1]), h('td', {}, nb(c.visite)), h('td', {}, nb(c.idee)), h('td', {}, nb(c.essai)), h('td', {}, nb(c.commande)))))));
-      if (b.idees.length) z.append(h('h3', {}, 'Les exemples les plus ouverts'), ...b.idees.map(i => h('div', {class: 'ligne'}, h('span', {}, i.idee), h('strong', {}, nb(i.nb)))));
+      const ETAPES = [['visite', 'Visites'], ['idee', 'Exemples ouverts'], ['essai', 'Essais'], ['commande', 'Commandes']];
+      z.append(...b.canaux.map(c => h('div', {class: 'chemin'}, h('strong', {class: 'chemin-nom'}, iconePro((CANAUX[c.canal] || CANAUX.site)[0]), (CANAUX[c.canal] || CANAUX.site)[1]), ...ETAPES.map(([k, t]) => h('div', {}, h('strong', {}, nb(c[k])), h('span', {}, t))))));
+      if (b.idees.length) z.append(h('p', {class: 'meta'}, 'Les exemples les plus ouverts'), ...b.idees.map(i => h('div', {class: 'ligne'}, h('a', {href: 'services.html?i=' + i.idee, target: '_blank', rel: 'noopener'}, i.idee.replace(/-0*(\d+)$/, ' n° $1').replace(/-/g, ' ')), h('strong', {}, nb(i.nb)))));
     });
     return z;
   }
