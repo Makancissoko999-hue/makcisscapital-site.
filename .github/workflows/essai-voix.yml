@@ -1,0 +1,26 @@
+name: Essai de voix du journal
+on: {push: {branches: [claude/essai-voix]}}
+permissions: {contents: read}
+jobs:
+  voix:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy: {fail-fast: false, matrix: {moteur: [supertonic, chatterbox, kokoro]}}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
+          pip install -q numpy soundfile num2words
+          case ${{ matrix.moteur }} in
+            supertonic) pip install -q supertonic;;
+            chatterbox) pip install -q torch==2.6.0 torchaudio==2.6.0 --index-url https://download.pytorch.org/whl/cpu; pip install -q chatterbox-tts;;
+            kokoro) pip install -q kokoro-onnx==0.6.1; mkdir -p voix-modele; for f in kokoro-v1.0.onnx voices-v1.0.bin; do curl -fsSL --retry 4 -o voix-modele/$f https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/$f; done;;
+          esac
+          pip install -q faster-whisper
+          python scripts/journal/essai_voix.py ${{ matrix.moteur }}
+          for f in sortie/*.wav; do ffmpeg -v error -y -i $f -af loudnorm=I=-16:TP=-1.5 -ar 44100 -b:a 128k ${f%.wav}.mp3; done; rm sortie/*.wav
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: "voix-${{ matrix.moteur }}", path: sortie, retention-days: 3}
