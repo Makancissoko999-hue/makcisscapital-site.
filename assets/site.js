@@ -11,6 +11,9 @@ window.MK_PAS = function (etape, idee) {
   fetch(C.supabaseUrl + '/rest/v1/rpc/parcours_pas', {method: 'POST', keepalive: true, headers: {'Content-Type': 'application/json', apikey: C.supabaseAnonKey}, body: JSON.stringify({p_canal: window.MK_ORIGINE, p_etape: etape, p_idee: idee || ''})}).catch(function () {});
 };
 if (!/(^\/p\/|produit\.html)/.test(location.pathname)) window.MK_PAS('visite');
+// Pages lues par marché ou par métier : un nombre par jour, sans nom ni cookie. L'Agent Boussole s'en sert pour choisir le travail.
+(function () { var C = window.MAKCISS_CONFIG, m = location.pathname.match(/^\/((?:marches|metiers)\/[a-z0-9-]{1,90}?)(?:\.html)?$/); if (!C || !m || m[1].slice(-6) === '/index' || navigator.webdriver) return;
+  fetch(C.supabaseUrl + '/rest/v1/rpc/visite_page', {method: 'POST', keepalive: true, headers: {'Content-Type': 'application/json', apikey: C.supabaseAnonKey}, body: JSON.stringify({p_page: m[1], p_canal: window.MK_ORIGINE || ''})}).catch(function () {}); })();
 // Les prix écrits sur les pages viennent de la base : quand le fondateur les change, ils changent ici. Un lot n'est montré que s'il coûte moins cher que les vidéos séparées.
 (function () {
   var P = document.querySelectorAll('[data-prix]'), K = document.querySelectorAll('[data-pack]'), C = window.MAKCISS_CONFIG; if (!(P.length + K.length) || !C || !window.fetch) return;
@@ -1159,7 +1162,7 @@ if (!/(^\/p\/|produit\.html)/.test(location.pathname)) window.MK_PAS('visite');
     function mon(action) {
       sbR.rpc('radar_abonnement', {p_jeton: jr, p_action: action || 'lire'}).then(function (r) {
         boiteRadar.textContent = ''; if (r.error) { boiteRadar.appendChild(el('p', null, rate(r.error.message))); return; }
-        var d = r.data, nom = sec(d.secteur) + ' · ' + (LR === 'es' ? d.pays.es : d.pays.fr);
+        var d = r.data, nom = sec(d.secteur) + ' · ' + (d.pays[LR] || d.pays.fr);
         if (d.arrete) { boiteRadar.appendChild(el('h2', null, t('C’est arrêté', 'Se ha detenido', 'Stopped'))); boiteRadar.appendChild(el('p', null, t('Vous ne recevrez plus ces alertes. Votre email est effacé.', 'No recibirá más alertas. Su email se ha borrado.', 'You will not receive these alerts any more. Your email has been erased.'))); return; }
         if (!d.confirme) { boiteRadar.appendChild(el('h2', null, nom)); boiteRadar.appendChild(bouton(t('Confirmer mes alertes', 'Confirmar mis alertas', 'Confirm my alerts'), function () { mon('confirmer'); })); return; }
         boiteRadar.appendChild(el('h2', null, t('Vos alertes sont actives', 'Sus alertas están activas', 'Your alerts are active'))); boiteRadar.appendChild(el('p', null, nom));
@@ -1177,7 +1180,7 @@ if (!/(^\/p\/|produit\.html)/.test(location.pathname)) window.MK_PAS('visite');
       var ss = champ(t('Que vendez-vous ?', '¿Qué vende?', 'What do you sell?'), 'secteur'), sp = champ(t('Où ?', '¿Dónde?', 'Where?'), 'pays');
       Object.keys(SEC).filter(function (s) { return d.liste.some(function (x) { return x.s === s; }); }).forEach(function (s) { var o = el('option', null, sec(s)); o.value = s; ss.appendChild(o); });
       if (q.get('s') && SEC[q.get('s')]) ss.value = q.get('s'); if (!ss.value) ss.selectedIndex = 0; var voulu = q.get('p') || (LR === 'es' ? 'ESP' : 'FRA');
-      function pays() { sp.textContent = ''; d.liste.filter(function (x) { return x.s === ss.value; }).forEach(function (x) { var o = el('option', null, (LR === 'es' ? x.es : x.fr) + ' (' + x.n + ')'); o.value = x.p; sp.appendChild(o); }); sp.value = voulu; if (!sp.value) sp.selectedIndex = 0; montrer(); }
+      function pays() { sp.textContent = ''; d.liste.filter(function (x) { return x.s === ss.value; }).forEach(function (x) { var o = el('option', null, (x[LR] || x.fr) + ' (' + x.n + ')'); o.value = x.p; sp.appendChild(o); }); sp.value = voulu; if (!sp.value) sp.selectedIndex = 0; montrer(); }
       function montrer() {
         var s = ss.value, p = sp.value; zone.textContent = '';
         sbR.rpc('radar_public', {p_secteur: s, p_pays: p}).then(function (r) { if (r.error || s !== ss.value || p !== sp.value) return; zone.textContent = ''; zone.appendChild(el('h2', null, t('En ce moment', 'Ahora mismo', 'Right now')));
@@ -1191,7 +1194,7 @@ if (!/(^\/p\/|produit\.html)/.test(location.pathname)) window.MK_PAS('visite');
       var b = el('button', 'bouton bouton-plein', t('Recevoir gratuitement', 'Recibir gratis', 'Get them free')); b.type = 'submit';
       [ss.l, sp.l, zone, le, lc, lp, b, m].forEach(function (x) { f.appendChild(x); });
       f.appendChild(el('p', 'source', t('Gratuit : jusqu’à 3 achats par semaine. Source : avis publics officiels (TED, AchatsCanada). MAKCISS CAPITAL n’est pas une administration et ne garantit pas de gagner un marché.', 'Gratis: hasta 3 compras por semana. Fuente: anuncios públicos oficiales (TED, CanadaBuys). MAKCISS CAPITAL no es una administración y no garantiza ganar un contrato.', 'Free: up to 3 purchases a week. Source: official public notices (TED, CanadaBuys). MAKCISS CAPITAL is not a public body and does not guarantee winning a contract.')));
-      f.addEventListener('submit', function (e) { e.preventDefault(); b.disabled = true; m.textContent = ''; sbR.rpc('radar_abonner', {p: {email: ie.value, secteur: ss.value, pays: sp.value, langue: LR === 'es' ? 'es' : 'fr', accord: c.checked, site: ip.value, canal: q.get('c') || 'site'}}).then(function (r) { b.disabled = false; if (r.error) { m.textContent = rate(r.error.message); return; }
+      f.addEventListener('submit', function (e) { e.preventDefault(); b.disabled = true; m.textContent = ''; sbR.rpc('radar_abonner', {p: {email: ie.value, secteur: ss.value, pays: sp.value, langue: LR, accord: c.checked, site: ip.value, canal: q.get('c') || window.MK_ORIGINE || 'site'}}).then(function (r) { b.disabled = false; if (r.error) { m.textContent = rate(r.error.message); return; }
         boiteRadar.textContent = ''; boiteRadar.appendChild(el('h2', null, t('Regardez vos emails', 'Mire su email', 'Check your email'))); boiteRadar.appendChild(el('p', null, t('Touchez « Confirmer » dans le message que nous vous envoyons. Regardez aussi dans les indésirables.', 'Pulse «Confirmar» en el mensaje que le enviamos. Mire también en el correo no deseado.', 'Tap “Confirm” in the message we send you. Check your spam folder too.'))); boiteRadar.scrollIntoView({block: 'center'}); }); });
       boiteRadar.appendChild(f); pays();
     }

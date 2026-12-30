@@ -1130,7 +1130,7 @@ f"""{tete("Confidentialité", "Ce que nous collectons, pourquoi, combien de temp
     <p>Pour supprimer votre compte : dans l’application, ouvrez « Moi », puis « Supprimer mon compte ». Vous n’avez plus l’application ? Suivez la page <a href="supprimer-compte.html">Supprimer mon compte</a>.</p>
     <p>Accès, correction, suppression, opposition : écrivez à <a href="mailto:{EMAIL}">{EMAIL}</a>. Vous pouvez aussi saisir l’autorité de protection des données de votre pays (en Espagne : l’AEPD).</p>
     <h2>Cookies</h2>
-    <p>Ce site n’utilise aucun cookie de suivi. Quand vous venez d’une publicité, nous comptons seulement des nombres par jour (visites, exemples ouverts, essais, commandes), sans savoir qui vous êtes et sans rien garder sur votre appareil. Les polices de caractères sont hébergées sur notre site : aucune demande n’est envoyée à Google pour les afficher.</p>
+    <p>Ce site n’utilise aucun cookie de suivi. Nous comptons seulement des nombres par jour (visites venues d’une publicité, pages de marchés et de métiers lues, exemples ouverts, essais, commandes), sans savoir qui vous êtes et sans rien garder sur votre appareil. Les polices de caractères sont hébergées sur notre site : aucune demande n’est envoyée à Google pour les afficher.</p>
   </div>
 </section>""")
 

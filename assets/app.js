@@ -5699,9 +5699,12 @@ function blocMaisons() {
       h('div', {class: 'accueil-chiffres quatre'}, [[m.bons_jour, 'bons travaux en 24 heures'], [m.bons, 'bons travaux en tout'], [m.refuses, 'refusés'], [m.reste, 'à faire']].map(([v, t]) => h('div', {class: 'accueil-chiffre'}, h('strong', {}, nb(v)), h('span', {}, t)))), corps); return d; };
   sb.rpc('maisons_fondateur').then(({data: d, error}) => {
     if (error || !d) return z.replaceChildren(alerte(error ? erreurLisible(error) : 'Les maisons ne sont pas encore installées.', 'info'));
-    const M = d.maisons || [], S = (d.services || []).sort((a, b) => b.agents - a.agents), so = (l, k) => l.reduce((n, x) => n + Number(x[k] || 0), 0);
+    const L = d.lecture, M = d.maisons || [], S = (d.services || []).sort((a, b) => b.agents - a.agents), so = (l, k) => l.reduce((n, x) => n + Number(x[k] || 0), 0);
     z.replaceChildren(h('div', {class: 'accueil-chiffres quatre'}, [[M.length + S.filter(x => x.service !== 'Autres').length, 'équipes'], [so(M, 'agents') + so(S, 'agents'), 'agents en équipe'], [so(M, 'jour') + so(S, 'jour'), 'ont travaillé en 24 heures'], [d.ecole, 'à l’école']].map(([v, t]) => h('div', {class: 'accueil-chiffre'}, h('strong', {}, nb(v)), h('span', {}, t)))),
       h('p', {class: 'aide'}, 'Un travail est « bon » quand un programme a vérifié les faits et qu’un autre agent l’a relu. Le revenu visé est un but, pas de l’argent gagné.'),
+      ...(L ? [h('h3', {}, 'Ce que les visiteurs lisent'), h('div', {class: 'accueil-chiffres trois'}, [[L.expliques, 'achats expliqués'], [L.visites, 'visites en 7 jours'], [L.abonnes, 'abonnés']].map(([v, t]) => h('div', {class: 'accueil-chiffre'}, h('strong', {}, nb(v)), h('span', {}, t)))),
+        h('p', {}, 'L’Agent Boussole compte les visites, puis donne plus de travail aux maisons dont les pages attirent du monde.'),
+        L.marches.length ? h('div', {class: 'pile'}, L.marches.map(m => h('div', {class: 'entreprise-agent'}, h('strong', {}, m.secteur + ' · ' + m.pays), h('span', {}, nb(m.visites) + ' visite(s), ' + nb(m.inscrits) + ' abonné(s)')))) : h('p', {class: 'meta'}, 'Pas encore assez de visites pour choisir : toutes les maisons travaillent autant.')] : []),
       h('h3', {}, 'Les maisons'), h('div', {class: 'ma-liste'}, M.map(maison)),
       h('h3', {}, 'Les services de l’entreprise'), h('div', {class: 'ma-liste'}, S.map(x => { const [ico, but] = SERVICES[x.service] || ['robot', '']; return h('details', {class: 'ma-maison'}, h('summary', {}, h('span', {class: 'ma-ico'}, iconePro(ico)), h('span', {class: 'ma-nom'}, h('strong', {}, x.service), h('small', {class: 'meta'}, but)), h('span', {class: 'badge-statut ' + (x.jour ? 'ok' : 'attente')}, nb(x.jour) + ' sur ' + nb(x.agents))), h('p', {}, x.noms.join(', ') + '.')); })));
   });
