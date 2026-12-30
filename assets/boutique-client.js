@@ -1,0 +1,9 @@
+/* La boutique d'un client, à son adresse /b/son-nom : elle lit sa fiche sur le serveur et lui envoie les commandes. */
+(function () {
+  'use strict';
+  var C = window.MAKCISS_CONFIG, Z = document.getElementById('boutique'), q = new URLSearchParams(location.search), nom = (location.pathname.match(/^\/b\/([a-z0-9-]+)/i) || [])[1] || q.get('nom') || '', l = q.get('l') || (navigator.language || '').slice(0, 2);
+  var F = {fr: ['Cette boutique est fermée pour le moment.', 'La boutique ne répond pas. Vérifiez votre connexion, puis rechargez la page.'], es: ['Esta tienda está cerrada por ahora.', 'La tienda no responde. Comprueba tu conexión y recarga la página.'], en: ['This shop is closed for now.', 'The shop is not answering. Check your connection, then reload the page.']};
+  function api(f, p) { return fetch(C.supabaseUrl + '/rest/v1/rpc/' + f, {method: 'POST', headers: {'Content-Type': 'application/json', apikey: C.supabaseAnonKey}, body: JSON.stringify(p)}).then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.message || ''); return j; }); }); }
+  function mot(i, titre) { var d = document.createElement('main'); d.style.cssText = 'max-width:32rem;margin:18vh auto;padding:0 24px;font:500 19px/1.5 system-ui,sans-serif'; if (titre) { var h = document.createElement('h1'); h.textContent = titre; d.appendChild(h); } var p = document.createElement('p'); p.textContent = (F[l] || F.fr)[i]; d.appendChild(p); Z.replaceChildren(d); }
+  api('boutique_lire', {p_slug: nom}).then(function (r) { if (!r || !r.ouvert) return mot(0, r && r.nom); window.MakBoutique(Z, r.K, {l: l, polices: 'assets/polices', suivi: q.get('c'), commander: function (d) { return api('boutique_commander', {p_slug: nom, p: d}); }, suivre: function (j, a) { return api('boutique_suivre', {p_jeton: j, p_annuler: a}); }}); }, function () { mot(1); });
+})();

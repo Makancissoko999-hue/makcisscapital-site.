@@ -1,0 +1,13 @@
+create role anon; create role authenticated; create schema auth; create schema cron;
+create function cron.schedule(text,text,text) returns int language sql as 'select 1';
+create table auth.users(id uuid primary key, email text);
+create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('t.u', true),'')::uuid $$;
+create type statut_p as enum('actif'); create table profils(id uuid, role text, statut statut_p);
+create function est_fondateur() returns boolean language sql stable security definer as $$ select exists(select 1 from profils where id=auth.uid() and role='fondateur') $$;
+create table commandes_video(id bigint primary key); create table creations_prix(genre text, niveau text, prix numeric); create table sites_essais(empreinte text primary key);
+create table notes(u uuid, titre text, corps text, lien text);
+create function notifier(uuid,text,text,text,text) returns void language sql as 'insert into public.notes values($1,$3,$4,$5)';
+create function notifier_fondateurs(text,text,text,text) returns void language sql as 'insert into public.notes values(null,$2,$3,$4)';
+grant usage on schema public, auth to anon, authenticated;
+insert into auth.users values('11111111-1111-1111-1111-111111111111','a@b.es'),('22222222-2222-2222-2222-222222222222','c@d.es');
+insert into profils values('11111111-1111-1111-1111-111111111111','client','actif'),('22222222-2222-2222-2222-222222222222','client','actif');

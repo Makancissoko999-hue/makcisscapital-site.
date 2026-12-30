@@ -18,9 +18,9 @@ Une ligne manque : on ne vend pas ce produit, ou on baisse son prix, jusqu'à ce
 
 | Produit | Prix affiché | Ce qui manque |
 | --- | --- | --- |
-| Site Simple | 149 € | 4 : page légale et données |
-| Site Pro | 349 € | 4 : page légale et données (il reçoit des noms et des téléphones) |
-| Site Pro Max | 790 € | 3 : le prix d'une commande vient du téléphone du client ; 4 ; 5 : le client remplit tout lui-même, un indépendant le fait à sa place pour 850 à 1 150 € |
-| Boutique | aucun | 1, 3, 4 : la vitrine marche, le reste est à construire |
+| Site Simple | 149 € | rien : page légale et données en place |
+| Site Pro | 349 € | rien : page légale et données en place, demandes effacées après 12 mois |
+| Site Pro Max | 790 € | 5 : le client remplit tout lui-même, un indépendant le fait à sa place pour 850 à 1 150 € |
+| Boutique | aucun | 1 : le serveur (prix, stock, total), les commandes, le suivi et la page « qui vend » sont faits et essayés sur une base d'essai ; reste l'écran du commerçant, l'adresse /b/ et la mise en place |
 
 Repères : wexpertos.com, novembre 2026, prix d'un indépendant en Espagne sans IVA (page unique 210 à 290 €, cinq pages 850 à 1 150 €, petite boutique 1 450 à 1 950 €).
