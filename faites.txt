@@ -4,3 +4,4 @@ garage-01
 cafe-01_1
 garage-01_1
 animaux-02
+garage-02
