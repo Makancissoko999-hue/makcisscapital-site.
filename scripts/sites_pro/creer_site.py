@@ -22,9 +22,17 @@ METIERS = [
  ("location de vacances", "alquiler vacacional", "Casa Brisa", "beach house terrace", "bedroom window light", "mer", "douce", "plein"), ("pizzeria", "pizzería", "Pizzería Leña", "pizza oven", "pizza table", "brique", "franche", "cote"),
  ("plombier", "fontanería", "Fontanería Cauce", "bathroom modern interior", "faucet water", "mer", "franche", "large"), ("couture et retouches", "costura y arreglos", "Taller Hilván", "sewing machine workshop", "thread fabric", "prune", "douce", "cote"),
  ("vélos et réparation", "bicicletas y reparación", "Ciclos Radio", "bicycle shop workshop", "bicycle wheel", "pin", "franche", "plein"), ("cours particuliers", "clases particulares", "Aula Doce", "classroom desk books", "notebook pencil desk", "encre", "ronde", "large"),
+ ("barbier", "barbería", "Barbería Navaja", "barber shop", "barber razor", "acier", "franche", "plein"), ("institut de beauté", "centro de estética", "Estética Lino", "beauty salon", "skin care", "prune", "douce", "large"),
+ ("épicerie et fruits", "frutería", "Frutería Huerta", "fruit market", "fresh vegetables", "pin", "ronde", "cote"), ("boutique de vêtements", "tienda de ropa", "Ropa Trama", "clothing store", "folded clothes", "brique", "douce", "large"),
+ ("chaussures", "zapatería", "Zapatos Andén", "shoes store", "leather shoes", "encre", "franche", "cote"), ("bijouterie", "joyería", "Joyas Lumbre", "jewelry", "gold ring", "prune", "douce", "plein"),
+ ("animaux et toilettage", "peluquería canina", "Patas Limpias", "dog grooming", "dog portrait", "mer", "ronde", "large"), ("meubles et décoration", "muebles y decoración", "Casa Tiento", "living room furniture", "chair interior", "pin", "douce", "plein"),
 ]
+# La photothèque du projet : des photos libres déjà choisies et contrôlées pour les créations. L'agent s'en sert d'abord ; la recherche ailleurs est un secours.
+COMMANDES = {"café", "boulangerie", "fleuriste", "pizzeria", "épicerie et fruits", "boutique de vêtements", "chaussures", "bijouterie", "meubles et décoration"}
+STOCK = {"salon de coiffure": "coiffure", "garage automobile": "garage", "café": "cafe", "boulangerie": "boulangerie", "maçonnerie et rénovation": "renovation", "fleuriste": "fleurs", "salle de sport": "sport", "jardinier": "jardin", "réparation de téléphones": "telephones", "menuiserie": "menuiserie",
+         "pizzeria": "pizzeria", "barbier": "barbier", "institut de beauté": "beaute", "épicerie et fruits": "epicerie", "boutique de vêtements": "vetements", "chaussures": "chaussures", "bijouterie": "bijoux", "animaux et toilettage": "animaux", "meubles et décoration": "deco"}
 # Les mêmes métiers en anglais : chaque site existe en espagnol, en français et en anglais
-METIERS_EN = ["hair salon", "car garage", "café", "bakery", "building and renovation", "florist", "gym", "electrician", "tapas bar", "gardener", "phone repair", "carpentry", "photographer", "house painting", "holiday rental", "pizzeria", "plumber", "sewing and alterations", "bikes and repairs", "private lessons"]
+METIERS_EN = ["hair salon", "car garage", "café", "bakery", "building and renovation", "florist", "gym", "electrician", "tapas bar", "gardener", "phone repair", "carpentry", "photographer", "house painting", "holiday rental", "pizzeria", "plumber", "sewing and alterations", "bikes and repairs", "private lessons", "barber shop", "beauty salon", "greengrocer", "clothes shop", "shoe shop", "jeweller", "pet grooming", "furniture and decoration"]
 assert len(METIERS_EN) == len(METIERS); EN = {m[0]: x for m, x in zip(METIERS, METIERS_EN)}
 HORAIRES = [["09:30-14:00", "17:00-20:30"]] * 5 + [["10:00-14:00"], []]
 INTERDIT = re.compile(r"(n[°ºo]\s*1\b|numéro un|número uno|meilleur|mejor(es)?\b|leader|líder|garanti|garantiz|guarantee|number one|\bbest\b|years of experience|happy customers|since (19|20)\d\d|award|100 ?%|\d+ ?%|ans d.expérience|años de experiencia|clients satisfaits|clientes satisfechos|depuis (19|20)\d\d|desde (19|20)\d\d|certifi|récompens|premiad|★|⭐|24 ?h|!)", re.I)
@@ -47,19 +55,26 @@ def textes(fr, es, nom):
     """L'IA écrit en espagnol, se fait corriger tant qu'il reste une faute, puis traduit."""
     remarque = ""
     for essai in range(7):
-        t = penser(REGLES, f"Escribe en español de España los textos de la web de un negocio imaginario. Oficio: {es}. Nombre: {nom}. Ciudad: Jerez de la Frontera. Los precios son enteros en euros y creíbles para este oficio.{remarque}", SCHEMA)
+        t = penser(REGLES, f"Escribe en español de España los textos de la web de un negocio imaginario. Oficio: {es}. Nombre: {nom}. {"Vende productos: los cinco servicios son cinco productos o encargos concretos. " if es in {m[1] for m in METIERS if m[0] in COMMANDES} else ""}Ciudad: Jerez de la Frontera. Los precios son enteros en euros y creíbles para este oficio.{remarque}", SCHEMA)
         fautes = controle(t)
         if not fautes: break
         remarque = " Tu texto anterior tenía estas faltas, corrígelas: " + "; ".join(fautes); print("  à corriger :", "; ".join(fautes))
     else: raise SystemExit("REFUSÉ : les textes ne passent pas le contrôle")
-    for essai in range(6):
-        f = penser("Tu traduis de l'espagnol vers un français simple et naturel, avec les accents. Vouvoie toujours (vous, votre), jamais « tu ». Garde le sens exact, les mêmes services dans le même ordre et les mêmes prix. N'ajoute rien.", json.dumps(t, ensure_ascii=False), SCHEMA)
-        if not controle(f) and not re.search(r"\b(tu|ton|ta|tes|toi)\b", json.dumps(f, ensure_ascii=False), re.I) and [s["euros"] for s in f["services"]] == [s["euros"] for s in t["services"]]: break
-    else: raise SystemExit("REFUSÉ : la traduction ne passe pas le contrôle")
+    f = traduire(t, "Tu traduis de l'espagnol vers un français simple et naturel, avec les accents. Vouvoie toujours (vous, votre), jamais « tu ». Garde le sens exact, les mêmes services dans le même ordre et les mêmes prix. N'ajoute rien.", "fr")
+    return t, f, traduire(t, "You translate from Spanish into simple, natural British English. Keep the exact meaning, the same services in the same order and the same prices. Add nothing.", "en")
+
+
+def traduire(t, consigne, g):
+    """Les prix viennent toujours du texte espagnol. Une faute est dite à l'IA, qui la corrige ; avant, elle recommençait sans savoir."""
+    remarque = ""
     for essai in range(7):
-        a = penser("You translate from Spanish into simple, natural British English. Keep the exact meaning, the same services in the same order and the same prices. Add nothing.", json.dumps(t, ensure_ascii=False), SCHEMA)
-        if not controle(a) and [s["euros"] for s in a["services"]] == [s["euros"] for s in t["services"]]: return t, f, a
-    raise SystemExit("REFUSÉ : la traduction anglaise ne passe pas le contrôle")
+        f = penser(consigne, json.dumps(t, ensure_ascii=False) + remarque, SCHEMA)
+        for a, b in zip(f["services"], t["services"]): a["euros"] = b["euros"]
+        fautes = controle(f); tu = re.search(r"\b(tu|ton|ta|tes|toi)\b", json.dumps([f[k] for k in f], ensure_ascii=False), re.I) if g == "fr" else None
+        if tu: fautes.append(f"tutoiement « {tu[0]} » : écris vous, votre, vos")
+        if not fautes: return f
+        remarque = "\n\nTa traduction précédente avait ces fautes, corrige-les en gardant le sens : " + "; ".join(fautes); print("  à corriger", g, ":", "; ".join(fautes))
+    raise SystemExit("REFUSÉ : la traduction ne passe pas le contrôle (" + g + ")")
 
 
 # Une phrase coupée au milieu se voit tout de suite : aucun texte ne finit par un petit mot, une virgule ou rien
@@ -143,6 +158,25 @@ def photo(recherche, metier, deja):
     m = max(bonnes, key=lambda x: x[0]); deja.add(m[1]); return m
 
 
+def phototheque(metier):
+    """Les photos libres du projet pour ce métier : jusqu'à cinq, l'IA met la plus parlante en grand."""
+    R = ICI.parents[1]; cle = STOCK.get(metier); m = next((x for x in json.loads((R / "data/modeles.json").read_text("utf8"))["metiers"] if x["cle"] == cle), None) if cle else None
+    if not m: return []
+    P, L, vus = json.loads((R / "data/modeles-photos.json").read_text("utf8")), [], set()
+    for i in m["idees"]:
+        f = i["photo"]["f"]; s = P.get(f, {})
+        if s.get("licence") not in ("CC0", "PDM", "Public domain") or not (R / f).is_file() or s.get("source") in vus: continue      # seulement de vraies photos, libres de droits
+        im = Image.open(R / f).convert("RGB")
+        if min(im.size) < 640 or im.width < 900: continue
+        vus.add(s.get("source")); L.append([0, f, im, [i["t"][g][1] for g in ("es", "fr", "en")], s.get("source")])
+    for x in L:
+        p = x[2].copy(); p.thumbnail((512, 512)); b = io.BytesIO(); p.save(b, "JPEG", quality=85)
+        try: a = penser("Tu choisis la grande photo d'un site professionnel. Tu es sévère.", [{"type": "image_url", "image_url": {"url": "data:image/jpeg;base64," + base64.b64encode(b.getvalue()).decode()}}, {"type": "text", "text": f"Métier : {metier}. sujet : comprend-on tout de suite ce métier (0 à 10) ? qualite : belle en très grand (0 à 10) ?"}], obj(sujet={"type": "integer", "minimum": 0, "maximum": 10}, qualite={"type": "integer", "minimum": 0, "maximum": 10}), 60); x[0] = 2 * a["sujet"] + a["qualite"]
+        except Exception as z: print("  avis impossible", type(z).__name__)
+        print("  photothèque", x[1], x[2].size, x[0])
+    return sorted(L, key=lambda x: -x[0])[:5]
+
+
 def presenter(so, cle, nom, metier):
     """Ouvre le site comme un visiteur, le contrôle, puis fait l'image de présentation pour les réseaux."""
     from playwright.sync_api import sync_playwright
@@ -185,20 +219,24 @@ if __name__ == "__main__":
             faits = [x["commerce"] for x in json.load(urllib.request.urlopen(rq, timeout=30))]
         except Exception as x: faits = []; print("mémoire illisible :", x)
         neufs = [m for i in range(len(METIERS)) for m in [METIERS[(jour + 7 * i) % len(METIERS)]] if m[0] not in faits] if len(METIERS) % 7 else [m for m in METIERS if m[0] not in faits]
-        choisis = (neufs + sorted((m for m in METIERS if m[0] in faits), key=lambda m: -faits.index(m[0])))[:4]; print("déjà faits :", faits)
+        choisis = (neufs + sorted((m for m in METIERS if m[0] in faits), key=lambda m: -faits.index(m[0]))); print("déjà faits :", faits)
+    if len(sys.argv) <= 2 or not sys.argv[2]: choisis = sorted(choisis, key=lambda m: (m[0] in faits, m[0] not in STOCK))[:4]      # d'abord les nouveaux métiers qui ont déjà leurs photos
     for n, (fr, es, nom, q1, q2, palette, lettres, mise) in enumerate(choisis):      # un métier sans bonne photo ou sans bon texte : on passe au suivant
         print("Métier :", fr)
-        try: deja = set(); u = photo(q1, fr, deja); v = photo(q2, fr, deja); t, f, a = textes(fr, es, nom); break
+        try:
+            t, f, a = textes(fr, es, nom); S = phototheque(fr)
+            if len(S) < 2: deja = set(); u = photo(q1, fr, deja); v = photo(q2, fr, deja); S = [[0, "", u[2], [es, u[3], EN[fr]], u[4]], [0, "", v[2], [es, v[3], EN[fr]], v[4]]]
+            break
         except SystemExit as x:
             print(x)
             if n == len(choisis) - 1: raise
-    u[2].save(src / "une.jpg", quality=92); v[2].save(src / "detail.jpg", quality=92)
+    for k, x in enumerate(S): x[2].save(src / f"p{k}.jpg", quality=93)
     def lang(x, g, metier, alts, note):
         eur = lambda n: f"{n} €"
-        return dict(metier=metier, titre=x["titre"].rstrip("."), accroche=x["accroche"], alt_une=alts[0], alt_detail=alts[1], services=[[s["nom"], s["description"], eur(s["euros"])] for s in x["services"]], note_prix=note, maison=[x["maison_titre"].rstrip("."), x["maison_1"], x["maison_2"]], questions=[[q["question"], q["reponse"]] for q in x["questions"]], adresse=["Calle del Ejemplo, 8", "11400 Jerez de la Frontera"])
-    F = dict(modele="vitrine", exemple=True, nom=nom, langues=["es", "fr", "en"], palette=palette, lettres=lettres, mise=mise, tel="600 000 000", whatsapp="", fuseau="Europe/Madrid", horaires=HORAIRES, url=f"https://makcisscapital.com/sites/{cle}/", sources_photos=[u[4], v[4]], credit_photo={"es": "Fotos libres de derechos", "fr": "Photos libres de droits", "en": "Royalty-free photos"},
-             photos={"une": {"fichier": "une.jpg", "large": 1700}, "detail": {"fichier": "detail.jpg", "large": 1300}, "partage": {"fichier": "une.jpg", "large": 1200}},
-             textes={"es": lang(t, "es", es, (es, es), "Precios de ejemplo."), "fr": lang(f, "fr", fr, (u[3], v[3]), "Prix d’exemple."), "en": lang(a, "en", EN[fr], (EN[fr], EN[fr]), "Sample prices.")})
+        return dict(metier=metier, titre=x["titre"].rstrip("."), accroche=x["accroche"], alt_une=alts[0], alt_detail=alts[1], alt_galerie=alts[2:], services=[[s["nom"], s["description"], eur(s["euros"])] for s in x["services"]], note_prix=note, maison=[x["maison_titre"].rstrip("."), x["maison_1"], x["maison_2"]], questions=[[q["question"], q["reponse"]] for q in x["questions"]], adresse=["Calle del Ejemplo, 8", "11400 Jerez de la Frontera"])
+    F = dict(modele="vitrine", action="commande" if fr in COMMANDES else "rendez-vous", exemple=True, nom=nom, langues=["es", "fr", "en"], palette=palette, lettres=lettres, mise=mise, tel="600 000 000", whatsapp="", fuseau="Europe/Madrid", horaires=HORAIRES, url=f"https://makcisscapital.com/sites/{cle}/", sources_photos=[x[4] for x in S], galerie=len(S) - 2 if len(S) >= 5 else 0, credit_photo={"es": "Fotos libres de derechos", "fr": "Photos libres de droits", "en": "Royalty-free photos"},
+             photos={"une": {"fichier": "p0.jpg", "large": 1700}, "detail": {"fichier": "p1.jpg", "large": 1300}, "partage": {"fichier": "p0.jpg", "large": 1200}, **({"g" + "abc"[k - 2]: {"fichier": f"p{k}.jpg", "large": 900} for k in range(2, len(S))} if len(S) >= 5 else {})},
+             textes={"es": lang(t, "es", es, [x[3][0] for x in S], "Precios de ejemplo."), "fr": lang(f, "fr", fr, [x[3][1] for x in S], "Prix d’exemple."), "en": lang(a, "en", EN[fr], [x[3][2] for x in S], "Sample prices.")})
     (src / "fiche-site.json").write_text(json.dumps(F, ensure_ascii=False, indent=1), "utf8")
     subprocess.run([sys.executable, str(ICI / "fabriquer_site.py"), str(src / "fiche-site.json"), str(so / "site")], check=True); presenter(so, cle, nom, fr)
     (so / "fiche.json").write_text(json.dumps(fiche(cle, f"Site pour {fr} : {nom}", fr, "Créé seul par l’Agent Créateur de sites. Textes écrits par l’IA, photos libres de droits. Commerce imaginaire. Regardez les mots et la photo avant de publier."), ensure_ascii=False, indent=1), "utf8"); print("PRÊT À VALIDER")
