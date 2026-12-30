@@ -2,3 +2,4 @@ boulangerie-01
 epicerie-01
 menuiserie-01
 boulangerie-02
+menuiserie-02
