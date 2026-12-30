@@ -1,11 +1,11 @@
 """Photographie les sites d'exemple pour le marché, dans les trois langues, et montre ce que chaque niveau contient :
   Simple  : la page d'accueil sur un téléphone          -> modeles/<idee>-s-<langue>.webp
-  Pro     : l'accueil et la réservation, deux téléphones -> modeles/<idee>-s2-<langue>.webp
+  Pro     : huit présentations différentes (st.m), choisies par l'Agent Styliste -> modeles/<idee>-s2-<langue>.webp
   Pro Max : l'ordinateur, la galerie et la carte cadeau  -> modeles/<idee>-s3-<langue>.webp
 Une idée n'est vendue que sous une seule forme (voir forme()) : pas de doublon. Usage : vignettes.py [idee …]   (serveur local sur $PORT, 8098)"""
 import io, json, os, sys
 from pathlib import Path
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFilter
 from playwright.sync_api import sync_playwright
 R = Path(__file__).resolve().parents[2]; U = f"http://localhost:{os.environ.get('PORT', 8098)}/modele-site.html"
 D = json.loads((R / "data/modeles.json").read_text("utf8")); veut = sys.argv[1:]; n = 0
@@ -33,6 +33,29 @@ def haut_de(g, mots):
     return g.evaluate("L=>{for(const s of L){const e=document.querySelector(s);if(e)return Math.max(0,e.getBoundingClientRect().top+scrollY-16)}return null}", mots)
 
 
+def pencher(im, angle):
+    """Un écran penché, avec ses coins ronds et son ombre."""
+    S = 2; w, h = im.size; m = Image.new("L", (w * S, h * S), 0); ImageDraw.Draw(m).rounded_rectangle((0, 0, w * S - 1, h * S - 1), 30 * S, fill=255); o = im.convert("RGBA"); o.putalpha(m.resize((w, h), Image.LANCZOS)); return o.rotate(angle, Image.BICUBIC, expand=True)
+
+
+def coller(fond, o, x, y, ombre=70):
+    a = o.getchannel("A"); z = Image.new("L", (o.width + 60, o.height + 60), 0); z.paste(a.point(lambda v: v * ombre // 255), (30, 30)); z = z.filter(ImageFilter.GaussianBlur(14)); fond.paste(Image.new("RGB", z.size, "#000000"), (x - 30, y - 14), z); fond.paste(o.convert("RGB"), (x, y), a)
+
+
+def presenter(k, i, t, o, tel, ordi):
+    """Huit présentations. tel(sélecteurs) et ordi(sélecteurs) photographient la partie voulue du vrai site."""
+    T = i["teintes"]; W, H = 786, 982; c = Image.new("RGB", (W, H), T[("t", "a", "n", "t", "c", "a", "n", "t")[k]]); l = lambda im, w: im.resize((w, round(im.height * w / im.width)), Image.LANCZOS)
+    if k == 0: poser(c, tel(None), 34, 70, 372); poser(c, tel(["#services"]), 440, 190, 300)
+    elif k == 1: poser(c, ordi(None), 26, 120, 720, 14); poser(c, tel(["#services"]), 470, 470, 256)
+    elif k == 2: [coller(c, pencher(l(x, 330), a), px, py) for x, a, px, py in ((tel(["#services"]), 9, -60, 150), (tel(["#reserver", "#infos"]), -9, 440, 150), (tel(None), 0, 228, 90))]
+    elif k == 3: coller(c, pencher(l(ordi(None), 1060), -11), -70, -40); coller(c, pencher(l(ordi(["#services"]), 1060), -11), -190, 560)
+    elif k == 4: poser(c, tel(None), 150, 60, 480, 40)
+    elif k == 5: [c.paste(l(x, W - 72), (36, y)) for x, y in ((ordi(None), 36), (ordi(["#services"]), 36 + 414 + 14), (ordi([".mot", "#reserver"]), 36 + 2 * 428))]
+    elif k == 6: poser(c, ordi(None), 60, 90, 1060, 18); poser(c, tel(None), 50, 420, 268)
+    else: coller(c, pencher(l(tel(None), 400), -6), 20, 40); coller(c, pencher(l(tel([".mot", "#services"]), 400), -6), 60, 850); coller(c, pencher(l(tel(["#services"]), 400), -6), 440, -110); coller(c, pencher(l(tel(["#reserver", "#infos"]), 400), -6), 480, 700)
+    return c
+
+
 CACHE = "document.addEventListener('DOMContentLoaded',()=>{const s=document.createElement('style');s.textContent='.mk{display:none!important}*{scroll-behavior:auto!important}';document.head.append(s)})"
 with sync_playwright() as p:
     b = p.chromium.launch(); g = b.new_page(viewport={"width": 393, "height": 491}, device_scale_factor=1.2); t = b.new_page(viewport={"width": 393, "height": 780}, device_scale_factor=1.5); o = b.new_page(viewport={"width": 1240, "height": 720}, device_scale_factor=1)
@@ -45,7 +68,12 @@ with sync_playwright() as p:
             N = [R / f"modeles/{i['cle']}-{s}-{l}.webp" for s in ("s", "s2", "s3")]
             if not veut and all(f.exists() for f in N): continue
             ouvrir(g, i, l, "simple"); photo(g).save(N[0], quality=66, method=6); fond = i["teintes"]["t"]
-            ouvrir(t, i, l, "pro"); a, r = photo(t, 0), photo(t, haut_de(t, ["#reserver", ".pas", "section.res", "form"]) or 900); c = Image.new("RGB", (786, 982), fond); poser(c, a, 34, 70, 372); poser(c, r, 440, 190, 300); c.save(N[1], quality=74, method=6)
-            ouvrir(o, i, l, "max"); e = photo(o, 0); ouvrir(t, i, l, "max"); ga = photo(t, haut_de(t, [".gal"]) or 1500); bo = photo(t, haut_de(t, ["section.cadeau"]) or 2300)
-            c = Image.new("RGB", (786, 982), fond); poser(c, e, 26, 46, 720, 14); poser(c, ga, 120, 420, 236, 22); poser(c, bo, 418, 470, 236, 22); c.save(N[2], quality=74, method=6); n += 1
+            ouvrir(t, i, l, "pro"); ouvrir(o, i, l, "pro"); prendre = lambda q: (lambda L: photo(q, 0 if L is None else (haut_de(q, L) or 900)))
+            presenter((i.get("st") or {}).get("m", 0), i, t, o, prendre(t), prendre(o)).save(N[1], quality=76, method=6)
+            ouvrir(o, i, l, "max"); e = photo(o, 0); ouvrir(t, i, l, "max"); t.evaluate("MK_ALLER('service')"); t.wait_for_timeout(150); t.evaluate("Promise.all([...document.images].map(i=>i.decode().catch(()=>0)))"); ga = photo(t, 0); t.evaluate("MK_ALLER('offrir')"); bo = photo(t, 0)
+            z = (i.get("st") or {}).get("m", 0) % 3; c = Image.new("RGB", (786, 982), i["teintes"][("t", "n", "a")[z]])
+            if z == 0: poser(c, e, 26, 46, 720, 14); poser(c, ga, 120, 420, 236, 22); poser(c, bo, 418, 470, 236, 22)
+            elif z == 1: poser(c, ga, 60, 40, 250, 22); poser(c, bo, 440, 90, 250, 22); poser(c, e, 26, 500, 720, 14)
+            else: coller(c, pencher(ga.resize((330, round(ga.height * 330 / ga.width))), 7), -40, 380); coller(c, pencher(bo.resize((330, round(bo.height * 330 / bo.width))), -7), 440, 400); poser(c, e, 26, 40, 720, 14)
+            fait = c; c.save(N[2], quality=74, method=6); n += 1
 print(n, "site(s) photographiés")

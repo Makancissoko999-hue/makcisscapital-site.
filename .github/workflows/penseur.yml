@@ -48,7 +48,7 @@ jobs:
         env: {PYTHONUNBUFFERED: "1", MINUTES: "${{ inputs.minutes || '200' }}"}
         run: |
           python scripts/modeles/penseur.py "$MINUTES" || { tail -20 /tmp/ia.log; exit 1; }
-          F=$(cat "$RUNNER_TEMP/faites.txt"); if [ -n "$F" ]; then python -m http.server 8098 > /dev/null 2>&1 & sleep 1; python scripts/modeles/vignettes.py $F || true; fi
+          F=$(cat "$RUNNER_TEMP/faites.txt"); if [ -n "$F" ]; then python -m http.server 8098 > /dev/null 2>&1 & sleep 1; python scripts/modeles/styliste.py || true; V=$(echo $F $(cat "$RUNNER_TEMP/stylees.txt") | tr ' ' '\n' | sort -u); python scripts/modeles/vignettes.py $V || true; fi
       - name: Ranger
         run: |
           git config user.name "Agent Penseur"; git config user.email "agents@makcisscapital.com"

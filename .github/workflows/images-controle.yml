@@ -55,7 +55,7 @@ jobs:
         if: github.ref == 'refs/heads/main'
         run: |
           pkill llama-server || true; python3 scripts/modeles/images/controleur.py ranger; F=$(cat "$RUNNER_TEMP/rangees.txt"); [ -n "$F" ] || exit 0
-          pip install -q playwright; python3 -m playwright install --with-deps chromium > /dev/null; python3 -m http.server 8098 > /dev/null 2>&1 & sleep 1; python3 scripts/modeles/vignettes.py $F
+          pip install -q playwright; python3 -m playwright install --with-deps chromium > /dev/null; python3 -m http.server 8098 > /dev/null 2>&1 & sleep 1; python3 scripts/modeles/styliste.py; V=$(echo $F $(cat "$RUNNER_TEMP/stylees.txt") | tr ' ' '\n' | sort -u); python3 scripts/modeles/vignettes.py $V
           python3 scripts/modeles/social.py $F
           git config user.name "Agent Contrôleur"; git config user.email "agents@makcisscapital.com"
           git add data/modeles.json data/modeles-photos.json data/social.json modeles; git diff --cached --quiet && exit 0; git commit -qm "Créations : $(echo $F | wc -w) image(s) moderne(s)"
