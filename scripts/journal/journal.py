@@ -7,7 +7,7 @@ Chaque journal reste 24 heures à l'antenne, comme une story. Ensuite il quitte 
   python journal.py [matin|midi|soir] [fr,es,en]      sans rien : l'édition qui manque à cette heure
 Variables : VOIX_DIR, MUSIQUES (dossier), ESSAI=1 (écrit dans /tmp/journal et ne touche pas au site)
 """
-import json, os, re, shutil, subprocess, sys, tempfile, urllib.request
+import json, os, shutil, subprocess, sys, tempfile, urllib.request
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -84,7 +84,7 @@ def ecrire(ed, g, quand, r):
         S.append(dict(genre="change", titre=T("Un euro, aujourd’hui", "Un euro, hoy", "One euro, today"), lignes=[[T("Dollar américain", "Dólar estadounidense", "US dollar"), f3 + " $"], [T("Franc CFA", "Franco CFA", "CFA franc"), f"{x} F"]], camera=(-25, 25, 680, 1400), source=T("Source : Banque centrale européenne, ", "Fuente: Banco Central Europeo, ", "Source: European Central Bank, ") + "/".join(reversed(r["bce"].split("-"))), dit=T(f"Côté change, un euro vaut {int(u)} dollar {round(u % 1 * 100):02d}, et {x} francs CFA.", f"En el cambio, un euro vale {int(u)} dólar con {round(u % 1 * 100):02d}, y {x} francos CFA.", f"On exchange rates, one euro is worth {int(u)} dollar {round(u % 1 * 100):02d}, and {x} CFA francs.")))
     S.append(dict(genre="conseil", label=T("Notre conseil", "Nuestro consejo", "Our advice"), titre=c_prix[0], camera=(20, 20, 760, 1430), dit=c_prix[1]))
     apres = {"matin": T("à midi", "al mediodía", "at midday"), "midi": T("ce soir", "esta noche", "this evening"), "soir": T("demain matin", "mañana por la mañana", "tomorrow morning")}[ed]
-    S.append(dict(genre="fin", titre=T(f"La suite {apres}", f"Volvemos {apres}", f"More {apres}"), sous=T("Ce journal disparaît dans 24 heures", "Estas noticias desaparecen en 24 horas", "This news disappears in 24 hours"), notes=[T("Voix créée par IA", "Voz creada con IA", "AI-generated voice"), T("Musique : ", "Música: ", "Music: ") + r["credit"]], camera=(60, 30, 560, 1330), dit=T(f"Retrouvez tout sur makciss capital point com. La suite {apres}.", f"Todo está en makciss capital punto com. Volvemos {apres}.", f"Find it all on makciss capital dot com. More {apres}.")))
+    S.append(dict(genre="fin", titre=T(f"La suite {apres}", f"Volvemos {apres}", f"More {apres}"), sous=T("Ce journal disparaît dans 24 heures", "Estas noticias desaparecen en 24 horas", "This news disappears in 24 hours"), notes=[T("Voix créée par IA (Kyutai)", "Voz creada con IA (Kyutai)", "AI-generated voice (Kyutai)"), T("Musique : ", "Música: ", "Music: ") + r["credit"]], camera=(60, 30, 560, 1330), dit=T(f"Retrouvez tout sur makciss capital point com. La suite {apres}.", f"Todo está en makciss capital punto com. Volvemos {apres}.", f"Find it all on makciss capital dot com. More {apres}.")))
     return dict(titre=f"{titre}, {jour}", edition=maj(nom_ed) + ("" if g != "en" else " edition") if g == "en" else T("Édition ", "Edición ", "") + nom_ed, scenes=S)
 
 
@@ -124,7 +124,7 @@ def fabriquer(ed, g, quand, r, dossier, nom):
     import fabriquer as A
     e = ecrire(ed, g, quand, r); S = e["scenes"]; dos = Path(tempfile.mkdtemp())
     try:
-        sons = A.voix([s["dit"] for s in S], g, "M1" if ed == "midi" else None); t = .25; D = []
+        sons = A.voix([s["dit"] for s in S], g); t = .25; D = []
         for s, a in zip(S, sons):
             n = len(a) / A.SR; s["t0"] = round(max(0, t - .25), 3); D.append((t, t + n)); t += max(n + .5, 2.6); s["t1"] = round(t - .25, 3)
         S[0]["t0"] = 0; duree = round(t + .9, 2); S[-1]["t1"] = duree; A.bande(sons, D, duree, dos)

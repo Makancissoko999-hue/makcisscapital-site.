@@ -47,10 +47,11 @@ def parler(texte, langue):
     return re.sub(r"(?<=\w)\.(?=[a-z]{2,6}\b)", {"fr": " point ", "es": " punto ", "en": " dot "}[langue], texte)
 
 
-# La présentatrice de MAKCISS TV : la même voix dans les trois langues (Supertonic 3, licence OpenRAIL-M, usage commercial permis).
-# Choisie le 30/12/2026 parmi 37 essais : la plus claire, la plus vivante, et la mieux comprise à la réécoute par une machine.
-PRESENTATRICE = os.environ.get("VOIX_NOM", "F3")
-_moteur = None
+# Le présentateur de MAKCISS TV : une voix d'homme, la même dans les trois langues, tirée d'une vraie voix donnée librement (CC0).
+# Moteur : Pocket TTS de Kyutai (code MIT, modèles CC BY 4.0), calculé ici : ni abonnement ni clé. Choix du fondateur (30/12/2026) : une voix d'homme, humaine.
+PRESENTATEUR = os.environ.get("VOIX_NOM") or "stuart_bell"
+MODELES = {"fr": "french_24l", "es": "spanish_24l", "en": "english"}
+_moteurs = {}
 
 
 def en_lettres(texte, langue):
@@ -62,22 +63,39 @@ def en_lettres(texte, langue):
     return re.sub(r"\d+", lambda m: dit(m[0]), texte)
 
 
-def voix(phrases, langue, nom=None):
-    global _moteur; r = []
-    try:
-        if _moteur is None:
-            from supertonic import TTS
-            _moteur = TTS(auto_download=True)
-        style = _moteur.get_voice_style(voice_name=nom or PRESENTATRICE)
-        dire = lambda p: (np.asarray(_moteur.synthesize(en_lettres(parler(p, langue), langue), voice_style=style, lang=langue, total_steps=16, speed=1.08)[0]).squeeze(), getattr(_moteur, "sample_rate", 44100))
-    except Exception as e:                                             # la nouvelle voix ne répond pas : l'ancienne prend la suite, rien ne s'arrête
-        print("voix de secours (Kokoro) :", repr(e)[:160])
-        from kokoro_onnx import Kokoro
-        d = Path(os.environ.get("VOIX_DIR", "voix-modele")); modele = Kokoro(str(d / "kokoro-v1.0.int8.onnx"), str(d / "voices-v1.0.bin"))
-        dire = lambda p: modele.create(parler(p, langue), voice=VOIX[langue][0], speed=.96, lang=VOIX[langue][1])
-    for p in phrases:
-        a, sr = dire(p); n = np.flatnonzero(abs(a) > .012); a = a[max(0, n[0] - 200):n[-1] + 1200]; a = np.interp(np.arange(0, len(a), sr / SR), np.arange(len(a)), a); r.append(a / abs(a).max())
-    return r
+def _pocket(langue):
+    from pocket_tts import TTSModel
+    if langue not in _moteurs:
+        m = TTSModel.load_model(MODELES[langue]); _moteurs[langue] = (m, m.get_state_for_audio_prompt(PRESENTATEUR))
+    m, etat = _moteurs[langue]; return lambda p: (np.asarray(m.generate_audio(etat, en_lettres(parler(p, langue), langue)).numpy()).squeeze(), m.sample_rate)
+
+
+def _supertonic(langue):
+    from supertonic import TTS
+    m = _moteurs.setdefault("supertonic", None) or TTS(auto_download=True); _moteurs["supertonic"] = m; style = m.get_voice_style(voice_name="M1")
+    return lambda p: (np.asarray(m.synthesize(en_lettres(parler(p, langue), langue), voice_style=style, lang=langue, total_steps=16, speed=1.08)[0]).squeeze(), getattr(m, "sample_rate", 44100))
+
+
+def _kokoro(langue):
+    from kokoro_onnx import Kokoro
+    d = Path(os.environ.get("VOIX_DIR", "voix-modele")); m = Kokoro(str(d / "kokoro-v1.0.int8.onnx"), str(d / "voices-v1.0.bin"))
+    return lambda p: m.create(parler(p, langue), voice=VOIX[langue][0], speed=.96, lang=VOIX[langue][1])
+
+
+def voix(phrases, langue):
+    """Une vidéo garde la même voix du début à la fin. Si un moteur ne répond pas, le suivant refait toutes les phrases : rien ne s'arrête."""
+    for moteur in (_pocket, _supertonic, _kokoro):
+        try:
+            dire = moteur(langue); r = []
+            for p in phrases:
+                a, sr = dire(p); mots = len(p.split()); s = len(a) / sr
+                if not .12 * mots < s < 1.1 * mots + 2.5: a, sr = dire(p); s = len(a) / sr                      # phrase coupée ou qui traîne : dite une deuxième fois
+                assert .12 * mots < s < 1.1 * mots + 2.5, f"phrase mal dite ({s:.1f} s pour {mots} mots)"
+                n = np.flatnonzero(abs(a) > .012 * abs(a).max() / .5); a = a[max(0, n[0] - 200):n[-1] + 1200]; a = np.interp(np.arange(0, len(a), sr / SR), np.arange(len(a)), a); r.append(a / abs(a).max())
+            return r
+        except Exception as e:
+            print("moteur de voix suivant :", moteur.__name__, repr(e)[:200]); derniere = e
+    raise derniere
 
 
 def temps(sons):
