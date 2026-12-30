@@ -5,3 +5,4 @@ restaurant-01
 beaute-02
 coiffure-02
 jardin-02
+beaute-03
