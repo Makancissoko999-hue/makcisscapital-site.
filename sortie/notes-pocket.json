@@ -1,0 +1,86 @@
+{
+ "en-pocket-bill_boerst": [
+  0.932,
+  0.742
+ ],
+ "en-pocket-charles": [
+  0.966,
+  0.811
+ ],
+ "en-pocket-javert": [
+  0.966,
+  0.779
+ ],
+ "en-pocket-marius": [
+  0.966,
+  0.8
+ ],
+ "en-pocket-michael": [
+  0.966,
+  0.82
+ ],
+ "en-pocket-peter_yearsley": [
+  0.966,
+  0.771
+ ],
+ "en-pocket-stuart_bell": [
+  0.966,
+  0.837
+ ],
+ "es-pocket-bill_boerst": [
+  0.945,
+  0.848
+ ],
+ "es-pocket-charles": [
+  0.945,
+  0.8
+ ],
+ "es-pocket-javert": [
+  0.945,
+  0.818
+ ],
+ "es-pocket-marius": [
+  0.945,
+  0.845
+ ],
+ "es-pocket-michael": [
+  0.945,
+  0.855
+ ],
+ "es-pocket-peter_yearsley": [
+  0.945,
+  0.862
+ ],
+ "es-pocket-stuart_bell": [
+  0.945,
+  0.871
+ ],
+ "fr-pocket-bill_boerst": [
+  0.957,
+  0.86
+ ],
+ "fr-pocket-charles": [
+  1.0,
+  0.777
+ ],
+ "fr-pocket-javert": [
+  1.0,
+  0.764
+ ],
+ "fr-pocket-marius": [
+  0.966,
+  0.827
+ ],
+ "fr-pocket-michael": [
+  1.0,
+  0.821
+ ],
+ "fr-pocket-peter_yearsley": [
+  0.966,
+  0.831
+ ],
+ "fr-pocket-stuart_bell": [
+  1.0,
+  0.781
+ ]
+}
