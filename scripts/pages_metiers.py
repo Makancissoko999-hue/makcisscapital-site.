@@ -18,10 +18,13 @@ RACINE = Path(__file__).resolve().parent.parent
 DOSSIER = RACINE / "metiers"
 LANGUES = ("fr", "es", "en")
 PRIX = {k: int(re.search(r"site: \{[^}]*\b" + k + r": (\d+)", (RACINE / "assets/creations.js").read_text(encoding="utf-8"))[1]) for k in ("simple", "pro", "max")}
+NOMS, FERMES = {}, []  # les noms choisis par le fondateur, et ce qu'il a retiré de la vente
 try:  # le prix fixé par le fondateur dans l'application passe avant ; sans réseau, celui du code
     _r = urllib.request.Request("https://enwpmycfpbuavyvihiov.supabase.co/rest/v1/rpc/idees_lecons", data=b"{}", headers={"apikey": "sb_publishable_SpeotWapYAw7NnPf1fwngw_2QrM_8Ei", "Content-Type": "application/json", "User-Agent": "MAKCISS-pages-metiers"})
     with urllib.request.urlopen(_r, timeout=8) as _f:
-        PRIX.update({k: int(v) for k, v in (json.load(_f).get("prix") or {}).get("site", {}).items() if k in PRIX})
+        _d = json.load(_f)
+    PRIX.update({k: int(v) for k, v in (_d.get("prix") or {}).get("site", {}).items() if k in PRIX})
+    NOMS, FERMES = (_d.get("noms") or {}).get("site", {}), (_d.get("fermes") or {}).get("site", [])
 except Exception as _x:
     print("Prix du code, base non lue :", type(_x).__name__)
 
@@ -135,6 +138,10 @@ def euros(n, l):
     return f"€{n}" if l == "en" else f"{n} €"
 
 
+def offres(l):  # les trois niveaux, avec le nom choisi par le fondateur, sans ceux qu'il a retirés de la vente
+    return [(k, e((NOMS.get(k) or {}).get(l) or (NOMS.get(k) or {}).get("fr") or a), b) for k, (a, b) in zip(PRIX, T[l]["niv"]) if k not in FERMES or len(FERMES) >= len(PRIX)]
+
+
 def forme(cle):  # le même calcul que forme() dans assets/creations.js : seules ces idées sont vendues en site
     k = cle.rfind("-")
     return ("affiche", "video", "site")[(int(cle[k + 1:]) + sum(map(ord, cle[:k]))) % 3]
@@ -175,7 +182,7 @@ def une_page(m, M, l):
     deux = {"fr": "Deux", "es": "Dos", "en": "Two"}[l]
     exemples = t["exemples"] if len(sites) == 3 else re.sub(r"^\w+", deux, t["exemples"])
     cartes = "".join(f'<li><a href="{voir(i)}"><img src="modeles/{i["cle"]}-s2-{l}.webp" alt="{e(i["t"][l][0])}" loading="lazy" width="786" height="982"><strong>{e(i["t"][l][0])}</strong><span>{t["ex"]}</span></a></li>' for i in sites)
-    niveaux = "".join(f'<li><h3>{a}</h3><p class="pgm-prix">{euros(PRIX[k], l)}</p><p>{b}</p><a class="bouton{" bouton-plein" if k == "pro" else " bouton-ligne-sombre"}" href="{ouvrir(phare, k)}">{t["essai"]}</a></li>' for k, (a, b) in zip(PRIX, t["niv"]))
+    niveaux = "".join(f'<li><h3>{a}</h3><p class="pgm-prix">{euros(PRIX[k], l)}</p><p>{b}</p><a class="bouton{" bouton-plein" if k == "pro" else " bouton-ligne-sombre"}" href="{ouvrir(phare, k)}">{t["essai"]}</a></li>' for k, a, b in offres(l))
     corps = f"""<div class="pgm" data-pas-traduire translate="no">
 <section class="tete-page pgm-tete"><div class="contenu pgm-deux"><div><h1>{e(t["h1"].format(n=nom))}</h1><p>{e(pourquoi)}</p>
   <p class="pgm-boutons"><a class="bouton bouton-plein" href="{ouvrir(phare)}">{t["essai"]}</a><a class="bouton bouton-ligne" href="{voir(phare)}">{t["voir"]}</a></p><p class="pgm-sous">{t["sous"]}</p></div>
@@ -188,10 +195,10 @@ def une_page(m, M, l):
 <section class="section section-claire"><div class="contenu"><h2>{t["autres"]}</h2>{liens_metiers(M, l, m["cle"])}</div></section>
 </div>"""
     f = adresse(m["cle"], l)
-    donnees = [{"@context": "https://schema.org", "@type": "Service", "name": majuscule(t["titre"].format(n=nom).split(":")[0].strip()), "description": t["desc"].format(n=nom, p=PRIX["simple"]), "url": f"{site.SITE}/{f}", "inLanguage": l, "provider": {"@type": "Organization", "name": "MAKCISS CAPITAL", "url": site.SITE},
-                "offers": [{"@type": "Offer", "name": a, "price": PRIX[k], "priceCurrency": "EUR"} for k, (a, _) in zip(PRIX, t["niv"])]},
+    donnees = [{"@context": "https://schema.org", "@type": "Service", "name": majuscule(t["titre"].format(n=nom).split(":")[0].strip()), "description": t["desc"].format(n=nom, p=min(PRIX[k] for k, _, _ in offres(l))), "url": f"{site.SITE}/{f}", "inLanguage": l, "provider": {"@type": "Organization", "name": "MAKCISS CAPITAL", "url": site.SITE},
+                "offers": [{"@type": "Offer", "name": a, "price": PRIX[k], "priceCurrency": "EUR"} for k, a, _ in offres(l)]},
                {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": a, "acceptedAnswer": {"@type": "Answer", "text": b}} for a, b in t["faq"]]}]
-    return finir(f, l, {x: adresse(m["cle"], x) for x in LANGUES}, majuscule(t["titre"].format(n=nom)), t["desc"].format(n=nom, p=PRIX["simple"]), corps, donnees, f'modeles/{phare["cle"]}-s2-{l}.webp')
+    return finir(f, l, {x: adresse(m["cle"], x) for x in LANGUES}, majuscule(t["titre"].format(n=nom)), t["desc"].format(n=nom, p=min(PRIX[k] for k, _, _ in offres(l))), corps, donnees, f'modeles/{phare["cle"]}-s2-{l}.webp')
 
 
 def main():
