@@ -36,7 +36,8 @@ def penser(systeme, contenu, schema, maxi=1800):
     return json.loads(t[t.index("{"):t.rindex("}") + 1])
 
 
-txt = lambda n: {"type": "string", "minLength": 3, "maxLength": n}; obj = lambda **p: {"type": "object", "properties": p, "required": list(p), "additionalProperties": False}
+# La limite de l'IA est plus large que celle du contrôle : trop serrée, elle coupait les phrases en plein mot (« Vous pouvezcho »)
+txt = lambda n: {"type": "string", "minLength": 3, "maxLength": n * 2}; obj = lambda **p: {"type": "object", "properties": p, "required": list(p), "additionalProperties": False}
 SERVICE = obj(nom=txt(34), description=txt(90), euros={"type": "integer", "minimum": 3, "maximum": 900}); QUESTION = obj(question=txt(70), reponse=txt(170))
 SCHEMA = obj(titre=txt(52), accroche=txt(120), services={"type": "array", "items": SERVICE, "minItems": 5, "maxItems": 5}, maison_titre=txt(46), maison_1=txt(210), maison_2=txt(170), questions={"type": "array", "items": QUESTION, "minItems": 3, "maxItems": 3})
 REGLES = (ICI / "METIER.md").read_text("utf8")
@@ -45,31 +46,52 @@ REGLES = (ICI / "METIER.md").read_text("utf8")
 def textes(fr, es, nom):
     """L'IA écrit en espagnol, se fait corriger tant qu'il reste une faute, puis traduit."""
     remarque = ""
-    for essai in range(4):
+    for essai in range(7):
         t = penser(REGLES, f"Escribe en español de España los textos de la web de un negocio imaginario. Oficio: {es}. Nombre: {nom}. Ciudad: Jerez de la Frontera. Los precios son enteros en euros y creíbles para este oficio.{remarque}", SCHEMA)
         fautes = controle(t)
         if not fautes: break
         remarque = " Tu texto anterior tenía estas faltas, corrígelas: " + "; ".join(fautes); print("  à corriger :", "; ".join(fautes))
     else: raise SystemExit("REFUSÉ : les textes ne passent pas le contrôle")
-    for essai in range(3):
+    for essai in range(6):
         f = penser("Tu traduis de l'espagnol vers un français simple et naturel, avec les accents. Vouvoie toujours (vous, votre), jamais « tu ». Garde le sens exact, les mêmes services dans le même ordre et les mêmes prix. N'ajoute rien.", json.dumps(t, ensure_ascii=False), SCHEMA)
         if not controle(f) and not re.search(r"\b(tu|ton|ta|tes|toi)\b", json.dumps(f, ensure_ascii=False), re.I) and [s["euros"] for s in f["services"]] == [s["euros"] for s in t["services"]]: break
     else: raise SystemExit("REFUSÉ : la traduction ne passe pas le contrôle")
-    for essai in range(4):
+    for essai in range(7):
         a = penser("You translate from Spanish into simple, natural British English. Keep the exact meaning, the same services in the same order and the same prices. Add nothing.", json.dumps(t, ensure_ascii=False), SCHEMA)
         if not controle(a) and [s["euros"] for s in a["services"]] == [s["euros"] for s in t["services"]]: return t, f, a
     raise SystemExit("REFUSÉ : la traduction anglaise ne passe pas le contrôle")
 
 
+# Une phrase coupée au milieu se voit tout de suite : aucun texte ne finit par un petit mot, une virgule ou rien
+fin = lambda x: re.search(r"(?:\b(?:el|la|los|las|un|una|y|o|de|del|al|a|en|con|sin|para|por|que|su|tu|le|les|une|et|ou|du|des|à|au|aux|avec|sans|pour|par|votre|vos|son|sa|ses|ce|cette)|[,;:¿(])\s*$", x.strip(), re.I)
+# Une dernière « phrase » d’un seul mot (« Matériel. ») est un reste de phrase coupée
+phrase_nue = lambda x: len(re.split(r"(?<=[.!?…])\s+", x.strip())[-1].split()) < 2
+
+
 def controle(t):
     plat = json.dumps(t, ensure_ascii=False); f = []
+    # Chaque texte du site est relu, pas seulement les titres : longueur, phrase finie, mot collé, réponse répétée
+    for i, s in enumerate(t["services"], 1):
+        if len(s["nom"]) > 34: f.append(f"nom du service {i} trop long : 34 lettres au plus")
+        if len(s["description"]) > 110: f.append(f"description du service {i} trop longue : 110 lettres au plus")
+        if s["description"].strip()[-1:] not in ".!?…" or fin(s["description"]) or phrase_nue(s["description"]): f.append(f"description du service {i} : écris des phrases entières, finies par un point")
+    for i, q in enumerate(t["questions"], 1):
+        if len(q["question"]) > 80 or len(q["reponse"]) > 200: f.append(f"question {i} trop longue")
+        if not q["question"].strip().endswith("?"): f.append(f"question {i} : il manque le point d’interrogation")
+        if q["reponse"].strip()[-1:] not in ".!?…" or fin(q["reponse"]): f.append(f"réponse {i} : écris une phrase entière, finie par un point")
+    for k, n in (("accroche", 140), ("maison_titre", 50), ("maison_1", 250), ("maison_2", 210)):
+        if len(t[k]) > n: f.append(f"« {k} » trop long : {n} lettres au plus")
+    nu = lambda x: re.sub(r"\W+", " ", x.lower()).strip()
+    if "?" in t["titre"]: f.append("le titre est une question : dis plutôt un geste ou une image de ce métier")
+    if any(nu(q["question"]) == nu(t["titre"]) for q in t["questions"]) or any(nu(q["reponse"]) == nu(t["accroche"]) for q in t["questions"]): f.append("le haut de la page est répété dans les questions")
+    if len({nu(s["description"]) for s in t["services"]}) < 5: f.append("descriptions répétées")
+    finales = [nu(x) for s in t["services"] for x in re.split(r"[.!?]", s["description"]) if nu(x)]
+    if finales and max(finales.count(x) for x in finales) >= 3: f.append("la même phrase revient dans trois services : dis ce que chacun a de différent")
     if (m := INTERDIT.search(plat)): f.append(f"mot interdit « {m[0]} »")
     if len({s["nom"].lower() for s in t["services"]}) < 5: f.append("services répétés")
     if len({s["euros"] for s in t["services"]}) < 3: f.append("prix tous pareils")
     if len(t["titre"].split()) < 3: f.append("titre trop court")
     if t["titre"].isupper(): f.append("titre en majuscules")
-    # Une phrase coupée au milieu se voit tout de suite : aucun texte ne finit par un petit mot, une virgule ou rien
-    fin = lambda x: re.search(r"(?:\b(?:el|la|los|las|un|una|y|o|de|del|al|a|en|con|sin|para|por|que|su|tu|le|les|une|et|ou|du|des|à|au|aux|avec|sans|pour|par|votre|vos|son|sa|ses|ce|cette)|[,;:¿(])\s*$", x.strip(), re.I)
     for k in ("titre", "accroche", "maison_titre", "maison_1", "maison_2"):
         if fin(t[k]): f.append(f"« {k} » est coupé : écris une phrase entière et plus courte")
     if len(t["titre"]) > 44: f.append("titre trop long : 44 lettres au plus")
