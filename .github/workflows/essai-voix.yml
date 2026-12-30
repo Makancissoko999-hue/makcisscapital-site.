@@ -1,10 +1,10 @@
 name: Essai de voix du journal
 on: {push: {branches: [claude/essai-voix]}}
-permissions: {contents: read}
+permissions: {contents: write}
 jobs:
   voix:
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 90
     strategy: {fail-fast: false, matrix: {moteur: [supertonic, chatterbox, kokoro]}}
     steps:
       - uses: actions/checkout@v4
@@ -21,6 +21,7 @@ jobs:
           pip install -q faster-whisper
           python scripts/journal/essai_voix.py ${{ matrix.moteur }}
           for f in sortie/*.wav; do ffmpeg -v error -y -i $f -af loudnorm=I=-16:TP=-1.5 -ar 44100 -b:a 128k ${f%.wav}.mp3; done; rm sortie/*.wav
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with: {name: "voix-${{ matrix.moteur }}", path: sortie, retention-days: 3}
+      - if: always()
+        run: |
+          rm -rf d; git init -q d; cp -r sortie d/; cd d; echo '{"git": {"deploymentEnabled": false}}' > vercel.json; git config user.name "Agents MAKCISS"; git config user.email "agents@makcisscapital.com"; git add -A; git commit -qm "Voix d'essai"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY.git" HEAD:refs/heads/claude/essai-voix-${{ matrix.moteur }}
