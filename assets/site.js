@@ -2,6 +2,13 @@
 try { var codeInv = new URLSearchParams(location.search).get('invite'); if (codeInv && /^[A-Za-z0-9]{5,12}$/.test(codeInv)) localStorage.setItem('mk-invite', codeInv.toUpperCase()); } catch (e) {}
 // Lien d'un créateur : gardé 30 jours sur ce téléphone, seulement pour ce produit
 var codeCreateur = null; try { var qc = new URLSearchParams(location.search), cc = qc.get('c'), pc = qc.get('id'); if (/^[0-9a-f]{10}$/.test(cc || '') && /^[0-9a-f-]{36}$/.test(pc || '')) { var mc = JSON.parse(localStorage.getItem('mk-createur') || '{}'); if (!mc[pc] || mc[pc].code !== cc) codeCreateur = cc; mc[pc] = {code: cc, le: Date.now()}; localStorage.setItem('mk-createur', JSON.stringify(mc)); } } catch (e) {}
+// Le chemin des visiteurs venus d'une publicité : des nombres par jour, jamais une personne. Rien n'est gardé sur son appareil : le réseau est lu dans l'adresse.
+window.MK_CANAL = (/[?&]s=(whatsapp|facebook|instagram|tiktok|telegram|google|pinterest|annonces)(&|$)/.exec(location.search) || [])[1] || '';
+window.MK_PAS = function (etape, idee) {
+  var v = etape + '/' + (idee || ''), D = window.MK_PAS, C = window.MAKCISS_CONFIG; D.vus = D.vus || {}; if (!window.MK_CANAL || !C || D.vus[v]) return; D.vus[v] = 1;
+  fetch(C.supabaseUrl + '/rest/v1/rpc/parcours_pas', {method: 'POST', keepalive: true, headers: {'Content-Type': 'application/json', apikey: C.supabaseAnonKey}, body: JSON.stringify({p_canal: window.MK_CANAL, p_etape: etape, p_idee: idee || ''})}).catch(function () {});
+};
+if (!/(^\/p\/|produit\.html)/.test(location.pathname)) window.MK_PAS('visite');
 (function () {
   // Menu mobile
   var bouton = document.querySelector('.menu-bouton');
@@ -1032,7 +1039,7 @@ var codeCreateur = null; try { var qc = new URLSearchParams(location.search), cc
         if (F.length < mini() || F.length > 6) { exM.textContent = mini() === 1 ? t('Ajoutez une photo.', 'Añade una foto.', 'Add a photo.') : t('Ajoutez de 3 à 6 photos.', 'Añade de 3 a 6 fotos.', 'Add 3 to 6 photos.'); return; }
         var v = function (k) { return exF.elements[k].value; }, p = {langue: G, offre: v('offre'), modele: v('modele'), langue_video: v('langue_video'), nom: v('nom'), commerce: v('commerce'), pays: v('pays'), email: v('email'), site: v('site'), accord: exF.accord.checked, mots: {nom: v('m_nom'), atout1: v('m_atout1'), atout2: v('m_atout2'), prix: v('m_prix'), appel: v('m_appel')}}; if (idee) Object.assign(p.mots, {idee: idee.idee, niveau: idee.niveau, textes: idee.mots});
         b.disabled = true; exM.textContent = t('Envoi des photos…', 'Enviando las fotos…', 'Sending the photos…');
-        (idee ? Promise.all((idee.photos || []).map(function (u) { return fetch(u).then(function (x) { return x.blob(); }); })) : Promise.all([].slice.call(F, 0, mini() === 1 ? 1 : 6).map(alleger))).then(function (blobs) { return sbV.rpc('video_express', {p: p}).then(function (r) { if (r.error) throw r.error; return deposer(r.data.jeton, blobs, 0).catch(function () {}).then(function () { location.hash = r.data.jeton; window.scrollTo(0, 0); }); }); }).then(function () { b.disabled = false; exM.textContent = ''; }, function (x) { b.disabled = false; exM.textContent = x.message; }); }); });
+        (idee ? Promise.all((idee.photos || []).map(function (u) { return fetch(u).then(function (x) { return x.blob(); }); })) : Promise.all([].slice.call(F, 0, mini() === 1 ? 1 : 6).map(alleger))).then(function (blobs) { return sbV.rpc('video_express', {p: p}).then(function (r) { if (r.error) throw r.error; return deposer(r.data.jeton, blobs, 0).catch(function () {}).then(function () { window.MK_PAS('commande', idee ? idee.idee : ''); location.hash = r.data.jeton; window.scrollTo(0, 0); }); }); }).then(function () { b.disabled = false; exM.textContent = ''; }, function (x) { b.disabled = false; exM.textContent = x.message; }); }); });
     ouvrir(); window.addEventListener('hashchange', ouvrir);
     vpF.addEventListener('submit', function (e) {
       e.preventDefault(); var p = {}, m = document.getElementById('video-message'), b = vpF.querySelector('button[type=submit]'); new FormData(vpF).forEach(function (v, k) { p[k] = v; }); delete p.lv; p.accord = vpF.accord.checked; p.langue = G; p.langues_video = cases.filter(function (c) { return c.checked; }).map(function (c) { return c.value; });

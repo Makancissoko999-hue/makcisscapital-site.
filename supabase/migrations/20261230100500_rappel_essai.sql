@@ -2,6 +2,7 @@
 alter table public.sites_clients add column rappel int not null default 0;
 create function public.site_rappels() returns int language plpgsql security definer set search_path to 'public' as $f$
 declare k sites_clients; n int := 0; r int; l int; T text[]; begin
+  update sites_clients set rappel = 0 where rappel = 3 and statut = 'actif' and fin > now() + interval '31 days'; -- une année reprise : le rappel repart
   for k in select * from sites_clients where (statut = 'essai' and fin > now() and fin < now() + interval '2 days' and rappel < 1) or (statut = 'essai' and fin <= now() and fin > now() - interval '5 days' and rappel < 2) or (statut = 'actif' and fin > now() and fin < now() + interval '30 days' and rappel < 3) order by id limit 200 for update skip locked loop
     r := case when k.statut = 'actif' then 3 when k.fin > now() then 1 else 2 end; l := case k.langue when 'es' then 2 when 'en' then 3 else 1 end;
     T := case r when 1 then array['Votre essai finit bientôt','Tu prueba termina pronto','Your trial ends soon'] when 2 then array['Votre essai est fini : le site est coupé','Tu prueba ha terminado: la web está cortada','Your trial is over: the website is offline'] else array['Votre site : fin des 12 mois','Tu web: fin de los 12 meses','Your website: end of the 12 months'] end;

@@ -6583,7 +6583,7 @@ function blocVentes() {
       ...(d.reservations.length ? d.reservations.map(reservation) : [vide('Aucune réservation pour l’instant', 'Partagez une publicité ci-dessous : le client se connecte, puis il réserve.')]),
       h('div', {class: 'bloc-tete'}, h('h3', {}, iconePro('porte-voix'), 'Publicités du jour'), h('span', {class: 'pastille-resume'}, d.annonces.length + ' prête(s)')),
       ...(d.annonces.length ? d.annonces.map(publicite) : [h('p', {class: 'meta'}, d.en_vente ? 'L’Agent Publicitaire en prépare d’autres (toutes les 3 heures).' : 'Mettez d’abord un produit en vente.')]),
-      plateformes(d.en_vente), canaux(d.canaux || []),
+      plateformes(d.en_vente), canaux(d.canaux || []), chemin(),
       h('details', {class: 'carte'}, h('summary', {}, 'Les agents de vente'), ...(d.agents || []).map(a => h('p', {}, h('strong', {}, a.nom), h('span', {class: 'meta'}, ' · ' + a.resultat)))) ].filter(Boolean));
   }
   function identite(i, n) {
@@ -6624,6 +6624,16 @@ function blocVentes() {
       h('ol', {class: 'cj-etapes'}, h('li', {}, h('span', {class: 'chemin-num'}, '1'), h('span', {}, 'Touchez « Copier le lien ».')), h('li', {}, h('span', {class: 'chemin-num'}, '2'), h('span', {}, 'Touchez « Ouvrir » et connectez-vous (compte gratuit).')), h('li', {}, h('span', {class: 'chemin-num'}, '3'), h('span', {}, 'Dans « Catalogue » ou « Flux de données », choisissez l’ajout par lien, puis collez.'))),
       ...P.map(([i, t, c, u]) => h('div', {class: 'chemin-etape'}, h('span', {class: 'chemin-num'}, iconePro(i)), h('strong', {}, t), h('div', {class: 'actions'}, h('button', {type: 'button', class: 'bouton bouton-petit', onclick: () => copier(FLUX + '?pour=' + c, 'Lien du catalogue copié')}, 'Copier le lien'), h('a', {class: 'bouton bouton-petit bouton-plein', href: u, target: '_blank', rel: 'noopener'}, 'Ouvrir')))),
       h('p', {class: 'aide'}, 'Ces plateformes vérifient qui vend. Elles demandent une adresse et peuvent refuser tant que l’activité n’est pas déclarée.'));
+  }
+  // Ce que font les gens venus d'une publicité, sur 30 jours : visite, exemple ouvert, essai, commande
+  function chemin() {
+    const z = h('details', {class: 'carte'}, h('summary', {}, 'Le chemin des clients venus des réseaux')), nb = x => String(x || 0);
+    sb.rpc('parcours_bilan').then(({data: b}) => {
+      if (!b || !b.canaux.length) return z.append(h('p', {class: 'meta'}, 'Aucune visite venue des réseaux depuis 30 jours.'));
+      z.append(h('table', {class: 'table-recettes'}, h('thead', {}, h('tr', {}, ...['Réseau', 'Visites', 'Exemples', 'Essais', 'Commandes'].map(t => h('th', {scope: 'col'}, t)))), h('tbody', {}, b.canaux.map(c => h('tr', {}, h('th', {scope: 'row'}, (CANAUX[c.canal] || CANAUX.site)[1]), h('td', {}, nb(c.visite)), h('td', {}, nb(c.idee)), h('td', {}, nb(c.essai)), h('td', {}, nb(c.commande)))))));
+      if (b.idees.length) z.append(h('h3', {}, 'Les exemples les plus ouverts'), ...b.idees.map(i => h('div', {class: 'ligne'}, h('span', {}, i.idee), h('strong', {}, nb(i.nb)))));
+    });
+    return z;
   }
   function canaux(l) {
     return h('details', {class: 'carte'}, h('summary', {}, 'Ce que chaque canal rapporte'), h('table', {class: 'table-recettes'}, h('thead', {}, h('tr', {}, ...['Canal', 'Partagé', 'Visites', 'Réservés', 'Vendus'].map(t => h('th', {scope: 'col'}, t)))), h('tbody', {}, l.map(c => h('tr', {}, h('th', {scope: 'row'}, (CANAUX[c.canal] || CANAUX.site)[1]), h('td', {}, String(c.partages)), h('td', {}, String(c.visites)), h('td', {}, String(c.reservations)), h('td', {}, String(c.ventes)))))));
