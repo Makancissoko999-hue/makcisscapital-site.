@@ -381,7 +381,8 @@ var codeCreateur = null; try { var qc = new URLSearchParams(location.search), cc
     }
     var panne = function () { g.textContent = ''; g.appendChild(el('p', 'meta', 'Les produits ne s’affichent pas. Réessayez dans un moment.')); };
     fetch('/data/vu-tiktok.json').then(function (r) { if (!r.ok) throw r; return r.json(); }).then(function (d) {
-      liste = d.produits; return sb.from('produits_partenaires').select('id,titre,description,prix,devise,image,lien').eq('statut', 'publie').eq('complet', true).in('id', liste.map(function (x) { return x.id; }));
+      liste = d.produits; return sb.rpc('numeros_video').then(function (r) { var vus = {}; liste.forEach(function (x) { vus[x.n] = 1; }); (r.data || []).forEach(function (x) { if (!vus[x.n]) liste.push(x); }); }, function () {});
+    }).then(function () { return sb.from('produits_partenaires').select('id,titre,description,prix,devise,image,lien').eq('statut', 'publie').eq('complet', true).in('id', liste.map(function (x) { return x.id; }));
     }).then(function (r) {
       if (r.error) throw r.error; var par = {}; r.data.forEach(function (x) { if (/^https:\/\//.test(x.lien)) par[x.id] = x; });
       liste = liste.map(function (y) { var x = par[y.id] || {}; return {n: y.n, id: y.id, vivant: !!x.id, nom: y[lg] || x.titre, prix: x.prix, devise: x.devise, image: x.image, lien: x.lien, description: x.description}; });

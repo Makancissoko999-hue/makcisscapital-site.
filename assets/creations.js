@@ -79,7 +79,7 @@
   var BASE = null, CHEF = false, refaire = function () {};
   function poser(zone, sb, chef) {
     BASE = sb; CHEF = !!chef;
-    var t = T[L()], metier = null, genre = 'tout', niv = 'simple'; zone.classList.add('cr'); zone.setAttribute('translate', 'no'); zone.replaceChildren(el('p', 'cr-ligne', t.ligne));
+    var t = T[L()], metier = null, genre = 'tout', niv = 'pro'; zone.classList.add('cr'); zone.setAttribute('translate', 'no'); zone.replaceChildren(el('p', 'cr-ligne', t.ligne));
     return Promise.all([charger(), finies(sb), sb ? Promise.resolve(sb.rpc('idees_lecons')).then(function (r) { var P = r && r.data && r.data.prix; if (P) Object.keys(P).forEach(function (g) { if (PRIX[g]) Object.assign(PRIX[g], P[g]); }); return (r && r.data && r.data.retirees) || []; }, function () { return []; }) : []]).then(function (R) {
       var non = {}; R[2].forEach(function (x) { non[x.cle] = 1; }); if (R[0]) R[0].metiers.forEach(function (m) { m.idees = m.idees.filter(function (i) { return !non[i.cle]; }); });
       var D = R[0], F = R[1], b1 = el('div', 'cr-filtres cr-metiers'), b2 = el('div', 'cr-filtres'), b3 = el('div', 'cr-niveaux'), corps = el('div', 'cr-corps'); if (!D || !D.metiers.length) { zone.appendChild(el('p', 'meta', t.vide)); return []; }
@@ -89,9 +89,9 @@
         b2.replaceChildren.apply(b2, ['tout'].concat(GENRES).map(function (g) { var b = bt('', g === 'tout' ? t.tout : t[g + 's'], function () { genre = g; peindre(); }); b.setAttribute('aria-pressed', String(g === genre)); return b; }));
         b3.replaceChildren.apply(b3, NIVEAUX.map(function (n) { var b = bt('', t['n_' + n], function () { niv = n; peindre(); }); b.setAttribute('aria-pressed', String(n === niv)); return b; }));
         corps.textContent = ''; var act = b1.querySelector('[aria-pressed=true]'); if (act && metier) b1.scrollLeft = act.offsetLeft - 40;
-        if (metier) { var g = el('div', 'cr-grille'); corps.appendChild(g); metier.idees.forEach(function (i, n) { carte(metier, i, genre === 'tout' ? GENRES[n % 3] : genre, g, niv); }); return; }
+        if (metier) { var g = el('div', 'cr-grille'); corps.appendChild(g); metier.idees.forEach(function (i, n) { (genre === 'tout' ? [0, 1, 2].map(function (k) { return GENRES[(n + k) % 3]; }) : [genre]).forEach(function (x) { carte(metier, i, x, g, niv); }); }); return; }
         if (F.length && genre !== 'affiche' && genre !== 'site') { var s0 = el('section', 'cr-rang'); s0.appendChild(el('h2', '', t.faits)); var z0 = el('div', 'cr-file'); F.slice(0, 12).forEach(function (x) { var c = bt('cr-carte cr-video', null, function () { projeter(x); }), k = el('span', 'cr-cadre'), i = el('img'); i.src = x.image; i.alt = ''; i.loading = 'lazy'; k.append(i, el('span', 'cr-lire')); c.setAttribute('aria-label', t.voir + ' : ' + x.titre); c.appendChild(k); z0.appendChild(c); }); s0.appendChild(z0); corps.appendChild(s0); }
-        D.metiers.forEach(function (m, q) { var s = el('section', 'cr-rang'), h = el('div', 'cr-tete'); h.append(el('h2', '', m.noms[L()]), bt('cr-plus', t.plus + ' · ' + m.idees.length, function () { choisir(m); })); var z = el('div', 'cr-file'); s.append(h, z); corps.appendChild(s); m.idees.forEach(function (i, n) { carte(m, i, genre === 'tout' ? GENRES[(n + q) % 3] : genre, z, niv); }); });
+        D.metiers.forEach(function (m, q) { var s = el('section', 'cr-rang'), h = el('div', 'cr-tete'); h.append(el('h2', '', m.noms[L()]), bt('cr-plus', t.plus + ' · ' + m.idees.length * (genre === 'tout' ? 3 : 1), function () { choisir(m); })); var z = el('div', 'cr-file'); s.append(h, z); corps.appendChild(s); m.idees.forEach(function (i, n) { carte(m, i, genre === 'tout' ? GENRES[(n + q) % 3] : genre, z, niv); }); });
       };
       zone.append(b1, b3, b2, corps); refaire = peindre; peindre(); return D.metiers; });
   }

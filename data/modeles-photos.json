@@ -1,8 +1,9 @@
 {
 "modeles/coiffure-01.webp": {
-"source": "https://commons.wikimedia.org/wiki/File:Wind_Through_Her_Hair_(Unsplash).jpg",
-"auteur": "Nina Strehl ninastrehl",
-"licence": "CC0"
+"source": "image créée par IA",
+"auteur": "Agent Image, Z-Image-Turbo",
+"licence": "Apache 2.0",
+"version": "coiffure-01"
 },
 "modeles/coiffure-02.webp": {
 "source": "https://stocksnap.io/photo/beautiful-woman-ALVGSSERRY",
@@ -50,9 +51,10 @@
 "licence": "CC0"
 },
 "modeles/barbier-01.webp": {
-"source": "https://commons.wikimedia.org/wiki/File:Head_shaved_by_barber_(Unsplash).jpg",
-"auteur": "Phùng Hải pminhai",
-"licence": "CC0"
+"source": "image créée par IA",
+"auteur": "Agent Image, Z-Image-Turbo",
+"licence": "Apache 2.0",
+"version": "barbier-01"
 },
 "modeles/barbier-02.webp": {
 "source": "https://commons.wikimedia.org/wiki/File:Bearded_man_driving_a_car_(Unsplash).jpg",
@@ -100,9 +102,10 @@
 "licence": "CC0"
 },
 "modeles/beaute-01.webp": {
-"source": "https://commons.wikimedia.org/wiki/File:Crossed_hands_(Unsplash).jpg",
-"auteur": "Giulia Bertelli unpeusauvage",
-"licence": "CC0"
+"source": "image créée par IA",
+"auteur": "Agent Image, Z-Image-Turbo",
+"licence": "Apache 2.0",
+"version": "beaute-01"
 },
 "modeles/beaute-02.webp": {
 "source": "https://stocksnap.io/photo/spa-wellness-PL9R5H2KKH",
@@ -230,9 +233,10 @@
 "licence": "CC0"
 },
 "modeles/burger-01.webp": {
-"source": "https://commons.wikimedia.org/wiki/File:Sandwich_with_Fries_(Unsplash).jpg",
-"auteur": "Brandon Morgan littleppl85",
-"licence": "CC0"
+"source": "image créée par IA",
+"auteur": "Agent Image, Z-Image-Turbo",
+"licence": "Apache 2.0",
+"version": "burger-01"
 },
 "modeles/burger-02.webp": {
 "source": "https://commons.wikimedia.org/wiki/File:Burger,_Fries,_and_Juice_(Unsplash).jpg",
@@ -280,9 +284,10 @@
 "licence": "CC0"
 },
 "modeles/cafe-01.webp": {
-"source": "https://commons.wikimedia.org/wiki/File:Robert_Nelson_2017_(Unsplash).jpg",
-"auteur": "Robert Nelson iambobnelson",
-"licence": "CC0"
+"source": "image créée par IA",
+"auteur": "Agent Image, Z-Image-Turbo",
+"licence": "Apache 2.0",
+"version": "cafe-01_1"
 },
 "modeles/cafe-02.webp": {
 "source": "https://commons.wikimedia.org/wiki/File:Coffee_mug_and_biscuit_(Unsplash).jpg",
@@ -330,9 +335,10 @@
 "licence": "CC0 1.0 (usage commercial permis, auteur non obligatoire)"
 },
 "modeles/boulangerie-01.webp": {
-"source": "https://commons.wikimedia.org/wiki/File:Ben_Garratt_2016_(Unsplash).jpg",
-"auteur": "Ben Garratt wstn",
-"licence": "CC0"
+"source": "image créée par IA",
+"auteur": "Agent Image, Z-Image-Turbo",
+"licence": "Apache 2.0",
+"version": "boulangerie-01"
 },
 "modeles/boulangerie-02.webp": {
 "source": "https://commons.wikimedia.org/wiki/File:Alisa_Anton_2016-03-12_(Unsplash).jpg",
@@ -380,9 +386,10 @@
 "licence": "CC0"
 },
 "modeles/epicerie-01.webp": {
-"source": "https://commons.wikimedia.org/wiki/File:Green_shop_(Unsplash).jpg",
-"auteur": "ja ma ja_ma",
-"licence": "CC0"
+"source": "image créée par IA",
+"auteur": "Agent Image, Z-Image-Turbo",
+"licence": "Apache 2.0",
+"version": "epicerie-01"
 },
 "modeles/epicerie-02.webp": {
 "source": "https://commons.wikimedia.org/wiki/File:Jonathan_Pielmayer_2017_(Unsplash).jpg",
@@ -480,9 +487,10 @@
 "licence": "CC0"
 },
 "modeles/chaussures-01.webp": {
-"source": "https://commons.wikimedia.org/wiki/File:Shoes_shoes_shoes_(Unsplash).jpg",
-"auteur": "Clem Onojeghuo clemono2",
-"licence": "CC0"
+"source": "image créée par IA",
+"auteur": "Agent Image, Z-Image-Turbo",
+"licence": "Apache 2.0",
+"version": "chaussures-01"
 },
 "modeles/chaussures-02.webp": {
 "source": "https://commons.wikimedia.org/wiki/File:Leather_shoes_over_a_creek_(Unsplash).jpg",
@@ -530,9 +538,10 @@
 "licence": "CC0"
 },
 "modeles/bijoux-01.webp": {
-"source": "https://stocksnap.io/photo/diamond-ring-V6XSRDWN2G",
-"auteur": "Anne Edgar",
-"licence": "CC0"
+"source": "image créée par IA",
+"auteur": "Agent Image, Z-Image-Turbo",
+"licence": "Apache 2.0",
+"version": "bijoux-01"
 },
 "modeles/bijoux-02.webp": {
 "source": "https://stocksnap.io/photo/wedding-rings-KH7YRRTVTS",
@@ -575,9 +584,10 @@
 "licence": "CC0"
 },
 "modeles/fleurs-01.webp": {
-"source": "https://commons.wikimedia.org/wiki/File:Saratov,_Russia_(Unsplash).jpg",
-"auteur": "Anton Mislawsky antonmislawsky",
-"licence": "CC0"
+"source": "image créée par IA",
+"auteur": "Agent Image, Z-Image-Turbo",
+"licence": "Apache 2.0",
+"version": "fleurs-01"
 },
 "modeles/fleurs-02.webp": {
 "source": "https://commons.wikimedia.org/wiki/File:Orange_rose_bouquet_(Unsplash).jpg",
@@ -890,9 +900,10 @@
 "licence": "CC0"
 },
 "modeles/immobilier-01.webp": {
-"source": "https://commons.wikimedia.org/wiki/File:White-house-spring_(Unsplash).jpg",
-"auteur": "Redd Angelo reddangelo16",
-"licence": "CC0"
+"source": "image créée par IA",
+"auteur": "Agent Image, Z-Image-Turbo",
+"licence": "Apache 2.0",
+"version": "immobilier-01"
 },
 "modeles/immobilier-02.webp": {
 "source": "https://commons.wikimedia.org/wiki/File:Apartment_High_Rise_Building_(Unsplash).jpg",
@@ -930,9 +941,10 @@
 "licence": "CC0"
 },
 "modeles/jardin-01.webp": {
-"source": "https://commons.wikimedia.org/wiki/File:Paul_Jarvis_2013-06-09_(Unsplash_Ven2CV8IJ5A).jpg",
-"auteur": "Paul Jarvis pjrvs",
-"licence": "CC0"
+"source": "image créée par IA",
+"auteur": "Agent Image, Z-Image-Turbo",
+"licence": "Apache 2.0",
+"version": "jardin-01"
 },
 "modeles/jardin-02.webp": {
 "source": "https://commons.wikimedia.org/wiki/File:Wildflowers_at_Lost_Dog_Wash_(Unsplash).jpg",
@@ -975,9 +987,10 @@
 "licence": "CC0"
 },
 "modeles/animaux-01.webp": {
-"source": "https://stocksnap.io/photo/dog-pet-4T0BQID9GS",
-"auteur": "Michal Kulesza",
-"licence": "CC0"
+"source": "image créée par IA",
+"auteur": "Agent Image, Z-Image-Turbo",
+"licence": "Apache 2.0",
+"version": "animaux-01"
 },
 "modeles/animaux-02.webp": {
 "source": "https://stocksnap.io/photo/pug-dog-RM97YA77HX",
@@ -1025,9 +1038,10 @@
 "licence": "CC0"
 },
 "modeles/deco-01.webp": {
-"source": "https://stocksnap.io/photo/house-interior-WDVIQZEXML",
-"auteur": "Nathan Fertig",
-"licence": "CC0"
+"source": "image créée par IA",
+"auteur": "Agent Image, Z-Image-Turbo",
+"licence": "Apache 2.0",
+"version": "deco-01"
 },
 "modeles/deco-02.webp": {
 "source": "https://commons.wikimedia.org/wiki/File:Warm_light_in_the_dining_room_(Unsplash).jpg",

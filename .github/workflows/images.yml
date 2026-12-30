@@ -19,7 +19,7 @@ jobs:
           mkdir -p sdbin; cp b/bin/* sdbin/
   creer:
     needs: preparer
-    strategy: {fail-fast: false, matrix: {part: [0, 1, 2, 3, 4, 5]}}
+    strategy: {fail-fast: false, matrix: {part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]}}
     runs-on: ubuntu-24.04
     timeout-minutes: 355
     steps:
@@ -46,4 +46,5 @@ jobs:
           echo '{"git": {"deploymentEnabled": false}}' > sortie/vercel.json   # sinon Vercel lance une mise en ligne par image et bloque le site
           git -C sortie config user.name "Agent Image"; git -C sortie config user.email "agents@makcisscapital.com"
           git clone -q --depth 1 -b claude/images-controle "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY.git" ctl 2>/dev/null && mkdir -p etat && cp ctl/controle.json etat/ || true
-          BRANCHE=$B python3 -u scripts/modeles/images/creer.py ${{ matrix.part }} 6 330 sortie
+          if [ ${{ matrix.part }} -ge 6 ]; then curl -fsS "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/claude/imgs-$(( ${{ matrix.part }} - 6 ))/faites.txt" > autres.txt || true; fi   # avant le 30/12 il y avait six parts : leurs images comptent
+          BRANCHE=$B python3 -u scripts/modeles/images/creer.py ${{ matrix.part }} 12 330 sortie
