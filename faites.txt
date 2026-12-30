@@ -6,3 +6,4 @@ restaurant-04
 coiffure-05
 restaurant-05
 coiffure-06
+restaurant-06
