@@ -28,12 +28,14 @@ jobs:
         with:
           python-version: "3.12"
       - name: Écrire les pages
-        run: python scripts/pages_partenaires.py
+        run: |
+          python scripts/pages_partenaires.py
+          python scripts/pages_metiers.py   # le prix des sites suit celui fixé par le fondateur
       - name: Enregistrer
         run: |
           git config user.name "Agents MAKCISS"
           git config user.email "agents@makcisscapital.com"
-          git add -A pa sitemap-partenaires.xml
+          git add -A pa sitemap-partenaires.xml metiers sitemap-metiers.xml
           git diff --cached --quiet && exit 0
           git commit -m "Agent Pages Partenaires : pages LR à jour"
           for i in 1 2 3; do git pull --rebase -q && git push && exit 0; sleep 5; done

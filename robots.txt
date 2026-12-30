@@ -20,6 +20,7 @@ Disallow: /agents/
 Sitemap: https://makcisscapital.com/sitemap.xml
 Sitemap: https://makcisscapital.com/sitemap-produits.xml
 Sitemap: https://makcisscapital.com/sitemap-marches.xml
+Sitemap: https://makcisscapital.com/sitemap-metiers.xml
 Sitemap: https://makcisscapital.com/sitemap-partenaires.xml
 Sitemap: https://makcisscapital.com/sitemap-clients.xml
 Sitemap: https://makcisscapital.com/sitemap-boutiques.xml

@@ -12,6 +12,8 @@ on:
       - "scripts/build_site.py"
       - "scripts/pages_produits.py"
       - "scripts/construire.py"
+      - "scripts/pages_metiers.py"
+      - "data/modeles.json"
       - "data/pages-retirees.json"
       - ".github/workflows/construire.yml"
 
