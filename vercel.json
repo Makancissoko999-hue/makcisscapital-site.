@@ -32,6 +32,16 @@
       "source": "/instagram",
       "destination": "/?s=instagram",
       "permanent": false
+    },
+    {
+      "source": "/sites/2026-12-29-3/:page*",
+      "destination": "/services.html",
+      "permanent": false
+    },
+    {
+      "source": "/sites/2026-12-29-4/:page*",
+      "destination": "/services.html",
+      "permanent": false
     }
   ]
 }
