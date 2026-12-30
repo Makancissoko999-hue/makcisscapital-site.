@@ -147,9 +147,9 @@ def presenter(so, cle, nom, metier):
 
 
 def fiche(cle, titre, metier, note):
-    return {"titre": titre, "genre": "site", "commerce": metier, "prix_conseille": "79 €", "fichier": "creation.jpg", "note": note,
-            "legende": f"Un site clair, des prix lisibles, un bouton pour écrire : voilà un exemple pour ce métier : {metier}. (Commerce imaginaire.)\n\nVous avez un commerce ? Nous créons votre site, en plusieurs langues.\nPour en parler : makcisscapital.com/contact.html\n\n#siteweb #commerce #{re.sub(r'[^a-zàâçéèêëîïôûùüÿœ]', '', metier.split(' ')[0].lower())}",
-            "legende_es": "Una web clara, precios a la vista y un botón para escribir. (Negocio imaginario.)\n\n¿Tienes un negocio? Creamos tu web en varios idiomas.\nmakcisscapital.com/contact.html", "legende_en": "A clear website, visible prices and one button to write. (Imaginary business.)\n\nmakcisscapital.com/contact.html"}
+    return {"titre": titre, "genre": "site", "commerce": metier, "prix_conseille": "149 €", "fichier": "creation.jpg", "note": note,
+            "legende": f"Un site clair, des prix lisibles, un bouton pour écrire : voilà un exemple pour ce métier : {metier}. (Commerce imaginaire.)\n\nVous avez un commerce ? Votre site, prêt en quelques minutes. Essai de 7 jours gratuit, sans carte bancaire.\nPour en parler : makcisscapital.com/contact.html\n\n#siteweb #commerce #{re.sub(r'[^a-zàâçéèêëîïôûùüÿœ]', '', metier.split(' ')[0].lower())}",
+            "legende_es": "Una web clara, precios a la vista y un botón para escribir. (Negocio imaginario.)\n\n¿Tienes un negocio? Tu web, lista en unos minutos. Prueba gratis de 7 días, sin tarjeta.\nmakcisscapital.com/contact.html", "legende_en": "A clear website, visible prices and one button to write. (Imaginary business.)\n\nmakcisscapital.com/contact.html"}
 
 
 if __name__ == "__main__":
