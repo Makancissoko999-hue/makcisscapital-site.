@@ -56,7 +56,7 @@ def lire(chemin, corps=None):
 
 
 def relire():
-    champs = "id,titre,titre_fr,titre_es,titre_en,prix,devise,image,lien,categorie,partenaire_nom"
+    champs = "id,titre,titre_fr,titre_es,titre_en,description,description_es,description_en,prix,devise,image,lien,categorie,partenaire_nom"
     produits = lire(f"produits_partenaires?select={champs}&statut=eq.publie&devise=eq.EUR&limit=2000")
     return [p for p in produits if (p.get("partenaire_nom") == PARTENAIRE
             and (p.get("image") or "").strip() and (p.get("lien") or "").strip().startswith("https://"))]
@@ -69,10 +69,12 @@ def une_page(p, langue):
     fichier = f"pa/{p['id']}{suite}.html"
     prix = f"{float(p['prix']):.2f}"
     montre = "€" + prix if langue == "en" else prix.replace(".", ",") + " €"
-    ligne = LIGNE[langue].get((p.get("categorie") or "").strip(), LIGNE[langue]["_"])
+    # La vraie description de la fiche ; sans elle, la ligne neutre de la catégorie
+    ligne = (p.get("description" if langue == "fr" else "description_" + langue) or "").strip() or LIGNE[langue].get((p.get("categorie") or "").strip(), LIGNE[langue]["_"])
+    courte = ligne if len(ligne) < 110 else re.split(r"(?<=[.?!]) ", ligne)[0]
     image = p["image"].strip()
     e = html.escape
-    resume = f"{titre} — {montre}. {ligne} {m['resume']}"
+    resume = f"{titre} — {montre}. {courte} {m['resume']}"
     donnees = {"@context": "https://schema.org", "@type": "Product", "name": titre, "description": ligne,
                "image": [image], "sku": p["id"], "brand": {"@type": "Brand", "name": PARTENAIRE},
                "offers": {"@type": "Offer", "price": prix, "priceCurrency": p["devise"],

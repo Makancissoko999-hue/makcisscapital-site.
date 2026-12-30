@@ -741,7 +741,7 @@ async function vueInfosMarche() {
 
 // ---------- Fiches du marché : qui vend, quoi, où, et comment on paie ----------
 const vendeurOffre = x => (/^Vendu par (.+?) sur TikTok Shop/.exec(x.description || '') || [])[1] || x.partenaire_nom || 'Partenaire';
-const enMaLangue = x => { const t = x['titre_' + ((window.MakLangue && window.MakLangue.langue) || 'fr')]; if (t) { x.titre_source = x.titre; x.titre = t; } return x; };
+const enMaLangue = x => { const g = (window.MakLangue && window.MakLangue.langue) || 'fr', t = x['titre_' + g]; if (x['description_' + g]) x.description = x['description_' + g]; if (t) { x.titre_source = x.titre; x.titre = t; } return x; };
 const imageOffre = x => RAYONS.esim(x.titre, x.image) || photoVendeur(x);
 const photoVendeur = x => x.image ? h('img', {src: x.image, alt: '', loading: 'lazy', decoding: 'async', referrerpolicy: 'no-referrer', onerror: ev => ev.target.replaceWith(sansPhoto(x))}) : sansPhoto(x);
 const carteOffre = x => h('a', {class: 'produit produit-partenaire', href: '#offre/' + x.id}, h('div', {class: 'produit-image'}, imageOffre(x)),
@@ -752,7 +752,7 @@ const carteBoutique = ({nom, photo, logo, sous, note, chiffres, lien}) => h(lien
 async function vueOffre(id) {
   window.scrollTo(0, 0);
   coque('catalogue', h('p', {class: 'meta'}, 'Chargement…'));
-  const champs = 'id, titre, titre_fr, titre_en, titre_es, description, prix, devise, image, categorie, rayon, partenaire_nom, pays, maj_le';
+  const champs = 'id, titre, titre_fr, titre_en, titre_es, description, description_es, description_en, prix, devise, image, categorie, rayon, partenaire_nom, pays, maj_le';
   const {data: x, error} = await sb.from('produits_partenaires').select(champs).eq('id', id).eq('statut', 'publie').maybeSingle();
   if (error || !x) return coque('catalogue', vide('Ce produit n’est plus en vente', 'Le marché a d’autres produits.', h('a', {class: 'bouton bouton-plein', href: '#catalogue'}, 'Voir le marché')));
   const place = RAYONS.ranger(x), leRayon = RAYONS.parCle[place.rayon]; enMaLangue(x);
@@ -4183,7 +4183,7 @@ const boutonRobot = v => v.bouton && v.bouton.achat ? [v.bouton.article ? h('but
 // Le panier d'une publicité : la fiche monte par-dessus la vidéo. On la ferme, et la vidéo est toujours là
 async function acheterPub(id, bouton) {
   if (bouton) bouton.disabled = true;
-  const {data: x, error} = await sb.from('produits_partenaires').select('id, titre, titre_fr, titre_en, titre_es, description, prix, devise, image, categorie, rayon, partenaire_nom, pays, maj_le').eq('id', id).eq('statut', 'publie').maybeSingle(); if (bouton) bouton.disabled = false;
+  const {data: x, error} = await sb.from('produits_partenaires').select('id, titre, titre_fr, titre_en, titre_es, description, description_es, description_en, prix, devise, image, categorie, rayon, partenaire_nom, pays, maj_le').eq('id', id).eq('statut', 'publie').maybeSingle(); if (bouton) bouton.disabled = false;
   if (error) return toast(erreurLisible(error));
   if (!x) { const f = feuille('Plus en vente', h('p', {}, 'Ce produit n’est plus disponible. Le marché en a d’autres.'), h('button', {type: 'button', class: 'bouton bouton-plein', onclick: () => { f.close(); location.hash = '#catalogue'; }}, 'Voir le marché')); return; }
   enMaLangue(x); ouvrirPartenaire(x);
