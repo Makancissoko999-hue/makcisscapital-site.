@@ -21,5 +21,17 @@
       "includeFiles": "site-client.html",
       "maxDuration": 10
     }
-  }
+  },
+  "redirects": [
+    {
+      "source": "/tiktok",
+      "destination": "/?s=tiktok",
+      "permanent": false
+    },
+    {
+      "source": "/instagram",
+      "destination": "/?s=instagram",
+      "permanent": false
+    }
+  ]
 }

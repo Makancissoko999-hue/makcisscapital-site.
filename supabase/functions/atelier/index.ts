@@ -16,7 +16,9 @@ async function ranger(seau: string, nom: string, b: Uint8Array, type: string) { 
 async function ramasser(): Promise<O[]> {
   const refs = await (await fetch("https://github.com/" + DEPOT + "/info/refs?service=git-upload-pack", { signal: AbortSignal.timeout(20000) })).text();
   const { data: connues, error } = await sb.rpc("atelier_connues"); if (error) throw new Error(error.message);
-  const neuves = [...refs.matchAll(/([0-9a-f]{40}) refs\/heads\/claude\/atelier-(\d{4}-\d{2}-\d{2}(?:-\d{1,2})?)\n/g)].filter((m) => !(connues ?? []).includes(m[2])).sort((a, b) => b[2].localeCompare(a[2])).slice(0, 2);
+  const neuves = [...refs.matchAll(/([0-9a-f]{40}) refs\/heads\/claude\/atelier-(\d{4}-\d{2}-\d{2}(?:-\d{1,2})?)\n/g)].filter((m) => !(connues ?? []).includes(m[2])).sort((a, b) => b[2].localeCompare(a[2]));
+  // La plus récente, puis une autre au hasard : une création refusée ne bloque jamais les suivantes
+  if (neuves.length > 2) neuves.splice(1, neuves.length - 1, neuves[1 + Math.floor(Math.random() * (neuves.length - 1))]);
   const out: O[] = [];
   for (const [, sha, cle] of neuves) {
     try {
@@ -33,6 +35,9 @@ async function ramasser(): Promise<O[]> {
       out.push({ cle, etat: "à valider" });
     } catch (e) { out.push({ cle, erreur: String((e as Error).message).slice(0, 200) }); }
   }
+  // Un refus se voit : l'Agent Surveillant le signale s'il dure
+  const non = out.filter((x) => x.erreur), le = new Date().toISOString();
+  await sb.from("prive_agents").upsert({ nom: "Agent Atelier", statut: non.length ? "echec" : "ok", resultat: (non.length ? non.map((x) => x.cle + " : " + x.erreur).join(" · ") : out.length ? out.length + " création(s) reçue(s)" : "Rien de nouveau à recevoir").slice(0, 300), dernier_passage: le, ...(non.length ? {} : { dernier_succes: le }) }, { onConflict: "nom" });
   return out;
 }
 async function graph(chemin: string, corps: O, methode = "GET"): Promise<O> {
@@ -42,12 +47,12 @@ async function graph(chemin: string, corps: O, methode = "GET"): Promise<O> {
   if (!r.ok || !d || d.error) throw new Error(String(d?.error?.message ?? "pas de réponse claire (" + r.status + ") : vérifiez la page").slice(0, 200)); return d;
 }
 async function facebook(c: O, url: string, page: O) {
-  return c.genre === "video" ? (await graph("/" + page.id + "/videos", { file_url: url, title: c.titre, description: c.legende, access_token: page.jeton }, "POST")).id
-    : await graph("/" + page.id + "/photos", { url, caption: c.legende, access_token: page.jeton }, "POST").then((r) => r.post_id ?? r.id);
+  return c.genre === "video" ? (await graph("/" + page.id + "/videos", { file_url: url, title: c.titre, description: c.legendes?.facebook ?? c.legende, access_token: page.jeton }, "POST")).id
+    : await graph("/" + page.id + "/photos", { url, caption: c.legendes?.facebook ?? c.legende, access_token: page.jeton }, "POST").then((r) => r.post_id ?? r.id);
 }
 async function instagram(c: O, url: string, page: O) {
   if (!page.ig) throw new Error("aucun compte Instagram professionnel relié");
-  const m = await graph("/" + page.ig + "/media", { ...(c.genre === "video" ? { media_type: "REELS", video_url: url } : { image_url: url }), caption: c.legende, access_token: page.jeton }, "POST");
+  const m = await graph("/" + page.ig + "/media", { ...(c.genre === "video" ? { media_type: "REELS", video_url: url } : { image_url: url }), caption: c.legendes?.instagram ?? c.legende, access_token: page.jeton }, "POST");
   for (let i = 0; ; i++) { const s = await graph("/" + m.id, { fields: "status_code", access_token: page.jeton }); if (s.status_code === "FINISHED") break; if (s.status_code === "ERROR" || i >= 32) throw new Error("Instagram n’a pas accepté le fichier"); await pause(3000); }
   return (await graph("/" + page.ig + "/media_publish", { creation_id: m.id, access_token: page.jeton }, "POST")).id;
 }
