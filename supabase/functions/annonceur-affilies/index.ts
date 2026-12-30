@@ -99,7 +99,7 @@ Deno.serve(async (req) => {
         ecrits++;
       } catch (e) { pannes.push((p.titre ?? "?") + " : " + String((e as Error).message).slice(0, 100)); }
     }
-    if (pannes.length) await sb.rpc("alerter", { p_agent: "annonceur-affilies", p_gravite: "attention", p_titre: "Annonceur affiliés : " + pannes.length + " texte(s) en échec", p_detail: pannes.join(" · ").slice(0, 900), p_type: "annonces", p_id: null, p_empreinte: "annonceur-affilies-" + new Date().toISOString().slice(0, 10) }).catch(() => {});
+    if (pannes.length) await sb.rpc("alerter", { p_agent: "annonceur-affilies", p_gravite: "attention", p_titre: "Annonceur affiliés : " + pannes.length + " texte(s) en échec", p_detail: pannes.join(" · ").slice(0, 900), p_type: "annonces", p_id: null, p_empreinte: "annonceur-affilies-" + new Date().toISOString().slice(0, 10) }).then(() => {}, () => {});
     return Response.json({ ecrits, restants: prods.length - faits.size - ecrits, pannes: pannes.length });
   } catch (e) { console.error("annonceur-affilies", (e as Error).message.slice(0, 150)); return new Response("Erreur", { status: 500 }); }
 });
