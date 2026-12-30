@@ -1,3 +1,4 @@
 animaux-01
 cafe-01
 garage-01
+cafe-01_1
