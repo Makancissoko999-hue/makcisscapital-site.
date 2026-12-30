@@ -1,0 +1,122 @@
+{
+ "en-supertonic-F1": [
+  0.966,
+  0.793
+ ],
+ "en-supertonic-F2": [
+  0.966,
+  0.778
+ ],
+ "en-supertonic-F3": [
+  1.0,
+  0.828
+ ],
+ "en-supertonic-F4": [
+  0.966,
+  0.799
+ ],
+ "en-supertonic-F5": [
+  1.0,
+  0.791
+ ],
+ "en-supertonic-M1": [
+  1.0,
+  0.801
+ ],
+ "en-supertonic-M2": [
+  0.932,
+  0.756
+ ],
+ "en-supertonic-M3": [
+  0.966,
+  0.814
+ ],
+ "en-supertonic-M4": [
+  0.932,
+  0.768
+ ],
+ "en-supertonic-M5": [
+  0.966,
+  0.769
+ ],
+ "es-supertonic-F1": [
+  0.978,
+  0.848
+ ],
+ "es-supertonic-F2": [
+  0.957,
+  0.856
+ ],
+ "es-supertonic-F3": [
+  0.978,
+  0.878
+ ],
+ "es-supertonic-F4": [
+  0.978,
+  0.884
+ ],
+ "es-supertonic-F5": [
+  0.978,
+  0.846
+ ],
+ "es-supertonic-M1": [
+  0.978,
+  0.886
+ ],
+ "es-supertonic-M2": [
+  0.978,
+  0.874
+ ],
+ "es-supertonic-M3": [
+  0.978,
+  0.856
+ ],
+ "es-supertonic-M4": [
+  0.978,
+  0.876
+ ],
+ "es-supertonic-M5": [
+  0.978,
+  0.847
+ ],
+ "fr-supertonic-F1": [
+  1.0,
+  0.87
+ ],
+ "fr-supertonic-F2": [
+  1.0,
+  0.886
+ ],
+ "fr-supertonic-F3": [
+  1.0,
+  0.814
+ ],
+ "fr-supertonic-F4": [
+  0.967,
+  0.779
+ ],
+ "fr-supertonic-F5": [
+  1.0,
+  0.878
+ ],
+ "fr-supertonic-M1": [
+  1.0,
+  0.864
+ ],
+ "fr-supertonic-M2": [
+  1.0,
+  0.859
+ ],
+ "fr-supertonic-M3": [
+  1.0,
+  0.799
+ ],
+ "fr-supertonic-M4": [
+  1.0,
+  0.813
+ ],
+ "fr-supertonic-M5": [
+  1.0,
+  0.852
+ ]
+}
