@@ -541,7 +541,7 @@ async function vueAccueil() {
     acheteur: [['Acheter', [['sac', 'Voir le marché', 'Tous les produits', '#catalogue'], ['loupe', 'Je cherche un produit', 'Dites ce qu’il vous faut', '#demandes'], ['chariot', 'Mon panier', 'Ce que vous avez choisi', '#panier']]],
       ['Mes achats', [['colis', 'Mes commandes', 'Suivre mes colis, donner mon avis', '#commandes'], ['billet', 'Payer', 'Paiements et reçus', '#portefeuille'], ['bulle', 'Messages', 'Parler avec le vendeur', '#messages']]],
       ['Collaborer', [['film', 'Créateurs', 'Filmer un produit, gagner', '#createurs'], EVT, TV_LIGNE]], aide],
-    livreur: [['Mes livraisons', [['scooter', 'Mes courses', 'À récupérer et à livrer', '#commandes'], ['bulle', 'Messages', 'Parler avec le client ou le vendeur', '#messages']]],
+    livreur: [['Mes livraisons', [['scooter', 'Mes courses', 'À récupérer et à livrer', '#commandes'], ['bulle', 'Messages', 'Parler avec le client ou le vendeur', '#messages'], ['liste', 'Mes papiers', 'Véhicule, permis et assurance', '#piece']]],
       ['Me faire connaître', [TV_LIGNE, EVT]],
       ['Mon argent', [['billet', 'Mes gains', 'Courses payées et reçus', '#portefeuille']]], aide],
     vendeur: [['Mes produits', [['plus', 'Ajouter un produit', 'Photos, prix, pays de livraison', '#vendre/ajouter'], ['etiquette', 'Mes produits', 'Prix, stock, promotions', '#vendre/produits'], ['boutique', 'Ma boutique', 'Ce que voient les clients', boutique], ['boite', 'Mon stock', 'Quantités, ventes et clients', '#stock'], ['camion', 'Acheter en gros', 'Chez les fournisseurs et usines', '#catalogue/gros'], ['etiquette', 'Prix du marché', 'Par rayon, et qui cherche à acheter', '#catalogue/infos']]],
@@ -4971,13 +4971,13 @@ const NOM_DOC = Object.fromEntries(DOCUMENTS.map(([k, l]) => [k, l]));
 // Livreurs : à pied ou à vélo, rien de plus. Moto et voiture : permis et assurance. La base refuse un dossier incomplet.
 const VEHICULES = [['pied', 'À pied', 'Aucun autre papier'], ['velo', 'À vélo', 'Aucun autre papier'], ['moto', 'Moto ou scooter', 'Permis et assurance'], ['voiture', 'Voiture', 'Permis et assurance']];
 const NOM_VEHICULE = Object.fromEntries(VEHICULES.map(([k, l]) => [k, l]));
-function champsVehicule() {
+function champsVehicule(num = '4') {
   const jour = new Date().toISOString().slice(0, 10), fin = (nom, titre) => h('label', {}, titre, h('input', {type: 'date', name: nom, min: jour}));
   const papiers = h('div', {class: 'papiers-moteur', hidden: true},
     h('div', {}, champPhoto('permis_photo', 'Permis de conduire', 'Le devant, bien net.', 'permis', 'environment', false), fin('permis_fin', 'Permis valable jusqu’au')),
     h('div', {}, champPhoto('assurance_photo', 'Assurance du véhicule', 'Votre nom et la date doivent se lire.', 'carte', 'environment', false), fin('assurance_fin', 'Assurance valable jusqu’au')));
   const regler = v => { const m = v === 'moto' || v === 'voiture'; papiers.hidden = !m; papiers.querySelectorAll('input').forEach(i => { i.required = m; }); };
-  return [h('div', {class: 'etape-id'}, h('span', {class: 'num'}, '4'), h('h2', {}, 'Votre véhicule')),
+  return [h('div', {class: 'etape-id'}, num ? h('span', {class: 'num'}, num) : null, h('h2', {}, 'Votre véhicule')),
     h('div', {class: 'choix-documents'}, VEHICULES.map(([k, l, d]) => h('label', {class: 'case-document'}, h('input', {type: 'radio', name: 'vehicule', value: k, required: true, class: 'sr-only', onchange: () => regler(k)}), h('strong', {}, l), h('small', {}, d)))), papiers];
 }
 let PAYS = null;
@@ -5070,7 +5070,43 @@ function vueNaissance() {
     h('p', {}, espace() === 'acheteur' ? 'Il faut avoir 18 ans pour acheter. On ne vous demande pas de pièce d’identité.' : 'Pour vendre, fournir ou livrer, il faut votre date de naissance, puis votre pièce d’identité.'), h('label', {}, 'Date de naissance', le), h('p', {class: 'aide'}, espace() === 'acheteur' ? 'Elle reste privée.' : 'Seul le contrôleur de MAKCISS la voit. Elle doit être la même que sur votre pièce.'), m,
     h('button', {type: 'submit', class: 'bouton bouton-plein'}, iconePro('ok'), 'Continuer'), h('a', {class: 'bouton bouton-ligne', href: '#catalogue'}, iconePro('oeil'), 'Regarder le marché'))]);
 }
+// Livreur déjà accepté : il met à jour son véhicule, son permis et son assurance. Son compte reste ouvert.
+async function vuePapiers() {
+  const titre = h('div', {class: 'titre-vue'}, h('h1', {}, 'Mes papiers'));
+  coque('piece', h('p', {class: 'meta'}, 'Chargement…'));
+  const {data: vs, error} = await sb.from('verifications').select('*').eq('profil_id', moi.id).order('cree_le', {ascending: false}).limit(10);
+  if (error) return coque('piece', [titre, alerte(erreurLisible(error))]);
+  const bon = (vs || []).find(v => v.statut === 'validee'), dernier = (vs || [])[0], jour = d => new Date(d).toLocaleDateString(LOC);
+  const fini = bon && bon.permis_fin && [bon.permis_fin, bon.assurance_fin].sort()[0] < new Date().toISOString().slice(0, 10);
+  const etat = h('section', {class: 'carte pile'}, h('h2', {}, bon && bon.vehicule ? NOM_VEHICULE[bon.vehicule] : 'Aucun véhicule noté'),
+    bon && bon.permis_fin ? h('p', {}, h('span', {}, 'Permis valable jusqu’au'), ' ', h('strong', {}, jour(bon.permis_fin))) : null,
+    bon && bon.assurance_fin ? h('p', {}, h('span', {}, 'Assurance valable jusqu’au'), ' ', h('strong', {}, jour(bon.assurance_fin))) : null,
+    fini ? alerte('Un papier n’est plus valable : vous ne recevez plus de nouvelle course.') : null);
+  if (dernier && dernier.statut === 'en_attente') return coque('piece', [titre, h('div', {class: 'pile'}, etat, h('section', {class: 'carte pile'}, h('h2', {}, 'Nous contrôlons vos nouveaux papiers'), h('p', {}, 'Votre compte reste ouvert.')))]);
+  const msg = h('div'), form = h('form', {class: 'form carte', onsubmit: async ev => {
+    ev.preventDefault();
+    const f = new FormData(form), bouton = form.querySelector('button[type=submit]'), t = Date.now(), envoi = {vehicule: f.get('vehicule')};
+    bouton.disabled = true; msg.replaceChildren();
+    try {
+      if (['moto', 'voiture'].includes(envoi.vehicule)) {
+        for (const cle of ['permis_photo', 'assurance_photo']) {
+          const chemin = moi.id + '/' + t + '-' + cle + '.jpg', {error} = await sb.storage.from('identites').upload(chemin, await compresser(f.get(cle)), {contentType: 'image/jpeg'});
+          if (error) throw error;
+          envoi[cle] = chemin;
+        }
+        envoi.permis_fin = f.get('permis_fin'); envoi.assurance_fin = f.get('assurance_fin');
+      }
+      // L'identité est reprise du dossier accepté par la base elle-même
+      const {error} = await sb.from('verifications').insert({profil_id: moi.id, pays: bon.pays, type_document: bon.type_document, nom_document: bon.nom_document, recto: bon.recto, verso: bon.verso, selfie: bon.selfie, ...envoi});
+      if (error) throw error;
+      vuePapiers();
+    } catch (e) { msg.replaceChildren(alerte(erreurLisible(e))); bouton.disabled = false; }
+  }}, ...champsVehicule(null), msg, h('button', {class: 'bouton bouton-plein', type: 'submit'}, 'Envoyer mes papiers'));
+  if (dernier && dernier.statut === 'refusee') msg.append(alerte('Papiers refusés : ' + dernier.motif));
+  coque('piece', [titre, h('div', {class: 'pile'}, etat, bon ? form : null)]);
+}
 async function vueVerification() {
+  if (moi.statut === 'actif' && espace() === 'livreur') return vuePapiers();
   if (moi.statut === 'a_verifier') { const {data: ok} = await sb.rpc('ma_naissance'); if (ok === false || espace() === 'acheteur') return vueNaissance(); }
   if (moi.statut === 'suspendu') return coque('verification', [h('div', {class: 'titre-vue'}, h('h1', {}, 'Compte suspendu')),
     alerte('Ce compte est suspendu. Écrivez à contact@makcisscapital.com pour en connaître la raison.')]);
@@ -8501,7 +8537,7 @@ async function vuePrive(cible) {
   // Identités
   const chargerIdentites = async () => {
   const [{data: vs, error: ev}, {data: sans}] = await Promise.all([
-    sb.from('verifications').select('*, profil:profils!verifications_profil_id_fkey(nom, role, telephone, pays, ville, entreprise)').eq('statut', 'en_attente').order('cree_le'),
+    sb.from('verifications').select('*, profil:profils!verifications_profil_id_fkey(nom, role, telephone, pays, ville, entreprise, statut)').eq('statut', 'en_attente').order('cree_le'),
     sb.from('profils').select('id', {count: 'exact', head: false}).eq('statut', 'a_verifier')]);
   if (ev) identites.replaceChildren(alerte(ev.message));
   else {
@@ -8512,9 +8548,9 @@ async function vuePrive(cible) {
       (signes || []).forEach(s => { if (s.signedUrl) urls[s.path] = s.signedUrl; });
     }
     const {data: nes} = vs && vs.length ? await sb.rpc('naissances_a_controler') : {data: {}};
-    const attente = (sans || []).length - (vs || []).length;
+    const attente = (sans || []).length - (vs || []).filter(v => v.profil.statut === 'a_verifier').length;
     identites.replaceChildren(...(vs && vs.length ? vs.map(v => {
-      const zone = h('div');
+      const zone = h('div'), suite = v.profil.statut !== 'a_verifier'; // compte déjà accepté : il renouvelle seulement ses papiers
       async function decider(valider) {
         let motif = null;
         if (!valider) { motif = prompt('Motif du refus (le membre le verra) :', 'Photo floue ou pièce illisible'); if (!motif) return; }
@@ -8529,10 +8565,10 @@ async function vuePrive(cible) {
         h('div', {class: 'photos-controle'}, [['recto', 'Devant'], ['verso', 'Dos'], ['selfie', 'Selfie'], ['permis_photo', 'Permis'], ['assurance_photo', 'Assurance']].filter(([k]) => v[k]).map(([k, l]) =>
           h('a', {href: urls[v[k]] || '#', target: '_blank', rel: 'noopener'}, h('img', {src: urls[v[k]] || '', alt: l}), h('span', {}, l)))),
         v.vehicule ? h('p', {}, h('strong', {}, NOM_VEHICULE[v.vehicule]), v.permis_fin ? ' · permis jusqu’au ' + new Date(v.permis_fin).toLocaleDateString(LOC) + ' · assurance jusqu’au ' + new Date(v.assurance_fin).toLocaleDateString(LOC) : '') : null,
-        h('p', {class: 'aide'}, 'Contrôlez : même visage sur la pièce et le selfie, nom et date de naissance identiques, pièce non expirée, aucune retouche visible.'),
+        suite ? h('p', {class: 'aide'}, 'Ce livreur est déjà accepté. Il renouvelle ses papiers. Contrôlez : le nom et les dates du permis et de l’assurance.') : h('p', {class: 'aide'}, 'Contrôlez : même visage sur la pièce et le selfie, nom et date de naissance identiques, pièce non expirée, aucune retouche visible.'),
         zone,
         h('div', {class: 'actions'},
-          h('button', {class: 'bouton bouton-petit bouton-indigo', onclick: () => decider(true)}, 'Valider l’identité'),
+          h('button', {class: 'bouton bouton-petit bouton-indigo', onclick: () => decider(true)}, suite ? 'Accepter les papiers' : 'Valider l’identité'),
           h('button', {class: 'bouton bouton-petit bouton-danger', onclick: () => decider(false)}, 'Refuser')));
     }) : [vide('Aucune pièce à contrôler', attente > 0 ? attente + ' compte(s) inscrit(s) n’ont pas encore envoyé leur pièce.' : 'Les pièces envoyées par les nouveaux membres apparaîtront ici.')]));
   }
