@@ -321,6 +321,47 @@
     ['Les agents', 'Los agentes', 'The agents'],
     ['Leur état et l’arrêt d’urgence', 'Su estado y la parada de emergencia', 'Their status and the emergency stop'],
     ['Aperçu des espaces', 'Vista de los espacios', 'Preview of the spaces'],
+    // Mon contrôle et démonstration
+    ['Mon contrôle', 'Mi control', 'My control'],
+    ['Ce qui bloque, ce qui manque, ce qui est faible, et ce que vous pouvez changer.', 'Lo que bloquea, lo que falta, lo débil y lo que puedes cambiar.', 'What is blocked, missing or weak, and what you can change.'],
+    ['Ce qui bloque, ce qui manque, ce qui est faible', 'Lo que bloquea, lo que falta, lo débil', 'What is blocked, missing or weak'],
+    ['Ça bloque', 'Bloqueado', 'Blocked'],
+    ['Vous attend', 'Te espera', 'Waiting for you'],
+    ['Il manque', 'Falta', 'Missing'],
+    ['C’est faible', 'Débil', 'Weak'],
+    ['à réparer', 'por reparar', 'to fix'],
+    ['votre décision', 'tu decisión', 'your decision'],
+    ['à relier', 'por conectar', 'to connect'],
+    ['à renforcer', 'por reforzar', 'to strengthen'],
+    ['Rien n’est bloqué.', 'Nada está bloqueado.', 'Nothing is blocked.'],
+    ['Personne n’attend votre décision.', 'Nadie espera tu decisión.', 'Nobody is waiting for your decision.'],
+    ['Rien ne manque.', 'No falta nada.', 'Nothing is missing.'],
+    ['Aucun point faible trouvé.', 'Ningún punto débil encontrado.', 'No weak point found.'],
+    ['Pas lu. Touchez Actualiser.', 'No leído. Toca Actualizar.', 'Not read. Tap Refresh.'],
+    ['Ce que les gens ont fait aujourd’hui', 'Lo que la gente ha hecho hoy', 'What people did today'],
+    ['Voir le fil complet, minute par minute', 'Ver todo, minuto a minuto', 'See everything, minute by minute'],
+    ['La capacité de chaque partie', 'La capacidad de cada parte', 'The capacity of each part'],
+    ['Moyenne', 'Media', 'Medium'],
+    ['Au plus haut niveau', 'En el nivel más alto', 'At the highest level'],
+    ['Changer à la main, sans IA', 'Cambiar a mano, sin IA', 'Change by hand, without AI'],
+    ['Produits des membres', 'Productos de los miembros', 'Members’ products'],
+    ['Produits regardés en 7 jours', 'Productos vistos en 7 días', 'Products viewed in 7 days'],
+    ['Membres venus par une invitation', 'Miembros llegados por invitación', 'Members who came by invitation'],
+    ['Agents au travail', 'Agentes trabajando', 'Agents at work'],
+    ['Démonstration', 'Demostración', 'Demo'],
+    ['Faux membres, faux produits', 'Miembros y productos falsos', 'Sample members, sample products'],
+    ['Entrez dans chaque métier comme si vous étiez connecté. Tout est rempli avec de faux membres et de faux produits. Vous pouvez tout toucher : les vrais comptes ne bougent pas.', 'Entra en cada oficio como si estuvieras conectado. Todo está lleno de miembros y productos falsos. Puedes tocarlo todo: las cuentas reales no cambian.', 'Enter each role as if you were signed in. Everything is filled with sample members and products. Touch anything: real accounts never change.'],
+    ['Il choisit, commande et paie', 'Elige, pide y paga', 'Chooses, orders and pays'],
+    ['Il vérifie l’argent et prépare le colis', 'Comprueba el dinero y prepara el paquete', 'Checks the money and prepares the parcel'],
+    ['Il prend le colis et le livre', 'Recoge el paquete y lo entrega', 'Picks up the parcel and delivers it'],
+    ['Il vend en gros aux boutiques', 'Vende al por mayor a las tiendas', 'Sells wholesale to shops'],
+    ['Elle fabrique et vend aux grossistes', 'Fabrica y vende a los mayoristas', 'Makes goods and sells to wholesalers'],
+    ['Il suit les affaires proposées', 'Sigue los negocios propuestos', 'Follows the deals offered'],
+    ['Suivre une commande du début à la fin', 'Seguir un pedido de principio a fin', 'Follow an order from start to finish'],
+    ['Ouvrez un produit, commandez, puis touchez « Payer ».', 'Abre un producto, pide y toca «Pagar».', 'Open a product, order, then tap “Pay”.'],
+    ['Dans « Mon argent », confirmez que l’argent est arrivé.', 'En «Mi dinero», confirma que el dinero ha llegado.', 'In “My money”, confirm the money has arrived.'],
+    ['Dans « Mes courses », prenez le colis, puis livrez-le.', 'En «Mis entregas», recoge el paquete y entrégalo.', 'In “My deliveries”, pick up the parcel, then deliver it.'],
+    ['Dans « Mes commandes », voyez le colis livré et donnez une note.', 'En «Mis pedidos», mira el paquete entregado y pon una nota.', 'In “My orders”, see the delivered parcel and leave a rating.'],
     ["Salle d’essai", "Sala de pruebas", "Test room"],
     ["Lancer un essai", "Hacer una prueba", "Run a test"],
     ["Essai en cours…", "Prueba en curso…", "Test running…"],
@@ -3004,7 +3045,7 @@
   var MOTIFS = [
     [/^Le prix est de (.+)\.$/, 'El precio es de $1.', 'The price is $1.'], [/^Voir : (.+)$/, 'Ver: $1', 'View: $1'], [/^Voir et acheter : (.+)$/, 'Ver y comprar: $1', 'View and buy: $1'],
     [/^Vendeur vérifié · Espagne$/, 'Vendedor verificado · España', 'Verified seller · Spain'], [/^Vendeur vérifié · France$/, 'Vendedor verificado · Francia', 'Verified seller · France'], [/^Vendeur vérifié · Mali$/, 'Vendedor verificado · Malí', 'Verified seller · Mali'], [/^Vendeur vérifié · (.+)$/, 'Vendedor verificado · $1', 'Verified seller · $1'],
-    [/^Encore (\d+) jours$/, 'Quedan $1 días', '$1 days left'], [/^Retirer : (.+)$/, 'Quitar: $1', 'Remove: $1'], [/^Le prix doit baisser d’au moins (\d+) %$/, 'El precio debe bajar al menos un $1 %', 'The price must drop by at least $1%'],
+    [/^Encore ([\d\s ]+) pour devenir moyenne$/, 'Faltan $1 para ser media', '$1 more to become medium'], [/^Encore ([\d\s ]+) pour devenir grande$/, 'Faltan $1 para ser grande', '$1 more to become large'], [/^Encore (\d+) jours$/, 'Quedan $1 días', '$1 days left'], [/^Retirer : (.+)$/, 'Quitar: $1', 'Remove: $1'], [/^Le prix doit baisser d’au moins (\d+) %$/, 'El precio debe bajar al menos un $1 %', 'The price must drop by at least $1%'],
     [/^Limite de votre espace : (\S+) produit\(s\) en même temps$/, 'Límite de tu espacio: $1 producto(s) a la vez', 'Your space limit: $1 product(s) at a time'], [/^Limite de votre espace : (\S+) vidéo\(s\) par jour$/, 'Límite de tu espacio: $1 vídeo(s) al día', 'Your space limit: $1 video(s) per day'],
     [/^Limite de votre espace : (\S+) message\(s\) par jour$/, 'Límite de tu espacio: $1 mensaje(s) al día', 'Your space limit: $1 message(s) per day'], [/^Limite de votre espace : (\S+) achat\(s\) par jour$/, 'Límite de tu espacio: $1 compra(s) al día', 'Your space limit: $1 purchase(s) per day'],
     [/^Limite de votre espace : (\S+ \S+) au plus par achat$/, 'Límite de tu espacio: $1 como máximo por compra', 'Your space limit: $1 at most per purchase'], [/^Limite de votre espace : (\S+) création\(s\) avec l’IA par jour$/, 'Límite de tu espacio: $1 creación(es) con IA al día', 'Your space limit: $1 AI creation(s) per day'],
@@ -3108,7 +3149,7 @@
   }
   var L = langue(), col = L === 'es' ? 1 : 2, D = {};
   document.documentElement.lang = L;
-  window.MakLangue = {langue: L, t: function (x) { return tr(x); }, choisir: function (l) { try { localStorage.setItem('mk-langue', l); } catch (e) {} var u = new URL(location.href); if (u.searchParams.has('l')) { u.searchParams.delete('l'); history.replaceState(null, '', u.href); } if (/^\/p\/[0-9a-f-]{36}-es\.html$/.test(location.pathname) && l !== 'es') { location.href = location.pathname.replace('-es.html', '.html'); return; } location.reload(); }};
+  window.MakLangue = {langue: L, t: function (x) { return L === 'fr' ? null : tr(x); }, choisir: function (l) { try { localStorage.setItem('mk-langue', l); } catch (e) {} var u = new URL(location.href); if (u.searchParams.has('l')) { u.searchParams.delete('l'); history.replaceState(null, '', u.href); } if (/^\/p\/[0-9a-f-]{36}-es\.html$/.test(location.pathname) && l !== 'es') { location.href = location.pathname.replace('-es.html', '.html'); return; } location.reload(); }};
   if (L !== 'fr' && window.MAK_RAYONS) window.MAK_RAYONS.mots.forEach(function (x) { D[x[0]] = x[col]; });
   if (L !== 'fr') T.forEach(function (x) { D[x[0]] = x[col]; });
 
