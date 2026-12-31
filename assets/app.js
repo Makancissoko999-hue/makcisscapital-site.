@@ -361,7 +361,7 @@ function retourAchat() {
   if (!moi || moi.statut !== 'actif') return false;
   try {
     const r = JSON.parse(localStorage.getItem('mk-retour') || 'null'); if (!r) return false; localStorage.removeItem('mk-retour');
-    if (Date.now() - r.le > 864e5 || !/^\/(p\/[0-9a-f-]{36}(-es)?\.html|produit\.html|reservation\.html|services\.html|mon-site\.html|video-pro\.html|app\.html(?=#(offre\/[0-9a-f-]{36}|panier|catalogue|tv)$))([?#][\w=&?#.%\/+-]*)?$/.test(r.ou)) return false;
+    if (Date.now() - r.le > 864e5 || !/^\/(p\/[0-9a-f-]{36}(-es)?\.html|produit\.html|reservation\.html|services\.html|mon-site\.html|ma-boutique\.html|cuisine-rentable\.html|video-pro\.html|app\.html(?=#(offre\/[0-9a-f-]{36}|panier|catalogue|tv)$))([?#][\w=&?#.%\/+-]*)?$/.test(r.ou)) return false;
     if (r.ou.startsWith('/app.html')) { history.replaceState(null, '', r.ou.slice(9)); return false; }
     location.replace(r.ou); return true;
   } catch (e) { return false; }
