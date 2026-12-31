@@ -765,8 +765,6 @@ if (!/(^\/p\/|produit\.html)/.test(location.pathname)) window.MK_PAS('visite');
 
   // ---------- Vitrine façon application média : à la une, histoires, rangées par catégorie et par pays ----------
   try {
-  var uneCat = document.getElementById('cat-une');
-  if (uneCat && window.MakAlaUne && window.supabase && window.MAKCISS_CONFIG) uneCat.appendChild(window.MakAlaUne(sbPublic(), false));
   var vit = document.getElementById('vitrine'), vrais = document.getElementById('vrais-produits');
   if (vrais && window.supabase && window.MAKCISS_CONFIG) {
     var sbV = sbPublic(), montrer = function () { var x = document.getElementById('exemples'); if (x) x.hidden = false; };
