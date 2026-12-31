@@ -313,6 +313,16 @@
     "Il trouve la réponse. Tu continues à travailler.",
     "Encuentra la respuesta. Tú sigues trabajando.",
     "They find the answer. You keep working."
+   ],
+   [
+    "Prix, horaires, adresse : tout est là.",
+    "Precios, horario, dirección: todo está ahí.",
+    "Prices, hours, address: it’s all there."
+   ],
+   [
+    "Moins de questions. Plus de réponses.",
+    "Menos preguntas. Más respuestas.",
+    "Fewer questions. More answers."
    ]
   ],
   "liste": [
@@ -347,6 +357,16 @@
     "Choisir l’heure, sans t’appeler.",
     "Eligen la hora sin llamarte.",
     "They pick a time without calling."
+   ],
+   [
+    "Trois gestes, et c’est réservé.",
+    "Tres toques y queda reservado.",
+    "Three taps, and it’s booked."
+   ],
+   [
+    "Le client choisit son heure tout seul.",
+    "El cliente elige su hora solo.",
+    "Customers pick their own time."
    ]
   ],
   "prix": [
@@ -359,6 +379,16 @@
     "Commence petit, ou vois grand.",
     "Empieza pequeño, o piensa en grande.",
     "Start small, or think big."
+   ],
+   [
+    "Le prix est écrit. Rien de caché.",
+    "El precio está escrito. Nada oculto.",
+    "The price is written. Nothing hidden."
+   ],
+   [
+    "Choisis selon ton commerce.",
+    "Elige según tu negocio.",
+    "Choose what fits your business."
    ]
   ],
   "niveaux": [
@@ -383,6 +413,16 @@
     "Essaie 7 jours. Ensuite, tu décides.",
     "Pruébala 7 días. Luego decides.",
     "Try it for 7 days. Then decide."
+   ],
+   [
+    "Vois-le avec ton nom, avant de payer.",
+    "Mírala con tu nombre, antes de pagar.",
+    "See it with your name, before you pay."
+   ],
+   [
+    "Fais l’essai avec tes propres photos.",
+    "Haz la prueba con tus propias fotos.",
+    "Try it with your own photos."
    ]
   ],
   "finSous": [
@@ -411,6 +451,26 @@
     "Ton affiche doit se lire en trois secondes.",
     "Tu cartel debe leerse en tres segundos.",
     "Your poster should read in three seconds."
+   ],
+   [
+    "Une vitrine vide ne dit rien.",
+    "Un escaparate vacío no dice nada.",
+    "An empty window says nothing."
+   ],
+   [
+    "Quoi ? Combien ? Où ?",
+    "¿Qué? ¿Cuánto? ¿Dónde?",
+    "What? How much? Where?"
+   ],
+   [
+    "Ta photo mérite une vraie mise en page.",
+    "Tu foto merece un buen diseño.",
+    "Your photo deserves a real layout."
+   ],
+   [
+    "On s’arrête devant une image claire.",
+    "La gente se para ante una imagen clara.",
+    "People stop for a clear image."
    ]
   ],
   "etapes": [
@@ -435,6 +495,16 @@
     "Prête en trois gestes.",
     "Listo en tres pasos.",
     "Ready in three steps."
+   ],
+   [
+    "Tu la fais sans graphiste.",
+    "Lo haces sin diseñador.",
+    "Made without a designer."
+   ],
+   [
+    "Trois gestes, pas plus.",
+    "Tres pasos, no más.",
+    "Three steps, no more."
    ]
   ],
   "galerie": [
@@ -442,6 +512,16 @@
     "Choisis celle qui te ressemble.",
     "Elige el que va contigo.",
     "Pick the one that suits you."
+   ],
+   [
+    "Trois styles, trois ambiances.",
+    "Tres estilos, tres ambientes.",
+    "Three styles, three moods."
+   ],
+   [
+    "Laquelle irait chez toi ?",
+    "¿Cuál iría en tu negocio?",
+    "Which one would suit you?"
    ]
   ],
   "fin": [
@@ -449,6 +529,16 @@
     "Regarde-la avec ton nom.",
     "Míralo con tu nombre.",
     "See it with your name on it."
+   ],
+   [
+    "Essaie avec ta photo.",
+    "Prueba con tu foto.",
+    "Try it with your photo."
+   ],
+   [
+    "Fais la tienne maintenant.",
+    "Haz el tuyo ahora.",
+    "Make yours now."
    ]
   ],
   "finSous": [
@@ -521,6 +611,46 @@
     "Trois questions avant de t’appeler.",
     "Tres preguntas antes de llamarte.",
     "Three questions before they call you."
+   ],
+   "manger2": [
+    "Une carte plus facile à choisir.",
+    "Una carta más fácil de elegir.",
+    "A menu that’s easier to choose from."
+   ],
+   "manger3": [
+    "Trois idées pour une heure creuse.",
+    "Tres ideas para una hora floja.",
+    "Three ideas for a quiet hour."
+   ],
+   "soin2": [
+    "Moins de rendez-vous oubliés.",
+    "Menos citas olvidadas.",
+    "Fewer forgotten bookings."
+   ],
+   "soin3": [
+    "Trois photos qui rassurent.",
+    "Tres fotos que dan confianza.",
+    "Three photos that reassure."
+   ],
+   "vendre2": [
+    "Une fiche produit qui répond.",
+    "Una ficha de producto que responde.",
+    "A product page that answers."
+   ],
+   "vendre3": [
+    "Une vitrine qui change.",
+    "Un escaparate que cambia.",
+    "A window that changes."
+   ],
+   "chantier2": [
+    "Un devis que l’on comprend.",
+    "Un presupuesto que se entiende.",
+    "A quote people understand."
+   ],
+   "chantier3": [
+    "Avant de commencer un travail.",
+    "Antes de empezar un trabajo.",
+    "Before you start a job."
    ]
   },
   "points": {
@@ -675,6 +805,310 @@
       "Take one photo before and one after, from the same spot. That’s your best proof."
      ]
     ]
+   ],
+   "manger2": [
+    [
+     [
+      "Trop de plats",
+      "Demasiados platos",
+      "Too many dishes"
+     ],
+     [
+      "Garde ceux que tu fais le mieux. Un choix court se lit plus vite.",
+      "Deja los que mejor te salen. Una carta corta se lee antes.",
+      "Keep the ones you do best. A short menu reads faster."
+     ]
+    ],
+    [
+     [
+      "Un nom sans explication",
+      "Un nombre sin explicación",
+      "A name with no explanation"
+     ],
+     [
+      "Ajoute trois ingrédients sous chaque plat. Le client sait ce qu’il mange.",
+      "Añade tres ingredientes bajo cada plato. El cliente sabe qué come.",
+      "Add three ingredients under each dish. People know what they’re eating."
+     ]
+    ],
+    [
+     [
+      "Les allergènes oubliés",
+      "Los alérgenos olvidados",
+      "Allergens left out"
+     ],
+     [
+      "Écris-les sur la carte. En Europe, cette information est obligatoire.",
+      "Escríbelos en la carta. En Europa, esta información es obligatoria.",
+      "Write them on the menu. In Europe, this information is required."
+     ]
+    ]
+   ],
+   "manger3": [
+    [
+     [
+      "Un plat du moment",
+      "Un plato del momento",
+      "A dish of the moment"
+     ],
+     [
+      "Un seul plat, une seule photo, une heure précise. C’est simple à annoncer.",
+      "Un solo plato, una sola foto, una hora concreta. Es fácil de anunciar.",
+      "One dish, one photo, one set time. It’s easy to announce."
+     ]
+    ],
+    [
+     [
+      "À emporter",
+      "Para llevar",
+      "Takeaway"
+     ],
+     [
+      "Dis en combien de temps c’est prêt. C’est souvent la première question.",
+      "Di en cuánto tiempo está listo. Suele ser la primera pregunta.",
+      "Say how soon it’s ready. It’s often the first question."
+     ]
+    ],
+    [
+     [
+      "Une vitrine allumée",
+      "Un escaparate encendido",
+      "A lit window"
+     ],
+     [
+      "Nettoie la vitre et éclaire un seul produit. On le voit depuis la rue.",
+      "Limpia el cristal e ilumina un solo producto. Se ve desde la calle.",
+      "Clean the glass and light one product. It shows from the street."
+     ]
+    ]
+   ],
+   "soin2": [
+    [
+     [
+      "Un rappel la veille",
+      "Un recordatorio la víspera",
+      "A reminder the day before"
+     ],
+     [
+      "Un court message suffit : le jour, l’heure et l’adresse.",
+      "Basta un mensaje corto: día, hora y dirección.",
+      "A short message is enough: day, time and address."
+     ]
+    ],
+    [
+     [
+      "Annuler sans gêne",
+      "Anular sin apuro",
+      "Easy to cancel"
+     ],
+     [
+      "Dis comment prévenir. Une place libérée peut encore servir.",
+      "Di cómo avisar. Un hueco libre todavía se puede aprovechar.",
+      "Say how to let you know. A freed slot can still be used."
+     ]
+    ],
+    [
+     [
+      "Le prochain rendez-vous",
+      "La próxima cita",
+      "The next booking"
+     ],
+     [
+      "Propose-le avant qu’il parte. C’est plus simple pour vous deux.",
+      "Propónla antes de que se vaya. Es más fácil para los dos.",
+      "Offer it before they leave. It’s easier for both of you."
+     ]
+    ]
+   ],
+   "soin3": [
+    [
+     [
+      "Le lieu",
+      "El lugar",
+      "The place"
+     ],
+     [
+      "Une photo de l’entrée, de jour. On sait où l’on va.",
+      "Una foto de la entrada, de día. Se sabe adónde se va.",
+      "One photo of the entrance, in daylight. They know where they’re going."
+     ]
+    ],
+    [
+     [
+      "Tes mains au travail",
+      "Tus manos trabajando",
+      "Your hands at work"
+     ],
+     [
+      "Un geste vaut mieux qu’un long texte. Demande l’accord du client.",
+      "Un gesto dice más que un texto largo. Pide permiso al cliente.",
+      "A gesture says more than a long text. Ask the customer’s permission."
+     ]
+    ],
+    [
+     [
+      "Le résultat",
+      "El resultado",
+      "The result"
+     ],
+     [
+      "Même lumière, même distance, sans filtre. C’est plus honnête.",
+      "Misma luz, misma distancia, sin filtro. Es más honesto.",
+      "Same light, same distance, no filter. It’s more honest."
+     ]
+    ]
+   ],
+   "vendre2": [
+    [
+     [
+      "La matière",
+      "El material",
+      "The material"
+     ],
+     [
+      "Coton, cuir, verre : dis-le en premier. On ne peut pas toucher l’écran.",
+      "Algodón, cuero, vidrio: dilo lo primero. La pantalla no se puede tocar.",
+      "Cotton, leather, glass: say it first. Nobody can touch a screen."
+     ]
+    ],
+    [
+     [
+      "Le délai",
+      "El plazo",
+      "The delivery time"
+     ],
+     [
+      "Écris un délai que tu peux tenir. Mieux vaut annoncer un jour de plus.",
+      "Escribe un plazo que puedas cumplir. Mejor anunciar un día más.",
+      "Write a time you can keep. Better to announce one extra day."
+     ]
+    ],
+    [
+     [
+      "Le retour",
+      "La devolución",
+      "Returns"
+     ],
+     [
+      "Explique-le en deux phrases simples. Cela rassure avant d’acheter.",
+      "Explícala en dos frases sencillas. Da confianza antes de comprar.",
+      "Explain it in two plain sentences. It reassures before buying."
+     ]
+    ]
+   ],
+   "vendre3": [
+    [
+     [
+      "Un seul thème",
+      "Un solo tema",
+      "One theme"
+     ],
+     [
+      "Une couleur ou une occasion. Trop d’objets, et on ne voit rien.",
+      "Un color o una ocasión. Con demasiadas cosas no se ve nada.",
+      "One colour or one occasion. Too many items, and nothing stands out."
+     ]
+    ],
+    [
+     [
+      "Le prix visible",
+      "El precio a la vista",
+      "Prices in sight"
+     ],
+     [
+      "Une étiquette lisible depuis le trottoir évite une hésitation.",
+      "Una etiqueta legible desde la acera evita una duda.",
+      "A tag you can read from the pavement removes a doubt."
+     ]
+    ],
+    [
+     [
+      "Une date",
+      "Una fecha",
+      "A date"
+     ],
+     [
+      "Note le jour du changement. Une vitrine de Noël en février vieillit mal.",
+      "Apunta el día del cambio. Un escaparate de Navidad en febrero envejece mal.",
+      "Write down when to change it. A Christmas window in February ages badly."
+     ]
+    ]
+   ],
+   "chantier2": [
+    [
+     [
+      "Ce qui est compris",
+      "Lo que incluye",
+      "What’s included"
+     ],
+     [
+      "Main-d’œuvre, matériel, déplacement : une ligne pour chacun.",
+      "Mano de obra, material, desplazamiento: una línea para cada cosa.",
+      "Labour, materials, travel: one line for each."
+     ]
+    ],
+    [
+     [
+      "Ce qui ne l’est pas",
+      "Lo que no incluye",
+      "What isn’t"
+     ],
+     [
+      "Écris-le aussi. C’est là que naissent les disputes.",
+      "Escríbelo también. Ahí nacen las discusiones.",
+      "Write that too. That’s where arguments start."
+     ]
+    ],
+    [
+     [
+      "Une date de fin",
+      "Una fecha de validez",
+      "An expiry date"
+     ],
+     [
+      "Indique jusqu’à quand le prix est valable. Le matériel peut augmenter.",
+      "Indica hasta cuándo vale el precio. El material puede subir.",
+      "Say how long the price holds. Materials can go up."
+     ]
+    ]
+   ],
+   "chantier3": [
+    [
+     [
+      "Une photo de départ",
+      "Una foto del principio",
+      "A starting photo"
+     ],
+     [
+      "Prends-la avant de toucher à quoi que ce soit. Elle protège tout le monde.",
+      "Hazla antes de tocar nada. Protege a todos.",
+      "Take it before touching anything. It protects everyone."
+     ]
+    ],
+    [
+     [
+      "Un accord écrit",
+      "Un acuerdo por escrito",
+      "A written agreement"
+     ],
+     [
+      "Même un message suffit : le travail, le prix, la date.",
+      "Basta un mensaje: el trabajo, el precio, la fecha.",
+      "Even a message will do: the job, the price, the date."
+     ]
+    ],
+    [
+     [
+      "Une heure annoncée",
+      "Una hora avisada",
+      "A set time"
+     ],
+     [
+      "Préviens si tu es en retard. Ce petit message compte beaucoup.",
+      "Avisa si llegas tarde. Ese pequeño mensaje cuenta mucho.",
+      "Let them know if you’re late. That small message matters."
+     ]
+    ]
    ]
   },
   "fin": [
@@ -682,6 +1116,16 @@
     "Garde ce conseil pour demain.",
     "Guarda este consejo para mañana.",
     "Save this for tomorrow."
+   ],
+   [
+    "Commence par un seul des trois.",
+    "Empieza por uno de los tres.",
+    "Start with just one of the three."
+   ],
+   [
+    "Envoie-le à un ami commerçant.",
+    "Envíaselo a un amigo comerciante.",
+    "Send it to a friend with a shop."
    ]
   ],
   "finSous": [
@@ -690,6 +1134,11 @@
     "Y si quieres una web, un cartel o un vídeo, puedes probarlos antes de comprar.",
     "And if you want a website, a poster or a video, you can try them before you buy."
    ]
+  ],
+  "suites": [
+   "",
+   "2",
+   "3"
   ]
  },
  "mentions": {

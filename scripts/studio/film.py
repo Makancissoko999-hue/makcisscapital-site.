@@ -12,7 +12,7 @@ from PIL import Image
 from playwright.sync_api import sync_playwright
 ICI = Path(__file__).resolve().parent; sys.path[:0] = [str(ICI), str(ICI.parent / "video_pro/auto")]
 import studio as S
-R, X, D, LG, FPS = S.R, S.X, S.D, S.LG, 30; MEM = R / "data/studio-films.json"; INDEX = R / "data/videos-ia.json"; TITRES = 8                     # huit sujets à l'antenne, en trois langues : le site reste léger
+R, X, D, LG, FPS = S.R, S.X, S.D, S.LG, 30; MEM = R / "data/studio-films.json"; INDEX = R / "data/videos-ia.json"; TITRES = 14                    # quatorze sujets à l'antenne, en trois langues : le site reste léger
 LIBRES = "https://incompetech.com/music/royalty-free/mp3-royaltyfree/"
 MUSIQUES = [("Funkorama", "Funkorama.mp3"), ("Carefree", "Carefree.mp3"), ("Life of Riley", "Life%20of%20Riley.mp3"), ("Wallpaper", "Wallpaper.mp3"), ("Bossa Antigua", "Bossa%20Antigua.mp3")]
 MINI = {"hook": 2.6, "voir": 5.2, "reserver": 5.4, "prix": 4.4, "galerie": 4.6, "etapes": 4.4, "conseil": 4.2, "fin": 4.6}
@@ -49,17 +49,17 @@ def filmer_site(nav, base, idee, l, dossier):
 
 
 def donnees(nav, base, K, l, P, out, musique):
-    i, h, v = LG.index(l), K["histoire"], K["v"]; I = {x["cle"]: x for x in D[K["metier"]]["idees"]}; H = X[h]; F = X["film"]; a, b = I[K["photos"][0]], I[K["photos"][1]]; t = lambda o: o[v % len(o)][i]; ph = lambda q: {**q["photo"], "f": "/" + q["photo"]["f"]}
+    i, h, v = LG.index(l), K["histoire"], K["v"]; I = {x["cle"]: x for x in D[K["metier"]]["idees"]}; H = X[h]; F = X["film"]; a, b = I[K["photos"][0]], I[K["photos"][1]]; t = lambda o, k=None: o[(K.get("w", v) if k is None else k) % len(o)][i]; ph = lambda q: {**q["photo"], "f": "/" + q["photo"]["f"]}
     d = {"histoire": h, "style": K["style"], "teintes": a["teintes"], "photo": ph(a), "photo2": ph(b), "prix": P, "m": {k: w[i] for k, w in X["mentions"].items()}, "fin": t(H["fin"]), "finSous": t(H["finSous"]), "fait": F["fait"][i].format(musique=musique)}; fautes = []; adresse = F["adresse"][i]
     if h == "site":
         E, arrets, gestes, manque = filmer_site(nav, base, a["cle"], l, out); fautes += [f"absent : {manque}"] if manque else []
-        d.update(titre=t(X["accroches"][K["metier"]]), voir=t(H["voir"]), liste=[w[i] for w in H["liste"]], reserver=t(H["reserver"]), prixTitre=t(H["prix"]), niveaux=[w[i] for w in H["niveaux"]], note=t(H["note"]), ecrans=E, arrets=arrets, gestes=gestes)
+        d.update(titre=t(X["accroches"][K["metier"]], v), voir=t(H["voir"]), liste=[w[i] for w in H["liste"]], reserver=t(H["reserver"]), prixTitre=t(H["prix"]), niveaux=[w[i] for w in H["niveaux"]], note=t(H["note"]), ecrans=E, arrets=arrets, gestes=gestes)
         dit = [d["titre"], d["voir"], d["reserver"], F["prix"][i].format(**P), d["fin"] + " " + adresse]
     elif h == "affiche":
         L = [f"/modeles/social/{k}-{l}.jpg" for k in [a["cle"], b["cle"], *I] if (R / f"modeles/social/{k}-{l}.jpg").exists()]; d.update(titre=t(H["accroche"]), galerie=t(H["galerie"]), etapesTitre=t(H["etapesTitre"]), etapes=[w[i] for w in H["etapes"]], des=t(H["des"]), affiches=list(dict.fromkeys(L))[:3]); dit = [d["titre"], d["galerie"], F["etapes"][i].format(**P), d["fin"] + " " + adresse]
         if len(d["affiches"]) < 3: fautes.append("absent : trois affiches")
     else:
-        G = next(k for k, w in H["groupes"].items() if K["metier"] in w); d.update(titre=H["titre"][G][i], points=[[w[0][i], w[1][i]] for w in H["points"][G]], photos=["/" + I[k]["photo"]["f"] for k in K["photos"][2:5]])
+        G = S.groupe(K["metier"]) + H["suites"][K.get("w", 0) % len(H["suites"])]; d.update(titre=H["titre"][G][i], points=[[w[0][i], w[1][i]] for w in H["points"][G]], photos=["/" + I[k]["photo"]["f"] for k in K["photos"][2:5]])
         fin = lambda s: s if s[-1] in ".?!»”" else s + "."; dit = [d["titre"], *[fin(p[0]) + " " + p[1] for p in d["points"]], d["fin"] + " " + adresse]
     return d, [dire(x, l) for x in dit], fautes
 
@@ -122,7 +122,7 @@ def main():
         nav = pw.chromium.launch()
         for l in (S.arg("langues") or "es,fr,en").split(","):
             i = LG.index(l); d, dit, w = donnees(nav, base, K, l, P, out, credit); nom = f"maison-studio-{K['histoire']}-{K['metier']}-{jour:%m%d}-{l}"; duree, w2 = tourner(nav, base, d, dit, l, out, nom, apercu); fautes += [f"{l} · {z}" for z in w + w2]
-            pts = [z[0] for z in d.get("points", [])] or [""] * 3; g = "site" if K["histoire"] == "site" else "affiche"; texte = X["legendes"][K["histoire"]][0][i].format(titre=d["titre"], lien=f"https://makcisscapital.com/services.html?l={l}&g={g}&i={K['photos'][0]}&s=tv", tags="", p1=pts[0], p2=pts[1], p3=pts[2], **P).strip()
+            pts = [z[0] for z in d.get("points", [])] or [""] * 3; g = "site" if K["histoire"] == "site" else "affiche"; texte = X["legendes"][K["histoire"]][0][i].format(titre=d["titre"], lien=f"https://makcisscapital.com/services.html?l={l}&g={g}&i={K['photos'][0]}&s=tv", tags="", p1=pts[0], p2=pts[1], p3=pts[2], **P).strip().replace("dans les images", "dans la vidéo").replace("en las imágenes", "en el vídeo").replace("in the pictures", "in the video")
             films.append({"id": nom, "type": "maison", "langue": l, "titre": d["titre"], "lien": f"services.html?g={g}&i={K['photos'][0]}", "appel": X["film"]["appel"][K["histoire"]][i], "legende": texte, "hashtags": "#MAKCISSTV " + X["legendes"]["tags"][i], "produit_id": None, "modele": 14, "video": f"tv/ia/{nom}.mp4", "voix": f"tv/ia/{nom}.mp4", "image": f"tv/ia/{nom}.jpg", "musique": credit, "duree": duree, "cree": jour.strftime("%Y-%m-%dT%H:%M:%SZ"), "prix_dits": {"site": {k: P[k] for k in ("simple", "pro", "max")}, "affiche": {"affiche": P["affiche"]}, "conseil": {}}[K["histoire"]]})
         nav.close()
     for f in out.glob("ecran-*.png"): f.unlink()
