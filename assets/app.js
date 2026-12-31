@@ -3938,22 +3938,24 @@ function blocAffairesFondateur() {
           })(), onclick: e => { e.currentTarget.href = 'mailto:' + encodeURIComponent(a.fournisseur_email) + '?subject=' + encodeURIComponent((texte.value.split('\n')[0] || '').replace(/^Objet\s*:\s*/, '')) + '&body=' + encodeURIComponent(texte.value.split('\n').slice(1).join('\n').trim()); }}, '✉️ Envoyer par email') : null,
           fournisseur ? h('button', {class: 'bouton bouton-petit bouton-ligne', onclick: async () => { try { await navigator.clipboard.writeText(texte.value); msg.replaceChildren(alerte('Texte copié.', 'ok')); } catch (e) {} }}, 'Copier le texte') : null,
           h('button', {class: 'bouton bouton-petit bouton-plein', onclick: async () => {
+            if (fournisseur && !confirm('Ce bouton n’envoie rien. L’email est-il déjà parti depuis votre boîte ? (OK = oui, je l’ai envoyé)')) return;
             if (!fournisseur && !confirm(relance ? 'Valider cette relance ? Elle partira avec l’Envoyeur (10 emails au plus par 24 heures).' : 'Envoyer ce message maintenant ?')) return;
             const {error} = relance ? await sb.rpc('valider_relance', {p_message: m.id, p_texte: texte.value}) : await sb.rpc('valider_message_affaire', {p_message: m.id, p_texte: texte.value});
             if (error) return msg.replaceChildren(alerte(error.message)); toast(relance ? '✅ Relance validée' : '✅ Fait'); charger();
-          }}, ...texteAvecIcones(relance ? '✅ Valider la relance' : fournisseur ? 'Je l’ai envoyée' : 'Valider et envoyer')),
+          }}, ...texteAvecIcones(relance ? '✅ Valider la relance' : fournisseur ? 'Noter comme déjà envoyée' : 'Valider et envoyer')),
           h('button', {class: 'bouton bouton-petit bouton-danger', onclick: async () => {
             if (!confirm('Refuser et classer cette affaire ?')) return;
             const {error} = await sb.rpc('refuser_affaire', {p_affaire: a.id}); if (error) return msg.replaceChildren(alerte(error.message)); charger();
           }}, 'Refuser l’affaire')));
     });
     return h('article', {class: 'carte affaire'},
-      h('div', {class: 'ligne'}, h('strong', {}, a.titre), h('span', {class: 'etat etat-' + (a.etape.startsWith('brouillon') ? 'attente' : ['conclue', 'gagnee'].includes(a.etape) ? 'ok' : '')}, ETAPES[a.etape] || a.etape)),
+      h('div', {class: 'ligne'}, h('strong', {}, a.titre), h('span', {class: 'etat etat-' + (a.envoi_non_prouve || a.etape.startsWith('brouillon') ? 'attente' : ['conclue', 'gagnee'].includes(a.etape) ? 'ok' : '')}, a.envoi_non_prouve ? 'Envoi non prouvé' : ETAPES[a.etape] || a.etape)),
       h('p', {class: 'meta'}, qui), a.lien ? h('a', {class: 'meta', href: a.lien, target: '_blank', rel: 'noopener'}, 'Voir l’avis officiel') : null,
       a.analyse_ia ? h('div', {class: 'analyse-ia analyse-' + a.analyse_ia.decision},
         h('strong', {}, {envoyer: '✅ Analyse IA : sûre et bénéfique', a_verifier: '⚠️ Analyse IA : à vérifier par vous', bloquee: '⛔ Analyse IA : bloquée'}[a.analyse_ia.decision] + ' · bénéfice ' + a.analyse_ia.benefice + ' · risque ' + a.analyse_ia.risque),
         h('ul', {}, (a.analyse_ia.pour || []).map(t => h('li', {class: 'pour'}, '+ ' + t)), (a.analyse_ia.contre || []).map(t => h('li', {class: 'contre'}, '− ' + t)))) : null,
       a.email_envoye ? h('p', {class: 'meta'}, '📨 Envoyée automatiquement à ' + a.email_envoye + ' le ' + new Date(a.envoye_auto_le).toLocaleString(LOC, {dateStyle: 'short', timeStyle: 'short'})) : null,
+      a.envoi_non_prouve ? h('p', {class: 'meta'}, 'Cette invitation a été notée comme envoyée, mais rien ne prouve que l’email est parti.') : a.envoi_declare_le ? h('p', {class: 'meta'}, 'Vous avez confirmé l’envoi le ' + new Date(a.envoi_declare_le).toLocaleDateString(LOC) + '.') : null,
       blocFiche(a), blocAppel(a), blocAccord(a),
       a.fournisseur_nom && !(a.contact && a.contact.statut === 'trouve' && !a.fournisseur_email) ? h('p', {class: 'meta'}, a.fournisseur_email ? '✉️ ' + a.fournisseur_email : 'Pas d’email public : cherchez l’entreprise sur LinkedIn ou son site.',
         a.fournisseur_site ? h('span', {}, ' · ', h('a', {href: /^https?:/.test(a.fournisseur_site) ? a.fournisseur_site : 'https://' + a.fournisseur_site, target: '_blank', rel: 'noopener'}, 'site de l’entreprise')) : null) : null,
