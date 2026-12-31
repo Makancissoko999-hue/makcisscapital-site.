@@ -338,6 +338,8 @@ window.addEventListener('hashchange', () => { EN_ARRIERE = PILE.length > 1 && PI
   // On change de page : les fenêtres ouvertes se ferment et la nouvelle page commence en haut
   document.querySelectorAll('.feuille-comm,dialog.feuille-achat[open]').forEach(x => x.close ? x.close() : x.remove()); afficher(); window.scrollTo({top: 0, behavior: 'instant'}); });
 function revenir(e) { if (e) e.preventDefault(); if (PILE.length > 1) history.back(); else location.hash = '#' + (ESPACES[espace()] || ESPACES.acheteur).accueil; }
+// Le modèle de site choisi avant l'inscription (« barbier-01.pro ») : il voyage dans le lien de l'email, car l'email s'ouvre souvent dans un autre navigateur
+function modeleAttendu() { try { const r = JSON.parse(localStorage.getItem('mk-retour') || 'null'), q = r && Date.now() - r.le < 864e5 && /^\/mon-site\.html\?/.test(r.ou) && new URLSearchParams(r.ou.split('?')[1].split('#')[0]); return q && /^[a-z]{3,20}-[0-9]{2,6}$/.test(q.get('idee') || '') ? q.get('idee') + '.' + (/^(simple|pro|max)$/.test(q.get('n')) ? q.get('n') : 'pro') : ''; } catch (e) { return ''; } }
 // Emails de compte : ils partent de notre adresse, dans la langue du membre
 async function compte(action, champs) {
   let r; try { r = await fetch(CFG.supabaseUrl + '/functions/v1/compte', {method: 'POST', headers: {'Content-Type': 'application/json', apikey: CFG.supabaseAnonKey}, body: JSON.stringify({action, langue: (window.MakLangue && window.MakLangue.langue) || 'fr', ...champs})}); } catch (e) { throw new Error('Connexion impossible. Vérifiez internet puis réessayez.'); }
@@ -347,6 +349,8 @@ async function compte(action, champs) {
 (async () => {
   const q = new URLSearchParams(location.search), jeton = q.get('confirmer'), genre = q.get('genre');
   if (!jeton) return demarrer();
+  const mo = /^([a-z]{3,20}-[0-9]{2,6})\.(simple|pro|max)$/.exec(q.get('modele') || '');
+  try { if (mo && !localStorage.getItem('mk-retour')) localStorage.setItem('mk-retour', JSON.stringify({ou: '/mon-site.html?idee=' + mo[1] + '&n=' + mo[2] + (/^(fr|es|en)$/.test(q.get('l')) ? '&l=' + q.get('l') : '') + '#ouvrir', le: Date.now()})); } catch (e) {}
   history.replaceState(null, '', location.pathname);
   const magique = jeton.startsWith('m.'), {error} = await sb.auth.verifyOtp({token_hash: magique ? jeton.slice(2) : jeton, type: genre === 'recovery' ? 'recovery' : magique ? 'magiclink' : 'signup'});
   if (error) return afficherConnexion('connexion', alerte(genre === 'recovery' ? 'Ce lien ne marche plus. Touchez « Mot de passe oublié » pour en recevoir un autre.' : 'Ce lien a déjà servi ou est trop vieux. Essayez de vous connecter.', 'info'));
@@ -658,7 +662,7 @@ function demanderLien(genre, form) {
 // Après l'inscription : une seule chose à faire, ouvrir ses emails
 function apresInscription(email) {
   const m = h('div'), site = BOITES_MAIL[email.split('@')[1]?.toLowerCase()];
-  const encore = h('button', {type: 'button', class: 'bouton', onclick: async () => { encore.disabled = true; const e = await compte('renvoyer', {email}).then(() => null, x => x); m.replaceChildren(alerte(e ? erreurLisible(e) : 'Un nouvel email est parti.', e ? undefined : 'ok')); setTimeout(() => { encore.disabled = false; }, 30000); }}, 'Renvoyer l’email');
+  const encore = h('button', {type: 'button', class: 'bouton', onclick: async () => { encore.disabled = true; const e = await compte('renvoyer', {email, modele: modeleAttendu()}).then(() => null, x => x); m.replaceChildren(alerte(e ? erreurLisible(e) : 'Un nouvel email est parti.', e ? undefined : 'ok')); setTimeout(() => { encore.disabled = false; }, 30000); }}, 'Renvoyer l’email');
   document.querySelector('.accueil-connexion').replaceChildren(h('section', {class: 'accueil-formulaire carte pile entree-email'}, h('span', {class: 'entree-email-ico'}, iconePro('courrier')), h('h1', {}, 'Ouvrez vos emails'), h('p', {}, 'Nous avons écrit à ', h('strong', {'data-pas-traduire': ''}, email), '. Touchez « Confirmer mon compte » : vous entrez directement.'), site ? h('a', {class: 'bouton bouton-indigo', href: site[1], target: '_blank', rel: 'noopener'}, site[0]) : null, m, encore, h('p', {class: 'aide'}, 'Rien reçu ? Regardez dans les indésirables (spam).'), h('button', {type: 'button', class: 'bascule', onclick: () => afficherConnexion('inscription')}, 'Mon email est faux, recommencer')));
   window.scrollTo(0, 0);
 }
@@ -692,7 +696,7 @@ function afficherConnexion(mode = 'connexion', message, rolePrevu) {
         const {error} = await sb.auth.signInWithPassword({email: f.get('email'), password: f.get('motdepasse')});
         if (error) throw error;
       } else {
-        await compte('inscrire', {email: f.get('email'), motdepasse: f.get('motdepasse'),
+        await compte('inscrire', {modele: modeleAttendu(), email: f.get('email'), motdepasse: f.get('motdepasse'),
           data: {role: f.get('role'), nom: f.get('nom') || ['prenom', 'deuxieme_prenom', 'nom_famille'].map(k => String(f.get(k) || '').trim()).filter(Boolean).join(' '), prenom: f.get('prenom'), deuxieme_prenom: f.get('deuxieme_prenom'), nom_famille: f.get('nom_famille'), rue: f.get('rue'), quartier: f.get('quartier'), code_postal: f.get('code_postal'), telephone: f.get('telephone'), pays: f.get('pays') === 'autre' ? String(f.get('pays_autre') || '').trim() : f.get('pays'), ville: f.get('ville'), entreprise: f.get('entreprise'), invite: codeInvite()}});
         return apresInscription(String(f.get('email')).trim());
       }

@@ -11,9 +11,9 @@ const T = {
   lien: { fr: ["Votre lien pour entrer sur MAKCISS CAPITAL", "Touchez le bouton pour entrer dans votre compte, sans mot de passe. Le lien marche une seule fois.", "Entrer", "Si vous n’avez rien demandé, ne faites rien et ne donnez ce lien à personne."], es: ["Su enlace para entrar en MAKCISS CAPITAL", "Pulse el botón para entrar en su cuenta sin contraseña. El enlace funciona una sola vez.", "Entrar", "Si no lo ha pedido, no haga nada y no dé este enlace a nadie."], en: ["Your link to enter MAKCISS CAPITAL", "Tap the button to enter your account without a password. The link works only once.", "Enter", "If you did not ask for this, do nothing and give this link to nobody."] },
   existe: { fr: ["Vous avez déjà un compte MAKCISS CAPITAL", "Quelqu’un a voulu créer un compte avec cet email, mais il existe déjà. Connectez-vous, ou touchez « Mot de passe oublié » sur la page de connexion.", "Me connecter", "Si ce n’était pas vous, ne faites rien."], es: ["Ya tiene una cuenta de MAKCISS CAPITAL", "Alguien ha intentado crear una cuenta con este email, pero ya existe. Inicie sesión o pulse «Contraseña olvidada» en la página de acceso.", "Iniciar sesión", "Si no ha sido usted, no haga nada."], en: ["You already have a MAKCISS CAPITAL account", "Someone tried to create an account with this email, but it already exists. Sign in, or tap “Forgot password” on the sign-in page.", "Sign in", "If this was not you, do nothing."] },
 };
-async function envoyer(email: string, genre: keyof typeof T, l: L, jeton?: string) {
+async function envoyer(email: string, genre: keyof typeof T, l: L, jeton?: string, modele = "") {
   const [objet, texte, bouton, fin] = T[genre][l];
-  const url = "https://makcisscapital.com/app.html?l=" + l + (jeton ? "&confirmer=" + encodeURIComponent(jeton) + "&genre=" + genre : "");
+  const url = "https://makcisscapital.com/app.html?l=" + l + (jeton ? "&confirmer=" + encodeURIComponent(jeton) + "&genre=" + genre + (modele ? "&modele=" + modele : "") : "");
   const r = await fetch("https://api.resend.com/emails", { method: "POST", headers: { Authorization: "Bearer " + CLE, "Content-Type": "application/json" }, signal: AbortSignal.timeout(15000),
     body: JSON.stringify({ from: DE, to: [email], subject: objet, text: texte + "\n\n" + bouton + " : " + url + "\n\n" + fin + "\n\nMAKCISS CAPITAL · makcisscapital.com",
       html: `<div style="font-family:Arial,sans-serif;font-size:16px;line-height:1.5;color:#1B2150;max-width:560px"><p>${texte}</p><p><a href="${url.replace(/&/g, "&amp;")}" style="display:inline-block;background:#1B2150;color:#fff;padding:14px 26px;border-radius:999px;text-decoration:none;font-weight:bold">${bouton}</a></p><p style="font-size:13px;color:#666">${fin}<br>MAKCISS CAPITAL · makcisscapital.com</p></div>` }) });
@@ -31,6 +31,8 @@ Deno.serve(async (req) => {
   if (!/^[a-z0-9._%+-]{1,64}@[a-z0-9.-]{1,120}\.[a-z]{2,20}$/.test(email)) return dire({ erreur: "Écrivez un email correct" }, 400);
   if (!["inscrire", "renvoyer", "oublie", "lien"].includes(action)) return dire({ erreur: "Action inconnue" }, 400);
   if (!CLE) return dire({ erreur: "L’envoi d’emails est en panne. Réessayez plus tard" }, 503);
+  // Le modèle de site choisi avant l'inscription : un code court, jamais une donnée personnelle
+  const modele = /^[a-z]{3,20}-[0-9]{2,6}\.(simple|pro|max)$/.test(String(b.modele ?? "")) ? String(b.modele) : "";
   const mdp = String(b.motdepasse ?? "");
   if (action === "inscrire" && (mdp.length < 8 || mdp.length > 72)) return dire({ erreur: "Le mot de passe doit contenir au moins 8 caractères." }, 400);
   const { data: place, error: ep } = await sb.rpc("compte_place", { p_email: email });
@@ -41,11 +43,11 @@ Deno.serve(async (req) => {
       const d = (b.data ?? {}) as Record<string, unknown>, data = { role: court(d.role, 20), nom: court(d.nom, 120), telephone: court(d.telephone, 30), pays: court(d.pays, 60), ville: court(d.ville, 80), entreprise: court(d.entreprise, 120), invite: court(d.invite, 12), prenom: court(d.prenom, 60), deuxieme_prenom: court(d.deuxieme_prenom, 60), nom_famille: court(d.nom_famille, 60), rue: court(d.rue, 160), quartier: court(d.quartier, 80), code_postal: court(d.code_postal, 16) };
       const { data: g, error } = await sb.auth.admin.generateLink({ type: "signup", email, password: mdp, options: { data } });
       if (error) { if (/already|exist/i.test(error.message + " " + (error as { code?: string }).code)) { await envoyer(email, "existe", l); return dire({ ok: true }); } if (/password/i.test(error.message)) return dire({ erreur: "Choisissez un mot de passe plus difficile à deviner." }, 400); throw error; }
-      await envoyer(email, "signup", l, g.properties!.hashed_token);
+      await envoyer(email, "signup", l, g.properties!.hashed_token, modele);
     } else if (action === "renvoyer") {
       const { data: en } = await sb.rpc("compte_etat", { p_email: email });
       // Compte jamais confirmé : un lien magique confirme aussi l'email, sans toucher au mot de passe
-      if (en === "a_confirmer") { const { data: g, error } = await sb.auth.admin.generateLink({ type: "magiclink", email }); if (error) throw error; await envoyer(email, "signup", l, "m." + g.properties!.hashed_token); }
+      if (en === "a_confirmer") { const { data: g, error } = await sb.auth.admin.generateLink({ type: "magiclink", email }); if (error) throw error; await envoyer(email, "signup", l, "m." + g.properties!.hashed_token, modele); }
     } else if (action === "lien") {
       const { data: en } = await sb.rpc("compte_etat", { p_email: email });
       if (en) { const { data: g, error } = await sb.auth.admin.generateLink({ type: "magiclink", email }); if (error) throw error; await envoyer(email, "lien", l, "m." + g.properties!.hashed_token); }
