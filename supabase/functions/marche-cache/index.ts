@@ -21,9 +21,10 @@ const METIERS: [RegExp, string, string[], string[]][] = [
   [/^983/, "Entretien de bâtiments", ["Produits d’entretien", "Outillage"], ["Maison et mobilier", "Machines et équipements"]],
 ];
 export const metier = (cpv: string[]) => { for (const c of cpv) for (const m of METIERS) if (m[0].test(c)) return m; return null; };
-const textes = (v: any): string[] => v == null ? [] : typeof v === "object" ? Array.isArray(v) ? v.flatMap(textes) : textes(v.fra ?? v.eng ?? v.spa ?? Object.values(v)[0]) : [String(v)];
+const textes = (v: any): string[] => v == null ? [] : typeof v === "object" ? Array.isArray(v) ? v.flatMap(textes) : textes(v.fra ?? v.eng ?? v.spa ?? Object.values(v)[0]) : [String(v).replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&(#39|apos);/g, "’")];
 export function lire(n: O): O[] {
-  const num = textes(n["publication-number"])[0], cpv = textes(n["classification-cpv"]), m = metier(cpv.slice(0, 1)) ?? metier(cpv); if (!num || !/^\d+-\d{4}$/.test(num) || !m) return [];
+  const num = textes(n["publication-number"])[0], cpv = textes(n["classification-cpv"]), m = metier(cpv.slice(0, 1)); // le premier code est l'objet principal : un bureau d'études qui dessine une école n'achète pas de briques
+  if (!num || !/^\d+-\d{4}$/.test(num) || !m) return [];
   const noms = [...new Set(textes(n["organisation-name-tenderer"]).map((x) => x.trim()).filter(Boolean))], pays = textes(n["organisation-country-tenderer"]), titre = textes(n["notice-title"])[0] ?? "", uns = noms.length === 1;
   // Trop de gagnants (accords-cadres géants) : on ne sait plus qui fera quoi
   if (!noms.length || noms.length > 6) return []; const total = Number(textes(n["total-value"])[0]), pays1 = new Set(pays).size === 1 ? pays[0] : null, jour = textes(n["publication-date"])[0]?.slice(0, 10); if (!/^\d{4}-\d\d-\d\d$/.test(jour ?? "")) return [];
