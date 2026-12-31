@@ -65,6 +65,33 @@
    "v": 0,
    "musique": "Life of Riley",
    "le": "2026-12-31T18:35:22Z"
+  },
+  {
+   "histoire": "affiche",
+   "metier": "renovation",
+   "style": "revue",
+   "photos": [
+    "renovation-10",
+    "renovation-05"
+   ],
+   "v": 0,
+   "musique": "Bossa Antigua",
+   "le": "2026-12-31T20:44:13Z"
+  },
+  {
+   "histoire": "conseil",
+   "metier": "sport",
+   "style": "aplat",
+   "photos": [
+    "sport-10",
+    "sport-03",
+    "sport-05",
+    "sport-04",
+    "sport-07"
+   ],
+   "v": 0,
+   "musique": "Funkorama",
+   "le": "2026-12-31T20:46:33Z"
   }
  ]
 }
