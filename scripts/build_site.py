@@ -331,7 +331,11 @@ ESPACES_ACCUEIL = [
     ("camion", "Livreur", "Recevez des livraisons près de chez vous.", ["Courses près de vous", "Preuve de livraison par photo", "Vous êtes payé directement"], "livreur", "Créer un compte livreur"),
 ]
 
-def espaces_accueil():
+# Ce que l'application demande vraiment à chaque compte (voir choixMetier et vueVerification dans app.js)
+BESOIN_COMPTE = {"client": "18 ans ou plus. Pas de pièce d’identité.", "vendeur": "Votre pièce d’identité.", "livreur": "Votre ville, votre téléphone et votre pièce d’identité."}
+BESOIN_COMPTE.update(dict.fromkeys(("fournisseur", "usine", "partenaire"), "Votre pièce d’identité et la preuve de votre entreprise."))
+
+def espaces_accueil(roles):
     def carte(ic, nom, phrase, points, role, bouton):
         li = "".join(f"<li>{pro('ok', 16)}<span>{x}</span></li>" for x in points)
         return f"""<article class="espace-carte">
@@ -339,9 +343,10 @@ def espaces_accueil():
         <h3>{nom}</h3>
         <p>{phrase}</p>
         <ul>{li}</ul>
+        <p class="espace-besoin"><strong>Pour ouvrir ce compte</strong> <span>{BESOIN_COMPTE[role]}</span></p>
         <a class="bouton bouton-contour-fonce" href="app.html#inscription-{role}">{bouton}</a>
       </article>"""
-    return "\n      ".join(carte(*e) for e in ESPACES_ACCUEIL)
+    return "\n      ".join(carte(*e) for e in ESPACES_ACCUEIL if e[4] in roles)
 
 def etapes_achat():
     """Comment acheter : le vrai chemin du moment. Chez un partenaire par défaut ; la réservation apparaît quand un vendeur MAKCISS a un produit en vente."""
@@ -386,71 +391,26 @@ f"""<section class="ac-site" id="site-commerce">
         <a class="bouton bouton-ligne-sombre" id="ac-ouvrir" href="modele-site.html?i=barbier-01&amp;n=pro">{pro("oeil", 20)} Visiter cet exemple</a>
       </div>
       <p class="ac-prix" id="ac-prix" hidden><span>À partir de</span> <strong></strong><span>, une seule fois, avec 12 mois en ligne.</span></p>
-      <p class="ac-note">Sans carte bancaire. Exemples : commerces imaginés, images créées par IA.</p>
+      <p class="ac-note">Sans carte bancaire. Les commerces montrés sont des exemples.</p>
       <p class="ac-aussi"><a href="services.html?g=affiche">Des affiches</a> <a href="services.html?g=video">Des vidéos</a></p>
     </div>
   </div>
 </section>
 
 <section id="alaune"></section>
-<section class="accueil-mot">
+<section class="section" id="comptes">
   <div class="contenu">
-    <div>
-      <h2>De vrais produits, livrés chez vous.</h2>
-      <p>Choisissez ici, puis achetez sur le site du vendeur.</p>
+    <h2 class="titre-centre">Choisissez votre compte</h2>
+    <p class="sous-centre">C’est gratuit. Chaque compte a son espace et ses droits.</p>
+    <div class="espaces-grille">
+      {espaces_accueil(("client", "vendeur", "livreur"))}
     </div>
-    <div class="boutons">
-      <a class="bouton bouton-plein" href="catalogue.html">{pro("chariot", 20)} Voir les produits</a>
-      <a class="bouton bouton-ligne-sombre" href="app.html#inscription">{pro("personne", 20)} Créer mon compte gratuit</a>
-    </div>
-  </div>
-</section>
-
-<section class="vt-accueil"><div class="contenu"><h2>Vous avez vu une vidéo ?</h2>
-  <form class="vt-numero" action="vu-en-video.html" method="get"><label for="vt-a">Numéro vu dans la vidéo</label>
-    <div><input id="vt-a" name="n" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" required placeholder="02"><button class="bouton bouton-plein" type="submit">Ouvrir</button></div></form>
-</div></section>
-
-<section class="section section-produits-accueil">
-  <div class="contenu">
-    <h2 class="titre-centre">Produits à réserver ici</h2>
-    <p class="sous-centre"><span>Vous cherchez autre chose ?</span> <a href="je-cherche.html">Dites-le-nous</a></p>
-    <div id="vrais-produits" class="grille-publique" data-max="4" aria-live="polite"></div>
-    <p class="boutons boutons-centre"><a class="bouton bouton-plein" href="catalogue.html">Voir tous les produits</a></p>
-  </div>
-</section>
-
-{quelques_partenaires()}
-
-<section class="section section-claire">
-  <div class="contenu">
-    <h2 class="titre-centre">Comment acheter</h2>
-{etapes_achat()}
-  </div>
-</section>
-
-<section class="section">
-  <div class="contenu">
-    <h2 class="titre-centre">Vous voulez vendre ?</h2>
-    <p class="sous-centre">Boutique, grossiste, usine ou marque : vos produits sur MAKCISS, avec la publicité. Une commission seulement quand vous vendez.</p>
-    <p class="boutons boutons-centre"><a class="bouton bouton-plein" href="app.html#inscription-vendeur">Ouvrir ma boutique gratuite</a></p>
     <details class="autres-metiers">
-      <summary>Voir tous les métiers</summary>
+      <summary>Comptes pour les entreprises</summary>
       <div class="espaces-grille">
-      {espaces_accueil()}
+      {espaces_accueil(("fournisseur", "usine", "partenaire"))}
       </div>
     </details>
-  </div>
-</section>
-
-<section class="section section-claire" data-parcours-achat="reserver" hidden>
-  <div class="contenu">
-    <ul class="garanties">
-      <li>{pro("bouclier", 34)}<strong>Membres vérifiés</strong><span>Identité contrôlée avant toute vente.</span></li>
-      <li>{pro("billet", 34)}<strong>Rien à payer d’avance</strong><span>Vous payez seulement quand le produit est confirmé.</span></li>
-      <li>{pro("recu", 34)}<strong>Tout est tracé</strong><span>Paiements et factures ne peuvent être ni effacés ni modifiés.</span></li>
-      <li>{pro("camion", 34)}<strong>Livraison suivie</strong><span>Vous suivez votre colis jusqu’à vous.</span></li>
-    </ul>
   </div>
 </section>
 

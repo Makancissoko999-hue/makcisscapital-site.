@@ -277,10 +277,12 @@ if (!/(^\/p\/|produit\.html)/.test(location.pathname)) window.MK_PAS('visite');
     c.addEventListener('click', function () { if (navigator.share) navigator.share({title: texte, url: lien}).catch(function () {}); else if (navigator.clipboard) navigator.clipboard.writeText(lien).then(function () { c.textContent = 'Lien copié'; }); });
     z.appendChild(c); return z;
   }
+  // Le panneau publicitaire. Sans compte, et sur l'accueil : seulement nos services. Dans le catalogue, un membre voit aussi les produits.
+  (function () { var une = document.getElementById('alaune'); if (une && window.MakAlaUne && (!membre() || !document.getElementById('chez-partenaires'))) window.MakAlaUne.poser(une, {visiteur: !membre(), retenir: retenir}); })();
   // Produits des partenaires (affiliation) : lien direct vers leur site, jamais modifié, toujours signalé comme publicité
   (function () {
     var z = document.getElementById('chez-partenaires'); if (!z || !window.supabase || !window.MAKCISS_CONFIG) return;
-    var sb = sbPublic(), vide = function () { return {value: '', parentNode: {}, addEventListener: function () {}}; }, choix = z.querySelector('select') || vide(), grille = z.querySelector('.grille-publique'), plus = z.querySelector('button') || vide(), champ = z.querySelector('input') || vide(), boite = champ.parentNode, INVITE = !membre(), PAGE = Math.min(+z.getAttribute('data-max') || 24, INVITE ? 8 : 99), // l’accueil et les anciens produits montrent quelques cartes, sans recherche
+    var sb = sbPublic(), vide = function () { return {value: '', parentNode: {}, addEventListener: function () {}}; }, choix = z.querySelector('select') || vide(), grille = z.querySelector('.grille-publique'), plus = z.querySelector('button') || vide(), champ = z.querySelector('input') || vide(), boite = champ.parentNode, INVITE = !membre(), PAGE = Math.min(+z.getAttribute('data-max') || 24, INVITE ? 4 : 99), // l’accueil et les anciens produits montrent quelques cartes, sans recherche
       n = 0, tour = 0, attente;
     var sansReseau = function (t) { return String(t).replace(/ sur TikTok( Shop)?/g, '').replace('celui de TikTok', 'celui du vendeur'); };
     // Vitrine sans lien direct : le client voit quoi chercher avant d'ouvrir la vitrine
@@ -329,7 +331,7 @@ if (!/(^\/p\/|produit\.html)/.test(location.pathname)) window.MK_PAS('visite');
       var b = zr.querySelector('.rayons-barre'), ouvert = zr.classList.contains('ouvert'); b.textContent = '';
       var mot = function (cle, nom, court) { var a = el('a', null, court); a.href = 'catalogue.html' + (cle ? '?rayon=' + cle : ''); if (cle === (ici || '')) a.setAttribute('aria-current', 'page'); a.title = nom; a.addEventListener('click', function (e) { if (e.metaKey || e.ctrlKey) return; e.preventDefault(); ici = cle || null; champ.value = ''; history.replaceState(null, '', a.href); lire(true); z.scrollIntoView({block: 'start'}); }); b.appendChild(a); };
       mot('', 'Tout', 'Tout'); RY.liste.slice().sort(function (x, y) { return (n[y.cle] || 0) - (n[x.cle] || 0); }).forEach(function (r) { if (n[r.cle] || r.cle === ici || (ouvert && r.cle !== 'autre')) mot(r.cle, r.nom, r.court); });
-      var p = el('button', null, ouvert ? 'Voir moins' : 'Toutes les catégories'); p.type = 'button'; p.setAttribute('aria-expanded', String(ouvert)); p.onclick = function () { zr.classList.toggle('ouvert'); dessinerRayons(l); }; b.appendChild(p); zr.hidden = false;
+      var p = el('button', null, ouvert ? 'Voir moins' : 'Toutes les catégories'); p.type = 'button'; p.setAttribute('aria-expanded', String(ouvert)); p.onclick = function () { zr.classList.toggle('ouvert'); dessinerRayons(l); }; b.appendChild(p); zr.hidden = INVITE;
     }
     function lireRayons(neuf) {
       var t = ++tour, mot = champ.value.trim(); if (neuf) n = 0; plus.disabled = true;
@@ -341,12 +343,12 @@ if (!/(^\/p\/|produit\.html)/.test(location.pathname)) window.MK_PAS('visite');
         // Sans choix, chaque rayon passe à son tour : la page montre de tout
         if (!mot && !r) { var piles = {}, m = []; l.forEach(function (x) { (piles[x.place.rayon] = piles[x.place.rayon] || []).push(x); }); for (var i = 0; m.length < l.length; i++) Object.keys(piles).forEach(function (k) { if (piles[k][i]) m.push(piles[k][i]); }); l = m; }
         if (neuf) grille.textContent = ''; var h2 = z.querySelector('h2'); if (zr && h2) h2.textContent = mot || !r ? 'Chez nos partenaires' : r.nom;
-        l.slice(n, n + PAGE).forEach(function (x) { grille.appendChild(carte(x)); }); n += PAGE; plus.hidden = INVITE || l.length <= n; boite.hidden = INVITE; choix.parentNode.hidden = false; z.hidden = false; invitation(tous.length);
+        l.slice(n, n + PAGE).forEach(function (x) { grille.appendChild(carte(x)); }); n += PAGE; plus.hidden = INVITE || l.length <= n; boite.hidden = INVITE; choix.parentNode.hidden = INVITE; z.hidden = false; invitation(tous.length);
         if (neuf && !l.length) { var v = el('div', 'rayon-vide'); v.appendChild(el('strong', null, mot ? 'Nous ne l’avons pas encore' : 'Pas encore de produit ici')); v.appendChild(el('p', null, 'Dites-nous ce que vous cherchez : nous prévenons les vendeurs.')); var a = el('a', 'bouton bouton-plein', 'Je le cherche'), s = el('a', 'bouton bouton-ligne-sombre', 'Vendre dans ce rayon'); a.href = 'je-cherche.html' + (mot ? '#' + encodeURIComponent(mot) : ''); s.href = 'vendre.html'; var d = el('div', 'boutons'); d.appendChild(a); if (!mot) d.appendChild(s); v.appendChild(d); grille.appendChild(v); }
       });
     }
     var une = document.getElementById('alaune');
-    if (une && window.MakAlaUne && RY) Promise.all([window.MakAlaUne.textes(), tousLire()]).then(function (r) { window.MakAlaUne.poser(une, {textes: r[0], produits: r[1] || [], lien: function (x) { return '/app.html#offre/' + x.id; }, clic: INVITE ? function (x) { retenir('/app.html#offre/' + x.id); } : null}); });
+    if (une && !INVITE && window.MakAlaUne && RY) Promise.all([window.MakAlaUne.textes(), tousLire()]).then(function (r) { window.MakAlaUne.poser(une, {textes: r[0], produits: r[1] || [], lien: function (x) { return '/app.html#offre/' + x.id; }}); });
     if (zr && RY) { var pr = new URLSearchParams(location.search); ici = RY.parCle[pr.get('rayon')] ? pr.get('rayon') : (RY.parNom[pr.get('categorie')] || {}).cle || null; if (pr.get('q')) champ.value = pr.get('q').slice(0, 60); }
     function lire(neuf) {
       if (zr && RY) return lireRayons(neuf);
