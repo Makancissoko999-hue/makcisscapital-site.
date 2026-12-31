@@ -1,6 +1,6 @@
 name: Essai du coffre
 
-# Essai à côté : l'Agent Radar habituel n'est pas touché. Rien n'est enregistré, ni sur le site ni dans la base.
+# Essai à côté : les agents habituels ne sont pas touchés. Rien n'est enregistré, ni sur le site ni dans la base.
 on:
   push:
     branches: [essai-coffre]
@@ -19,7 +19,9 @@ jobs:
           ref: main
           path: public
           persist-credentials: false
-          sparse-checkout: scripts
+          sparse-checkout: |
+            scripts
+            data
       - name: Même code, pris dans le coffre
         uses: actions/checkout@v4
         with:
@@ -33,13 +35,20 @@ jobs:
           python-version: "3.12"
       - name: Les deux travaillent, puis on compare
         run: |
-          python public/scripts/radar_ted.py
-          python coffre/scripts/radar_ted.py
+          mkdir -p coffre/data && cp public/data/devises.json coffre/data/
+          for a in actualites radar_monde devises; do
+            for d in public coffre; do echo "$d / $a"; python $d/scripts/$a.py; done
+          done
           python - <<'P'
           import json
-          a, b = (json.load(open(d + "/data/radar.json", encoding="utf-8")) for d in ("public", "coffre"))
-          A, B = ({x["numero"] for x in r["appels"]} for r in (a, b))
-          print("aujourd'hui :", len(A), "appels ; coffre :", len(B), "appels ; en commun :", len(A & B))
-          assert a["statut"] == b["statut"] == "ok" and A and A == B, "résultats différents"
-          print("Même résultat : l'essai a réussi.")
+          bon = True
+          for f in ("actualites", "radar_monde", "devises"):
+              a, b = (json.load(open(f"{d}/data/{f}.json", encoding="utf-8")) for d in ("public", "coffre"))
+              for r in (a, b):
+                  for k in ("mis_a_jour", "essai"): r.pop(k, None)
+              ok = a == b and a.get("statut") == b.get("statut") == "ok"
+              bon &= ok
+              print("RESULTAT", f, "identique" if ok else "DIFFERENT", "| statut", a.get("statut"), b.get("statut"), "| tailles", len(json.dumps(a)), len(json.dumps(b)))
+          assert bon, "résultats différents"
+          print("RESULTAT l'essai a réussi.")
           P
