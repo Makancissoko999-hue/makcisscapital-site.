@@ -2,6 +2,8 @@
 // La langue du téléphone est détectée ; le choix du visiteur est gardé. Les textes non traduits restent en français.
 (function () {
   var T = [
+    ['Lu sur internet', 'Leído en internet', 'Read online'],
+    ['Nos leçons', 'Nuestras lecciones', 'Our lessons'],
     ['Votre connexion a expiré', 'Tu sesión ha caducado', 'Your session has expired'],
     ['Votre compte ne s’ouvre pas pour le moment', 'Tu cuenta no se abre por ahora', 'Your account cannot open right now'],
     ['Reconnectez-vous. Votre compte et vos données sont intacts.', 'Vuelve a conectarte. Tu cuenta y tus datos están intactos.', 'Sign in again. Your account and data are safe.'],
