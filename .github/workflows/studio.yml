@@ -1,0 +1,31 @@
+name: Studio (carrousels professionnels)
+
+# Le Studio, trois fois par jour : il lit sa mémoire, choisit un métier, une histoire et un style qui n'ont pas servi, fait les images, les contrôle et les dépose. L'Agent Diffuseur publie.
+on:
+  schedule:
+    - cron: "33 5,10,15 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main, "essai-studio"]
+    paths: ["scripts/studio/**", ".github/workflows/studio.yml"]
+permissions: {contents: read, id-token: write}
+concurrency: {group: "studio-${{ github.ref_name }}", cancel-in-progress: false}
+jobs:
+  creer:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env: {STUDIO_MEMOIRE: /tmp/memoire.json}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -q playwright==1.49.1 pillow && python -m playwright install --with-deps chromium
+      - name: Créer, contrôler, déposer
+        run: |
+          if [ "$GITHUB_REF" = refs/heads/main ]; then E=$(python scripts/studio/deposer.py faits); echo "$E"; [ "$E" = travail ] || exit 0; fi
+          # Un carrousel refusé par le contrôleur est refait avec un autre choix, quatre essais au plus
+          for i in 1 2 3 4; do rm -rf /tmp/c; python scripts/studio/studio.py /tmp/c --sans-memoire; python -c "import json,sys;sys.exit(bool(json.load(open('/tmp/c/carrousel.json'))['fautes']))" && break; [ $i = 4 ] && exit 1; done
+          [ "$GITHUB_REF" != refs/heads/main ] || python scripts/studio/deposer.py deposer /tmp/c
+      - if: github.ref != 'refs/heads/main'
+        uses: actions/upload-artifact@v4
+        with: {name: carrousel, path: /tmp/c, retention-days: 3}

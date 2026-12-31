@@ -75,8 +75,26 @@ async function videoDe(d: O): Promise<O | null> {
     const url = "https://makcisscapital.com/" + v.video, t = await fetch(url, { method: "HEAD", signal: AbortSignal.timeout(12000) }); return t.ok ? { url, titre: v.titre } : null;
   } catch { return null; }
 }
+// Un carrousel : toutes les images dans une seule publication, dans l'ordre. Si une image manque, rien n'est publié.
+async function pret(id: string, page: O) { for (let i = 0; i < 12; i++) { const s = await graph("/" + id, { fields: "status_code", access_token: page.jeton }); if (s.status_code === "FINISHED") return; if (s.status_code === "ERROR") break; await pause(3000); } throw new Refus("Instagram n’a pas accepté une image", true); }
+async function carrousel(d: O, page: O): Promise<string> {
+  for (const u of d.images) { const t = await fetch(u, { method: "HEAD", signal: AbortSignal.timeout(12000) }); if (!t.ok) throw new Refus("image pas en ligne", true); }
+  if (d.reseau === "facebook") {
+    const ids: string[] = []; for (const u of d.images) { try { ids.push((await graph("/" + page.id + "/photos", { url: u, published: "false", access_token: page.jeton }, "POST")).id); } catch (e) { throw new Refus(String((e as Error).message), true); } }
+    return (await graph("/" + page.id + "/feed", { message: d.texte, attached_media: JSON.stringify(ids.map((x) => ({ media_fbid: x }))), access_token: page.jeton }, "POST")).id;
+  }
+  if (!page.ig) throw new Refus("aucun compte Instagram professionnel relié à cette page", true);
+  const enfants: string[] = []; let c: O;
+  try {
+    for (const u of d.images) enfants.push((await graph("/" + page.ig + "/media", { image_url: u, is_carousel_item: "true", access_token: page.jeton }, "POST")).id);
+    for (const x of enfants) await pret(x, page);
+    c = await graph("/" + page.ig + "/media", { media_type: "CAROUSEL", children: enfants.join(","), caption: d.texte, access_token: page.jeton }, "POST"); await pret(c.id, page);
+  } catch (e) { throw new Refus(String((e as Error).message), true); } // rien n'est encore public : on pourra recommencer
+  return (await graph("/" + page.ig + "/media_publish", { creation_id: c.id, access_token: page.jeton }, "POST")).id;
+}
 async function publier(d: O, page: O): Promise<string> {
   if (d.lien) { const r = await fetch(d.lien, { signal: AbortSignal.timeout(12000) }); await r.body?.cancel(); if (!r.ok) throw new Refus("page du produit pas encore en ligne", true); }
+  if (Array.isArray(d.images) && d.images.length > 1) return await carrousel(d, page);
   if (d.reseau === "facebook") {
     const v = await videoDe(d);
     if (v) {
@@ -100,7 +118,7 @@ async function telegram(methode: string, corps: O): Promise<O> {
 }
 async function versTelegram(d: O) {
   if (!await secret("telegram")) return; const texte = String(d.texte).replaceAll("s=facebook", "s=telegram").slice(0, 1000), v = await videoDe(d); let maj: O;
-  try { const m = v ? await telegram("sendVideo", { video: v.url, caption: texte, supports_streaming: true }) : d.image ? await telegram("sendPhoto", { photo: d.image, caption: texte }) : await telegram("sendMessage", { text: texte }); maj = { telegram_post: String(m.message_id) }; }
+  try { const m = Array.isArray(d.images) && d.images.length > 1 ? (await telegram("sendMediaGroup", { media: d.images.slice(0, 10).map((u: string, i: number) => ({ type: "photo", media: u, ...(i ? {} : { caption: texte }) })) }))[0] : v ? await telegram("sendVideo", { video: v.url, caption: texte, supports_streaming: true }) : d.image ? await telegram("sendPhoto", { photo: d.image, caption: texte }) : await telegram("sendMessage", { text: texte }); maj = { telegram_post: String(m.message_id) }; }
   catch (e) { maj = { telegram_erreur: (e as Error).message }; }
   await sb.from("diffusions").update(maj).eq("id", d.id);
 }
