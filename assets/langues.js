@@ -1342,6 +1342,7 @@
     ['Ce qui est effacé', 'Lo que se borra', 'What is deleted'],
     ['Ce qui est gardé', 'Lo que se conserva', 'What is kept'],
     ['Le plus rapide pour une affaire : déposer une demande. Pour tout le reste, écrivez-nous.', 'Lo más rápido para un negocio: enviar una solicitud. Para todo lo demás, escríbenos.', 'Fastest for a deal: submit a request. For anything else, write to us.'],
+    ['Dites ce que vous cherchez ou ce que vous vendez. Le dépôt est gratuit, sans compte.', 'Di qué buscas o qué vendes. Publicar es gratis, sin cuenta.', 'Tell us what you are looking for or selling. Submitting is free, no account.'],
     ['Acheter, vendre ou livrer : créez votre compte, puis écrivez directement depuis l’application.', 'Comprar, vender o repartir: crea tu cuenta y escribe directamente desde la aplicación.', 'To buy, sell or deliver: create your account, then write directly from the app.'],
     ['Accès, correction ou suppression de vos données : écrivez-nous par email.', 'Acceso, corrección o supresión de tus datos: escríbenos por email.', 'Access, correction or deletion of your data: email us.'],
     ['Des exemples en images. Choisissez : acheter, vendre ou livrer.', 'Ejemplos con imágenes. Elige: comprar, vender o repartir.', 'Examples in pictures. Choose: buy, sell or deliver.'],

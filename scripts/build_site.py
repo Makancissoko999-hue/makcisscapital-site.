@@ -999,7 +999,7 @@ PAGES["contact.html"] = ("Contact — MAKCISS CAPITAL",
 f"""{tete("Contact", "Le plus rapide pour une affaire : déposer une demande. Pour tout le reste, écrivez-nous.")}
 <section class="section">
   <div class="contenu cartes-contact">
-    <article class="branche">{icone("vendeurs")}<h3>Une affaire</h3><p>Acheter, vendre ou livrer : créez votre compte, puis écrivez directement depuis l’application.</p><a class="lien" href="{FORM}">Créer mon compte</a></article>
+    <article class="branche">{icone("vendeurs")}<h3>Une affaire</h3><p>Dites ce que vous cherchez ou ce que vous vendez. Le dépôt est gratuit, sans compte.</p><p><a class="lien" href="je-cherche.html">Je cherche un produit</a></p><p><a class="lien" href="materiel.html">Trouver un acheteur</a></p><p><a class="lien" href="{FORM}">Créer mon compte</a></p></article>
     <article class="branche">{icone("actualites")}<h3>Par email</h3><p>Questions, partenariats, presse.</p><a class="lien" href="mailto:{EMAIL}">{EMAIL}</a></article>
     <article class="branche">{icone("academie")}<h3>Vos données</h3><p>Accès, correction ou suppression de vos données : écrivez-nous par email.</p><a class="lien" href="confidentialite.html">Politique de confidentialité</a></article>
   </div>
