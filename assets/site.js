@@ -232,7 +232,7 @@ document.addEventListener('click', function (e) { var a = window.MK_ORIGINE && e
   function boiteCompte(titre, texte) {
     var f = el('div', 'outil'), garder = function () { try { localStorage.setItem('mk-retour', JSON.stringify({ou: location.pathname + location.search + (location.hash.length > 1 ? location.hash : '#reserver'), le: Date.now()})); } catch (e) { /* mémoire fermée */ } };
     f.id = 'reserver'; f.appendChild(el('h2', null, titre)); f.appendChild(el('p', 'meta', texte));
-    var b = el('div', 'boutons'), c = el('a', 'bouton bouton-plein', 'Se connecter'), n = el('a', 'bouton bouton-indigo', 'Créer mon compte'); c.href = '/app.html'; n.href = '/app.html#inscription-client'; c.onclick = n.onclick = garder; b.appendChild(c); b.appendChild(n); f.appendChild(b); return f;
+    var b = el('div', 'boutons'), c = el('a', 'bouton bouton-indigo', 'Se connecter'), n = el('a', 'bouton bouton-plein', 'Créer mon compte'); c.href = '/app.html'; n.href = '/app.html#inscription-client'; c.onclick = n.onclick = garder; b.appendChild(n); b.appendChild(c); f.appendChild(b); return f;
   }
   // Un membre reste un membre sur toutes les pages : son espace en haut, et un vrai retour là d'où il vient
   (function () {
@@ -981,6 +981,8 @@ document.addEventListener('click', function (e) { var a = window.MK_ORIGINE && e
   // Service vidéo : la commande, puis le suivi (devis, contrat, paiement, livraison) avec le lien privé du client
   // Produit numérique : la vente s'ouvre seulement si la base dit « en vente »
   document.querySelectorAll('[data-capture]').forEach(function (m) { var l = document.documentElement.lang; m.src = 'assets/numerique/' + m.dataset.capture + '-' + (l === 'es' || l === 'en' ? l : 'fr') + '.webp'; });
+  // Les pages qui mènent au classeur : la porte s'ouvre seulement si la base dit « en vente »
+  document.querySelectorAll('[data-numerique]').forEach(function (z) { if (!window.supabase || !window.MAKCISS_CONFIG) return; sbPublic().rpc('numerique_lire', {p_cle: z.dataset.numerique}).then(function (r) { if (r.error || !r.data) return; z.querySelector('[data-nu-prix]').textContent = Number(r.data.prix).toLocaleString(document.documentElement.lang, {style: 'currency', currency: 'EUR'}); z.hidden = false; }); });
   var nuF = document.getElementById('numerique-form');
   if (nuF && window.supabase && window.MAKCISS_CONFIG) (function () {
     var LN = document.documentElement.lang, i = LN === 'es' ? 1 : LN === 'en' ? 2 : 0, g = ['fr', 'es', 'en'][i], sbN = membre() ? sbCompte() : sbPublic(), msg = document.getElementById('numerique-message');
