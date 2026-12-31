@@ -1,0 +1,242 @@
+{
+ "modele": "vitrine",
+ "exemple": true,
+ "nom": "Taller Rumbo",
+ "langues": [
+  "es",
+  "fr",
+  "en"
+ ],
+ "palette": "acier",
+ "lettres": "franche",
+ "mise": "plein",
+ "tel": "600 000 000",
+ "whatsapp": "",
+ "fuseau": "Europe/Madrid",
+ "horaires": [
+  [
+   "09:30-14:00",
+   "17:00-20:30"
+  ],
+  [
+   "09:30-14:00",
+   "17:00-20:30"
+  ],
+  [
+   "09:30-14:00",
+   "17:00-20:30"
+  ],
+  [
+   "09:30-14:00",
+   "17:00-20:30"
+  ],
+  [
+   "09:30-14:00",
+   "17:00-20:30"
+  ],
+  [
+   "10:00-14:00"
+  ],
+  []
+ ],
+ "url": "https://makcisscapital.com/sites/2026-12-31-3/",
+ "sources_photos": [
+  "https://www.rawpixel.com/image/680885/car-engine",
+  "https://www.rawpixel.com/image/5922437/photo-image-public-domain-ocean-technology"
+ ],
+ "credit_photo": {
+  "es": "Fotos libres de derechos",
+  "fr": "Photos libres de droits",
+  "en": "Royalty-free photos"
+ },
+ "photos": {
+  "une": {
+   "fichier": "une.jpg",
+   "large": 1700
+  },
+  "detail": {
+   "fichier": "detail.jpg",
+   "large": 1300
+  },
+  "partage": {
+   "fichier": "une.jpg",
+   "large": 1200
+  }
+ },
+ "textes": {
+  "es": {
+   "metier": "taller mecánico",
+   "titre": "Taller Rumbo: Tu coche, aquí mismo",
+   "accroche": "Lleva tu coche a Jerez. No te lo llevamos a otro lado.",
+   "alt_une": "taller mecánico",
+   "alt_detail": "taller mecánico",
+   "services": [
+    [
+     "Revisión general",
+     "Filtro, aceite, neumáticos, luces, frenos. Todo revisado en 2 horas.",
+     "60 €"
+    ],
+    [
+     "Cambio de aceite",
+     "Aceite y filtro. Incluye limpieza de filtros y revisión de niveles.",
+     "45 €"
+    ],
+    [
+     "Reparación de frenos",
+     "Frenos traseros o delanteros. Llantas, pinzas, pastillas. No incluye neumáticos.",
+     "120 €"
+    ],
+    [
+     "Alineación de ruedas",
+     "Alineación delantera y trasera. Incluye chequeo de neumáticos.",
+     "75 €"
+    ],
+    [
+     "Revisión de dirección",
+     "Dirección y volante. Revisión de fluido y piezas.",
+     "90 €"
+    ]
+   ],
+   "note_prix": "Precios de ejemplo.",
+   "maison": [
+    "Taller Rumbo: cómo trabajamos",
+    "Tú llegas. Nosotros revisamos. Te decimos qué hay que arreglar.",
+    "Hacemos el trabajo. Te lo dejamos listo. Te llamamos cuando esté listo."
+   ],
+   "questions": [
+    [
+     "¿Cuánto tarda?",
+     "De 1 a 3 horas, según el trabajo. Te avisamos antes de empezar."
+    ],
+    [
+     "¿Cuánto cuesta?",
+     "Entre 45 y 120 euros. No más. No menos. Lo que te diga el taller."
+    ],
+    [
+     "¿Puedo venir sin cita?",
+     "Sí. Pero te avisamos si hay que esperar. Llama antes si quieres algo urgente."
+    ]
+   ],
+   "adresse": [
+    "Calle del Ejemplo, 8",
+    "11400 Jerez de la Frontera"
+   ]
+  },
+  "fr": {
+   "metier": "garage automobile",
+   "titre": "Taller Rumbo: Votre voiture, ici même",
+   "accroche": "Apportez votre voiture à Jerez. Nous ne la transportons pas ailleurs.",
+   "alt_une": "Moteur d'auto chromé, détails mécaniques brillants.",
+   "alt_detail": "Moteur chromé brillant, filtre à air, tuyaux noirs, détails métalliques.",
+   "services": [
+    [
+     "Révision générale",
+     "Filtre, huile, pneus, phares, freins. Tout vérifié en 2 heures.",
+     "60 €"
+    ],
+    [
+     "Remplacement d'huile",
+     "Huile et filtre. Inclut nettoyage des filtres et vérification des niveaux.",
+     "45 €"
+    ],
+    [
+     "Réparation des freins",
+     "Freins arrière ou avant. Jantes, étriers, plaquettes. Ne comprend pas les pneus.",
+     "120 €"
+    ],
+    [
+     "Ajustage des roues",
+     "Ajustage avant et arrière. Inclut contrôle des pneus.",
+     "75 €"
+    ],
+    [
+     "Révision de la direction",
+     "Direction et volant. Vérification du fluide et des pièces.",
+     "90 €"
+    ]
+   ],
+   "note_prix": "Prix d’exemple.",
+   "maison": [
+    "Taller Rumbo: comment nous travaillons",
+    "Vous arrivez. Nous vérifions. Nous vous disons ce qu’il faut réparer.",
+    "Nous faisons le travail. Nous vous laissons prête. Nous vous appelons quand elle est prête."
+   ],
+   "questions": [
+    [
+     "Combien de temps cela prend-il?",
+     "De 1 à 3 heures, selon le travail. Nous vous informons avant de commencer."
+    ],
+    [
+     "Combien coûte cela?",
+     "Entre 45 et 120 euros. Pas plus. Pas moins. Ce que nous vous indiquons au garage."
+    ],
+    [
+     "Puis-je venir sans rendez-vous?",
+     "Oui. Mais nous vous informerons si vous devez attendre. Appelez-nous avant si vous avez besoin d’un service urgent."
+    ]
+   ],
+   "adresse": [
+    "Calle del Ejemplo, 8",
+    "11400 Jerez de la Frontera"
+   ]
+  },
+  "en": {
+   "metier": "car garage",
+   "titre": "Rumbo Workshop: Your car, right here",
+   "accroche": "Bring your car to Jerez. We won’t take it anywhere else.",
+   "alt_une": "car garage",
+   "alt_detail": "car garage",
+   "services": [
+    [
+     "General inspection",
+     "Filter, oil, tyres, lights, brakes. All checked in 2 hours.",
+     "60 €"
+    ],
+    [
+     "Oil change",
+     "Oil and filter. Includes filter cleaning and level check.",
+     "45 €"
+    ],
+    [
+     "Brake repair",
+     "Rear or front brakes. Wheels, calipers, pads. Tyres not included.",
+     "120 €"
+    ],
+    [
+     "Wheel alignment",
+     "Front and rear alignment. Includes tyre check.",
+     "75 €"
+    ],
+    [
+     "Steering inspection",
+     "Steering and steering wheel. Fluid and parts check.",
+     "90 €"
+    ]
+   ],
+   "note_prix": "Sample prices.",
+   "maison": [
+    "Rumbo Workshop: how we work",
+    "You arrive. We inspect. We tell you what needs fixing.",
+    "We do the job. We leave it ready. We call you when it’s done."
+   ],
+   "questions": [
+    [
+     "How long does it take?",
+     "1 to 3 hours, depending on the job. We’ll let you know before we start."
+    ],
+    [
+     "How much does it cost?",
+     "Between 45 and 120 euros. No more. No less. What the workshop says."
+    ],
+    [
+     "Can I come without an appointment?",
+     "Yes. But we’ll let you know if you’ll have to wait. Call us ahead if you need something urgent."
+    ]
+   ],
+   "adresse": [
+    "Calle del Ejemplo, 8",
+    "11400 Jerez de la Frontera"
+   ]
+  }
+ }
+}
