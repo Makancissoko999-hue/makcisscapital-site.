@@ -13,7 +13,8 @@ create or replace function diffuseur_prendre(h int default 12) returns jsonb lan
   pris := pris || diffuseur_creations(h);
   return (select coalesce(jsonb_agg(jsonb_build_object('id', df.id, 'reseau', df.reseau, 'image', df.image, 'x', 1)), '[]') from diffusions df where df.id = any (pris)); end $f$;""")
 print(q("select string_agg(column_name,',') from information_schema.columns where table_name='diffusions'")); print(q("select string_agg(column_name,',') from information_schema.columns where table_name='prive_academie'"))
-q(open('/tmp/leger/supabase/migrations/20261231010000_studio.sql').read())
+q("alter table prive_postes drop constraint if exists prive_postes_lieu_check; alter table prive_postes add constraint prive_postes_lieu_check check (lieu in ('base','ordinateur')) not valid")  # la vraie règle de la base
+for f in ('20261231010000_studio','20261231020000_studio_poste'): q(open('/tmp/leger/supabase/migrations/%s.sql' % f).read())
 U='https://enwpmycfpbuavyvihiov.supabase.co/storage/v1/object/public/studio/2026-12-31/ab12/%d.jpg'
 c=lambda ph,**k: "$j$"+json.dumps({**dict(histoire='site',metier='garage',style='revue',langue='es',photos=[ph,'garage-02'],images=[U%i for i in range(1,6)],legende='Un ruido raro. '*6+'https://makcisscapital.com/services.html?l=es&s=facebook #a #b',v=0),**k})+"$j$::jsonb"
 print('rendu',len(q(f"select studio_rendre({c('garage-01')})"))); print('même photo',q(f"select studio_rendre({c('garage-01')})",False)); print('image dehors',q(f"select studio_rendre({c('garage-03',images=['https://evil.com/a.jpg']*4)})",False)); print('promesse',q(f"select studio_rendre({c('garage-04',legende='gana dinero '*8+'makcisscapital.com')})",False))
