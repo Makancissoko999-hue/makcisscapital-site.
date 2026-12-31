@@ -6,6 +6,7 @@ def q(s,ok=True):
     if r.returncode and ok: raise SystemExit(r.stderr[:900])
     return (r.stdout if not r.returncode else 'ERREUR '+r.stderr).strip()
 F="select set_config('t.u','11111111-1111-1111-1111-111111111111',false);"; der=lambda s:q(F+s,False).split('\n')[-1]
+for i in q("select indexname from pg_indexes where indexname like 'lien\\_%'").split(): q("drop index "+i)
 q("""drop table if exists revisions,equipes_etat,vieux cascade; delete from prive_postes where code='reviseur'; drop schema if exists cron cascade; create schema cron; create table cron.job(jobid int primary key,jobname text,command text,schedule text,active boolean default true); create table cron.job_run_details(jobid int,status text,start_time timestamptz,return_message text);
 create function cron.schedule(a text,b text,c text) returns bigint language sql as 'select 1::bigint'; create table equipes_etat(cle text primary key,valeur jsonb); insert into equipes_etat values('lieux','[{"nom":"Instagram","publications":40,"visites":1},{"nom":"Facebook","publications":47,"visites":32}]');
 insert into cron.job values(1,'bonne','select public.tache_ok()','x'),(2,'cassee','select public.tache_ko()','x'),(3,'piege','delete from profils','x'); insert into cron.job_run_details select 1,'succeeded',now()-interval '9 days' from generate_series(1,2500); insert into cron.job_run_details values(1,'failed',now()-interval '1 hour'),(3,'failed',now()-interval '1 hour');
