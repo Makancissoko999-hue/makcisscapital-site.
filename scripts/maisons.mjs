@@ -28,6 +28,10 @@ const PIEGES = [
   [/papier hygi/i, /toallas? higi|compresas?/i, "es", "En espagnol, papier hygiénique se dit « papel higiénico »"],
   [/quatre-quatre|véhicul|vehicul|voiture|camion/i, /\bboats?\b|\bships?\b|\bvessels?\b/i, "en", "Ce sont des véhicules de route, pas des bateaux"],
   [/quatre-quatre|véhicul|vehicul|voiture|camion/i, /patrullero|lancha|barco|buque/i, "es", "Ce sont des véhicules de route, pas des bateaux"],
+  [/opakuj[íi]c[íi]/i, /opaques?/i, "fr", "En tchèque, « opakující se » veut dire « qui se répète », pas « opaque »"],
+  [/harvester|lesnick|šume|sylvicole/i, /agricole|récolte/i, "fr", "Ce sont des abatteuses pour la forêt, pas des machines pour les champs"],
+  [/bager|багер|terrassement/i, /\bbagger\b/i, "fr", "En français, dis « pelle mécanique »"],
+  [/huile diesel|gas ?oil|oleju nap/i, /huile/i, "fr", "Dis « gazole » : c'est un carburant, pas une huile"],
   [/défenses d'accostage/i, /defen[cs]es?\b/i, "en", "En anglais, défenses d'accostage se dit « fenders »"],
   [/réverbère|alumbrado|éclairage public/i, /bâtons?/i, "fr", "Dis « mâts », pas « bâtons »"],
   [/^france – .*\blocation\b|^belgique – .*\blocation\b|\balquiler\b|\barrendamiento\b|\bnoleggio\b|\bvermietung\b/i, /^(?!.*(locat|louer|loué)).*$/i, "fr", "C'est une location : écris-le"]];
