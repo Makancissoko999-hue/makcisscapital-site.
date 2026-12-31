@@ -59,6 +59,7 @@ async function relier(u: URL) {
 // La vidéo (usine à vidéos) : produit du fondateur via /p/uuid.html, ou produit partenaire LR via son id + prix (vidéo dans la langue du texte). Sinon la photo.
 let videos: O[] | null = null;
 async function videoDe(d: O): Promise<O | null> {
+  if (d.video) { const url = "https://makcisscapital.com/" + d.video, t = await fetch(url, { method: "HEAD", signal: AbortSignal.timeout(12000) }).catch(() => null); return t?.ok ? { url, titre: String(d.texte).split("\n")[0].slice(0, 90) } : null; }
   if (d.ppid && d.prix != null) {
     try {
       if (!videos) videos = await (await fetch("https://makcisscapital.com/data/videos-ia.json", { signal: AbortSignal.timeout(12000) })).json();
@@ -95,6 +96,7 @@ async function carrousel(d: O, page: O): Promise<string> {
 async function publier(d: O, page: O): Promise<string> {
   if (d.lien) { const r = await fetch(d.lien, { signal: AbortSignal.timeout(12000) }); await r.body?.cancel(); if (!r.ok) throw new Refus("page du produit pas encore en ligne", true); }
   if (Array.isArray(d.images) && d.images.length > 1) return await carrousel(d, page);
+  if (d.video && !await videoDe(d)) throw new Refus("page du produit pas encore en ligne", true); // le site n'a pas encore reçu la vidéo : on réessaie plus tard
   if (d.reseau === "facebook") {
     const v = await videoDe(d);
     if (v) {
@@ -122,6 +124,14 @@ async function versTelegram(d: O) {
   catch (e) { maj = { telegram_erreur: (e as Error).message }; }
   await sb.from("diffusions").update(maj).eq("id", d.id);
 }
+// Une fois par heure : les vidéos du Studio déjà en ligne sur le site entrent dans la file
+async function noterFilms() {
+  try {
+    const L: O[] = await (await fetch("https://makcisscapital.com/data/videos-ia.json", { signal: AbortSignal.timeout(12000) })).json();
+    const F = L.filter((x) => String(x.id).startsWith("maison-studio-")).slice(0, 30).map((x) => ({ id: x.id, langue: x.langue, titre: x.titre, video: x.video, legende: String(x.legende).replace("dans les images", "dans la vidéo").replace("en las imágenes", "en el vídeo").replace("in the pictures", "in the video") + "\n\n" + x.hashtags, cree: x.cree }));
+    if (F.length) await sb.rpc("studio_films_noter", { p: F });
+  } catch { /* le prochain passage recommence */ }
+}
 Deno.serve(async (req) => {
   if (req.method === "GET") return relier(new URL(req.url));
   if (req.method !== "POST") return new Response("Méthode refusée", { status: 405 });
@@ -133,6 +143,7 @@ Deno.serve(async (req) => {
     catch (e) { const m = (e as Error).message; await sb.rpc("telegram_note", { p_etat: "echec", p_erreur: m }); return Response.json({ erreur: m }); }
   }
   const page = await secret("meta_page"); if (!page?.jeton) return Response.json({ attente: "page non reliée" });
+  if (new Date().getUTCMinutes() < 20) await noterFilms();
   const { data: file, error } = await sb.rpc("diffuseur_prendre"); if (error) return Response.json({ erreur: error.message }, { status: 500 });
   const out: O[] = [];
   for (const d of file ?? []) {
