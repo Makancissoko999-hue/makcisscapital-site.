@@ -741,5 +741,78 @@
    "#negociolocal #autonomos #makcisscapital",
    "#smallbusiness #shoplocal #makcisscapital"
   ]
+ },
+ "film": {
+  "prix": [
+   "Dès {simple} euros. Un seul paiement, douze mois en ligne compris.",
+   "Desde {simple} euros. Un solo pago, doce meses en línea incluidos.",
+   "From {simple} euros. One payment, twelve months online included."
+  ],
+  "etapes": [
+   "Choisis, mets ton nom, ta photo, ton prix. Dès {affiche} euros.",
+   "Elige, pon tu nombre, tu foto y tu precio. Desde {affiche} euros.",
+   "Pick one, add your name, your photo, your price. From {affiche} euros."
+  ],
+  "adresse": [
+   "C’est sur Makciss Capital, point com.",
+   "Está en Makciss Capital, punto com.",
+   "It’s on Makciss Capital, dot com."
+  ],
+  "fait": [
+   "Voix et photos créées avec une IA. Commerce inventé. Musique : {musique}",
+   "Voz y fotos creadas con IA. Negocio inventado. Música: {musique}",
+   "Voice and photos made with AI. Made-up business. Music: {musique}"
+  ],
+  "appel": {
+   "site": [
+    "Voir les sites",
+    "Ver las webs",
+    "See the websites"
+   ],
+   "affiche": [
+    "Voir les affiches",
+    "Ver los carteles",
+    "See the posters"
+   ],
+   "conseil": [
+    "Voir nos créations",
+    "Ver nuestras creaciones",
+    "See our work"
+   ]
+  },
+  "dire": [
+   [
+    "22 h.",
+    "dix heures du soir."
+   ],
+   [
+    "Son las 22 h.",
+    "Son las diez de la noche."
+   ],
+   [
+    "Vendredi, 21 h.",
+    "Vendredi, neuf heures du soir."
+   ],
+   [
+    "Viernes, 21 h.",
+    "Viernes, nueve de la noche."
+   ],
+   [
+    "10 pm",
+    "ten p.m."
+   ],
+   [
+    "9 pm",
+    "nine p.m."
+   ],
+   [
+    "1 h 30",
+    "une heure trente|una hora y media|an hour and a half"
+   ],
+   [
+    "30 min",
+    "trente minutes|treinta minutos|thirty minutes"
+   ]
+  ]
  }
 }
