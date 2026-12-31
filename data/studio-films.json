@@ -1,0 +1,19 @@
+{
+ "faits": [
+  {
+   "histoire": "conseil",
+   "metier": "plombier",
+   "style": "revue",
+   "photos": [
+    "plombier-02",
+    "plombier-05",
+    "plombier-09",
+    "plombier-01",
+    "plombier-06"
+   ],
+   "v": 0,
+   "musique": "Bossa Antigua",
+   "le": "2026-12-31T01:27:12Z"
+  }
+ ]
+}
