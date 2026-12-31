@@ -1610,3 +1610,7 @@ div.tc-tuile{cursor:default}div.tc-tuile:hover{border-color:var(--trait)}
 .force-alerte{border-color:#B4452F!important}.lien-maitre{display:inline-block;margin:.7rem 0 0 .2rem;font-weight:700;color:var(--marque-nuit)}[id^=maitre-]{scroll-margin-top:5rem}
 /* Modifier le site : textes et photos */
 .ed-page{display:grid;gap:.35rem;font-weight:600}.ed-page select{width:100%;min-height:46px;padding:.5rem .8rem;border:1px solid var(--trait);border-radius:10px;background:#fff;font:inherit;font-weight:400}.ed-cadre{display:block;width:100%;height:min(70vh,620px);border:1px solid var(--trait);border-radius:12px;background:#fff}.ed-fenetre{width:min(34rem,calc(100vw - 2rem));border:0;border-radius:16px;padding:1.2rem}.ed-fenetre::backdrop{background:rgba(14,22,56,.55)}.ed-fenetre h2{margin:0}.ed-fenetre textarea{width:100%;margin-top:.35rem;padding:.7rem .8rem;border:1px solid var(--trait);border-radius:10px;font:inherit}
+/* Les 5 étapes tiennent toujours dans l’écran du téléphone, sans mots qui se touchent */
+.app .etapes-icones{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.25rem;overflow:visible}.app .etapes-icones li{min-width:0;padding:.5rem .1rem;font-size:clamp(.66rem,3.1vw,.9375rem);letter-spacing:-.01em;line-height:1.25}.app .etapes-icones li.actuelle .etape-ico{color:#fff}
+/* Le suivi d’une commande : quatre étapes de même largeur, sans mots collés */
+.app .suivi{grid-template-columns:repeat(4,minmax(0,1fr))}.app .suivi::before{left:12.5%;right:12.5%}.app .suivi li{font-size:clamp(.72rem,3.4vw,.9375rem);line-height:1.25}

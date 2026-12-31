@@ -1051,8 +1051,9 @@ async function ajouterAuPanier(produitId, quantite = 1) {
 
 
 // ---------- Mon panier : plusieurs produits commandés en une fois ----------
-function etapesAchat(actuelle) {
-  const E = [['🛒', 'Panier'], ['📍', 'Adresse'], ['✅', 'Commande'], ['💸', 'Paiement au vendeur'], ['🚚', 'Livraison suivie']];
+function etapesAchat(actuelle, seule) {
+  if (seule) document.querySelectorAll('.etapes-icones').forEach(x => x.remove()); // une seule barre d’étapes à l’écran
+  const E = [['🛒', 'Panier'], ['📍', 'Adresse'], ['✅', 'Commande'], ['💸', 'Paiement'], ['🚚', 'Livraison']];
   return h('ol', {class: 'etapes-icones', 'aria-label': 'Les étapes'}, E.map(([i, t], k) => h('li', {class: k === actuelle ? 'actuelle' : k < actuelle ? 'faite' : ''}, h('span', {class: 'etape-ico', 'aria-hidden': 'true'}, i), h('span', {}, t))));
 }
 // Produits de partenaires choisis avec le panier, même avant l'inscription : gardés sur cet appareil. Les prix sont relus dans la base.
@@ -1065,7 +1066,7 @@ function blocPanierVisiteur(choisis) {
     const l = (data || []).map(enMaLangue).filter(Boolean), nous = l.filter(x => /^https:\/\/makcisscapital\.com\/pa\//.test(x.lien)), partis = choisis.length - l.length; if (partis) ecrirePanierVisiteur(choisis.filter(x => l.some(y => y.id === x.id)));
     const total = nous.reduce((t, x) => t + Number(x.prix || 0), 0);
     z.replaceChildren(h('h2', {class: 'marche-titre'}, 'Vos produits choisis'), partis ? alerte('Un produit n’est plus en vente. Nous l’avons retiré.', 'info') : '',
-      ...l.map(x => h('article', {class: 'carte ligne-panier'}, h('a', {href: '#offre/' + x.id, class: 'panier-photo'}, x.image ? h('img', {src: x.image, alt: '', loading: 'lazy', referrerpolicy: 'no-referrer'}) : iconePro('sac')),
+      ...l.map(x => h('article', {class: 'carte ligne-panier'}, h('a', {href: '#offre/' + x.id, class: 'panier-photo', 'aria-label': x.titre}, x.image ? h('img', {src: x.image, alt: '', loading: 'lazy', referrerpolicy: 'no-referrer'}) : iconePro('sac')),
         h('div', {class: 'panier-infos'}, h('a', {href: '#offre/' + x.id}, h('strong', {}, x.titre)), h('p', {class: 'meta'}, x.partenaire_nom), h('p', {class: 'prix'}, argent(x.prix, x.devise || 'EUR')),
           h('div', {class: 'actions'}, nous.includes(x) ? null : h('button', {type: 'button', class: 'bouton bouton-petit bouton-plein', onclick: () => ouvrirPartenaire(x)}, 'Acheter'), h('button', {type: 'button', class: 'lien-discret', onclick: () => oter(x.id)}, 'Retirer'))))),
       nous.length ? h('div', {class: 'carte pile'}, h('div', {class: 'ligne'}, h('span', {}, 'Total à commander'), h('strong', {}, argent(total, 'EUR'))), h('button', {type: 'button', class: 'bouton bouton-plein', onclick: async ev => {
@@ -1099,7 +1100,7 @@ async function vuePanier() {
       l.quantite = n; qte.textContent = n; calculer();
     };
     return h('article', {class: 'carte ligne-panier' + (p.statut !== 'publie' ? ' indisponible' : '')},
-      h('a', {href: '#produit/' + p.id, class: 'panier-photo'}, p.photos && p.photos[0] ? h('img', {src: photoPublique(p.photos[0]), alt: '', loading: 'lazy'}) : '📦'),
+      h('a', {href: '#produit/' + p.id, class: 'panier-photo', 'aria-label': p.titre}, p.photos && p.photos[0] ? h('img', {src: photoPublique(p.photos[0]), alt: '', loading: 'lazy'}) : '📦'),
       h('div', {class: 'panier-infos'}, h('a', {href: '#produit/' + p.id}, h('strong', {}, p.titre)),
         h('span', {class: 'meta'}, '✓ ' + (p.vendeur_affiche || 'Vendeur vérifié')),
         p.statut !== 'publie' ? h('span', {class: 'etat etat-construction'}, 'Plus en vente') : h('span', {class: 'prix'}, argent(p.prix, p.devise), h('span', {class: 'meta'}, ' / ' + p.unite)),
@@ -1123,7 +1124,7 @@ async function vuePanier() {
     }
     compterPanier();
     bouton.disabled = false; bouton.textContent = '✅ Commander tout';
-    if (faites.length) zone.replaceChildren(etapesAchat(3), alerte(h('div', {}, h('strong', {}, '✅ ' + faites.length + ' commande(s) envoyée(s) :'), h('ul', {}, faites.map(x => h('li', {}, x))),
+    if (faites.length) zone.replaceChildren(etapesAchat(3, true), alerte(h('div', {}, h('strong', {}, '✅ ' + faites.length + ' commande(s) envoyée(s) :'), h('ul', {}, faites.map(x => h('li', {}, x))),
       h('p', {}, '💸 Payez maintenant chaque vendeur : la commande passe quand il a reçu l’argent.'), h('a', {class: 'bouton bouton-plein', href: '#portefeuille'}, '💳 Payer maintenant')), 'ok'),
       ratees.length ? alerte('Non envoyé : ' + ratees.join(' · ')) : null);
     else msg.replaceChildren(alerte(ratees.join(' · ') || 'Aucune commande envoyée.'));
@@ -1147,7 +1148,7 @@ function blocPanierDemo(demo) {
     h('div', {class: 'actions'},
       h('button', {class: 'bouton bouton-plein', type: 'button', onclick: () => {
         ecrirePanierDemo([]); compterPanier();
-        zone.replaceChildren(etapesAchat(3), alerte('Démonstration réussie : ' + demo.length + ' commande(s) seraient parties, une par vendeur. Chaque vendeur vous dirait comment le payer, puis le livreur vous apporterait le colis. Sur le vrai marché, c’est exactement comme ça.', 'ok'),
+        zone.replaceChildren(etapesAchat(3, true), alerte('Démonstration réussie : ' + demo.length + ' commande(s) seraient parties, une par vendeur. Chaque vendeur vous dirait comment le payer, puis le livreur vous apporterait le colis. Sur le vrai marché, c’est exactement comme ça.', 'ok'),
           h('a', {class: 'bouton bouton-indigo', href: '#catalogue'}, ...texteAvecIcones('🛍️ Retour au marché')));
       }}, ...texteAvecIcones('✅ Essayer la commande groupée')),
       h('button', {class: 'bouton bouton-ligne', type: 'button', onclick: () => { ecrirePanierDemo([]); compterPanier(); vuePanier(); }}, 'Vider')));
@@ -3339,7 +3340,7 @@ function blocPreuveEntreprise() {
     const {data} = await sb.from('verifications_entreprise').select('*').eq('profil_id', moi.id).order('cree_le', {ascending: false}).limit(1);
     const v = data && data[0], [ic, nom] = TYPE_COMPTE[moi.type_compte];
     const titre = h('div', {class: 'ligne'}, h('span', {class: 'mission-ico'}, icone(ic)), h('h2', {style: 'font-size:1.05rem;margin:0'}, 'Votre entreprise (' + nom.toLowerCase() + ')'));
-    if (v && v.statut === 'validee') return zone.replaceChildren(titre, h('p', {}, ...texteAvecIcones('✅ Entreprise vérifiée : ' + v.raison_sociale)));
+    if (v && v.statut === 'validee') return zone.replaceChildren(titre, h('p', {}, ...texteAvecIcones('✅ Entreprise vérifiée' + (v.raison_sociale ? ' : ' + v.raison_sociale : ''))));
     if (v && v.statut === 'en_attente') return zone.replaceChildren(titre, h('p', {}, ...texteAvecIcones('⏳ Preuve envoyée le ' + date(v.cree_le) + ' : MAKCISS la vérifie.')));
     const msg = h('div'), photo = h('input', {type: 'file', accept: 'image/*', required: true});
     const form = h('form', {class: 'form', onsubmit: async ev => {
@@ -8014,7 +8015,7 @@ const SITE_PUBLIC = 'https://makcisscapital.com/', JOURS_RDV = ['Lundi', 'Mardi'
 const RAPPEL_RDV = {fr: (n, c, q, l) => `Bonjour ${n}, rappel de votre rendez-vous chez ${c} : ${q}. Pour le voir ou l’annuler : ${l}`, es: (n, c, q, l) => `Hola ${n}, le recordamos su cita en ${c}: ${q}. Para verla o anularla: ${l}`, en: (n, c, q, l) => `Hello ${n}, a reminder of your appointment at ${c}: ${q}. To see or cancel it: ${l}`};
 async function vueRendezVous() {
   const z = h('div', {class: 'pile rdv-pro'}, h('p', {class: 'meta'}, 'Chargement…')); coque('outils', [h('div', {class: 'titre-vue'}, h('h1', {}, 'Rendez-vous')), z]);
-  if (!['vendeur', 'fondateur'].includes(moi.role)) return z.replaceChildren(alerte('Réservé aux commerçants.'));
+  if (!['vendeur', 'fondateur'].includes(moi.role)) return z.replaceChildren(vide('Cet agenda est pour les commerces', 'Un salon ou un atelier y reçoit ses réservations. Vous avez un commerce ? Demandez à MAKCISS de changer votre compte.', h('a', {class: 'bouton bouton-plein', href: '#assistance'}, 'Écrire à MAKCISS')));
   let regler = false;
   async function charger() {
     const [{data: a, error}, {data: l}, {data: abo}] = await Promise.all([sb.from('agendas').select('*').eq('profil_id', moi.id).maybeSingle(), sb.from('rdv').select('*').eq('profil_id', moi.id).gte('debut', new Date(Date.now() - 2 * 864e5).toISOString()).order('debut').limit(300), sb.from('abonnements').select('formule').eq('vendeur_id', moi.id).maybeSingle()]);
@@ -9141,6 +9142,6 @@ function vuePublierTV() {
 function vueProfil(page) {
   window.scrollTo(0, 0);
   const inviter = () => { const b = h('div'); pageRegl('Inviter des gens', b); blocInviter(b); };
-  const P = {parametres: vueParametres, infos: vueCompteTV, boutique: vueReglBoutique, securite: vueSecurite, confidentialite: vueConfidentialite, videos: vueGererTV, lecture: vueLecture, notifications: vueReglNotifications, affichage: vueAffichage, appareil: vueAppareil, ...Object.fromEntries(['compte', 'mestv', 'outils', 'travail', 'soutien', 'administration'].map(c => [c, () => vueRubrique(c)])), aide: vueAideTV, collaborations: vueCollaborations, controle: vueControleTV, trace: vueTrace, suivis: () => vueLiens('suivis'), abonnes: () => vueLiens('abonnes'), inviter, entreprise: () => pageRegl('Mon entreprise', blocPreuveEntreprise()), supprimer: () => pageRegl('Supprimer mon compte', moi.role === 'fondateur' ? h('p', {}, 'Le compte du fondateur ne se supprime pas ici.') : blocSuppression())};
+  const P = {parametres: vueParametres, infos: vueCompteTV, boutique: vueReglBoutique, securite: vueSecurite, confidentialite: vueConfidentialite, videos: vueGererTV, lecture: vueLecture, notifications: vueReglNotifications, affichage: vueAffichage, appareil: vueAppareil, ...Object.fromEntries(['compte', 'mestv', 'outils', 'travail', 'soutien', 'administration'].map(c => [c, () => vueRubrique(c)])), aide: vueAideTV, collaborations: vueCollaborations, controle: vueControleTV, trace: vueTrace, suivis: () => vueLiens('suivis'), abonnes: () => vueLiens('abonnes'), inviter, entreprise: () => pageRegl('Mon entreprise', blocPreuveEntreprise() || vide('Rien à envoyer ici', 'Cette page sert aux fournisseurs, aux usines et aux collaborateurs, pour montrer les papiers de leur entreprise.', h('a', {class: 'bouton', href: '#profil/parametres'}, 'Retour aux réglages'))), supprimer: () => pageRegl('Supprimer mon compte', moi.role === 'fondateur' ? h('p', {}, 'Le compte du fondateur ne se supprime pas ici.') : blocSuppression())};
   return P[page] ? P[page]() : vuePageMembre(moi.id, ['privees', 'favoris', 'aimees', 'republiees', ...(moi.role === 'fondateur' ? ['maison'] : [])].includes(page) ? page : null);
 }

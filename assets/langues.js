@@ -2,6 +2,35 @@
 // La langue du téléphone est détectée ; le choix du visiteur est gardé. Les textes non traduits restent en français.
 (function () {
   var T = [
+    ['Paiement', 'Pago', 'Payment'],
+    ['Livraison', 'Entrega', 'Delivery'],
+    ['Rien à envoyer ici', 'Nada que enviar aquí', 'Nothing to send here'],
+    ['Cette page sert aux fournisseurs, aux usines et aux collaborateurs, pour montrer les papiers de leur entreprise.', 'Esta página es para proveedores, fábricas y colaboradores, para enseñar los papeles de su empresa.', 'This page is for suppliers, factories and partners, to show their company papers.'],
+    ['Retour aux réglages', 'Volver a los ajustes', 'Back to settings'],
+    ['Cet agenda est pour les commerces', 'Esta agenda es para los comercios', 'This calendar is for businesses'],
+    ['Un salon ou un atelier y reçoit ses réservations. Vous avez un commerce ? Demandez à MAKCISS de changer votre compte.', 'Un salón o un taller recibe aquí sus reservas. ¿Tienes un comercio? Pide a MAKCISS que cambie tu cuenta.', 'A salon or workshop receives its bookings here. Do you have a business? Ask MAKCISS to change your account.'],
+    ['Écrire à MAKCISS', 'Escribir a MAKCISS', 'Write to MAKCISS'],
+    ['Un tronc commun, plusieurs branches', 'Un tronco común, varias ramas', 'One shared trunk, several branches'],
+    ['Combien de temps faut-il ?', '¿Cuánto tiempo hace falta?', 'How long does it take?'],
+    ['Questions, partenariats, presse.', 'Preguntas, colaboraciones, prensa.', 'Questions, partnerships, press.'],
+    ['Ne plus recevoir de messages', 'No recibir más mensajes', 'Stop receiving messages'],
+    ['Format CSV (tableur)', 'Formato CSV (hoja de cálculo)', 'CSV format (spreadsheet)'],
+    ['Site ou page (facultatif)', 'Web o página (opcional)', 'Website or page (optional)'],
+    ['Photos, prix, pays de livraison', 'Fotos, precio, países de entrega', 'Photos, price, delivery countries'],
+    ['Acheter en gros', 'Comprar al por mayor', 'Buy wholesale'],
+    ['Attendent le paiement', 'Esperan el pago', 'Waiting for payment'],
+    ['Mes achats de stock', 'Mis compras de stock', 'My stock purchases'],
+    ['Date de fin (facultatif)', 'Fecha de fin (opcional)', 'End date (optional)'],
+    ['Je peux donner ou prêter un exemplaire', 'Puedo dar o prestar un ejemplar', 'I can give or lend a sample'],
+    ['Ouvert aux créateurs', 'Abierto a creadores', 'Open to creators'],
+    ['Vous payez chaque vendeur directement, après la commande. Rien ne part sans paiement. MAKCISS ne touche jamais votre argent.', 'Pagas a cada vendedor directamente, después del pedido. Nada sale sin pago. MAKCISS nunca toca tu dinero.', 'You pay each seller directly, after ordering. Nothing ships without payment. MAKCISS never touches your money.'],
+    ['Présentation de la boutique', 'Presentación de la tienda', 'About the shop'],
+    ['Seulement sur MAKCISS TV', 'Solo en MAKCISS TV', 'Only on MAKCISS TV'],
+    ['pièces en stock', 'unidades en stock', 'items in stock'],
+    ['valeur au prix de vente', 'valor a precio de venta', 'value at selling price'],
+    ['Quand vous acceptez une commande, la quantité baisse toute seule. Case vide : le produit se vend sans limite.', 'Cuando aceptas un pedido, la cantidad baja sola. Casilla vacía: el producto se vende sin límite.', 'When you accept an order, the quantity goes down by itself. Empty box: the product sells without limit.'],
+    ['Paiement envoyé', 'Pago enviado', 'Payment sent'],
+    ['Paiement entre membres', 'Pago entre miembros', 'Payment between members'],
     // Site professionnel (29/12/2026)
     ['Boutique introuvable', 'Tienda no encontrada', 'Shop not found'], ['Le lien est peut-être incomplet, ou cette boutique a fermé.', 'Puede que el enlace esté incompleto o que la tienda haya cerrado.', 'The link may be incomplete, or this shop has closed.'],
     ['Ouvrir une boutique', 'Abrir una tienda', 'Open a shop'], ['Votre identité est vérifiée.', 'Verificamos tu identidad.', 'Your identity is checked.'], ['Inscrivez-vous', 'Regístrate', 'Sign up'], ['Recevez une livraison', 'Recibe una entrega', 'Get a delivery'], ['Vous discutez avec le client.', 'Hablas con el cliente.', 'You talk with the customer.'], ['Livrez', 'Entrega', 'Deliver'], ['Vous récupérez le colis et vous le portez.', 'Recoges el paquete y lo llevas.', 'You collect the parcel and take it.'], ['Confirmez', 'Confirma', 'Confirm'], ['Vous prenez une photo de la remise.', 'Haces una foto de la entrega.', 'You take a photo of the handover.'], ['Pour ceux qui ont des produits physiques, légaux, disponibles, et qui peuvent livrer.', 'Para quienes tienen productos físicos, legales y disponibles, y pueden enviarlos.', 'For anyone with physical, legal, available products who can deliver.'], ['Fabricants et usines', 'Fabricantes y fábricas', 'Manufacturers and factories'], ['Grossistes', 'Mayoristas', 'Wholesalers'], ['Commerçants', 'Comerciantes', 'Shopkeepers'], ['Artisans et coopératives', 'Artesanos y cooperativas', 'Craftspeople and cooperatives'], ['Une offre de services', 'Una oferta de servicios', 'A services offer'], ['Commerce imaginaire. Images et voix créées par IA.', 'Negocio imaginario. Imágenes y voz creadas con IA.', 'Imaginary business. Images and voice made with AI.'], ['Notre propre publicité. Musique : Funkorama, Kevin MacLeod, incompetech.com (CC BY 4.0)', 'Nuestro propio anuncio. Música: Funkorama, Kevin MacLeod, incompetech.com (CC BY 4.0)', 'Our own ad. Music: Funkorama, Kevin MacLeod, incompetech.com (CC BY 4.0)'], ['Un restaurant', 'Un restaurante', 'A restaurant'], ['Services', 'Servicios', 'Services'], ['En chiffres', 'En cifras', 'In numbers'],
@@ -3068,6 +3097,24 @@
     ["Écran de jeu incurvé Gawfolk 27 à 32 pouces", "Monitor gaming curvo Gawfolk de 27 a 32 pulgadas", "Gawfolk curved gaming monitor, 27 to 32 inches"], ["Vélo électrique pliable HillMiles MilePort 1", "Bicicleta eléctrica plegable HillMiles MilePort 1", "HillMiles MilePort 1 folding electric bike"], ["Vélo électrique pliable HillMiles 250 W", "Bicicleta eléctrica plegable HillMiles 250 W", "HillMiles 250 W folding electric bike"], ["Vélo électrique DUOTTS C29, 29 pouces", "Bicicleta eléctrica DUOTTS C29, 29 pulgadas", "DUOTTS C29 electric bike, 29 inches"]
   ];
   var MOTIFS = [
+    [/^En gros · min\. (\S+) (\S+)$/, function (x, n, u) { return 'Al por mayor · mín. ' + n + ' ' + (UNITES[u] ? UNITES[u][0] : u); }, function (x, n, u) { return 'Wholesale · min. ' + n + ' ' + (UNITES[u] ? UNITES[u][1] : u); }],
+    [/^· livre : (.+)$/, function (x, l) { return '· entrega: ' + paysTr(l, 0); }, function (x, l) { return '· delivers: ' + paysTr(l, 1); }],
+    [/^Livré : (.+)$/, function (x, l) { return 'Entrega: ' + paysTr(l, 0); }, function (x, l) { return 'Delivers: ' + paysTr(l, 1); }],
+    [/^([\d\s\u00a0\u202f.,]+(?:€|[A-Z]{3})) par vente$/, '$1 por venta', '$1 per sale'],
+    [/^([\d.,]+ % · .+) par vente$/, '$1 por venta', '$1 per sale'],
+    [/^Le créateur gagne (.+) par vente\. Il vous reste (.+) avant vos frais\.$/, 'El creador gana $1 por venta. Te quedan $2 antes de tus gastos.', 'The creator earns $1 per sale. You keep $2 before your costs.'],
+    [/^(.+) dit vous avoir payé$/, '$1 dice que te ha pagado', '$1 says they have paid you'],
+    [/^Paiement reçu · (.+)$/, 'Pago recibido · $1', 'Payment received · $1'],
+    [/^Paiement envoyé · (.+)$/, 'Pago enviado · $1', 'Payment sent · $1'],
+    [/^Paiement entre membres · (.+)$/, 'Pago entre miembros · $1', 'Payment between members · $1'],
+    [/^Vente · (.+)$/, 'Venta · $1', 'Sale · $1'],
+    [/^Achat · (.+)$/, 'Compra · $1', 'Purchase · $1'],
+    [/^Livraison · (.+)$/, 'Entrega · $1', 'Delivery · $1'],
+    [/^Avis reçu · (.+)$/, 'Opinión recibida · $1', 'Review received · $1'],
+    [/^([\d\s\u00a0\u202f.,kM]+) vues · ([\d\s\u00a0\u202f.,kM]+) j’aime$/, '$1 visualizaciones · $2 me gusta', '$1 views · $2 likes'],
+    [/^Arrêter la promo \((.+)\)$/, 'Parar la oferta ($1)', 'Stop the sale ($1)'],
+    [/^Entreprise vérifiée : (.+)$/, 'Empresa verificada: $1', 'Verified company: $1'],
+    [/^Paiement à vérifier : (.+)$/, 'Pago por comprobar: $1', 'Payment to check: $1'],
     [/^Le prix est de (.+)\.$/, 'El precio es de $1.', 'The price is $1.'], [/^Voir : (.+)$/, 'Ver: $1', 'View: $1'], [/^Voir et acheter : (.+)$/, 'Ver y comprar: $1', 'View and buy: $1'],
     [/^Vendeur vérifié · Espagne$/, 'Vendedor verificado · España', 'Verified seller · Spain'], [/^Vendeur vérifié · France$/, 'Vendedor verificado · Francia', 'Verified seller · France'], [/^Vendeur vérifié · Mali$/, 'Vendedor verificado · Malí', 'Verified seller · Mali'], [/^Vendeur vérifié · (.+)$/, 'Vendedor verificado · $1', 'Verified seller · $1'],
     [/^Encore ([\d\s ]+) pour devenir moyenne$/, 'Faltan $1 para ser media', '$1 more to become medium'], [/^Encore ([\d\s ]+) pour devenir grande$/, 'Faltan $1 para ser grande', '$1 more to become large'], [/^Encore (\d+) jours$/, 'Quedan $1 días', '$1 days left'], [/^Retirer : (.+)$/, 'Quitar: $1', 'Remove: $1'], [/^Le prix doit baisser d’au moins (\d+) %$/, 'El precio debe bajar al menos un $1 %', 'The price must drop by at least $1%'],
@@ -3163,6 +3210,7 @@
   function secteurTr(sec, k) { var t = SECTEURS[sec.toLowerCase()]; return t ? t[k] : sec; }
   var UNITES = {sac: ['saco', 'bag'], 'pièce': ['unidad', 'piece'], carton: ['caja', 'box'], lot: ['lote', 'lot'], 'véhicule': ['vehículo', 'vehicle'], ensemble: ['conjunto', 'set'], 'vélo': ['bici', 'bike'], paire: ['par', 'pair'], pot: ['tarro', 'jar'], panneau: ['panel', 'panel'], kg: ['kg', 'kg'], tonne: ['tonelada', 'tonne'], litre: ['litro', 'litre'], 'mètre': ['metro', 'metre'], 'carton(s)': ['caja(s)', 'box(es)']};
   var PAYS = {'Espagne': ['España', 'Spain'], 'Sénégal': ['Senegal', 'Senegal'], 'Guinée': ['Guinea', 'Guinea'], 'Côte d’Ivoire': ['Costa de Marfil', 'Ivory Coast'], 'Maroc': ['Marruecos', 'Morocco'], 'Algérie': ['Argelia', 'Algeria'], 'Tunisie': ['Túnez', 'Tunisia'], 'Cameroun': ['Camerún', 'Cameroon'], 'Bénin': ['Benín', 'Benin'], 'Allemagne': ['Alemania', 'Germany'], 'Italie': ['Italia', 'Italy'], 'Belgique': ['Bélgica', 'Belgium'], 'Royaume-Uni': ['Reino Unido', 'United Kingdom'], 'États-Unis': ['Estados Unidos', 'United States'], 'Chine': ['China', 'China'], 'Mauritanie': ['Mauritania', 'Mauritania'], 'Gambie': ['Gambia', 'Gambia']};
+  function paysTr(l, k) { return l.split(', ').map(function (p) { return PAYS[p] ? PAYS[p][k] : p; }).join(', '); }
   var CHOIX = {fr: 'Français', es: 'Español', en: 'English'};
   function langue() {
     var fixe = document.documentElement.getAttribute('data-langue'); if (CHOIX[fixe]) return fixe; // page écrite dans une seule langue

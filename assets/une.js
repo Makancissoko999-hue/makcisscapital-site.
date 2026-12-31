@@ -3,7 +3,9 @@
 // Le visiteur voit seulement nos services, et toucher une affiche ouvre la création du compte. Les textes viennent de data/a-la-une.json, que l'Agent À la une complète
 // chaque jour ; les produits et les prix viennent du catalogue. La sélection change toutes les quatre heures.
 (function () {
-  var DUREE = 7000, L = (window.MakLangue && window.MakLangue.langue) || document.documentElement.lang || 'fr', n = L === 'es' ? 1 : L === 'en' ? 2 : 0, G = ['fr', 'es', 'en'][n], T = function (a) { return a[n]; };
+  var DUREE = 7000, L, n, G, T = function (a) { return a[n]; };
+  // La langue est lue au moment d’afficher : dans l’application, ce fichier se charge avant langues.js
+  function langue() { L = (window.MakLangue && window.MakLangue.langue) || document.documentElement.lang || 'fr'; n = L === 'es' ? 1 : L === 'en' ? 2 : 0; G = ['fr', 'es', 'en'][n]; }
   var SERVICES = [
     {cle: 'video', gros: ['Votre commerce, en vidéo.', 'Tu negocio, en vídeo.', 'Your business, on video.'], nom: ['Vous envoyez vos photos, l’atelier crée la publicité.', 'Envías tus fotos y el taller crea el anuncio.', 'You send your photos, the studio makes the ad.'], prix: 14, bouton: ['Commander ma vidéo', 'Pedir mi vídeo', 'Order my video'], href: 'video-pro.html?offre=une#express'},
     {cle: 'site', gros: ['Un site qui donne envie de venir.', 'Una web que da ganas de venir.', 'A website that makes people visit.'], nom: ['Vos services, vos prix et vos horaires, sur téléphone et ordinateur.', 'Tus servicios, precios y horarios, en móvil y ordenador.', 'Your services, prices and hours, on phone and computer.'], bouton: ['Demander un devis', 'Pedir presupuesto', 'Ask for a quote'], href: 'services.html#projet'},
@@ -22,7 +24,7 @@
     return {gros: T(x.gros), nom: T(x.nom), prix: x.prix, bouton: T(x.bouton), href: x.href, objet: o, genre: x.cle, pub: T(['Exemple', 'Ejemplo', 'Example'])};
   }
   // o : {textes, produits, lien(x), clic(x)} pour un membre ; {visiteur: true, retenir(adresse)} sinon
-  function poser(zone, o) {
+  function poser(zone, o) { langue();
     var tour = Math.floor(Date.now() / 144e5), bons = (o.produits || []).filter(function (x) { return /^https:\/\//.test(x.image || '') && x.prix != null; }), textes = o.textes || {}, avec = bons.filter(function (x) { return textes[x.id] && textes[x.id][n]; });
     // Un mélange stable pendant quatre heures, puis un autre : le même pour tous les visiteurs
     var rang = function (x) { var h = 2166136261 ^ tour; for (var i = 0; i < x.id.length; i++) h = Math.imul(h ^ x.id.charCodeAt(i), 16777619); return h >>> 0; }, trier = function (l) { return l.slice().sort(function (a, b) { return rang(a) - rang(b); }); };
@@ -40,6 +42,6 @@
     var x0 = null; scene.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; tenir(true)(); }, {passive: true}); scene.addEventListener('touchend', function (e) { var d = x0 == null ? 0 : e.changedTouches[0].clientX - x0; x0 = null; tenir(false)(); if (Math.abs(d) > 45) aller(ici + (d < 0 ? 1 : -1)); });
     cadre.appendChild(scene); zone.appendChild(cadre); zone._fin = function () { clearTimeout(minute); }; aller(0);
   }
-  var lus; function textes() { return lus || (lus = fetch('/data/a-la-une.json').then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; })); }
+  var lus; function textes() { langue(); return lus || (lus = fetch('/data/a-la-une.json').then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; })); }
   window.MakAlaUne = {poser: poser, textes: textes};
 })();
