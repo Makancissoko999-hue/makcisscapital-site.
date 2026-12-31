@@ -1203,7 +1203,7 @@ if (!/(^\/p\/|produit\.html)/.test(location.pathname)) window.MK_PAS('visite');
   // Accord de commission : l'entreprise lit, signe, puis reçoit l'avis officiel. Le jeton reste après le # (jamais envoyé au serveur du site).
   var boiteA = document.getElementById('accord');
   if (boiteA && window.supabase && window.MAKCISS_CONFIG) {
-    var ja = location.hash.slice(1), sbA = sbPublic();
+    var ja, cadre, sbA = sbPublic(), lireHash = function () { cadre = /^#f-/.test(location.hash); ja = location.hash.slice(cadre ? 3 : 1); }; lireHash(); // f- : accord avec un fournisseur, valable pour chaque client présenté
     var TA = {
       fr: {signer: 'Signer l’accord', nom: 'Votre nom et prénom', fonction: 'Votre fonction dans l’entreprise', email: 'Votre email', lu: 'J’ai lu cet accord, je l’accepte et j’ai le droit d’engager l’entreprise.', non: 'Pas intéressé', surNon: 'Confirmer : vous n’êtes pas intéressé ?', info: 'Votre nom, votre fonction et votre email servent seulement à cet accord. Signature électronique simple. Vous pouvez poser vos questions avant de signer : contact@makcisscapital.com', signe: 'Accord signé', par: 'Signé par', avis: 'Voir l’avis officiel', acheteur: 'Acheteur', limite: 'Date limite', copie: 'Garder une copie', fini: 'Le résultat', gagne: 'Nous avons gagné', perdu: 'Nous n’avons pas gagné', montant: 'Montant du contrat hors taxes', devise: 'Monnaie', envoyer: 'Envoyer', du: 'Commission prévue', facture: 'MAKCISS CAPITAL vous enverra une facture.', rien: 'Rien n’est dû. Merci pour votre réponse.', refuse: 'C’est noté. Merci pour votre réponse.', mort: 'Ce lien n’est plus valable. Écrivez à contact@makcisscapital.com.', no: 'Accord n°'},
       en: {signer: 'Sign the agreement', nom: 'Your full name', fonction: 'Your role in the company', email: 'Your email', lu: 'I have read this agreement, I accept it and I am entitled to commit the company.', non: 'Not interested', surNon: 'Confirm: you are not interested?', info: 'Your name, role and email are used only for this agreement. Simple electronic signature. You can ask questions before signing: contact@makcisscapital.com', signe: 'Agreement signed', par: 'Signed by', avis: 'See the official notice', acheteur: 'Buyer', limite: 'Deadline', copie: 'Keep a copy', fini: 'The result', gagne: 'We won', perdu: 'We did not win', montant: 'Contract value excluding tax', devise: 'Currency', envoyer: 'Send', du: 'Commission due', facture: 'MAKCISS CAPITAL will send you an invoice.', rien: 'Nothing is due. Thank you for your answer.', refuse: 'Noted. Thank you for your answer.', mort: 'This link is no longer valid. Write to contact@makcisscapital.com.', no: 'Agreement no.'},
@@ -1212,7 +1212,7 @@ if (!/(^\/p\/|produit\.html)/.test(location.pathname)) window.MK_PAS('visite');
     var btnA = function (txt, cl) { var b = el('button', cl || 'bouton', txt); b.type = 'button'; return b; };
     var afficherA = function () {
       if (!/^[0-9a-f-]{36}$/.test(ja)) { boiteA.textContent = TA.fr.mort; return; }
-      sbA.rpc('lire_accord', {p_jeton: ja}).then(function (r) {
+      sbA.rpc(cadre ? 'accord_cadre_lire' : 'lire_accord', {p_jeton: ja}).then(function (r) {
         var d = r.data, t = TA[(d && d.langue) || 'fr']; boiteA.textContent = ''; boiteA.setAttribute('data-langue-fixe', '');
         if (r.error) { boiteA.appendChild(el('p', null, 'Connexion impossible. Rechargez la page.')); return; }
         if (!d || d.statut === 'annule' || d.statut === 'expire') { boiteA.appendChild(el('p', null, t.mort)); return; }
@@ -1224,13 +1224,14 @@ if (!/(^\/p\/|produit\.html)/.test(location.pathname)) window.MK_PAS('visite');
           var f = el('form', 'accord-form'), n = champA(t.nom, 'text', 100), fo = champA(t.fonction, 'text', 80), em = champA(t.email, 'email', 160), lu = el('label', 'accord-case'), ca = el('input'), b = el('button', 'bouton bouton-plein', t.signer), non = btnA(t.non);
           n.champ.autocomplete = 'name'; em.champ.autocomplete = 'email'; ca.type = 'checkbox'; ca.required = true; lu.appendChild(ca); lu.appendChild(el('span', null, t.lu)); b.type = 'submit';
           [n, fo, em, lu, err, b, non, el('p', 'accord-num', t.info)].forEach(function (x) { f.appendChild(x); }); boiteA.appendChild(f);
-          f.addEventListener('submit', function (e) { e.preventDefault(); b.disabled = true; sbA.rpc('signer_accord', {p_jeton: ja, p_accepte: true, p_nom: n.champ.value, p_fonction: fo.champ.value, p_email: em.champ.value, p_lu: ca.checked}).then(function (q) { b.disabled = false; if (q.error) { err.textContent = q.error.message; return; } afficherA(); window.scrollTo(0, 0); }); });
-          non.addEventListener('click', function () { if (confirm(t.surNon)) sbA.rpc('signer_accord', {p_jeton: ja, p_accepte: false}).then(function (q) { if (q.error) err.textContent = q.error.message; else afficherA(); }); }); return;
+          f.addEventListener('submit', function (e) { e.preventDefault(); b.disabled = true; sbA.rpc(cadre ? 'accord_cadre_signer' : 'signer_accord', {p_jeton: ja, p_accepte: true, p_nom: n.champ.value, p_fonction: fo.champ.value, p_email: em.champ.value, p_lu: ca.checked}).then(function (q) { b.disabled = false; if (q.error) { err.textContent = q.error.message; return; } afficherA(); window.scrollTo(0, 0); }); });
+          non.addEventListener('click', function () { if (confirm(t.surNon)) sbA.rpc(cadre ? 'accord_cadre_signer' : 'signer_accord', {p_jeton: ja, p_accepte: false}).then(function (q) { if (q.error) err.textContent = q.error.message; else afficherA(); }); }); return;
         }
         var s = el('div', 'accord-signe'); s.appendChild(el('h2', null, t.signe)); s.appendChild(el('p', null, t.par + ' ' + d.signataire + ', ' + d.fonction + ' · ' + new Date(d.signe_le).toLocaleString(d.langue === 'en' ? 'en-GB' : d.langue)));
         if (d.acheteur) s.appendChild(el('p', null, t.acheteur + ' : ' + d.acheteur)); if (d.limite) s.appendChild(el('p', null, t.limite + ' : ' + new Date(d.limite).toLocaleDateString(d.langue === 'en' ? 'en-GB' : d.langue)));
         if (/^https?:/.test(d.lien || '')) { var a = el('a', 'bouton bouton-plein', t.avis); a.href = d.lien; a.target = '_blank'; a.rel = 'noopener'; s.appendChild(a); }
         var cp = btnA(t.copie); cp.addEventListener('click', function () { window.print(); }); s.appendChild(cp); s.appendChild(el('p', 'accord-num accord-empreinte', 'SHA-256 ' + d.empreinte)); boiteA.appendChild(s);
+        if (cadre) return;
         var z = el('div', 'accord-resultat'); z.appendChild(el('h2', null, t.fini));
         if (d.resultat) z.appendChild(el('p', null, d.resultat === 'gagne' ? t.du + ' : ' + (Math.round(d.montant * d.pct) / 100).toLocaleString(d.langue) + ' ' + d.devise + '. ' + t.facture : t.rien));
         else {
@@ -1245,7 +1246,7 @@ if (!/(^\/p\/|produit\.html)/.test(location.pathname)) window.MK_PAS('visite');
     };
     afficherA();
     // On note l'ouverture après 6 secondes de lecture réelle (les robots des messageries ne restent pas) ; pas quand le fondateur regarde
-    if (/^[0-9a-f-]{36}$/.test(ja) && !/[?&]apercu/.test(location.search)) setTimeout(function () { if (!document.hidden) sbA.rpc('accord_vu', {p_jeton: ja}).then(function () {}); }, 6000);
-    window.addEventListener('hashchange', function () { ja = location.hash.slice(1); afficherA(); });
+    if (!cadre && /^[0-9a-f-]{36}$/.test(ja) && !/[?&]apercu/.test(location.search)) setTimeout(function () { if (!document.hidden) sbA.rpc('accord_vu', {p_jeton: ja}).then(function () {}); }, 6000);
+    window.addEventListener('hashchange', function () { lireHash(); afficherA(); });
   }
 })();
