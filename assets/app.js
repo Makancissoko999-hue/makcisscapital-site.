@@ -357,7 +357,7 @@ function retourAchat() {
   if (!moi || moi.statut !== 'actif') return false;
   try {
     const r = JSON.parse(localStorage.getItem('mk-retour') || 'null'); if (!r) return false; localStorage.removeItem('mk-retour');
-    if (Date.now() - r.le > 864e5 || !/^\/(p\/[0-9a-f-]{36}(-es)?\.html|produit\.html|reservation\.html|services\.html|video-pro\.html|app\.html(?=#(offre\/[0-9a-f-]{36}|panier|catalogue|tv)$))([?#][\w=&?#.%\/-]*)?$/.test(r.ou)) return false;
+    if (Date.now() - r.le > 864e5 || !/^\/(p\/[0-9a-f-]{36}(-es)?\.html|produit\.html|reservation\.html|services\.html|mon-site\.html|video-pro\.html|app\.html(?=#(offre\/[0-9a-f-]{36}|panier|catalogue|tv)$))([?#][\w=&?#.%\/+-]*)?$/.test(r.ou)) return false;
     if (r.ou.startsWith('/app.html')) { history.replaceState(null, '', r.ou.slice(9)); return false; }
     location.replace(r.ou); return true;
   } catch (e) { return false; }
@@ -414,6 +414,8 @@ async function ouvrirApplication() {
   if (!await reglesAcceptees()) return afficherRegles();
   sb.rpc('appareil_signaler', {p_genre: estIOS() ? 'iphone' : /Android/.test(navigator.userAgent) ? 'android' : 'ordinateur', p_installee: estInstallee()}).then(() => {}, () => {});
   if (retourAchat()) return;
+  // Un achat ou un site l'attend, mais le compte est neuf : on lui demande tout de suite sa date de naissance, puis il y retourne
+  try { if (moi.statut === 'a_verifier' && espace() === 'acheteur' && localStorage.getItem('mk-retour')) history.replaceState(null, '', '#verification'); } catch (e) {}
   ecouterAppels();
   ecouterMessages();
   ecouterNotifs();
@@ -421,7 +423,7 @@ async function ouvrirApplication() {
   afficher();
   try {
     const cle = 'mk-guide-vu-' + moi.id;
-    if (moi.role !== 'fondateur' && !location.hash.startsWith('#outils') && !(moi.role === 'vendeur' && moi.statut === 'a_verifier') && !localStorage.getItem(cle)) { localStorage.setItem(cle, '1'); setTimeout(() => ouvrirGuide(PARCOURS_ROLE[moi.role]), 600); }
+    if (moi.role !== 'fondateur' && !location.hash.startsWith('#outils') && !(moi.role === 'vendeur' && moi.statut === 'a_verifier') && !localStorage.getItem('mk-retour') && !localStorage.getItem(cle)) { localStorage.setItem(cle, '1'); setTimeout(() => ouvrirGuide(PARCOURS_ROLE[moi.role]), 600); }
   } catch (e) {}
 }
 
