@@ -6537,7 +6537,7 @@ const VENTE_VIDEO = {
 function blocVentesVideo() {
   const z = h('div', {class: 'pile'}), PAGE = 'https://makcisscapital.com/video-pro.html';
   const ETAT = {nouvelle: 'Devis à faire', devis: 'Devis envoyé', acceptee: 'Attend le paiement', payee: 'À faire', livree: 'Livrée', terminee: 'Terminée', refusee: 'Refusée', annulee: 'Annulée'};
-  const OFFRE = {une: ['1 vidéo', 29], trois: ['1 vidéo en 3 langues', 59], cinq: ['5 vidéos', 119], mois: ['4 vidéos par mois', 89], montage: ['Montage de ses images', ''], affiche: ['Affiche A4', 15], site: ['Site complet', ''], automatisation: ['Automatisation', ''], numerique: ['Produit numérique', '']}, offre = c => OFFRE[c.offre] || [c.offre, ''];
+  const OFFRE = {une: ['1 vidéo', 29], trois: ['1 vidéo en 3 langues', 59], cinq: ['5 vidéos', 119], mois: ['4 vidéos par mois', 89], montage: ['Montage de ses images', ''], affiche: ['Affiche A4', 14], site: ['Site complet', ''], automatisation: ['Automatisation', ''], numerique: ['Produit numérique', '']}, offre = c => OFFRE[c.offre] || [c.offre, ''];
   const partager = async t => { try { if (navigator.share) await navigator.share({text: t}); else { await navigator.clipboard.writeText(t); toast('Texte copié'); } } catch (e) {} };
   const charger = async () => {
     const {data: d, error} = await sb.rpc('video_liste'); if (error) return z.replaceChildren(alerte(erreurLisible(error)));

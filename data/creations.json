@@ -1,5 +1,5 @@
 [
   {"genre":"video","titre":"Restaurant : le plat du dimanche","video":"tv/exemples/restaurant-{l}.mp4","image":"tv/exemples/restaurant-{l}.jpg","prix":29},
-  {"genre":"affiche","titre":"Affiche de restaurant","image":"assets/services/affiche.jpg","prix":15},
+  {"genre":"affiche","titre":"Affiche de restaurant","image":"assets/services/affiche.jpg","prix":14},
   {"genre":"video","titre":"Commerce : tous vos services","video":"tv/exemples/services-{l}.mp4","image":"tv/exemples/services-{l}.jpg","prix":29}
 ]
