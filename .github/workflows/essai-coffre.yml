@@ -1,0 +1,45 @@
+name: Essai du coffre
+
+# Essai à côté : l'Agent Radar habituel n'est pas touché. Rien n'est enregistré, ni sur le site ni dans la base.
+on:
+  push:
+    branches: [essai-coffre]
+
+permissions:
+  contents: read
+
+jobs:
+  essai:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Code d'aujourd'hui (dépôt public)
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: public
+          persist-credentials: false
+          sparse-checkout: scripts
+      - name: Même code, pris dans le coffre
+        uses: actions/checkout@v4
+        with:
+          repository: Makancissoko999-hue/makciss-coffre
+          ssh-key: ${{ secrets.CLE_COFFRE }}
+          path: coffre
+          persist-credentials: false
+          sparse-checkout: scripts
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Les deux travaillent, puis on compare
+        run: |
+          python public/scripts/radar_ted.py
+          python coffre/scripts/radar_ted.py
+          python - <<'P'
+          import json
+          a, b = (json.load(open(d + "/data/radar.json", encoding="utf-8")) for d in ("public", "coffre"))
+          A, B = ({x["numero"] for x in r["appels"]} for r in (a, b))
+          print("aujourd'hui :", len(A), "appels ; coffre :", len(B), "appels ; en commun :", len(A & B))
+          assert a["statut"] == b["statut"] == "ok" and A and A == B, "résultats différents"
+          print("Même résultat : l'essai a réussi.")
+          P
