@@ -27,6 +27,9 @@ def plus_vieux(options, faits, cle):
     bas = min(vu.values()); return random.choice([o for o in options if vu[o] == bas])
 
 
+def groupe(m): return next((k for k, w in X["conseil"]["groupes"].items() if m in w), "")
+
+
 def choisir(faits):
     gagne = aime(faits, "histoire", HISTOIRES) if random.random() < .35 else None
     h = arg("histoire") or gagne or plus_vieux(HISTOIRES, faits, "histoire")
@@ -37,8 +40,8 @@ def choisir(faits):
     I = {i["cle"]: i for i in D[m]["idees"] if (R / i["photo"]["f"]).exists()}; prises = []
     for _ in range(5 if h == "conseil" else 2):
         libres = [k for k in I if k not in prises]; prises.append(plus_vieux(libres, faits, "photos"))
-    memes = [f for f in faits if f["metier"] == m and f["histoire"] == h]
-    return {"histoire": h, "metier": m, "style": s, "photos": prises, "v": len(memes) % 2}
+    memes = [f for f in faits if f["metier"] == m and f["histoire"] == h]; G = groupe(m); deja = [f for f in faits if f["histoire"] == h and (h != "conseil" or groupe(f["metier"]) == G)]
+    return {"histoire": h, "metier": m, "style": s, "photos": prises, "v": len(memes) % 2, "w": len(deja)}
 
 
 def prix():
@@ -79,15 +82,15 @@ def main():
     with sync_playwright() as pw:
         nav = pw.chromium.launch()
         for l in (arg("langues") or ("es", "fr", "es", "en")[len(m["faits"]) % 4]).split(","):
-            i = LG.index(l); t = lambda o, k=None: (lambda a: a[(v if k is None else k) % len(a)][i])(o); H = X[h]; a, b = I[K["photos"][0]], I[K["photos"][1]]
+            i = LG.index(l); t = lambda o, k=None: (lambda a: a[(K.get("w", v) if k is None else k) % len(a)][i])(o); H = X[h]; a, b = I[K["photos"][0]], I[K["photos"][1]]
             d = {"histoire": h, "style": K["style"], "v": v, "teintes": a["teintes"], "photo": {**a["photo"], "f": "/" + a["photo"]["f"]}, "photo2": {**b["photo"], "f": "/" + b["photo"]["f"]}, "prix": P, "m": {k: w[i] for k, w in X["mentions"].items()}, "fin": t(H["fin"]), "finSous": t(H["finSous"])}
             if h == "site":
-                E = ecrans(nav, base, a["cle"], l, out); fautes += [f"{l} · absent : " + E.pop("manque")] if "manque" in E else []; d.update(titre=t(X["accroches"][K["metier"]]), sous=t(H["suite"]), voir=t(H["voir"]), liste=[w[i] for w in H["liste"]], reserver=t(H["reserver"]), prixTitre=t(H["prix"]), niveaux=[w[i] for w in H["niveaux"]], note=t(H["note"]), ecrans={k: "/sortie/" + f.name for k, f in E.items()})
+                E = ecrans(nav, base, a["cle"], l, out); fautes += [f"{l} · absent : " + E.pop("manque")] if "manque" in E else []; d.update(titre=t(X["accroches"][K["metier"]], v), sous=t(H["suite"]), voir=t(H["voir"]), liste=[w[i] for w in H["liste"]], reserver=t(H["reserver"]), prixTitre=t(H["prix"]), niveaux=[w[i] for w in H["niveaux"]], note=t(H["note"]), ecrans={k: "/sortie/" + f.name for k, f in E.items()})
             elif h == "affiche":
                 A = [f"/modeles/social/{k}-{l}.jpg" for k in [a["cle"], *[x for x in I if x != a["cle"]]] if (R / f"modeles/social/{k}-{l}.jpg").exists()][:1]; reste = [f"/modeles/social/{k}-{l}.jpg" for k in I if k != a["cle"] and (R / f"modeles/social/{k}-{l}.jpg").exists()]; random.Random(a["cle"]).shuffle(reste)
                 d.update(titre=t(H["accroche"]), sous="", galerie=t(H["galerie"]), etapesTitre=t(H["etapesTitre"]), etapes=[w[i] for w in H["etapes"]], des=t(H["des"]), affiches=(A + reste)[:3])
             else:
-                G = next(k for k, w in H["groupes"].items() if K["metier"] in w); d.update(titre=H["titre"][G][i], sous="", points=[[w[0][i], w[1][i]] for w in H["points"][G]], photos=["/" + I[k]["photo"]["f"] for k in K["photos"][2:5]])
+                G = groupe(K["metier"]) + H["suites"][K.get("w", 0) % len(H["suites"])]; d.update(titre=H["titre"][G][i], sous="", points=[[w[0][i], w[1][i]] for w in H["points"][G]], photos=["/" + I[k]["photo"]["f"] for k in K["photos"][2:5]])
             c = nav.new_context(viewport={"width": 5400, "height": 1350}); g = c.new_page(); g.on("pageerror", lambda e: fautes.append("programme : " + str(e)[:120])); g.goto(base + "/scripts/studio/studio.html"); r = g.evaluate("d=>window.monter(d)", d); fautes += [f"{l} · {w}" for w in r["fautes"]]
             images[l] = []
             for k in range(r["n"]):

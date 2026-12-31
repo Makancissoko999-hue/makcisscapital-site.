@@ -1,9 +1,9 @@
 name: Studio (vidéos professionnelles)
 
-# Le Studio en vidéo, une fois par jour : un sujet, trois langues. Le Studio choisit ce qui n'a pas servi, filme les vrais écrans, fait dire le texte par la voix de MAKCISS TV, contrôle, puis met à l'antenne.
+# Le Studio en vidéo, deux passages par jour, deux sujets par passage, trois langues : douze vidéos. Un seul enregistrement par passage, pour ménager l'hébergeur. Le Studio choisit ce qui n'a pas servi, filme les vrais écrans, fait dire le texte par la voix de MAKCISS TV, contrôle, puis met à l'antenne.
 on:
   schedule:
-    - cron: "47 6 * * *"
+    - cron: "47 5,13 * * *"
   workflow_dispatch:
   push:
     branches: [main, "claude/essai-film"]
@@ -13,7 +13,7 @@ concurrency: {group: "studio-films-${{ github.ref_name }}", cancel-in-progress: 
 jobs:
   filmer:
     runs-on: ubuntu-24.04
-    timeout-minutes: 70
+    timeout-minutes: 100
     env: {VOIX_DIR: voix-modele, PYTHONUNBUFFERED: "1"}
     steps:
       - name: Arrêt d'urgence ?
@@ -44,15 +44,17 @@ jobs:
       - name: Filmer et contrôler
         if: steps.marche.outputs.oui == '1'
         run: |
-          # Une vidéo refusée par le contrôleur est refaite avec un autre sujet, trois essais au plus
+          # Une vidéo refusée par le contrôleur est refaite avec un autre sujet, cinq essais au plus. Le premier entre tout de suite en mémoire : le second est donc différent
           O=; [ "$GITHUB_REF" = refs/heads/main ] || O="--histoire site"
-          for i in 1 2 3; do rm -rf /tmp/film; python scripts/studio/film.py /tmp/film $O && exit 0; done; exit 1
+          n=0
+          for i in 1 2 3 4 5; do rm -rf /tmp/essai; python scripts/studio/film.py /tmp/essai $O || continue; n=$((n + 1)); mv /tmp/essai /tmp/film$n; python scripts/studio/film.py --ranger /tmp/film$n; [ $n = 2 ] && break; done
+          [ $n -ge 1 ]
       - name: Mettre à l'antenne
         if: steps.marche.outputs.oui == '1'
         run: |
           git config user.name "Agents MAKCISS"; git config user.email "agents@makcisscapital.com"
-          if [ "$GITHUB_REF" != refs/heads/main ]; then git checkout -q --orphan sortie; git rm -rfq --cached .; mkdir -p sortie; cp /tmp/film/*.mp4 /tmp/film/*.jpg /tmp/film/film.json sortie/; git add -f sortie; git commit -qm "Essai des vidéos du Studio"; git push -qf origin HEAD:refs/heads/claude/essai-film-sortie; exit 0; fi
+          if [ "$GITHUB_REF" != refs/heads/main ]; then git checkout -q --orphan sortie; git rm -rfq --cached .; mkdir -p sortie; cp /tmp/film1/*.mp4 /tmp/film1/*.jpg /tmp/film1/film.json sortie/; [ ! -d /tmp/film2 ] || cp /tmp/film2/*.mp4 /tmp/film2/*.jpg sortie/; git add -f sortie; git commit -qm "Essai des vidéos du Studio"; git push -qf origin HEAD:refs/heads/claude/essai-film-sortie; exit 0; fi
           for i in 1 2 3 4 5; do
-            git fetch -q origin main && git reset -q --hard origin/main; python scripts/studio/film.py --ranger /tmp/film; python scripts/alleger.py videos
-            git add -A tv/ia data/videos-ia.json data/studio-films.json; git commit -qm "Studio : une nouvelle vidéo en trois langues"; git push -q origin HEAD:main && exit 0; sleep $((i * 7))
+            git fetch -q origin main && git reset -q --hard origin/main; git clean -fdq tv data; for d in /tmp/film1 /tmp/film2; do [ ! -d $d ] || python scripts/studio/film.py --ranger $d; done; python scripts/alleger.py videos
+            git add -A tv/ia data/videos-ia.json data/studio-films.json; git commit -qm "Studio : nouvelles vidéos en trois langues"; git push -q origin HEAD:main && exit 0; sleep $((i * 7))
           done; exit 1
