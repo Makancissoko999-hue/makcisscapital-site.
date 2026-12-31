@@ -37,7 +37,10 @@ jobs:
       - name: Choisir le code
         run: |
           D=coffre
-          for f in scripts/affiliation.mjs; do [ -s "coffre/$f" ] || D=.; done
-          if [ "$D" = coffre ]; then mkdir -p coffre/data; cp data/devises.json coffre/data/; echo "Code pris dans le coffre."; else echo "::warning::Coffre fermé : code de secours utilisé."; fi
+          for f in scripts/affiliation.mjs; do
+            [ -s "coffre/$f" ] || D=.
+            [ ! -e "$f" ] || diff -q --strip-trailing-cr "$f" "coffre/$f" > /dev/null 2>&1 || D=.
+          done
+          if [ "$D" = coffre ]; then mkdir -p coffre/data; cp data/devises.json coffre/data/; echo "Code pris dans le coffre."; else echo "::warning::Coffre fermé ou pas à jour : original utilisé."; fi
           echo "D=$D" >> "$GITHUB_ENV"
       - run: node "$D/scripts/affiliation.mjs"

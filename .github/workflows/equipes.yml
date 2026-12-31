@@ -17,6 +17,25 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+      # Le code vient du coffre privé (clé en lecture seule). Si le coffre ne répond pas, l'original d'ici prend le relais.
+      - name: Ouvrir le coffre
+        continue-on-error: true
+        uses: actions/checkout@v4
+        with:
+          repository: Makancissoko999-hue/makciss-coffre
+          ssh-key: ${{ secrets.CLE_COFFRE }}
+          path: coffre
+          persist-credentials: false
+          sparse-checkout: scripts
+      - name: Choisir le code
+        run: |
+          D=coffre
+          for f in scripts/equipes/equipes.py scripts/equipes/cuisine.py scripts/equipes/controle_cuisine.py scripts/equipes/couvertures.py scripts/equipes/besoins.json; do
+            [ -s "coffre/$f" ] || D=.
+            [ ! -e "$f" ] || diff -q --strip-trailing-cr "$f" "coffre/$f" > /dev/null 2>&1 || D=.
+          done
+          if [ "$D" = coffre ]; then echo "Code pris dans le coffre."; else echo "::warning::Coffre fermé ou pas à jour : original utilisé."; fi
+          echo "D=$D" >> "$GITHUB_ENV"
       - uses: actions/setup-python@v5
         with: {python-version: "3.12"}
       - name: Préparer
@@ -24,4 +43,4 @@ jobs:
           sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends libreoffice-calc > /dev/null
           pip install -q openpyxl==3.1.5
       - name: Travailler
-        run: python scripts/equipes/equipes.py ${{ github.ref != 'refs/heads/main' && '--essai' || '' }}
+        run: python "$D/scripts/equipes/equipes.py" ${{ github.ref != 'refs/heads/main' && '--essai' || '' }}

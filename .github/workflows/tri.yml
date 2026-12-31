@@ -37,8 +37,11 @@ jobs:
       - name: Choisir le code
         run: |
           D=coffre
-          for f in scripts/tri.mjs; do [ -s "coffre/$f" ] || D=.; done
-          if [ "$D" = coffre ]; then echo "Code pris dans le coffre."; else echo "::warning::Coffre fermé : code de secours utilisé."; fi
+          for f in scripts/tri.mjs; do
+            [ -s "coffre/$f" ] || D=.
+            [ ! -e "$f" ] || diff -q --strip-trailing-cr "$f" "coffre/$f" > /dev/null 2>&1 || D=.
+          done
+          if [ "$D" = coffre ]; then echo "Code pris dans le coffre."; else echo "::warning::Coffre fermé ou pas à jour : original utilisé."; fi
           echo "D=$D" >> "$GITHUB_ENV"
       - name: Y a-t-il des entreprises à trier ?
         id: marche
