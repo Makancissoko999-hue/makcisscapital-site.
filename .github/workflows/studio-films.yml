@@ -1,6 +1,6 @@
 name: Studio (vidéos professionnelles)
 
-# Une fois par jour : un sujet, trois langues. Le Studio choisit ce qui n'a pas servi, filme les vrais écrans, fait dire le texte par la voix de MAKCISS TV, contrôle, puis met à l'antenne.
+# Le Studio en vidéo, une fois par jour : un sujet, trois langues. Le Studio choisit ce qui n'a pas servi, filme les vrais écrans, fait dire le texte par la voix de MAKCISS TV, contrôle, puis met à l'antenne.
 on:
   schedule:
     - cron: "47 6 * * *"
