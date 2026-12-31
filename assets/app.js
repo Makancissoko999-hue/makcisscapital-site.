@@ -1018,6 +1018,9 @@ function blocAchatsPartenaires() {
   const lire = async () => {
     const {data, error} = await sb.from('achats_partenaires').select('*').order('ouvert_le', {ascending: false}).limit(100);
     if (error || !data || !data.length) return z.replaceChildren();
+    // Le titre dans la langue du client : le partenaire l’écrit souvent en espagnol
+    const {data: T} = await sb.from('produits_partenaires').select('id, titre, titre_fr, titre_en, titre_es').in('id', [...new Set(data.map(a => a.produit_id).filter(Boolean))]);
+    data.forEach(a => { const t = (T || []).find(x => x.id === a.produit_id); if (t) a.titre = enMaLangue(t).titre; });
     const mobile = estIOS() || /Android/.test(navigator.userAgent);
     z.replaceChildren(h('h2', {class: 'titre-section-prive'}, 'Achats chez nos partenaires'), ...data.map(a => { const fini = a.statut === 'achete', esim = /esim/i.test(a.titre);
       return h('article', {class: 'carte recu-partenaire'}, h('div', {class: 'achat-ligne'}, imageOffre(a), h('div', {}, h('strong', {}, a.titre), h('span', {class: 'meta'}, 'Vendu par ' + a.partenaire_nom + ' · ' + quandCourt(a.achete_le || a.ouvert_le)), a.prix ? h('span', {class: 'meta'}, 'Prix affiché : ' + argent(a.prix, a.devise)) : null), h('span', {class: 'pastille-resume' + (fini ? ' avis-sure' : '')}, fini ? 'Acheté' : 'À confirmer')),
@@ -4214,8 +4217,8 @@ function signalerVideo(v) {
 // Acheter depuis une vidéo : le produit, son prix et ses avis, puis la commande. Un seul chemin.
 async function articlesTV(videos) {
   const P = [...new Set(videos.map(v => v.produit_id).filter(Boolean))], X = [...new Set(videos.map(v => v.partenaire_produit_id).filter(Boolean))], A = {};
-  const [a, b] = await Promise.all([P.length ? sb.from('produits').select('*').eq('statut', 'publie').in('id', P) : {data: []}, X.length ? sb.from('produits_partenaires').select('id,titre,prix,devise,image,partenaire_nom').eq('statut', 'publie').in('id', X) : {data: []}]);
-  (a.data || []).forEach(p => { A[p.id] = {genre: 'produit', p}; }); (b.data || []).forEach(p => { A[p.id] = {genre: 'partenaire', p}; }); return A;
+  const [a, b] = await Promise.all([P.length ? sb.from('produits').select('*').eq('statut', 'publie').in('id', P) : {data: []}, X.length ? sb.from('produits_partenaires').select('id,titre,titre_fr,titre_en,titre_es,prix,devise,image,partenaire_nom').eq('statut', 'publie').in('id', X) : {data: []}]);
+  (a.data || []).forEach(p => { A[p.id] = {genre: 'produit', p}; }); (b.data || []).forEach(p => { A[p.id] = {genre: 'partenaire', p: enMaLangue(p)}; }); return A;
 }
 const imageArticle = a => { const src = a.genre === 'partenaire' ? a.p.image : a.p.photos && a.p.photos[0] ? photoPublique(a.p.photos[0]) : null; return src ? h('img', {src, alt: '', loading: 'lazy', referrerpolicy: 'no-referrer', onerror: e => e.target.replaceWith(h('span', {class: 'tv-article-vide'}, iconePro('colis')))}) : h('span', {class: 'tv-article-vide'}, iconePro('colis')); };
 const epuise = p => p.stock_disponible != null && p.stock_disponible <= 0;
