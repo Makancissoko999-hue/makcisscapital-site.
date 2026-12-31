@@ -2,6 +2,12 @@
 // La langue du téléphone est détectée ; le choix du visiteur est gardé. Les textes non traduits restent en français.
 (function () {
   var T = [
+    ['Votre connexion a expiré', 'Tu sesión ha caducado', 'Your session has expired'],
+    ['Votre compte ne s’ouvre pas pour le moment', 'Tu cuenta no se abre por ahora', 'Your account cannot open right now'],
+    ['Reconnectez-vous. Votre compte et vos données sont intacts.', 'Vuelve a conectarte. Tu cuenta y tus datos están intactos.', 'Sign in again. Your account and data are safe.'],
+    ['Vérifiez votre connexion internet, puis réessayez.', 'Comprueba tu conexión a internet e inténtalo de nuevo.', 'Check your internet connection, then try again.'],
+    ['Réessayer', 'Reintentar', 'Try again'],
+    ['Se reconnecter', 'Volver a conectarse', 'Sign in again'],
     ['Paiement', 'Pago', 'Payment'],
     ['Livraison', 'Entrega', 'Delivery'],
     ['Rien à envoyer ici', 'Nada que enviar aquí', 'Nothing to send here'],
@@ -3097,6 +3103,7 @@
     ["Écran de jeu incurvé Gawfolk 27 à 32 pouces", "Monitor gaming curvo Gawfolk de 27 a 32 pulgadas", "Gawfolk curved gaming monitor, 27 to 32 inches"], ["Vélo électrique pliable HillMiles MilePort 1", "Bicicleta eléctrica plegable HillMiles MilePort 1", "HillMiles MilePort 1 folding electric bike"], ["Vélo électrique pliable HillMiles 250 W", "Bicicleta eléctrica plegable HillMiles 250 W", "HillMiles 250 W folding electric bike"], ["Vélo électrique DUOTTS C29, 29 pouces", "Bicicleta eléctrica DUOTTS C29, 29 pulgadas", "DUOTTS C29 electric bike, 29 inches"]
   ];
   var MOTIFS = [
+    [/^Voir la suite \((\d+)\)$/, 'Ver más ($1)', 'See more ($1)'],
     [/^En gros · min\. (\S+) (\S+)$/, function (x, n, u) { return 'Al por mayor · mín. ' + n + ' ' + (UNITES[u] ? UNITES[u][0] : u); }, function (x, n, u) { return 'Wholesale · min. ' + n + ' ' + (UNITES[u] ? UNITES[u][1] : u); }],
     [/^· livre : (.+)$/, function (x, l) { return '· entrega: ' + paysTr(l, 0); }, function (x, l) { return '· delivers: ' + paysTr(l, 1); }],
     [/^Livré : (.+)$/, function (x, l) { return 'Entrega: ' + paysTr(l, 0); }, function (x, l) { return 'Delivers: ' + paysTr(l, 1); }],
