@@ -13,6 +13,7 @@ async function gum(chemin: string, methode = "GET", corps?: O): Promise<O> {
   const m = String(d?.message ?? d?.error ?? "");
   // Les deux demandes les plus courantes, dites en français
   if (d?.success === false && /confirm/i.test(m) && /email/i.test(m)) throw new Refus("Gumroad attend que vous confirmiez votre email. Ouvrez le message de Gumroad et touchez le lien.");
+  if (d?.success === false && /seller plan|\/month/i.test(m)) throw new Refus("Gumroad demande un abonnement payant à ce compte pour mettre en vente (" + (m.match(/\$\d+/)?.[0] ?? "prix sur leur site") + " par mois). Rien n’est payé et rien n’est en vente. À vous de décider.");
   if (d?.success === false && /payment|payout|merchant|bank/i.test(m)) throw new Refus("Gumroad attend que vous disiez où recevoir l’argent. Faites-le dans ses réglages de paiement.");
   if (!r.ok || !d || d.success === false) throw new Refus("Gumroad : " + String(d?.message ?? d?.error ?? "pas de réponse (" + r.status + ")").slice(0, 200));
   return d;
