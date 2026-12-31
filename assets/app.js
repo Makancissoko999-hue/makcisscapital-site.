@@ -466,6 +466,29 @@ function afficher() {
   (vues[vue] || vueCatalogue)(id);
 }
 
+// Salle d'essai : de faux comptes suivent les vraies règles du site, puis la base annule tout (salle_essai_executer).
+function blocSalleEssai() {
+  const z = h('div', {class: 'essai-corps', 'aria-live': 'polite'}), b = h('button', {type: 'button', class: 'bouton bouton-plein'}, 'Lancer un essai'); let tours = 0;
+  const dessiner = d => {
+    if (!d || !d.resultat) return z.replaceChildren(h('p', {class: 'meta'}, 'Aucun essai pour le moment.'));
+    const E = d.resultat.etapes || [], V = d.resultat.vues || {}, faux = E.filter(x => !x.ok).length, groupes = [...new Set(E.map(x => x.g))];
+    const qui = ['Vous', 'Acheteur', 'Vendeur', 'Livreur'], recu = h('div', {class: 'essai-recus'});
+    const choix = h('div', {class: 'essai-qui', role: 'group', 'aria-label': 'Ce que chacun a reçu'}, qui.map(q => h('button', {type: 'button', class: 'bouton bouton-petit', 'aria-pressed': 'false', onclick: e => montrer(q, e.currentTarget)}, q)));
+    const montrer = (q, bt) => { choix.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === bt))); const vus = new Set(); recu.replaceChildren(...(V[q] || []).filter(x => !vus.has(x.t) && vus.add(x.t)).map(x => h('div', {}, h('strong', {}, x.t), h('span', {}, x.c)))); };
+    z.replaceChildren(h('div', {class: 'essai-bilan ' + (faux ? 'non' : 'oui')}, iconePro(faux ? 'alerte' : 'ok'), h('div', {}, h('strong', {}, faux ? faux + ' problème(s) à corriger' : 'Tout marche'), h('span', {}, (E.length - faux) + ' / ' + E.length + ' · ' + date(d.fini_le)))),
+      h('div', {class: 'essai-deux'}, h('div', {}, groupes.map(g => h('section', {}, h('h3', {}, g), h('ol', {}, E.filter(x => x.g === g).map(x => h('li', {class: x.ok ? 'oui' : 'non'}, h('span', {class: 'essai-etat'}, x.ok ? 'Marche' : 'Problème'), h('div', {}, h('span', {}, x.l), !x.ok && x.d ? h('small', {'data-pas-traduire': ''}, x.d) : null))))))),
+        h('div', {}, h('h3', {}, 'Ce que chacun a reçu'), choix, recu)));
+    montrer('Vous', choix.firstChild);
+  };
+  const lire = async attendu => {
+    const {data, error} = await sb.rpc('salle_essai_lire'); if (error) { b.disabled = false; b.textContent = 'Lancer un essai'; return z.replaceChildren(alerte(erreurLisible(error))); }
+    if (attendu && (!data || data.id !== attendu || !data.fini_le)) { if (tours++ < 20 && z.isConnected) return setTimeout(() => lire(attendu), 2000); b.disabled = false; b.textContent = 'Lancer un essai'; return z.replaceChildren(alerte('L’essai ne répond pas. Réessayez dans une minute.')); }
+    b.disabled = false; b.textContent = 'Lancer un essai'; dessiner(data);
+  };
+  b.addEventListener('click', async () => { b.disabled = true; b.textContent = 'Essai en cours…'; tours = 0; const {data, error} = await sb.rpc('salle_essai_lancer'); if (error) { b.disabled = false; b.textContent = 'Lancer un essai'; return z.replaceChildren(alerte(erreurLisible(error))); } lire(data); });
+  lire(); return h('section', {class: 'salle-essai'}, h('div', {class: 'essai-tete'}, h('div', {}, h('h2', {}, 'Salle d’essai'), h('p', {}, 'Un faux acheteur, un faux vendeur et un faux livreur utilisent les vraies règles du site. Aucun argent ne bouge et tout s’efface à la fin.')), b), z);
+}
+
 // Poste de contrôle du fondateur : chaque métier en téléphone + ordinateur, cliquable, sans données réelles.
 function vueApercu(role) {
   const ROLESAP = [['acheteur', 'Acheteur', 'sac'], ['vendeur', 'Vendeur', 'boutique'], ['livreur', 'Livreur', 'scooter'], ['fournisseur', 'Fournisseur', 'boite'], ['usine', 'Usine', 'usine'], ['partenaire', 'Collaborateur', 'accord']];
@@ -479,7 +502,7 @@ function vueApercu(role) {
   coque('apercu', [
     h('div', {class: 'titre-vue'}, h('h1', {}, 'Aperçu des espaces'),
       h('p', {class: 'meta'}, 'Voyez chaque métier comme lui le voit — téléphone et ordinateur. Cliquez dans les cadres pour naviguer. Rien n’est modifié chez les vrais membres (données vides).')),
-    choix,
+    blocSalleEssai(), h('h2', {}, 'L’écran de chaque métier'), choix,
     h('div', {style: 'display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start'}, cadre([iconePro('mobile'), ' Téléphone'], '0 1 390px', '100%'), cadre([iconePro('ecran'), ' Ordinateur'], '1 1 min(960px, 100%)'))]);
 }
 
