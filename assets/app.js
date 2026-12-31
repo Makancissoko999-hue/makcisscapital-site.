@@ -5697,6 +5697,9 @@ function blocStudio() {
     const suite = !d.attente ? 'Rien à publier pour le moment.' : q - n < 6e5 ? 'Un carrousel peut partir dans les prochaines minutes.' : 'Prochaine publication : à partir de ' + (new Date(q).getDate() !== j.getDate() ? 'demain, ' : '') + hm(q) + '.';
     return h('section', {class: 'st-carte'}, h('h3', {}, 'Son programme aujourd’hui'), h('ul', {class: 'st-prog'}, passages), h('p', {}, h('strong', {}, suite), ' Un carrousel par réseau toutes les cinq heures au plus, entre 9 h et 22 h, heure d’Espagne.'),
       h('details', {}, h('summary', {}, 'Comment il travaille'), h('ol', {class: 'st-etapes'}, ['Il lit sa mémoire : les métiers, les styles et les photos déjà utilisés.', 'Il lit tes prix du moment. Sans prix, il s’arrête.', 'Il choisit une histoire : vendre un site, vendre une affiche ou donner un conseil gratuit.', 'Il fait les images avec les vrais écrans de tes sites.', 'Un programme contrôle chaque image. S’il voit un défaut, le Studio recommence.', 'Il range le carrousel ici. L’Agent Diffuseur le publie sur Facebook, Instagram et Telegram.'].map(t => h('li', {}, t))))); };
+  // Ses vidéos : elles sont déjà à l'antenne de MAKCISS TV, une par langue. On montre celle de la langue du téléphone
+  const films = h('div', {class: 'pile'}); toutesIA().then(V => { const lg = (window.MakLangue && window.MakLangue.langue) || 'fr', F = (V || []).filter(e => /^maison-studio-/.test(e.id) && e.langue === lg).slice(0, 8);
+    if (F.length) films.replaceChildren(h('h3', {}, 'Ses vidéos'), h('p', {class: 'aide'}, 'Une par jour, en trois langues, avec la voix. Pour en cacher une : Contrôle de la TV.'), h('div', {class: 'st-bande'}, F.map(e => h('figure', {class: 'st-film'}, h('video', {src: e.video, poster: e.image, controls: true, playsinline: true, preload: 'none'}), h('figcaption', {}, h('strong', {}, e.titre), h('span', {class: 'meta'}, quandCourt(e.cree))))))); }).catch(() => {});
   const charger = () => sb.rpc('studio_fondateur').then(({data: d, error}) => {
     if (error || !d) return z.replaceChildren(alerte(error ? erreurLisible(error) : 'Le Studio n’est pas encore installé.', 'info'));
     const carte = c => { const E = c.envois || [], parti = E.filter(e => e.s === 'publiee'), m = METIER(c.metier);
@@ -5707,7 +5710,7 @@ function blocStudio() {
         c.statut === 'pret' && E.length < 1 ? h('button', {type: 'button', class: 'bouton bouton-petit', onclick: async e => { if (!confirm('Retirer ce carrousel ? Il ne sera pas publié.')) return; e.currentTarget.disabled = true; const {error: er} = await sb.rpc('studio_retirer', {p_id: c.id}); if (er) return toast(erreurLisible(er)); toast('Retiré'); charger(); }}, iconePro('corbeille'), 'Ne pas publier') : ''); };
     z.replaceChildren(h('div', {class: 'accueil-chiffres quatre'}, [[d.total, 'carrousels créés'], [d.attente, 'attendent leur heure'], [d.publies, 'publications'], [d.photos, 'photos différentes']].map(([v, t]) => h('div', {class: 'accueil-chiffre'}, h('strong', {}, nb(v)), h('span', {}, t)))),
       h('p', {class: 'aide'}, 'Le Studio réunit une photo, les vrais écrans et tes vrais prix. Il change de métier, de style et de photo à chaque fois. Un programme refuse tout texte coupé, trop petit ou posé sur un écran.'),
-      programme(d), h('h3', {}, 'Ses créations'),
+      programme(d), films, h('h3', {}, 'Ses carrousels'),
       ...(d.liste.length ? d.liste.map(carte) : [h('p', {class: 'meta'}, 'Le premier carrousel arrive au prochain passage.')]));
   }); charger(); return z; }
 function blocMaisons() {

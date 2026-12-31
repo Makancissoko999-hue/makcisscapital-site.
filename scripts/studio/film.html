@@ -73,7 +73,7 @@ const H={
  fin:(d,c,s)=>{const b=(bg,co,y,r)=>`<div class="bt" data-d=".9" data-e="monte" style="left:72px;top:${y}px;background:${bg};color:${co};border-radius:${r}px">${PUR}</div>`,bas=(co,y=1500)=>M(d.fait,y,'color:'+co+';max-width:900px');
   return({plein:()=>PH(d.photo2,0,570,1080,1350)+`<div class="x" style="inset:0;background:linear-gradient(${c.n} 30%,${c.n}c0 60%,${c.n}30 76%,${c.n})"></div>`+T(d.fin,72,170,936,430,142)+P(d.finSous,76,640,880,{st:'font-size:50px'})+b(c.a,c.sa,900,18)+MARQUE(72,1090,c.a,c.sa,'#fff')+bas('#fff'),
   aplat:()=>T(d.fin,72,170,936,430,126)+P(d.finSous,76,640,880,{st:'font-size:50px'})+b(c.sa,c.a,890,70)+PH(d.photo2,520,1000,760,760,{e:'rond',st:'border-radius:50%;'})+MARQUE(72,1090,c.sa,c.a,c.sa)+bas(c.sa,1420).replace('max-width:900px','width:430px'),
-  revue:()=>PH(d.photo2,0,0,1080,640)+T(d.fin,72,690,936,300,156,{min:90})+P(d.finSous,76,1010,880,{st:'font-size:48px'})+b(c.n,c.c,1230,0)+MARQUE(72,1395,c.n,c.c,c.n)+bas(c.n),
+  revue:()=>PH({...d.photo2,y:Math.min(d.photo2.y,20)},0,0,1080,640)+T(d.fin,72,690,936,300,156,{min:90})+P(d.finSous,76,1010,880,{st:'font-size:48px'})+b(c.n,c.c,1230,0)+MARQUE(72,1395,c.n,c.c,c.n)+bas(c.n),
   affiche:()=>T(d.fin,64,150,952,600,200,{min:110})+P(d.finSous,68,790,900,{st:'font-size:52px;font-weight:700'})+`<div class="x" style="left:0;right:0;top:1060px;height:270px;background:${c.n}"></div>`+T(PUR,64,1115,952,180,124,{d:.8,st:'color:#fff;text-transform:none;',min:80})+MARQUE(64,1375,c.sa,c.a,c.sa)+bas(c.sa),
   etiquette:()=>PH(d.photo2,0,900,1080,1020)+papier(72,150,936,900,-1,`<div style="color:${c.n}">`+T(d.fin,54,60,828,330,116)+P(d.finSous,58,420,800,{st:'font-size:48px'})+'</div>'+`<div class="bt" data-d=".9" data-e="monte" style="left:54px;top:700px;background:${c.af};color:#fff;border-radius:12px">${PUR}</div>`,0)+`<div class="x" style="left:0;right:0;bottom:0;height:560px;background:linear-gradient(${c.n}00,${c.n}e6 50%)"></div>`+MARQUE(72,1400,'#fff',c.n,'#fff')+bas('#fff')})[s]()}
 };
@@ -97,7 +97,7 @@ window.monter=async d=>{D=d;const c=d.teintes,s=d.style,F=FOND[s](c);document.bo
   x.querySelectorAll('.tel').forEach(q=>txt.filter(e=>!q.contains(e)).forEach(e=>{if(sur(B(q),B(e))&&!q.dataset.rot.match(/[1-9]/))fautes.push('texte sur le téléphone : '+x.dataset.k+' · '+e.textContent.slice(0,30))}))});
  return{plans:SC.map(x=>x.dataset.k),fautes}};
 // L'image à l'instant t. A : débuts des plans, fin : durée totale
-window.image=(t,A,fin)=>{const s=D.style,TR=.5;SC.forEach((x,j)=>{const u=t-A[j],suite=A[j+1]??fin+9,dur=suite-A[j];const vis=u>=0&&t<suite+TR;x.style.visibility=vis?'visible':'hidden';if(!vis)return;
+window.image=(t,A,fin)=>{const s=D.style,TR=.5;SC.forEach((x,j)=>{const u=t-A[j],suite=A[j+1]??fin+9,dur=suite-A[j];const vis=u>=0&&t<suite+TR;x.style.display=vis?'block':'none';if(!vis)return;
   const k=j?sort(u/TR):1,r=t-suite;x.style.transform='';x.style.clipPath='';
   if(j&&u<TR){if(s==='plein')x.style.clipPath=`inset(${(1-k)*100}% 0 0 0)`;if(s==='aplat')x.style.clipPath=`circle(${k*125}% at ${j%2?82:18}% 72%)`;if(s==='revue')x.style.transform=`translateX(${(1-k)*1080}px)`;if(s==='affiche')x.style.clipPath=u<.07?'inset(0 0 66% 0)':u<.14?'inset(0 0 33% 0)':'';if(s==='etiquette')x.style.transform=`translateY(${(1-k)*1920}px) rotate(${(1-k)*(j%2?4:-4)}deg)`}
   if(r>0&&s==='revue')x.style.transform=`translateX(${-sort(r/TR)*320}px)`;

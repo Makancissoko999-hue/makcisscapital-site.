@@ -83,7 +83,10 @@ def tourner(nav, base, d, dit, l, out, nom, apercu):
         for n in range(round(fin * FPS)): image(n / FPS); q.stdin.write(g.screenshot(type="jpeg", quality=92))
         q.stdin.close()
         if q.wait(): fautes.append("montage interrompu")
-    image(min(1.9, debuts[1] - .1)); g.screenshot(path=str(f.with_suffix(".jpg")), type="jpeg", quality=84); c.close()
+    # La couverture doit être exactement l'image de la vidéo au même instant : sinon des textes d'autres plans se mélangent
+    t = round(min(1.9, debuts[1] - .1) * FPS) / FPS; image(t); g.screenshot(path=str(f.with_suffix(".jpg")), type="jpeg", quality=84); c.close()
+    v = subprocess.run(["ffmpeg", "-v", "error", "-ss", str(t), "-i", str(f), "-frames:v", "1", "-vf", "scale=270:480", "-f", "rawvideo", "-pix_fmt", "gray", "-"], capture_output=True).stdout; a = np.asarray(Image.open(f.with_suffix(".jpg")).convert("L").resize((270, 480), Image.BILINEAR), float)
+    if len(v) != 129600 or abs(np.frombuffer(v, np.uint8).reshape(480, 270) - a).mean() > 6: fautes.append("couverture différente de la vidéo")
     if not os.environ.get("SANS_VOIX"): _, w = A.controler(f); fautes += [z for z in w if "secondes" not in z]
     if not 13 <= fin <= 36: fautes.append(f"durée : {fin} s")
     return fin, fautes

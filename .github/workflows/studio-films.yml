@@ -45,7 +45,8 @@ jobs:
         if: steps.marche.outputs.oui == '1'
         run: |
           # Une vidéo refusée par le contrôleur est refaite avec un autre sujet, trois essais au plus
-          for i in 1 2 3; do rm -rf /tmp/film; python scripts/studio/film.py /tmp/film && exit 0; done; exit 1
+          O=; [ "$GITHUB_REF" = refs/heads/main ] || O="--histoire site"
+          for i in 1 2 3; do rm -rf /tmp/film; python scripts/studio/film.py /tmp/film $O && exit 0; done; exit 1
       - name: Mettre à l'antenne
         if: steps.marche.outputs.oui == '1'
         run: |
