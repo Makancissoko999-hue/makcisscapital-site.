@@ -499,6 +499,7 @@ function afficher() {
   const [vue, id] = (ancre || maison).split('/');
   if (vue === 'exemple') return vueExemple(id);
   if (vue === 'ma-boutique') { location.replace('ma-boutique.html' + (/^\d+$/.test(id || '') ? '#' + id : '')); return; }
+  if (vue === 'creation') { location.replace('video-pro.html' + (/^[0-9a-f-]{36}$/.test(id || '') ? '#' + id : '')); return; }
   if (vue === 'mon-site') { location.replace('mon-site.html' + (/^\d+$/.test(id || '') ? '#' + id : '')); return; }
   if ((PAS_ICI[espace()] || []).includes(vue)) { history.replaceState(null, '', '#' + maison); return afficher(); }
   if (moi.role !== 'fondateur' && moi.statut !== 'actif' && !['profil', 'notifications'].includes(vue) && !(moi.statut === 'a_verifier' && ['outils', 'clients', 'catalogue', 'offre', 'produit', 'tv', 'vendeur'].includes(vue))) return vueVerification();
@@ -1549,10 +1550,22 @@ function blocVentesMakciss() {
   }
   charger(); return z;
 }
+// Vidéos, affiches, sites et classeur commandés chez MAKCISS : chaque commande se retrouve ici, avec ce qu'il reste à faire
+const NOMS_CREATION = {affiche: 'Affiche', numerique: 'Classeur', site: 'Site', automatisation: 'Automatisation'};
+const ETATS_CREATION = {nouvelle: ['Nous préparons votre devis', 'sablier'], devis: ['À accepter', 'cloche'], acceptee: ['À payer', 'billet'], payee: ['En création', 'sablier'], livree: ['Prêt à ouvrir', 'ok'], terminee: ['Terminé', 'ok'], annulee: ['Annulé', 'croix'], refusee: ['Pas accepté', 'croix']};
+function blocCreations() {
+  const z = h('div');
+  sb.rpc('mes_creations').then(({data: l, error}) => {
+    if (error || !l || !l.length) return; const vives = l.filter(c => !['annulee', 'refusee'].includes(c.statut)), autres = l.filter(c => !vives.includes(c));
+    const ligne = c => { const [t, ico] = ETATS_CREATION[c.statut] || [c.statut, 'sablier']; return lignePrive(ico, NOMS_CREATION[c.offre] || 'Vidéo', [h('span', {}, t), ' · n° ' + c.numero + (c.prix ? ' · ' + argent(c.prix, 'EUR') : '')], undefined, {href: 'video-pro.html#' + c.jeton}); };
+    z.style.marginBottom = '16px'; z.replaceChildren(h('section', {class: 'carte pile'}, h('h2', {}, 'Mes créations'), vives.length ? h('div', {class: 'liste-prive'}, vives.map(ligne)) : null, autres.length ? h('details', {}, h('summary', {}, 'Annulées'), h('div', {class: 'liste-prive'}, autres.map(ligne))) : null));
+  });
+  return z;
+}
 async function vueCommandes(numero) {
   const zone = h('div', {class: 'pile'});
   coque('commandes', [h('div', {class: 'titre-vue'}, h('h1', {}, moi.role === 'livreur' ? '🛵 Mes courses' : moi.role === 'fondateur' ? '📦 Toutes les commandes' : VEND_EN_GROS() ? '🏭 Mes commandes en gros' : moi.role === 'vendeur' ? '📦 Mes ventes' : '📦 Mes achats'),
-    moi.role === 'client' ? h('a', {class: 'bouton bouton-petit bouton-indigo', href: '#panier'}, '🛒 Panier') : null), moi.role === 'vendeur' ? blocVentesMakciss() : null, zone, blocAchatsPartenaires()]);
+    moi.role === 'client' ? h('a', {class: 'bouton bouton-petit bouton-indigo', href: '#panier'}, '🛒 Panier') : null), moi.role === 'vendeur' ? blocVentesMakciss() : null, moi.role === 'fondateur' || moi.role === 'livreur' ? null : blocCreations(), zone, blocAchatsPartenaires()]);
   const {data, error} = await sb.from('commandes').select('*, produit:produits(titre, unite, photos), client:contacts_profils!commandes_client_id_fkey(nom), vendeur:contacts_profils!commandes_vendeur_id_fkey(nom, entreprise), livreur:contacts_profils!commandes_livreur_id_fkey(nom), paiements(statut)').order('cree_le', {ascending: false});
   if (error) return zone.replaceChildren(alerte(error.message));
   if (!data.length) return zone.replaceChildren(videEspace('commandes'));
