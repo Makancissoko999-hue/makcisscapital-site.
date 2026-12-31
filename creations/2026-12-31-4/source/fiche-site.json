@@ -1,0 +1,242 @@
+{
+ "modele": "vitrine",
+ "exemple": true,
+ "nom": "Café Alba",
+ "langues": [
+  "es",
+  "fr",
+  "en"
+ ],
+ "palette": "brique",
+ "lettres": "douce",
+ "mise": "large",
+ "tel": "600 000 000",
+ "whatsapp": "",
+ "fuseau": "Europe/Madrid",
+ "horaires": [
+  [
+   "09:30-14:00",
+   "17:00-20:30"
+  ],
+  [
+   "09:30-14:00",
+   "17:00-20:30"
+  ],
+  [
+   "09:30-14:00",
+   "17:00-20:30"
+  ],
+  [
+   "09:30-14:00",
+   "17:00-20:30"
+  ],
+  [
+   "09:30-14:00",
+   "17:00-20:30"
+  ],
+  [
+   "10:00-14:00"
+  ],
+  []
+ ],
+ "url": "https://makcisscapital.com/sites/2026-12-31-4/",
+ "sources_photos": [
+  "https://commons.wikimedia.org/wiki/File:Coffee_machine_grinding_beans_(Unsplash).jpg",
+  "https://commons.wikimedia.org/wiki/File:Urban_Silence_(Unsplash).jpg"
+ ],
+ "credit_photo": {
+  "es": "Fotos libres de derechos",
+  "fr": "Photos libres de droits",
+  "en": "Royalty-free photos"
+ },
+ "photos": {
+  "une": {
+   "fichier": "une.jpg",
+   "large": 1700
+  },
+  "detail": {
+   "fichier": "detail.jpg",
+   "large": 1300
+  },
+  "partage": {
+   "fichier": "une.jpg",
+   "large": 1200
+  }
+ },
+ "textes": {
+  "es": {
+   "metier": "cafetería",
+   "titre": "El café se sirve con el vaso en la mano",
+   "accroche": "Café Alba, Jerez. Café, tortas y un buen trato. Sin complicaciones.",
+   "alt_une": "cafetería",
+   "alt_detail": "cafetería",
+   "services": [
+    [
+     "Café solo",
+     "Un café negro, sin leche, sin azúcar. 2,50 €",
+     "250 €"
+    ],
+    [
+     "Café con leche",
+     "Café con leche fría, sin azúcar. 3,00 €",
+     "300 €"
+    ],
+    [
+     "Tortilla con café",
+     "Tortilla de patata con café. 4,50 €",
+     "450 €"
+    ],
+    [
+     "Café con pastel",
+     "Café con pastel de vainilla. 5,00 €",
+     "500 €"
+    ],
+    [
+     "Café con torta",
+     "Café con torta de almendra. 5,50 €",
+     "550 €"
+    ]
+   ],
+   "note_prix": "Precios de ejemplo.",
+   "maison": [
+    "Café Alba, Jerez. Cómo trabajamos",
+    "Abre a las 8:00. No cerramos los domingos. No hay horarios de comida.",
+    "El café se sirve en el vaso, no en la taza. No llevamos tapas."
+   ],
+   "questions": [
+    [
+     "¿Cuándo está abierto?",
+     "De 8:00 a 22:00. Cerrado los domingos."
+    ],
+    [
+     "¿Cuánto cuesta un café con leche?",
+     "3,00 €"
+    ],
+    [
+     "¿Qué debo llevar para tomar café?",
+     "Nada. Solo tu vaso y tu dinero."
+    ]
+   ],
+   "adresse": [
+    "Calle del Ejemplo, 8",
+    "11400 Jerez de la Frontera"
+   ]
+  },
+  "fr": {
+   "metier": "café",
+   "titre": "Le café est servi avec le verre à la main",
+   "accroche": "Café Alba, Jerez. Café, tortillas et un bon service. Sans complications.",
+   "alt_une": "Deux moulins à café professionnels en plan rapproché.",
+   "alt_detail": "Café au lait avec art latte sur table en bois près de fenêtre.",
+   "services": [
+    [
+     "Café noir",
+     "Un café noir, sans lait, sans sucre. 2,50 €",
+     "250 €"
+    ],
+    [
+     "Café avec lait",
+     "Café avec du lait frais, sans sucre. 3,00 €",
+     "300 €"
+    ],
+    [
+     "Tortilla avec café",
+     "Tortilla de pomme de terre avec café. 4,50 €",
+     "450 €"
+    ],
+    [
+     "Café avec gâteau",
+     "Café avec un gâteau à la vanille. 5,00 €",
+     "500 €"
+    ],
+    [
+     "Café avec torta",
+     "Café avec une torta à la noix. 5,50 €",
+     "550 €"
+    ]
+   ],
+   "note_prix": "Prix d’exemple.",
+   "maison": [
+    "Café Alba, Jerez. Comment nous travaillons",
+    "Ouvre à 8h00. Fermé le dimanche. Aucun horaire de repas.",
+    "Le café est servi dans le verre, pas dans la tasse. Pas de couvercles."
+   ],
+   "questions": [
+    [
+     "Quand est-ce que vous êtes ouvert ?",
+     "De 8h00 à 22h00. Fermé le dimanche."
+    ],
+    [
+     "Combien coûte un café avec du lait ?",
+     "3,00 €"
+    ],
+    [
+     "Qu’est-ce que je dois apporter pour prendre un café ?",
+     "Rien. Juste votre verre et votre argent."
+    ]
+   ],
+   "adresse": [
+    "Calle del Ejemplo, 8",
+    "11400 Jerez de la Frontera"
+   ]
+  },
+  "en": {
+   "metier": "café",
+   "titre": "Coffee is served with the glass in your hand",
+   "accroche": "Café Alba, Jerez. Coffee, tortillas and good service. No fuss.",
+   "alt_une": "café",
+   "alt_detail": "café",
+   "services": [
+    [
+     "Black coffee",
+     "A black coffee, no milk, no sugar. 2,50 €",
+     "250 €"
+    ],
+    [
+     "Coffee with milk",
+     "Coffee with cold milk, no sugar. 3,00 €",
+     "300 €"
+    ],
+    [
+     "Tortilla with coffee",
+     "Potato tortilla with coffee. 4,50 €",
+     "450 €"
+    ],
+    [
+     "Coffee with cake",
+     "Coffee with vanilla cake. 5,00 €",
+     "500 €"
+    ],
+    [
+     "Coffee with torta",
+     "Coffee with almond torta. 5,50 €",
+     "550 €"
+    ]
+   ],
+   "note_prix": "Sample prices.",
+   "maison": [
+    "Café Alba, Jerez. How we work",
+    "Opens at 8:00. Closed on Sundays. No meal times.",
+    "Coffee is served in the glass, not in a cup. No lids."
+   ],
+   "questions": [
+    [
+     "When is it open?",
+     "8:00 to 22:00. Closed on Sundays."
+    ],
+    [
+     "How much is coffee with milk?",
+     "3,00 €"
+    ],
+    [
+     "What do I need to bring to have coffee?",
+     "Nothing. Just your glass and your money."
+    ]
+   ],
+   "adresse": [
+    "Calle del Ejemplo, 8",
+    "11400 Jerez de la Frontera"
+   ]
+  }
+ }
+}
