@@ -1,0 +1,92 @@
+{
+ "choix": {
+  "histoire": "site",
+  "metier": "menage",
+  "style": "plein",
+  "photos": [
+   "menage-04",
+   "menage-05"
+  ],
+  "v": 0,
+  "w": 0,
+  "musique": "Funkorama"
+ },
+ "films": [
+  {
+   "id": "maison-studio-site-menage-1231-es",
+   "type": "maison",
+   "langue": "es",
+   "titre": "¿Quién limpia la oficina?",
+   "lien": "services.html?g=site&i=menage-04",
+   "appel": "Ver las webs",
+   "legende": "¿Quién limpia la oficina?\n\nHoy se mira primero en el móvil. Una web clara responde por ti: tus precios, tu horario, tu dirección, y te llaman con un toque.\n\nTres versiones: 114 €, 290 € y 590 €. Un solo pago, 12 meses en línea incluidos.\n\nPruébala 7 días con tu nombre y tus fotos. Si no te convence, no pagas nada:\nhttps://makcisscapital.com/services.html?l=es&g=site&i=menage-04&s=tv\n\nNo prometemos visitas ni ventas.\n(Negocio inventado para el ejemplo, fotos creadas con IA.)",
+   "hashtags": "#MAKCISSTV #negociolocal #autonomos #makcisscapital",
+   "produit_id": null,
+   "modele": 14,
+   "video": "tv/ia/maison-studio-site-menage-1231-es.mp4",
+   "voix": "tv/ia/maison-studio-site-menage-1231-es.mp4",
+   "image": "tv/ia/maison-studio-site-menage-1231-es.jpg",
+   "musique": "Funkorama, Kevin MacLeod, incompetech.com (CC BY 4.0)",
+   "duree": 25.74,
+   "cree": "2026-12-31T02:02:06Z",
+   "prix_dits": {
+    "simple": 114,
+    "pro": 290,
+    "max": 590
+   }
+  },
+  {
+   "id": "maison-studio-site-menage-1231-fr",
+   "type": "maison",
+   "langue": "fr",
+   "titre": "Qui va nettoyer le bureau ?",
+   "lien": "services.html?g=site&i=menage-04",
+   "appel": "Voir les sites",
+   "legende": "Qui va nettoyer le bureau ?\n\nAujourd’hui, on regarde d’abord sur le téléphone. Un site clair répond à ta place : tes prix, tes horaires, ton adresse, et on peut t’appeler d’un geste.\n\nTrois versions : 114 €, 290 € et 590 €. Un seul paiement, 12 mois en ligne compris.\n\nEssaie-le 7 jours avec ton nom et tes photos. S’il ne te plaît pas, tu ne paies rien :\nhttps://makcisscapital.com/services.html?l=fr&g=site&i=menage-04&s=tv\n\nNous ne promettons ni visites ni ventes.\n(Commerce inventé pour l’exemple, photos créées avec une IA.)",
+   "hashtags": "#MAKCISSTV #petitcommerce #commerçant #makcisscapital",
+   "produit_id": null,
+   "modele": 14,
+   "video": "tv/ia/maison-studio-site-menage-1231-fr.mp4",
+   "voix": "tv/ia/maison-studio-site-menage-1231-fr.mp4",
+   "image": "tv/ia/maison-studio-site-menage-1231-fr.jpg",
+   "musique": "Funkorama, Kevin MacLeod, incompetech.com (CC BY 4.0)",
+   "duree": 23.04,
+   "cree": "2026-12-31T02:02:06Z",
+   "prix_dits": {
+    "simple": 114,
+    "pro": 290,
+    "max": 590
+   }
+  },
+  {
+   "id": "maison-studio-site-menage-1231-en",
+   "type": "maison",
+   "langue": "en",
+   "titre": "Who’s cleaning the office?",
+   "lien": "services.html?g=site&i=menage-04",
+   "appel": "See the websites",
+   "legende": "Who’s cleaning the office?\n\nPeople look on their phone first. A clear website answers for you: your prices, your hours, your address, and a one-tap call.\n\nThree versions: €114, €290 and €590. One payment, 12 months online included.\n\nTry it for 7 days with your name and photos. If you don’t like it, you pay nothing:\nhttps://makcisscapital.com/services.html?l=en&g=site&i=menage-04&s=tv\n\nWe do not promise visits or sales.\n(Made-up business for the example, photos made with AI.)",
+   "hashtags": "#MAKCISSTV #smallbusiness #shoplocal #makcisscapital",
+   "produit_id": null,
+   "modele": 14,
+   "video": "tv/ia/maison-studio-site-menage-1231-en.mp4",
+   "voix": "tv/ia/maison-studio-site-menage-1231-en.mp4",
+   "image": "tv/ia/maison-studio-site-menage-1231-en.jpg",
+   "musique": "Funkorama, Kevin MacLeod, incompetech.com (CC BY 4.0)",
+   "duree": 24.48,
+   "cree": "2026-12-31T02:02:06Z",
+   "prix_dits": {
+    "simple": 114,
+    "pro": 290,
+    "max": 590
+   }
+  }
+ ],
+ "fautes": [],
+ "prix": {
+  "simple": 114,
+  "pro": 290,
+  "max": 590,
+  "affiche": 14
+ }
+}
