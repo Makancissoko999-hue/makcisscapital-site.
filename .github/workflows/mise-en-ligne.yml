@@ -1,0 +1,75 @@
+name: Mise en ligne groupée
+
+# Vercel accepte 100 publications par jour. Les agents écrivent sur main autant qu’ils veulent ;
+# ici, leurs changements partent ensemble, au plus une fois toutes les 45 minutes.
+# Ce qui presse part tout de suite : vos changements, la construction du site, les sites des clients.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  workflow_run:
+    types: [completed]
+    workflows:
+      - "Agent À la une (textes de publicité, IA libre)"
+      - "Agents (Actualités, Radar Monde, Devises)"
+      - "Agent Client mystère (il achète et vérifie nos créations)"
+      - "Construire le site"
+      - "Agent Contrôleur (il regarde chaque image)"
+      - "Agent Image (images modernes, IA libre)"
+      - "Agent Chef d'atelier (il remet tout en marche)"
+      - "Agent Créateur de sites"
+      - "Journal de MAKCISS TV"
+      - "Modifications de Mon IA"
+      - "Agent Pages Partenaires (une page par produit LR)"
+      - "Agent Pages (une page par produit)"
+      - "Agent Penseur (idées sans fin)"
+      - "Présentateurs (HeyGen)"
+      - "Publicité de nos services (3 langues)"
+      - "Appel aux vendeurs (3 langues)"
+      - "Agent Publicitaire (nos créations, trois langues)"
+      - "Agent Rangement (images et vidéos inutiles)"
+      - "Agent Réalisateur (il améliore les films)"
+      - "Agent Réparateur (il corrige les programmes cassés)"
+      - "Studio (vidéos professionnelles)"
+      - "Usine à vidéos (IA)"
+      - "Essais vidéos TikTok"
+
+permissions:
+  contents: write
+
+# Un nouveau changement remplace celui qui attend. L’attente se compte depuis la dernière publication : elle ne recommence jamais à zéro.
+concurrency:
+  group: mise-en-ligne
+  cancel-in-progress: true
+
+jobs:
+  publier:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+          filter: blob:none
+          sparse-checkout: scripts
+      - name: Attendre son tour, puis publier
+        env:
+          GH_TOKEN: ${{ github.token }}
+          QUI: ${{ github.event.workflow_run.name }}
+        run: |
+          case "$QUI" in
+            ""|"Construire le site"|"Agent Créateur de sites"|"Modifications de Mon IA"|"Atelier clients") pause=180 ;;
+            *) pause=2700 ;;
+          esac
+          git fetch -q origin main en-ligne
+          [ "$(git rev-parse origin/main)" = "$(git rev-parse origin/en-ligne)" ] && { echo "Rien de nouveau."; exit 0; }
+          # Un changement pressé déjà en attente reste pressé, même si un agent est passé derrière
+          git log --format=%s origin/en-ligne..origin/main | grep -qE "^(Construction du site|Agent Créateur de sites|Mon IA)" && pause=180
+          git log --format=%an origin/en-ligne..origin/main | grep -qvE "^(Agent|Agents|Équipes|Cerveau)" && pause=180
+          dernier=$(gh api "repos/$GITHUB_REPOSITORY/activity?ref=refs/heads/en-ligne&per_page=1" --jq ".[0].timestamp" 2>/dev/null) || dernier=""
+          passe=$(( $(date +%s) - $(date -d "${dernier:-1970-01-01}" +%s) ))
+          [ "$passe" -lt "$pause" ] && { echo "Dernière publication il y a $((passe/60)) min : j’attends."; sleep $((pause - passe)); }
+          git fetch -q origin main
+          git push origin origin/main:refs/heads/en-ligne
+          echo "Publié : $(git log -1 --format=%s origin/main)"

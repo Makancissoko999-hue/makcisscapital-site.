@@ -45,10 +45,13 @@ jobs:
       - name: Choisir le code
         if: steps.marche.outputs.oui == '1'
         run: |
-          D=.
-          [ -f coffre/scripts/radar_ted.py ] && [ -f coffre/scripts/vers_supabase.py ] && D=coffre
+          D=coffre
+          for f in scripts/radar_ted.py scripts/vers_supabase.py scripts/commun.py; do
+            [ -s "coffre/$f" ] || D=.
+            [ ! -e "$f" ] || diff -q --strip-trailing-cr "$f" "coffre/$f" > /dev/null 2>&1 || D=.
+          done
           echo "D=$D" >> "$GITHUB_ENV"
-          [ "$D" = coffre ] && echo "Code pris dans le coffre." || echo "::warning::Coffre fermé : code de secours utilisé."
+          [ "$D" = coffre ] && echo "Code pris dans le coffre." || echo "::warning::Coffre fermé ou pas à jour : original utilisé."
       - uses: actions/setup-python@v5
         if: steps.marche.outputs.oui == '1'
         with:

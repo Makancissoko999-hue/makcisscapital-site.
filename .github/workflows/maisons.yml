@@ -17,12 +17,31 @@ jobs:
     outputs: {salles: "${{ steps.s.outputs.salles }}"}
     steps:
       - uses: actions/checkout@v4
+      # Le code vient du coffre privé (clé en lecture seule). Si le coffre ne répond pas, l'original d'ici prend le relais.
+      - name: Ouvrir le coffre
+        continue-on-error: true
+        uses: actions/checkout@v4
+        with:
+          repository: Makancissoko999-hue/makciss-coffre
+          ssh-key: ${{ secrets.CLE_COFFRE }}
+          path: coffre
+          persist-credentials: false
+          sparse-checkout: scripts
+      - name: Choisir le code
+        run: |
+          D=coffre
+          for f in scripts/maisons.mjs; do
+            [ -s "coffre/$f" ] || D=.
+            [ ! -e "$f" ] || diff -q --strip-trailing-cr "$f" "coffre/$f" > /dev/null 2>&1 || D=.
+          done
+          if [ "$D" = coffre ]; then echo "Code pris dans le coffre."; else echo "::warning::Coffre fermé ou pas à jour : original utilisé."; fi
+          echo "D=$D" >> "$GITHUB_ENV"
       - id: s
         run: |
           if [ "$GITHUB_REF" != refs/heads/main ]; then echo 'salles=[1]' >> "$GITHUB_OUTPUT"; exit 0; fi
           r=$(curl -fsS --retry 3 -X POST -H "apikey: sb_publishable_SpeotWapYAw7NnPf1fwngw_2QrM_8Ei" -H "Content-Type: application/json" -d '{}' https://enwpmycfpbuavyvihiov.supabase.co/rest/v1/rpc/agents_autorises || echo inconnu)
           [ "$r" = "true" ] || { echo "Agents à l'arrêt"; echo 'salles=[]' >> "$GITHUB_OUTPUT"; exit 0; }
-          node scripts/maisons.mjs semer; echo 'salles=[1,2,3,4]' >> "$GITHUB_OUTPUT"
+          node "$D/scripts/maisons.mjs" semer; echo 'salles=[1,2,3,4]' >> "$GITHUB_OUTPUT"
   travailler:
     needs: semer
     if: needs.semer.outputs.salles != '[]'
@@ -33,6 +52,25 @@ jobs:
       matrix: {salle: "${{ fromJSON(needs.semer.outputs.salles) }}"}
     steps:
       - uses: actions/checkout@v4
+      # Le code vient du coffre privé (clé en lecture seule). Si le coffre ne répond pas, l'original d'ici prend le relais.
+      - name: Ouvrir le coffre
+        continue-on-error: true
+        uses: actions/checkout@v4
+        with:
+          repository: Makancissoko999-hue/makciss-coffre
+          ssh-key: ${{ secrets.CLE_COFFRE }}
+          path: coffre
+          persist-credentials: false
+          sparse-checkout: scripts
+      - name: Choisir le code
+        run: |
+          D=coffre
+          for f in scripts/maisons.mjs; do
+            [ -s "coffre/$f" ] || D=.
+            [ ! -e "$f" ] || diff -q --strip-trailing-cr "$f" "coffre/$f" > /dev/null 2>&1 || D=.
+          done
+          if [ "$D" = coffre ]; then echo "Code pris dans le coffre."; else echo "::warning::Coffre fermé ou pas à jour : original utilisé."; fi
+          echo "D=$D" >> "$GITHUB_ENV"
       - uses: actions/cache@v4
         id: ia
         with: {path: ia, key: qwen3vl-8b-q4-1}
@@ -52,4 +90,4 @@ jobs:
           "$S" -m ia/m.gguf -c 6144 -np 1 -t $(nproc) --host 127.0.0.1 --port 8080 > /tmp/ia.log 2>&1 &
           for i in $(seq 1 90); do curl -fs http://127.0.0.1:8080/health > /dev/null && break; sleep 2; done
           sleep $(( ${{ matrix.salle }} * 3 ))
-          node scripts/maisons.mjs ${{ github.ref != 'refs/heads/main' && 'essai' || '' }} || { tail -20 /tmp/ia.log; exit 1; }
+          node "$D/scripts/maisons.mjs" ${{ github.ref != 'refs/heads/main' && 'essai' || '' }} || { tail -20 /tmp/ia.log; exit 1; }

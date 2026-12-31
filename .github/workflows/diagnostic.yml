@@ -23,10 +23,30 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
+      # Le code vient du coffre privé (clé en lecture seule). Si le coffre ne répond pas, l'original d'ici prend le relais.
+      - name: Ouvrir le coffre
+        continue-on-error: true
+        uses: actions/checkout@v4
+        with:
+          repository: Makancissoko999-hue/makciss-coffre
+          ssh-key: ${{ secrets.CLE_COFFRE }}
+          path: coffre
+          persist-credentials: false
+          sparse-checkout: |
+            scripts
+      - name: Choisir le code
+        run: |
+          D=coffre
+          for f in scripts/diagnostic.mjs; do
+            [ -s "coffre/$f" ] || D=.
+            [ ! -e "$f" ] || diff -q --strip-trailing-cr "$f" "coffre/$f" > /dev/null 2>&1 || D=.
+          done
+          if [ "$D" = coffre ]; then echo "Code pris dans le coffre."; else echo "::warning::Coffre fermé ou pas à jour : original utilisé."; fi
+          echo "D=$D" >> "$GITHUB_ENV"
       - name: Y a-t-il une panne à étudier ?
         id: marche
         run: |
-          n=$(node scripts/diagnostic.mjs compter)
+          n=$(node "$D/scripts/diagnostic.mjs" compter)
           echo "Pannes à étudier : $n"
           [ "$n" != "0" ] && echo "oui=1" >> "$GITHUB_OUTPUT" || true
       - uses: actions/cache@v4
@@ -52,4 +72,4 @@ jobs:
           S=$(find ia/bin -name llama-server | head -1); chmod +x "$S"; export LD_LIBRARY_PATH=$(dirname "$S")
           "$S" -m ia/m.gguf -c 8192 -np 1 -t $(nproc) --host 127.0.0.1 --port 8080 > /tmp/ia.log 2>&1 &
           for i in $(seq 1 90); do curl -fs http://127.0.0.1:8080/health > /dev/null && break; sleep 2; done
-          node scripts/diagnostic.mjs
+          node "$D/scripts/diagnostic.mjs"
