@@ -60,7 +60,7 @@ def ecrans(nav, base, idee, l, dossier):
         g.evaluate("[...document.querySelectorAll('body *')].filter(x=>getComputedStyle(x).position==='fixed'&&x.querySelector('a,button')&&x.innerText.length<160&&!x.closest('header')).forEach(x=>x.style.display='none')")
         f = dossier / f"ecran-{l}-{n}.png"; g.screenshot(path=str(f)); sorties[n] = f
         if n == "pro":
-            vu = g.evaluate("()=>{document.documentElement.style.scrollBehavior='auto';const r=[...document.querySelectorAll('.res')].find(x=>x.querySelector('button')&&x.offsetHeight>200);if(!r)return false;r.scrollIntoView({behavior:'instant'});scrollBy({top:56,behavior:'instant'});return true}"); g.wait_for_timeout(600)
+            vu = g.evaluate("()=>{document.documentElement.style.scrollBehavior='auto';const r=[...document.querySelectorAll('.res,.pas')].find(x=>x.querySelector('button')&&x.offsetHeight>200);if(!r)return false;r.scrollIntoView({behavior:'instant'});scrollBy({top:56,behavior:'instant'});return true}"); g.wait_for_timeout(600)
             if not vu: sorties["manque"] = "l'écran de réservation"
             f = dossier / f"ecran-{l}-res.png"; g.screenshot(path=str(f)); sorties["res"] = f
         if n == "max":
