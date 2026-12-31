@@ -171,6 +171,19 @@ function videIcones(ico, titre, etapes, action) {
       lien ? h('a', {href: lien}, h('span', {class: 'etape-ico', 'aria-hidden': 'true'}, i), h('span', {}, (k + 1) + '. ' + t), h('span', {class: 'etape-fleche', 'aria-hidden': 'true'}, '›'))
         : [h('span', {class: 'etape-ico', 'aria-hidden': 'true'}, i), h('span', {}, (k + 1) + '. ' + t)]))), action || null);
 }
+// Une longue liste s’affiche par paquets : la page s’ouvre vite, et le bouton montre la suite
+function parPaquets(liste, carte, pas = 15) {
+  const boite = h('div', {class: 'pile'}), plus = h('button', {type: 'button', class: 'bouton', onclick: () => suite()}); let vus = 0;
+  const suite = () => { const lot = liste.slice(vus, vus + pas); vus += lot.length; plus.before(...lot.map(carte)); const reste = liste.length - vus; plus.hidden = !reste; plus.textContent = 'Voir la suite (' + reste + ')'; };
+  boite.append(plus); suite(); return boite;
+}
+// Le profil ne se lit pas : jamais une page sans sortie. Réessayer, ou se reconnecter sur cet appareil seulement
+function ecranProfilBloque(e) {
+  const abimee = /jwt|token|session|401/i.test(((e && e.code) || '') + ' ' + ((e && e.message) || ''));
+  return h('main', {class: 'contenu'}, h('div', {class: 'vide carte'}, h('h1', {style: 'font-size:1.3rem;margin:0'}, abimee ? 'Votre connexion a expiré' : 'Votre compte ne s’ouvre pas pour le moment'), h('p', {}, abimee ? 'Reconnectez-vous. Votre compte et vos données sont intacts.' : 'Vérifiez votre connexion internet, puis réessayez.'),
+    h('div', {class: 'actions', style: 'justify-content:center'}, h('button', {type: 'button', class: 'bouton' + (abimee ? '' : ' bouton-plein'), onclick: () => location.reload()}, 'Réessayer'),
+      h('button', {type: 'button', class: 'bouton' + (abimee ? ' bouton-plein' : ''), onclick: async ev => { ev.currentTarget.disabled = true; try { await sb.auth.signOut({scope: 'local'}); } catch (x) {} history.replaceState(null, '', location.pathname + '#connexion'); location.reload(); }}, 'Se reconnecter'))));
+}
 function vide(titre, texte, action) { return h('div', {class: 'vide carte'}, h('strong', {}, titre), h('p', {}, texte), action || null); }
 // Le bouclier a coupé cet accès : rien d'autre ne s'affiche. Une personne coupée par erreur peut écrire.
 function ecranCoupe() {
@@ -396,7 +409,7 @@ async function ouvrirApplication() {
     if (niveau && niveau.currentLevel === 'aal1' && niveau.nextLevel === 'aal2') return afficherCodeConnexion();
   } catch (e) {}
   const {data, error} = await sb.from('profils').select('*').eq('id', session.user.id).single();
-  if (error) { racine.replaceChildren(h('main', {class: 'contenu'}, alerte('Profil introuvable : ' + error.message))); return; }
+  if (error) { racine.replaceChildren(ecranProfilBloque(error)); return; }
   moi = data;
   if (!await reglesAcceptees()) return afficherRegles();
   sb.rpc('appareil_signaler', {p_genre: estIOS() ? 'iphone' : /Android/.test(navigator.userAgent) ? 'android' : 'ordinateur', p_installee: estInstallee()}).then(() => {}, () => {});
@@ -2167,6 +2180,7 @@ function toast(texte) {
 }
 async function compterPanier() {
   if (!moi) return;
+  if (moi.visiteur) return;
   const {count} = await sb.from('panier').select('produit_id', {count: 'exact', head: true}).eq('profil_id', moi.id);
   nbPanier = (count || 0) + lirePanierDemo().reduce((a, x) => a + 1, 0);
   document.querySelectorAll('.panier-nb').forEach(e => { e.textContent = nbPanier; e.hidden = !nbPanier; });
@@ -3120,7 +3134,7 @@ function avecPlus(id, rond, apres) {
 }
 const lireSuivis = async () => { const {data} = await sb.from('tv_abonnements').select('auteur_id').eq('abonne_id', moi.id); SUIVIS_TV = new Set((data || []).map(s => s.auteur_id)); };
 // La photo d'un membre se lit une seule fois
-const MEMBRES_VUS = new Map(), membreVu = id => { if (!MEMBRES_VUS.has(id)) MEMBRES_VUS.set(id, sb.rpc('tv_createur', {p_id: id}).then(r => r.data, () => null)); return MEMBRES_VUS.get(id); };
+const MEMBRES_VUS = new Map(), membreVu = id => { if (moi.visiteur) return Promise.resolve(null); if (!MEMBRES_VUS.has(id)) MEMBRES_VUS.set(id, sb.rpc('tv_createur', {p_id: id}).then(r => r.data, () => null)); return MEMBRES_VUS.get(id); };
 let MAISON_TV = null; const maisonTV = () => MAISON_TV || (MAISON_TV = sb.rpc('tv_pseudo_id', {p_pseudo: 'makcisscapital'}).then(r => r.data, () => null));
 const MIN_MDP = 8;
 const COMMENTAIRES_TV = [['tous', 'Tout le monde'], ['abonnes', 'Mes abonnés seulement'], ['personne', 'Personne']];
@@ -3218,7 +3232,7 @@ const imageIA = id => toutesIA().then(l => (l.find(e => e.id === id) || {}).imag
 async function videosRobots(onglet, seule) {
   const seul = seule && (await toutesIA()).find(e => e.id === seule), l = [...(seul ? [seul] : []), ...(await window.MakTV.liste(sb)).filter(e => !seul || e.id !== seul.id)].filter(e => e === seul || (onglet === 'pour-vous' ? e.type !== 'produit' : (e.type === 'journal') === (onglet === 'actus')));
   if (!l.length) return [];
-  const [auteur, sons, {data: c}] = await Promise.all([maisonTV(), sonsLibres(), sb.rpc('tv_ia_infos', {p_ids: l.map(e => e.id)}).then(r => r, () => ({data: null}))]);
+  const [auteur, sons, {data: c}] = await Promise.all([moi.visiteur ? null : maisonTV(), sonsLibres(), moi.visiteur ? {data: null} : sb.rpc('tv_ia_infos', {p_ids: l.map(e => e.id)}).then(r => r, () => ({data: null}))]);
   return l.map(e => {
     const [titreSon, artiste] = String(e.musique || '').split(', '), son = sons.find(s => s.titre === titreSon) || {titre: titreSon, artiste};
     const k = (c || {})[e.id] || {}, propre = String(e.legende || '').replace(/\s*:?\s*https?:\/\/\S+/g, '').trim();
@@ -3244,16 +3258,17 @@ async function vueTV(cible) {
     h('a', {class: 'tv-plus', href: versPublier}, iconePro('plus'), h('span', {}, 'Publier'))), flux]);
   const actuel = document.querySelector('.tv-onglets [aria-current]'); if (actuel) actuel.parentNode.scrollLeft = actuel.offsetLeft - 60;
   if (page && !/^[0-9a-z-]{2,40}$/i.test(auteur)) return flux.replaceChildren(vide('Page introuvable', 'Ce membre n’est plus là.'));
-  const {data: suivis} = await sb.from('tv_abonnements').select('auteur_id').eq('abonne_id', moi.id); SUIVIS_TV = new Set((suivis || []).map(s => s.auteur_id));
+  const pourMembre = f => moi.visiteur ? Promise.resolve({data: null}) : f().then(x => x), listeBloques = pourMembre(() => sb.from('blocages_membres').select('bloque_id').eq('bloqueur_id', moi.id));
+  const {data: suivis} = await pourMembre(() => sb.from('tv_abonnements').select('auteur_id').eq('abonne_id', moi.id)); SUIVIS_TV = new Set((suivis || []).map(s => s.auteur_id));
   let q = sb.from('videos').select('*, son:sons!son_id(id,titre,artiste,genre,auteur_id)').eq('statut', 'publie').order('cree_le', {ascending: false}).limit(60);
   if (page) q = q.eq('auteur_id', auteur); else if (onglet === 'abonnements') { const S = [...SUIVIS_TV], {data: r} = S.length ? await sb.from('tv_republications').select('video_id').in('profil_id', S).order('le', {ascending: false}).limit(60) : {data: []}, R = [...new Set((r || []).map(x => x.video_id))]; q = R.length ? q.or('auteur_id.in.(' + S.join(',') + '),id.in.(' + R.join(',') + ')') : q.in('auteur_id', S); } else if (onglet === 'aimees') { const {data: a} = await sb.from('videos_jaime').select('video_id').eq('profil_id', moi.id); q = q.in('id', (a || []).map(x => x.video_id)); }
   const chezMoi = onglet === 'moi';
   const [{data: pub, error}, {data: miennes}, {data: aimes}, robots] = await Promise.all([q,
     chezMoi ? sb.from('videos').select('*, son:sons!son_id(id,titre,artiste,genre,auteur_id)').eq('auteur_id', moi.id).neq('statut', 'publie').order('cree_le', {ascending: false}) : {data: []},
-    sb.from('videos_jaime').select('video_id').eq('profil_id', moi.id),
+    pourMembre(() => sb.from('videos_jaime').select('video_id').eq('profil_id', moi.id)),
     ['pour-vous', 'actus', 'pubs'].includes(onglet) && window.MakTV ? videosRobots(onglet, seule).catch(() => []) : []]);
   if (error) return flux.replaceChildren(alerte(erreurLisible(error)));
-  const {data: bloques} = await sb.from('blocages_membres').select('bloque_id').eq('bloqueur_id', moi.id), caches = new Set((bloques || []).map(b => b.bloque_id));
+  const {data: bloques} = await listeBloques, caches = new Set((bloques || []).map(b => b.bloque_id));
   const toutes = [...(miennes || []), ...(pub || [])].filter(v => !/\/ia-/.test(v.chemin) && !caches.has(v.auteur_id) && (!mot || (v.titre + ' ' + (v.legende || '')).toLowerCase().split(/[^#\p{L}\p{N}_]+/u).includes('#' + mot)) && onglet !== 'actus' && (onglet !== 'pubs' || v.produit_id || v.partenaire_produit_id)), nbComm = {};
   if (toutes.length) { const {data: k} = await sb.from('commentaires').select('video_id').in('video_id', toutes.map(v => v.id)).limit(5000); (k || []).forEach(x => { nbComm[x.video_id] = (nbComm[x.video_id] || 0) + 1; }); }
   const force = v => ((v.nb_jaime || 0) * 5 + (v.nb_vues || 0) + 1) / Math.pow((Date.now() - new Date(v.cree_le)) / 864e5 + 2, 1.2); // ce qui plaît en ce moment
@@ -3269,13 +3284,13 @@ async function vueTV(cible) {
     if (v === VIDEO_TV) return; if (!v) { VIDEO_TV = null; return taireTV(); }
     if (regTV().auto) lireVideo(v); else { VIDEO_TV = v; taireTV(v); }
     prochesTV(v.closest('.tv-carte')); if (location.hash === adresseTV) try { sessionStorage.setItem('mk-tv-ici', JSON.stringify({ou: adresseTV, id: v.dataset.id, robot: !!v.dataset.robot})); } catch (e) {}
-    if (!vues.has(v.dataset.id) && v.dataset.publie) { vues.add(v.dataset.id); sb.rpc(v.dataset.robot ? 'tv_ia_vue' : 'video_vue', {p_id: v.dataset.id}).then(() => {}); }
+    if (!vues.has(v.dataset.id) && v.dataset.publie) { vues.add(v.dataset.id); if (!(moi.visiteur && v.dataset.robot)) sb.rpc(v.dataset.robot ? 'tv_ia_vue' : 'video_vue', {p_id: v.dataset.id}).then(() => {}); }
   }, {threshold: [0, .3, .6, .7, .8, .9, 1]});
   if (suite) toutes.sort((a, b) => (b.id === suite) - (a.id === suite)); // la vidéo touchée d'abord
   else if (!page && !mot && ['pour-vous', 'tendances'].includes(onglet)) { const g = (await lireEvenements()).find(e => e.statut === 'fini' && e.gagnant && Date.now() - new Date(e.fin) < 7 * 864e5); if (g) toutes.sort((a, b) => (b.id === g.gagnant) - (a.id === g.gagnant)); }
   const [articles, {data: ens}] = await Promise.all([articlesTV(toutes), toutes.length ? sb.rpc('tv_infos', {p_ids: toutes.map(v => v.id)}) : {data: {}}]);
   // Les vidéos des robots ont exactement la même carte que celles des membres
-  const {data: gardes} = await sb.rpc('tv_enregistres', {p_cibles: [...toutes, ...robots].map(v => v.id)}), garde = {}, gardeDe = id => garde[id] || (garde[id] = {nb: 0, moi: false, ...((gardes || {})[id])});
+  const {data: gardes} = await pourMembre(() => sb.rpc('tv_enregistres', {p_cibles: [...toutes, ...robots].map(v => v.id)})), garde = {}, gardeDe = id => garde[id] || (garde[id] = {nb: 0, moi: false, ...((gardes || {})[id])});
   const cle = (id, f) => Object.assign(f, {cle: id}), membres = toutes.map(v => cle(v.id, () => carteVideo(v, jaime, obs, nbComm[v.id], articles[v.produit_id] || articles[v.partenaire_produit_id], (ens || {})[v.id], gardeDe(v.id)))), autres = robots.map(v => cle(v.id, () => carteVideo(v, jaime, obs, v.nb_commentaires, null, {}, gardeDe(v.id))));
   const fil = seule && autres.length ? [autres[0], ...window.MakTV.melanger(membres, autres.slice(1))] : autres.length ? window.MakTV.melanger(membres, autres) : membres, k = ici ? fil.findIndex(x => x.cle === ici.id) : -1;
   filPleinEcran(flux, k > 0 ? [...fil.slice(k), ...fil.slice(0, k)] : fil, !page && onglet !== 'aimees');
@@ -3789,7 +3804,7 @@ function blocAffairesFondateur() {
     const aRevoir = actives.filter(a => a.etape === 'brouillon_fournisseur');
     liste.replaceChildren(
       filtre === 'a_valider' && aRevoir.length > 1 ? h('button', {type: 'button', class: 'bouton bouton-plein revue-lancer', onclick: () => revueRapide(aRevoir)}, iconePro('fleche'), 'Revue rapide : ' + aRevoir.length + ' invitation(s), une par une') : null,
-      ...(l.length ? [...actives.map(carteAffaire), sansEmail.length ? h('details', {class: 'carte sans-email'}, h('summary', {}, 'Entreprises sans email public (' + sansEmail.length + ')'), h('div', {class: 'pile'}, sansEmail.map(carteAffaire))) : null]
+      ...(l.length ? [parPaquets(actives, carteAffaire), sansEmail.length ? h('details', {class: 'carte sans-email'}, h('summary', {}, 'Entreprises sans email public (' + sansEmail.length + ')'), parPaquets(sansEmail, carteAffaire)) : null]
         : [h('p', {class: 'meta'}, filtre === 'a_valider' ? 'Aucun message à valider : le Négociateur passe toutes les heures.' : 'Rien ici pour l’instant.')]));
   }
   // Revue rapide : une invitation à la fois, trois gestes — envoyer depuis mon email, plus tard, refuser
@@ -5441,7 +5456,7 @@ function blocProspection() {
       }}, '✅ Tout valider (' + prets.length + ')')) : null;
     const aLaMain = filtre.value === 'brouillon' ? data.filter(p => p.canal !== 'email') : [];
     const revue = aLaMain.length > 1 ? h('button', {type: 'button', class: 'bouton bouton-plein revue-lancer', onclick: () => revueManuelle(aLaMain)}, iconePro('fleche'), 'Revue rapide : ' + aLaMain.length + ' entreprise(s) à contacter à la main') : null;
-    zone.replaceChildren(...[tout, revue].filter(Boolean), h('p', {class: 'meta'}, data.length + ' prospect(s)'), ...data.map(carteProspect));
+    zone.replaceChildren(...[tout, revue].filter(Boolean), h('p', {class: 'meta'}, data.length + ' prospect(s)'), parPaquets(data, carteProspect));
   }
   // Revue rapide des contacts à la main : une entreprise à la fois ; c'est vous qui appelez ou écrivez, l'application note le résultat
   function revueManuelle(file) {
