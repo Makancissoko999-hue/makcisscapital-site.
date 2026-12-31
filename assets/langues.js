@@ -337,6 +337,11 @@
     ['Touchez directement un texte ou une photo.', 'Toca directamente un texto o una foto.', 'Tap a text or a photo directly.'],
     ['Cette image change toute seule. Elle ne se modifie pas ici.', 'Esta imagen cambia sola. No se modifica aquí.', 'This image changes by itself. It cannot be edited here.'],
     ['Écrivez en français. Jusqu’à 240 lettres, le site le traduit pour les visiteurs étrangers. Plus long, le texte reste en français.', 'Escribe en francés. Hasta 240 letras, el sitio lo traduce para los visitantes extranjeros. Si es más largo, el texto queda en francés.', 'Write in French. Up to 240 letters, the site translates it for foreign visitors. If longer, the text stays in French.'],
+    ['Papiers acceptés', 'Documentos aceptados', 'Documents accepted'],
+    ['Papiers refusés', 'Documentos rechazados', 'Documents refused'],
+    ['Votre véhicule est à jour.', 'Tu vehículo está al día.', 'Your vehicle is up to date.'],
+    ['Accepter les papiers', 'Aceptar los documentos', 'Accept the documents'],
+    ['Ce livreur est déjà accepté. Il renouvelle ses papiers. Contrôlez : le nom et les dates du permis et de l’assurance.', 'Este repartidor ya está aceptado. Renueva sus documentos. Comprueba: el nombre y las fechas del permiso y del seguro.', 'This courier is already accepted and is renewing documents. Check the name and the dates on the licence and insurance.'],
     // Mon contrôle et démonstration
     ['Mon contrôle', 'Mi control', 'My control'],
     ['Ce qui bloque, ce qui manque, ce qui est faible, et ce que vous pouvez changer.', 'Lo que bloquea, lo que falta, lo débil y lo que puedes cambiar.', 'What is blocked, missing or weak, and what you can change.'],

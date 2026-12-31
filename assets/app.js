@@ -8537,7 +8537,7 @@ async function vuePrive(cible) {
   // Identités
   const chargerIdentites = async () => {
   const [{data: vs, error: ev}, {data: sans}] = await Promise.all([
-    sb.from('verifications').select('*, profil:profils!verifications_profil_id_fkey(nom, role, telephone, pays, ville, entreprise)').eq('statut', 'en_attente').order('cree_le'),
+    sb.from('verifications').select('*, profil:profils!verifications_profil_id_fkey(nom, role, telephone, pays, ville, entreprise, statut)').eq('statut', 'en_attente').order('cree_le'),
     sb.from('profils').select('id', {count: 'exact', head: false}).eq('statut', 'a_verifier')]);
   if (ev) identites.replaceChildren(alerte(ev.message));
   else {
@@ -8548,9 +8548,9 @@ async function vuePrive(cible) {
       (signes || []).forEach(s => { if (s.signedUrl) urls[s.path] = s.signedUrl; });
     }
     const {data: nes} = vs && vs.length ? await sb.rpc('naissances_a_controler') : {data: {}};
-    const attente = (sans || []).length - (vs || []).length;
+    const attente = (sans || []).length - (vs || []).filter(v => v.profil.statut === 'a_verifier').length;
     identites.replaceChildren(...(vs && vs.length ? vs.map(v => {
-      const zone = h('div');
+      const zone = h('div'), suite = v.profil.statut !== 'a_verifier'; // compte déjà accepté : il renouvelle seulement ses papiers
       async function decider(valider) {
         let motif = null;
         if (!valider) { motif = prompt('Motif du refus (le membre le verra) :', 'Photo floue ou pièce illisible'); if (!motif) return; }
@@ -8565,10 +8565,10 @@ async function vuePrive(cible) {
         h('div', {class: 'photos-controle'}, [['recto', 'Devant'], ['verso', 'Dos'], ['selfie', 'Selfie'], ['permis_photo', 'Permis'], ['assurance_photo', 'Assurance']].filter(([k]) => v[k]).map(([k, l]) =>
           h('a', {href: urls[v[k]] || '#', target: '_blank', rel: 'noopener'}, h('img', {src: urls[v[k]] || '', alt: l}), h('span', {}, l)))),
         v.vehicule ? h('p', {}, h('strong', {}, NOM_VEHICULE[v.vehicule]), v.permis_fin ? ' · permis jusqu’au ' + new Date(v.permis_fin).toLocaleDateString(LOC) + ' · assurance jusqu’au ' + new Date(v.assurance_fin).toLocaleDateString(LOC) : '') : null,
-        h('p', {class: 'aide'}, 'Contrôlez : même visage sur la pièce et le selfie, nom et date de naissance identiques, pièce non expirée, aucune retouche visible.'),
+        suite ? h('p', {class: 'aide'}, 'Ce livreur est déjà accepté. Il renouvelle ses papiers. Contrôlez : le nom et les dates du permis et de l’assurance.') : h('p', {class: 'aide'}, 'Contrôlez : même visage sur la pièce et le selfie, nom et date de naissance identiques, pièce non expirée, aucune retouche visible.'),
         zone,
         h('div', {class: 'actions'},
-          h('button', {class: 'bouton bouton-petit bouton-indigo', onclick: () => decider(true)}, 'Valider l’identité'),
+          h('button', {class: 'bouton bouton-petit bouton-indigo', onclick: () => decider(true)}, suite ? 'Accepter les papiers' : 'Valider l’identité'),
           h('button', {class: 'bouton bouton-petit bouton-danger', onclick: () => decider(false)}, 'Refuser')));
     }) : [vide('Aucune pièce à contrôler', attente > 0 ? attente + ' compte(s) inscrit(s) n’ont pas encore envoyé leur pièce.' : 'Les pièces envoyées par les nouveaux membres apparaîtront ici.')]));
   }
