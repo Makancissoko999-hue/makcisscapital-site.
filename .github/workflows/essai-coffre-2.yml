@@ -1,0 +1,52 @@
+name: Essai du coffre, lot 2
+
+# Rien n'est enregistré, ni sur le site ni dans la base : on ouvre, on compare, on lit le code sans l'exécuter.
+on:
+  push:
+    branches: [essai-coffre-2]
+
+permissions:
+  contents: read
+
+jobs:
+  essai:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        coffre: [ouvert, ferme]
+    steps:
+      - uses: actions/checkout@v4
+      # Le code vient du coffre privé (clé en lecture seule). Si le coffre ne répond pas, l'original d'ici prend le relais.
+      - name: Ouvrir le coffre
+        if: matrix.coffre == 'ouvert'
+        continue-on-error: true
+        uses: actions/checkout@v4
+        with:
+          repository: Makancissoko999-hue/makciss-coffre
+          ssh-key: ${{ secrets.CLE_COFFRE }}
+          path: coffre
+          persist-credentials: false
+          sparse-checkout: |
+            scripts
+            worker
+      - name: Choisir le code
+        run: |
+          D=coffre
+          for f in scripts/tri.mjs scripts/diagnostic.mjs scripts/affiliation.mjs scripts/cerveau.mjs worker/juger.js; do [ -s "coffre/$f" ] || D=.; done
+          if [ "$D" = coffre ]; then mkdir -p coffre/data; cp data/devises.json coffre/data/; echo "Code pris dans le coffre."; else echo "::warning::Coffre fermé : code de secours utilisé."; fi
+          echo "D=$D" >> "$GITHUB_ENV"
+      - name: Vérifier
+        env: {ATTENDU: "${{ matrix.coffre == 'ouvert' && 'coffre' || '.' }}"}
+        run: |
+          [ "$D" = "$ATTENDU" ] || { echo "RESULTAT mauvais choix : $D"; exit 1; }
+          for f in scripts/tri.mjs scripts/diagnostic.mjs scripts/affiliation.mjs scripts/cerveau.mjs worker/juger.js; do
+            cmp <(tr -d '\r' < "$f") <(tr -d '\r' < "$D/$f") || { echo "RESULTAT différent : $f"; exit 1; }
+          done
+          for f in tri diagnostic affiliation cerveau; do node --check "$D/scripts/$f.mjs"; done
+          # Le cerveau lit worker/juger.js depuis le dossier choisi
+          (cd "$D" && [ -s worker/juger.js ] && cp worker/juger.js /tmp/juger.mjs && node -e 'import("/tmp/juger.mjs").then(m => { if (typeof m.apiJuger !== "function") process.exit(1); })')
+          # Affiliation trouve bien les devises à côté de lui
+          node -e 'const {taux}=JSON.parse(require("fs").readFileSync(process.argv[1]+"/data/devises.json"));if(!Object.keys(taux).length)process.exit(1)' "$D"
+          echo "RESULTAT coffre ${{ matrix.coffre }} : tout est bon ($D)"
