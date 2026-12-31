@@ -49,4 +49,4 @@ jobs:
           git config user.name "Agents MAKCISS"; git config user.email "agents@makcisscapital.com"
           git add data/a-la-une.json; git diff --cached --quiet && exit 0
           git commit -qm "Agent À la une : nouvelles publicités en haut du site"
-          for i in 1 2 3; do git pull --rebase -q && git push && exit 0; sleep 5; done; exit 1
+          bash scripts/enregistrer.sh

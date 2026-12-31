@@ -54,7 +54,7 @@ jobs:
           python scripts/alleger.py poids
           git config user.name "Agents MAKCISS"; git config user.email "agents@makcisscapital.com"
           git add -A tv/journal tv/journal-archives data/journaux.json data/journaux-archives.json; git diff --cached --quiet && exit 0
-          git commit -qm "Journal de MAKCISS TV à jour"; for i in 1 2 3 4; do git pull --rebase -q && git push -q && exit 0; sleep 6; done; exit 1
+          git commit -qm "Journal de MAKCISS TV à jour"; bash scripts/enregistrer.sh
       - name: Essai
         if: steps.travail.outputs.oui == '1' && github.ref != 'refs/heads/main'
         run: |
