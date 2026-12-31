@@ -1585,3 +1585,5 @@ div.tc-tuile{cursor:default}div.tc-tuile:hover{border-color:var(--trait)}
 .essai-qui{display:flex;flex-wrap:wrap;gap:.5rem}.salle-essai .essai-qui .bouton{background:none;color:#fff;border:1px solid rgba(255,255,255,.55)}.salle-essai .essai-qui .bouton[aria-pressed=true]{background:#fff;color:#0E1638}.essai-recus{display:grid;gap:.5rem}.essai-recus>div{padding:.75rem .95rem;border-radius:12px;background:#fff;color:#0E1638;overflow-wrap:anywhere}.essai-recus strong,.essai-recus span{display:block}
 @media (max-width:40rem){.salle-essai li{grid-template-columns:1fr;gap:.15rem}}
 @media (min-width:62rem){.essai-deux{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}}
+.case-document small{color:#5A6485;font-size:.9375rem;text-align:center}.papiers-moteur{display:grid;gap:1rem}.papiers-moteur[hidden]{display:none}.papiers-moteur>div{display:grid;gap:.8rem;align-content:start;padding:1rem;border:1px solid #D9DDEA;border-radius:16px}
+@media (min-width:640px){.papiers-moteur{grid-template-columns:repeat(2,minmax(0,1fr))}}

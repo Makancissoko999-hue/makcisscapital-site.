@@ -604,7 +604,7 @@ function choixMetier(prevu) {
     const mettre = (c, vu, requis) => { const l = f.querySelector(c), i = l.querySelector('input'); l.hidden = !vu; i.required = !!(vu && requis); if (!vu) i.value = ''; };
     mettre('.champ-entreprise', r === 'vendeur' || pro, pro); f.querySelector('.champ-entreprise span').textContent = pro ? 'Nom de votre entreprise' : 'Nom de votre commerce (facultatif)';
     mettre('.champ-ville', r === 'livreur', true); mettre('.champ-tel', r === 'livreur', true);
-    const suite = f.querySelector('.suite-metier'); if (suite) suite.textContent = r === 'client' ? 'Gratuit. Votre adresse sera demandée seulement quand vous achetez.' : r === 'livreur' ? 'Gratuit. Ensuite, une pièce d’identité et votre date de naissance.' : pro ? 'Gratuit. Ensuite, une pièce d’identité et la preuve de votre entreprise.' : 'Gratuit. Ensuite, une pièce d’identité pour mettre vos produits en vente.';
+    const suite = f.querySelector('.suite-metier'); if (suite) suite.textContent = r === 'client' ? 'Gratuit. Votre adresse sera demandée seulement quand vous achetez.' : r === 'livreur' ? 'Gratuit. Ensuite, une pièce d’identité. Pour une moto ou une voiture : le permis et l’assurance.' : pro ? 'Gratuit. Ensuite, une pièce d’identité et la preuve de votre entreprise.' : 'Gratuit. Ensuite, une pièce d’identité pour mettre vos produits en vente.';
   };
   setTimeout(regler, 0); return zone;
 }
@@ -4950,6 +4950,18 @@ function atelier() {
 // ---------- Vérification d'identité (obligatoire avant toute action) ----------
 const DOCUMENTS = [['passeport', 'Passeport', 'passeport'], ['carte_identite', 'Carte d’identité', 'carte'], ['permis', 'Permis de conduire', 'permis'], ['titre_sejour', 'Titre de séjour', 'sejour']];
 const NOM_DOC = Object.fromEntries(DOCUMENTS.map(([k, l]) => [k, l]));
+// Livreurs : à pied ou à vélo, rien de plus. Moto et voiture : permis et assurance. La base refuse un dossier incomplet.
+const VEHICULES = [['pied', 'À pied', 'Aucun autre papier'], ['velo', 'À vélo', 'Aucun autre papier'], ['moto', 'Moto ou scooter', 'Permis et assurance'], ['voiture', 'Voiture', 'Permis et assurance']];
+const NOM_VEHICULE = Object.fromEntries(VEHICULES.map(([k, l]) => [k, l]));
+function champsVehicule() {
+  const jour = new Date().toISOString().slice(0, 10), fin = (nom, titre) => h('label', {}, titre, h('input', {type: 'date', name: nom, min: jour}));
+  const papiers = h('div', {class: 'papiers-moteur', hidden: true},
+    h('div', {}, champPhoto('permis_photo', 'Permis de conduire', 'Le devant, bien net.', 'permis', 'environment', false), fin('permis_fin', 'Permis valable jusqu’au')),
+    h('div', {}, champPhoto('assurance_photo', 'Assurance du véhicule', 'Votre nom et la date doivent se lire.', 'carte', 'environment', false), fin('assurance_fin', 'Assurance valable jusqu’au')));
+  const regler = v => { const m = v === 'moto' || v === 'voiture'; papiers.hidden = !m; papiers.querySelectorAll('input').forEach(i => { i.required = m; }); };
+  return [h('div', {class: 'etape-id'}, h('span', {class: 'num'}, '4'), h('h2', {}, 'Votre véhicule')),
+    h('div', {class: 'choix-documents'}, VEHICULES.map(([k, l, d]) => h('label', {class: 'case-document'}, h('input', {type: 'radio', name: 'vehicule', value: k, required: true, class: 'sr-only', onchange: () => regler(k)}), h('strong', {}, l), h('small', {}, d)))), papiers];
+}
 let PAYS = null;
 
 // ---------- Adresse de livraison complète (on ne livre pas sans savoir où) ----------
@@ -5030,7 +5042,7 @@ function champPhoto(nom, titre, aide, iconeNom, camera, requis) {
     const f = entree.files[0]; if (!f) return;
     apercu.replaceChildren(h('img', {src: URL.createObjectURL(f), alt: ''})); bloc.classList.add('rempli');
   }});
-  const bloc = h('label', {class: 'bqp-photo'}, entree, apercu, h('strong', {}, titre), h('span', {class: 'aide'}, aide), h('span', {class: 'bouton bouton-petit bouton-indigo'}, icone('photo'), 'Prendre la photo'));
+  const bloc = h('label', {class: 'case-photo'}, entree, apercu, h('strong', {}, titre), h('span', {class: 'aide'}, aide), h('span', {class: 'bouton bouton-petit bouton-indigo'}, icone('photo'), 'Prendre la photo'));
   return bloc;
 }
 // La date de naissance vient avant la pièce : 18 ans pour acheter ou vendre. Elle reste privée.
@@ -5072,7 +5084,8 @@ async function vueVerification() {
       const pays = String(f.get('pays')).trim();
       if (!listePays().includes(pays)) throw new Error('Choisissez votre pays dans la liste.');
       const t = Date.now(), chemins = {};
-      for (const cle of ['recto', 'verso', 'selfie']) {
+      const moteur = ['moto', 'voiture'].includes(f.get('vehicule'));
+      for (const cle of ['recto', 'verso', 'selfie'].concat(moteur ? ['permis_photo', 'assurance_photo'] : [])) {
         const fichier = f.get(cle);
         if (!fichier || !fichier.size) continue;
         const chemin = moi.id + '/' + t + '-' + cle + '.jpg';
@@ -5083,7 +5096,8 @@ async function vueVerification() {
       if (!chemins.recto || !chemins.selfie) throw new Error('La photo de la pièce et le selfie sont obligatoires.');
       if (f.get('type_document') !== 'passeport' && !chemins.verso) throw new Error('Ajoutez aussi la photo du dos de la pièce.');
       const {error} = await sb.from('verifications').insert({profil_id: moi.id, pays, type_document: f.get('type_document'),
-        nom_document: String(f.get('nom_document')).trim(), recto: chemins.recto, verso: chemins.verso || null, selfie: chemins.selfie});
+        nom_document: String(f.get('nom_document')).trim(), recto: chemins.recto, verso: chemins.verso || null, selfie: chemins.selfie,
+        ...(espace() === 'livreur' ? {vehicule: f.get('vehicule')} : {}), ...(moteur ? {permis_photo: chemins.permis_photo, permis_fin: f.get('permis_fin'), assurance_photo: chemins.assurance_photo, assurance_fin: f.get('assurance_fin')} : {})});
       if (error) throw error;
       vueVerification();
     } catch (e) {
@@ -5102,6 +5116,7 @@ async function vueVerification() {
       champPhoto('recto', 'Devant de la pièce', 'Toute la pièce, bien nette, sans reflet.', 'carte', 'environment', true),
       champPhoto('verso', 'Dos de la pièce', 'Pas besoin pour un passeport.', 'carte', 'environment', false),
       champPhoto('selfie', 'Selfie avec la pièce', 'Votre visage et la pièce à côté.', 'selfie', 'user', true)),
+    ...(espace() === 'livreur' ? champsVehicule() : []),
     h('p', {class: 'aide'}, 'Vos photos vont dans un coffre privé : seuls vous et le contrôleur MAKCISS CAPITAL pouvez les voir. Elles ne sont jamais montrées aux autres membres.'),
     msg,
     h('button', {class: 'bouton bouton-plein', type: 'submit'}, 'Envoyer pour vérification'));
@@ -8409,7 +8424,7 @@ async function vuePrive(cible) {
     sb.from('profils').select('id', {count: 'exact', head: false}).eq('statut', 'a_verifier')]);
   if (ev) identites.replaceChildren(alerte(ev.message));
   else {
-    const chemins = (vs || []).flatMap(v => [v.recto, v.verso, v.selfie].filter(Boolean));
+    const chemins = (vs || []).flatMap(v => [v.recto, v.verso, v.selfie, v.permis_photo, v.assurance_photo].filter(Boolean));
     const urls = {};
     if (chemins.length) {
       const {data: signes} = await sb.storage.from('identites').createSignedUrls(chemins, 900);
@@ -8430,8 +8445,9 @@ async function vuePrive(cible) {
         h('div', {class: 'ligne'}, h('h3', {}, v.profil.nom || 'Sans nom'), h('span', {class: 'etat etat-construction'}, libelleRole(v.profil))),
         h('p', {class: 'meta'}, NOM_DOC[v.type_document] + ' · ' + v.pays + ' · nom sur la pièce : ' + v.nom_document + (nes && nes[v.profil_id] ? ' · né(e) le ' + new Date(nes[v.profil_id]).toLocaleDateString(LOC) : '')),
         h('p', {class: 'meta'}, [v.profil.telephone, v.profil.ville, v.profil.pays, v.profil.entreprise].filter(Boolean).join(' · ') + ' · envoyé le ' + date(v.cree_le)),
-        h('div', {class: 'photos-controle'}, [['recto', 'Devant'], ['verso', 'Dos'], ['selfie', 'Selfie']].filter(([k]) => v[k]).map(([k, l]) =>
+        h('div', {class: 'photos-controle'}, [['recto', 'Devant'], ['verso', 'Dos'], ['selfie', 'Selfie'], ['permis_photo', 'Permis'], ['assurance_photo', 'Assurance']].filter(([k]) => v[k]).map(([k, l]) =>
           h('a', {href: urls[v[k]] || '#', target: '_blank', rel: 'noopener'}, h('img', {src: urls[v[k]] || '', alt: l}), h('span', {}, l)))),
+        v.vehicule ? h('p', {}, h('strong', {}, NOM_VEHICULE[v.vehicule]), v.permis_fin ? ' · permis jusqu’au ' + new Date(v.permis_fin).toLocaleDateString(LOC) + ' · assurance jusqu’au ' + new Date(v.assurance_fin).toLocaleDateString(LOC) : '') : null,
         h('p', {class: 'aide'}, 'Contrôlez : même visage sur la pièce et le selfie, nom et date de naissance identiques, pièce non expirée, aucune retouche visible.'),
         zone,
         h('div', {class: 'actions'},

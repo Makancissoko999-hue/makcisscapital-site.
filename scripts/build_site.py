@@ -332,7 +332,7 @@ ESPACES_ACCUEIL = [
 ]
 
 # Ce que l'application demande vraiment à chaque compte (voir choixMetier et vueVerification dans app.js)
-BESOIN_COMPTE = {"client": "18 ans ou plus. Pas de pièce d’identité.", "vendeur": "Votre pièce d’identité.", "livreur": "Votre ville, votre téléphone et votre pièce d’identité."}
+BESOIN_COMPTE = {"client": "18 ans ou plus. Pas de pièce d’identité.", "vendeur": "Votre pièce d’identité.", "livreur": "Votre pièce d’identité. Avec une moto ou une voiture : le permis et l’assurance."}
 BESOIN_COMPTE.update(dict.fromkeys(("fournisseur", "usine", "partenaire"), "Votre pièce d’identité et la preuve de votre entreprise."))
 
 def espaces_accueil(roles):
@@ -1066,6 +1066,7 @@ f"""{tete("Confidentialité", "Ce que nous collectons, pourquoi, combien de temp
     <p>Quand vous vous inscrivez au radar des achats publics : votre email, le secteur et le pays choisis. Ils servent seulement à vous envoyer ces alertes, après votre confirmation. Chaque email contient un lien pour arrêter : votre email est alors effacé tout de suite. Sans confirmation, il est effacé après 7 jours.</p>
     <p>Quand vous arrivez depuis une publicité, nous comptons seulement une visite pour ce réseau, sans rien savoir de vous.</p>
     <p>Pour la vérification d’identité, obligatoire pour vendre, fournir ou livrer (un acheteur donne seulement sa date de naissance, il faut avoir 18 ans) : date de naissance, pays, type de pièce (passeport, carte d’identité, permis de conduire ou titre de séjour), nom écrit sur la pièce, photo du devant et du dos de la pièce, et un selfie avec la pièce.</p>
+    <p>Pour livrer avec une moto ou une voiture : une photo du permis et de l’assurance, et leurs dates de fin. Ces photos vont dans le même coffre privé que la pièce d’identité et sont effacées avec elle. Notre registre protégé garde le véhicule et ces dates.</p>
     <p>Pendant l’utilisation : produits publiés et leurs photos, commandes, adresses de livraison, messages, photos, documents et messages vocaux échangés, preuves de livraison. Les appels audio passent directement entre les deux appareils : ils ne sont ni enregistrés ni stockés ; seule leur durée est notée dans la conversation.</p>
     <p>La position du téléphone, seulement si vous l’autorisez : elle sert à la livraison. Vous pouvez la refuser ou la couper dans les réglages du téléphone.</p>
     <p>Pour protéger les membres, chaque compte a une note de confiance sur 100. Elle vient de faits : email confirmé, pièce vérifiée, téléphone unique, commandes, avis, signalements, envois en masse (nous comptons les textes identiques, sans les montrer). Nous notons aussi le type d’appareil et si l’application est installée. Aucun compte n’est suspendu par un programme : une personne décide. Vous pouvez demander votre note, la faire corriger ou la contester.</p>
