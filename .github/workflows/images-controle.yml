@@ -59,4 +59,4 @@ jobs:
           python3 scripts/modeles/social.py $F
           git config user.name "Agent Contrôleur"; git config user.email "agents@makcisscapital.com"
           git add data/modeles.json data/modeles-photos.json data/social.json modeles; git diff --cached --quiet && exit 0; git commit -qm "Créations : $(echo $F | wc -w) image(s) moderne(s)"
-          for i in 1 2 3 4 5; do git pull -q --rebase origin main && git push -q origin HEAD:main && exit 0; sleep $((i * 7)); done; exit 1
+          bash scripts/enregistrer.sh

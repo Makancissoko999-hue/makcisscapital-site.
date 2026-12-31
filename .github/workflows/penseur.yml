@@ -55,4 +55,4 @@ jobs:
           git add data/modeles.json data/modeles-photos.json data/social.json modeles scripts/modeles/journal.json; git diff --cached --quiet && exit 0
           git commit -qm "Créations : $(wc -w < "$RUNNER_TEMP/faites.txt") nouvelle(s) idée(s)"
           if [ "$GITHUB_REF" != "refs/heads/main" ]; then git push -f origin HEAD:refs/heads/claude/essai-penseur; exit 0; fi
-          for i in 1 2 3 4 5; do git pull -q --rebase origin main && git push -q origin HEAD:main && exit 0; sleep $((i * 7)); done; exit 1
+          bash scripts/enregistrer.sh

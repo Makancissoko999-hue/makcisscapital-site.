@@ -36,5 +36,4 @@ jobs:
           git add data/rangement.json
           git diff --cached --quiet && exit 0
           git commit -m "Agent Rangement : rapport à jour"
-          for i in 1 2 3; do git pull --rebase -q && git push && exit 0; sleep 5; done
-          exit 1
+          bash scripts/enregistrer.sh
