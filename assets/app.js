@@ -3036,7 +3036,7 @@ async function vueArgent() {
     h('ul', {}, f.avantages.map(a => h('li', {}, a))),
     f.code === actuelle ? h('span', {class: 'etat etat-service'}, 'Votre formule') :
       h('button', {class: 'bouton bouton-petit bouton-plein', onclick: async () => {
-        if (!confirm('Passer à la formule ' + f.nom + (Number(f.prix_eur) ? ' ? Elle s’ouvre dès que MAKCISS a reçu votre paiement.' : ' ?'))) return;
+        if (!confirm(enLangue(Number(f.prix_eur) ? 'Demander cette formule ? Elle s’ouvre dès que MAKCISS a reçu votre paiement.' : 'Revenir à la formule gratuite ? Vos avantages s’arrêtent tout de suite. Si le mois est déjà payé, vous pouvez rouvrir la même formule ce mois-ci sans repayer.'))) return;
         const {error} = await sb.rpc('choisir_formule', {p_code: f.code});
         if (error) return msg.replaceChildren(alerte(erreurLisible(error)));
         vueArgent();
@@ -3052,7 +3052,13 @@ async function vueArgent() {
         factures.some(f => f.statut === 'declaree') ? h('p', {class: 'meta'}, 'En vérification par MAKCISS : ' + totaux(factures.filter(f => f.statut === 'declaree'))) : null),
       ...(factures.length ? factures.slice(0, 50).map(f => h('article', {class: 'carte facture'},
         f.statut === 'a_payer' ? h('input', {type: 'checkbox', checked: true, 'aria-label': 'Inclure ' + f.numero, onchange: e => e.target.checked ? coches.add(f.id) : coches.delete(f.id)}) : h('span'),
-        h('div', {}, h('strong', {}, f.libelle), h('p', {class: 'meta'}, f.numero + ' · ' + date(f.cree_le) + (f.taux ? ' · ' + String(f.taux).replace('.', ',') + ' % de ' + argent(f.base, f.devise) : '') + (f.reference_paiement ? ' · réf. ' + f.reference_paiement : ''))),
+        h('div', {}, h('strong', {}, f.libelle), h('p', {class: 'meta'}, f.numero + ' · ' + date(f.cree_le) + (f.taux ? ' · ' + String(f.taux).replace('.', ',') + ' % de ' + argent(f.base, f.devise) : '') + (f.reference_paiement ? ' · réf. ' + f.reference_paiement : '')),
+          f.statut === 'a_payer' && f.type === 'abonnement' && f.formule && f.formule !== actuelle ? h('button', {type: 'button', class: 'bouton bouton-petit', style: 'margin-top:.5rem', onclick: async () => {
+            if (!confirm(enLangue('Annuler cette demande ? Rien ne vous sera demandé.'))) return;
+            const {error} = await sb.rpc('choisir_formule', {p_code: actuelle});
+            if (error) return msg.replaceChildren(alerte(erreurLisible(error)));
+            vueArgent();
+          }}, 'Annuler la demande') : null),
         h('div', {class: 'facture-droite'}, h('strong', {}, argent(f.montant, f.devise)), h('span', {class: 'etat ' + (f.statut === 'payee' ? 'etat-service' : f.statut === 'annulee' ? 'etat-reserve' : 'etat-construction')}, ETATS_FACT[f.statut]))))
         : [vide('Aucune facture', 'Quand une de vos ventes est livrée, la commission MAKCISS apparaît ici.')]),
       aPayer.length ? h('div', {class: 'carte form'}, h('p', {}, 'Après avoir payé avec un des moyens ci-dessous, indiquez la référence de votre paiement :'), ref, errFact,
