@@ -1,0 +1,52 @@
+name: Essai du coffre, lot 4
+
+# La règle de choix dans tous les cas, puis l'agent Équipes en mode essai. Rien n'est écrit dans la base ni sur le site.
+on:
+  push:
+    branches: [essai-coffre-4]
+permissions: {contents: read}
+jobs:
+  essai:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix: {cas: [pareil, repare, demenage, ferme]}
+    steps:
+      - uses: actions/checkout@v4
+      # Le code vient du coffre privé (clé en lecture seule). Si le coffre ne répond pas, l'original d'ici prend le relais.
+      - name: Ouvrir le coffre
+        if: matrix.cas != 'ferme'
+        continue-on-error: true
+        uses: actions/checkout@v4
+        with:
+          repository: Makancissoko999-hue/makciss-coffre
+          ssh-key: ${{ secrets.CLE_COFFRE }}
+          path: coffre
+          persist-credentials: false
+          sparse-checkout: |
+            scripts
+            worker
+      - name: Choisir le code
+        env: {CAS: "${{ matrix.cas }}"}
+        run: |
+          [ "$CAS" != repare ] || echo "# réparation" >> scripts/tri.mjs
+          [ "$CAS" != demenage ] || rm scripts/tri.mjs scripts/diagnostic.mjs scripts/affiliation.mjs scripts/cerveau.mjs worker/juger.js scripts/maisons.mjs scripts/bibliotheque.mjs scripts/ecole.mjs scripts/commun.py scripts/actualites.py scripts/radar_monde.py scripts/devises.py scripts/vers_supabase.py scripts/radar_ted.py scripts/equipes/equipes.py scripts/equipes/cuisine.py scripts/equipes/controle_cuisine.py scripts/equipes/couvertures.py scripts/equipes/besoins.json
+          D=coffre
+          for f in scripts/tri.mjs scripts/diagnostic.mjs scripts/affiliation.mjs scripts/cerveau.mjs worker/juger.js scripts/maisons.mjs scripts/bibliotheque.mjs scripts/ecole.mjs scripts/commun.py scripts/actualites.py scripts/radar_monde.py scripts/devises.py scripts/vers_supabase.py scripts/radar_ted.py scripts/equipes/equipes.py scripts/equipes/cuisine.py scripts/equipes/controle_cuisine.py scripts/equipes/couvertures.py scripts/equipes/besoins.json; do
+            [ -s "coffre/$f" ] || D=.
+            [ ! -e "$f" ] || diff -q --strip-trailing-cr "$f" "coffre/$f" > /dev/null 2>&1 || D=.
+          done
+          A=.; case "$CAS" in pareil|demenage) A=coffre;; esac
+          [ "$D" = "$A" ] || { echo "RESULTAT $CAS : mauvais choix ($D)"; exit 1; }
+          echo "D=$D" >> "$GITHUB_ENV"; echo "RESULTAT $CAS : bon choix ($D), 19 fichiers"
+      - uses: actions/setup-python@v5
+        if: matrix.cas == 'demenage'
+        with: {python-version: "3.12"}
+      - name: Équipes en essai, originaux absents
+        if: matrix.cas == 'demenage'
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends libreoffice-calc > /dev/null
+          pip install -q openpyxl==3.1.5
+          python "$D/scripts/equipes/equipes.py" --essai
+          echo "RESULTAT les Équipes ont travaillé depuis le coffre"
