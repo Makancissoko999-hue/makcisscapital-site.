@@ -11,6 +11,8 @@ window.MK_PAS = function (etape, idee) {
   fetch(C.supabaseUrl + '/rest/v1/rpc/parcours_pas', {method: 'POST', keepalive: true, headers: {'Content-Type': 'application/json', apikey: C.supabaseAnonKey}, body: JSON.stringify({p_canal: window.MK_ORIGINE, p_etape: etape, p_idee: idee || ''})}).catch(function () {});
 };
 if (!/(^\/p\/|produit\.html)/.test(location.pathname)) window.MK_PAS('visite');
+// Le réseau d'où vient la visite suit jusqu'à l'essai : sinon on ne sait jamais quelle publicité a donné un client
+document.addEventListener('click', function (e) { var a = window.MK_ORIGINE && e.target.closest && e.target.closest('a[href*="mon-site.html?idee="]'); if (a && !/[?&]s=/.test(a.getAttribute('href'))) a.setAttribute('href', a.getAttribute('href') + '&s=' + window.MK_ORIGINE); }, true);
 // Pages lues par marché ou par métier : un nombre par jour, sans nom ni cookie. L'Agent Boussole s'en sert pour choisir le travail.
 (function () { var C = window.MAKCISS_CONFIG, m = location.pathname.match(/^\/((?:marches|metiers)\/[a-z0-9-]{1,90}?)(?:\.html)?$/); if (!C || !m || m[1].slice(-6) === '/index' || navigator.webdriver) return;
   fetch(C.supabaseUrl + '/rest/v1/rpc/visite_page', {method: 'POST', keepalive: true, headers: {'Content-Type': 'application/json', apikey: C.supabaseAnonKey}, body: JSON.stringify({p_page: m[1], p_canal: window.MK_ORIGINE || ''})}).catch(function () {}); })();
