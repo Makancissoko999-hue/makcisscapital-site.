@@ -6,7 +6,7 @@ const INTERDITS = [
   [/(?<!\p{L})(?:notre|nos)(?!\p{L})(?! (?:site|page|partenaire)(?!\p{L}))/iu, "Le produit n'est pas à nous : n'écris pas « notre » ni « nos »"],
   [/commission/iu, "Ne parle pas de commission dans l'accroche"],
   [/(?<!\p{L})secrets?(?!\p{L})/iu, "N'écris pas « secret »"],
-  [/de confiance|garanti|(?<!\p{L})meilleure?s?(?!\p{L})|recette du succès|n° ?1|numéro (?:1|un)(?!\p{L})/iu, "Aucune affirmation sans preuve"],
+  [/de confiance|garanti|(?<!\p{L})meilleure?s?(?!\p{L})|recette du succès|livraison (?:rapide|gratuite|offerte|express)|corps parfait|n° ?1|numéro (?:1|un)(?!\p{L})/iu, "Aucune affirmation sans preuve"],
   [/prix (?:spécial|comp[ée]titif|cassé|bas|imbattable)|promo|réduction|économis|dernières pièces|stock limité|offre limitée/iu, "Aucune promotion qui n'est pas dans la fiche"]];
 const nombres = (t) => (String(t).match(/\d+(?:[.,]\d+)?/g) || []).map((n) => String(Number(n.replace(",", "."))));
 export function fautePub(texte, fiche) {
