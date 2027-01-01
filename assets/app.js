@@ -117,7 +117,8 @@ const LOC = ({fr: 'fr-FR', es: 'es-ES', en: 'en-GB'})[(window.MakLangue && windo
 const argent = (m, d) => Number(m).toLocaleString(LOC, {minimumFractionDigits: Number(m) % 1 ? 2 : 0, maximumFractionDigits: 2}) + ' ' + (d === 'EUR' ? '€' : d);
 const date = iso => new Date(iso).toLocaleString(LOC, {dateStyle: 'medium', timeStyle: 'short'});
 const heure = iso => new Date(iso).toLocaleTimeString(LOC, {hour: '2-digit', minute: '2-digit'});
-function alerte(texte, type = 'erreur') { return h('div', {class: 'alerte alerte-' + type, role: type === 'erreur' ? 'alert' : 'status'}, texte); }
+const clair = m => window.MK_CLAIR ? window.MK_CLAIR(m) : m;
+function alerte(texte, type = 'erreur') { if (type === 'erreur') texte = clair(texte); return h('div', {class: 'alerte alerte-' + type, role: type === 'erreur' ? 'alert' : 'status'}, texte); }
 // Lecture à voix haute d'UN texte (comme ChatGPT ou Claude) : un toucher lit ce texte seulement, un deuxième toucher arrête.
 // Voix du téléphone lui-même (gratuite, rien n'est envoyé ailleurs).
 let lectureEnCours = null;
@@ -197,7 +198,7 @@ function erreurLisible(e) {
   if (/row-level security/i.test(m) && moi && moi.statut !== 'actif') return espace() === 'acheteur' ? 'Donnez d’abord votre date de naissance (onglet « Identité »).' : 'Montrez d’abord votre pièce d’identité (onglet « Identité »).';
   if (/bouclier MAKCISS/.test(m)) { ecranCoupe(); return 'Accès coupé.'; }
   if (/Password should be/i.test(m)) return 'Le mot de passe doit contenir au moins 8 caractères.';
-  return m;
+  return clair(m);
 }
 
 // ---------- Aide : exemples en images et voix ----------
@@ -353,7 +354,9 @@ async function compte(action, champs) {
   try { if (mo && !localStorage.getItem('mk-retour')) localStorage.setItem('mk-retour', JSON.stringify({ou: '/mon-site.html?idee=' + mo[1] + '&n=' + mo[2] + (/^(fr|es|en)$/.test(q.get('l')) ? '&l=' + q.get('l') : '') + '#ouvrir', le: Date.now()})); } catch (e) {}
   history.replaceState(null, '', location.pathname);
   const magique = jeton.startsWith('m.'), {error} = await sb.auth.verifyOtp({token_hash: magique ? jeton.slice(2) : jeton, type: genre === 'recovery' ? 'recovery' : magique ? 'magiclink' : 'signup'});
-  if (error) return afficherConnexion('connexion', alerte(genre === 'recovery' ? 'Ce lien ne marche plus. Touchez « Mot de passe oublié » pour en recevoir un autre.' : 'Ce lien a déjà servi ou est trop vieux. Essayez de vous connecter.', 'info'));
+  // Le lien touché deux fois : la personne est déjà entrée, on ouvre son espace au lieu de redemander son mot de passe
+  if (error && genre !== 'recovery') { const {data: deja} = await sb.auth.getSession(); if (deja && deja.session) return demarrer(); }
+  if (error) return afficherConnexion('connexion', alerte(/fetch|network|load failed/i.test(error.message || '') ? 'Connexion impossible. Vérifiez internet, puis touchez encore le lien reçu par email.' : genre === 'recovery' ? 'Ce lien ne marche plus. Touchez « Mot de passe oublié » pour en recevoir un autre.' : 'Ce lien a déjà servi ou est trop vieux. Essayez de vous connecter.', 'info'));
 })();
 
 // Venu d'une page produit pour commander : on y retourne dès que le compte est ouvert
@@ -614,6 +617,12 @@ async function vueAccueil() {
 const PAYS_INSCRIPTION = [['Espagne', '+34'], ['France', '+33'], ['Belgique', '+32'], ['Luxembourg', '+352'], ['Suisse', '+41'], ['Allemagne', '+49'], ['Italie', '+39'], ['Portugal', '+351'], ['Royaume-Uni', '+44'], ['États-Unis', '+1'], ['Canada', '+1'],
   ['Mali', '+223'], ['Sénégal', '+221'], ['Côte d’Ivoire', '+225'], ['Burkina Faso', '+226'], ['Niger', '+227'], ['Guinée', '+224'], ['Mauritanie', '+222'], ['Togo', '+228'], ['Bénin', '+229'], ['Cameroun', '+237'], ['Gabon', '+241'], ['Congo', '+242'], ['RD Congo', '+243'],
   ['Maroc', '+212'], ['Algérie', '+213'], ['Tunisie', '+216'], ['Nigeria', '+234'], ['Ghana', '+233'], ['Chine', '+86'], ['Inde', '+91'], ['Turquie', '+90'], ['Émirats arabes unis', '+971'], ['Brésil', '+55']];
+// Un numéro complet, avec l'indicatif du pays : sinon le lien WhatsApp ne joint personne. Le premier 0 tombe seulement là où il ne fait pas partie du numéro.
+function telComplet(tel, pays) {
+  const n = String(tel || '').replace(/[^\d+]/g, '').replace(/^00/, '+'), x = PAYS_INSCRIPTION.find(p => p[0].toLowerCase() === String(pays || '').trim().toLowerCase() || ({españa: 'Espagne', spain: 'Espagne', francia: 'France'})[String(pays || '').trim().toLowerCase()] === p[0]);
+  if (!n || n[0] === '+' || !x) return n; return x[1] + (['France', 'Belgique', 'Suisse', 'Allemagne', 'Royaume-Uni', 'Maroc', 'Algérie', 'RD Congo', 'Nigeria', 'Ghana', 'Turquie', 'Inde', 'Émirats arabes unis'].includes(x[0]) ? n.replace(/^0/, '') : n);
+}
+const telBon = n => /^\+[1-9]\d{7,14}$/.test(n), TEL_FAUX = 'Écrivez le téléphone avec l’indicatif du pays, par exemple +34 ou +33';
 function champMotDePasse(nouveau) {
   const inp = h('input', {name: 'motdepasse', type: 'password', required: true, minlength: 8, autocomplete: nouveau ? 'new-password' : 'current-password'});
   const oeil = h('button', {type: 'button', class: 'mdp-oeil', 'aria-label': 'Afficher le mot de passe', onclick: () => {
@@ -677,16 +686,16 @@ function afficherConnexion(mode = 'connexion', message, rolePrevu) {
     h('label', {}, 'Votre nom', h('input', {name: 'nom', required: true, maxlength: 120, autocomplete: 'name'})),
     h('label', {}, 'Email', h('input', {name: 'email', type: 'email', required: true, autocomplete: 'email'})),
     champMotDePasse(true),
-    h('label', {}, 'Pays', h('select', {name: 'pays', required: true}, PAYS_INSCRIPTION.map(([n]) => h('option', {value: n}, n))))
+    h('label', {}, 'Pays', h('select', {name: 'pays', required: true}, PAYS_INSCRIPTION.map(([n]) => h('option', {value: n, selected: n === paysDevine()}, n))))
   ] : mode === 'inscription' ? [
     choixMetier(rolePrevu),
     h('label', {class: 'champ-entreprise'}, h('span', {}, 'Nom de votre commerce'), h('input', {name: 'entreprise', maxlength: 120, autocomplete: 'organization'})),
     h('label', {}, 'Votre nom', h('input', {name: 'nom', required: true, maxlength: 120, autocomplete: 'name'})),
     h('label', {}, 'Email', h('input', {name: 'email', type: 'email', required: true, autocomplete: 'email', inputmode: 'email'})),
     champMotDePasse(true),
-    h('label', {class: 'champ-pays'}, 'Pays', h('select', {name: 'pays', required: true, autocomplete: 'country-name', onchange: e => { const a = form.querySelector('[name=pays_autre]'); a.hidden = e.target.value !== 'autre'; a.required = !a.hidden; }}, h('option', {value: ''}, 'Choisissez votre pays'), PAYS_INSCRIPTION.map(([n]) => h('option', {value: n, selected: n === paysDevine()}, n)), h('option', {value: 'autre'}, 'Autre pays')), h('input', {name: 'pays_autre', placeholder: 'Votre pays', hidden: true, 'aria-label': 'Votre pays'})),
+    h('label', {class: 'champ-pays'}, 'Pays', h('select', {name: 'pays', required: true, autocomplete: 'country-name', onchange: e => { const ic = PAYS_INSCRIPTION.find(p => p[0] === e.target.value); form.querySelector('[name=telephone]').placeholder = ic ? ic[1] + ' …' : '+ …'; const a = form.querySelector('[name=pays_autre]'); a.hidden = e.target.value !== 'autre'; a.required = !a.hidden; }}, h('option', {value: ''}, 'Choisissez votre pays'), PAYS_INSCRIPTION.map(([n]) => h('option', {value: n, selected: n === paysDevine()}, n)), h('option', {value: 'autre'}, 'Autre pays')), h('input', {name: 'pays_autre', placeholder: 'Votre pays', hidden: true, 'aria-label': 'Votre pays'})),
     h('label', {class: 'champ-ville', hidden: true}, 'Ville où vous livrez', h('input', {name: 'ville', maxlength: 80, autocomplete: 'address-level2'})),
-    h('label', {class: 'champ-tel', hidden: true}, 'Téléphone', h('input', {name: 'telephone', type: 'tel', placeholder: '+34 …', autocomplete: 'tel'}))
+    h('label', {class: 'champ-tel', hidden: true}, 'Téléphone', h('input', {name: 'telephone', type: 'tel', placeholder: ((PAYS_INSCRIPTION.find(p => p[0] === paysDevine()) || ['', '+34'])[1]) + ' …', autocomplete: 'tel'}))
   ] : [];
   const form = h('form', {class: 'form', onsubmit: async (ev) => {
     ev.preventDefault();
@@ -697,12 +706,13 @@ function afficherConnexion(mode = 'connexion', message, rolePrevu) {
         const {error} = await sb.auth.signInWithPassword({email: f.get('email'), password: f.get('motdepasse')});
         if (error) throw error;
       } else {
+        const tel = telComplet(f.get('telephone'), f.get('pays')); if (tel && !telBon(tel)) throw new Error(TEL_FAUX);
         await compte('inscrire', {modele: modeleAttendu(), email: f.get('email'), motdepasse: f.get('motdepasse'),
-          data: {role: f.get('role'), nom: f.get('nom') || ['prenom', 'deuxieme_prenom', 'nom_famille'].map(k => String(f.get(k) || '').trim()).filter(Boolean).join(' '), prenom: f.get('prenom'), deuxieme_prenom: f.get('deuxieme_prenom'), nom_famille: f.get('nom_famille'), rue: f.get('rue'), quartier: f.get('quartier'), code_postal: f.get('code_postal'), telephone: f.get('telephone'), pays: f.get('pays') === 'autre' ? String(f.get('pays_autre') || '').trim() : f.get('pays'), ville: f.get('ville'), entreprise: f.get('entreprise'), invite: codeInvite()}});
+          data: {role: f.get('role'), nom: f.get('nom') || ['prenom', 'deuxieme_prenom', 'nom_famille'].map(k => String(f.get(k) || '').trim()).filter(Boolean).join(' '), prenom: f.get('prenom'), deuxieme_prenom: f.get('deuxieme_prenom'), nom_famille: f.get('nom_famille'), rue: f.get('rue'), quartier: f.get('quartier'), code_postal: f.get('code_postal'), telephone: tel, pays: f.get('pays') === 'autre' ? String(f.get('pays_autre') || '').trim() : f.get('pays'), ville: f.get('ville'), entreprise: f.get('entreprise'), invite: codeInvite()}});
         return apresInscription(String(f.get('email')).trim());
       }
     } catch (e) {
-      msg.replaceChildren(alerte(erreurLisible(e)));
+      msg.replaceChildren(alerte(erreurLisible(e))); msg.scrollIntoView({block: 'center'}); // le bouton est en bas : sans cela, l'erreur reste cachée en haut
       if (/Email not confirmed/i.test(e.message || '')) msg.append(h('button', {type: 'button', class: 'bascule', onclick: async () => {
         const error = await compte('renvoyer', {email: f.get('email')}).then(() => null, e => e);
         msg.replaceChildren(error ? alerte(erreurLisible(error)) : alerte('Nouvel email de confirmation envoyé. Regardez aussi dans les spams.', 'ok'));
@@ -714,7 +724,7 @@ function afficherConnexion(mode = 'connexion', message, rolePrevu) {
     mode === 'connexion' ? h('label', {}, 'Email', h('input', {name: 'email', type: 'email', required: true, autocomplete: 'email'})) : null,
     mode === 'connexion' ? champMotDePasse(false) : null,
     h('button', {class: 'bouton bouton-indigo', type: 'submit'}, mode === 'connexion' ? 'Se connecter' : 'Créer mon compte'),
-    commerce ? h('p', {class: 'aide'}, 'Le carnet, les reçus et les calculs s’ouvrent tout de suite. Pour vendre ou envoyer un suivi à un client, une pièce d’identité sera demandée. Vos données sont traitées selon notre ', h('a', {href: 'confidentialite.html'}, 'politique de confidentialité'), '.') : mode === 'inscription' ? [h('p', {class: 'aide suite-metier'}), h('p', {class: 'aide'}, h('a', {href: 'confidentialite.html'}, 'Comment vos données sont protégées'))] : null,
+    commerce ? h('p', {class: 'aide'}, 'Le carnet, les reçus et les calculs s’ouvrent tout de suite. Pour vendre ou envoyer un suivi à un client, une pièce d’identité sera demandée. Vos données sont traitées selon notre ', h('a', {href: 'confidentialite.html'}, 'politique de confidentialité'), '.') : mode === 'inscription' ? [h('p', {class: 'aide suite-metier'}), h('p', {class: 'aide'}, h('span', {}, 'Il faut avoir 18 ans et respecter'), ' ', h('a', {href: 'conditions.html'}, 'les règles du site'), '. ', h('a', {href: 'confidentialite.html'}, 'Comment vos données sont protégées'))] : null,
     mode === 'connexion' ? h('div', {class: 'entree-secours'}, h('button', {type: 'button', class: 'bouton', onclick: () => demanderLien('oublie', form)}, iconePro('cle'), 'Mot de passe oublié ?'),
       h('button', {type: 'button', class: 'bouton', onclick: () => demanderLien('lien', form)}, iconePro('courrier'), 'Entrer sans mot de passe')) : null,
     commerce ? h('p', {}, 'Déjà inscrit ? ', h('button', {type: 'button', class: 'bascule', onclick: () => afficherConnexion()}, 'Se connecter')) : null);
@@ -2200,6 +2210,7 @@ function boutonPanierRapide(ajouter) {
   return b;
 }
 function toast(texte) {
+  texte = clair(texte);
   document.querySelector('.toast')?.remove();
   const t = h('div', {class: 'toast', role: 'status'}, h('span', {}, texte)); document.body.append(t); setTimeout(() => t.remove(), 2200);
 }
@@ -3191,6 +3202,7 @@ function vueCompteTV() {
   const form = h('form', {class: 'form tv-compte-form', onsubmit: async e => {
     e.preventDefault(); const voulu = pseudo.value.trim().toLowerCase().replace(/^@/, ''); if (voulu && voulu !== ancienPseudo) { const {data: p, error: ep} = await sb.rpc('tv_pseudo_choisir', {p_pseudo: voulu}); if (ep) return msg.replaceChildren(alerte(erreurLisible(ep))); ancienPseudo = pseudo.value = p; }
     const f = Object.fromEntries([...new FormData(form)].filter(([k]) => k !== 'pseudo')), net = Object.fromEntries(Object.entries(f).map(([k, v]) => [k, v.trim()])); net.bio = net.bio || null;
+    if (net.telephone) { const tel = telComplet(net.telephone, net.pays); if (tel !== moi.telephone && !telBon(tel)) return msg.replaceChildren(alerte(TEL_FAUX)); net.telephone = form.elements.telephone.value = tel; }
     const {error} = await sb.from('profils').update(net).eq('id', moi.id); if (error) return msg.replaceChildren(alerte(erreurLisible(error)));
     if (regl && !await regl.garder({lieu: lieu.value, montrer_metier: metier.checked}, null, true)) return;
     Object.assign(moi, net); msg.replaceChildren(alerte(h('span', {}, 'Enregistré. ', h('a', {href: '#profil'}, 'Voir mon profil')), 'ok')); }},
