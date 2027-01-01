@@ -5,7 +5,7 @@
 // Appelé par GitHub seulement (identité OIDC signée : dépôt, branche et fichier exacts).
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { createRemoteJWKSet, jwtVerify } from "npm:jose@5";
-import { fautePub, partieLibre, textePropre } from "./controle.js";
+import { fautePub, motsCles, partieLibre, textePropre } from "./controle.js";
 
 const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
 const CLES = createRemoteJWKSet(new URL("https://token.actions.githubusercontent.com/.well-known/jwks"));
@@ -14,7 +14,7 @@ const CF_COMPTE = Deno.env.get("CLOUDFLARE_ACCOUNT_ID") ?? "";
 const CF_JETON = Deno.env.get("CLOUDFLARE_API_TOKEN") ?? "";
 const CF = Boolean(CF_COMPTE && CF_JETON);
 const CLE_TEXTE = Deno.env.get("ANTHROPIC_API_KEY") ?? "";
-const PAR_TOUR = 12; // chaque texte peut demander deux essais : au-delà, le passage serait coupé avant la fin. Le reste est fait au passage suivant
+const PAR_TOUR = 24; // chaque texte peut demander deux essais : au-delà, le passage serait coupé avant la fin. Le reste est fait au passage suivant
 type O = Record<string, any>;
 
 async function verifie(j: string | null): Promise<boolean> {
@@ -97,7 +97,7 @@ Deno.serve(async (req) => {
           1200);
         let json: O = {}; try { json = JSON.parse(brut.slice(brut.indexOf("{"), brut.lastIndexOf("}") + 1)); } catch { /* réponse illisible : deuxième essai, puis texte simple */ }
         const t = String(json.tiktok ?? "").trim(); refus = fautePub(t, ficheDe(p)); if (!refus) bon = t;
-        mots = String(json.hashtags ?? "").split(/\s+/).map((h) => h.replace(/^#*/, "")).filter((h) => h && !fautePub("#".repeat(25) + " " + h, ficheDe(p))).map((h) => "#" + h).join(" ");
+        mots = motsCles(json.hashtags, ficheDe(p));
         }
         if (!bon) { bon = textePropre(ficheDe(p)); console.log("annonceur-affilies refus", p.id, refus); }
         // La mention « Publicité » passe en premier : le lecteur doit la voir tout de suite
