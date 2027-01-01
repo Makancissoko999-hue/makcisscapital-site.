@@ -75,13 +75,16 @@ Deno.serve(async (req) => {
     const aFaire = prods.filter((p: O) => p.lien && ![...faits].some((t) => t.includes(p.lien))).slice(0, PAR_TOUR);
     if (!aFaire.length) return Response.json({ rien: "tout est déjà rédigé par l'IA" });
 
+    // La mémoire de l'École : les leçons prouvées du métier guident l'écriture. Une panne ici ne bloque pas le travail
+    const { data: s } = await sb.rpc("ecole_savoir", { p_classes: [3, 4, 9, 36, 47, 67], p_nombre: 5 });
+    const savoir = s ? "\n\nCe que notre École a appris (des conseils, jamais des faits à citer) :\n" + String(s).slice(0, 2500) : "";
     let ecrits = 0;
     const pannes: string[] = [];
     for (const p of aFaire) {
       try {
         const prix = p.prix != null ? `${p.prix} ${p.devise ?? "EUR"}` : "voir chez le partenaire";
         const fiche = `Produit : ${p.titre}\nDescription : ${(p.description ?? "").slice(0, 500)}\nPrix : ${prix}\nPartenaire : ${p.partenaire_nom ?? "partenaire"}\nCatégorie : ${p.categorie ?? ""}\nPays : ${(p.pays ?? []).join(", ")}`;
-        const brut = await redacteur(SYSTEME,
+        const brut = await redacteur(SYSTEME + savoir,
           `Écris la publicité de ce produit partenaire :\n${fiche}\n\nRéponds en JSON : {"tiktok": "texte TikTok/Instagram avec emojis, accroche forte, 3 à 5 lignes", "facebook": "texte Facebook un peu plus complet", "whatsapp": "message WhatsApp court", "hashtags": "8 hashtags séparés par des espaces, ciblés (voyage si c'est une eSIM)"}`,
           1200);
         const json = JSON.parse(brut.slice(brut.indexOf("{"), brut.lastIndexOf("}") + 1)) as O;
