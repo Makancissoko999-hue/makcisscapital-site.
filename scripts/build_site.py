@@ -768,7 +768,7 @@ PAGES["services.html"] = ("Vidéos, affiches et sites pour votre commerce — MA
     <button class="bouton bouton-plein" type="submit">Demander mon devis</button><p id="projet-message" role="alert"></p>
     <p class="source">Gratuit et sans engagement. <a href="confidentialite.html">Confidentialité</a></p>
   </form></div></section>
-<section class="section section-claire"><div class="contenu etroit"><h2>Comment commander</h2><ol class="sv-etapes"><li>Vous envoyez vos photos et vos mots.</li><li>Vous voyez le prix et le contrat, puis vous payez.</li><li>L’atelier crée, contrôle et vous prévient par email.</li></ol><p class="meta">Les textes, les voix et certaines images d’exemple sont créés avec l’IA. Nous ne promettons ni vues ni ventes.</p></div></section>""")
+<section class="section section-claire"><div class="contenu etroit"><h2>Comment commander</h2><ol class="sv-etapes"><li>Vous envoyez vos photos et vos mots.</li><li>Vous voyez le prix et le contrat, puis vous payez.</li><li>L’atelier crée, contrôle et vous prévient par email.</li></ol><p class="meta">Nous ne promettons ni vues ni ventes.</p></div></section>""")
 
 
 # ---------- Produit numérique : la page ne propose l'achat que si le fondateur l'a mis en vente ----------
@@ -824,13 +824,13 @@ f"""<div id="video-suivi" hidden></div><div id="video-vente">
 <section class="tete-page"><div class="contenu"><h1>Une vidéo pour votre commerce</h1><p>Vous envoyez vos photos. Nous créons la vidéo, avec voix et musique.</p><div class="boutons"><a class="bouton bouton-plein" href="#commander">Commander ma vidéo</a></div></div></section>
 <section class="section"><div class="contenu"><h2>Exemples</h2>
   <div class="vp-exemples">
-    <figure><video controls playsinline preload="none" data-exemple="tv/exemples/restaurant" poster="tv/exemples/restaurant-fr.jpg" src="tv/exemples/restaurant-fr.mp4"></video><figcaption>Un restaurant<span>Commerce imaginaire. Images et voix créées par IA.</span></figcaption></figure>
+    <figure><video controls playsinline preload="none" data-exemple="tv/exemples/restaurant" poster="tv/exemples/restaurant-fr.jpg" src="tv/exemples/restaurant-fr.mp4"></video><figcaption>Un restaurant<span>Commerce imaginaire.</span></figcaption></figure>
     <figure><video controls playsinline preload="none" data-exemple="tv/exemples/services" poster="tv/exemples/services-fr.jpg" src="tv/exemples/services-fr.mp4"></video><figcaption>Une offre de services<span>Notre propre publicité. Musique : Funkorama, Kevin MacLeod, incompetech.com (CC BY 4.0)</span></figcaption></figure>
   </div></div></section>
 <section class="section section-claire"><div class="contenu"><h2>Les prix</h2>
   <div class="vp-offres">{"".join(f'<div class="carte vp-offre" data-pack="{o}"{" hidden" if o in ("trois", "cinq", "mois") else ""}><h3>{a}</h3><strong>{b}</strong><p>{c}</p><a class="bouton bouton-ligne" href="#commander" data-offre="{o}">Choisir</a></div>' for o, a, b, c in OFFRES_VIDEO)}</div>
   <ul class="vp-inclus"><li>Vidéo verticale, prête pour les réseaux.</li><li>Une correction comprise.</li><li>Vous payez après avoir accepté le devis.</li><li>Pas livré à temps : remboursé.</li></ul>
-  <p class="meta">La voix est créée par IA. Nous ne promettons ni vues ni ventes.</p></div></section>
+  <p class="meta">Nous ne promettons ni vues ni ventes.</p></div></section>
 <section class="section" id="express" hidden><div class="contenu etroit"><h2>Commander tout de suite</h2>
   <p>Mettez vos photos et vos mots. Après le paiement, l’atelier crée le fichier et vous prévient par email, jour et nuit.</p>
   <form class="outil materiel-form" id="express-form">
@@ -1079,6 +1079,7 @@ f"""{tete("Mentions légales", "Informations sur l’éditeur et l’hébergemen
     <p>Site hébergé par Vercel Inc. (États-Unis). Application et données des membres hébergées par Supabase, région Union européenne. </p>
     <h2>Propriété</h2>
     <p>Les textes, illustrations et le logo de ce site sont la propriété de Makan Cissoko, fondateur de MAKCISS CAPITAL, sauf mention contraire. © 2026 Makan Cissoko. Reproduction interdite sans accord écrit. Les outils libres utilisés gardent leur propre licence.</p>
+    <p>Une partie des images et des voix de nos exemples est créée avec l’IA.</p>
   </div>
 </section>""")
 

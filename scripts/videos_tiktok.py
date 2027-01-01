@@ -41,9 +41,9 @@ ESSAIS_DEMANDES = [
     (5, "makcisscapital", "¿Lo arreglas tú?"),
 ]
 MOTS = {
-    "fr": {"pub": "Publicité", "vu": "Prix vu le ", "voir": "Voir ce produit", "ia": "Voix créée par IA",
+    "fr": {"pub": "Publicité", "vu": "Prix vu le ", "voir": "Voir ce produit", "ia": "",
            "fin": "Pour le voir, tapez le numéro {n} sur makciss capital point com."},
-    "es": {"pub": "Publicidad", "vu": "Precio visto el ", "voir": "Ver este producto", "ia": "Voz creada con IA",
+    "es": {"pub": "Publicidad", "vu": "Precio visto el ", "voir": "Ver este producto", "ia": "",
            "fin": "Para verlo, escribe el número {n} en makciss capital punto com."},
 }
 
@@ -183,7 +183,7 @@ class Film:
         d.text((78, 535), "N° %02d" % video["n"], font=titre(330), fill="white")
         d.text((87, 975), m["voir"], font=texte(66), fill="white")
         d.text((85, 1085), "makcisscapital.com", font=titre(92), fill=OR)
-        d.text((87, 1370), m["pub"] + " · " + m["ia"], font=texte(40), fill=CLAIR)
+        d.text((87, 1370), m["pub"], font=texte(40), fill=CLAIR)
 
     def image(self, t):
         produit, prix, fin, _ = self.coupes

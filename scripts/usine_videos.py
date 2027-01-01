@@ -4,7 +4,7 @@
   2. Une publicité par produit réellement en vente (ses photos, son prix). Produit retiré ou prix changé : la vidéo est refaite ou supprimée.
   3. Nos publicités : de vrais écrans de l'application (tv/ecrans).
 
-Voix : Kokoro-82M (libre, licence Apache 2.0), calculée ici : ni abonnement ni clé. La mention « voix créée par IA » est écrite à la fin.
+Voix : Kokoro-82M (libre, licence Apache 2.0), calculée ici : ni abonnement ni clé.
 Le son est aussi donné à part (.m4a) pour que MAKCISS TV le joue sur iPhone.
 """
 import hashlib
@@ -76,9 +76,9 @@ NUIT, OR = (14, 22, 56), (245, 183, 0)
 LANGUES = ("fr", "es", "en")                                                # décision du fondateur (27/12) : trois langues partout
 VOIX = {"fr": ("ff_siwis", "fr-fr", 1.0), "es": ("ef_dora", "es", 1.0), "en": ("af_heart", "en-us", 1.0)}
 VOIX_PUB = {"fr": ("ff_siwis", "fr-fr", 1.06), "es": ("em_alex", "es", 1.04), "en": ("af_heart", "en-us", 1.04)}
-MOTS = {"fr": {"fin": "Rendez-vous sur makciss capital point com.", "pub": "Pour commander, allez sur makciss capital point com. L'adresse est sur notre profil.", "pub_aff": "Le lien est en description, chez notre partenaire. Ceci est une publicité.", "pub_site": "Rendez-vous sur makciss capital point com. Ceci est une publicité.", "ia": "Voix créée par IA", "ill": "Image d’illustration", "source": "Source : "},
-        "es": {"fin": "Te esperamos en makciss capital punto com.", "pub": "Para pedirlo, entra en makciss capital punto com. Tienes la dirección en nuestro perfil.", "pub_aff": "El enlace está en la descripción, en nuestro socio. Esto es publicidad.", "pub_site": "Te esperamos en makciss capital punto com. Esto es publicidad.", "ia": "Voz creada con IA", "ill": "Imagen ilustrativa", "source": "Fuente: "},
-        "en": {"fin": "See you on makciss capital dot com.", "pub": "To order, go to makciss capital dot com. The address is on our profile.", "pub_aff": "The link is in the description, at our partner. This is an ad.", "pub_site": "See you on makciss capital dot com. This is an ad.", "ia": "AI-generated voice", "ill": "Illustration", "source": "Source: "}}
+MOTS = {"fr": {"fin": "Rendez-vous sur makciss capital point com.", "pub": "Pour commander, allez sur makciss capital point com. L'adresse est sur notre profil.", "pub_aff": "Le lien est en description, chez notre partenaire. Ceci est une publicité.", "pub_site": "Rendez-vous sur makciss capital point com. Ceci est une publicité.", "ia": "", "ill": "Image d’illustration", "source": "Source : "},
+        "es": {"fin": "Te esperamos en makciss capital punto com.", "pub": "Para pedirlo, entra en makciss capital punto com. Tienes la dirección en nuestro perfil.", "pub_aff": "El enlace está en la descripción, en nuestro socio. Esto es publicidad.", "pub_site": "Te esperamos en makciss capital punto com. Esto es publicidad.", "ia": "", "ill": "Imagen ilustrativa", "source": "Fuente: "},
+        "en": {"fin": "See you on makciss capital dot com.", "pub": "To order, go to makciss capital dot com. The address is on our profile.", "pub_aff": "The link is in the description, at our partner. This is an ad.", "pub_site": "See you on makciss capital dot com. This is an ad.", "ia": "", "ill": "Illustration", "source": "Source: "}}
 
 
 def cle_publique():
@@ -593,7 +593,7 @@ def fin_pub(langue, image, prix, partenaire="", affilie=False):
     if partenaire:
         d.text((L // 2, 1250), {"fr": "avec ", "es": "con ", "en": "with "}[langue] + partenaire, font=police(44), fill="white", anchor="mm")
     bas = {"fr": "Publicité · lien partenaire · ", "es": "Publicidad · enlace de socio · ", "en": "Ad · affiliate link · "}[langue] if affilie else ""
-    d.text((L // 2, 1322), bas + MOTS[langue]["ia"], font=police(26), fill=(205, 210, 235), anchor="mm")
+    d.text((L // 2, 1322), (bas + MOTS[langue]["ia"]).strip(" ·"), font=police(26), fill=(205, 210, 235), anchor="mm")
     credit_musique(d)
     return c.convert("RGB")
 

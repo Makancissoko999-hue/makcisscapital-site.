@@ -19,7 +19,7 @@ CONSEILS = {
     "nutrition": {"fr": ("Lisez bien la notice", "Avant de payer, lisez la notice. En cas de doute, demandez à votre pharmacien."), "es": ("Lee bien el prospecto", "Antes de pagar, lee el prospecto. Si dudas, pregunta a tu farmacéutico."), "en": ("Read the label first", "Before you pay, read the label. If in doubt, ask your pharmacist.")},
     "autre": {"fr": ("Achetez ce qui vous sert", "Notre conseil : achetez seulement ce qui vous servira vraiment."), "es": ("Compra lo que vas a usar", "Nuestro consejo: compra solo lo que de verdad vas a usar."), "en": ("Buy what you will use", "Our advice: only buy what you will really use.")},
 }
-MOTS = {"fr": ("Avant de payer", "Lien en description", "avec ", "Publicité · lien partenaire · voix créée par IA"), "es": ("Antes de pagar", "Enlace en la descripción", "con ", "Publicidad · enlace de socio · voz creada con IA"), "en": ("Before you pay", "Link in description", "with ", "Ad · affiliate link · AI-made voice")}
+MOTS = {"fr": ("Avant de payer", "Lien en description", "avec ", "Publicité · lien partenaire"), "es": ("Antes de pagar", "Enlace en la descripción", "con ", "Publicidad · enlace de socio"), "en": ("Before you pay", "Link in description", "with ", "Ad · affiliate link")}
 DECORS = [((226, 211, 190), (247, 240, 229)), ((196, 208, 226), (238, 243, 250)), ((224, 204, 200), (248, 238, 235)), ((205, 212, 200), (241, 244, 237))]   # sable, bleu, rose, sauge : clairs et sobres
 
 
