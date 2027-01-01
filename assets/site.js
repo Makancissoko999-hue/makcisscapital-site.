@@ -6,16 +6,23 @@ var codeCreateur = null; try { var qc = new URLSearchParams(location.search), cc
 window.MK_CANAL = (/[?&]s=(whatsapp|facebook|instagram|tiktok|telegram|google|pinterest|annonces)(&|$)/.exec(location.search) || [])[1] || '';
 // Sans publicité dans l'adresse, on note seulement le nom du site d'où vient la visite (Google, Fiverr…), jamais la page ni la personne.
 window.MK_ORIGINE = window.MK_CANAL || (function () { try { var h = document.referrer && new URL(document.referrer).hostname.replace(/^www\./, ''); if (!h || /(^|\.)makcisscapital\.com$/.test(h) || h === location.hostname) return ''; var c = [['google', /(^|\.)google\./], ['bing', /(^|\.)bing\.com$/], ['facebook', /(^|\.)facebook\.com$/], ['instagram', /(^|\.)instagram\.com$/], ['tiktok', /(^|\.)tiktok\.com$/], ['youtube', /(^|\.)youtube\.com$/], ['pinterest', /(^|\.)pinterest\./], ['linkedin', /(^|\.)linkedin\.com$|^lnkd\.in$/], ['telegram', /(^|\.)telegram\.org$|^t\.me$/], ['whatsapp', /(^|\.)whatsapp\.com$|^wa\.me$/], ['fiverr', /(^|\.)fiverr\.com$/], ['gumroad', /(^|\.)gumroad\.com$/], ['etsy', /(^|\.)etsy\.com$/], ['hotmart', /(^|\.)hotmart\.com$/]].filter(function (x) { return x[1].test(h); })[0]; return c ? c[0] : 'autre'; } catch (e) { return ''; } })();
+window.MK_ROBOT = navigator.webdriver || /bot|crawl|spider|slurp|preview|headless|lighthouse|facebookexternalhit/i.test(navigator.userAgent);
 window.MK_PAS = function (etape, idee) {
-  var v = etape + '/' + (idee || ''), D = window.MK_PAS, C = window.MAKCISS_CONFIG; D.vus = D.vus || {}; if (!window.MK_ORIGINE || !C || D.vus[v]) return; D.vus[v] = 1;
+  var v = etape + '/' + (idee || ''), D = window.MK_PAS, C = window.MAKCISS_CONFIG; D.vus = D.vus || {}; if (!window.MK_ORIGINE || !C || D.vus[v] || window.MK_ROBOT) return; D.vus[v] = 1;
   fetch(C.supabaseUrl + '/rest/v1/rpc/parcours_pas', {method: 'POST', keepalive: true, headers: {'Content-Type': 'application/json', apikey: C.supabaseAnonKey}, body: JSON.stringify({p_canal: window.MK_ORIGINE, p_etape: etape, p_idee: idee || ''})}).catch(function () {});
 };
 if (!/(^\/p\/|produit\.html)/.test(location.pathname)) window.MK_PAS('visite');
 // Le réseau d'où vient la visite suit jusqu'à l'essai : sinon on ne sait jamais quelle publicité a donné un client
 document.addEventListener('click', function (e) { var a = window.MK_ORIGINE && e.target.closest && e.target.closest('a[href*="mon-site.html?idee="]'); if (a && !/[?&]s=/.test(a.getAttribute('href'))) a.setAttribute('href', a.getAttribute('href') + '&s=' + window.MK_ORIGINE); }, true);
 // Pages lues par marché ou par métier : un nombre par jour, sans nom ni cookie. L'Agent Boussole s'en sert pour choisir le travail.
-(function () { var C = window.MAKCISS_CONFIG, m = location.pathname.match(/^\/((?:marches|metiers)\/[a-z0-9-]{1,90}?)(?:\.html)?$/); if (!C || !m || m[1].slice(-6) === '/index' || navigator.webdriver) return;
-  fetch(C.supabaseUrl + '/rest/v1/rpc/visite_page', {method: 'POST', keepalive: true, headers: {'Content-Type': 'application/json', apikey: C.supabaseAnonKey}, body: JSON.stringify({p_page: m[1], p_canal: window.MK_ORIGINE || ''})}).catch(function () {}); })();
+// Un robot charge la page mais ne la touche pas : la visite compte au premier geste d'une personne (toucher, défiler, clavier).
+(function () { var C = window.MAKCISS_CONFIG, m = location.pathname.match(/^\/((?:marches|metiers)\/[a-z0-9-]{1,90}?)(?:\.html)?$/); if (!C || !m || m[1].slice(-6) === '/index' || navigator.webdriver || window.MK_ROBOT) return;
+  var G = ['pointerdown', 'pointermove', 'touchstart', 'wheel', 'keydown'], fait = false;
+  function compter(e) { if (fait || !e.isTrusted) return; fait = true; G.forEach(function (g) { removeEventListener(g, compter, true); });
+  fetch(C.supabaseUrl + '/rest/v1/rpc/visite_page', {method: 'POST', keepalive: true, headers: {'Content-Type': 'application/json', apikey: C.supabaseAnonKey}, body: JSON.stringify({p_page: m[1], p_canal: window.MK_ORIGINE || '', p_humain: true})}).catch(function () {}); }
+  G.forEach(function (g) { addEventListener(g, compter, {capture: true, passive: true}); }); })();
+// Page introuvable : on montre la bonne porte selon l'adresse demandée
+(function () { var z = document.querySelectorAll('[data-perdue]'), d = location.pathname.split('/')[1]; [].forEach.call(z, function (x) { x.hidden = x.dataset.perdue !== d; }); })();
 // Les prix écrits sur les pages viennent de la base : quand le fondateur les change, ils changent ici. Un lot n'est montré que s'il coûte moins cher que les vidéos séparées.
 (function () {
   var P = document.querySelectorAll('[data-prix]'), K = document.querySelectorAll('[data-pack]'), C = window.MAKCISS_CONFIG; if (!(P.length + K.length) || !C || !window.fetch) return;
