@@ -679,3 +679,6 @@ button.bouton{cursor:pointer;font:inherit;font-weight:700}
 
 /* Centre de contrôle : tout le système */
 .cg{display:grid;gap:.8rem;margin-bottom:1.4rem}.cg>h2{margin:0;font-size:1.6rem}.cg .liste-suivi{display:grid}@media(min-width:75rem){.cg .liste-suivi{grid-template-columns:1fr 1fr}}.cg-ligne{display:grid;grid-template-columns:auto minmax(0,1fr);gap:.9rem;align-items:start;padding:1rem;border-bottom:1px solid #E3E7F1;color:var(--marque-nuit);text-decoration:none}.cg-texte{display:grid;gap:.2rem}.cg-texte strong{font-size:1.08rem}.cg-texte span{line-height:1.45}.cg-texte time{font-size:.94rem;color:#5D6486}.cg-haut{display:flex;flex-wrap:wrap;gap:.3rem .6rem;align-items:center;justify-content:space-between}.cdc-page .cg>h2{color:#fff}
+
+.form .champ-code { font-size: 1.7rem; font-weight: 700; letter-spacing: .35em; text-align: center; font-variant-numeric: tabular-nums; }
+.saisie-code { width: 100%; text-align: left; }
