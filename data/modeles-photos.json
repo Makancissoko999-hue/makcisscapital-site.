@@ -330,9 +330,10 @@
 "version": "burger-09"
 },
 "modeles/burger-10.webp": {
-"source": "https://commons.wikimedia.org/wiki/File:Hamburger_and_cooking_table,_Manizales,_Colombia_(Unsplash).jpg",
-"auteur": "Pablo Merchán Montes pablomerchanm",
-"licence": "CC0"
+"source": "image créée par IA",
+"auteur": "Agent Image, Z-Image-Turbo",
+"licence": "Apache 2.0",
+"version": "burger-10_1"
 },
 "modeles/cafe-01.webp": {
 "source": "image créée par IA",
@@ -748,9 +749,10 @@
 "version": "fleurs-10"
 },
 "modeles/garage-01.webp": {
-"source": "https://commons.wikimedia.org/wiki/File:Macro_of_vintage_grille_and_headlight_(Unsplash).jpg",
-"auteur": "Clem Onojeghuo clemono2",
-"licence": "CC0"
+"source": "image créée par IA",
+"auteur": "Agent Image, Z-Image-Turbo",
+"licence": "Apache 2.0",
+"version": "garage-01_4"
 },
 "modeles/garage-02.webp": {
 "source": "image créée par IA",
@@ -793,9 +795,10 @@
 "licence": "CC0"
 },
 "modeles/garage-09.webp": {
-"source": "https://commons.wikimedia.org/wiki/File:Vintage_car_headlight._(Unsplash).jpg",
-"auteur": "Robin Vet robinvet",
-"licence": "CC0"
+"source": "image créée par IA",
+"auteur": "Agent Image, Z-Image-Turbo",
+"licence": "Apache 2.0",
+"version": "garage-09_1"
 },
 "modeles/garage-10.webp": {
 "source": "https://commons.wikimedia.org/wiki/File:Orange_sports_classic_car_(Unsplash).jpg",
@@ -1418,5 +1421,11 @@
 "auteur": "Agent Image, Z-Image-Turbo",
 "licence": "Apache 2.0",
 "version": "deco-10"
+},
+"modeles/plombier-08.webp": {
+"source": "image créée par IA",
+"auteur": "Agent Image, Z-Image-Turbo",
+"licence": "Apache 2.0",
+"version": "plombier-08_2"
 }
 }
