@@ -267,14 +267,24 @@ let DEMO = null;
 const chargerDemo = role => new Promise((oui, non) => { const x = document.createElement('script'); x.src = '/assets/demo.js'; x.onload = () => { DEMO = window.MakDemo(role); DEMO.brancher(sb); oui(); }; x.onerror = () => non(new Error('La démonstration ne se charge pas. Rechargez la page.')); document.head.append(x); });
 // Le même tableau demandé trois fois au même moment ne part qu'une fois. Une écriture vide cette mémoire : on ne montre jamais un ancien chiffre après un geste
 const TABLEAUX = /\/rpc\/(tableau_fondateur|finances_fondateur|agents_tableau|bouclier_tableau|protection_tableau|reseaux_lire|affaires_fondateur|assistance_fils|cj_fondateur|diffuseur_fondateur|vitrine_tiktok_tableau|affiliation_etat|portes_fondateur|createurs_tableau)$/;
+// D'autres tableaux qui ne font que lire (vérifié dans la base) : ils attendent leur tour et ne vident pas la mémoire
+const LECTURES = /\/rpc\/(controle_general|centre_commande|mouvements_fondateur|ecole_tableau|chaine_fondateur|equipe_fondateur|equipes_fondateur|equipe_salon|organisation_fondateur|membres_surveillance|centre_controle|video_liste|tiktok_auto|reviseur_fondateur|tableau_marche)$/;
 const PARTAGE = new Map();
+// Les lectures passent à quelques-unes à la fois : quatre-vingts demandes dans la même seconde bloquaient toute la base.
+// Ce que la personne vient de toucher passe devant ; une fenêtre cachée lit une chose à la fois. Les écritures n'attendent jamais.
+const FILE = []; let enRoute = 0, geste = 0;
+['pointerdown', 'keydown', 'hashchange'].forEach(e => addEventListener(e, () => { geste++; }, {passive: true, capture: true}));
+const avancer = () => { while (FILE.length && enRoute < (document.hidden ? 1 : 5)) { let i = 0; FILE.forEach((x, n) => { if (x.geste > FILE[i].geste) i = n; }); const x = FILE.splice(i, 1)[0]; enRoute++; fetch(x.u, x.o).then(x.oui, x.non).finally(() => { enRoute--; avancer(); }); } };
+const enFile = (u, o) => new Promise((oui, non) => { FILE.push({u, o, oui, non, geste}); avancer(); });
+document.addEventListener('visibilitychange', avancer);
 const demander = (u, o) => {
   if (EST_APERCU) return DEMO ? DEMO.fetch(u, o) : Promise.reject(new Error('Démonstration pas prête'));
   const url = String(u && u.url || u), m = ((o && o.method) || 'GET').toUpperCase();
-  if (!TABLEAUX.test(url)) { if (m !== 'GET' && m !== 'HEAD' && !/\/auth\/|\/rpc\/(mes_non_lus|appel_en_cours|appareil_signaler|centre_controle|controle_general|mouvements_fondateur|membres_surveillance|equipes_fondateur|video_liste)\b/.test(url)) PARTAGE.clear(); return fetch(u, o); }
+  if (LECTURES.test(url)) return enFile(u, o);
+  if (!TABLEAUX.test(url)) { if (m !== 'GET' && m !== 'HEAD' && !/\/auth\/|\/rpc\/(mes_non_lus|appel_en_cours|appareil_signaler)\b/.test(url)) PARTAGE.clear(); return (m === 'GET' || m === 'HEAD') && /\/rest\/v1\//.test(url) ? enFile(u, o) : fetch(u, o); }
   const cle = url + '|' + ((o && o.body) || '') + '|' + new Headers(o && o.headers).get('authorization'), x = PARTAGE.get(cle);
   if (x && Date.now() - x.le < 5000) return x.p.then(r => r.clone());
-  const p = fetch(u, o); PARTAGE.set(cle, {p, le: Date.now()}); p.then(r => { if (!r.ok) PARTAGE.delete(cle); }, () => PARTAGE.delete(cle)); return p.then(r => r.clone());
+  const p = enFile(u, o); PARTAGE.set(cle, {p, le: Date.now()}); p.then(r => { if (!r.ok) PARTAGE.delete(cle); }, () => PARTAGE.delete(cle)); return p.then(r => r.clone());
 };
 const sb = createClient(CFG.supabaseUrl, CFG.supabaseAnonKey, {...(EST_APERCU ? {auth: {persistSession: false, autoRefreshToken: false, detectSessionInUrl: false}} : {}), global: {fetch: async (u, o) => {
   const r = await demander(u, o); if (r.status === 403) r.clone().json().then(j => { if (j && j.hint === 'BOUCLIER') ecranCoupe(); }).catch(() => {}); return r; }}});
@@ -378,7 +388,7 @@ window.addEventListener('hashchange', () => { EN_ARRIERE = PILE.length > 1 && PI
   document.querySelectorAll('.feuille-comm,dialog.feuille-achat[open]').forEach(x => x.close ? x.close() : x.remove()); afficher(); window.scrollTo({top: 0, behavior: 'instant'}); });
 function revenir(e) { if (e) e.preventDefault(); if (PILE.length > 1) history.back(); else location.hash = '#' + (ESPACES[espace()] || ESPACES.acheteur).accueil; }
 // Le modèle de site choisi avant l'inscription (« barbier-01.pro ») : il voyage dans le lien de l'email, car l'email s'ouvre souvent dans un autre navigateur
-function modeleAttendu() { try { const r = JSON.parse(localStorage.getItem('mk-retour') || 'null'), q = r && Date.now() - r.le < 864e5 && /^\/mon-site\.html\?/.test(r.ou) && new URLSearchParams(r.ou.split('?')[1].split('#')[0]); return q && /^[a-z]{3,20}-[0-9]{2,6}$/.test(q.get('idee') || '') ? q.get('idee') + '.' + (/^(simple|pro|max)$/.test(q.get('n')) ? q.get('n') : 'pro') : ''; } catch (e) { return ''; } }
+function modeleAttendu() { try { const r = JSON.parse(localStorage.getItem('mk-retour') || 'null'), q = r && Date.now() - r.le < 864e5 && /^\/mon-site(\.html)?\?/.test(r.ou) && new URLSearchParams(r.ou.split('?')[1].split('#')[0]); return q && /^[a-z]{3,20}-[0-9]{2,6}$/.test(q.get('idee') || '') ? q.get('idee') + '.' + (/^(simple|pro|max)$/.test(q.get('n')) ? q.get('n') : 'pro') : ''; } catch (e) { return ''; } }
 // Emails de compte : ils partent de notre adresse, dans la langue du membre
 async function compte(action, champs) {
   let r; try { r = await fetch(CFG.supabaseUrl + '/functions/v1/compte', {method: 'POST', headers: {'Content-Type': 'application/json', apikey: CFG.supabaseAnonKey}, body: JSON.stringify({action, langue: (window.MakLangue && window.MakLangue.langue) || 'fr', ...champs})}); } catch (e) { throw new Error('Connexion impossible. Vérifiez internet puis réessayez.'); }
@@ -402,7 +412,7 @@ function retourAchat() {
   if (!moi || moi.statut !== 'actif') return false;
   try {
     const r = JSON.parse(localStorage.getItem('mk-retour') || 'null'); if (!r) return false; localStorage.removeItem('mk-retour');
-    if (Date.now() - r.le > 864e5 || !/^\/(p\/[0-9a-f-]{36}(-es)?\.html|produit\.html|reservation\.html|services\.html|mon-site\.html|ma-boutique\.html|cuisine-rentable\.html|stock-clair\.html|video-pro\.html|app\.html(?=#(offre\/[0-9a-f-]{36}|panier|catalogue|tv)$))([?#][\w=&?#.%\/+-]*)?$/.test(r.ou)) return false;
+    if (Date.now() - r.le > 864e5 || !/^\/(p\/[0-9a-f-]{36}(-es)?\.html|(?:produit|reservation|services|mon-site|ma-boutique|cuisine-rentable|stock-clair|video-pro)(?:-es|-en)?(?:\.html)?|app\.html(?=#(offre\/[0-9a-f-]{36}|panier|catalogue|tv)$))([?#][\w=&?#.%\/+-]*)?$/.test(r.ou)) return false;
     if (r.ou.startsWith('/app.html')) { history.replaceState(null, '', r.ou.slice(9)); return false; }
     location.replace(r.ou); return true;
   } catch (e) { return false; }
@@ -517,7 +527,7 @@ function coque(vue, contenu) {
       proprio ? h('button', {type: 'button', class: 'cherche-prive', onclick: chercherPrive}, iconePro('loupe'), h('span', {}, 'Chercher', h('span', {class: 'cherche-suite'}, ' une page ou un produit'))) : null,
       h('div', {class: 'app-droite'}, proprio ? null : h('a', {class: 'aide-rond', href: '#profil', 'aria-label': 'Mon profil', 'aria-current': vue === 'profil' ? 'page' : null}, iconePro('personne')), boutonPanier(), boutonCloche(), proprio ? h('a', {class: 'aide-rond', href: '#profil', 'aria-label': 'Mon profil', 'aria-current': vue === 'profil' ? 'page' : null}, iconePro('personne')) : boutonsAide(PARCOURS_ROLE[moi.role])))),
     window.innerWidth >= 960 ? nav : null,
-    h('main', {class: 'app-corps', id: 'principal'}, h('div', {class: 'contenu'}, proprio && !['catalogue', 'tv', 'profil', 'notifications'].includes(vue) ? h('p', {class: 'bande-fondateur'}, iconePro('cadenas'), h('strong', {}, 'Espace privé du fondateur'), h('span', {}, 'Vous seul')) : null, contenu)),
+    h('main', {class: 'app-corps', id: 'principal'}, h('div', {class: 'contenu'}, proprio && !['catalogue', 'tv', 'profil', 'notifications'].includes(vue) ? h('p', {class: 'bande-fondateur'}, iconePro('cadenas'), h('strong', {}, 'Espace privé'), h('span', {}, 'Vous seul')) : null, contenu)),
     window.innerWidth < 960 ? nav : null));
   if (proprio && (vue === 'tv' || vue === 'catalogue')) { const t = nav.querySelector(vue === 'tv' ? '[data-menu="TV"]' : '[data-menu="Marché"]'); t.classList.add('ouvert'); t.firstChild.setAttribute('aria-current', 'page'); } else if (proprio && !['prive', 'profil', 'notifications'].includes(vue)) marquerNavPrive((Object.entries(ECRANS_PRIVE).find(([, l]) => l.some(e => e[1] === vue)) || [])[0]);
 }
@@ -6402,6 +6412,15 @@ function courbeProgres(progres) {
   return h('div', {class: 'carte courbe-bloc'}, h('p', {class: 'meta'}, 'Progression · moyenne des examens par jour'), c,
     h('div', {class: 'courbe-pieds'}, h('span', {class: 'meta'}, jour(pts[0].jour)), h('strong', {}, dernier + ' %'), h('span', {class: 'meta'}, jour(pts[n - 1].jour))));
 }
+const FAMILLES_ECOLE = {'Achats et livraison': 'colis', 'Argent et droit': 'bouclier', 'Direction et organisation': 'engrenage', 'Informatique et sécurité': 'cadenas', 'Intelligence artificielle': 'idee', 'Publicité et contenu': 'image', 'Vente et clients': 'personne'};
+// Les bonnes leçons ajoutées chaque jour, sur sept jours : le vrai progrès de l'École
+function leconsParJour(d) {
+  const L = d.lecons_jour || []; if (!L.length) return '';
+  const haut = Math.max(1, ...L.map(x => x.n)), jour = t => new Date(t + 'T12:00:00').toLocaleDateString(LOC, {day: '2-digit', month: '2-digit'});
+  return h('div', {class: 'carte courbe-bloc', 'data-ouvert': ''}, h('p', {class: 'meta'}, 'Bonnes leçons ajoutées chaque jour'),
+    h('ol', {class: 'barres-ecole'}, L.map(x => h('li', {}, h('b', {}, String(x.n)), h('span', {'aria-hidden': 'true', style: 'height:' + Math.max(3, Math.round(x.n / haut * 72)) + 'px'}), h('small', {}, jour(x.jour))))),
+    d.attente ? h('p', {class: 'meta'}, d.attente + ' textes attendent d’être lus et contrôlés.') : null);
+}
 // L'école : les notes viennent de vrais examens, corrigés par la base. Rien n'est estimé.
 function blocEcole() {
   const z = h('div', {class: 'pile'}, h('p', {class: 'meta'}, 'Chargement…')), pc = v => v == null ? '—' : v + ' %';
@@ -6414,11 +6433,13 @@ function blocEcole() {
             h('p', {class: 'meta'}, e.lecons + ' leçon(s) apprise(s) · ' + e.examens + ' examen(s) · dernier : ' + quandCourt(e.dernier)), e.memoire ? h('p', {}, h('strong', {}, 'Ce qu’il a retenu : '), e.memoire) : null))),
           h('h3', {}, 'Leçons'), x.lecons.length ? h('div', {class: 'liste-suivi'}, x.lecons.map(l => h('details', {class: 'membre-suivi'}, h('summary', {}, h('span', {class: 'membre-nom'}, h('strong', {}, l.titre), h('span', {class: 'meta'}, 'Source : ' + l.source))), h('p', {}, l.contenu),
             h('ul', {class: 'raisons-confiance'}, (l.questions || []).map(q => h('li', {class: q.reponse ? 'pour' : 'contre'}, icone(q.reponse ? 'ok' : 'alerte'), (q.reponse ? 'Vrai : ' : 'Faux : ') + q.enonce)))))) : h('p', {class: 'meta'}, 'Pas encore de leçon.')); }},
-        h('summary', {}, h('span', {class: 'membre-nom'}, h('strong', {}, b.nom), h('span', {class: 'meta'}, b.eleves + ' élèves · ' + b.lecons + ' leçon(s)' + (b.prets ? ' · ' + b.prets + ' prêt(s)' : ''))), h('span', {class: 'membre-note'}, h('b', {}, pc(b.note)), jauge(b.note, 'Moyenne'))), corps); return f; };
-    z.replaceChildren(d.examens ? '' : alerte('L’école est installée. Les premiers examens n’ont pas encore eu lieu.', 'info'), chiffres([[d.eleves, 'élèves'], [pc(d.moyenne), 'moyenne'], [d.jour, 'examens en 24 h'], [d.reserve, 'en réserve']]),
-      h('dl', {class: 'chiffres-plats'}, [['Recrue', 'pas encore d’examen'], ['Élève', 'il apprend'], ['Confirmé', 'un examen fort réussi'], ['Avancé', '5 forts, 60 leçons'], ['Prêt', '400 leçons, 15 forts de suite'], ['Maître', '2000 leçons'], ['Inventeur', '5000 leçons, peut inventer']].map(([n, t]) => h('div', {}, h('dt', {}, h('strong', {}, n), ' ', h('small', {}, t)), h('dd', {}, String(N[n] || 0))))),
-      courbeProgres(d.progres),
-      h('p', {class: 'aide'}, 'Une leçon a toujours une source. L’élève écrit ce qu’il retient, puis répond vrai, faux ou « je ne sais pas » à dix questions, avec sa mémoire seulement. Bonne réponse +1, mauvaise −1, « je ne sais pas » 0 : deviner ne rapporte rien, seul le vrai savoir fait monter la note. Dernier examen : ' + quandCourt(d.dernier) + '.'), h('div', {class: 'liste-suivi'}, (d.branches || []).map(branche)));
+        h('summary', {}, h('span', {class: 'membre-nom'}, h('strong', {}, b.nom), h('span', {class: 'meta'}, b.eleves + ' élèves · ' + b.lecons + (b.lecons > 1 ? ' bonnes leçons' : ' bonne leçon') + (b.lecons < 8 ? ' · à enrichir' : '') + (b.prets ? ' · ' + b.prets + ' prêt(s)' : ''))), h('span', {class: 'membre-note'}, h('b', {}, pc(b.note)), jauge(b.note, 'Moyenne'))), corps); return f; };
+    z.replaceChildren(d.examens ? '' : alerte('L’école est installée. Les premiers examens n’ont pas encore eu lieu.', 'info'), chiffres([[d.lecons, 'bonnes leçons'], [d.eleves, 'élèves'], [pc(d.moyenne), 'réponses justes'], [d.jour, 'examens en 24 h']]),
+      leconsParJour(d),
+      dossier('diplome', 'Niveaux des élèves', 'De Recrue à Inventeur', null, [h('dl', {class: 'chiffres-plats'}, [['Recrue', 'pas encore d’examen'], ['Élève', 'il apprend'], ['Confirmé', 'un examen fort réussi'], ['Avancé', '5 forts, 60 leçons'], ['Prêt', '400 leçons, 15 forts de suite'], ['Maître', '2000 leçons'], ['Inventeur', '5000 leçons, peut inventer']].map(([n, t]) => h('div', {}, h('dt', {}, h('strong', {}, n), ' ', h('small', {}, t)), h('dd', {}, String(N[n] || 0))))), courbeProgres(d.progres)]),
+      dossier('idee', 'Comment l’École travaille', 'Sources, leçons, examens', null, [h('p', {class: 'aide'}, 'Les leçons viennent de manuels et de sites officiels, puis d’encyclopédies libres. Une leçon étrangère au métier de sa classe est écartée' + (d.ecartees ? ' : ' + d.ecartees + ' le sont aujourd’hui' : '') + '. La note dit ce que l’élève a retenu de ses leçons, pas son travail réel.'), h('p', {class: 'aide'}, 'Une leçon a toujours une source. L’élève écrit ce qu’il retient, puis répond vrai, faux ou « je ne sais pas » à dix questions, avec sa mémoire seulement. Bonne réponse +1, mauvaise −1, « je ne sais pas » 0 : deviner ne rapporte rien, seul le vrai savoir fait monter la note. Dernier examen : ' + quandCourt(d.dernier) + '.')]),
+      h('p', {class: 'meta titre-classes'}, 'Les classes, rangées par métier'), h('div', {class: 'dossiers'}, [...new Set((d.branches || []).map(b => b.famille || 'Autres'))].sort((a, b) => a.localeCompare(b, 'fr')).map(f => { const l = d.branches.filter(b => (b.famille || 'Autres') === f).sort((a, b) => a.nom.localeCompare(b.nom, 'fr')), n = l.reduce((x, b) => x + b.lecons, 0), peu = l.filter(b => b.lecons < 8).length;
+        return dossier(FAMILLES_ECOLE[f] || 'idee', f, l.length + (l.length > 1 ? ' classes · ' : ' classe · ') + n + ' bonnes leçons' + (peu ? ' · ' + peu + ' à enrichir' : ''), null, () => [h('div', {class: 'liste-suivi'}, l.map(branche))], 'ecole|' + f); })));
   })(); return z;
 }
 // Les règles s'acceptent avant d'entrer. Si la base ne répond pas, personne n'est mis dehors.
@@ -8610,7 +8631,9 @@ async function vuePrive(cible) {
         lignePrive('bouee', 'Questions des membres', 'Ils attendent une réponse', bout(), {class: 'ligne-prive si-attente', href: ancreRubrique('Assistance : questions des membres'), 'data-k': 'questions'}),
         lignePrive('accord', 'Négociations', 'Messages à valider', bout(), {class: 'ligne-prive si-attente', href: ancreRubrique('Affaires du Négociateur'), 'data-k': 'acheteurs'}),
         lignePrive('courrier', 'Entreprises à contacter', 'Il manque votre oui', bout(), {class: 'ligne-prive si-attente', href: ancreRubrique('Prospection : commerces et livraison'), 'data-k': 'vendeurs'})]),
-      groupeAccueil('Diriger', [lignePrive('loupe', 'Mon contrôle', 'Ce qui bloque, ce qui manque, ce qui est faible', undefined, {href: '#prive/maitre'}), lignePrive('etincelle', 'Le Directeur', 'Une question ou un ordre', undefined, {href: '#prive/mon-ia'}), lignePrive('ecran', 'Centre de commande', 'Tout sur un seul écran', undefined, {href: '#prive/controle'}), lignePrive('bouclier', 'Réviseur', 'Ce qui marche, les défauts, les solutions', undefined, {href: '#prive/reviseur'}), lignePrive('oeil', 'Marché caché', 'Qui va devoir acheter, et quoi', undefined, {href: '#prive/marche-cache'}), lignePrive('image', 'Studio', 'Son programme et ses créations', undefined, {href: '#prive/studio'}), lignePrive('loupe', 'Moteur de revenus', 'Quoi vendre, et à qui', undefined, {href: '#prive/moteur'}), lignePrive('barres', 'Ce qui bouge', 'Ce qui monte, ce qui baisse', undefined, {href: '#prive/direct'}), ]), groupeAccueil('Mon site', [lignePrive('livre', 'Taille du texte', 'Plus petit ou plus grand', undefined, {href: '#profil/affichage'}), lignePrive('palette', 'Couleurs et message', 'Changer le site moi-même', undefined, {href: '#prive/apparence'}), lignePrive('film', 'Contrôle de la TV', 'Cacher une vidéo ou un commentaire', undefined, {href: '#profil/controle'}), lignePrive('oeil', 'Aperçu des espaces', 'Voir comme un membre', undefined, {href: '#apercu'}), lignePrive('engrenage', 'Mes outils', 'Facture, prix, traduction et autres', undefined, {href: '#outils'})])), h('h2', {class: 'titre-liste-prive'}, 'En chiffres'), pilotage]; },
+      groupeAccueil('Diriger', [lignePrive('boussole', 'Mon contrôle', 'Ce qui bloque ou qui manque', undefined, {href: '#prive/maitre'}), lignePrive('etincelle', 'Le Directeur', 'Une question ou un ordre', undefined, {href: '#prive/mon-ia'}), lignePrive('ecran', 'Centre de commande', 'Tout sur un seul écran', undefined, {href: '#prive/controle'}), lignePrive('bouclier', 'Réviseur', 'Les défauts et leurs solutions', undefined, {href: '#prive/reviseur'})]),
+      groupeAccueil('Vendre', [lignePrive('fusee', 'Moteur de revenus', 'Quoi vendre, et à qui', undefined, {href: '#prive/moteur'}), lignePrive('oeil', 'Marché caché', 'Qui va devoir acheter, et quoi', undefined, {href: '#prive/marche-cache'}), lignePrive('barres', 'Ce qui bouge', 'Ce qui monte, ce qui baisse', undefined, {href: '#prive/direct'}), lignePrive('image', 'Studio', 'Son programme et ses créations', undefined, {href: '#prive/studio'})]),
+      groupeAccueil('Mon site', [lignePrive('livre', 'Taille du texte', 'Plus petit ou plus grand', undefined, {href: '#profil/affichage'}), lignePrive('palette', 'Couleurs et message', 'Changer le site moi-même', undefined, {href: '#prive/apparence'}), lignePrive('film', 'Contrôle de la TV', 'Cacher une vidéo', undefined, {href: '#profil/controle'}), lignePrive('oeil', 'Aperçu des espaces', 'Voir comme un membre', undefined, {href: '#apercu'}), lignePrive('engrenage', 'Mes outils', 'Facture, prix, traduction et autres', undefined, {href: '#outils'})])), h('h2', {class: 'titre-liste-prive'}, 'En chiffres'), pilotage]; },
     decider: () => [autresGestes, aFaire, dossiersDecider, blocPush(), h('h2', {class: 'titre-liste-prive'}, 'Demandes des membres')]};
   // La page d'un menu : des groupes de lignes, une ligne par rubrique
   const groupes = menu => (RANGEMENT[menu] || []).map(([nom, l]) => h('section', {class: 'groupe-reglages'}, h('h2', {class: 'titre-liste-prive'}, nom), h('div', {class: 'liste-prive'}, l.map(([t, ico, phrase, cibles, val]) =>

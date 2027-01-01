@@ -29,7 +29,7 @@ async function wiki(hote, p) {
   }
   throw new Error(hote + " occupé");
 }
-const FIN = /^(voir aussi|notes?\b.*|références?.*|bibliographie|liens? externes?|articles? connexes?|annexes?|sources?|galerie)$/i;
+const FIN = /^(see also|further reading|next steps?|feedback|additional resources|resources|voir aussi|notes?\b.*|références?.*|bibliographie|liens? externes?|articles? connexes?|annexes?|sources?|galerie)$/i;
 // Coupe un article en parties de 700 à 2400 signes, sans casser une phrase, au plus cinq
 function parties(texte) {
   const P = []; let nom = "", c = "";
@@ -62,6 +62,38 @@ async function fiches() {
   } catch (e) { console.log("Fiches officielles indisponibles :", String(e.message).slice(0, 160)); }
   return FICHES;
 }
+// Les manuels des métiers (Kdenlive, GIMP, Hugging Face, web.dev, OWASP, Commission européenne…) : un guide, lu page après page.
+// « guide:ADRESSE » : le sommaire donne les pages ; seules les pages rangées sous la même adresse sont lues. La source reste toujours écrite.
+const clair = (t) => t.replace(/&nbsp;|&#160;/g, " ").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#x?(27|39);|&rsquo;/g, "’").replace(/&#x([0-9a-f]+);/gi, (x, n) => String.fromCodePoint(parseInt(n, 16))).replace(/&#(\d+);/g, (x, n) => String.fromCodePoint(+n)).replace(/&amp;/g, "&").replace(/&\w+;/g, " ");
+async function ouvrirPage(u) {
+  const r = await fetch(u, { headers: { "User-Agent": UA, Accept: "text/html", "Accept-Language": "fr,en;q=0.7" }, signal: AbortSignal.timeout(25000) });
+  if (!r.ok || !/html/.test(r.headers.get("content-type") || "")) throw new Error("page " + r.status); return { html: await r.text(), adresse: r.url };
+}
+function lirePage(html) {
+  const sans = html.replace(/<!--[\s\S]*?-->/g, " ").replace(/<(script|style|nav|footer|aside|form|svg|pre|noscript|button)\b[\s\S]*?<\/\1>/gi, " ");
+  const coeur = (sans.match(/<div[^>]*class="[^"]*(?:prose-doc|devsite-article-body)[\s\S]*/i) || sans.match(/<main\b[\s\S]*<\/main>/i) || sans.match(/<article\b[\s\S]*<\/article>/i) || sans.match(/<div[^>]*role="main"[\s\S]*/i) || sans.match(/<body\b[\s\S]*/i) || [sans])[0];
+  const net = (t) => clair(t.replace(/<[^>]+>/g, "")).replace(/[¶#]|\s+/g, " ").replace(/\s*(Restez organisé.*|[|] web[.]dev)$/, "").replace(/\s*[|] web[.]dev$/, "").trim();
+  const titre = net((coeur.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i) || html.match(/<title[^>]*>([\s\S]*?)<\/title>/i) || [])[1] || "");
+  const texte = clair(coeur.replace(/\s*\n\s*/g, " ").replace(/<h1\b[\s\S]*?<\/h1>/gi, "\n").replace(/<h2\b[^>]*>([\s\S]*?)<\/h2>/gi, (x, t) => "\n== " + net(t) + " ==\n").replace(/<\/(p|li|h\d|dd|dt|tr|div|section)>/gi, "\n").replace(/<br[^>]*>/gi, "\n").replace(/<[^>]+>/g, "")).replace(/[ \t\u00a0¶]+/g, " ").split("\n").map((l) => l.trim()).filter((l) => /^== /.test(l) || (l.length > 30 && !/Modern Web Guidance|Enregistrez et classez|Supported Versions|View all (docs|resources)|cookies? (pour|to)|^Copyright/i.test(l))).join("\n");
+  return { titre, texte };
+}
+async function guide(s) {
+  const T = [], seule = s.recherche.startsWith("page:"); let html, adresse;
+  try { ({ html, adresse } = await ouvrirPage(s.recherche.replace(/^(guide|page):/, ""))); } catch (e) { if (/^page (40[034]|410|200)/.test(e.message)) return { lus: 0, T }; throw e; } // une page disparue ne bloque pas la file
+  const depart = adresse.split(/[?#]/)[0], chapitre = depart.replace(/\.html?$/, "/"), suite = chapitre !== depart && html.includes("href=\"" + chapitre.split("/").slice(-2).join("/")), dossier = suite ? chapitre : /\.html?$/.test(depart) ? depart.replace(/[^/]*$/, "") : depart.replace(/\/?$/, "/"), pages = [depart], nu = (p) => p.replace(/\/$/, "");
+  if (!seule) for (const m of html.matchAll(/<a\b[^>]*\bhref=["']?([^"'\s>]+)/gi)) {
+    let u; try { u = new URL(clair(m[1]), adresse); } catch { continue; }
+    const v = u.origin + u.pathname; if (/_fr\.html?$/.test(depart) && !/\/index_fr\.html?$/.test(v)) continue; // Europe : la page en français seulement
+    if (v.startsWith(dossier) && !/\.(pdf|zip|png|jpe?g|svg|xml|json|epub)$|\/(search|genindex|edit|print|feed)\b/i.test(v) && !pages.some((p) => nu(p) === nu(v))) pages.push(v);
+  }
+  const L = pages.slice(s.rang || 0, (s.rang || 0) + 2); // le sommaire, puis les pages une par une
+  for (const u of L) {
+    try { const x = lirePage(u === depart ? html : (await ouvrirPage(u)).html); parties(x.texte).slice(0, 4).forEach((k, i) => T.push({ titre: (x.titre + (k.nom ? " : " + k.nom : "")).slice(0, 180), texte: k.texte, source: u + (i ? "#partie-" + (i + 1) : "") })); }
+    catch (e) { console.log("   page passée |", u, String(e.message).slice(0, 60)); }
+    await dort(900);
+  }
+  return { lus: L.length, T, pages: pages.length };
+}
 const donnees = new Set();
 async function officielles(veut) {
   const L = (await fiches()).map((f) => ({ f, n: veut.reduce((s, m) => s + (f.cle.includes(m.slice(0, 7)) ? 3 : f.debut.includes(m.slice(0, 7)) ? 1 : 0), 0) })).filter((x) => x.n >= Math.min(3, veut.length * 2) && !donnees.has(x.f.source)).sort((a, b) => b.n - a.n).slice(0, 2), T = [];
@@ -82,6 +114,7 @@ async function mdn(q) {
   } catch (e) { console.log("MDN indisponible :", String(e.message).slice(0, 100)); } return T;
 }
 async function chercher(s) {
+  if (/^(guide|page):/.test(s.recherche)) return guide(s);
   const libre = s.recherche.startsWith("morelike:"), veut = mots(libre ? "" : s.recherche), T = []; let lus = 0;
   for (const hote of libre ? SITES.slice(0, 1) : SITES) {
     const L = ((await wiki(hote, { list: "search", srsearch: s.recherche, srlimit: 4, sroffset: s.rang || 0, srnamespace: 0 })).search || []).map((x) => x.title); if (hote === SITES[0]) lus = L.length;

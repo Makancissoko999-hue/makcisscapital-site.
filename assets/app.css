@@ -366,7 +366,7 @@ button.bouton{cursor:pointer;font:inherit;font-weight:700}
 .bandeau-installer img{width:2.8rem;height:2.8rem;border-radius:.8rem}
 .bandeau-installer strong{display:block;font-size:1rem}
 .bandeau-installer span{display:block;font-size:.85rem;color:#CDD3F0;line-height:1.35}
-.installer-ok{font:inherit;font-weight:800;border:0;border-radius:2rem;padding:.6rem 1rem;background:linear-gradient(135deg,var(--marque),var(--marque));color:#0E1638;cursor:pointer}
+.installer-ok{font:inherit;font-weight:800;border:0;border-radius:2rem;padding:.6rem 1rem;background:#E0A100;color:#0E1638;cursor:pointer}
 .installer-fermer{font:inherit;border:0;background:none;color:#CDD3F0;font-size:1.1rem;cursor:pointer;padding:.3rem}
 @keyframes monte{from{transform:translateY(120%);opacity:0}}
 @media (prefers-reduced-motion:reduce){.bandeau-installer{animation:none}}
@@ -682,3 +682,8 @@ button.bouton{cursor:pointer;font:inherit;font-weight:700}
 
 .form .champ-code { font-size: 1.7rem; font-weight: 700; letter-spacing: .35em; text-align: center; font-variant-numeric: tabular-nums; }
 .saisie-code { width: 100%; text-align: left; }
+.barres-ecole{list-style:none;margin:.5rem 0 .3rem;padding:0;display:grid;grid-template-columns:repeat(7,1fr);gap:.4rem;align-items:end;text-align:center}
+.barres-ecole li{display:grid;gap:.25rem;justify-items:center}
+.barres-ecole span{display:block;width:100%;max-width:2.4rem;border-radius:.35rem .35rem 0 0;background:var(--marque)}
+.barres-ecole b{font-size:.9rem}
+.titre-classes{margin:.6rem 0 0;font-weight:700}.barres-ecole small{white-space:nowrap;font-size:.75rem;color:var(--gris,#5A6285)}
