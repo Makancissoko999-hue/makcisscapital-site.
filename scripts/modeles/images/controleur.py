@@ -83,13 +83,15 @@ def ranger():
     from lire_idees import metiers; from teintes import teintes
     fd, fp = R / "data/modeles.json", R / "data/modeles-photos.json"; so = Path(os.environ.get("RUNNER_TEMP", "/tmp")) / "rangees.txt"; so.write_text("")
     if not fd.exists(): print("Créations n'est pas encore publié : rien à ranger"); return
-    D, S, C = json.loads(fd.read_text("utf8")), json.loads(fp.read_text("utf8")), lire(); M = {m["cle"]: m for m in D["metiers"]}; faites = []
+    D, S, C = json.loads(fd.read_text("utf8")), json.loads(fp.read_text("utf8")), lire(); MAIN = avis_main(); M = {m["cle"]: m for m in D["metiers"]}; faites = []
     for m in metiers():
         for i in m["idees"]:
             c = C["images"].get(i["cle"], {}); f = IMG / f"{creer.nom(i['cle'], c.get('k', 0))}.jpg"
             if c.get("etat") != "bonne" or not f.exists(): continue
             n = f"modeles/{i['cle']}.webp"; d = M.get(m["cle"]) or dict(cle=m["cle"], noms=m["noms"], enseigne=m["enseigne"], idees=[]); a = next((x for x in d["idees"] if x["cle"] == i["cle"]), None)
             if a and S.get(n, {}).get("version") == f.stem: continue
+            # Tant que son niveau n'est pas prouvé, une nouvelle photo attend le oui du fondateur (avis.json). Pour arrêter cette règle : montrer_avant = false dans methode.json
+            if METHODE["montrer_avant"] and not MAIN.get(f.stem, {}).get("bonne"): print("à montrer avant de publier :", f.stem); continue
             im = Image.open(f).convert("RGB"); im.save(R / n, quality=84, method=6); p = im.copy(); p.thumbnail((560, 560)); p.save(R / f"modeles/{i['cle']}-p.webp", quality=76, method=6)
             v = dict(cle=i["cle"], angle=i["angle"], prix=i["prix"], t=i["t"], photo=dict(f=n, x=c["x"], y=c["y"]), teintes=teintes(im), neuf=1); S[n] = dict(source="image créée par IA", auteur="Agent Image, Z-Image-Turbo", licence="Apache 2.0", version=f.stem)
             if a: a.update(v)
