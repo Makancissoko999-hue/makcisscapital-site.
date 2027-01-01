@@ -55,16 +55,27 @@ async function preparer(t: O): Promise<O> {
   const deja = (p!.covers ?? []).length; for (const c of f.couvertures.slice(deja)) await gum("/products/" + encodeURIComponent(p!.id) + "/covers", "POST", { url: SITE + c });
   return { statut: "brouillon", produit_id: p!.id, url: p!.short_url, installee: t.empreinte };
 }
+// Ce qu'un acheteur reçoit vraiment : chaque fichier attendu est là, avec le bon nom et la bonne taille, et il est posé dans la page de téléchargement. Gumroad ne montre pas un fichier perdu.
+function livraison(p: O, t: O): O {
+  const attendus: O[] = t.fichiers ?? [], la: O[] = p.files ?? [], page = JSON.stringify(p.rich_content ?? []), manque: string[] = [];
+  for (const a of attendus) {
+    const f = la.find((x) => String(x.name ?? "").replace(/\.xlsx$/, "") === a.nom.replace(/\.xlsx$/, ""));
+    if (!f) manque.push(a.nom + " : absent"); else if (f.size != null && a.taille && Number(f.size) !== Number(a.taille)) manque.push(a.nom + " : taille différente"); else if (!page.includes(String(f.id))) manque.push(a.nom + " : pas dans la page de l’acheteur");
+  }
+  if (p.price !== Math.round(Number(t.prix) * 100) || p.currency !== "eur") manque.push("prix différent de celui que vous avez choisi");
+  return { ok: attendus.length > 0 && !manque.length, fichiers: la.length, attendus: attendus.length, manque: manque.slice(0, 8), le: new Date().toISOString() };
+}
 async function faire(t: O): Promise<O> {
   if (t.statut === "a_preparer") return preparer(t);
   const lire = async () => (await gum("/products/" + encodeURIComponent(t.produit_id))).product; let p = await lire();
   if (t.statut === "a_vendre") {
     if (p.price !== Math.round(Number(t.prix) * 100) || p.currency !== "eur") throw new Refus("Le prix sur Gumroad n’est pas celui que vous avez choisi. Retirez-la, puis préparez-la de nouveau.");
+    const l = livraison(p, t); if (!l.ok) throw new Refus("L’acheteur ne recevrait pas tout : " + l.manque.join(", ") + ". Rien n’est mis en vente.");
     if (!p.published) { await gum("/products/" + encodeURIComponent(p.id) + "/enable", "PUT"); p = await lire(); } if (!p.published) throw new Refus("Gumroad n’a pas accepté la mise en vente."); return { statut: "en_vente", url: p.short_url };
   }
   if (t.statut === "a_retirer") { if (p.published) { await gum("/products/" + encodeURIComponent(p.id) + "/disable", "PUT"); p = await lire(); } if (p.published) throw new Refus("Gumroad ne l’a pas retiré."); return { statut: "retire" }; }
   // Suivi : on dit ce que Gumroad montre vraiment
-  return { ventes: Number(p.sales_count ?? 0), url: p.short_url, statut: p.published ? "en_vente" : t.statut === "en_vente" ? "retire" : t.statut };
+  return { ...(t.installee === t.empreinte ? { livraison: livraison(p, t) } : {}), ventes: Number(p.sales_count ?? 0), url: p.short_url, statut: p.published ? "en_vente" : t.statut === "en_vente" ? "retire" : t.statut };
 }
 Deno.serve(async (req) => {
   const { data: s } = await sb.from("prive_config").select("valeur").eq("cle", "push_secret").single();

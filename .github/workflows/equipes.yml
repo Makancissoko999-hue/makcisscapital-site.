@@ -30,7 +30,7 @@ jobs:
       - name: Choisir le code
         run: |
           D=coffre
-          for f in scripts/equipes/equipes.py scripts/equipes/cuisine.py scripts/equipes/controle_cuisine.py scripts/equipes/classeur.py scripts/equipes/stock.py scripts/equipes/controle_stock.py scripts/equipes/couvertures.py scripts/equipes/besoins.json; do
+          for f in scripts/equipes/equipes.py scripts/equipes/cuisine.py scripts/equipes/controle_cuisine.py scripts/equipes/classeur.py scripts/equipes/stock.py scripts/equipes/controle_stock.py scripts/equipes/fidelite.py scripts/equipes/controle_fidelite.py scripts/equipes/couvertures.py scripts/equipes/besoins.json; do
             [ -s "coffre/$f" ] || D=.
             [ ! -e "$f" ] || diff -q --strip-trailing-cr "$f" "coffre/$f" > /dev/null 2>&1 || D=.
           done
