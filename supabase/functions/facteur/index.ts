@@ -1,4 +1,5 @@
-// Facteur : envoie d'abord les nouvelles des commandes (demande reçue, devis, paiement, envoi, livraison), dans la langue du client.
+// Facteur : envoie d'abord les nouvelles des commandes (demande reçue, devis, paiement, envoi, livraison), dans la langue du client,
+// et prévient le commerçant d'une commande, d'une réservation, d'un rendez-vous ou d'un paiement.
 // Ensuite le Radar VIP : envoie la confirmation d'inscription, puis les achats publics ouverts du secteur choisi.
 // Écrit SEULEMENT aux personnes qui se sont inscrites et ont confirmé. Le plafond (60 emails par 24 h) est tenu par la base.
 import { createClient } from "npm:@supabase/supabase-js@2";
@@ -66,15 +67,37 @@ function ecrireEtape(m: Etape) {
   return { objet: titre + " · " + N, texte: [titre, ...L, b + " : " + lien, "MAKCISS CAPITAL\n" + pied].join("\n\n"),
     html: `<div style="font-family:Arial,sans-serif;font-size:16px;line-height:1.5;color:#1B2150;max-width:600px"><p style="font-weight:bold;color:#8a6a00">MAKCISS CAPITAL</p><h1 style="font-size:22px;margin:0 0 4px">${e(titre)}</h1><p style="margin:0;color:#555">${e(t("Commande ", "Pedido ", "Order ") + N)}</p>${L.map((x) => "<p>" + e(x) + "</p>").join("")}<p><a href="${e(lien)}" style="display:inline-block;background:#1B2150;color:#fff;padding:12px 22px;border-radius:999px;text-decoration:none;font-weight:bold">${b}</a></p><hr style="border:0;border-top:1px solid #ddd;margin:24px 0"><p style="font-size:12px;color:#666">${e(pied)}</p></div>` };
 }
+// Le commerçant apprend qu'on lui demande quelque chose. Ni nom ni texte du client ici : il les lit dans son espace.
+type Pro = { cle: string; sujet: string; email: string; lien: string; langue: "fr" | "es" | "en" };
+const PROS: Record<string, [string, string][]> = {
+  commande: [["Vous avez une nouvelle commande", "Un client attend votre réponse. Ouvrez la commande pour voir les produits et le jour choisi."], ["Tienes un nuevo pedido", "Un cliente espera tu respuesta. Abre el pedido para ver los productos y el día elegido."], ["You have a new order", "A customer is waiting for your answer. Open the order to see the products and the chosen day."]],
+  reservation: [["Vous avez une nouvelle réservation", "Un client attend votre réponse. Ouvrez la demande pour voir le jour et l’heure."], ["Tienes una nueva reserva", "Un cliente espera tu respuesta. Abre la solicitud para ver el día y la hora."], ["You have a new booking", "A customer is waiting for your answer. Open the request to see the day and time."]],
+  cadeau: [["On vous demande une carte cadeau", "Ouvrez la demande. Confirmez seulement après avoir reçu le paiement."], ["Te piden una tarjeta regalo", "Abre la solicitud. Confirma solo después de recibir el pago."], ["Someone wants a gift card", "Open the request. Confirm only after you receive the payment."]],
+  annulee: [["Un client a annulé", "Ouvrez votre espace pour voir la demande. Ne la préparez plus."], ["Un cliente ha anulado", "Abre tu espacio para ver la solicitud. Ya no la prepares."], ["A customer has cancelled", "Open your space to see the request. Do not prepare it any more."]],
+  rdv: [["Vous avez un nouveau rendez-vous", "Un client a réservé une heure. Ouvrez votre agenda pour la voir."], ["Tienes una nueva cita", "Un cliente ha reservado una hora. Abre tu agenda para verla."], ["You have a new appointment", "A customer has booked a time. Open your calendar to see it."]],
+  rdv_annule: [["Un rendez-vous est annulé", "L’heure est de nouveau libre dans votre agenda."], ["Se ha anulado una cita", "La hora vuelve a estar libre en tu agenda."], ["An appointment was cancelled", "The time is free again in your calendar."]],
+  a_confirmer: [["Une commande attend votre réponse", "Dites si vous pouvez livrer. Le client paie seulement après votre oui."], ["Un pedido espera tu respuesta", "Di si puedes entregarlo. El cliente paga solo después de tu sí."], ["An order is waiting for your answer", "Say if you can deliver. The customer pays only after your yes."]],
+  a_envoyer: [["Une commande payée est à envoyer", "Le paiement est confirmé. Préparez le colis, puis indiquez l’envoi."], ["Un pedido pagado está por enviar", "El pago está confirmado. Prepara el paquete y luego indica el envío."], ["A paid order is ready to ship", "The payment is confirmed. Prepare the parcel, then mark it as sent."]],
+  paiement: [["Un client dit avoir payé", "Regardez votre compte bancaire avant de confirmer. N’envoyez rien avant d’avoir vu l’argent."], ["Un cliente dice que ha pagado", "Mira tu cuenta bancaria antes de confirmar. No envíes nada hasta ver el dinero."], ["A customer says they have paid", "Check your bank account before you confirm. Do not ship anything until you see the money."]],
+};
+function ecrirePro(m: Pro) {
+  const i = m.langue === "es" ? 1 : m.langue === "en" ? 2 : 0, t = (...x: string[]) => x[i], [titre, corps] = PROS[m.sujet][i], p = /^#(ma-boutique|mon-site)\/(\d+)$/.exec(m.lien), q = i ? "?l=" + m.langue : "";
+  const lien = "https://makcisscapital.com/" + (p ? p[1] + ".html" + q + "#" + p[2] : "app.html" + q + (/^#[a-z]+$/.test(m.lien) ? m.lien : ""));
+  const b = t("Ouvrir mon espace", "Abrir mi espacio", "Open my space"), pied = t("Vous recevez cet email car vous vendez ou prenez des rendez-vous avec MAKCISS CAPITAL.", "Recibes este email porque vendes o das citas con MAKCISS CAPITAL.", "You receive this email because you sell or take appointments with MAKCISS CAPITAL.");
+  return { objet: titre, texte: [titre, corps, b + " : " + lien, "MAKCISS CAPITAL\n" + pied].join("\n\n"),
+    html: `<div style="font-family:Arial,sans-serif;font-size:16px;line-height:1.5;color:#1B2150;max-width:600px"><p style="font-weight:bold;color:#8a6a00">MAKCISS CAPITAL</p><h1 style="font-size:22px;margin:0 0 4px">${e(titre)}</h1><p>${e(corps)}</p><p><a href="${e(lien)}" style="display:inline-block;background:#1B2150;color:#fff;padding:12px 22px;border-radius:999px;text-decoration:none;font-weight:bold">${b}</a></p><hr style="border:0;border-top:1px solid #ddd;margin:24px 0"><p style="font-size:12px;color:#666">${e(pied)}</p></div>` };
+}
+type Prete = { cle: string; genre: string; email: string; objet: string; texte: string; html: string };
+// Les lettres du client, puis celles du commerçant. Une panne d'un côté n'arrête pas l'autre.
 async function etapes(): Promise<{ n: number; faute: string | null }> {
-  const { data, error } = await sb.rpc("courrier_etapes", { p_max: 10 }); if (error) return { n: 0, faute: error.message.slice(0, 80) };
-  let n = 0, faute: string | null = null;
-  for (const m of (data ?? []) as Etape[]) {
+  const A = await sb.rpc("courrier_etapes", { p_max: 10 }), B = await sb.rpc("courrier_pros", { p_max: 10 });
+  const P: Prete[] = [...((A.data ?? []) as Etape[]).filter((m) => MOTS[m.etape]).map((m) => ({ cle: m.cle, genre: m.genre as string, email: m.email, ...ecrireEtape(m) })), ...((B.data ?? []) as Pro[]).filter((m) => PROS[m.sujet]).map((m) => ({ cle: m.cle, genre: "commerce", email: m.email, ...ecrirePro(m) }))];
+  let n = 0, faute: string | null = (A.error ?? B.error)?.message.slice(0, 80) ?? null;
+  for (const m of P) {
     try {
-      if (!MOTS[m.etape]) continue; const l = ecrireEtape(m);
       const { data: place, error: er } = await sb.rpc("reserver_envoi", { p_cle: m.cle, p_genre: m.genre, p_email: m.email });
       if (er) { faute = er.message.slice(0, 80); break; } if (place === "arret") break; if (place !== "ok") continue;
-      const r = await fetch("https://api.resend.com/emails", { method: "POST", headers: { Authorization: "Bearer " + CLE, "Content-Type": "application/json", "Idempotency-Key": m.cle }, body: JSON.stringify({ from: DE, to: [m.email], subject: l.objet, text: l.texte, html: l.html }), signal: AbortSignal.timeout(20000) });
+      const r = await fetch("https://api.resend.com/emails", { method: "POST", headers: { Authorization: "Bearer " + CLE, "Content-Type": "application/json", "Idempotency-Key": m.cle }, body: JSON.stringify({ from: DE, to: [m.email], subject: m.objet, text: m.texte, html: m.html }), signal: AbortSignal.timeout(20000) });
       if (!r.ok) { faute = r.status + " " + (await r.text()).slice(0, 80); const panne = [401, 403, 429].includes(r.status); if (r.status < 500 && r.status !== 409) await sb.rpc("envoi_rate", { p_cle: m.cle, p_erreur: faute, p_compte: !panne }); if (panne) break; continue; }
       await sb.rpc("envoi_parti", { p_cle: m.cle, p_ids: [] }); n++; await new Promise((ok) => setTimeout(ok, 600));
     } catch (x) { faute = String(x).slice(0, 80); }
