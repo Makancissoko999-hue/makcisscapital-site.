@@ -143,5 +143,7 @@
   "bonne": false,
   "raison": "le chronomètre est fondu dans la clé",
   "scene": "A smiling plumber in a clean dark blue uniform standing at a front door, holding a closed metal toolbox by its handle"
- }
+ },
+ "menage-08_2": {"bonne":false,"raison":"encore un pinceau de peintre, pas un nettoyage","scene":"Close-up of a hand in a yellow rubber glove pressing a flat folded white microfibre cloth along the top of a white skirting board, clean shiny floor, pale mint wall"},
+ "animaux-08_2": {"bonne":false,"raison":"le texte parle de mains douces et il n’y a pas de main ; griffes mal formées","scene":"A groomer gently holding one dog paw in an open hand, soft beige fur, short clean dark claws, warm window light, plain cream background"}
 }
