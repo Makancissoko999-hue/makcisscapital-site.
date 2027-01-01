@@ -1,11 +1,11 @@
 """L'Agent Image : il crée des images modernes avec Z-Image-Turbo (Apache 2.0, usage commercial permis), sur l'ordinateur gratuit de GitHub.
 Usage : creer.py PART PARTS MINUTES SORTIE   Il saute les images déjà faites (dossier SORTIE) et s'arrête à l'heure."""
-import hashlib, json, os, random, subprocess, sys, time
+import hashlib, json, os, random, re, subprocess, sys, time
 from pathlib import Path
 R = Path(__file__).resolve().parents[3]; ICI = Path(__file__).resolve().parent
 LUMIERE = {"S": "seamless studio colour backdrop, hard direct flash, crisp graphic shadow, bold contemporary art direction",
            "N": "bright contemporary setting, natural daylight, clean modern design, candid premium lifestyle advertising",
-           "D": "dark premium set, one sculpted key light and a fine rim light, cinematic, high contrast"}
+           "D": "plain dark background, soft warm light coming from one side, cinematic mood, high contrast"}
 TOUJOURS = "Photorealistic high-end advertising photograph, contemporary 2026 look, extremely sharp subject, real textures, natural skin, rich modern colours, plain unbranded surfaces, only the described scene, simple composition with plain empty space around the subject."
 
 
@@ -19,6 +19,10 @@ def scenes():
         n, lum, s = l.split(" ", 2); yield f"{m}-{int(n):02d}", lum, s
 
 
+PIEGES = json.loads((ICI / "methode.json").read_text("utf8"))["pieges"]   # des mots que l'IA dessine au lieu de les comprendre
+def pieges(s): return [m for m in PIEGES if re.search(rf"\b{m}s?\b", s, re.I)]
+
+
 def nom(cle, k): return f"{cle}_{k}" if k else cle
 
 
@@ -27,6 +31,7 @@ def sujets(C=None):
     for c, lum, s in scenes():
         x = ((C or {}).get("images") or {}).get(c, {}); s = x.get("scene") or s
         if x.get("etat") in ("bonne", "aide"): continue
+        for m in pieges(s): s = re.sub(rf"\b{m}s?\b", "soft light" if "light" in m else "", s, flags=re.I); print("mot piège retiré :", c, m, file=sys.stderr)
         yield nom(c, x.get("k", 0) + (x.get("etat") == "refaire")), f"{s[0].upper()}{s[1:].rstrip('.')}. {LUMIERE[lum]}. {TOUJOURS}"
 
 

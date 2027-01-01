@@ -7,11 +7,12 @@ on:
   workflow_dispatch:
     inputs: {minutes: {description: "Durée en minutes", default: "100"}}
 permissions: {contents: write, id-token: write}
-concurrency: {group: images-controle, cancel-in-progress: false}
+concurrency: {group: "images-controle-${{ github.ref_name }}", cancel-in-progress: false}
 jobs:
   controler:
     runs-on: ubuntu-24.04
     timeout-minutes: 150
+    strategy: {fail-fast: false, matrix: {part: "${{ fromJSON(github.ref == 'refs/heads/main' && '[0]' || '[0,1,2,3]') }}"}}   # hors de main, c'est l'examen, partagé en quatre
     steps:
       - uses: actions/checkout@v4
         with: {ref: "${{ github.ref }}"}   # la copie du moment, pas celle de l'heure où il a pris son tour
@@ -43,7 +44,7 @@ jobs:
           curl -fsSL --retry 4 -o v.gguf $H/mmproj-Qwen3VL-8B-Instruct-F16.gguf
       - name: Regarder
         if: steps.du.outputs.oui == '1'
-        env: {PYTHONUNBUFFERED: "1", MINUTES: "${{ inputs.minutes || '100' }}"}
+        env: {PYTHONUNBUFFERED: "1", MINUTES: "${{ inputs.minutes || '100' }}", PART: "${{ matrix.part }}", PARTS: "${{ github.ref == 'refs/heads/main' && '1' || '4' }}"}
         run: |
           S=$(find ia/bin -name llama-server | head -1); chmod +x "$S"; export LD_LIBRARY_PATH=$(dirname "$S")
           "$S" -m ia/m.gguf --mmproj ia/v.gguf -c 8192 -np 1 -t $(nproc) --host 127.0.0.1 --port 8080 > /tmp/ia.log 2>&1 &
