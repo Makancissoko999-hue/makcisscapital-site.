@@ -29,10 +29,17 @@ def mission(equipe, de, pour, titre, pourquoi, statut="faite", resultat="", preu
 
 # Ce que l'Atelier sait fabriquer. Une nouvelle recette = un fichier qui fabrique, un fichier qui refait les comptes, une ligne ici, et « recette » dans besoins.json.
 RECETTES = {"cuisine": dict(fabrique="cuisine", controle="controle_cuisine", fichiers=["cuisine.py"]), "stock": dict(fabrique="stock", controle="controle_stock", fichiers=["stock.py", "classeur.py"]),
-            "fidelite": dict(fabrique="fidelite", controle="controle_fidelite", fichiers=["fidelite.py", "classeur.py"])}
-ATTENTE_MAX = 3   # produits prêts sans réponse du fondateur : au-delà, l'Atelier arrête d'en ajouter
+            "fidelite": dict(fabrique="fidelite", controle="controle_fidelite", fichiers=["fidelite.py", "classeur.py"]),
+            "sitemaker": dict(fabrique="sitemaker", controle="controle_sitemaker", fichiers=["sitemaker.py", "controle_sitemaker.py", "sitemaker"])}
+# Une recette peut vivre dans le coffre privé seulement. Sans elle (coffre fermé), l'Atelier continue avec les autres.
+RECETTES = {k: r for k, r in RECETTES.items() if all(os.path.exists(os.path.join(ICI, f)) for f in r["fichiers"] + [r["controle"] + ".py"])}
+TYPES = {"xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "html": "text/html", "txt": "text/plain"}
+ATTENTE_MAX = 12   # produits prêts sans réponse du fondateur : au-delà, l'Atelier arrête d'en ajouter
 def version(cle):
-    r = RECETTES[cle]; m = __import__(r["fabrique"]); return m.VERSION + "-" + hashlib.sha256(b"".join(open(os.path.join(ICI, f), "rb").read() for f in r["fichiers"])).hexdigest()[:8]
+    r = RECETTES[cle]; m = __import__(r["fabrique"]); L = []
+    for f in r["fichiers"]:
+        p = os.path.join(ICI, f); L += sorted((os.path.join(d, x) for d, _, N in os.walk(p) if "__pycache__" not in d for x in N), key=lambda x: x.replace(os.sep, "/")) if os.path.isdir(p) else [p]
+    return m.VERSION + "-" + hashlib.sha256(b"".join(open(f, "rb").read() for f in L)).hexdigest()[:8]
 
 # 1. L'Éclaireur : que cherchent les gens ? Trois sources ouvertes et officielles, plus nos propres visiteurs.
 def eclaireur(faits):
@@ -65,14 +72,14 @@ def stratege(etudes, faits):
         e["decision"] = "Atelier" if e["recette"] in RECETTES else "À apprendre"
     etudes.sort(key=lambda e: -e["note"]); faisables = [e for e in etudes if e["recette"] in RECETTES]; faits_p = faits.get("produits") or {}
     attend = [e for e in faisables if (faits_p.get(e["recette"]) or {}).get("statut") == "prete"]; neufs = [e for e in faisables if e["recette"] not in faits_p]; changes = [e for e in faisables if e["recette"] in faits_p and e not in attend and faits_p[e["recette"]].get("statut") == "en_vente" and faits_p[e["recette"]].get("empreinte") != version(e["recette"])]
-    # Un seul produit par passage : une version améliorée d'abord, puis le meilleur pas encore fabriqué. Un produit sans réponse ne bloque plus les autres, mais jamais plus de trois en attente
+    # Un seul produit par passage : une version améliorée d'abord, puis le meilleur pas encore fabriqué. Un produit sans réponse ne bloque plus les autres, mais jamais plus de douze en attente
     choix = changes[0] if changes else neufs[0] if neufs and len(attend) < ATTENTE_MAX else attend[0] if attend else neufs[0] if neufs else faisables[0] if faisables else None
     if choix:
         b = next(x for x in B["besoins"] if x["cle"] == choix["cle"]); p = b["prix_conseille"]; choix["prix_conseille"] = p; choix["lieux"] = []
         for l in B["lieux_vente"]: net = round(p * (1 - l["pct"] / 100) - l["fixe"], 2); choix["lieux"].append(dict(cle=l["cle"], nom=l["nom"], reste=net if "fichier" in l["pour"] else None, regle=l["regle"], qui=l["qui"], source=l["source"], vu=l["vu"]))
-        choix["quantite"] = "Un seul produit, en 3 langues. C’est un fichier : pas de stock, pas d’achat. Trois produits au plus attendent votre réponse en même temps."
+        choix["quantite"] = "Un seul produit, en 3 langues. C’est un fichier : pas de stock, pas d’achat. Douze produits au plus attendent votre réponse en même temps."
         mission("marche", "Stratège des produits", "Atelier numérique", "Fabriquer : " + choix["nom"], f"Note {choix['note']} sur 100. " + ("Il attend votre décision." if choix in attend else "Meilleure note parmi ce que l’Atelier sait fabriquer et n’a pas encore fait." if choix in neufs else "Ce que l’Atelier sait faire est déjà fabriqué : il vérifie que tout est à jour.") + f" {choix['gratuit'] or ''}", "faite", "Prix conseillé : " + str(p) + " €. " + (choix["repere"] or ""))
-    apprendre = next((e for e in etudes if e["recette"] not in RECETTES), None)
+    apprendre = next((e for e in etudes if not e["recette"]), None)
     if apprendre: mission("marche", "Stratège des produits", "École des agents", "Apprendre à fabriquer : " + apprendre["nom"], f"C’est le besoin le mieux noté parmi ceux qu’on ne sait pas faire ({apprendre['note']} sur 100) : l’Atelier ne sait pas encore le faire bien.", "a_faire", "Pas de fabrication tant que la méthode n’existe pas")
     return choix
 
@@ -82,13 +89,14 @@ def atelier(choix, faits):
     empreinte = version(cle); ancien = (faits.get("produits") or {}).get(cle) or {}
     if ancien.get("empreinte") == empreinte: mission("atelier", "Atelier numérique", "Contrôleur de l’Atelier", nom + " est déjà à jour", "Le même fichier existe déjà : le refaire ne servirait à rien.", "faite", "Version " + empreinte); return None
     d = tempfile.mkdtemp(); fichiers = []
-    for lg in fabrique.T:
+    if hasattr(fabrique, "produire"): fichiers = fabrique.produire(d)   # un produit qui n'est pas un classeur dit lui-même ses fichiers
+    for lg in () if fichiers else fabrique.T:
         for rempli in (True, False):
             n = fabrique.nom_fichier(lg, rempli); f = os.path.join(d, n); fabrique.fabriquer(lg, rempli, f); fabrique.figer(f); fichiers.append(dict(nom=n, langue=lg, genre="exemple" if rempli else "vide", taille=os.path.getsize(f)))
-    mission("atelier", "Atelier numérique", "Contrôleur de l’Atelier", nom + " fabriqué", "Demande du Stratège.", "faite", "6 fichiers : 3 langues, un exemple rempli et un classeur vide")
+    mission("atelier", "Atelier numérique", "Contrôleur de l’Atelier", nom + " fabriqué", "Demande du Stratège.", "faite", getattr(fabrique, "DIT", "6 fichiers : 3 langues, un exemple rempli et un classeur vide"))
     c = controle.controler(d)
     if not c["ok"]: mission("atelier", "Contrôleur de l’Atelier", "Atelier numérique", "Refusé : à refaire", "Le résultat ne correspond pas au calcul fait à part.", "a_faire", " · ".join(c["fautes"][:4])); return None
-    mission("atelier", "Contrôleur de l’Atelier", "Fondateur", nom + " attend votre accord", "Tous les comptes ont été refaits à part, sans aucune différence.", "attend_fondateur", f"{c['controles']} contrôles, 0 faute")
+    mission("atelier", "Contrôleur de l’Atelier", "Fondateur", nom + " attend votre accord", "Un autre programme a tout refait à part, sans aucune différence.", "attend_fondateur", f"{c['controles']} contrôles, 0 faute")
     return dict(cle=cle, empreinte=empreinte, version=fabrique.VERSION, noms={lg: t["nom"] for lg, t in fabrique.T.items()}, prix_conseille=choix["prix_conseille"], controle=dict(controles=c["controles"], fautes=0), fichiers=fichiers, dossier=d, fiche=getattr(fabrique, "FICHE", None))
 
 # 5. L'équipe Clients : d'où viennent les gens, et où parler de nous ?
@@ -115,5 +123,5 @@ if __name__ == "__main__":
     if produit:
         dossier = produit.pop("dossier"); depots = base({"action": "deposer", "cle": produit["cle"], "empreinte": produit["empreinte"], "noms": [f["nom"] for f in produit["fichiers"]]})["depots"]
         for f in produit["fichiers"]:
-            r = urllib.request.Request(depots[f["nom"]], data=open(os.path.join(dossier, f["nom"]), "rb").read(), headers={"Content-Type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}, method="PUT"); urllib.request.urlopen(r, timeout=90).read()
+            r = urllib.request.Request(depots[f["nom"]], data=open(os.path.join(dossier, f["nom"]), "rb").read(), headers={"Content-Type": TYPES[f["nom"].rsplit(".", 1)[1]]}, method="PUT"); urllib.request.urlopen(r, timeout=90).read()
     print(base({"action": "rendre", "bilan": dict(missions=MISSIONS, etudes=etudes, produit=produit, lieux=lieux)}))

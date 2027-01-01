@@ -4,8 +4,8 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import { createRemoteJWKSet, jwtVerify } from "npm:jose@5";
 const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
 const CLES = createRemoteJWKSet(new URL("https://token.actions.githubusercontent.com/.well-known/jwks")), DEPOT = "Makancissoko999-hue/makcisscapital-site.", BOITE = "numeriques";
-const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/, NOM = /^[A-Za-z-]{3,60}\.xlsx$/, EMP = /^[0-9.]{1,8}-[0-9a-f]{8}$/, CLE = /^[a-z-]{3,40}$/;
-const GENRE: Record<string, [string, string]> = { fr: ["Classeur vide", "Exemple rempli"], es: ["Libro vacío", "Ejemplo rellenado"], en: ["Blank workbook", "Filled-in example"] }, LG: Record<string, string> = { fr: "Français", es: "Español", en: "English" };
+const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/, NOM = /^[A-Za-z-]{3,60}\.(xlsx|html|txt)$/, EMP = /^[0-9.]{1,8}-[0-9a-f]{8}$/, CLE = /^[a-z-]{3,40}$/;
+const GENRE: Record<string, [string, string]> = { fr: ["Classeur vide", "Exemple rempli"], es: ["Libro vacío", "Ejemplo rellenado"], en: ["Blank workbook", "Filled-in example"] }, AUTRE: Record<string, Record<string, string>> = { outil: { fr: "L’outil, à ouvrir dans votre navigateur", es: "La herramienta, se abre en tu navegador", en: "The tool, opens in your browser" }, guide: { fr: "Par où commencer", es: "Por dónde empezar", en: "Where to start" } }, LG: Record<string, string> = { all: "Français, Español, English", fr: "Français", es: "Español", en: "English" };
 async function verifie(j: string | null) {
   if (!j) return false;
   try {
@@ -18,9 +18,9 @@ Deno.serve(async (req) => {
     const H = { "Access-Control-Allow-Origin": "*", "Cache-Control": "no-store" }, j = new URL(req.url).searchParams.get("liste") ?? ""; if (!UUID.test(j)) return Response.json({ fichiers: [] }, { status: 404, headers: H });
     const { data: c } = await sb.from("commandes_video").select("langue,numerique,numerique_fichiers").eq("jeton", j).eq("offre", "numerique").in("statut", ["livree", "terminee"]).not("paye_le", "is", null).maybeSingle();
     if (!c?.numerique_fichiers) return Response.json({ fichiers: [] }, { status: 404, headers: H });
-    const N = GENRE[c.langue] ?? GENRE.fr, F = (c.numerique_fichiers.fichiers as { nom: string; langue: string; genre: string }[]).slice().sort((a, b) => Number(b.langue === c.langue) - Number(a.langue === c.langue) || a.langue.localeCompare(b.langue) || b.genre.localeCompare(a.genre));
+    const N = GENRE[c.langue] ?? GENRE.fr, F = (c.numerique_fichiers.fichiers as { nom: string; langue: string; genre: string }[]).slice().sort((a, b) => Number(b.genre === "outil") - Number(a.genre === "outil") || Number(b.langue === c.langue) - Number(a.langue === c.langue) || a.langue.localeCompare(b.langue) || b.genre.localeCompare(a.genre));
     const S = await Promise.all(F.map((f) => sb.storage.from(BOITE).createSignedUrl(`${c.numerique}/${c.numerique_fichiers.empreinte}/${f.nom}`, 3600, { download: f.nom })));
-    return Response.json({ fichiers: F.map((f, k) => ({ nom: `${N[f.genre === "vide" ? 0 : 1]} · ${LG[f.langue]}`, url: S[k].data?.signedUrl })).filter((x) => x.url) }, { headers: H });
+    return Response.json({ fichiers: F.map((f, k) => ({ nom: `${AUTRE[f.genre]?.[c.langue] ?? AUTRE[f.genre]?.fr ?? N[f.genre === "vide" ? 0 : 1]} · ${LG[f.langue]}`, url: S[k].data?.signedUrl })).filter((x) => x.url) }, { headers: H });
   }
   if (req.method !== "POST") return new Response("Méthode refusée", { status: 405 });
   if (!(await verifie(req.headers.get("x-github-identite")))) return new Response("Refusé", { status: 401 });

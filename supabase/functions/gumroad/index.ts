@@ -34,7 +34,8 @@ async function televerser(chemin: string, nom: string): Promise<string> {
   const r = await fetch(p.parts[0].presigned_url, { method: "PUT", body: o, signal: AbortSignal.timeout(50000) }); await r.body?.cancel(); const etag = r.headers.get("etag"); if (!r.ok || !etag) throw new Error("Envoi refusé : " + nom);
   return (await gum("/files/complete", "POST", { upload_id: p.upload_id, key: p.key, parts: [{ part_number: 1, etag }] })).file_url;
 }
-const LG: O = { en: "English", es: "Español", fr: "Français" };
+const SANS = (n: string) => n.replace(/\.(xlsx|html|txt)$/, "");
+const LG: O = { all: "English · Español · Français", en: "English", es: "Español", fr: "Français" };
 async function preparer(t: O): Promise<O> {
   const f = t.fiche, F: O[] = [...t.fichiers].sort((a, b) => Object.keys(LG).indexOf(a.langue) - Object.keys(LG).indexOf(b.langue) || (a.genre === "vide" ? -1 : 1)); let p = await retrouver(f.permalien);
   if (p?.published) throw new Refus("Cette fiche est déjà en vente sur Gumroad. Retirez-la d’abord.");
@@ -42,7 +43,7 @@ async function preparer(t: O): Promise<O> {
   const complet = p ? (await gum("/products/" + encodeURIComponent(p.id))).product : null, dejaLa = !!t.installee && t.installee === t.empreinte && (complet?.files ?? []).length === F.length;
   const base: O = { name: f.nom, description: f.description, price: Math.round(Number(t.prix) * 100), price_currency_type: "eur", tags: f.mots, custom_summary: f.resume };
   if (!dejaLa) {
-    const ids = F.map(() => ["cli-upload-" + crypto.randomUUID(), crypto.randomUUID()]), files: O[] = []; for (const [i, x] of F.entries()) files.push({ id: ids[i][0], url: await televerser(t.numerique + "/" + t.empreinte + "/" + x.nom, x.nom), display_name: x.nom.replace(/\.xlsx$/, "") });
+    const ids = F.map(() => ["cli-upload-" + crypto.randomUUID(), crypto.randomUUID()]), files: O[] = []; for (const [i, x] of F.entries()) files.push({ id: ids[i][0], url: await televerser(t.numerique + "/" + t.empreinte + "/" + x.nom, x.nom), display_name: SANS(x.nom) });
     const contenu: O[] = []; F.forEach((x, i) => { if (i === 0 || F[i - 1].langue !== x.langue) contenu.push({ type: "heading", attrs: { level: 3 }, content: [{ type: "text", text: LG[x.langue] }] }); contenu.push({ type: "fileEmbed", attrs: { id: ids[i][0], uid: ids[i][1], collapsed: false } }); }); contenu.push({ type: "paragraph" });
     // Une fiche qui existe est mise à jour sur place : on n'efface jamais un produit, un client l'a peut-être acheté
     const contenus = { files, rich_content: [{ title: "Files", description: { type: "doc", content: contenu } }] };
@@ -59,7 +60,7 @@ async function preparer(t: O): Promise<O> {
 function livraison(p: O, t: O): O {
   const attendus: O[] = t.fichiers ?? [], la: O[] = p.files ?? [], page = JSON.stringify(p.rich_content ?? []), manque: string[] = [];
   for (const a of attendus) {
-    const f = la.find((x) => String(x.name ?? "").replace(/\.xlsx$/, "") === a.nom.replace(/\.xlsx$/, ""));
+    const f = la.find((x) => SANS(String(x.name ?? "")) === SANS(a.nom));
     if (!f) manque.push(a.nom + " : absent"); else if (f.size != null && a.taille && Number(f.size) !== Number(a.taille)) manque.push(a.nom + " : taille différente"); else if (!page.includes(String(f.id))) manque.push(a.nom + " : pas dans la page de l’acheteur");
   }
   if (p.price !== Math.round(Number(t.prix) * 100) || p.currency !== "eur") manque.push("prix différent de celui que vous avez choisi");
