@@ -42,18 +42,12 @@ export async function signatureValide(secret, corps, entete) {
 
 // Un message qui nomme un produit reçoit son vrai prix, lu dans la base au moment de répondre
 async function produitsCites(texte, sb, cle) {
-  const VIDES = new Set("bonjour salut hola hello makan quiero pedir cómo como pido pour vous avez avec veux voudrais commander acheter prix precio price comprar tiene tienes para esto este cela what want have about gracias merci".split(" "));
-  const mots = [...new Set((String(texte).toLowerCase().match(/[\p{L}\d]{4,}/gu) || []).filter((m) => !VIDES.has(m)))].slice(0, 6);
-  if (!mots.length) return [];
-  const lire = async (table, champs) => {
-    const q = new URLSearchParams({ select: champs, statut: "eq.publie", or: "(" + mots.map((m) => `titre.ilike.*${m}*`).join(",") + ")", limit: "60" });
-    const r = await fetch(`${sb}/rest/v1/${table}?${q}`, { headers: { apikey: cle, Authorization: "Bearer " + cle }, signal: AbortSignal.timeout(6000) });
-    return r.ok ? r.json() : [];
-  };
-  const [a, b] = await Promise.all([lire("produits", "id,titre,prix,devise").catch(() => []), lire("produits_partenaires", "id,titre,prix,devise,lien,partenaire_nom").catch(() => [])]);
-  const note = (x) => mots.filter((m) => x.titre.toLowerCase().includes(m)).length;
-  return [...a.map((x) => ({ ...x, lien: "https://makcisscapital.com/produit.html?id=" + x.id })), ...b]
-    .filter((x) => x.prix != null).sort((x, y) => note(y) - note(x)).slice(0, 5)
+  const r = await fetch(`${sb}/rest/v1/rpc/chercher_produits`, {
+    method: "POST", headers: { apikey: cle, Authorization: "Bearer " + cle, "Content-Type": "application/json" },
+    body: JSON.stringify({ p_mot: String(texte).slice(0, 300), p_langue: langueDe(texte), p_souple: true, p_max: 5 }), signal: AbortSignal.timeout(6000),
+  }).catch(() => null);
+  const l = r && r.ok ? await r.json().catch(() => []) : [];
+  return l.filter((x) => x.prix != null)
     .map((x) => `- ${x.titre} : ${x.prix} ${x.devise}${x.partenaire_nom ? " (partenaire " + x.partenaire_nom + ")" : ""}${/wa\.me/.test(x.lien || "") ? ", à commander ici sur WhatsApp" : x.lien ? ", " + x.lien : ""}`);
 }
 

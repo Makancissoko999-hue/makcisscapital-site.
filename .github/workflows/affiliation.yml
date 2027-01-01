@@ -23,4 +23,24 @@ jobs:
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
-      - run: node scripts/affiliation.mjs
+      # Le code vient du coffre privé (clé en lecture seule). Si le coffre ne répond pas, l'original d'ici prend le relais.
+      - name: Ouvrir le coffre
+        continue-on-error: true
+        uses: actions/checkout@v4
+        with:
+          repository: Makancissoko999-hue/makciss-coffre
+          ssh-key: ${{ secrets.CLE_COFFRE }}
+          path: coffre
+          persist-credentials: false
+          sparse-checkout: |
+            scripts
+      - name: Choisir le code
+        run: |
+          D=coffre
+          for f in scripts/affiliation.mjs; do
+            [ -s "coffre/$f" ] || D=.
+            [ ! -e "$f" ] || diff -q --strip-trailing-cr "$f" "coffre/$f" > /dev/null 2>&1 || D=.
+          done
+          if [ "$D" = coffre ]; then mkdir -p coffre/data; cp data/devises.json coffre/data/; echo "Code pris dans le coffre."; else echo "::warning::Coffre fermé ou pas à jour : original utilisé."; fi
+          echo "D=$D" >> "$GITHUB_ENV"
+      - run: node "$D/scripts/affiliation.mjs"

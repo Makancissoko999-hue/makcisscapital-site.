@@ -1,0 +1,11 @@
+# Fichiers de travail : jamais servis sur makcisscapital.com
+/.github
+/scripts
+/supabase
+/worker
+/tests
+/docs
+/agents
+/mobile
+/wrangler.jsonc
+/.assetsignore

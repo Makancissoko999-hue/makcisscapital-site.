@@ -23,12 +23,25 @@ const nombres = (x) => (JSON.stringify(x).match(/\d+(?:[.,]\d+)?/g) || []).map((
 const MOTS = { fr: /\b(le|la|les|des|une|vous|pour|avec|est)\b/gi, es: /\b(el|la|los|las|una|para|con|que|es|tu)\b/gi, en: /\b(the|and|you|for|with|your|is|of|to)\b/gi };
 const langueDe = (t) => Object.entries(MOTS).map(([k, r]) => [k, (t.match(r) || []).length]).sort((a, b) => b[1] - a[1])[0];
 // Ce qu'un programme peut prouver, il le prouve : l'IA n'est pas crue sur parole
+// Fautes trouvées en relisant les vrais travaux : [mots de l'annonce, mots faux, langue du travail, ce qu'il faut écrire]. On en ajoute à chaque faute trouvée.
+const PIEGES = [
+  [/papier hygi/i, /toallas? higi|compresas?/i, "es", "En espagnol, papier hygiénique se dit « papel higiénico »"],
+  [/quatre-quatre|véhicul|vehicul|voiture|camion/i, /\bboats?\b|\bships?\b|\bvessels?\b/i, "en", "Ce sont des véhicules de route, pas des bateaux"],
+  [/quatre-quatre|véhicul|vehicul|voiture|camion/i, /patrullero|lancha|barco|buque/i, "es", "Ce sont des véhicules de route, pas des bateaux"],
+  [/opakuj[íi]c[íi]/i, /opaques?/i, "fr", "En tchèque, « opakující se » veut dire « qui se répète », pas « opaque »"],
+  [/harvester|lesnick|šume|sylvicole/i, /agricole|récolte/i, "fr", "Ce sont des abatteuses pour la forêt, pas des machines pour les champs"],
+  [/bager|багер|terrassement/i, /\bbagger\b/i, "fr", "En français, dis « pelle mécanique »"],
+  [/huile diesel|gas ?oil|oleju nap/i, /huile/i, "fr", "Dis « gazole » : c'est un carburant, pas une huile"],
+  [/défenses d'accostage/i, /defen[cs]es?\b/i, "en", "En anglais, défenses d'accostage se dit « fenders »"],
+  [/réverbère|alumbrado|éclairage public/i, /bâtons?/i, "fr", "Dis « mâts », pas « bâtons »"],
+  [/^france – .*\blocation\b|^belgique – .*\blocation\b|\balquiler\b|\barrendamiento\b|\bnoleggio\b|\bvermietung\b/i, /^(?!.*(locat|louer|loué)).*$/i, "fr", "C'est une location : écris-le"]];
 export function verifier(m, e, o) {
   const T = [o.fr, o.es, o.en], la = nombres(e), faux = nombres(o).filter((n) => n.length > 1 && !la.includes(n));
   if (T.some((x) => x.trim().length < 8)) return "Travail trop court";
   if (faux.length) return "Chiffre absent des données : " + faux[0];
   if (T.some((x) => x.length >= 149) || o.pour_qui.length >= 129) return "Phrase trop longue";
   if (/\b(veut|souhaite|cherche|fournir|livrer)\b|^(il|elle)\b/i.test(o.fr) || /\b(quiere|busca|suministrar|entregar)\b/i.test(o.es) || /\b(wants?|seeks?|to (supply|provide|deliver))\b|^(he|she|it)\b/i.test(o.en)) return "Écris ce qui est acheté, sans verbe";
+  const brut = String(e.titre || e.contrat || ""), piege = PIEGES.find(([a, b, l]) => a.test(brut) && b.test(String(o[l] || ""))); if (piege) return piege[3];
   const titre = String(e.titre || e.contrat || "").toLowerCase(), garde = (o.fr.toLowerCase().match(/\p{L}{6,}/gu) || []).find((w) => /[oaąęłżźśćńőűșțčřšžěůäöõ]$|[ąęłżźśćńőűșțčřšžěůäöõ]/.test(w) && titre.includes(w)); if (garde) return "Mot étranger gardé en français : " + garde;
   if (o.fr.toLowerCase() === o.es.toLowerCase() || o.fr.toLowerCase() === o.en.toLowerCase()) return "Une langue n'est pas traduite";
   for (const k of ["fr", "es", "en"]) { const [q, n] = langueDe(o[k]); if (n >= 2 && q !== k && !(o[k].match(MOTS[k]) || []).length) return "Mauvaise langue : " + k; }
@@ -39,11 +52,25 @@ export async function faire(t) {
   for (const k of ["fr", "es", "en", "pour_qui"]) { const x = r[k].trim(); r[k] = x && x.length < 149 ? x[0].toUpperCase() + x.slice(1).replace(/[.\s]*$/, ".") : x; }
   const faute = verifier(t.metier, t.entree, r); return { sortie: r, faute };
 }
+// Trouvé le 01/01/2027 : le relecteur appelait « en trop » la traduction elle-même, ou un mot écrit dans le titre. 165 bons travaux sur 684 refusés.
+// La traduction entière est déjà jugée par es_juste et en_juste. Un mot du titre n'est pas un ajout. Un vrai ajout (« pour hôpital » absent du titre) reste refusé.
+const net = (x) => String(x || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+export function vraimentEnTrop(liste, entree, sortie) {
+  const titre = " " + net(entree.titre || entree.contrat) + " ", es = net(sortie.es), en = net(sortie.en);
+  return liste.filter((x) => { const m = net(x); return m && !/^(aucun|rien|none|ninguno)$/.test(m) && m !== es && m !== en && !titre.includes(" " + m + " "); });
+}
+// Avant de refuser un ajout, il faut une preuve. Le mot est souvent dans le titre, mais en polonais, en grec ou en roumain.
+// Le relecteur doit recopier l'endroit du titre ou de l'acheteur qui le dit ; le programme vérifie que cet extrait existe vraiment. Sans extrait, l'ajout reste refusé.
+export async function sansPreuve(trop, entree) {
+  const source = " " + net((entree.titre || entree.contrat || "") + " " + (entree.acheteur || "")) + " ";
+  const r = await penser("Tu es un traducteur exact des langues européennes." + REGLES, D({ titre: entree.titre || entree.contrat, acheteur: entree.acheteur }) + "Pour chaque mot de cette liste, cherche dans le titre ou l'acheteur les mots qui veulent dire la même chose, dans n'importe quelle langue : " + JSON.stringify(trop) + ". extrait : recopie exactement ces mots du titre ou de l'acheteur, sans les traduire ; écris « rien » si aucun mot ne le dit. traduction : ce que veut dire cet extrait en français. meme_sens : vrai seulement si l'extrait dit bien la même chose que le mot.", 300, obj({ preuves: l(obj({ mot: s(60), extrait: s(90), traduction: s(90), meme_sens: { type: "boolean" } }), trop.length, trop.length) }));
+  return trop.filter((x, i) => { const p = r.preuves[i], e = net(p && p.extrait); return !(p && p.meme_sens && e.length > 2 && source.includes(e)); });
+}
 // Le relecteur lit d'abord le titre tout seul et dit ce qu'il comprend. Ensuite seulement, il voit le travail et compare.
 export async function relire(t) {
   const lu = await penser("Tu lis des avis de marchés publics européens dans toutes les langues." + REGLES, D(t.entree) + "En français, en 15 mots au plus : quel objet ou quel travail est acheté, et pour quel lieu ou quel usage ?", 90, obj({ objet: s(140) }));
   const c = await penser("Tu es un relecteur sévère et juste." + REGLES, D(t.entree) + "Ta propre lecture : " + lu.objet + "\n\n<travail>\n" + JSON.stringify({ fr: t.sortie.fr, es: t.sortie.es, en: t.sortie.en }, null, 1) + "\n</travail>\n\nTravaille dans cet ordre. objets_titre : chaque objet ou travail acheté d'après le titre, un par un. objets_travail : chaque objet ou travail nommé dans le travail, un par un. en_trop : les objets de objets_travail qui n'ont aucun équivalent dans objets_titre (liste vide s'il n'y en a pas ; un lieu ou un usage comme « une commune » ou « un hôpital » ne compte pas). es_juste : l'espagnol dit la même chose que le français, avec de vrais mots espagnols. en_juste : pareil pour l'anglais. francais_juste : chaque mot de fr est un vrai mot français. meme_objet : fr désigne l'objet principal du titre. raison : la plus grosse faute en une phrase, ou « rien ».", 330, obj({ objets_titre: l(s(60), 1, 6), objets_travail: l(s(60), 1, 6), en_trop: l(s(60), 0, 4), es_juste: { type: "boolean" }, en_juste: { type: "boolean" }, francais_juste: { type: "boolean" }, meme_objet: { type: "boolean" }, raison: s(150) }));
-  const trop = c.en_trop.filter((x) => !/^(aucun|rien|-)?\.?$/i.test(x.trim()));
+  const reste = c.meme_objet && c.es_juste && c.en_juste && c.francais_juste ? vraimentEnTrop(c.en_trop, t.entree, t.sortie) : c.en_trop.slice(0, 0), trop = reste.length ? await sansPreuve(reste, t.entree) : reste;
   return { bon: c.meme_objet && c.es_juste && c.en_juste && c.francais_juste && !trop.length, raison: trop.length ? "En trop : " + trop.join(", ") : c.raison, lu: lu.objet };
 }
 if (MODE === "semer") { console.log("Nouveaux travaux :", await base({ action: "semer" })); process.exit(0); }

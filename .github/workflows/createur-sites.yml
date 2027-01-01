@@ -32,7 +32,7 @@ jobs:
           git add -A sites data/sites.json; git diff --cached --quiet && exit 0
           git config user.name "Agents MAKCISS"; git config user.email "agents@makcisscapital.com"
           git commit -qm "Agent Créateur de sites : site accepté par le fondateur, mis en ligne"
-          for i in 1 2 3; do git pull --rebase -q && git push && exit 0; sleep 5; done; exit 1
+          bash scripts/enregistrer.sh
   creer:
     if: github.event_name != 'schedule' || github.event.schedule == '47 3 * * *'
     runs-on: ubuntu-24.04

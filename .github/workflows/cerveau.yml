@@ -34,6 +34,29 @@ jobs:
           [ "$r" = "true" ] && echo "oui=1" >> "$GITHUB_OUTPUT" || true
       - uses: actions/checkout@v4
         if: steps.marche.outputs.oui == '1'
+      # Le code vient du coffre privé (clé en lecture seule). Si le coffre ne répond pas, l'original d'ici prend le relais.
+      - name: Ouvrir le coffre
+        if: steps.marche.outputs.oui == '1'
+        continue-on-error: true
+        uses: actions/checkout@v4
+        with:
+          repository: Makancissoko999-hue/makciss-coffre
+          ssh-key: ${{ secrets.CLE_COFFRE }}
+          path: coffre
+          persist-credentials: false
+          sparse-checkout: |
+            scripts
+            worker
+      - name: Choisir le code
+        if: steps.marche.outputs.oui == '1'
+        run: |
+          D=coffre
+          for f in scripts/cerveau.mjs worker/juger.js; do
+            [ -s "coffre/$f" ] || D=.
+            [ ! -e "$f" ] || diff -q --strip-trailing-cr "$f" "coffre/$f" > /dev/null 2>&1 || D=.
+          done
+          if [ "$D" = coffre ]; then echo "Code pris dans le coffre."; else echo "::warning::Coffre fermé ou pas à jour : original utilisé."; fi
+          echo "D=$D" >> "$GITHUB_ENV"
       - uses: actions/cache@v4
         if: steps.marche.outputs.oui == '1'
         id: ia
@@ -61,4 +84,4 @@ jobs:
           "$S" -m ia/m.gguf --mmproj ia/v.gguf -c 8192 -np 1 --image-max-tokens 400 -t $(nproc) --host 127.0.0.1 --port 8080 > /tmp/ia.log 2>&1 &
           for i in $(seq 1 90); do curl -fs http://127.0.0.1:8080/health > /dev/null && break; sleep 2; done
           sleep $(( (JUGE - 1) * 6 ))
-          node scripts/cerveau.mjs || { tail -30 /tmp/ia.log; exit 1; }
+          (cd "$D" && node scripts/cerveau.mjs) || { tail -30 /tmp/ia.log; exit 1; }

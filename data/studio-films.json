@@ -1,0 +1,97 @@
+{
+ "faits": [
+  {
+   "histoire": "conseil",
+   "metier": "plombier",
+   "style": "revue",
+   "photos": [
+    "plombier-02",
+    "plombier-05",
+    "plombier-09",
+    "plombier-01",
+    "plombier-06"
+   ],
+   "v": 0,
+   "musique": "Bossa Antigua",
+   "le": "2026-12-31T01:27:12Z"
+  },
+  {
+   "histoire": "site",
+   "metier": "jardin",
+   "style": "aplat",
+   "photos": [
+    "jardin-09",
+    "jardin-04"
+   ],
+   "v": 0,
+   "musique": "Carefree",
+   "le": "2026-12-31T10:36:50Z"
+  },
+  {
+   "histoire": "affiche",
+   "metier": "immobilier",
+   "style": "etiquette",
+   "photos": [
+    "immobilier-05",
+    "immobilier-04"
+   ],
+   "v": 0,
+   "musique": "Funkorama",
+   "le": "2026-12-31T10:41:00Z"
+  },
+  {
+   "histoire": "conseil",
+   "metier": "bijoux",
+   "style": "affiche",
+   "photos": [
+    "bijoux-03",
+    "bijoux-05",
+    "bijoux-06",
+    "bijoux-10",
+    "bijoux-04"
+   ],
+   "v": 0,
+   "musique": "Wallpaper",
+   "le": "2026-12-31T18:30:59Z"
+  },
+  {
+   "histoire": "site",
+   "metier": "animaux",
+   "style": "plein",
+   "photos": [
+    "animaux-10",
+    "animaux-07"
+   ],
+   "v": 0,
+   "musique": "Life of Riley",
+   "le": "2026-12-31T18:35:22Z"
+  },
+  {
+   "histoire": "affiche",
+   "metier": "renovation",
+   "style": "revue",
+   "photos": [
+    "renovation-10",
+    "renovation-05"
+   ],
+   "v": 0,
+   "musique": "Bossa Antigua",
+   "le": "2026-12-31T20:44:13Z"
+  },
+  {
+   "histoire": "conseil",
+   "metier": "sport",
+   "style": "aplat",
+   "photos": [
+    "sport-10",
+    "sport-03",
+    "sport-05",
+    "sport-04",
+    "sport-07"
+   ],
+   "v": 0,
+   "musique": "Funkorama",
+   "le": "2026-12-31T20:46:33Z"
+  }
+ ]
+}

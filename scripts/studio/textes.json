@@ -1,0 +1,1267 @@
+{
+ "_": "Écrit et relu par un humain-guide : accroches par métier (fr, es, en). Une accroche pose une vraie question du client. Aucun chiffre inventé, aucune promesse de ventes.",
+ "accroches": {
+  "coiffure": [
+   [
+    "Elle veut couper ses cheveux. Il est 22 h.",
+    "Quiere cortarse el pelo. Son las 22 h.",
+    "She wants a haircut. It’s 10 pm."
+   ],
+   [
+    "Elle hésite entre deux salons.",
+    "Duda entre dos peluquerías.",
+    "She can’t choose between two salons."
+   ]
+  ],
+  "barbier": [
+   [
+    "Il veut une coupe ce soir.",
+    "Quiere un corte para hoy.",
+    "He wants a cut tonight."
+   ],
+   [
+    "Tu coupes. Le téléphone sonne.",
+    "Estás cortando. Suena el teléfono.",
+    "You’re cutting. The phone rings."
+   ]
+  ],
+  "beaute": [
+   [
+    "« C’est combien, le soin visage ? »",
+    "«¿Cuánto cuesta la limpieza facial?»",
+    "“How much is a facial?”"
+   ],
+   [
+    "Vingt messages pour un seul rendez-vous.",
+    "Veinte mensajes para una sola cita.",
+    "Twenty messages for one booking."
+   ]
+  ],
+  "restaurant": [
+   [
+    "Où dîner ce soir ?",
+    "¿Dónde cenamos hoy?",
+    "Where to eat tonight?"
+   ],
+   [
+    "Ils lisent la carte avant de venir.",
+    "Miran la carta antes de venir.",
+    "They read the menu before they come."
+   ]
+  ],
+  "pizzeria": [
+   [
+    "Vendredi, 21 h. Il a faim.",
+    "Viernes, 21 h. Tiene hambre.",
+    "Friday, 9 pm. He’s hungry."
+   ],
+   [
+    "Quelle pizza ? Quel prix ?",
+    "¿Qué pizza? ¿Qué precio?",
+    "Which pizza? What price?"
+   ]
+  ],
+  "burger": [
+   [
+    "Un burger se choisit avec les yeux.",
+    "Una hamburguesa se elige con los ojos.",
+    "You choose a burger with your eyes."
+   ],
+   [
+    "Il a faim maintenant.",
+    "Tiene hambre ahora.",
+    "He’s hungry right now."
+   ]
+  ],
+  "cafe": [
+   [
+    "Un café ouvert, près d’ici ?",
+    "¿Un café abierto, cerca?",
+    "A coffee shop open nearby?"
+   ],
+   [
+    "Il pleut. Ils cherchent un café.",
+    "Llueve. Buscan una cafetería.",
+    "It’s raining. They want a coffee."
+   ]
+  ],
+  "boulangerie": [
+   [
+    "Tout juste sorti du four. Qui le sait ?",
+    "Recién salido del horno. ¿Quién lo sabe?",
+    "Fresh from the oven. Who knows?"
+   ],
+   [
+    "Ton pain sent bon. Ça ne se voit pas en ligne.",
+    "Tu pan huele bien. En internet no se nota.",
+    "Your bread smells great. Online, nobody knows."
+   ]
+  ],
+  "epicerie": [
+   [
+    "« Vous avez des mangues ? »",
+    "«¿Tenéis mangos?»",
+    "“Do you have mangoes?”"
+   ],
+   [
+    "C’est ouvert, le dimanche ?",
+    "¿Abre los domingos?",
+    "Open on Sundays?"
+   ]
+  ],
+  "vetements": [
+   [
+    "Ta vitrine s’arrête au bout de la rue.",
+    "Tu escaparate acaba en la esquina.",
+    "Your window ends at the corner."
+   ],
+   [
+    "Elle cherche une tenue pour samedi.",
+    "Busca algo que ponerse el sábado.",
+    "She needs an outfit for Saturday."
+   ]
+  ],
+  "chaussures": [
+   [
+    "« Vous l’avez en 42 ? »",
+    "«¿Lo tenéis en el 42?»",
+    "“Do you have it in a 42?”"
+   ],
+   [
+    "Il veut voir avant de venir.",
+    "Quiere ver antes de venir.",
+    "He wants to look before he comes."
+   ]
+  ],
+  "bijoux": [
+   [
+    "Il cherche un cadeau. Ce soir.",
+    "Busca un regalo. Esta noche.",
+    "He needs a gift. Tonight."
+   ],
+   [
+    "Un bijou se choisit tranquillement.",
+    "Una joya se elige con calma.",
+    "Jewellery takes a quiet moment."
+   ]
+  ],
+  "fleurs": [
+   [
+    "C’est son anniversaire demain.",
+    "Mañana es su cumpleaños.",
+    "It’s her birthday tomorrow."
+   ],
+   [
+    "Quel bouquet, et à quel prix ?",
+    "¿Qué ramo, y a qué precio?",
+    "Which bouquet, and how much?"
+   ]
+  ],
+  "garage": [
+   [
+    "Un bruit bizarre dans le moteur.",
+    "Un ruido raro en el motor.",
+    "A strange noise in the engine."
+   ],
+   [
+    "Combien pour les freins ?",
+    "¿Cuánto cuestan los frenos?",
+    "How much for the brakes?"
+   ]
+  ],
+  "telephones": [
+   [
+    "L’écran vient de casser.",
+    "Se acaba de romper la pantalla.",
+    "The screen just cracked."
+   ],
+   [
+    "« C’est combien pour l’écran ? »",
+    "«¿Cuánto por la pantalla?»",
+    "“How much for the screen?”"
+   ]
+  ],
+  "renovation": [
+   [
+    "Ils veulent refaire la cuisine.",
+    "Quieren reformar la cocina.",
+    "They want a new kitchen."
+   ],
+   [
+    "Tes chantiers parlent pour toi.",
+    "Tus obras hablan por ti.",
+    "Your work speaks for you."
+   ]
+  ],
+  "plombier": [
+   [
+    "Il y a de l’eau partout.",
+    "Hay agua por todas partes.",
+    "There’s water everywhere."
+   ],
+   [
+    "Une fuite n’attend pas lundi.",
+    "Una fuga no espera al lunes.",
+    "A leak won’t wait for Monday."
+   ]
+  ],
+  "menuiserie": [
+   [
+    "Un meuble, juste à la bonne taille.",
+    "Un mueble, justo a medida.",
+    "Furniture that fits just right."
+   ],
+   [
+    "Ton travail mérite d’être vu.",
+    "Tu trabajo merece verse.",
+    "Your work deserves to be seen."
+   ]
+  ],
+  "menage": [
+   [
+    "Qui va nettoyer le bureau ?",
+    "¿Quién limpia la oficina?",
+    "Who’s cleaning the office?"
+   ],
+   [
+    "« Vous passez quel jour ? »",
+    "«¿Qué día podéis venir?»",
+    "“What day can you come?”"
+   ]
+  ],
+  "sport": [
+   [
+    "Cette fois, il s’inscrit.",
+    "Esta vez, se apunta.",
+    "This time, he’s joining."
+   ],
+   [
+    "Quels cours ? À quelle heure ?",
+    "¿Qué clases? ¿A qué hora?",
+    "Which classes? What time?"
+   ]
+  ],
+  "immobilier": [
+   [
+    "Ils cherchent leur première maison.",
+    "Buscan su primera casa.",
+    "They’re looking for a first home."
+   ],
+   [
+    "On visite d’abord sur le téléphone.",
+    "Primero se visita en el móvil.",
+    "The first viewing is on the phone."
+   ]
+  ],
+  "jardin": [
+   [
+    "Le jardin a trop poussé.",
+    "El jardín ha crecido demasiado.",
+    "The garden got out of hand."
+   ],
+   [
+    "Avant, après : montre-le.",
+    "Antes, después: enséñalo.",
+    "Before, after: show it."
+   ]
+  ],
+  "animaux": [
+   [
+    "Il a besoin d’un bain.",
+    "Necesita un baño.",
+    "He needs a bath."
+   ],
+   [
+    "Le toilettage, c’est pour quand ?",
+    "¿Cuándo es la peluquería?",
+    "When can he be groomed?"
+   ]
+  ],
+  "deco": [
+   [
+    "Ils refont leur salon.",
+    "Están renovando el salón.",
+    "They’re redoing the living room."
+   ],
+   [
+    "On imagine avant d’acheter.",
+    "Primero se imagina, luego se compra.",
+    "People picture it before they buy."
+   ]
+  ]
+ },
+ "site": {
+  "suite": [
+   [
+    "Et sur son téléphone, que voit-on de toi ?",
+    "Y en su móvil, ¿qué ve de ti?",
+    "And on the phone, what do they see of you?"
+   ],
+   [
+    "Le premier regard se fait sur le téléphone.",
+    "La primera mirada es en el móvil.",
+    "The first look happens on a phone."
+   ]
+  ],
+  "voir": [
+   [
+    "Tout ce qu’on te demande, au même endroit.",
+    "Todo lo que te preguntan, en un solo sitio.",
+    "Everything they ask you, in one place."
+   ],
+   [
+    "Il trouve la réponse. Tu continues à travailler.",
+    "Encuentra la respuesta. Tú sigues trabajando.",
+    "They find the answer. You keep working."
+   ],
+   [
+    "Prix, horaires, adresse : tout est là.",
+    "Precios, horario, dirección: todo está ahí.",
+    "Prices, hours, address: it’s all there."
+   ],
+   [
+    "Moins de questions. Plus de réponses.",
+    "Menos preguntas. Más respuestas.",
+    "Fewer questions. More answers."
+   ]
+  ],
+  "liste": [
+   [
+    "Tes prix",
+    "Tus precios",
+    "Your prices"
+   ],
+   [
+    "Tes horaires",
+    "Tu horario",
+    "Your hours"
+   ],
+   [
+    "Ton adresse",
+    "Tu dirección",
+    "Your address"
+   ],
+   [
+    "Appeler, WhatsApp",
+    "Llamar, WhatsApp",
+    "Call, WhatsApp"
+   ]
+  ],
+  "reserver": [
+   [
+    "On réserve, même quand tu es fermé.",
+    "Reservan, aunque estés cerrado.",
+    "They book, even when you’re closed."
+   ],
+   [
+    "Choisir l’heure, sans t’appeler.",
+    "Eligen la hora sin llamarte.",
+    "They pick a time without calling."
+   ],
+   [
+    "Trois gestes, et c’est réservé.",
+    "Tres toques y queda reservado.",
+    "Three taps, and it’s booked."
+   ],
+   [
+    "Le client choisit son heure tout seul.",
+    "El cliente elige su hora solo.",
+    "Customers pick their own time."
+   ]
+  ],
+  "prix": [
+   [
+    "Trois versions. Un seul paiement.",
+    "Tres versiones. Un solo pago.",
+    "Three versions. One payment."
+   ],
+   [
+    "Commence petit, ou vois grand.",
+    "Empieza pequeño, o piensa en grande.",
+    "Start small, or think big."
+   ],
+   [
+    "Le prix est écrit. Rien de caché.",
+    "El precio está escrito. Nada oculto.",
+    "The price is written. Nothing hidden."
+   ],
+   [
+    "Choisis selon ton commerce.",
+    "Elige según tu negocio.",
+    "Choose what fits your business."
+   ]
+  ],
+  "niveaux": [
+   [
+    "Prix, horaires, plan, appel",
+    "Precios, horario, mapa, llamada",
+    "Prices, hours, map, call"
+   ],
+   [
+    "Et aussi : réservations, 3 langues",
+    "Además: reservas, 3 idiomas",
+    "Plus: bookings, 3 languages"
+   ],
+   [
+    "Et aussi : galerie, cartes cadeaux",
+    "Además: galería, tarjetas regalo",
+    "Plus: gallery, gift cards"
+   ]
+  ],
+  "fin": [
+   [
+    "Essaie 7 jours. Ensuite, tu décides.",
+    "Pruébala 7 días. Luego decides.",
+    "Try it for 7 days. Then decide."
+   ],
+   [
+    "Vois-le avec ton nom, avant de payer.",
+    "Mírala con tu nombre, antes de pagar.",
+    "See it with your name, before you pay."
+   ],
+   [
+    "Fais l’essai avec tes propres photos.",
+    "Haz la prueba con tus propias fotos.",
+    "Try it with your own photos."
+   ]
+  ],
+  "finSous": [
+   [
+    "Mets ton nom, tes photos et tes prix. Si ça ne te plaît pas, tu ne paies rien.",
+    "Pon tu nombre, tus fotos y tus precios. Si no te convence, no pagas nada.",
+    "Add your name, photos and prices. If you don’t like it, you pay nothing."
+   ]
+  ],
+  "note": [
+   [
+    "12 mois en ligne compris",
+    "12 meses en línea incluidos",
+    "12 months online included"
+   ]
+  ]
+ },
+ "affiche": {
+  "accroche": [
+   [
+    "Un même métier. Trois façons de le montrer.",
+    "Un mismo oficio. Tres formas de enseñarlo.",
+    "One trade. Three ways to show it."
+   ],
+   [
+    "Ton affiche doit se lire en trois secondes.",
+    "Tu cartel debe leerse en tres segundos.",
+    "Your poster should read in three seconds."
+   ],
+   [
+    "Une vitrine vide ne dit rien.",
+    "Un escaparate vacío no dice nada.",
+    "An empty window says nothing."
+   ],
+   [
+    "Quoi ? Combien ? Où ?",
+    "¿Qué? ¿Cuánto? ¿Dónde?",
+    "What? How much? Where?"
+   ],
+   [
+    "Ta photo mérite une vraie mise en page.",
+    "Tu foto merece un buen diseño.",
+    "Your photo deserves a real layout."
+   ],
+   [
+    "On s’arrête devant une image claire.",
+    "La gente se para ante una imagen clara.",
+    "People stop for a clear image."
+   ]
+  ],
+  "etapes": [
+   [
+    "Choisis ton affiche",
+    "Elige tu cartel",
+    "Pick your poster"
+   ],
+   [
+    "Mets ton nom, ton prix, ta photo",
+    "Pon tu nombre, tu precio, tu foto",
+    "Add your name, price and photo"
+   ],
+   [
+    "Tu la vois avant de payer",
+    "Lo ves antes de pagar",
+    "You see it before you pay"
+   ]
+  ],
+  "etapesTitre": [
+   [
+    "Prête en trois gestes.",
+    "Listo en tres pasos.",
+    "Ready in three steps."
+   ],
+   [
+    "Tu la fais sans graphiste.",
+    "Lo haces sin diseñador.",
+    "Made without a designer."
+   ],
+   [
+    "Trois gestes, pas plus.",
+    "Tres pasos, no más.",
+    "Three steps, no more."
+   ]
+  ],
+  "galerie": [
+   [
+    "Choisis celle qui te ressemble.",
+    "Elige el que va contigo.",
+    "Pick the one that suits you."
+   ],
+   [
+    "Trois styles, trois ambiances.",
+    "Tres estilos, tres ambientes.",
+    "Three styles, three moods."
+   ],
+   [
+    "Laquelle irait chez toi ?",
+    "¿Cuál iría en tu negocio?",
+    "Which one would suit you?"
+   ]
+  ],
+  "fin": [
+   [
+    "Regarde-la avec ton nom.",
+    "Míralo con tu nombre.",
+    "See it with your name on it."
+   ],
+   [
+    "Essaie avec ta photo.",
+    "Prueba con tu foto.",
+    "Try it with your photo."
+   ],
+   [
+    "Fais la tienne maintenant.",
+    "Haz el tuyo ahora.",
+    "Make yours now."
+   ]
+  ],
+  "finSous": [
+   [
+    "L’essai est gratuit. Si elle ne te plaît pas, n’achète rien.",
+    "Probar es gratis. Si no te gusta, no compres nada.",
+    "Trying is free. If you don’t like it, don’t buy it."
+   ]
+  ],
+  "des": [
+   [
+    "dès",
+    "desde",
+    "from"
+   ]
+  ]
+ },
+ "conseil": {
+  "groupes": {
+   "manger": [
+    "restaurant",
+    "pizzeria",
+    "burger",
+    "cafe",
+    "boulangerie",
+    "epicerie"
+   ],
+   "soin": [
+    "coiffure",
+    "barbier",
+    "beaute",
+    "sport",
+    "animaux"
+   ],
+   "vendre": [
+    "vetements",
+    "chaussures",
+    "bijoux",
+    "fleurs",
+    "deco",
+    "telephones"
+   ],
+   "chantier": [
+    "garage",
+    "renovation",
+    "plombier",
+    "menuiserie",
+    "menage",
+    "jardin",
+    "immobilier"
+   ]
+  },
+  "titre": {
+   "manger": [
+    "Trois détails qui font fuir un client affamé.",
+    "Tres detalles que espantan a un cliente con hambre.",
+    "Three details that lose a hungry customer."
+   ],
+   "soin": [
+    "Trois raisons d’un rendez-vous perdu.",
+    "Tres motivos de una cita perdida.",
+    "Three reasons a booking gets lost."
+   ],
+   "vendre": [
+    "Trois erreurs dans une photo de produit.",
+    "Tres errores en una foto de producto.",
+    "Three mistakes in a product photo."
+   ],
+   "chantier": [
+    "Trois questions avant de t’appeler.",
+    "Tres preguntas antes de llamarte.",
+    "Three questions before they call you."
+   ],
+   "manger2": [
+    "Une carte plus facile à choisir.",
+    "Una carta más fácil de elegir.",
+    "A menu that’s easier to choose from."
+   ],
+   "manger3": [
+    "Trois idées pour une heure creuse.",
+    "Tres ideas para una hora floja.",
+    "Three ideas for a quiet hour."
+   ],
+   "soin2": [
+    "Moins de rendez-vous oubliés.",
+    "Menos citas olvidadas.",
+    "Fewer forgotten bookings."
+   ],
+   "soin3": [
+    "Trois photos qui rassurent.",
+    "Tres fotos que dan confianza.",
+    "Three photos that reassure."
+   ],
+   "vendre2": [
+    "Une fiche produit qui répond.",
+    "Una ficha de producto que responde.",
+    "A product page that answers."
+   ],
+   "vendre3": [
+    "Une vitrine qui change.",
+    "Un escaparate que cambia.",
+    "A window that changes."
+   ],
+   "chantier2": [
+    "Un devis que l’on comprend.",
+    "Un presupuesto que se entiende.",
+    "A quote people understand."
+   ],
+   "chantier3": [
+    "Avant de commencer un travail.",
+    "Antes de empezar un trabajo.",
+    "Before you start a job."
+   ]
+  },
+  "points": {
+   "manger": [
+    [
+     [
+      "La carte en photo floue",
+      "La carta en una foto borrosa",
+      "The menu as a blurry photo"
+     ],
+     [
+      "Écris les plats et les prix en texte. On doit les lire sans agrandir.",
+      "Escribe los platos y los precios en texto. Deben leerse sin ampliar.",
+      "Write dishes and prices as text. They should read without zooming."
+     ]
+    ],
+    [
+     [
+      "Les horaires d’avant",
+      "El horario antiguo",
+      "Last season’s hours"
+     ],
+     [
+      "Vérifie-les avant chaque jour férié. Un trajet pour rien, ça ne s’oublie pas.",
+      "Revísalo antes de cada festivo. Un viaje en balde no se olvida.",
+      "Check them before every holiday. Nobody forgets a wasted trip."
+     ]
+    ],
+    [
+     [
+      "Une photo sombre",
+      "Una foto oscura",
+      "A dark photo"
+     ],
+     [
+      "Pose l’assiette près d’une fenêtre, sans flash. C’est gratuit, et ça change tout.",
+      "Pon el plato cerca de una ventana, sin flash. Es gratis y lo cambia todo.",
+      "Put the plate by a window, no flash. It’s free and it changes everything."
+     ]
+    ]
+   ],
+   "soin": [
+    [
+     [
+      "Le prix est caché",
+      "El precio está escondido",
+      "The price is hidden"
+     ],
+     [
+      "Affiche au moins un « dès ». Beaucoup de gens n’osent pas demander.",
+      "Pon al menos un «desde». Mucha gente no se atreve a preguntar.",
+      "Show at least a “from” price. Many people don’t dare to ask."
+     ]
+    ],
+    [
+     [
+      "Personne ne répond",
+      "Nadie contesta",
+      "Nobody answers"
+     ],
+     [
+      "Tu travailles, c’est normal. Laisse-les choisir une heure en ligne.",
+      "Estás trabajando, es normal. Deja que elijan hora en línea.",
+      "You’re working, that’s normal. Let them pick a time online."
+     ]
+    ],
+    [
+     [
+      "La durée n’est pas dite",
+      "No dice cuánto dura",
+      "No duration given"
+     ],
+     [
+      "Écris 30 min ou 1 h 30. Ton client peut organiser sa journée.",
+      "Escribe 30 min o 1 h 30. Tu cliente puede organizarse el día.",
+      "Write 30 min or 1 h 30. Your customer can plan the day."
+     ]
+    ]
+   ],
+   "vendre": [
+    [
+     [
+      "Trop d’objets autour",
+      "Demasiadas cosas alrededor",
+      "Too much around it"
+     ],
+     [
+      "Un seul produit, un fond simple. L’œil sait tout de suite où regarder.",
+      "Un solo producto, un fondo sencillo. El ojo sabe dónde mirar.",
+      "One product, a plain background. The eye knows where to look."
+     ]
+    ],
+    [
+     [
+      "Aucune idée de la taille",
+      "No se sabe el tamaño",
+      "No sense of size"
+     ],
+     [
+      "Montre-le porté, ou dans une main. Et écris les mesures.",
+      "Enséñalo puesto, o en una mano. Y escribe las medidas.",
+      "Show it worn, or in a hand. And write the measurements."
+     ]
+    ],
+    [
+     [
+      "Le prix manque",
+      "Falta el precio",
+      "No price"
+     ],
+     [
+      "« Prix en privé » fait partir les gens. Écris-le sur la photo ou dessous.",
+      "«Precio por privado» hace que se vayan. Escríbelo en la foto o debajo.",
+      "“DM for price” sends people away. Write it on the photo or below."
+     ]
+    ]
+   ],
+   "chantier": [
+    [
+     [
+      "« Il fait ce travail ? »",
+      "«¿Hace este trabajo?»",
+      "“Does he do this job?”"
+     ],
+     [
+      "Liste tes travaux avec des mots simples. Pas de termes techniques.",
+      "Haz una lista de tus trabajos con palabras sencillas, sin tecnicismos.",
+      "List your jobs in plain words. No technical terms."
+     ]
+    ],
+    [
+     [
+      "« C’est à peu près combien ? »",
+      "«¿Cuánto cuesta, más o menos?»",
+      "“Roughly how much?”"
+     ],
+     [
+      "Donne un prix de départ et ce qu’il comprend. Le reste se voit sur place.",
+      "Da un precio de partida y lo que incluye. El resto se ve en el sitio.",
+      "Give a starting price and what it covers. The rest is seen on site."
+     ]
+    ],
+    [
+     [
+      "« Il travaille bien ? »",
+      "«¿Trabaja bien?»",
+      "“Is he any good?”"
+     ],
+     [
+      "Prends une photo avant et une après, du même endroit. C’est ta meilleure preuve.",
+      "Haz una foto antes y otra después, desde el mismo sitio. Es tu mejor prueba.",
+      "Take one photo before and one after, from the same spot. That’s your best proof."
+     ]
+    ]
+   ],
+   "manger2": [
+    [
+     [
+      "Trop de plats",
+      "Demasiados platos",
+      "Too many dishes"
+     ],
+     [
+      "Garde ceux que tu fais le mieux. Un choix court se lit plus vite.",
+      "Deja los que mejor te salen. Una carta corta se lee antes.",
+      "Keep the ones you do best. A short menu reads faster."
+     ]
+    ],
+    [
+     [
+      "Un nom sans explication",
+      "Un nombre sin explicación",
+      "A name with no explanation"
+     ],
+     [
+      "Ajoute trois ingrédients sous chaque plat. Le client sait ce qu’il mange.",
+      "Añade tres ingredientes bajo cada plato. El cliente sabe qué come.",
+      "Add three ingredients under each dish. People know what they’re eating."
+     ]
+    ],
+    [
+     [
+      "Les allergènes oubliés",
+      "Los alérgenos olvidados",
+      "Allergens left out"
+     ],
+     [
+      "Écris-les sur la carte. En Europe, cette information est obligatoire.",
+      "Escríbelos en la carta. En Europa, esta información es obligatoria.",
+      "Write them on the menu. In Europe, this information is required."
+     ]
+    ]
+   ],
+   "manger3": [
+    [
+     [
+      "Un plat du moment",
+      "Un plato del momento",
+      "A dish of the moment"
+     ],
+     [
+      "Un seul plat, une seule photo, une heure précise. C’est simple à annoncer.",
+      "Un solo plato, una sola foto, una hora concreta. Es fácil de anunciar.",
+      "One dish, one photo, one set time. It’s easy to announce."
+     ]
+    ],
+    [
+     [
+      "À emporter",
+      "Para llevar",
+      "Takeaway"
+     ],
+     [
+      "Dis en combien de temps c’est prêt. C’est souvent la première question.",
+      "Di en cuánto tiempo está listo. Suele ser la primera pregunta.",
+      "Say how soon it’s ready. It’s often the first question."
+     ]
+    ],
+    [
+     [
+      "Une vitrine allumée",
+      "Un escaparate encendido",
+      "A lit window"
+     ],
+     [
+      "Nettoie la vitre et éclaire un seul produit. On le voit depuis la rue.",
+      "Limpia el cristal e ilumina un solo producto. Se ve desde la calle.",
+      "Clean the glass and light one product. It shows from the street."
+     ]
+    ]
+   ],
+   "soin2": [
+    [
+     [
+      "Un rappel la veille",
+      "Un recordatorio la víspera",
+      "A reminder the day before"
+     ],
+     [
+      "Un court message suffit : le jour, l’heure et l’adresse.",
+      "Basta un mensaje corto: día, hora y dirección.",
+      "A short message is enough: day, time and address."
+     ]
+    ],
+    [
+     [
+      "Annuler sans gêne",
+      "Anular sin apuro",
+      "Easy to cancel"
+     ],
+     [
+      "Dis comment prévenir. Une place libérée peut encore servir.",
+      "Di cómo avisar. Un hueco libre todavía se puede aprovechar.",
+      "Say how to let you know. A freed slot can still be used."
+     ]
+    ],
+    [
+     [
+      "Le prochain rendez-vous",
+      "La próxima cita",
+      "The next booking"
+     ],
+     [
+      "Propose-le avant qu’il parte. C’est plus simple pour vous deux.",
+      "Propónla antes de que se vaya. Es más fácil para los dos.",
+      "Offer it before they leave. It’s easier for both of you."
+     ]
+    ]
+   ],
+   "soin3": [
+    [
+     [
+      "Le lieu",
+      "El lugar",
+      "The place"
+     ],
+     [
+      "Une photo de l’entrée, de jour. On sait où l’on va.",
+      "Una foto de la entrada, de día. Se sabe adónde se va.",
+      "One photo of the entrance, in daylight. They know where they’re going."
+     ]
+    ],
+    [
+     [
+      "Tes mains au travail",
+      "Tus manos trabajando",
+      "Your hands at work"
+     ],
+     [
+      "Un geste vaut mieux qu’un long texte. Demande l’accord du client.",
+      "Un gesto dice más que un texto largo. Pide permiso al cliente.",
+      "A gesture says more than a long text. Ask the customer’s permission."
+     ]
+    ],
+    [
+     [
+      "Le résultat",
+      "El resultado",
+      "The result"
+     ],
+     [
+      "Même lumière, même distance, sans filtre. C’est plus honnête.",
+      "Misma luz, misma distancia, sin filtro. Es más honesto.",
+      "Same light, same distance, no filter. It’s more honest."
+     ]
+    ]
+   ],
+   "vendre2": [
+    [
+     [
+      "La matière",
+      "El material",
+      "The material"
+     ],
+     [
+      "Coton, cuir, verre : dis-le en premier. On ne peut pas toucher l’écran.",
+      "Algodón, cuero, vidrio: dilo lo primero. La pantalla no se puede tocar.",
+      "Cotton, leather, glass: say it first. Nobody can touch a screen."
+     ]
+    ],
+    [
+     [
+      "Le délai",
+      "El plazo",
+      "The delivery time"
+     ],
+     [
+      "Écris un délai que tu peux tenir. Mieux vaut annoncer un jour de plus.",
+      "Escribe un plazo que puedas cumplir. Mejor anunciar un día más.",
+      "Write a time you can keep. Better to announce one extra day."
+     ]
+    ],
+    [
+     [
+      "Le retour",
+      "La devolución",
+      "Returns"
+     ],
+     [
+      "Explique-le en deux phrases simples. Cela rassure avant d’acheter.",
+      "Explícala en dos frases sencillas. Da confianza antes de comprar.",
+      "Explain it in two plain sentences. It reassures before buying."
+     ]
+    ]
+   ],
+   "vendre3": [
+    [
+     [
+      "Un seul thème",
+      "Un solo tema",
+      "One theme"
+     ],
+     [
+      "Une couleur ou une occasion. Trop d’objets, et on ne voit rien.",
+      "Un color o una ocasión. Con demasiadas cosas no se ve nada.",
+      "One colour or one occasion. Too many items, and nothing stands out."
+     ]
+    ],
+    [
+     [
+      "Le prix visible",
+      "El precio a la vista",
+      "Prices in sight"
+     ],
+     [
+      "Une étiquette lisible depuis le trottoir évite une hésitation.",
+      "Una etiqueta legible desde la acera evita una duda.",
+      "A tag you can read from the pavement removes a doubt."
+     ]
+    ],
+    [
+     [
+      "Une date",
+      "Una fecha",
+      "A date"
+     ],
+     [
+      "Note le jour du changement. Une vitrine de Noël en février vieillit mal.",
+      "Apunta el día del cambio. Un escaparate de Navidad en febrero envejece mal.",
+      "Write down when to change it. A Christmas window in February ages badly."
+     ]
+    ]
+   ],
+   "chantier2": [
+    [
+     [
+      "Ce qui est compris",
+      "Lo que incluye",
+      "What’s included"
+     ],
+     [
+      "Main-d’œuvre, matériel, déplacement : une ligne pour chacun.",
+      "Mano de obra, material, desplazamiento: una línea para cada cosa.",
+      "Labour, materials, travel: one line for each."
+     ]
+    ],
+    [
+     [
+      "Ce qui ne l’est pas",
+      "Lo que no incluye",
+      "What isn’t"
+     ],
+     [
+      "Écris-le aussi. C’est là que naissent les disputes.",
+      "Escríbelo también. Ahí nacen las discusiones.",
+      "Write that too. That’s where arguments start."
+     ]
+    ],
+    [
+     [
+      "Une date de fin",
+      "Una fecha de validez",
+      "An expiry date"
+     ],
+     [
+      "Indique jusqu’à quand le prix est valable. Le matériel peut augmenter.",
+      "Indica hasta cuándo vale el precio. El material puede subir.",
+      "Say how long the price holds. Materials can go up."
+     ]
+    ]
+   ],
+   "chantier3": [
+    [
+     [
+      "Une photo de départ",
+      "Una foto del principio",
+      "A starting photo"
+     ],
+     [
+      "Prends-la avant de toucher à quoi que ce soit. Elle protège tout le monde.",
+      "Hazla antes de tocar nada. Protege a todos.",
+      "Take it before touching anything. It protects everyone."
+     ]
+    ],
+    [
+     [
+      "Un accord écrit",
+      "Un acuerdo por escrito",
+      "A written agreement"
+     ],
+     [
+      "Même un message suffit : le travail, le prix, la date.",
+      "Basta un mensaje: el trabajo, el precio, la fecha.",
+      "Even a message will do: the job, the price, the date."
+     ]
+    ],
+    [
+     [
+      "Une heure annoncée",
+      "Una hora avisada",
+      "A set time"
+     ],
+     [
+      "Préviens si tu es en retard. Ce petit message compte beaucoup.",
+      "Avisa si llegas tarde. Ese pequeño mensaje cuenta mucho.",
+      "Let them know if you’re late. That small message matters."
+     ]
+    ]
+   ]
+  },
+  "fin": [
+   [
+    "Garde ce conseil pour demain.",
+    "Guarda este consejo para mañana.",
+    "Save this for tomorrow."
+   ],
+   [
+    "Commence par un seul des trois.",
+    "Empieza por uno de los tres.",
+    "Start with just one of the three."
+   ],
+   [
+    "Envoie-le à un ami commerçant.",
+    "Envíaselo a un amigo comerciante.",
+    "Send it to a friend with a shop."
+   ]
+  ],
+  "finSous": [
+   [
+    "Et si tu veux un site, une affiche ou une vidéo, tu peux les essayer avant d’acheter.",
+    "Y si quieres una web, un cartel o un vídeo, puedes probarlos antes de comprar.",
+    "And if you want a website, a poster or a video, you can try them before you buy."
+   ]
+  ],
+  "suites": [
+   "",
+   "2",
+   "3"
+  ]
+ },
+ "mentions": {
+  "ex": [
+   "Commerce inventé, photo créée avec une IA",
+   "Negocio inventado, foto creada con IA",
+   "Made-up business, photo made with AI"
+  ],
+  "ecran": [
+   "Vrai écran. Commerce inventé",
+   "Pantalla real. Negocio inventado",
+   "Real screen. Made-up business"
+  ],
+  "pro": [
+   "Vrai écran. Réservations dès la version Pro",
+   "Pantalla real. Reservas desde la versión Pro",
+   "Real screen. Bookings from the Pro version"
+  ],
+  "ia": [
+   "Photo créée avec une IA",
+   "Foto creada con IA",
+   "Photo made with AI"
+  ]
+ },
+ "legendes": {
+  "site": [
+   [
+    "{titre}\n\nAujourd’hui, on regarde d’abord sur le téléphone. Un site clair répond à ta place : tes prix, tes horaires, ton adresse, et on peut t’appeler d’un geste.\n\nTrois versions : {simple} €, {pro} € et {max} €. Un seul paiement, 12 mois en ligne compris.\n\nEssaie-le 7 jours avec ton nom et tes photos. S’il ne te plaît pas, tu ne paies rien :\n{lien}\n\nNous ne promettons ni visites ni ventes.\n(Commerce inventé pour l’exemple, photos créées avec une IA.)\n\n{tags}",
+    "{titre}\n\nHoy se mira primero en el móvil. Una web clara responde por ti: tus precios, tu horario, tu dirección, y te llaman con un toque.\n\nTres versiones: {simple} €, {pro} € y {max} €. Un solo pago, 12 meses en línea incluidos.\n\nPruébala 7 días con tu nombre y tus fotos. Si no te convence, no pagas nada:\n{lien}\n\nNo prometemos visitas ni ventas.\n(Negocio inventado para el ejemplo, fotos creadas con IA.)\n\n{tags}",
+    "{titre}\n\nPeople look on their phone first. A clear website answers for you: your prices, your hours, your address, and a one-tap call.\n\nThree versions: €{simple}, €{pro} and €{max}. One payment, 12 months online included.\n\nTry it for 7 days with your name and photos. If you don’t like it, you pay nothing:\n{lien}\n\nWe do not promise visits or sales.\n(Made-up business for the example, photos made with AI.)\n\n{tags}"
+   ]
+  ],
+  "affiche": [
+   [
+    "{titre}\n\nUne bonne affiche dit une seule chose : quoi, combien, où. Choisis la tienne, mets ton nom, ton prix et ta photo. Tu vois le résultat avant de payer.\n\nDès {affiche} €. L’essai est gratuit :\n{lien}\n\n(Commerce inventé pour l’exemple, photos créées avec une IA.)\n\n{tags}",
+    "{titre}\n\nUn buen cartel dice una sola cosa: qué, cuánto y dónde. Elige el tuyo, pon tu nombre, tu precio y tu foto. Ves el resultado antes de pagar.\n\nDesde {affiche} €. Probar es gratis:\n{lien}\n\n(Negocio inventado para el ejemplo, fotos creadas con IA.)\n\n{tags}",
+    "{titre}\n\nA good poster says one thing: what, how much, where. Pick yours, add your name, price and photo. You see the result before you pay.\n\nFrom €{affiche}. Trying is free:\n{lien}\n\n(Made-up business for the example, photos made with AI.)\n\n{tags}"
+   ]
+  ],
+  "conseil": [
+   [
+    "{titre}\n\n1. {p1}\n2. {p2}\n3. {p3}\n\nLe détail est dans les images. C’est gratuit à corriger, et tu peux le faire aujourd’hui.\n\nSi un jour tu veux un site, une affiche ou une vidéo, tu peux les essayer avant d’acheter :\n{lien}\n\n(Photos créées avec une IA.)\n\n{tags}",
+    "{titre}\n\n1. {p1}\n2. {p2}\n3. {p3}\n\nEl detalle está en las imágenes. Corregirlo es gratis y puedes hacerlo hoy.\n\nSi un día quieres una web, un cartel o un vídeo, puedes probarlos antes de comprar:\n{lien}\n\n(Fotos creadas con IA.)\n\n{tags}",
+    "{titre}\n\n1. {p1}\n2. {p2}\n3. {p3}\n\nThe details are in the pictures. Fixing it is free, and you can do it today.\n\nIf one day you want a website, a poster or a video, you can try them before you buy:\n{lien}\n\n(Photos made with AI.)\n\n{tags}"
+   ]
+  ],
+  "tags": [
+   "#petitcommerce #commerçant #makcisscapital",
+   "#negociolocal #autonomos #makcisscapital",
+   "#smallbusiness #shoplocal #makcisscapital"
+  ]
+ },
+ "film": {
+  "prix": [
+   "Dès {simple} euros. Un seul paiement, douze mois en ligne compris.",
+   "Desde {simple} euros. Un solo pago, doce meses en línea incluidos.",
+   "From {simple} euros. One payment, twelve months online included."
+  ],
+  "etapes": [
+   "Choisis, mets ton nom, ta photo, ton prix. Dès {affiche} euros.",
+   "Elige, pon tu nombre, tu foto y tu precio. Desde {affiche} euros.",
+   "Pick one, add your name, your photo, your price. From {affiche} euros."
+  ],
+  "adresse": [
+   "C’est sur Makciss Capital, point com.",
+   "Está en Makciss Capital, punto com.",
+   "It’s on Makciss Capital, dot com."
+  ],
+  "fait": [
+   "Voix et photos créées avec une IA. Commerce inventé. Musique : {musique}",
+   "Voz y fotos creadas con IA. Negocio inventado. Música: {musique}",
+   "Voice and photos made with AI. Made-up business. Music: {musique}"
+  ],
+  "appel": {
+   "site": [
+    "Voir les sites",
+    "Ver las webs",
+    "See the websites"
+   ],
+   "affiche": [
+    "Voir les affiches",
+    "Ver los carteles",
+    "See the posters"
+   ],
+   "conseil": [
+    "Voir nos créations",
+    "Ver nuestras creaciones",
+    "See our work"
+   ]
+  },
+  "dire": [
+   [
+    "22 h.",
+    "dix heures du soir."
+   ],
+   [
+    "Son las 22 h.",
+    "Son las diez de la noche."
+   ],
+   [
+    "Vendredi, 21 h.",
+    "Vendredi, neuf heures du soir."
+   ],
+   [
+    "Viernes, 21 h.",
+    "Viernes, nueve de la noche."
+   ],
+   [
+    "10 pm",
+    "ten p.m."
+   ],
+   [
+    "9 pm",
+    "nine p.m."
+   ],
+   [
+    "1 h 30",
+    "une heure trente|una hora y media|an hour and a half"
+   ],
+   [
+    "30 min",
+    "trente minutes|treinta minutos|thirty minutes"
+   ]
+  ]
+ }
+}

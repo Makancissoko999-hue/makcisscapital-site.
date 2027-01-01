@@ -246,7 +246,7 @@ def page(fichier, titre, description, corps):
     </div>
   </div>
 </footer>
-{'<script src="' + A("config.js") + '" defer></script><script src="assets/vendor/supabase-2.120.1.js" defer></script><script src="' + A("exemples.js") + '" defer></script>' if fichier in ("catalogue.html", "index.html", "partenaires.html", "produit.html", "reservation.html", "boutique.html", "tv.html", "vendre.html", "desinscription.html", "materiel.html", "outils.html", "accord.html", "je-cherche.html", "video-pro.html", "cuisine-rentable.html", "services.html", "radar-vip.html", "dette.html", "rendez-vous.html", "vu-en-video.html") else ""}
+{'<script src="' + A("config.js") + '" defer></script><script src="assets/vendor/supabase-2.120.1.js" defer></script><script src="' + A("exemples.js") + '" defer></script>' if fichier in ("catalogue.html", "index.html", "partenaires.html", "produit.html", "reservation.html", "boutique.html", "tv.html", "vendre.html", "desinscription.html", "materiel.html", "outils.html", "accord.html", "je-cherche.html", "video-pro.html", "cuisine-rentable.html", "stock-clair.html", "services.html", "radar-vip.html", "dette.html", "rendez-vous.html", "vu-en-video.html") else ""}
 {'<script src="' + A("rayons.js") + '" defer></script>' if fichier in ("catalogue.html", "index.html", "vu-en-video.html") else ""}{'<script src="' + A("creations.js") + '" defer></script>' if fichier in ("services.html", "video-pro.html") else ""}
 <script src="{A("apparence.js")}" defer></script>
 <script src="{A("langues.js")}" defer></script>
@@ -331,7 +331,11 @@ ESPACES_ACCUEIL = [
     ("camion", "Livreur", "Recevez des livraisons près de chez vous.", ["Courses près de vous", "Preuve de livraison par photo", "Vous êtes payé directement"], "livreur", "Créer un compte livreur"),
 ]
 
-def espaces_accueil():
+# Ce que l'application demande vraiment à chaque compte (voir choixMetier et vueVerification dans app.js)
+BESOIN_COMPTE = {"client": "18 ans ou plus. Pas de pièce d’identité.", "vendeur": "Votre pièce d’identité.", "livreur": "Votre pièce d’identité. Avec une moto ou une voiture : le permis et l’assurance."}
+BESOIN_COMPTE.update(dict.fromkeys(("fournisseur", "usine", "partenaire"), "Votre pièce d’identité et la preuve de votre entreprise."))
+
+def espaces_accueil(roles):
     def carte(ic, nom, phrase, points, role, bouton):
         li = "".join(f"<li>{pro('ok', 16)}<span>{x}</span></li>" for x in points)
         return f"""<article class="espace-carte">
@@ -339,9 +343,10 @@ def espaces_accueil():
         <h3>{nom}</h3>
         <p>{phrase}</p>
         <ul>{li}</ul>
+        <p class="espace-besoin"><strong>Pour ouvrir ce compte</strong> <span>{BESOIN_COMPTE[role]}</span></p>
         <a class="bouton bouton-contour-fonce" href="app.html#inscription-{role}">{bouton}</a>
       </article>"""
-    return "\n      ".join(carte(*e) for e in ESPACES_ACCUEIL)
+    return "\n      ".join(carte(*e) for e in ESPACES_ACCUEIL if e[4] in roles)
 
 def etapes_achat():
     """Comment acheter : le vrai chemin du moment. Chez un partenaire par défaut ; la réservation apparaît quand un vendeur MAKCISS a un produit en vente."""
@@ -386,85 +391,30 @@ f"""<section class="ac-site" id="site-commerce">
         <a class="bouton bouton-ligne-sombre" id="ac-ouvrir" href="modele-site.html?i=barbier-01&amp;n=pro">{pro("oeil", 20)} Visiter cet exemple</a>
       </div>
       <p class="ac-prix" id="ac-prix" hidden><span>À partir de</span> <strong></strong><span>, une seule fois, avec 12 mois en ligne.</span></p>
-      <p class="ac-note">Sans carte bancaire. Exemples : commerces imaginés, images créées par IA.</p>
+      <p class="ac-note">Sans carte bancaire. Les commerces montrés sont des exemples.</p>
       <p class="ac-aussi"><a href="services.html?g=affiche">Des affiches</a> <a href="services.html?g=video">Des vidéos</a></p>
     </div>
   </div>
 </section>
 
 <section id="alaune"></section>
-<section class="accueil-mot">
+<section class="section" id="comptes">
   <div class="contenu">
-    <div>
-      <h2>De vrais produits, livrés chez vous.</h2>
-      <p>MAKCISS CAPITAL ouvre bientôt à 100 %. Les inscriptions sont ouvertes : venez tester.</p>
+    <h2 class="titre-centre">Choisissez votre compte</h2>
+    <p class="sous-centre">C’est gratuit. Chaque compte a son espace et ses droits.</p>
+    <div class="espaces-grille">
+      {espaces_accueil(("client", "vendeur", "livreur"))}
     </div>
-    <div class="boutons">
-      <a class="bouton bouton-plein" href="catalogue.html">{pro("chariot", 20)} Voir les produits</a>
-      <a class="bouton bouton-ligne-sombre" href="app.html#inscription">{pro("personne", 20)} Créer mon compte gratuit</a>
-    </div>
-  </div>
-</section>
-
-<section class="vt-accueil"><div class="contenu"><h2>Vous avez vu une vidéo ?</h2>
-  <form class="vt-numero" action="vu-en-video.html" method="get"><label for="vt-a">Numéro vu dans la vidéo</label>
-    <div><input id="vt-a" name="n" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" required placeholder="02"><button class="bouton bouton-plein" type="submit">Ouvrir</button></div></form>
-</div></section>
-
-<section class="section section-produits-accueil">
-  <div class="contenu">
-    <h2 class="titre-centre">Produits à réserver ici</h2>
-    <p class="sous-centre"><span>Vous cherchez autre chose ?</span> <a href="je-cherche.html">Dites-le-nous</a></p>
-    <div id="vrais-produits" class="grille-publique" data-max="4" aria-live="polite"></div>
-    <p class="boutons boutons-centre"><a class="bouton bouton-plein" href="catalogue.html">Voir tous les produits</a></p>
-  </div>
-</section>
-
-{quelques_partenaires()}
-
-<section class="section section-claire">
-  <div class="contenu">
-    <h2 class="titre-centre">Comment acheter</h2>
-{etapes_achat()}
-  </div>
-</section>
-
-<section class="section">
-  <div class="contenu">
-    <h2 class="titre-centre">Vous voulez vendre ?</h2>
-    <p class="sous-centre">Boutique, grossiste, usine ou marque : vos produits sur MAKCISS, avec la publicité. Une commission seulement quand vous vendez.</p>
-    <p class="boutons boutons-centre"><a class="bouton bouton-plein" href="app.html#inscription-vendeur">Ouvrir ma boutique gratuite</a></p>
     <details class="autres-metiers">
-      <summary>Voir tous les métiers</summary>
+      <summary>Comptes pour les entreprises</summary>
       <div class="espaces-grille">
-      {espaces_accueil()}
+      {espaces_accueil(("fournisseur", "usine", "partenaire"))}
       </div>
     </details>
   </div>
 </section>
 
-<section class="section section-claire" data-parcours-achat="reserver" hidden>
-  <div class="contenu">
-    <ul class="garanties">
-      <li>{pro("bouclier", 34)}<strong>Membres vérifiés</strong><span>Identité contrôlée avant toute vente.</span></li>
-      <li>{pro("billet", 34)}<strong>Rien à payer d’avance</strong><span>Vous payez seulement quand le produit est confirmé.</span></li>
-      <li>{pro("recu", 34)}<strong>Tout est tracé</strong><span>Paiements et factures ne peuvent être ni effacés ni modifiés.</span></li>
-      <li>{pro("camion", 34)}<strong>Livraison suivie</strong><span>Vous suivez votre colis jusqu’à vous.</span></li>
-    </ul>
-  </div>
-</section>
-
-{appel("Prêt à commencer ?", "Créez votre compte en une minute. C’est gratuit pour tout le monde.")}
-
-<section class="section section-claire" id="temu" aria-labelledby="titre-temu">
-  <div class="contenu prose">
-    <p class="meta"><strong>Publicité</strong> · lien d’affilié</p>
-    <h2 id="titre-temu">Vous découvrez Temu ?</h2>
-    <p>Code Temu : <strong>rff529112</strong><br>À chercher dans l’application Temu : <strong>rfe818028</strong></p>
-    <p><a class="bouton" href="https://temu.to/k/epk5fgfll3b" target="_blank" rel="sponsored nofollow noopener">Ouvrir Temu</a></p>
-    <p class="meta">Si vous installez l’application ou commandez avec ce lien ou ce code, MAKCISS CAPITAL peut recevoir une commission. L’achat se fait chez Temu, avec ses prix, ses conditions et son service client.</p>
-  </div>
-</section>""")
+{appel("Prêt à commencer ?", "Créez votre compte en une minute. C’est gratuit pour tout le monde.")}""")
 
 def puces_categories():
     tout = f'<button class="cat-puce" type="button" data-cat="" aria-pressed="true"><span class="cat-puce-icone" aria-hidden="true">{pro_grille(22)}</span><span>Tout</span></button>'
@@ -491,7 +441,6 @@ f"""<h1 class="alaune-h1">Les produits de nos partenaires.</h1>
 {etapes_achat()}
   </div>
 </section>
-<section class="section section-une"><div class="contenu" id="cat-une"></div></section>
 <section class="section section-claire">
   <div class="contenu">
     <div class="carte-membres">
@@ -559,7 +508,12 @@ PAGES["boutique.html"] = ("Boutique — MAKCISS CAPITAL",
 
 PAGES["404.html"] = ("Page introuvable — MAKCISS CAPITAL",
 "Cette page n’existe pas ou a été déplacée.",
-f"""{tete("Page introuvable", "Cette page n’existe pas ou a été déplacée.", '<div class="boutons"><a class="bouton bouton-plein" href="/">Retour à l’accueil</a></div>')}""")
+f"""{tete("Page introuvable", "Cette page n’existe pas ou a été déplacée.", '<div class="boutons"><a class="bouton bouton-plein" href="/">Retour à l’accueil</a></div>')}
+<section class="section section-claire"><div class="contenu etroit">
+  <div data-perdue="marches" hidden><h2>Ce marché a peut-être changé</h2><p>Une page de marché s’affiche quand au moins 5 achats publics sont ouverts.</p><p><a class="lien-fort" href="marches/">Voir tous les marchés</a></p></div>
+  <div data-perdue="p" hidden><h2>Ce produit n’est plus en vente</h2><p><a class="lien-fort" href="catalogue.html">Voir les produits en vente</a></p></div>
+  <div data-perdue="metiers" hidden><h2>Un site pour votre commerce</h2><p><a class="lien-fort" href="services.html?g=site">Voir les modèles de sites</a></p></div>
+</div></section>""")
 
 PAGES["acheter.html"] = ("Acheter — MAKCISS CAPITAL",
 "Trouvez le fournisseur qu’il vous faut, partout dans le monde. Déposez votre besoin, nous cherchons et vérifions pour vous.",
@@ -748,7 +702,7 @@ f"""{tete("Dites ce que vous cherchez", "Nos agents cherchent pour vous. Gratuit
       <label>Livré dans quel pays ?<input name="pays" required maxlength="60" autocomplete="country-name"></label>
     </div>
     <label>Votre nom<input name="nom" required maxlength="80" autocomplete="name"></label>
-    <label>Téléphone (WhatsApp)<input name="telephone" type="tel" maxlength="30" autocomplete="tel" placeholder="+34 600 000 000"></label>
+    <label>Téléphone avec l’indicatif (WhatsApp)<input name="telephone" type="tel" maxlength="30" autocomplete="tel" placeholder="+34 600 000 000"></label>
     <label>Ou email<input name="email" type="email" maxlength="160" autocomplete="email"></label>
     <label class="materiel-case"><input name="accord" type="checkbox" required><span>MAKCISS peut me répondre au sujet de cette demande.</span></label>
     <label class="materiel-piege" aria-hidden="true">Site<input name="site" tabindex="-1" autocomplete="off"></label>
@@ -794,8 +748,10 @@ PAGES["services.html"] = ("Vidéos, affiches et sites pour votre commerce — MA
 <section class="section"><div class="contenu sv-liste">
   <article class="sv"><img src="assets/services/video.jpg" alt="Une vidéo de restaurant dans un téléphone" width="900" height="900"><div><h2>Vidéo publicitaire</h2><p class="vp-prix" data-prix="video">14 €</p><p>Verticale, 15 à 20 secondes, avec voix et musique. Pour TikTok, Instagram et Facebook.</p><ul class="vp-inclus"><li>En français, espagnol ou anglais.</li><li>Il faut 3 à 6 photos.</li><li>Une correction comprise.</li></ul><a class="bouton bouton-plein" href="video-pro.html?offre=une#express">Commander ma vidéo</a></div></article>
   <article class="sv"><img src="assets/services/affiche.jpg" alt="Une affiche de restaurant avec le plat et le prix" width="900" height="900" loading="lazy"><div><h2>Affiche A4</h2><p class="vp-prix" data-prix="affiche">14 €</p><p>Prête à imprimer pour votre vitrine, et à publier sur vos réseaux.</p><ul class="vp-inclus"><li>Une seule photo suffit.</li><li>Votre prix et votre adresse bien lisibles.</li><li>Une correction comprise.</li></ul><a class="bouton bouton-plein" href="video-pro.html?offre=affiche#express">Commander mon affiche</a></div></article>
-  <article class="sv"><img src="assets/services/site.jpg" alt="Deux exemples de sites, sur ordinateur et sur téléphone" width="900" height="900" loading="lazy"><div><h2>Site complet</h2><p class="vp-prix">Sur devis</p><p>Vos services, vos prix, vos horaires et un bouton pour vous écrire. Sur téléphone et sur ordinateur.</p><ul class="vp-inclus"><li>Pour restaurants, artisans, salons, services et boutiques.</li><li>En une ou plusieurs langues.</li><li>Le prix est clair avant de commencer.</li></ul><a class="bouton bouton-plein" href="#projet" data-projet="site">Demander un devis</a></div></article>
+  <article class="sv"><img src="assets/services/site.jpg" alt="Deux exemples de sites, sur ordinateur et sur téléphone" width="900" height="900" loading="lazy"><div><h2>Site complet</h2><p class="vp-prix"><span>À partir de</span> <span data-prix="site">114 €</span></p><p>Vos services, vos prix, vos horaires et un bouton pour vous écrire. Sur téléphone et sur ordinateur.</p><ul class="vp-inclus"><li>Pour restaurants, artisans, salons, services et boutiques.</li><li>En une ou plusieurs langues.</li><li>Vous l’essayez 7 jours, sans carte bancaire.</li></ul><a class="bouton bouton-plein" href="services.html?g=site#creations">Essayer 7 jours, gratuit</a> <a class="lien-fort" href="#projet" data-projet="site">Demander un devis</a></div></article>
   <article class="sv"><img src="assets/services/rendez-vous.jpg" alt="Une page de rendez-vous sur un téléphone" width="900" height="900" loading="lazy"><div><h2>Automatisation</h2><p class="vp-prix">Sur devis</p><p>Un travail que vous refaites chaque jour peut se faire tout seul. Dites-nous lequel.</p><ul class="vp-inclus"><li>Rendez-vous en ligne : prêt tout de suite, 9 € par mois. <a href="rendez-vous.html">Voir</a></li><li>Messages, rappels, factures : nous étudions votre demande.</li><li>Vous gardez vos comptes et vos mots de passe.</li></ul><a class="bouton bouton-plein" href="#projet" data-projet="automatisation">Expliquer mon besoin</a></div></article>
+  <article class="sv" data-numerique="cuisine" hidden><img data-capture="tableau" src="assets/numerique/tableau-fr.webp" alt="Le tableau de bord du classeur" width="1500" height="1062" loading="lazy"><div><h2>Cuisine rentable</h2><p class="vp-prix" data-nu-prix></p><p>Sachez ce que chaque plat vous rapporte vraiment, et quoi changer demain.</p><ul class="vp-inclus"><li>Un classeur Excel vide, à remplir avec vos plats.</li><li>Un exemple déjà rempli, pour comprendre vite.</li><li>Un seul paiement, sans abonnement.</li></ul><a class="bouton bouton-plein" href="cuisine-rentable.html">Voir le classeur</a></div></article>
+  <article class="sv" data-numerique="stock" hidden><img data-capture="stock-tableau" src="assets/numerique/stock-tableau-fr.webp" alt="Le tableau de bord du classeur" width="1500" height="1483" loading="lazy"><div><h2>Stock clair</h2><p class="vp-prix" data-nu-prix></p><p>Sachez ce qu’il reste, quoi racheter, et où votre argent dort.</p><ul class="vp-inclus"><li>Un classeur Excel vide, à remplir avec vos produits.</li><li>Un exemple déjà rempli, pour comprendre vite.</li><li>Un seul paiement, sans abonnement.</li></ul><a class="bouton bouton-plein" href="stock-clair.html">Voir le classeur</a></div></article>
 </div></section>
 <section class="section" id="projet"><div class="contenu etroit"><h2>Votre projet</h2><p>Répondez à ces questions. Vous recevez un prix et un délai avant de décider.</p>
   <form class="outil materiel-form" id="projet-form">
@@ -805,7 +761,7 @@ PAGES["services.html"] = ("Vidéos, affiches et sites pour votre commerce — MA
     <label>Un lien pour vous connaître (facultatif)<input name="lien" type="url" maxlength="500" placeholder="https://"></label>
     <div class="materiel-deux"><label>Votre commerce<input name="commerce" required minlength="2" maxlength="120" autocomplete="organization"></label><label>Votre pays<input name="pays" required minlength="2" maxlength="60" autocomplete="country-name"></label></div>
     <label>Votre nom<input name="nom" required minlength="2" maxlength="80" autocomplete="name"></label>
-    <label>Téléphone (WhatsApp)<input name="telephone" type="tel" maxlength="30" autocomplete="tel"></label><label>Ou email<input name="email" type="email" maxlength="160" autocomplete="email"></label>
+    <label>Téléphone avec l’indicatif (WhatsApp)<input name="telephone" type="tel" maxlength="30" autocomplete="tel" placeholder="+34 600 000 000"></label><label>Ou email<input name="email" type="email" maxlength="160" autocomplete="email"></label>
     <label class="materiel-case"><input name="accord" type="checkbox" required><span>MAKCISS peut me répondre.</span></label>
     <label class="materiel-piege" aria-hidden="true">Site<input name="site" tabindex="-1" autocomplete="off"></label>
     <button class="bouton bouton-plein" type="submit">Demander mon devis</button><p id="projet-message" role="alert"></p>
@@ -828,6 +784,28 @@ PAGES["cuisine-rentable.html"] = ("Cuisine rentable, le classeur des restaurants
 <section class="section nu-vente" id="acheter" hidden><div class="contenu etroit"><h2>Acheter</h2>
   <form class="outil materiel-form" id="numerique-form" data-cle="cuisine">
     <label>Votre restaurant<input name="commerce" required minlength="2" maxlength="40" autocomplete="organization"></label>
+    <label>Votre nom<input name="nom" required minlength="2" maxlength="80" autocomplete="name"></label>
+    <div class="materiel-deux"><label>Votre email<input name="email" type="email" required maxlength="160" autocomplete="email"></label><label>Votre pays<input name="pays" required minlength="2" maxlength="60" autocomplete="country-name"></label></div>
+    <label class="materiel-case"><input name="accord" type="checkbox" required><span>J’ai lu ce que je reçois et les limites.</span></label>
+    <label class="materiel-piege" aria-hidden="true">Site<input name="site" tabindex="-1" autocomplete="off"></label>
+    <button class="bouton bouton-plein" type="submit">Voir le contrat et payer</button><p id="numerique-message" role="alert"></p>
+    <p class="source">Vous payez après avoir accepté le contrat. <a href="confidentialite.html">Confidentialité</a></p>
+  </form></div></section>""")
+
+
+PAGES["stock-clair.html"] = ("Stock clair, le classeur des boutiques et des épiceries — MAKCISS CAPITAL",
+"Le stock de chaque produit, quoi racheter et en quelle quantité, et les produits qui dorment. Un classeur Excel en français, espagnol et anglais.",
+"""<section class="tete-page"><div class="contenu"><h1>Stock clair</h1><p>Sachez ce qu’il reste, quoi racheter, et où votre argent dort.</p><div class="boutons nu-vente" hidden><a class="bouton bouton-plein" href="#acheter"><span>Acheter</span> <strong data-nu-prix></strong></a></div><p class="nu-ferme" hidden>Ce produit n’est pas en vente en ce moment.</p></div></section>
+<section class="section"><div class="contenu nu-vues">
+  <figure><img data-capture="stock-tableau" src="assets/numerique/stock-tableau-fr.webp" alt="Le tableau de bord du classeur" width="1500" height="1483"><figcaption>Le tableau de bord : ce qui manque, la valeur de votre stock et ce qui vous rapporte le plus.</figcaption></figure>
+  <figure><img data-capture="stock-commander" src="assets/numerique/stock-commander-fr.webp" alt="La feuille À commander du classeur" width="1500" height="518" loading="lazy"><figcaption>À commander : la liste est prête, la plus urgente d’abord, avec le total par fournisseur.</figcaption></figure>
+  <figure><img data-capture="stock-dormants" src="assets/numerique/stock-dormants-fr.webp" alt="La feuille Produits qui dorment du classeur" width="1500" height="440" loading="lazy"><figcaption>Produits qui dorment : essayez une remise, et voyez si vous gagnez encore.</figcaption></figure>
+  <p class="meta">Vraies images du classeur. La boutique et les prix sont inventés pour l’exemple.</p></div></section>
+<section class="section section-claire"><div class="contenu etroit"><h2>Ce que vous recevez</h2><ul class="vp-inclus"><li>Un classeur Excel vide, à remplir avec vos produits.</li><li>Un exemple déjà rempli, pour comprendre vite.</li><li>Les trois langues : français, espagnol, anglais.</li><li>300 produits et 3 000 mouvements.</li><li>La quantité à commander, calculée d’après vos ventes et le délai de livraison.</li><li>L’inventaire, les pertes et le gain de chaque mois.</li><li>Un seul paiement, sans abonnement.</li></ul>
+<h2>À savoir avant d’acheter</h2><ul class="vp-inclus"><li>Il faut Excel ou LibreOffice. Sur téléphone, on peut lire ; pour remplir, un ordinateur est plus facile.</li><li>Vous notez vos ventes vous-même : il n’est pas relié à votre caisse.</li><li>Il ne compte ni les salaires, ni le loyer, ni l’énergie.</li><li>Vous changez d’avis sous 14 jours : remboursé.</li><li>Nous ne promettons pas de gains.</li></ul></div></section>
+<section class="section nu-vente" id="acheter" hidden><div class="contenu etroit"><h2>Acheter</h2>
+  <form class="outil materiel-form" id="numerique-form" data-cle="stock">
+    <label>Votre commerce<input name="commerce" required minlength="2" maxlength="40" autocomplete="organization"></label>
     <label>Votre nom<input name="nom" required minlength="2" maxlength="80" autocomplete="name"></label>
     <div class="materiel-deux"><label>Votre email<input name="email" type="email" required maxlength="160" autocomplete="email"></label><label>Votre pays<input name="pays" required minlength="2" maxlength="60" autocomplete="country-name"></label></div>
     <label class="materiel-case"><input name="accord" type="checkbox" required><span>J’ai lu ce que je reçois et les limites.</span></label>
@@ -884,7 +862,7 @@ f"""<div id="video-suivi" hidden></div><div id="video-vente">
     <label>Pour quelle date ? (facultatif)<input name="date_voulue" type="date"></label>
     <div class="materiel-deux"><label>Votre commerce<input name="commerce" required minlength="2" maxlength="120" autocomplete="organization"></label><label>Votre pays<input name="pays" required minlength="2" maxlength="60" autocomplete="country-name"></label></div>
     <label>Votre nom<input name="nom" required minlength="2" maxlength="80" autocomplete="name"></label>
-    <label>Téléphone (WhatsApp)<input name="telephone" type="tel" maxlength="30" autocomplete="tel"></label>
+    <label>Téléphone avec l’indicatif (WhatsApp)<input name="telephone" type="tel" maxlength="30" autocomplete="tel" placeholder="+34 600 000 000"></label>
     <label>Ou email<input name="email" type="email" maxlength="160" autocomplete="email"></label>
     <label class="materiel-case"><input name="accord" type="checkbox" required><span>J’ai le droit d’utiliser ces images, et MAKCISS peut me répondre.</span></label>
     <label class="materiel-piege" aria-hidden="true">Site<input name="site" tabindex="-1" autocomplete="off"></label>
@@ -920,7 +898,7 @@ f"""{tete("Votre commerce dans votre téléphone", "Un seul endroit pour vendre,
     <li>{pro("bulle", 26)}<div><strong>Messages et appels</strong><span>Parler avec vos clients et vos fournisseurs dans l’application.</span></div></li>
     <li>{pro("boutique", 26)}<div><strong>Boutique en ligne</strong><span>Vos produits en vente, avec une page à partager.</span></div></li>
   </ul>
-  <div class="outil prix-carte"><h2>Prix</h2><p><strong>Gratuit</strong></p><p>Tous les outils et 5 suivis de dettes en même temps.</p><p>Le carnet s’ouvre tout de suite. Pour envoyer un suivi ou vendre, une pièce d’identité est demandée.</p><p><strong>Pro : 5 € par mois</strong></p><p>Suivis sans limite, bilan chaque lundi et badge « Vendeur Pro ».</p>
+  <div class="outil prix-carte"><h2>Prix</h2><p><strong>Gratuit</strong></p><p>Tous les outils et 5 suivis de dettes en même temps.</p><p>Le carnet s’ouvre tout de suite. Pour envoyer un suivi ou vendre, une pièce d’identité est demandée.</p><p><strong>Pro : 5 € par mois</strong></p><p>Suivis sans limite et bilan chaque lundi.</p>
   <a class="bouton bouton-plein" href="app.html#inscription-commerce">Créer mon compte gratuit</a> <a class="bouton" href="outils.html#carnet">Voir le carnet en exemple</a>
   <p class="source">Le carnet ne remplace pas votre comptabilité officielle ni une facture légale. MAKCISS CAPITAL ne garde pas votre argent.</p></div>
 </div></section>""")
@@ -984,7 +962,7 @@ f"""{tete("Collaborons", "Vous avez quelque chose à vendre, à transporter, à 
         <h2>Proposer une collaboration</h2>
         <div id="partenaire-msg" aria-live="polite"></div>
         <div class="materiel-deux"><label>Organisation<input name="organisation" required minlength="2" maxlength="120" autocomplete="organization"></label><label>Votre nom<input name="contact_nom" required minlength="2" maxlength="120" autocomplete="name"></label></div>
-        <div class="materiel-deux"><label>Email<input name="email" type="email" required maxlength="160" autocomplete="email"></label><label>Téléphone (facultatif)<input name="telephone" type="tel" maxlength="40" autocomplete="tel"></label></div>
+        <div class="materiel-deux"><label>Email<input name="email" type="email" required maxlength="160" autocomplete="email"></label><label>Téléphone (facultatif)<input name="telephone" type="tel" maxlength="40" autocomplete="tel" placeholder="+34 600 000 000"></label></div>
         <div class="materiel-deux"><label>Pays<input name="pays" maxlength="80" autocomplete="country-name"></label><label>Site ou page (facultatif)<input name="site" maxlength="200" placeholder="https://"></label></div>
         <label>Vous êtes
           <select name="type" required>
@@ -1049,7 +1027,7 @@ PAGES["contact.html"] = ("Contact — MAKCISS CAPITAL",
 f"""{tete("Contact", "Le plus rapide pour une affaire : déposer une demande. Pour tout le reste, écrivez-nous.")}
 <section class="section">
   <div class="contenu cartes-contact">
-    <article class="branche">{icone("vendeurs")}<h3>Une affaire</h3><p>Acheter, vendre ou livrer : créez votre compte, puis écrivez directement depuis l’application.</p><a class="lien" href="{FORM}">Créer mon compte</a></article>
+    <article class="branche">{icone("vendeurs")}<h3>Une affaire</h3><p>Dites ce que vous cherchez ou ce que vous vendez. Le dépôt est gratuit, sans compte.</p><p><a class="lien" href="je-cherche.html">Je cherche un produit</a></p><p><a class="lien" href="materiel.html">Trouver un acheteur</a></p><p><a class="lien" href="{FORM}">Créer mon compte</a></p></article>
     <article class="branche">{icone("actualites")}<h3>Par email</h3><p>Questions, partenariats, presse.</p><a class="lien" href="mailto:{EMAIL}">{EMAIL}</a></article>
     <article class="branche">{icone("academie")}<h3>Vos données</h3><p>Accès, correction ou suppression de vos données : écrivez-nous par email.</p><a class="lien" href="confidentialite.html">Politique de confidentialité</a></article>
   </div>
@@ -1117,6 +1095,7 @@ f"""{tete("Confidentialité", "Ce que nous collectons, pourquoi, combien de temp
     <p>Quand vous vous inscrivez au radar des achats publics : votre email, le secteur et le pays choisis. Ils servent seulement à vous envoyer ces alertes, après votre confirmation. Chaque email contient un lien pour arrêter : votre email est alors effacé tout de suite. Sans confirmation, il est effacé après 7 jours.</p>
     <p>Quand vous arrivez depuis une publicité, nous comptons seulement une visite pour ce réseau, sans rien savoir de vous.</p>
     <p>Pour la vérification d’identité, obligatoire pour vendre, fournir ou livrer (un acheteur donne seulement sa date de naissance, il faut avoir 18 ans) : date de naissance, pays, type de pièce (passeport, carte d’identité, permis de conduire ou titre de séjour), nom écrit sur la pièce, photo du devant et du dos de la pièce, et un selfie avec la pièce.</p>
+    <p>Pour livrer avec une moto ou une voiture : une photo du permis et de l’assurance, et leurs dates de fin. Ces photos vont dans le même coffre privé que la pièce d’identité et sont effacées avec elle. Notre registre protégé garde le véhicule et ces dates.</p>
     <p>Pendant l’utilisation : produits publiés et leurs photos, commandes, adresses de livraison, messages, photos, documents et messages vocaux échangés, preuves de livraison. Les appels audio passent directement entre les deux appareils : ils ne sont ni enregistrés ni stockés ; seule leur durée est notée dans la conversation.</p>
     <p>La position du téléphone, seulement si vous l’autorisez : elle sert à la livraison. Vous pouvez la refuser ou la couper dans les réglages du téléphone.</p>
     <p>Pour protéger les membres, chaque compte a une note de confiance sur 100. Elle vient de faits : email confirmé, pièce vérifiée, téléphone unique, commandes, avis, signalements, envois en masse (nous comptons les textes identiques, sans les montrer). Nous notons aussi le type d’appareil et si l’application est installée. Aucun compte n’est suspendu par un programme : une personne décide. Vous pouvez demander votre note, la faire corriger ou la contester.</p>
@@ -1130,7 +1109,7 @@ f"""{tete("Confidentialité", "Ce que nous collectons, pourquoi, combien de temp
     <p>Pour supprimer votre compte : dans l’application, ouvrez « Moi », puis « Supprimer mon compte ». Vous n’avez plus l’application ? Suivez la page <a href="supprimer-compte.html">Supprimer mon compte</a>.</p>
     <p>Accès, correction, suppression, opposition : écrivez à <a href="mailto:{EMAIL}">{EMAIL}</a>. Vous pouvez aussi saisir l’autorité de protection des données de votre pays (en Espagne : l’AEPD).</p>
     <h2>Cookies</h2>
-    <p>Ce site n’utilise aucun cookie de suivi. Quand vous venez d’une publicité, nous comptons seulement des nombres par jour (visites, exemples ouverts, essais, commandes), sans savoir qui vous êtes et sans rien garder sur votre appareil. Les polices de caractères sont hébergées sur notre site : aucune demande n’est envoyée à Google pour les afficher.</p>
+    <p>Ce site n’utilise aucun cookie de suivi. Nous comptons seulement des nombres par jour (visites venues d’une publicité, pages de marchés et de métiers lues, exemples ouverts, essais, commandes), sans savoir qui vous êtes et sans rien garder sur votre appareil. Les polices de caractères sont hébergées sur notre site : aucune demande n’est envoyée à Google pour les afficher.</p>
   </div>
 </section>""")
 
@@ -1150,8 +1129,10 @@ f"""{tete("Supprimer mon compte", "Votre compte et vos données sont effacés so
     <p>Écrivez à <a href="mailto:{EMAIL}?subject=Supprimer%20mon%20compte">{EMAIL}</a> depuis l’email de votre compte.</p>
     <h2>Ce qui est effacé</h2>
     <p>Votre profil, vos coordonnées, votre photo, vos produits, vos vidéos, les photos de votre pièce d’identité et les fichiers envoyés dans vos messages. Votre compte est fermé pour toujours et rendu anonyme : une ligne technique sans votre nom ni votre email reste, car les factures et les commandes y sont rattachées.</p>
+    <p>Votre site, votre boutique, votre agenda de rendez-vous et les photos envoyées pour vos créations sont aussi effacés. Téléchargez vos affiches et vos vidéos avant.</p>
     <h2>Ce qui est gardé</h2>
     <p>Les factures, les reçus de paiement, les photos de livraison et le mandat de facturation signé, pendant la durée légale. Le texte des messages déjà envoyés reste chez les personnes qui les ont reçus ; vos photos, vocaux et documents envoyés sont retirés. Notre registre protégé, qui sert à prouver les échanges en cas de fraude ou de litige, garde aussi ces messages, l’historique des commandes avec leur adresse, les moyens de paiement indiqués par le vendeur et celui de la vérification d’identité avec le nom vérifié, mais jamais les photos.</p>
+    <p>Pour une création payée, nous gardons le contrat et le prix pendant la durée légale.</p>
   </div>
 </section>""")
 
@@ -1169,12 +1150,10 @@ def main():
             html = html.replace('<head>', '<head>\n<base href="/">', 1)
         if fichier in ("accord.html", "reservation.html", "dette.html"):  # page privée, ouverte seulement par son lien
             html = html.replace('<meta name="robots" content="index, follow">', '<meta name="robots" content="noindex, nofollow">')
-        if fichier == "cuisine-rentable.html":  # pas proposée à Google tant que le fondateur ne vend pas ce produit
-            html = html.replace('<meta name="robots" content="index, follow">', '<meta name="robots" content="noindex, follow">')
         if fichier in VIDES:  # vide sans numéro de produit ou de boutique : Google ne doit pas la proposer
             html = html.replace('<meta name="robots" content="index, follow">', '<meta name="robots" content="noindex, follow">')
         (RACINE / fichier).write_text(html, encoding="utf-8")
-    pages_publiques = [f for f in PAGES if f not in ("404.html", "accord.html", "reservation.html", "dette.html", "cuisine-rentable.html", *VIDES)]
+    pages_publiques = [f for f in PAGES if f not in ("404.html", "accord.html", "reservation.html", "dette.html", *VIDES)]
     (RACINE / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(
         f'  <url><loc>{SITE}/{"" if f == "index.html" else f}</loc></url>\n' for f in pages_publiques) + '</urlset>\n', encoding="utf-8")
     # Robots qui aspirent les pages pour entraîner des IA : refusés. Les moteurs de recherche restent les bienvenus.
