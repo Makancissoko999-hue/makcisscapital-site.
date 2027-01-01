@@ -92,6 +92,30 @@
    "v": 0,
    "musique": "Funkorama",
    "le": "2026-12-31T20:46:33Z"
+  },
+  {
+   "histoire": "site",
+   "metier": "restaurant",
+   "style": "etiquette",
+   "photos": [
+    "restaurant-04",
+    "restaurant-05"
+   ],
+   "v": 0,
+   "musique": "Wallpaper",
+   "le": "2027-01-01T09:58:17Z"
+  },
+  {
+   "histoire": "affiche",
+   "metier": "vetements",
+   "style": "affiche",
+   "photos": [
+    "vetements-02",
+    "vetements-09"
+   ],
+   "v": 0,
+   "musique": "Carefree",
+   "le": "2027-01-01T10:02:12Z"
   }
  ]
 }
