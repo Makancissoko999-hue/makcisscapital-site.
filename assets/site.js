@@ -18,7 +18,7 @@ window.MK_PAS = function (etape, idee) {
   var v = etape + '/' + (idee || ''), D = window.MK_PAS, C = window.MAKCISS_CONFIG; D.vus = D.vus || {}; if (!window.MK_ORIGINE || !C || D.vus[v]) return; D.vus[v] = 1;
   window.MK_HUMAIN(function () { fetch(C.supabaseUrl + '/rest/v1/rpc/parcours_pas', {method: 'POST', keepalive: true, headers: {'Content-Type': 'application/json', apikey: C.supabaseAnonKey}, body: JSON.stringify({p_canal: window.MK_ORIGINE, p_etape: etape, p_idee: idee || '', p_humain: true})}).catch(function () {}); });
 };
-if (!/(^\/p\/|produit\.html)/.test(location.pathname)) window.MK_PAS('visite');
+if (!/(^\/p\/|produit(\.html)?$)/.test(location.pathname)) window.MK_PAS('visite');
 // Le réseau d'où vient la visite suit jusqu'à l'essai : sinon on ne sait jamais quelle publicité a donné un client
 document.addEventListener('click', function (e) { var a = window.MK_ORIGINE && e.target.closest && e.target.closest('a[href*="mon-site.html?idee="]'); if (a && !/[?&]s=/.test(a.getAttribute('href'))) a.setAttribute('href', a.getAttribute('href') + '&s=' + window.MK_ORIGINE); }, true);
 // Pages lues : un nombre par page et par jour, sans nom ni cookie. Toutes les pages publiques comptent, sauf l'espace membre. L'Agent Boussole s'en sert pour choisir le travail.
@@ -285,11 +285,10 @@ document.addEventListener('click', function (e) { var a = window.MK_ORIGINE && e
   function prixUnite(x) { return prixNet(x.prix, x.devise) + (!x.unite || /^(pi[èe]ce|unité)s?$/i.test(x.unite) ? '' : ' / ' + x.unite); }
   function boutonsPartage(lien, texte) {
     var z = el('div', 'partage');
-    var w = el('a', 'bouton bouton-whatsapp', 'Partager sur WhatsApp'); z.dire = function (t) { texte = t; w.href = 'https://wa.me/?text=' + encodeURIComponent(t + ' ' + lien); }; z.dire(texte); w.target = '_blank'; w.rel = 'noopener'; z.appendChild(w);
-    var f = el('a', 'bouton bouton-ligne-sombre', 'Facebook'); f.href = 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(lien); f.target = '_blank'; f.rel = 'noopener'; z.appendChild(f);
-    var c = el('button', 'bouton bouton-ligne-sombre', navigator.share ? 'Partager…' : 'Copier le lien'); c.type = 'button';
-    c.addEventListener('click', function () { if (navigator.share) navigator.share({title: texte, url: lien}).catch(function () {}); else if (navigator.clipboard) navigator.clipboard.writeText(lien).then(function () { c.textContent = 'Lien copié'; }); });
-    z.appendChild(c); return z;
+    // Une seule touche : la feuille commune montre tous les chemins. Une page écrite avant elle garde le partage du téléphone.
+    var b = el('button', 'bouton bouton-ligne-sombre', 'Partager'); b.type = 'button'; z.dire = function (t) { texte = t; };
+    b.addEventListener('click', function () { if (window.MakPartage) window.MakPartage.ouvrir({titre: texte, lien: lien, texte: texte}); else if (navigator.share) navigator.share({title: texte, url: lien}).catch(function () {}); else if (navigator.clipboard) navigator.clipboard.writeText(lien).then(function () { b.textContent = 'Lien copié'; }); });
+    z.appendChild(b); return z;
   }
   // Le panneau publicitaire. Sans compte, et sur l'accueil : seulement nos services. Dans le catalogue, un membre voit aussi les produits.
   (function () { var une = document.getElementById('alaune'); if (une && window.MakAlaUne && (!membre() || !document.getElementById('chez-partenaires'))) window.MakAlaUne.poser(une, {visiteur: !membre(), retenir: retenir}); })();
@@ -1083,7 +1082,7 @@ document.addEventListener('click', function (e) { var a = window.MK_ORIGINE && e
       // Une idée choisie dans « Créations » : tout est déjà rempli, il reste à dire qui commande
       if (idee) { exF.elements.m_nom.value = idee.service; exF.elements.m_atout1.value = idee.accroche; exF.elements.m_prix.value = idee.prix || ''; exF.elements.m_appel.value = idee.tel || ''; exF.commerce.value = idee.commerce || ''; exF.langue_video.value = idee.langue; exF.offre.value = idee.genre === 'video' ? 'une' : 'affiche'; exF.photos.required = false;
         [exF.offre, exF.modele, exF.langue_video, exF.photos].concat(['m_nom', 'm_atout1', 'm_atout2', 'm_prix'].map(function (k) { return exF.elements[k]; })).forEach(function (i) { var l = i.closest('label'); l.hidden = true; l.removeAttribute('data-video'); }); exF.elements.m_appel.closest('label').firstChild.textContent = t('Téléphone ou adresse à montrer', 'Teléfono o dirección que se verá', 'Phone or address to show');
-        var boiteI = el('div', 'vp-idee'), dessinI = el('div'), changerI = el('button', 'lien-bouton', t('Changer les mots ou les photos', 'Cambiar las palabras o las fotos', 'Change the words or photos')); changerI.type = 'button'; changerI.onclick = function () { if (/services\.html/.test(document.referrer) && history.length > 1) history.back(); else location.href = 'services.html?g=' + idee.genre + '#creations'; }; boiteI.setAttribute('translate', 'no'); boiteI.appendChild(dessinI); boiteI.appendChild(el('p', null, idee.titre + ' · ' + idee.euros)); boiteI.appendChild(changerI); exF.insertBefore(boiteI, exF.firstChild);
+        var boiteI = el('div', 'vp-idee'), dessinI = el('div'), changerI = el('button', 'lien-bouton', t('Changer les mots ou les photos', 'Cambiar las palabras o las fotos', 'Change the words or photos')); changerI.type = 'button'; changerI.onclick = function () { if (/\/services(-es|-en)?(\.html)?([?#]|$)/.test(document.referrer) && history.length > 1) history.back(); else location.href = 'services.html?g=' + idee.genre + '#creations'; }; boiteI.setAttribute('translate', 'no'); boiteI.appendChild(dessinI); boiteI.appendChild(el('p', null, idee.titre + ' · ' + idee.euros)); boiteI.appendChild(changerI); exF.insertBefore(boiteI, exF.firstChild);
         var montrerIdee = function () { dessinerIdee(idee, dessinI, exF.commerce.value.trim(), exF.elements.m_appel.value.trim()); };
         [exF.commerce, exF.elements.m_appel].forEach(function (i) { i.addEventListener('input', function () { clearTimeout(idee.attente); idee.attente = setTimeout(montrerIdee, 400); }); });
         if (window.MakCreations) montrerIdee(); mini = function () { return 0; }; }

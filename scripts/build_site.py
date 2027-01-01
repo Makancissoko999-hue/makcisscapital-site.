@@ -251,6 +251,7 @@ def page(fichier, titre, description, corps):
 <script src="{A("apparence.js")}" defer></script>
 <script src="{A("langues.js")}" defer></script>
 {'<script src="' + A("une.js") + '" defer></script>' if fichier in ("catalogue.html", "index.html") else ""}{'<script src="' + A("accueil.js") + '" defer></script>' if fichier == "index.html" else ""}
+<script src="{A("partage.js")}" defer></script>
 {'<script src="' + A("tvfil.js") + '" defer></script>' if fichier == "tv.html" else ""}
 {'<script src="' + A("outils.js") + '" defer></script>' if fichier == "outils.html" else ""}
 <script src="{A("installer.js")}" defer></script>

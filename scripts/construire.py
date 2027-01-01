@@ -10,7 +10,7 @@ import hashlib, json, os, re, subprocess, sys
 RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 A = os.path.join(RACINE, "assets")
 SORTIE = os.path.join(A, "min")
-FICHIERS = ["app.js", "site.js", "langues.js", "tvfil.js", "outils.js", "atelier.js", "apparence.js", "guide.js", "exemples.js", "installer.js", "accueil.js", "rayons.js", "une.js", "categories.js", "config.js", "creations.js", "effets.js",
+FICHIERS = ["app.js", "site.js", "langues.js", "tvfil.js", "outils.js", "atelier.js", "apparence.js", "guide.js", "exemples.js", "installer.js", "partage.js", "accueil.js", "rayons.js", "une.js", "categories.js", "config.js", "creations.js", "effets.js",
             "app.css", "theme.css", "style.css", "sobre.css", "polices/polices.css"]
 
 def esbuild(entree, sortie):
@@ -54,6 +54,8 @@ def main():
         html = re.sub(r'(<script src="assets/(?:min/)?guide\.)', r'<script src="assets/accueil.js" defer></script>\n\1', html, count=1)
     if "une." not in html:  # « À la une », juste après les catégories
         html = re.sub(r'(<script src="assets/(?:min/)?rayons\.[^\n]*\n)', r'\1<script src="assets/une.js" defer></script>\n', html, count=1)
+    if "partage." not in html:  # la feuille de partage, avant la TV
+        html = re.sub(r'(<script src="assets/(?:min/)?tvfil\.)', r'<script src="assets/partage.js" defer></script>\n\1', html, count=1)
     for nom, cible in manifeste.items():
         motif = r'assets/(?:min/)?' + re.escape(os.path.splitext(os.path.basename(nom))[0]) + r'(?:\.[0-9a-f]{10})?' + re.escape(os.path.splitext(nom)[1])
         if nom.startswith("polices/"):

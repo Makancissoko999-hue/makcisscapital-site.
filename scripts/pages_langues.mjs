@@ -1,7 +1,7 @@
 // De vraies pages en espagnol et en anglais pour les pages de vente : Google et les autres moteurs les lisent sans deviner la langue.
 // Les mots viennent de assets/langues.js (une seule source). Une page qui a encore une phrase française n'est pas écrite : mieux vaut aucune page qu'une page mélangée.
 // Lancé par scripts/construire.py, après build_site.py, sans réseau.   node scripts/pages_langues.mjs [verifier]
-import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import vm from "node:vm";
 const SITE = "https://makcisscapital.com/", VOIR = process.argv[2] === "verifier";
 const PAGES = ["index.html", "services.html", "cuisine-rentable.html", "stock-clair.html", "vendre.html", "petit-commerce.html", "rendez-vous.html", "radar-vip.html", "materiel.html", "livrer.html", "comment-faire.html", "catalogue.html", "acheter.html", "je-cherche.html", "partenaires.html", "outils.html", "contact.html", "a-propos.html"];
@@ -49,6 +49,15 @@ for (const f of PAGES) {
   }
   const fr = readFileSync(f, "utf8"); if (!fr.includes('hreflang="x-default"')) writeFileSync(f, fr.replace("</head>", jumelles(f) + "</head>"));
 }
+// Les pages des métiers et des marchés sont déjà écrites par langue : leurs liens restent aussi dans la langue du visiteur
+let suivies = 0;
+for (const d of ["metiers", "marches"]) for (const n of existsSync(d) ? readdirSync(d) : []) {
+  if (!n.endsWith(".html")) continue;
+  const p = d + "/" + n, avant = readFileSync(p, "utf8"), l = (avant.match(/<html[^>]*data-langue="(es|en)"/) || [])[1]; if (!l) continue;
+  const apres = avant.replace(/href="(\/|[a-z-]+\.html)([#?][^"]*)?"/g, (x, q, reste) => { const c = q === "/" ? "index.html" : q; return faites.has(c) ? `href="${adresse(c, l)}${reste || ""}"` : x; });
+  if (apres !== avant) { writeFileSync(p, apres); suivies++; }
+}
+console.log(suivies, "page(s) de métiers et de marchés reliées dans leur langue");
 const plan = readFileSync("sitemap.xml", "utf8"), lignes = [...faites.keys()].flatMap((f) => LANGUES.map((l) => `  <url><loc>${lien(adresse(f, l))}</loc></url>\n`)).filter((x) => !plan.includes(x.match(/<loc>.*<\/loc>/)[0]));
 writeFileSync("sitemap.xml", plan.replace("</urlset>", lignes.join("") + "</urlset>"));
 console.log(faites.size * LANGUES.length, "page(s) en espagnol et en anglais");

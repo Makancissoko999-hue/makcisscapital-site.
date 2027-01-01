@@ -366,7 +366,7 @@ button.bouton{cursor:pointer;font:inherit;font-weight:700}
 .bandeau-installer img{width:2.8rem;height:2.8rem;border-radius:.8rem}
 .bandeau-installer strong{display:block;font-size:1rem}
 .bandeau-installer span{display:block;font-size:.85rem;color:#CDD3F0;line-height:1.35}
-.installer-ok{font:inherit;font-weight:800;border:0;border-radius:2rem;padding:.6rem 1rem;background:linear-gradient(135deg,var(--marque),var(--marque));color:#0E1638;cursor:pointer}
+.installer-ok{font:inherit;font-weight:800;border:0;border-radius:2rem;padding:.6rem 1rem;background:#E0A100;color:#0E1638;cursor:pointer}
 .installer-fermer{font:inherit;border:0;background:none;color:#CDD3F0;font-size:1.1rem;cursor:pointer;padding:.3rem}
 @keyframes monte{from{transform:translateY(120%);opacity:0}}
 @media (prefers-reduced-motion:reduce){.bandeau-installer{animation:none}}
@@ -682,3 +682,24 @@ button.bouton{cursor:pointer;font:inherit;font-weight:700}
 
 .form .champ-code { font-size: 1.7rem; font-weight: 700; letter-spacing: .35em; text-align: center; font-variant-numeric: tabular-nums; }
 .saisie-code { width: 100%; text-align: left; }
+.barres-ecole{list-style:none;margin:.5rem 0 .3rem;padding:0;display:grid;grid-template-columns:repeat(7,1fr);gap:.4rem;align-items:end;text-align:center}
+.barres-ecole li{display:grid;gap:.25rem;justify-items:center}
+.barres-ecole span{display:block;width:100%;max-width:2.4rem;border-radius:.35rem .35rem 0 0;background:var(--marque)}
+.barres-ecole b{font-size:.9rem}
+.titre-classes{margin:.6rem 0 0;font-weight:700}.barres-ecole small{white-space:nowrap;font-size:.75rem;color:var(--gris,#5A6285)}
+
+/* Le travail des agents, en images */
+.ta-genre{display:grid;gap:.7rem;min-width:0}.ta-genre header{display:flex;align-items:center;gap:.7rem}.ta-genre h3{flex:1;margin:0;font-size:1.08rem}
+.ta-rang{display:flex;gap:.7rem;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;padding-bottom:.3rem}.ta-rang::-webkit-scrollbar{display:none}.ta-rang .ta-carte{flex:0 0 158px;scroll-snap-align:start}.ta-rang .ta-carte.sans{flex-basis:230px}.ta-grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.8rem}
+.ta-carte{display:flex;flex-direction:column;min-width:0;padding:0;border:1px solid #E1E5F1;border-radius:16px;background:#fff;color:#0E1638;font:inherit;text-align:left;overflow:hidden;cursor:pointer}.ta-carte:focus-visible{outline:3px solid #E0A100;outline-offset:2px}
+.ta-image{position:relative;display:grid;place-items:center;aspect-ratio:4/5;background:#15204B;color:#fff}.ta-image svg{width:34px!important;height:34px!important;color:#fff}.ta-image img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.ta-carte.sans .ta-image{display:none}
+.ta-mots{display:grid;gap:.3rem;padding:.7rem .8rem .8rem}.ta-mots strong{font-size:.9375rem;line-height:1.35;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}.ta-mots small{font-size:.9375rem;color:#5B6285}
+.ta-vue{display:grid;gap:.7rem;padding:.3rem 1rem 1rem}.ta-vue h3,.ta-vue p{margin:0}.ta-photos{display:flex;gap:.6rem;overflow-x:auto;scroll-snap-type:x mandatory}.ta-photos img{flex:0 0 auto;max-width:86%;max-height:46dvh;border-radius:14px;scroll-snap-align:center}.ta-texte{white-space:pre-line;overflow-wrap:anywhere}
+.ta-choix{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none}.ta-choix::-webkit-scrollbar{display:none}.ta-choix button{flex:none}
+.insp-liste{display:grid;gap:.9rem}.insp-liste .entreprise-agent{padding:0;border:0}
+/* Le chemin du colis */
+.suivi-point svg{width:1.15rem!important;height:1.15rem!important}
+.chemin-colis{display:grid;gap:.8rem}.chemin-colis h4,.chemin-colis p{margin:0}.colis-numero{display:grid;gap:.35rem;padding:.8rem;border-radius:12px;background:#fff;border:1px solid #E1E5F1}.colis-numero strong{font-size:1.1rem;overflow-wrap:anywhere}
+.chemin-liste{list-style:none;margin:0;padding:0;display:grid}.chemin-liste li{position:relative;display:grid;grid-template-columns:40px minmax(0,1fr);gap:.75rem;padding-bottom:1.1rem}.chemin-liste li:not(:last-child)::before{content:'';position:absolute;left:19px;top:40px;bottom:0;width:2px;background:#D3D9EA}.chemin-ico{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#E6E9F3;color:#15204B}.chemin-liste .vif .chemin-ico{background:#15204B;color:#fff}.chemin-ico svg{width:20px!important;height:20px!important}
+.chemin-mots{display:grid;gap:.1rem;min-width:0;overflow-wrap:anywhere}.chemin-mots time{color:#5B6285;font-size:.9375rem}
+.galerie-actions .bouton{display:inline-flex;align-items:center;gap:.4rem;white-space:nowrap}.galerie-actions .bouton svg{flex:none;width:18px!important;height:18px!important;margin:0!important}

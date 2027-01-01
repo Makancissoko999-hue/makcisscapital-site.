@@ -20,6 +20,9 @@ Deno.serve(async (req) => {
   if (d.action === "prendre") { const { data, error } = await sb.rpc("ecole_prendre"); return rep(data, error); }
   if (d.action === "lecon") { const { data, error } = await sb.rpc("ecole_rendre_lecon", { p_id: d.id, p_utile: d.utile === true, p_branches: Array.isArray(d.branches) ? d.branches.map(Number).filter(Number.isInteger) : [], p_titre: String(d.titre ?? ""), p_contenu: String(d.contenu ?? ""), p_questions: Array.isArray(d.questions) ? d.questions : [] }); return rep(data, error); }
   if (d.action === "eleve") { const { data, error } = await sb.rpc("ecole_rendre_eleve", { p_examen: d.examen, p_lecon: d.lecon ?? null, p_note: String(d.note ?? ""), p_reponses: d.reponses && typeof d.reponses === "object" ? d.reponses : {} }); return rep(data, error); }
+  // --- Inspecteurs : la base choisit la leçon et l'inspecteur ; l'avis revient, la base décide ---
+  if (d.action === "a_controler") { const { data, error } = await sb.rpc("ecole_a_controler"); return rep(data, error); }
+  if (d.action === "controle") { const { data, error } = await sb.rpc("ecole_controle_rendre", { p_id: Number(d.id), p_avis: d.avis === true, p_choix: Number.isInteger(d.choix) ? d.choix : null, p_raison: String(d.raison ?? "").slice(0, 300) }); return rep(data, error); }
   // --- Bibliothécaire : la base donne la recherche de la classe la plus pauvre, puis range plusieurs textes d'un coup ---
   if (d.action === "a_lire") { const { data, error } = await sb.rpc("ecole_a_lire"); return rep(data, error); }
   if (d.action === "ranger_lot") { const { data, error } = await sb.rpc("ecole_ranger", { p_source: Number(d.source), p_lus: Math.min(Math.max(Number(d.lus) || 0, 0), 20), p_textes: (Array.isArray(d.textes) ? d.textes : []).slice(0, 40) }); return rep(data, error); }

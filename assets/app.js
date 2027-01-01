@@ -267,14 +267,24 @@ let DEMO = null;
 const chargerDemo = role => new Promise((oui, non) => { const x = document.createElement('script'); x.src = '/assets/demo.js'; x.onload = () => { DEMO = window.MakDemo(role); DEMO.brancher(sb); oui(); }; x.onerror = () => non(new Error('La démonstration ne se charge pas. Rechargez la page.')); document.head.append(x); });
 // Le même tableau demandé trois fois au même moment ne part qu'une fois. Une écriture vide cette mémoire : on ne montre jamais un ancien chiffre après un geste
 const TABLEAUX = /\/rpc\/(tableau_fondateur|finances_fondateur|agents_tableau|bouclier_tableau|protection_tableau|reseaux_lire|affaires_fondateur|assistance_fils|cj_fondateur|diffuseur_fondateur|vitrine_tiktok_tableau|affiliation_etat|portes_fondateur|createurs_tableau)$/;
+// D'autres tableaux qui ne font que lire (vérifié dans la base) : ils attendent leur tour et ne vident pas la mémoire
+const LECTURES = /\/rpc\/(controle_general|centre_commande|mouvements_fondateur|ecole_tableau|chaine_fondateur|equipe_fondateur|equipes_fondateur|equipe_salon|organisation_fondateur|membres_surveillance|centre_controle|video_liste|tiktok_auto|reviseur_fondateur|tableau_marche)$/;
 const PARTAGE = new Map();
+// Les lectures passent à quelques-unes à la fois : quatre-vingts demandes dans la même seconde bloquaient toute la base.
+// Ce que la personne vient de toucher passe devant ; une fenêtre cachée lit une chose à la fois. Les écritures n'attendent jamais.
+const FILE = []; let enRoute = 0, geste = 0;
+['pointerdown', 'keydown', 'hashchange'].forEach(e => addEventListener(e, () => { geste++; }, {passive: true, capture: true}));
+const avancer = () => { while (FILE.length && enRoute < (document.hidden ? 1 : 5)) { let i = 0; FILE.forEach((x, n) => { if (x.geste > FILE[i].geste) i = n; }); const x = FILE.splice(i, 1)[0]; enRoute++; fetch(x.u, x.o).then(x.oui, x.non).finally(() => { enRoute--; avancer(); }); } };
+const enFile = (u, o) => new Promise((oui, non) => { FILE.push({u, o, oui, non, geste}); avancer(); });
+document.addEventListener('visibilitychange', avancer);
 const demander = (u, o) => {
   if (EST_APERCU) return DEMO ? DEMO.fetch(u, o) : Promise.reject(new Error('Démonstration pas prête'));
   const url = String(u && u.url || u), m = ((o && o.method) || 'GET').toUpperCase();
-  if (!TABLEAUX.test(url)) { if (m !== 'GET' && m !== 'HEAD' && !/\/auth\/|\/rpc\/(mes_non_lus|appel_en_cours|appareil_signaler|centre_controle|controle_general|mouvements_fondateur|membres_surveillance|equipes_fondateur|video_liste)\b/.test(url)) PARTAGE.clear(); return fetch(u, o); }
+  if (LECTURES.test(url)) return enFile(u, o);
+  if (!TABLEAUX.test(url)) { if (m !== 'GET' && m !== 'HEAD' && !/\/auth\/|\/rpc\/(mes_non_lus|appel_en_cours|appareil_signaler)\b/.test(url)) PARTAGE.clear(); return (m === 'GET' || m === 'HEAD') && /\/rest\/v1\//.test(url) ? enFile(u, o) : fetch(u, o); }
   const cle = url + '|' + ((o && o.body) || '') + '|' + new Headers(o && o.headers).get('authorization'), x = PARTAGE.get(cle);
   if (x && Date.now() - x.le < 5000) return x.p.then(r => r.clone());
-  const p = fetch(u, o); PARTAGE.set(cle, {p, le: Date.now()}); p.then(r => { if (!r.ok) PARTAGE.delete(cle); }, () => PARTAGE.delete(cle)); return p.then(r => r.clone());
+  const p = enFile(u, o); PARTAGE.set(cle, {p, le: Date.now()}); p.then(r => { if (!r.ok) PARTAGE.delete(cle); }, () => PARTAGE.delete(cle)); return p.then(r => r.clone());
 };
 const sb = createClient(CFG.supabaseUrl, CFG.supabaseAnonKey, {...(EST_APERCU ? {auth: {persistSession: false, autoRefreshToken: false, detectSessionInUrl: false}} : {}), global: {fetch: async (u, o) => {
   const r = await demander(u, o); if (r.status === 403) r.clone().json().then(j => { if (j && j.hint === 'BOUCLIER') ecranCoupe(); }).catch(() => {}); return r; }}});
@@ -378,7 +388,7 @@ window.addEventListener('hashchange', () => { EN_ARRIERE = PILE.length > 1 && PI
   document.querySelectorAll('.feuille-comm,dialog.feuille-achat[open]').forEach(x => x.close ? x.close() : x.remove()); afficher(); window.scrollTo({top: 0, behavior: 'instant'}); });
 function revenir(e) { if (e) e.preventDefault(); if (PILE.length > 1) history.back(); else location.hash = '#' + (ESPACES[espace()] || ESPACES.acheteur).accueil; }
 // Le modèle de site choisi avant l'inscription (« barbier-01.pro ») : il voyage dans le lien de l'email, car l'email s'ouvre souvent dans un autre navigateur
-function modeleAttendu() { try { const r = JSON.parse(localStorage.getItem('mk-retour') || 'null'), q = r && Date.now() - r.le < 864e5 && /^\/mon-site\.html\?/.test(r.ou) && new URLSearchParams(r.ou.split('?')[1].split('#')[0]); return q && /^[a-z]{3,20}-[0-9]{2,6}$/.test(q.get('idee') || '') ? q.get('idee') + '.' + (/^(simple|pro|max)$/.test(q.get('n')) ? q.get('n') : 'pro') : ''; } catch (e) { return ''; } }
+function modeleAttendu() { try { const r = JSON.parse(localStorage.getItem('mk-retour') || 'null'), q = r && Date.now() - r.le < 864e5 && /^\/mon-site(\.html)?\?/.test(r.ou) && new URLSearchParams(r.ou.split('?')[1].split('#')[0]); return q && /^[a-z]{3,20}-[0-9]{2,6}$/.test(q.get('idee') || '') ? q.get('idee') + '.' + (/^(simple|pro|max)$/.test(q.get('n')) ? q.get('n') : 'pro') : ''; } catch (e) { return ''; } }
 // Emails de compte : ils partent de notre adresse, dans la langue du membre
 async function compte(action, champs) {
   let r; try { r = await fetch(CFG.supabaseUrl + '/functions/v1/compte', {method: 'POST', headers: {'Content-Type': 'application/json', apikey: CFG.supabaseAnonKey}, body: JSON.stringify({action, langue: (window.MakLangue && window.MakLangue.langue) || 'fr', ...champs})}); } catch (e) { throw new Error('Connexion impossible. Vérifiez internet puis réessayez.'); }
@@ -402,7 +412,7 @@ function retourAchat() {
   if (!moi || moi.statut !== 'actif') return false;
   try {
     const r = JSON.parse(localStorage.getItem('mk-retour') || 'null'); if (!r) return false; localStorage.removeItem('mk-retour');
-    if (Date.now() - r.le > 864e5 || !/^\/(p\/[0-9a-f-]{36}(-es)?\.html|produit\.html|reservation\.html|services\.html|mon-site\.html|ma-boutique\.html|cuisine-rentable\.html|stock-clair\.html|video-pro\.html|app\.html(?=#(offre\/[0-9a-f-]{36}|panier|catalogue|tv)$))([?#][\w=&?#.%\/+-]*)?$/.test(r.ou)) return false;
+    if (Date.now() - r.le > 864e5 || !/^\/(p\/[0-9a-f-]{36}(-es)?\.html|(?:produit|reservation|services|mon-site|ma-boutique|cuisine-rentable|stock-clair|video-pro)(?:-es|-en)?(?:\.html)?|app\.html(?=#(offre\/[0-9a-f-]{36}|panier|catalogue|tv)$))([?#][\w=&?#.%\/+-]*)?$/.test(r.ou)) return false;
     if (r.ou.startsWith('/app.html')) { history.replaceState(null, '', r.ou.slice(9)); return false; }
     location.replace(r.ou); return true;
   } catch (e) { return false; }
@@ -512,12 +522,12 @@ function coque(vue, contenu) {
   racine.replaceChildren(h('div', {class: 'app espace-' + espace()},
     h('header', {class: 'app-haut'}, h('div', {class: 'contenu'},
       ici && ici !== (ESPACES[espace()] || ESPACES.acheteur).accueil ? h('button', {type: 'button', class: 'retour-app', 'aria-label': 'Retour', onclick: revenir}, h('span', {'aria-hidden': 'true'}, '‹'), h('b', {}, 'Retour')) : null,
-      h('a', {class: 'logo', href: 'index.html'}, h('img', {src: 'assets/logo.svg', alt: '', width: 32, height: 32}), h('span', {}, 'MAKCISS CAPITAL')),
+      h('a', {class: 'logo', href: 'index.html', 'aria-label': 'MAKCISS CAPITAL'}, h('img', {src: 'assets/logo.svg', alt: '', width: 32, height: 32}), h('span', {}, 'MAKCISS CAPITAL')),
       E && (moi.role === 'fondateur' || moi.statut === 'actif') ? h('a', {class: 'puce-espace', href: '#' + (E.travail || 'commandes'), title: E.nom}, iconePro(E.ico), h('span', {}, E.nom)) : null,
       proprio ? h('button', {type: 'button', class: 'cherche-prive', onclick: chercherPrive}, iconePro('loupe'), h('span', {}, 'Chercher', h('span', {class: 'cherche-suite'}, ' une page ou un produit'))) : null,
       h('div', {class: 'app-droite'}, proprio ? null : h('a', {class: 'aide-rond', href: '#profil', 'aria-label': 'Mon profil', 'aria-current': vue === 'profil' ? 'page' : null}, iconePro('personne')), boutonPanier(), boutonCloche(), proprio ? h('a', {class: 'aide-rond', href: '#profil', 'aria-label': 'Mon profil', 'aria-current': vue === 'profil' ? 'page' : null}, iconePro('personne')) : boutonsAide(PARCOURS_ROLE[moi.role])))),
     window.innerWidth >= 960 ? nav : null,
-    h('main', {class: 'app-corps', id: 'principal'}, h('div', {class: 'contenu'}, proprio && !['catalogue', 'tv', 'profil', 'notifications'].includes(vue) ? h('p', {class: 'bande-fondateur'}, iconePro('cadenas'), h('strong', {}, 'Espace privé du fondateur'), h('span', {}, 'Vous seul')) : null, contenu)),
+    h('main', {class: 'app-corps', id: 'principal'}, h('div', {class: 'contenu'}, proprio && !['catalogue', 'tv', 'profil', 'notifications'].includes(vue) ? h('p', {class: 'bande-fondateur'}, iconePro('cadenas'), h('strong', {}, 'Espace privé'), h('span', {}, 'Vous seul')) : null, contenu)),
     window.innerWidth < 960 ? nav : null));
   if (proprio && (vue === 'tv' || vue === 'catalogue')) { const t = nav.querySelector(vue === 'tv' ? '[data-menu="TV"]' : '[data-menu="Marché"]'); t.classList.add('ouvert'); t.firstChild.setAttribute('aria-current', 'page'); } else if (proprio && !['prive', 'profil', 'notifications'].includes(vue)) marquerNavPrive((Object.entries(ECRANS_PRIVE).find(([, l]) => l.some(e => e[1] === vue)) || [])[0]);
 }
@@ -672,7 +682,7 @@ function champMotDePasse(nouveau) {
 // Après un envoi, 30 secondes d'attente : évite d'épuiser les essais en touchant plusieurs fois
 function attendre(form) { const l = [...form.querySelectorAll('.bascule')].slice(0, 2); l.forEach(b => { b.disabled = true; }); setTimeout(() => l.forEach(b => { b.disabled = false; }), 30000); }
 function afficherBienvenue(role) {
-  racine.replaceChildren(h('div', {class: 'app'}, h('header', {class: 'app-haut'}, h('div', {class: 'contenu'}, h('a', {class: 'logo', href: 'index.html'}, h('img', {src: 'assets/logo.svg', alt: '', width: 32, height: 32}), h('span', {}, 'MAKCISS CAPITAL')), h('div', {class: 'app-droite'}))),
+  racine.replaceChildren(h('div', {class: 'app'}, h('header', {class: 'app-haut'}, h('div', {class: 'contenu'}, h('a', {class: 'logo', href: 'index.html', 'aria-label': 'MAKCISS CAPITAL'}, h('img', {src: 'assets/logo.svg', alt: '', width: 32, height: 32}), h('span', {}, 'MAKCISS CAPITAL')), h('div', {class: 'app-droite'}))),
     h('main', {class: 'app-corps', id: 'principal'}, window.MakAccueil({h, iconePro, boutonLire, ESPACES, role, creer: r => { history.replaceState(null, '', '#inscription-' + r); afficherConnexion('inscription', null, r); window.scrollTo(0, 0); }, entrer: () => { history.replaceState(null, '', '#'); afficherConnexion(); window.scrollTo(0, 0); }}))));
   window.scrollTo(0, 0);
 }
@@ -782,7 +792,7 @@ function afficherConnexion(mode = 'connexion', message, rolePrevu) {
     commerce ? h('p', {}, 'Déjà inscrit ? ', h('button', {type: 'button', class: 'bascule', onclick: () => afficherConnexion()}, 'Se connecter')) : null);
   const direct = h('span', {}, 'Le marché est ouvert, partout dans le monde');
   racine.replaceChildren(h('div', {class: 'app'},
-    h('header', {class: 'app-haut'}, h('div', {class: 'contenu'}, h('a', {class: 'logo', href: 'index.html'}, h('img', {src: 'assets/logo.svg', alt: '', width: 32, height: 32}), h('span', {}, 'MAKCISS CAPITAL')),
+    h('header', {class: 'app-haut'}, h('div', {class: 'contenu'}, h('a', {class: 'logo', href: 'index.html', 'aria-label': 'MAKCISS CAPITAL'}, h('img', {src: 'assets/logo.svg', alt: '', width: 32, height: 32}), h('span', {}, 'MAKCISS CAPITAL')),
       h('div', {class: 'app-droite'}, boutonsAide(PARCOURS_ROLE[rolePrevu === 'vendeur' ? 'vendeur' : rolePrevu === 'livreur' ? 'livreur' : 'client'])))),
     h('main', {class: 'app-corps', id: 'principal'}, h('div', {class: 'contenu accueil-connexion' + (commerce ? '' : ' entree-simple')},
       !commerce ? null : h('section', {class: 'accueil-vitrine'},
@@ -1295,10 +1305,7 @@ async function vueProduit(id) {
     if (error) return zone.replaceChildren(alerte(erreurLisible(error)));
     ev.target.textContent = '🛒 ✓'; zone.replaceChildren(alerte(h('span', {}, '🛒 Ajouté au panier. ', h('a', {href: '#panier'}, 'Voir mon panier')), 'ok'));
   }}, '🛒 +');
-  const partager = h('div', {class: 'actions'}, proprietaire ? null : coeur,
-    h('a', {class: 'bouton bouton-petit bouton-whatsapp', href: 'https://wa.me/?text=' + encodeURIComponent(p.titre + ' — ' + argent(p.prix, p.devise) + ' sur MAKCISS CAPITAL ' + lienPublic), target: '_blank', rel: 'noopener'}, 'Partager sur WhatsApp'),
-    h('button', {class: 'bouton bouton-petit', type: 'button', onclick: async e => { try { if (navigator.share) await navigator.share({title: p.titre, url: lienPublic}); else { await navigator.clipboard.writeText(lienPublic); e.target.textContent = 'Lien copié'; } } catch (x) {} }}, 'Copier le lien'),
-    p.photos.length ? h('button', {class: 'bouton bouton-petit', type: 'button', onclick: () => { const c = p.photos[Math.min(p.photos.length - 1, Math.max(0, Math.round(piste.scrollLeft / (piste.clientWidth || 1))))]; envoyerFichier(photoPublique(c), motsNus(p.titre).replace(/[^a-z0-9]+/g, '-').slice(0, 40) + '.' + (c.split('.').pop() || 'jpg'), p.titre); }}, 'Envoyer la photo') : null);
+  const boutonPartage = () => h('button', {class: 'bouton bouton-petit', type: 'button', onclick: () => envoyerLien(p.titre, lienPublic, p.titre + ' — ' + argent(p.prix, p.devise) + ' sur MAKCISS CAPITAL', p.photos.length ? photoPublique(p.photos[0]) : null, p.photos.length ? [{nom: 'photo', mot: 'Envoyer la photo', faire: () => { const c = p.photos[Math.min(p.photos.length - 1, Math.max(0, Math.round(piste.scrollLeft / (piste.clientWidth || 1))))]; envoyerFichier(photoPublique(c), motsNus(p.titre).replace(/[^a-z0-9]+/g, '-').slice(0, 40) + '.' + (c.split('.').pop() || 'jpg'), p.titre); }}] : null)}, iconePro('partage'), 'Partager');
   sb.rpc('moyens_vendeur', {p_vendeur: p.vendeur_id}).then(({data}) => data && data.length && moyensAcceptes.replaceChildren(h('p', {class: 'meta', style: 'margin-top:.6rem'}, 'Paiement accepté : ' + data.join(', '))));
   // Galerie à faire glisser, avec points et compteur
   const photos = p.photos.length ? p.photos : [null];
@@ -1322,7 +1329,7 @@ async function vueProduit(id) {
     h('div', {class: 'fiche-v2'},
       h('div', {class: 'galerie-v2'}, piste, points,
 
-        h('div', {class: 'galerie-actions'}, proprietaire ? null : jaime, proprietaire ? null : coeur, partager.lastChild),
+        h('div', {class: 'galerie-actions'}, proprietaire ? null : jaime, proprietaire ? null : coeur, boutonPartage()),
         r ? h('span', {class: 'galerie-promo'}, '-' + r + ' %') : null),
       h('div', {class: 'fiche-corps'},
         h('p', {class: 'fiche-cat'}, p.categorie),
@@ -1334,7 +1341,6 @@ async function vueProduit(id) {
         p.description ? h('div', {class: 'ligne-lire'}, h('p', {class: 'fiche-description'}, p.description), boutonLire(p.titre + '. ' + p.description)) : null,
         blocLivraison(p.id),
         moyensAcceptes,
-        h('a', {class: 'bouton bouton-petit bouton-whatsapp', href: partager.querySelector('a.bouton-whatsapp').href, target: '_blank', rel: 'noopener'}, 'Partager sur WhatsApp'),
         zone,
         proprietaire ? alerte('C’est votre produit.', 'info') : moi.role !== 'fondateur' && moi.statut !== 'actif' ? h('a', {class: 'carte raccourci', href: '#verification'}, iconePro('bouclier'), h('span', {}, h('strong', {}, espace() === 'acheteur' ? 'Pour commander, donnez votre date de naissance' : 'Pour commander, montrez votre pièce d’identité'), h('span', {class: 'meta'}, 'Une seule fois. Vous pouvez regarder librement.'))) : peutAcheter(p) ? tiroir : h('p', {class: 'meta'}, 'Votre compte ne sert pas à acheter ce produit. Pour acheter pour vous, créez un compte acheteur avec un autre email.'),
         blocAvisProduit(p.id),
@@ -1654,12 +1660,21 @@ async function vueCommandes(numero) {
   if (voulue) { const el = liste.children[data.filter(GROUPES.find(g => g[0] === choix)[2]).indexOf(voulue)]; if (el) { el.classList.add('carte-visee'); setTimeout(() => el.scrollIntoView({block: 'center'}), 60); } }
 }
 // Suivi en étapes, comme sur les grands marchés : le client voit d'un coup d'œil où en est sa commande
+// Le chemin du colis, la dernière nouvelle en haut. Le numéro du transporteur se copie ou s'ouvre en un toucher
+const ICO_SUIVI = {commandee: 'recu', acceptee: 'billet', refusee: 'croix', annulee: 'croix', livreur: 'scooter', telephone_confirme: 'appel', pris_en_charge: 'colis', en_route: 'camion', position: 'repere', arrive_ville: 'repere', tentative: 'cloche', incident: 'alerte', livree: 'ok'};
+function suiviColis(c, data) {
+  const num = data.map(e => (/^Numéro de suivi : (.+)$/.exec(e.note || '') || [])[1]).filter(Boolean).pop();
+  return h('div', {class: 'chemin-colis'}, h('h4', {}, 'Le chemin du colis'),
+    num ? h('div', {class: 'colis-numero'}, h('span', {class: 'meta'}, 'Numéro de suivi'), h('strong', {'data-langue-fixe': ''}, num), h('div', {class: 'actions'}, h('button', {type: 'button', class: 'bouton bouton-petit', onclick: async () => { try { await navigator.clipboard.writeText(num); toast('Numéro copié'); } catch (e) { toast('Appuyez longtemps sur le numéro pour le copier.'); } }}, 'Copier'), h('a', {class: 'bouton bouton-petit bouton-plein', href: 'https://t.17track.net/fr#nums=' + encodeURIComponent(num), target: '_blank', rel: 'noopener noreferrer'}, 'Voir chez le transporteur'))) : null,
+    data.length ? h('ol', {class: 'chemin-liste'}, data.slice().reverse().map((e, i) => h('li', {class: i ? '' : 'vif'}, h('span', {class: 'chemin-ico', 'aria-hidden': 'true'}, iconePro(ICO_SUIVI[e.etape] || 'colis')), h('span', {class: 'chemin-mots'}, h('strong', {}, ETAPES_SUIVI[e.etape] || e.etape), e.lieu ? h('span', {}, e.lieu) : null, e.note && !/^Numéro de suivi/.test(e.note) ? h('span', {}, e.note) : null, h('time', {datetime: e.quand}, quandCourt(e.quand)), e.lat != null ? h('a', {href: carte(e.lat, e.lng), target: '_blank', rel: 'noopener'}, 'Voir sur la carte') : null)))) : h('p', {class: 'meta'}, 'Pas encore d’étape. La première arrive quand le vendeur répond.'),
+    h('p', {class: 'aide'}, 'Chaque nouvelle arrive aussi dans vos notifications. Personne ne peut effacer une étape.'));
+}
 function suiviCommande(c) {
   if (['refusee', 'annulee'].includes(c.statut)) return null;
-  const etapes = [['🛒', 'Commandée'], ['💳', 'Payée'], ['🚚', 'En route'], ['📦', 'Livrée']];
+  const etapes = [['recu', 'Commandée'], ['carte', 'Payée'], ['camion', 'En route'], ['colis', 'Livrée']];
   const rang = {nouvelle: 0, acceptee: paieCmd(c) === 'confirme' ? 1 : 0, en_livraison: 2, livree: 3}[c.statut] ?? 0;
   return h('ol', {class: 'suivi', 'aria-label': 'Suivi de la commande'}, etapes.map(([, nom], i) =>
-    h('li', {class: i < rang ? 'fait' : i === rang ? 'actuel' : ''}, h('span', {class: 'suivi-point'}, i < rang ? '✓' : etapes[i][0]), h('span', {}, nom))));
+    h('li', {class: i < rang ? 'fait' : i === rang ? 'actuel' : ''}, h('span', {class: 'suivi-point'}, iconePro(i < rang ? 'ok' : etapes[i][0])), h('span', {}, nom))));
 }
 function carteCommande(c, livreurs) {
   const msg = h('div');
@@ -1672,7 +1687,7 @@ function carteCommande(c, livreurs) {
   if (remb && [c.client_id, c.vendeur_id].includes(moi.id)) actions.push(blocRemboursement(c, remb, msg));
   if (moi.id === c.client_id && ['nouvelle', 'acceptee'].includes(c.statut) && !paie) actions.push(h('button', {class: 'bouton bouton-petit bouton-danger', onclick: () => confirm('Annuler cette commande ?') && changer({statut: 'annulee'})}, 'Annuler'));
   const attendArgent = ['nouvelle', 'acceptee'].includes(c.statut) && paie !== 'confirme';
-  if (moi.id === c.livreur_id && c.statut === 'acceptee') actions.push(h('button', {class: 'bouton bouton-petit bouton-indigo', onclick: () => changer({statut: 'en_livraison'})}, 'Colis récupéré'));
+  if (moi.id === c.livreur_id && c.statut === 'acceptee') actions.push(h('button', {class: 'bouton bouton-petit bouton-plein', onclick: () => changer({statut: 'en_livraison'})}, 'Colis récupéré'));
   if (moi.id === c.livreur_id && c.statut === 'en_livraison') {
     const fichier = h('input', {type: 'file', accept: 'image/*', capture: 'environment', hidden: true, onchange: async () => {
       const f = fichier.files[0]; if (!f) return;
@@ -1727,7 +1742,7 @@ function carteCommande(c, livreurs) {
     if (!confirm('Avez-vous appelé le client au ' + (c.telephone_livraison || 'numéro indiqué') + ' et confirmé l’adresse ?')) return;
     const {error} = await sb.rpc('ajouter_suivi', {p_commande: c.id, p_etape: 'telephone_confirme', p_note: 'Appel du vendeur au client'});
     error ? msg.replaceChildren(alerte(error.message)) : vueCommandes();
-  }}, '📞 Client appelé : téléphone confirmé'));
+  }}, iconePro('appel'), 'Client appelé, téléphone confirmé'));
   // Le livreur envoie sa position et les étapes du trajet
   if (moi.id === c.livreur_id && c.statut === 'en_livraison') {
     actions.push(h('button', {class: 'bouton bouton-petit bouton-indigo', onclick: () => {
@@ -1738,7 +1753,7 @@ function carteCommande(c, livreurs) {
         const {error} = await sb.rpc('ajouter_suivi', {p_commande: c.id, p_etape: 'position', p_lieu: lieu, p_lat: +pos.coords.latitude.toFixed(6), p_lng: +pos.coords.longitude.toFixed(6)});
         error ? msg.replaceChildren(alerte(error.message)) : vueCommandes();
       }, () => msg.replaceChildren(alerte('Position refusée ou introuvable.')), {enableHighAccuracy: true, timeout: 15000});
-    }}, '📍 Envoyer ma position'));
+    }}, iconePro('repere'), 'Envoyer ma position'));
     const choix = h('select', {'aria-label': 'Étape du trajet'}, h('option', {value: ''}, 'Ajouter une étape…'),
       h('option', {value: 'en_route'}, 'En route'), h('option', {value: 'arrive_ville'}, 'Arrivé dans la ville du client'),
       h('option', {value: 'tentative'}, 'Tentative : client absent'), h('option', {value: 'incident'}, 'Souci (panne, retard…)'));
@@ -1750,20 +1765,16 @@ function carteCommande(c, livreurs) {
     });
     actions.push(choix);
   }
-  if (c.gps_lat != null && moi.id !== c.client_id) actions.push(h('a', {class: 'bouton bouton-petit', style: 'background:#E3F1EA;color:var(--baobab)', href: carte(c.gps_lat, c.gps_lng), target: '_blank', rel: 'noopener'}, '🗺️ Adresse du client sur la carte'));
+  if (c.gps_lat != null && moi.id !== c.client_id) actions.push(h('a', {class: 'bouton bouton-petit', style: 'background:#E3F1EA;color:var(--baobab)', href: carte(c.gps_lat, c.gps_lng), target: '_blank', rel: 'noopener'}, iconePro('repere'), 'Adresse du client sur la carte'));
   // Journal détaillé du colis, visible par le client, le vendeur, le livreur et le fondateur
   const journal = h('div', {class: 'journal-colis', hidden: true});
-  actions.push(h('button', {class: 'bouton bouton-petit', style: 'background:#EEF0F7;color:var(--indigo)', onclick: async () => {
+  actions.push(h('button', {type: 'button', class: 'bouton bouton-petit' + (moi.id === c.client_id && c.statut === 'en_livraison' ? ' bouton-plein' : ''), onclick: async () => {
     journal.hidden = !journal.hidden; if (journal.hidden) return;
     journal.replaceChildren(h('p', {class: 'meta'}, 'Chargement du suivi…'));
     const {data, error} = await sb.from('suivi_colis').select('quand, etape, lieu, note, lat, lng').eq('commande_id', c.id).order('quand');
     if (error) return journal.replaceChildren(alerte(error.message));
-    journal.replaceChildren(h('h4', {}, '📦 Suivi du colis ' + c.numero), data.length ? h('ol', {class: 'journal-liste'}, data.slice().reverse().map(e => h('li', {},
-      h('span', {class: 'journal-quand'}, new Date(e.quand).toLocaleString('fr-FR', {day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit'})),
-      h('span', {}, h('strong', {}, ETAPES_SUIVI[e.etape] || e.etape), e.lieu ? ' · ' + e.lieu : '', e.note ? h('span', {class: 'meta'}, ' — ' + e.note) : null,
-        e.lat != null ? h('a', {href: carte(e.lat, e.lng), target: '_blank', rel: 'noopener', class: 'journal-carte'}, ' voir sur la carte') : null)))) : h('p', {class: 'meta'}, 'Pas encore d’étape.'),
-      h('p', {class: 'aide'}, 'Ce journal est inaltérable : personne ne peut effacer ni modifier une étape.'));
-  }}, '📦 Suivi détaillé'));
+    journal.replaceChildren(suiviColis(c, data || []));
+  }}, iconePro('camion'), moi.id === c.client_id ? 'Suivre mon colis' : 'Suivi du colis'));
   if (c.preuve_livraison) actions.push(h('button', {class: 'bouton bouton-petit', style: 'background:#E3F1EA;color:var(--baobab)', onclick: async () => {
     const {data} = await sb.storage.from('preuves').createSignedUrl(c.preuve_livraison, 600);
     if (data) window.open(data.signedUrl, '_blank', 'noopener');
@@ -2146,7 +2157,7 @@ function ecouterMessages() {
 // ---------- Double protection (code à 6 chiffres) ----------
 function ecranSimple(titre, contenu) {
   racine.replaceChildren(h('div', {class: 'app'},
-    h('header', {class: 'app-haut'}, h('div', {class: 'contenu'}, h('a', {class: 'logo', href: 'index.html'}, h('img', {src: 'assets/logo.svg', alt: '', width: 32, height: 32}), h('span', {}, 'MAKCISS CAPITAL')))),
+    h('header', {class: 'app-haut'}, h('div', {class: 'contenu'}, h('a', {class: 'logo', href: 'index.html', 'aria-label': 'MAKCISS CAPITAL'}, h('img', {src: 'assets/logo.svg', alt: '', width: 32, height: 32}), h('span', {}, 'MAKCISS CAPITAL')))),
     h('main', {class: 'app-corps', id: 'principal'}, h('div', {class: 'contenu'}, h('div', {class: 'titre-vue'}, h('h1', {}, titre)), contenu))));
 }
 function champCode() { return h('input', {name: 'code', inputmode: 'numeric', autocomplete: 'one-time-code', pattern: '[0-9]{6}', maxlength: 6, required: true, class: 'champ-code', 'aria-label': 'Code à 6 chiffres'}); }
@@ -2651,7 +2662,7 @@ async function vueVendre(onglet) {
       h('p', {class: 'meta'}, 'Ventes livrées : ' + (st.ventes || 'aucune pour l’instant') + (st.nb_avis ? ' · ★ ' + Number(st.note).toFixed(1) + ' (' + st.nb_avis + ' avis)' : '')),
       h('div', {class: 'actions'},
         h('a', {class: 'bouton bouton-petit bouton-indigo', href: lienBoutique, target: '_blank', rel: 'noopener'}, 'Voir ma boutique publique'),
-        h('a', {class: 'bouton bouton-petit bouton-whatsapp', href: 'https://wa.me/?text=' + encodeURIComponent('Découvrez ma boutique sur MAKCISS CAPITAL : ' + lienBoutique), target: '_blank', rel: 'noopener'}, 'Partager ma boutique'))));
+        h('button', {class: 'bouton bouton-petit', type: 'button', onclick: () => envoyerLien('Ma boutique', lienBoutique, 'Découvrez ma boutique sur MAKCISS CAPITAL :')}, iconePro('partage'), 'Partager ma boutique'))));
   });
   const info = h('div'), barre = h('div', {class: 'cc-onglets', style: 'margin:.8rem 0'}), compteManquant = h('div'); let nbProduits = null;
   const PARTIES = {produits: zone, ajouter: form,
@@ -2712,7 +2723,7 @@ async function vueVendre(onglet) {
 function cadreDemo(contenu) {
   if (moi) return coque('catalogue', contenu);
   racine.replaceChildren(h('div', {class: 'app'},
-    h('header', {class: 'app-haut'}, h('div', {class: 'contenu'}, h('a', {class: 'logo', href: 'index.html'}, h('img', {src: 'assets/logo.svg', alt: '', width: 32, height: 32}), h('span', {}, 'MAKCISS CAPITAL')),
+    h('header', {class: 'app-haut'}, h('div', {class: 'contenu'}, h('a', {class: 'logo', href: 'index.html', 'aria-label': 'MAKCISS CAPITAL'}, h('img', {src: 'assets/logo.svg', alt: '', width: 32, height: 32}), h('span', {}, 'MAKCISS CAPITAL')),
       h('a', {class: 'bouton bouton-petit bouton-plein', href: '#inscription'}, 'Créer un compte'))),
     h('main', {class: 'app-corps', id: 'principal'}, h('div', {class: 'contenu'}, contenu))));
 }
@@ -2887,7 +2898,7 @@ async function vosPublicites(bloc) {
 const A_BOUTIQUE = () => moi.role === 'fondateur' || (moi.role === 'vendeur' && moi.type_compte !== 'partenaire' && moi.statut === 'actif');
 const cotesProfil = (id, ici) => h('nav', {class: 'profil-cotes', 'aria-label': 'Les deux côtés du profil'}, [['tv', 'ecran', 'TV', id === moi.id ? '#profil' : '#tv/' + id], ['boutique', 'boutique', 'Boutique', '#vendeur/' + id]].map(([k, ico, t, href]) => h('a', {href, 'aria-current': ici === k ? 'page' : null}, iconePro(ico), t)));
 const lienBoutique = id => location.origin + '/boutique.html?v=' + id;
-async function partagerBoutique(v) { const t = v.nom + ' — sa boutique sur MAKCISS CAPITAL', url = lienBoutique(v.id); try { if (navigator.share) await navigator.share({title: v.nom, text: t, url}); else { await navigator.clipboard.writeText(url); toast('Lien copié'); } } catch (e) {} }
+const partagerBoutique = v => envoyerLien(v.nom, lienBoutique(v.id), v.nom + ' — sa boutique sur MAKCISS CAPITAL');
 async function vueVendeur(id) {
   const aMoi = id === moi.id, vue = aMoi && moi.role === 'vendeur' ? 'vendre' : 'catalogue', zone = h('div', {class: 'boutique-zone'}, h('p', {class: 'meta'}, 'Chargement…')), tete = h('section', {class: 'profil-tv bqp-tete'}), signal = h('div');
   coque(vue, [barreProfil(aMoi ? 'Ma boutique' : 'Boutique', aMoi, 'boutique'), tete, signal, zone]);
@@ -2938,7 +2949,7 @@ function vueReglBoutique() {
 // Gérer : rangé comme les paramètres d'un téléphone. En haut, ce qui attend ; ensuite une ligne par rôle
 function blocMaBoutique(v, nb, montres) {
   const z = h('div', {class: 'pile gerer-boutique'}, h('p', {class: 'meta'}, 'Chargement…')), fond = moi.role === 'fondateur', lien = location.origin + '/boutique.html?v=' + v.id, L = (ico, nom, aide, ou, valeur) => ligneRegl({ico, nom, aide, valeur, ...(typeof ou === 'string' ? {href: ou} : {faire: ou})});
-  const partager = async () => { const t = 'Ma boutique ' + v.nom + ' : ' + lien; try { if (navigator.share) await navigator.share({text: t}); else { await navigator.clipboard.writeText(t); toast('Lien copié'); } } catch (e) {} };
+  const partager = () => envoyerLien(v.nom, lien, 'Ma boutique ' + v.nom + ' :');
   const compte = s => sb.from('produits').select('id', {count: 'exact', head: true}).eq('vendeur_id', v.id).eq('statut', s);
   Promise.all([sb.from('paiement_vendeur').select('moyens').eq('vendeur_id', v.id).maybeSingle(), sb.from('commandes').select('id', {count: 'exact', head: true}).eq('vendeur_id', v.id).eq('statut', 'nouvelle'), compte('en_verification')]).then(([{data: pv}, {count}, {count: attente}]) => {
     if (nb && count) { nb.textContent = count > 99 ? '99+' : count; nb.hidden = false; }
@@ -6402,7 +6413,28 @@ function courbeProgres(progres) {
   return h('div', {class: 'carte courbe-bloc'}, h('p', {class: 'meta'}, 'Progression · moyenne des examens par jour'), c,
     h('div', {class: 'courbe-pieds'}, h('span', {class: 'meta'}, jour(pts[0].jour)), h('strong', {}, dernier + ' %'), h('span', {class: 'meta'}, jour(pts[n - 1].jour))));
 }
+const FAMILLES_ECOLE = {'Achats et livraison': 'colis', 'Argent et droit': 'bouclier', 'Direction et organisation': 'engrenage', 'Informatique et sécurité': 'cadenas', 'Intelligence artificielle': 'idee', 'Publicité et contenu': 'image', 'Vente et clients': 'personne'};
+// Les bonnes leçons ajoutées chaque jour, sur sept jours : le vrai progrès de l'École
+function leconsParJour(d) {
+  const L = d.lecons_jour || []; if (!L.length) return '';
+  const haut = Math.max(1, ...L.map(x => x.n)), jour = t => new Date(t + 'T12:00:00').toLocaleDateString(LOC, {day: '2-digit', month: '2-digit'});
+  return h('div', {class: 'carte courbe-bloc', 'data-ouvert': ''}, h('p', {class: 'meta'}, 'Bonnes leçons ajoutées chaque jour'),
+    h('ol', {class: 'barres-ecole'}, L.map(x => h('li', {}, h('b', {}, String(x.n)), h('span', {'aria-hidden': 'true', style: 'height:' + Math.max(3, Math.round(x.n / haut * 72)) + 'px'}), h('small', {}, jour(x.jour))))),
+    d.attente ? h('p', {class: 'meta'}, d.attente + ' textes attendent d’être lus et contrôlés.') : null);
+}
 // L'école : les notes viennent de vrais examens, corrigés par la base. Rien n'est estimé.
+// Les inspecteurs de l'École : trois regards par famille de métiers, et un piège de temps en temps pour savoir s'ils lisent vraiment
+const ROLES_ECOLE = {metier: ['Le bon métier', 'Cette leçon est-elle dans la bonne classe ?'], verite: ['La vérité', 'Dit-elle la même chose que sa source ?'], chef: ['Le chef', 'Il tranche quand les deux autres ne sont pas d’accord.']};
+function surveillanceEcole(i) {
+  if (!i || !i.equipe || !i.equipe.length) return null; const E = i.equipe, nb = v => Number(v || 0).toLocaleString(LOC), p = i.pieges || {n: 0}, faible = E.filter(x => x.note != null && x.note < 70).length, familles = [...new Set(E.map(x => x.famille))].sort((a, b) => a.localeCompare(b, 'fr'));
+  return dossier('bouclier', 'Surveillance', E.length + ' inspecteurs · ' + nb(i.acceptees) + ' leçons acceptées en 24 h', faible ? etatGe('voir', faible + ' à voir', 'alerte') : etatGe('bien', 'En poste', 'ok'), () => [
+    h('p', {class: 'aide'}, 'Aucune leçon neuve n’entre en classe sans leur accord. Vous n’avez rien à faire : une alerte arrive seulement s’il y a un vrai problème.'),
+    chiffres([[i.acceptees, 'acceptées en 24 h'], [i.refusees, 'refusées en 24 h'], [i.attendent, 'en attente'], [i.reste, 'anciennes à relire']]),
+    h('div', {class: 'insp-liste'}, Object.entries(ROLES_ECOLE).map(([k, [n, t]]) => { const l = E.filter(x => x.role === k); return h('div', {class: 'entreprise-agent'}, h('strong', {}, n), h('span', {}, t), h('span', {class: 'meta'}, l.length + (l.length > 1 ? ' inspecteurs · ' : ' inspecteur · ') + nb(l.reduce((a, x) => a + Number(x.jour || 0), 0)) + ' contrôles en 24 h')); })),
+    h('p', {}, h('strong', {}, 'Lisent-ils vraiment ? '), p.n ? 'Ils ont reçu ' + nb(p.n) + ' fausses leçons pour les tester, et ils en ont trouvé ' + nb(p.justes) + '.' : 'Pas encore mesuré. De fausses leçons leur seront envoyées pour les tester.'),
+    h('details', {}, h('summary', {}, 'Les inspecteurs, par famille'), h('div', {class: 'insp-liste'}, familles.map(f => h('div', {class: 'entreprise-agent'}, h('strong', {}, f), ...E.filter(x => x.famille === f).map(x => h('span', {class: 'meta'}, ROLES_ECOLE[x.role][0] + ' : n° ' + x.id + ' · ' + nb(x.jour) + ' contrôles' + (x.note == null ? ' · pas encore noté' : ' · ' + x.note + ' % aux tests'))))))),
+    (i.derniers_refus || []).length ? h('details', {}, h('summary', {}, 'Dernières leçons refusées'), h('ul', {}, i.derniers_refus.map(x => h('li', {}, x.detail, h('small', {class: 'meta'}, ' · ' + quandCourt(x.le)))))) : null], 'ecole|surveillance');
+}
 function blocEcole() {
   const z = h('div', {class: 'pile'}, h('p', {class: 'meta'}, 'Chargement…')), pc = v => v == null ? '—' : v + ' %';
   (async () => {
@@ -6414,11 +6446,13 @@ function blocEcole() {
             h('p', {class: 'meta'}, e.lecons + ' leçon(s) apprise(s) · ' + e.examens + ' examen(s) · dernier : ' + quandCourt(e.dernier)), e.memoire ? h('p', {}, h('strong', {}, 'Ce qu’il a retenu : '), e.memoire) : null))),
           h('h3', {}, 'Leçons'), x.lecons.length ? h('div', {class: 'liste-suivi'}, x.lecons.map(l => h('details', {class: 'membre-suivi'}, h('summary', {}, h('span', {class: 'membre-nom'}, h('strong', {}, l.titre), h('span', {class: 'meta'}, 'Source : ' + l.source))), h('p', {}, l.contenu),
             h('ul', {class: 'raisons-confiance'}, (l.questions || []).map(q => h('li', {class: q.reponse ? 'pour' : 'contre'}, icone(q.reponse ? 'ok' : 'alerte'), (q.reponse ? 'Vrai : ' : 'Faux : ') + q.enonce)))))) : h('p', {class: 'meta'}, 'Pas encore de leçon.')); }},
-        h('summary', {}, h('span', {class: 'membre-nom'}, h('strong', {}, b.nom), h('span', {class: 'meta'}, b.eleves + ' élèves · ' + b.lecons + ' leçon(s)' + (b.prets ? ' · ' + b.prets + ' prêt(s)' : ''))), h('span', {class: 'membre-note'}, h('b', {}, pc(b.note)), jauge(b.note, 'Moyenne'))), corps); return f; };
-    z.replaceChildren(d.examens ? '' : alerte('L’école est installée. Les premiers examens n’ont pas encore eu lieu.', 'info'), chiffres([[d.eleves, 'élèves'], [pc(d.moyenne), 'moyenne'], [d.jour, 'examens en 24 h'], [d.reserve, 'en réserve']]),
-      h('dl', {class: 'chiffres-plats'}, [['Recrue', 'pas encore d’examen'], ['Élève', 'il apprend'], ['Confirmé', 'un examen fort réussi'], ['Avancé', '5 forts, 60 leçons'], ['Prêt', '400 leçons, 15 forts de suite'], ['Maître', '2000 leçons'], ['Inventeur', '5000 leçons, peut inventer']].map(([n, t]) => h('div', {}, h('dt', {}, h('strong', {}, n), ' ', h('small', {}, t)), h('dd', {}, String(N[n] || 0))))),
-      courbeProgres(d.progres),
-      h('p', {class: 'aide'}, 'Une leçon a toujours une source. L’élève écrit ce qu’il retient, puis répond vrai, faux ou « je ne sais pas » à dix questions, avec sa mémoire seulement. Bonne réponse +1, mauvaise −1, « je ne sais pas » 0 : deviner ne rapporte rien, seul le vrai savoir fait monter la note. Dernier examen : ' + quandCourt(d.dernier) + '.'), h('div', {class: 'liste-suivi'}, (d.branches || []).map(branche)));
+        h('summary', {}, h('span', {class: 'membre-nom'}, h('strong', {}, b.nom), h('span', {class: 'meta'}, b.eleves + ' élèves · ' + b.lecons + (b.lecons > 1 ? ' bonnes leçons' : ' bonne leçon') + (b.lecons < 8 ? ' · à enrichir' : '') + (b.prets ? ' · ' + b.prets + ' prêt(s)' : ''))), h('span', {class: 'membre-note'}, h('b', {}, pc(b.note)), jauge(b.note, 'Moyenne'))), corps); return f; };
+    z.replaceChildren(d.examens ? '' : alerte('L’école est installée. Les premiers examens n’ont pas encore eu lieu.', 'info'), chiffres([[d.lecons, 'bonnes leçons'], [d.eleves, 'élèves'], [pc(d.moyenne), 'réponses justes'], [d.jour, 'examens en 24 h']]),
+      leconsParJour(d), surveillanceEcole(d.inspection) || '',
+      dossier('diplome', 'Niveaux des élèves', 'De Recrue à Inventeur', null, [h('dl', {class: 'chiffres-plats'}, [['Recrue', 'pas encore d’examen'], ['Élève', 'il apprend'], ['Confirmé', 'un examen fort réussi'], ['Avancé', '5 forts, 60 leçons'], ['Prêt', '400 leçons, 15 forts de suite'], ['Maître', '2000 leçons'], ['Inventeur', '5000 leçons, peut inventer']].map(([n, t]) => h('div', {}, h('dt', {}, h('strong', {}, n), ' ', h('small', {}, t)), h('dd', {}, String(N[n] || 0))))), courbeProgres(d.progres)]),
+      dossier('idee', 'Comment l’École travaille', 'Sources, leçons, examens', null, [h('p', {class: 'aide'}, 'Les leçons viennent de manuels et de sites officiels, puis d’encyclopédies libres. Une leçon étrangère au métier de sa classe est écartée' + (d.ecartees ? ' : ' + d.ecartees + ' le sont aujourd’hui' : '') + '. La note dit ce que l’élève a retenu de ses leçons, pas son travail réel.'), h('p', {class: 'aide'}, 'Une leçon a toujours une source. L’élève écrit ce qu’il retient, puis répond vrai, faux ou « je ne sais pas » à dix questions, avec sa mémoire seulement. Bonne réponse +1, mauvaise −1, « je ne sais pas » 0 : deviner ne rapporte rien, seul le vrai savoir fait monter la note. Dernier examen : ' + quandCourt(d.dernier) + '.')]),
+      h('p', {class: 'meta titre-classes'}, 'Les classes, rangées par métier'), h('div', {class: 'dossiers'}, [...new Set((d.branches || []).map(b => b.famille || 'Autres'))].sort((a, b) => a.localeCompare(b, 'fr')).map(f => { const l = d.branches.filter(b => (b.famille || 'Autres') === f).sort((a, b) => a.nom.localeCompare(b.nom, 'fr')), n = l.reduce((x, b) => x + b.lecons, 0), peu = l.filter(b => b.lecons < 8).length;
+        return dossier(FAMILLES_ECOLE[f] || 'idee', f, l.length + (l.length > 1 ? ' classes · ' : ' classe · ') + n + ' bonnes leçons' + (peu ? ' · ' + peu + ' à enrichir' : ''), null, () => [h('div', {class: 'liste-suivi'}, l.map(branche))], 'ecole|' + f); })));
   })(); return z;
 }
 // Les règles s'acceptent avant d'entrer. Si la base ne répond pas, personne n'est mis dehors.
@@ -6552,6 +6586,19 @@ function blocOrigine() {
   du.addEventListener('change', charger); au.addEventListener('change', charger); charger(); return z;
 }
 // Résultats mesurés par département et par agent
+// Ce que les agents ont vraiment fait : une rangée par genre de travail, on touche pour voir en grand
+const GENRES_TRAVAIL = {images: ['image', 'Images créées', 'image', 'images'], videos: ['film', 'Vidéos créées', 'vidéo', 'vidéos'], publications: ['porte-voix', 'Publications parties', 'publication', 'publications'], marches: ['immeuble', 'Achats publics expliqués', 'achat expliqué', 'achats expliqués'], fournisseurs: ['usine', 'Fournisseurs trouvés', 'fournisseur', 'fournisseurs'], lecons: ['diplome', 'Leçons apprises', 'leçon', 'leçons'], reparations: ['engrenage', 'Pannes réparées', 'réparation', 'réparations']};
+function blocTravailAgents() {
+  const z = h('div', {class: 'pile'}, h('p', {class: 'meta'}, 'Chargement…')); let choix = '', D = [];
+  const src = i => /^https:/.test(i) ? i : '/' + i, image = (i, c) => h('img', {src: src(i), alt: '', loading: 'lazy', decoding: 'async', class: c, onerror: e => e.currentTarget.remove()});
+  const ouvrir = (x, g) => { const im = (x.images || []).filter(Boolean); feuilleBas(GENRES_TRAVAIL[g][1], h('div', {class: 'ta-vue'}, im.length ? h('div', {class: 'ta-photos'}, im.map(i => image(i))) : null, h('h3', {}, x.titre), h('p', {class: 'meta'}, [x.agent, x.ou, quandCourt(x.le)].filter(Boolean).join(' · ')), x.texte && x.texte !== x.titre ? h('p', {class: 'ta-texte'}, x.texte) : null, x.lien ? h('a', {class: 'bouton bouton-plein', href: x.lien, target: '_blank', rel: 'noopener'}, g === 'videos' ? 'Regarder la vidéo' : 'Voir l’annonce officielle') : null)); };
+  const carte = (x, g) => { const i = (x.images || []).filter(Boolean)[0]; return h('button', {type: 'button', class: 'ta-carte' + (i ? '' : ' sans'), onclick: () => ouvrir(x, g)}, h('span', {class: 'ta-image'}, iconePro(GENRES_TRAVAIL[g][0]), i ? image(i) : null), h('span', {class: 'ta-mots'}, h('strong', {}, x.titre), h('small', {}, [x.ou || x.agent, ilYA(x.le)].filter(Boolean).join(' · ')))); };
+  const montrer = () => z.replaceChildren(h('p', {class: 'aide'}, 'Touchez un travail pour le voir en grand. Les nombres comptent les sept derniers jours.'),
+    h('div', {class: 'filtres-prive ta-choix'}, [['', 'Tout'], ...D.map(d => [d.genre, GENRES_TRAVAIL[d.genre][1].split(' ')[0]])].map(([k, n]) => h('button', {type: 'button', 'aria-pressed': String(choix === k), onclick: () => { choix = k; montrer(); }}, n))),
+    ...D.filter(d => !choix || d.genre === choix).map(d => { const G = GENRES_TRAVAIL[d.genre]; return h('section', {class: 'ta-genre'}, h('header', {}, h('span', {class: 'sect-ico'}, iconePro(G[0])), h('h3', {}, G[1]), h('span', {class: 'meta'}, Number(d.semaine).toLocaleString(LOC) + ' ' + G[d.semaine > 1 ? 3 : 2])), d.liste.length ? h('div', {class: choix ? 'ta-grille' : 'ta-rang'}, d.liste.map(x => carte(x, d.genre))) : h('p', {class: 'meta'}, 'Rien cette semaine.')); }));
+  sb.rpc('travail_agents').then(({data, error}) => { if (error) return z.replaceChildren(alerte(erreurLisible(error))); D = (data || []).filter(d => GENRES_TRAVAIL[d.genre]); montrer(); });
+  return z;
+}
 function blocPerformances() {
   const z = h('div', {class: 'carte pile', id: idSection('Résultats des agents')}, h('p', {class: 'meta'}, 'Chargement…')), nb = v => Number(v || 0).toLocaleString(LOC);
   sb.rpc('performances_fondateur').then(({data: d, error}) => {
@@ -7410,10 +7457,8 @@ function marquerVide(z) {
 const PAGES_PRIVE = [
   ['Accueil', 'accueil', [
     ['aujourdhui', 'Bonjour', 'Voici votre entreprise en ce moment.', []],
-    ['maitre', 'Mon contrôle', 'Ce qui bloque, ce qui manque, ce qui est faible, et ce que vous pouvez changer.', []],
+    ['maitre', 'Mon contrôle', 'Ce qui bloque, ce qui manque, ce qui est faible, et ce que vous pouvez changer.', ['Réviseur : défauts et solutions']],
     ['mon-ia', 'Le Directeur', 'Vous parlez seulement à lui. Il comprend, il répond et il fait travailler les agents.', []],
-    ['moteur', 'Moteur de revenus', 'De vrais problèmes trouvés sur internet, et quoi vendre pour les résoudre.', []],
-    ['direct', 'Ce qui bouge', 'Ce qui monte, ce qui baisse, et ce qui vient de se passer.', []],
     ['controle', 'Centre de commande', 'Toute votre entreprise sur un seul écran.', []],
     ['apparence', 'Modifier le site', 'Couleurs, textes, photos et message. Vous changez tout vous-même, sans IA.', []],
     ['decider', 'Vos décisions', 'Ce que les membres envoient. Vous dites oui ou non.', ['Identités à contrôler', 'Entreprises à vérifier', 'Produits à valider', 'Publicités à valider', 'Vidéos MAKCISS TV à valider', 'Signalements', 'Comptes à effacer', 'Confiance des comptes', 'Comité : les agents décident']]]],
@@ -7433,14 +7478,16 @@ const PAGES_PRIVE = [
     ['questions', 'Questions', 'Les messages qui attendent une réponse.', ['Assistance : questions des membres', 'Aides demandées']]]],
   ['Argent', 'billet', [
     ['menu-argent', 'Argent', '', []],
+    ['moteur', 'Moteur de revenus', 'De vrais problèmes trouvés sur internet, et quoi vendre pour les résoudre.', []],
+    ['direct', 'Ce qui bouge', 'Ce qui monte, ce qui baisse, et ce qui vient de se passer.', []],
     ['gains', 'Gains', 'L’argent reçu et ce qui est en attente.', ['Mes portes de revenus', 'Mes finances', 'Caisse : tout ce qui passe']],
     ['recevoir', 'Recevoir', 'Vos moyens de paiement.', ['Carte, Apple Pay et Google Pay', 'Argent']],
     ['suivi', 'Suivi du marché', 'Où vous en êtes, en chiffres.', ['Vue d’ensemble du marché', 'Vers le premier revenu', 'À refaire chaque jour', 'Porte des revenus', 'Tableau du marché', 'Mission 1020 ventes']],
     ['papiers', 'Entreprise', 'Vos documents, pour la banque et l’administration.', ['Mon entreprise', 'D’où vient l’argent (pour la banque)']]]],
   ['Agents', 'robot', [
     ['menu-agents', 'Agents', '', []],
-    ['les-agents', 'État des agents', 'Qui travaille, qui a fini, qui a un problème.', ['Toutes les équipes', 'Réviseur : défauts et solutions', 'Équipes : marché, atelier, clients', 'Mes 1000 agents', 'École des agents', 'Résultats des agents', 'Agents']],
-    ['travail-agents', 'Leur travail', 'Ce qu’ils font en ce moment : missions, équipe, chaîne et occasions.', ['Missions des agents aujourd’hui', 'L’équipe au travail', 'La chaîne des agents', 'Radars, Académie, Exécution']],
+    ['les-agents', 'État des agents', 'Qui travaille, qui a fini, qui a un problème.', ['Toutes les équipes', 'Équipes : marché, atelier, clients', 'Mes 1000 agents', 'École des agents', 'Résultats des agents', 'Agents']],
+    ['travail-agents', 'Leur travail', 'Ce qu’ils font en ce moment : missions, équipe, chaîne et occasions.', ['Le travail des agents', 'Missions des agents aujourd’hui', 'L’équipe au travail', 'La chaîne des agents', 'Radars, Académie, Exécution']],
 
 
     ['les-reglages', 'Réglages', 'L’IA, les envois et le savoir des agents.', ['Envois et budget de l’IA', 'IA générative', 'Académie', 'Atelier de construction']]]],
@@ -7451,19 +7498,20 @@ const PAGES_PRIVE = [
 // Le rangement montré au fondateur : une ligne = un rôle. Quand plusieurs pages font le même travail, elles sont réunies sous une seule ligne, avec des onglets.
 // [nom, icône, phrase, [[onglet, cible]…], valeur en direct]. Cible : « p:page », « e:écran » ou le titre d'une rubrique
 const RANGEMENT = {
-  Produits: [['Vendre', [['Boutique en ligne', 'boutique', 'Votre magasin : produits, commandes et ventes', [['', 'e:ma-boutique']]], ['Mes produits', 'sac', 'Tout ce que vous vendez', [['Tous', 'p:mes-produits'], ['CJ', 'Produits CJ (vente sans stock)'], ['Boutiques', 'Boutiques partenaires (vente sans stock)'], ['Matériel confié', 'Matériel confié : trouver l’acheteur']], 'produits'], ['Ma page sur le marché', 'oeil', 'Ce que voient vos clients sur MAKCISS', [['', 'e:vendeur']]], ['Mon stock', 'boite', 'Ce qu’il vous reste', [['', 'e:stock']]], ['Prix du marché', 'etiquette', 'Comparer avant de fixer un prix', [['', 'e:catalogue/infos']]]]],
-    ['Montrer', [['Textes et annonces', 'porte-voix', 'Prêts à poster sur vos réseaux', [['Textes', 'Textes prêts à poster'], ['Annonces', 'Ventes et publicités']]], ['Promos et défis', 'trophee', 'Ouvrir une campagne pour les membres', [['', 'Promos et défis']]], ['Créer', 'etincelle', 'Une image ou une vidéo avec l’IA', [['', 'e:creer']]], ['Studio', 'image', 'Son programme et ses créations', [['', 'Studio : nos carrousels']]], ['Mon LIVE', 'ecran', 'Préparer ce que vous direz', [['', 'p:live']]], ['Créateurs', 'film', 'Ceux qui filment vos produits', [['', 'Créateurs : produits et vidéos']]], ['Actualités', 'globe', 'Les nouvelles du commerce', [['', 'Actualités']]]]],
-    ['Sites et réseaux', [['Mes sites', 'lien', 'Sites et programmes', [['Tous', 'p:connexions'], ['Programmes', 'Centre des revenus (sans stock)'], ['Comptes', 'Mes plateformes']]], ['Réseaux sociaux', 'pouce', 'Facebook, TikTok, YouTube', [['Facebook', 'Mes réseaux : Facebook et Instagram'], ['TikTok et YouTube', 'TikTok automatique'], ['Vitrine', 'Ma vitrine TikTok sur le site'], ['Règles', 'Règles et monétisation']]]]]],
-  Clients: [['Les gens', [['Mes clients', 'personne', 'Numéros, notes et dettes', [['', 'p:mes-clients']]], ['Membres', 'bouclier', 'Voir ou limiter un compte', [['Tous', 'p:membres'], ['Surveillance', 'Surveillance des membres'], ['Tout chercher', 'Centre de contrôle']], 'membres'], ['Questions', 'bouee', 'Ils attendent votre réponse', [['Assistance', 'Assistance : questions des membres'], ['Aides demandées', 'Aides demandées']], '#questions'], ['Messages', 'bulle', 'Vos conversations', [['', 'e:messages']]]]],
-    ['Vendre', [['Mes prix et mes offres', 'etiquette', 'Affiches, vidéos et sites : nom, prix, en vente', [['', 'Mes prix et mes offres']]], ['Ventes de vidéos', 'film', 'Commandes, devis et argent reçu', [['', 'Ventes de vidéos']]], ['Négociations', 'accord', 'Messages à valider avant envoi', [['', 'Affaires du Négociateur']], '#acheteurs'], ['Demandes d’achat', 'chariot', 'Ce que les visiteurs cherchent', [['Demandes', 'Recherches des acheteurs'], ['Mots cherchés', 'Ce que les gens cherchent']]]]],
-    ['Trouver des clients', [['Entreprises à contacter', 'courrier', 'Email, appel ou message', [['Emails', 'Prospection : commerces et livraison'], ['Appels', 'Mes appels'], ['Commerces', 'Ma tournée des commerces']], '#vendeurs'], ['Achats publics', 'boussole', 'Des administrations qui achètent', [['Pour vous', 'Radar privé'], ['Abonnés', 'Radars VIP']]], ['Marché caché', 'oeil', 'Qui va devoir acheter, et quoi', [['', 'Marché caché : qui va devoir acheter']]], ['Partenaires', 'porte-voix', 'Propositions et ambassadeurs', [['Propositions', 'Partenariats'], ['Ambassadeurs', 'Ambassadeurs (qui fait venir du monde)']]]]]],
-  Argent: [['Mon argent', [['Finances', 'billet', 'Gains et dépenses', [['Résultat', 'Mes finances'], ['Paiements', 'Caisse : tout ce qui passe']], 'gagne'], ['Sources de revenus', 'trophee', 'D’où vient votre argent', [['Sources', 'Mes portes de revenus'], ['À faire', 'Porte des revenus'], ['Étapes', 'Vers le premier revenu']]], ['Commandes', 'colis', 'Celles de vos clients', [['', 'e:commandes']]], ['Portefeuille', 'carte', 'Votre solde sur le site', [['', 'e:portefeuille']]]]],
-    ['Être payé', [['Carte et Apple Pay', 'carte', 'Relier le paiement par carte', [['', 'Carte, Apple Pay et Google Pay']]], ['Compte et tarifs', 'recu', 'Où vous recevez, combien', [['', 'Argent']]]]],
-    ['Mon entreprise', [['Factures et dépenses', 'usine', 'Vos chiffres officiels', [['', 'Mon entreprise']]], ['Papiers pour la banque', 'liste', 'Les preuves à montrer', [['', 'D’où vient l’argent (pour la banque)']]], ['Suivi du marché', 'barres', 'Où vous en êtes, en chiffres', [['Aujourd’hui', 'Vue d’ensemble du marché'], ['Chaque jour', 'À refaire chaque jour'], ['Classement', 'Tableau du marché'], ['Objectif', 'Mission 1020 ventes']]]]]],
-  Agents: [['Mes agents', [['Toutes les équipes', 'immeuble', 'Chaque maison, son travail, ses résultats', [['', 'Toutes les équipes']], 'agents'], ['Réviseur', 'bouclier', 'Les défauts et leurs solutions', [['', 'Réviseur : défauts et solutions']], 'agents'], ['Agents en direct', 'robot', 'Qui travaille', [['En direct', 'p:les-agents'], ['Annuaire', 'Mes 1000 agents'], ['Fiches', 'Agents']], 'agents'], ['Leur travail', 'liste', 'Missions, étapes et résultats', [['Produits et clients', 'Équipes : marché, atelier, clients'], ['En cours', 'L’équipe au travail'], ['Missions', 'Missions des agents aujourd’hui'], ['Étapes', 'La chaîne des agents'], ['Occasions', 'Radars, Académie, Exécution'], ['Résultats', 'Résultats des agents']]], ['École', 'livre', 'Ce qu’ils apprennent', [['Élèves', 'École des agents'], ['Leçons', 'Académie']]]]],
-    ['Réglages des agents', [['Envois et budget', 'courrier', 'Emails et IA par jour', [['', 'Envois et budget de l’IA']]], ['Intelligence artificielle', 'etincelle', 'Ce qui crée vos textes et images', [['', 'IA générative']]], ['Atelier', 'engrenage', 'Demander un changement du site', [['', 'Atelier de construction']]]]]],
-  'Sécurité': [['Protéger', [['Protection', 'cadenas', 'Ce qui protège vos clients', [['', 'p:protection']], 'protection'], ['Bouclier', 'bouclier', 'Les attaques arrêtées', [['', 'Bouclier contre les attaques']], 'bouclier'], ['Inscriptions', 'cle', 'Qui peut s’inscrire', [['', 'Mes portes']], 'portes'], ['Limites', 'engrenage', 'Ce que chaque métier peut faire', [['', 'Limites par métier']]], ['Commandes suspectes', 'colis', 'Le Gardien bloque les abus', [['', 'Gardien : sécurité des commandes']]]]],
-    ['Surveiller', [['Alertes', 'alerte', 'Ce qui demande votre attention', [['', 'Alertes des agents']]], ['Historique', 'liste', 'Qui a fait quoi, et quand', [['', 'Journal des actions sensibles']]]]], ['Garder', [['Sauvegarde', 'disquette', 'Une copie de vos données', [['', 'Sauvegarde de mon compte']]]]]]};
+  Accueil: [['Diriger', [['Mon contrôle', 'boussole', 'Ce qui bloque, les défauts, tout l’écran', [['À régler', 'p:maitre'], ['Défauts', 'Réviseur : défauts et solutions'], ['Grand écran', 'p:controle']]], ['Le Directeur', 'etincelle', 'Une question ou un ordre', [['', 'p:mon-ia']]]]]],
+  Produits: [['Vendre', [['Boutique en ligne', 'boutique', 'Votre magasin : produits, commandes et ventes', [['', 'e:ma-boutique']]], ['Mes produits', 'sac', 'Tout ce que vous vendez', [['Tous', 'p:mes-produits'], ['CJ', 'Produits CJ (vente sans stock)'], ['Boutiques', 'Boutiques partenaires (vente sans stock)'], ['Matériel confié', 'Matériel confié : trouver l’acheteur']], 'produits'], ['Mon stock', 'boite', 'Ce qu’il vous reste', [['', 'e:stock']]], ['Prix du marché', 'etiquette', 'Comparer avant de fixer un prix', [['', 'e:catalogue/infos']]], ['Ma page publique', 'oeil', 'Ce que voient vos clients', [['', 'e:vendeur']]]]],
+    ['Faire connaître', [['Textes et annonces', 'porte-voix', 'Prêts à poster sur vos réseaux', [['Textes', 'Textes prêts à poster'], ['Annonces', 'Ventes et publicités'], ['Promos', 'Promos et défis']]], ['Créer moi-même', 'palette', 'Une image ou une vidéo avec l’IA', [['', 'e:creer']]], ['Studio des agents', 'image', 'Leur programme et leurs créations', [['', 'Studio : nos carrousels']]], ['Créateurs', 'film', 'Ceux qui filment vos produits', [['', 'Créateurs : produits et vidéos']]], ['Mon LIVE', 'ecran', 'Préparer ce que vous direz', [['', 'p:live']]], ['Actualités', 'globe', 'Les nouvelles du commerce', [['', 'Actualités']]]]],
+    ['Comptes reliés', [['Sites et programmes', 'lien', 'Ceux qui vous paient une commission', [['Tous', 'p:connexions'], ['Programmes', 'Centre des revenus (sans stock)'], ['Comptes', 'Mes plateformes']]], ['Réseaux sociaux', 'pouce', 'Facebook, TikTok, YouTube', [['Facebook', 'Mes réseaux : Facebook et Instagram'], ['TikTok et YouTube', 'TikTok automatique'], ['Vitrine', 'Ma vitrine TikTok sur le site'], ['Règles', 'Règles et monétisation']]]]]],
+  Clients: [['Les gens', [['Mes clients', 'personne', 'Numéros, notes et dettes', [['', 'p:mes-clients']]], ['Membres', 'bouclier', 'Voir ou limiter un compte', [['Tous', 'p:membres'], ['Points', 'Surveillance des membres'], ['Leurs demandes', 'Centre de contrôle']], 'membres'], ['Questions', 'bouee', 'Ils attendent votre réponse', [['Assistance', 'Assistance : questions des membres'], ['Aides demandées', 'Aides demandées']], '#questions'], ['Messages', 'bulle', 'Vos conversations', [['', 'e:messages']]]]],
+    ['Ventes', [['Prix et offres', 'etiquette', 'Affiches, vidéos et sites en vente', [['', 'Mes prix et mes offres']]], ['Ventes de vidéos', 'film', 'Commandes, devis et argent reçu', [['', 'Ventes de vidéos']]], ['Négociations', 'accord', 'Messages à valider avant envoi', [['', 'Affaires du Négociateur']], '#acheteurs'], ['Demandes d’achat', 'chariot', 'Ce que les visiteurs cherchent', [['Demandes', 'Recherches des acheteurs'], ['Mots cherchés', 'Ce que les gens cherchent']]]]],
+    ['Trouver des clients', [['Entreprises à contacter', 'courrier', 'Email, appel ou visite', [['Emails', 'Prospection : commerces et livraison'], ['Appels', 'Mes appels'], ['Visites', 'Ma tournée des commerces']], '#vendeurs'], ['Achats publics', 'immeuble', 'Des administrations qui achètent', [['Ouverts', 'Radar privé'], ['À venir', 'Marché caché : qui va devoir acheter'], ['Abonnés', 'Radars VIP']]], ['Partenaires', 'diplome', 'Propositions et ambassadeurs', [['Propositions', 'Partenariats'], ['Ambassadeurs', 'Ambassadeurs (qui fait venir du monde)']]]]]],
+  Argent: [['Mon argent', [['Finances', 'billet', 'Gains et dépenses', [['Résultat', 'Mes finances'], ['Paiements', 'Caisse : tout ce qui passe']], 'gagne'], ['Commandes', 'colis', 'Celles de vos clients', [['', 'e:commandes']]], ['Portefeuille', 'sac', 'Votre solde sur le site', [['', 'e:portefeuille']]]]],
+    ['Gagner plus', [['Sources de revenus', 'trophee', 'D’où l’argent peut venir', [['Sources', 'Mes portes de revenus'], ['Idées', 'p:moteur'], ['Pistes', 'Porte des revenus'], ['Étapes', 'Vers le premier revenu']]], ['Suivi du marché', 'barres', 'Où vous en êtes, en chiffres', [['Aujourd’hui', 'Vue d’ensemble du marché'], ['Ce qui bouge', 'p:direct'], ['Classement', 'Tableau du marché'], ['Objectif', 'Mission 1020 ventes'], ['Chaque jour', 'À refaire chaque jour']]]]],
+    ['Comptes et papiers', [['Paiement par carte', 'carte', 'Carte, Apple Pay et Google Pay', [['', 'Carte, Apple Pay et Google Pay']]], ['Compte et tarifs', 'recu', 'Où vous recevez, combien', [['', 'Argent']]], ['Factures et dépenses', 'usine', 'Vos chiffres officiels', [['', 'Mon entreprise']]], ['Papiers pour la banque', 'liste', 'Les preuves à montrer', [['', 'D’où vient l’argent (pour la banque)']]]]]],
+  Agents: [['Voir', [['Leur travail', 'image', 'Ce que chaque agent a fait, en images', [['Résultats', 'Le travail des agents'], ['En cours', 'L’équipe au travail'], ['Missions', 'Missions des agents aujourd’hui'], ['Étapes', 'La chaîne des agents'], ['Occasions', 'Radars, Académie, Exécution'], ['Bilan', 'Résultats des agents']]], ['Les agents', 'robot', 'Qui travaille, qui a un problème', [['En direct', 'p:les-agents'], ['Annuaire', 'Mes 1000 agents']], 'agents'], ['Les équipes', 'immeuble', 'Chaque maison et ses résultats', [['Maisons', 'Toutes les équipes'], ['Produits et clients', 'Équipes : marché, atelier, clients']]], ['École', 'diplome', 'Ce qu’ils apprennent, et qui contrôle', [['Élèves', 'École des agents'], ['Leçons', 'Académie']]]]],
+    ['Régler', [['Envois et budget', 'courrier', 'Emails et IA par jour', [['', 'Envois et budget de l’IA']]], ['Intelligence artificielle', 'etincelle', 'Ce qui crée vos textes et images', [['', 'IA générative']]], ['Atelier', 'engrenage', 'Demander un changement du site', [['', 'Atelier de construction']]], ['Clés des agents', 'cle', 'Brancher un agent sur un autre ordinateur', [['', 'Agents']]]]]],
+  'Sécurité': [['Protéger', [['Protection', 'bouclier', 'Vos données et les attaques arrêtées', [['Données', 'p:protection'], ['Attaques', 'Bouclier contre les attaques']], 'protection'], ['Entrées', 'cle', 'Qui peut entrer, et faire quoi', [['Inscriptions', 'Mes portes'], ['Limites', 'Limites par métier']], 'portes'], ['Commandes suspectes', 'colis', 'Le Gardien bloque les abus', [['', 'Gardien : sécurité des commandes']]]]],
+    ['Surveiller', [['Alertes', 'alerte', 'Ce qui demande votre attention', [['', 'Alertes des agents']]], ['Historique', 'liste', 'Qui a fait quoi, et quand', [['', 'Journal des actions sensibles']]], ['Sauvegarde', 'disquette', 'Une copie de vos données', [['', 'Sauvegarde de mon compte']]]]]]};
 const FICHES = Object.values(RANGEMENT).flatMap(g => g.flatMap(([, l]) => l));
 const ficheDe = cible => FICHES.find(f => f[3].some(o => o[1] === cible || o[1] === 'p:' + cible));
 const adresseCible = c => c.startsWith('p:') ? '#prive/' + c.slice(2) : c.startsWith('e:') ? ecranPrive(c.slice(2)) : ancreRubrique(c);
@@ -7953,8 +8001,7 @@ function blocAgentsEtat(z, aller) {
     grille.replaceChildren(...(!l.length ? [h('p', {class: 'tc-vide'}, 'Aucun agent avec ce choix.')] : !range ? l.map(fiche) : M.map(m => { const g = l.filter(a => a.metier === m), mal = g.filter(a => a.etat === 'probleme').length, stop = g.filter(a => a.etat === 'arrete').length; return dossier(icoMetier(m), m, g.length + (g.length > 1 ? ' agents' : ' agent'), mal ? etatGe('voir', mal + ' à voir', 'alerte') : stop ? etatGe('stop', stop + ' à l’arrêt') : etatGe('bien', 'Tout va bien', 'ok'), () => h('div', {class: 'ge-agents'}, g.map(fiche)), 'metier' + m); })));
     maitre.replaceChildren(h('div', {class: 'tc-regle'}, h('span', {class: 'sect-ico'}, iconePro('robot')), h('span', {class: 'tc-texte'}, h('strong', {}, D.arret ? 'Les agents sont à l’arrêt' : 'Les agents travaillent'), h('span', {class: 'meta'}, 'Arrêter tout demande votre mot de passe. La sécurité et les paiements ne s’arrêtent jamais.')), h('button', {type: 'button', class: 'porte', role: 'switch', 'aria-checked': String(!D.arret), 'aria-label': 'Tous les agents', onclick: () => tous(D.arret)}, h('span', {}, D.arret ? 'À l’arrêt' : 'En marche'), h('i', {'aria-hidden': 'true'})))); };
   async function charger() { if (occupe) return; occupe = true; frais.disabled = true; const {data, error} = await sb.rpc('agents_tableau'); occupe = false; frais.disabled = false; if (error || !data) return dire.replaceChildren(alerte(error ? erreurLisible(error) : 'Les agents ne se chargent pas. Touchez Actualiser.')); D = sansNomReseau(data); montrer(); heure.textContent = 'Mis à jour à ' + new Date().toLocaleTimeString(LOC, {hour: '2-digit', minute: '2-digit'}); }
-  z.replaceChildren(h('div', {class: 'tc-tete'}, h('span', {class: 'tc-direct'}, 'Lecture chaque minute'), heure, frais), dire, maitre, tuiles, h('div', {class: 'ge-outils'}, cherche, choix), grille,
-    h('div', {class: 'ge-actes'}, boutonGe('liste', 'Les 1000 agents par service', () => aller('Mes 1000 agents')), boutonGe('livre', 'École des agents', () => aller('École des agents')), boutonGe('billet', 'Leurs résultats', () => aller('Résultats des agents'))));
+  z.replaceChildren(h('div', {class: 'tc-tete'}, h('span', {class: 'tc-direct'}, 'Lecture chaque minute'), heure, frais), dire, maitre, tuiles, h('div', {class: 'ge-outils'}, cherche, choix), grille);
   charger(); const tour = setInterval(() => { if (!z.isConnected) return clearInterval(tour); if (!document.hidden && z.offsetParent && document.activeElement !== cherche && !document.querySelector('dialog[open]')) charger(); }, 60000);
 }
 
@@ -8494,7 +8541,7 @@ async function vuePrive(cible) {
   // Une page, ou une seule rubrique de cette page : jamais les deux mélangées
   const montrerPage = (cle, titre) => {
     const p = toutesPagesPrive().find(x => x.cle === cle) || toutesPagesPrive()[0], racineMenu = toutesPagesPrive().find(x => x.menu === p.menu);
-    const avant = titre && p.menu === 'Accueil' ? p : racineMenu, zone = pagesPrive.querySelector('[data-page="' + p.cle + '"]');
+    const avant = titre && p.menu === 'Accueil' && !ficheDe(titre) ? p : racineMenu, zone = pagesPrive.querySelector('[data-page="' + p.cle + '"]');
     const fiche = ficheDe(titre || p.cle); if (/^menu-/.test(p.cle)) { lireValeurs(); chargerAFaire(); }
     titrePage.textContent = fiche ? fiche[0] : titre ? nomCourt(titre) : p.nom; phrasePage.textContent = fiche ? fiche[2] : titre ? '' : p.phrase; phrasePage.hidden = !phrasePage.textContent;
     ongletsPage.hidden = !fiche || fiche[3].length < 2; ongletsPage.setAttribute('aria-label', titrePage.textContent);
@@ -8605,16 +8652,17 @@ async function vuePrive(cible) {
   });
   const bout = k => h('span', {class: 'bout-prive'}, h('b', {class: 'onglet-nb', hidden: true}), h('span', {class: 'chevron', 'aria-hidden': 'true'}, '›'));
   const pilotage = h('div', {class: 'tc-tuiles ge-trois'}), groupeAccueil = (nom, l) => h('section', {class: 'groupe-reglages'}, h('h2', {class: 'titre-liste-prive'}, nom), h('div', {class: 'liste-prive'}, l));
+  // La page d'un menu : des groupes de lignes, une ligne par rubrique
+  const groupes = menu => (RANGEMENT[menu] || []).map(([nom, l]) => h('section', {class: 'groupe-reglages'}, h('h2', {class: 'titre-liste-prive'}, nom), h('div', {class: 'liste-prive'}, l.map(([t, ico, phrase, cibles, val]) =>
+    lignePrive(ico, t, phrase, val && val[0] === '#' ? bout() : h('span', {class: 'bout-prive'}, val ? h('span', {class: 'valeur-ligne', 'data-valeur': val}) : null, h('span', {class: 'chevron', 'aria-hidden': 'true'}, '›')), {href: adresseCible(cibles[0][1]), ...(val && val[0] === '#' ? {'data-k': val.slice(1)} : {})})))));
   const fixes = {aujourdhui: () => { return [prochaine, h('div', {class: 'ge-deux'},
       groupeAccueil('À faire', [lignePrive('ok', 'Vos décisions', 'Identités, produits, vidéos', bout(), {href: '#prive/decider', 'data-k': 'decider'}),
         lignePrive('bouee', 'Questions des membres', 'Ils attendent une réponse', bout(), {class: 'ligne-prive si-attente', href: ancreRubrique('Assistance : questions des membres'), 'data-k': 'questions'}),
         lignePrive('accord', 'Négociations', 'Messages à valider', bout(), {class: 'ligne-prive si-attente', href: ancreRubrique('Affaires du Négociateur'), 'data-k': 'acheteurs'}),
         lignePrive('courrier', 'Entreprises à contacter', 'Il manque votre oui', bout(), {class: 'ligne-prive si-attente', href: ancreRubrique('Prospection : commerces et livraison'), 'data-k': 'vendeurs'})]),
-      groupeAccueil('Diriger', [lignePrive('loupe', 'Mon contrôle', 'Ce qui bloque, ce qui manque, ce qui est faible', undefined, {href: '#prive/maitre'}), lignePrive('etincelle', 'Le Directeur', 'Une question ou un ordre', undefined, {href: '#prive/mon-ia'}), lignePrive('ecran', 'Centre de commande', 'Tout sur un seul écran', undefined, {href: '#prive/controle'}), lignePrive('bouclier', 'Réviseur', 'Ce qui marche, les défauts, les solutions', undefined, {href: '#prive/reviseur'}), lignePrive('oeil', 'Marché caché', 'Qui va devoir acheter, et quoi', undefined, {href: '#prive/marche-cache'}), lignePrive('image', 'Studio', 'Son programme et ses créations', undefined, {href: '#prive/studio'}), lignePrive('loupe', 'Moteur de revenus', 'Quoi vendre, et à qui', undefined, {href: '#prive/moteur'}), lignePrive('barres', 'Ce qui bouge', 'Ce qui monte, ce qui baisse', undefined, {href: '#prive/direct'}), ]), groupeAccueil('Mon site', [lignePrive('livre', 'Taille du texte', 'Plus petit ou plus grand', undefined, {href: '#profil/affichage'}), lignePrive('palette', 'Couleurs et message', 'Changer le site moi-même', undefined, {href: '#prive/apparence'}), lignePrive('film', 'Contrôle de la TV', 'Cacher une vidéo ou un commentaire', undefined, {href: '#profil/controle'}), lignePrive('oeil', 'Aperçu des espaces', 'Voir comme un membre', undefined, {href: '#apercu'}), lignePrive('engrenage', 'Mes outils', 'Facture, prix, traduction et autres', undefined, {href: '#outils'})])), h('h2', {class: 'titre-liste-prive'}, 'En chiffres'), pilotage]; },
+      ...groupes('Accueil'),
+      groupeAccueil('Mon site', [lignePrive('palette', 'Modifier le site', 'Couleurs, textes et photos', undefined, {href: '#prive/apparence'}), lignePrive('texte', 'Taille du texte', 'Plus petit ou plus grand', undefined, {href: '#profil/affichage'}), lignePrive('film', 'Contrôle de la TV', 'Cacher une vidéo', undefined, {href: '#profil/controle'}), lignePrive('oeil', 'Aperçu des espaces', 'Voir comme un membre', undefined, {href: '#apercu'}), lignePrive('engrenage', 'Mes outils', 'Facture, prix, traduction et autres', undefined, {href: '#outils'})])), h('h2', {class: 'titre-liste-prive'}, 'En chiffres'), pilotage]; },
     decider: () => [autresGestes, aFaire, dossiersDecider, blocPush(), h('h2', {class: 'titre-liste-prive'}, 'Demandes des membres')]};
-  // La page d'un menu : des groupes de lignes, une ligne par rubrique
-  const groupes = menu => (RANGEMENT[menu] || []).map(([nom, l]) => h('section', {class: 'groupe-reglages'}, h('h2', {class: 'titre-liste-prive'}, nom), h('div', {class: 'liste-prive'}, l.map(([t, ico, phrase, cibles, val]) =>
-    lignePrive(ico, t, phrase, val && val[0] === '#' ? bout() : h('span', {class: 'bout-prive'}, val ? h('span', {class: 'valeur-ligne', 'data-valeur': val}) : null, h('span', {class: 'chevron', 'aria-hidden': 'true'}, '›')), {href: adresseCible(cibles[0][1]), ...(val && val[0] === '#' ? {'data-k': val.slice(1)} : {})})))));
   // La valeur en direct au bout de la ligne, comme dans les réglages d'un téléphone. Rien n'est écrit tant que la base n'a pas répondu
   let valeursLe = 0; const lireValeurs = () => { if (Date.now() - valeursLe < 6e4) return; valeursLe = Date.now();
     const dire = (k, t, ton) => pagesPrive.querySelectorAll('[data-valeur="' + k + '"]').forEach(e => { e.textContent = t; e.className = 'valeur-ligne ' + (ton || ''); }), sur = (rpc, f) => sb.rpc(rpc).then(({data}) => { if (data) f(data); }, () => {}), n = v => Number(v || 0).toLocaleString(LOC);
@@ -8631,6 +8679,7 @@ async function vuePrive(cible) {
     ...section('Radars, Académie, Exécution', 'agents', () => blocOccasions()),
     ...section('La chaîne des agents', 'agents', () => blocChaine(t => allerSection(t))),
     ...section('Missions des agents aujourd’hui', 'agents', () => remplir(missionsJour, chargerMissions)),
+    ...section('Le travail des agents', 'agents', () => blocTravailAgents()),
     ...section('Résultats des agents', 'agents', () => blocPerformances()),
     ...section('Mission 1020 ventes', 'agents', () => blocMission(t => allerSection(t))),
     ...section('L’équipe au travail', 'agents', () => blocEquipe()),
@@ -9011,9 +9060,9 @@ async function changerPhoto(f) {
 // ---------- Mon profil : ma photo, mes chiffres et mes vidéos. Les paramètres sont derrière ☰, une page par sujet ----------
 const METIER_PUBLIC = m => m === 'fondateur' ? 'Fondateur' : Object.fromEntries(PORTES.map(([k, , n]) => [k, n.slice(0, -1)]))[m] || m;
 const grilleVideos = (l, auteur) => h('div', {class: 'tv-grille'}, l.map(v => h('a', {href: '#tv/' + (auteur ? v.auteur_id : 'aimees') + '/' + v.id, 'aria-label': v.titre}, h('video', {src: videoPublique(v.chemin) + '#t=0.5', muted: true, playsinline: true, preload: 'metadata', tabindex: '-1'}), h('span', {}, v.statut === 'publie' ? [dessinTV('lire'), compteTV(v.nb_vues)] : v.statut === 'retire' ? 'Cachée' : 'En vérification'))));
-async function partagerProfil(id, nom) {
+function partagerProfil(id, nom) {
   const lien = location.origin + location.pathname + '#tv/' + id;
-  try { if (navigator.share) await navigator.share({title: nom, text: nom + ' — sur MAKCISS TV', url: lien}); else { await navigator.clipboard.writeText(lien); toast('Lien copié'); } } catch (e) {}
+  envoyerLien(nom, lien, nom + ' — sur MAKCISS TV');
 }
 // En haut du profil : à gauche les notifications de ce côté (TV ou boutique), à droite les trois barres
 const TYPES_BOUTIQUE = ['commande', 'livraison', 'produit', 'argent', 'message', 'suivi'];
@@ -9140,18 +9189,19 @@ async function suspendreMembre(id, nom) {
 // Partager : sur mon profil, par lien ou dans une autre application
 // Le lien ouvre la page publique : la personne regarde sans compte, puis s'inscrit si elle veut. Le fichier : seulement mes vidéos et celles de MAKCISS
 function partagerVideo(v, info, maj) {
-  const lien = location.origin + '/tv.html?v=' + encodeURIComponent(v.id), t = encodeURIComponent(v.titre + ' ' + lien), aMoi = v.auteur_id === moi.id, nom = 'makciss-' + motsNus(v.titre).replace(/[^a-z0-9]+/g, '-').slice(0, 40) + '.mp4', source = v.robot ? v.source : videoPublique(v.chemin), publique = v.statut === 'publie';
+  const lien = location.origin + '/tv.html?v=' + encodeURIComponent(v.id), aMoi = v.auteur_id === moi.id, nom = 'makciss-' + motsNus(v.titre).replace(/[^a-z0-9]+/g, '-').slice(0, 40) + '.mp4', source = v.robot ? v.source : videoPublique(v.chemin), publique = v.statut === 'publie';
   const rond = (ico, mot, faire, c) => typeof faire === 'string' ? h('a', {class: 'part-rond', href: faire, target: '_blank', rel: 'noopener', onclick: () => d.close()}, h('span', {}, iconePro(ico)), mot) : h('button', {type: 'button', class: 'part-rond ' + (c || ''), onclick: () => { d.close(); faire(); }}, h('span', {}, iconePro(ico)), mot);
   const membres = h('div', {class: 'part-rangee', hidden: true});
   const d = feuilleBas('Envoyer à', [membres,
-    publique ? h('div', {class: 'part-rangee forte'}, rond('bulle', 'WhatsApp', 'https://wa.me/?text=' + t), rond('lien', 'Copier le lien', () => copierLien(lien)), rond('fusee', 'Telegram', 'https://t.me/share/url?url=' + encodeURIComponent(lien) + '&text=' + encodeURIComponent(v.titre)), rond('globe', 'Facebook', 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(lien)), rond('courrier', 'Email', 'mailto:?subject=' + encodeURIComponent(v.titre) + '&body=' + t), navigator.share ? rond('partage', 'Autres', () => envoyerLien(v.titre, lien)) : null) : null,
+    publique ? window.MakPartage.rangee({titre: v.titre, lien}, () => d.close()) : null,
     h('div', {class: 'part-rangee'}, v.robot || aMoi ? [rond('disquette', 'Télécharger', () => telechargerFichier(source, nom)), rond('film', 'Envoyer le fichier', () => envoyerFichier(source, nom, v.titre))] : publique ? rond('actualiser', info.moi ? 'Ne plus republier' : 'Republier', async () => { const {data, error} = await sb.rpc('tv_republier', {p_video: v.id, p_oui: !info.moi}); if (error) return toast(erreurLisible(error)); info.moi = !info.moi; info.nb = data; maj(); toast(info.moi ? 'Republiée sur votre profil' : 'Retirée de votre profil'); }) : null, gestesVideo(v).map(g => rond(...g))),
     v.nb_vues > 0 ? h('p', {class: 'meta part-vues'}, compteTV(v.nb_vues) + (v.nb_vues > 1 ? ' vues' : ' vue') + ' · ' + dateExacte(v.cree_le)) : null].filter(Boolean));
   if (publique) Promise.all(['suivis', 'abonnes'].map(x => sb.rpc('tv_mes_liens', {p_sens: x}))).then(l => { const M = new Map(); l.forEach(x => (x.data || []).forEach(m => M.set(m.id, m))); M.delete(v.auteur_id); if (!M.size) return; membres.hidden = false;
     membres.append(...[...M.values()].slice(0, 30).map(m => { const b = h('button', {type: 'button', class: 'part-rond part-membre', onclick: async () => { b.disabled = true; const {error} = await sb.rpc('tv_envoyer', {p_a: m.id, p_video: v.id, p_titre: v.titre}); if (error) { b.disabled = false; return toast(erreurLisible(error)); } b.classList.add('fait'); b.lastChild.textContent = 'Envoyée'; }}, h('span', {}, m.photo ? h('img', {src: photoProfil(m.photo), alt: ''}) : String(m.nom || 'M').trim().charAt(0).toUpperCase()), h('b', {}, m.nom)); return b; })); });
 }
 const copierLien = async lien => { try { await navigator.clipboard.writeText(lien); toast('Lien copié'); } catch (e) { toast('Copie impossible sur cet appareil'); } };
-const envoyerLien = async (titre, url) => { if (!navigator.share) return copierLien(url); try { await navigator.share({title: titre, text: titre + ' — MAKCISS CAPITAL', url}); } catch (e) { if (e.name !== 'AbortError') copierLien(url); } };
+// Une seule feuille de partage pour tout le site : assets/partage.js
+const envoyerLien = (titre, lien, texte, image, plus) => window.MakPartage.ouvrir({titre, lien, texte, image, plus});
 async function prendreFichier(source, nom) { toast('Préparation du fichier…'); const r = await fetch(source); if (!r.ok) throw new Error('Fichier introuvable'); const b = await r.blob(); return new File([b], nom, {type: b.type || 'application/octet-stream'}); }
 const poserFichier = f => { const u = URL.createObjectURL(f), a = h('a', {href: u, download: f.name}); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 20000); toast('Fichier enregistré'); };
 async function telechargerFichier(source, nom) { try { poserFichier(await prendreFichier(source, nom)); } catch (e) { toast('Le fichier ne se télécharge pas. Vérifiez la connexion.'); } }
