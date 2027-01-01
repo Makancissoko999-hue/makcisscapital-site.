@@ -8685,21 +8685,37 @@ async function vuePrive(cible) {
       h('button', {class: 'bouton bouton-petit bouton-danger', onclick: async () => { await sb.from('produits').update({statut: 'retire'}).eq('id', p.id); relirePrive(); }}, 'Refuser')))) : [vide('Rien à valider', 'Les produits envoyés par les vendeurs apparaîtront ici.')]));
   };
 
+  // Classer un signalement : la personne qui l'a envoyé reçoit une réponse, dans sa langue
+  const repondreSignalement = x => {
+    const msg = h('div', {'aria-live': 'polite'}), libre = h('textarea', {rows: 3, maxlength: 2900, hidden: true, 'aria-label': 'Votre réponse', placeholder: 'Écrivez votre réponse. Elle part telle quelle.'});
+    const choix = h('select', {onchange: () => { libre.hidden = choix.value !== 'libre'; if (!libre.hidden) libre.focus(); }},
+      [['vendeur', 'Le vendeur doit répondre'], ['examine', 'Examiné, merci'], ['libre', 'J’écris moi-même'], ['rien', 'Ne rien envoyer']].map(([v, l]) => h('option', {value: v, selected: v === (/^Commande MK-/.test(x.details || '') ? 'vendeur' : 'examine')}, l)));
+    const finir = async modele => {
+      const {error} = await sb.rpc('signalement_repondre', {p_id: x.id, p_modele: modele, p_texte: modele === 'libre' ? libre.value : ''});
+      if (error) return msg.replaceChildren(alerte(erreurLisible(error)));
+      toast(modele === 'rien' ? 'Signalement classé, sans réponse.' : 'Signalement classé. La réponse est partie.'); relirePrive();
+    };
+    const suspendre = async () => {
+      if (!confirm('Suspendre ' + (x.cible.entreprise || x.cible.nom) + ' ? Il ne pourra plus rien faire sur le marché.')) return;
+      const {error} = await sb.from('profils').update({statut: 'suspendu'}).eq('id', x.cible.id);
+      if (error) return msg.replaceChildren(alerte(erreurLisible(error)));
+      if (x.cible_produit) await sb.from('produits').update({statut: 'retire'}).eq('id', x.cible_produit);
+      await finir('suspendu');
+    };
+    return h('div', {class: 'form', style: 'margin-top:.8rem'}, h('label', {}, 'Réponse à ' + (x.auteur ? x.auteur.nom : 'la personne'), choix), libre,
+      h('p', {class: 'aide'}, 'La réponse arrive dans son « Assistance », dans sa langue. Votre propre texte n’est pas traduit.'), msg,
+      h('div', {class: 'actions'}, h('button', {class: 'bouton bouton-petit bouton-indigo', onclick: () => finir(choix.value)}, 'Répondre et classer'),
+        x.cible && x.cible.statut !== 'suspendu' ? h('button', {class: 'bouton bouton-petit bouton-danger', onclick: suspendre}, 'Suspendre le compte') : null));
+  };
+
   // Signalements
   const chargerSignalements = async () => {
   const {data: ss, error: es} = await sb.from('signalements').select('*, auteur:profils!signalements_auteur_id_fkey(nom), cible:profils!signalements_cible_profil_fkey(id, nom, entreprise, statut), produit:produits(titre)').eq('statut', 'ouvert').order('cree_le');
   signaux.replaceChildren(...(es ? [alerte(es.message)] : ss.length ? ss.map(x => h('article', {class: 'carte'},
-    h('div', {class: 'ligne'}, h('h3', {}, MOTIFS[x.motif]), h('span', {class: 'meta'}, date(x.cree_le))),
+    h('div', {class: 'ligne'}, h('h3', {}, /^Commande MK-/.test(x.details || '') ? 'Problème de commande' : MOTIFS[x.motif]), h('span', {class: 'meta'}, date(x.cree_le))),
     h('p', {class: 'meta'}, 'Par ' + (x.auteur ? x.auteur.nom : '?') + ' · contre ' + (x.cible ? (x.cible.entreprise || x.cible.nom) : '?') + (x.produit ? ' · produit « ' + x.produit.titre + ' »' : '')),
     x.details ? h('p', {style: 'white-space:pre-line'}, x.details) : null,
-    h('div', {class: 'actions'},
-      x.cible && x.cible.statut !== 'suspendu' ? h('button', {class: 'bouton bouton-petit bouton-danger', onclick: async () => {
-        if (!confirm('Suspendre ' + (x.cible.entreprise || x.cible.nom) + ' ? Il ne pourra plus rien faire sur le marché.')) return;
-        await sb.from('profils').update({statut: 'suspendu'}).eq('id', x.cible.id);
-        if (x.cible_produit) await sb.from('produits').update({statut: 'retire'}).eq('id', x.cible_produit);
-        await sb.from('signalements').update({statut: 'traite'}).eq('id', x.id); relirePrive();
-      }}, 'Suspendre le compte') : null,
-      h('button', {class: 'bouton bouton-petit bouton-indigo', onclick: async () => { await sb.from('signalements').update({statut: 'traite'}).eq('id', x.id); relirePrive(); }}, 'Classer')))) :
+    repondreSignalement(x))) :
     [vide('Aucun signalement', 'Les membres peuvent signaler une arnaque depuis une fiche produit.')]));
   };
 
