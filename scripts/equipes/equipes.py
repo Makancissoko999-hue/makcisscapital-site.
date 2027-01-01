@@ -71,7 +71,7 @@ def stratege(etudes, faits):
         n = e["installations"]; e["points"] = dict(usage=round(min(35, 7 * max(0, math.log10(n + 1) - 1.5))), interet=round(min(15, 5 * max(0, math.log10(e["lectures"] + 1) - 1))), chez_nous=min(25, e["chez_nous"]), clients=min(25, round(e["commerces"] / 16))); e["note"] = sum(e["points"].values())
         e["decision"] = "Atelier" if e["recette"] in RECETTES else "À apprendre"
     etudes.sort(key=lambda e: -e["note"]); faisables = [e for e in etudes if e["recette"] in RECETTES]; faits_p = faits.get("produits") or {}
-    attend = [e for e in faisables if (faits_p.get(e["recette"]) or {}).get("statut") == "prete"]; neufs = [e for e in faisables if e["recette"] not in faits_p]; changes = [e for e in faisables if e["recette"] in faits_p and e not in attend and faits_p[e["recette"]].get("statut") == "en_vente" and faits_p[e["recette"]].get("empreinte") != version(e["recette"])]
+    attend = [e for e in faisables if (faits_p.get(e["recette"]) or {}).get("statut") == "prete" and faits_p[e["recette"]].get("empreinte") == version(e["recette"])]; neufs = [e for e in faisables if e["recette"] not in faits_p]; changes = [e for e in faisables if e["recette"] in faits_p and e not in attend and faits_p[e["recette"]].get("statut") in ("prete", "en_vente") and faits_p[e["recette"]].get("empreinte") != version(e["recette"])]
     # Un seul produit par passage : une version améliorée d'abord, puis le meilleur pas encore fabriqué. Un produit sans réponse ne bloque plus les autres, mais jamais plus de douze en attente
     choix = changes[0] if changes else neufs[0] if neufs and len(attend) < ATTENTE_MAX else attend[0] if attend else neufs[0] if neufs else faisables[0] if faisables else None
     if choix:

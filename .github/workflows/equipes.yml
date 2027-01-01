@@ -46,3 +46,14 @@ jobs:
           pip install -q openpyxl==3.1.5
       - name: Travailler
         run: python "$D/scripts/equipes/equipes.py" ${{ github.ref != 'refs/heads/main' && '--essai' || '' }}
+      # Les visiteurs d'un site ont souvent un iPhone : le même contrôle dans le moteur de Safari, quand le code change. Il informe, il ne bloque pas.
+      - name: Site Maker dans le moteur de Safari
+        if: github.event_name != 'schedule'
+        continue-on-error: true
+        timeout-minutes: 12
+        run: |
+          [ -d "$D/scripts/equipes/sitemaker" ] || exit 0
+          mkdir -p "$RUNNER_TEMP/pw" "$RUNNER_TEMP/sm"; P="$PWD/$D/scripts/equipes/sitemaker"
+          (cd "$RUNNER_TEMP/pw" && npm init -y > /dev/null && npm i --no-audit --no-fund playwright@1.66.1 > /dev/null && npx playwright install --with-deps webkit > /dev/null)
+          node "$P/fabriquer.mjs" "$RUNNER_TEMP/sm"
+          MOTEUR=webkit PLAYWRIGHT_ICI="$RUNNER_TEMP/pw" PYTHON=python node "$P/controle.mjs" "$RUNNER_TEMP/sm/Site-Maker.html"
