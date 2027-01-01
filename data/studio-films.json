@@ -194,6 +194,33 @@
    "v": 0,
    "musique": "Life of Riley",
    "le": "2027-01-01T15:23:09Z"
+  },
+  {
+   "histoire": "conseil",
+   "metier": "telephones",
+   "style": "revue",
+   "photos": [
+    "telephones-08",
+    "telephones-05",
+    "telephones-09",
+    "telephones-06",
+    "telephones-02"
+   ],
+   "v": 0,
+   "musique": "Bossa Antigua",
+   "le": "2027-01-01T15:28:45Z"
+  },
+  {
+   "histoire": "site",
+   "metier": "garage",
+   "style": "aplat",
+   "photos": [
+    "garage-05",
+    "garage-04"
+   ],
+   "v": 0,
+   "musique": "Wallpaper",
+   "le": "2027-01-01T15:32:21Z"
   }
  ]
 }
