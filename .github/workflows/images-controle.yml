@@ -14,6 +14,7 @@ jobs:
     timeout-minutes: 150
     steps:
       - uses: actions/checkout@v4
+        with: {ref: "${{ github.ref }}"}   # la copie du moment, pas celle de l'heure où il a pris son tour
       - name: Prendre la mémoire et les images
         id: du
         run: |

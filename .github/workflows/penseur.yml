@@ -14,6 +14,7 @@ jobs:
     timeout-minutes: 260
     steps:
       - uses: actions/checkout@v4
+        with: {ref: "${{ github.ref }}"}   # la copie du moment, pas celle de l'heure où il a pris son tour
       - uses: actions/cache@v4
         id: ia
         with: {path: ia, key: qwen3vl-8b-q4-1}

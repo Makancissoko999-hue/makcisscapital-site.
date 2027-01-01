@@ -14,6 +14,7 @@ jobs:
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
+        with: {ref: "${{ github.ref }}"}   # la copie du moment, pas celle de l'heure où il a pris son tour
       - uses: actions/setup-python@v5
         with: {python-version: "3.12"}
       - run: pip install -q pillow numpy playwright && python -m playwright install --with-deps chromium > /dev/null
