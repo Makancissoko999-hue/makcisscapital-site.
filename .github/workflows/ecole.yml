@@ -25,7 +25,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  # GitHub donne 20 machines en même temps. Les maisons en gardent 4. Beaucoup d'images à faire : l'école en prend 5. Quinze images ou moins : 7, car l'Agent Image travaille en même temps et il faut garder des places libres. Aucune : 13. Les commandes des clients et le chef n'attendent jamais.
+  # GitHub donne 20 machines en même temps. Les maisons en gardent 4. Beaucoup d'images à faire : l'école en prend 5. Quinze images ou moins : 6, car l'Agent Image travaille en même temps et il faut garder des places libres. Aucune : 9 (à 13, le 1er janvier 2027, la mise en ligne du site attendait une place). Les commandes des clients et le chef n'attendent jamais.
   salles:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
@@ -37,7 +37,7 @@ jobs:
         run: |
           i=$(gh api "repos/$R/actions/workflows/images.yml/runs?per_page=5" --jq '[.workflow_runs[]|select(.status!="completed")]|length' || echo 0)
           m=$(curl -fsS "https://raw.githubusercontent.com/$R/claude/chef-memoire/chef.json" | jq -r '.images.manquent // 0' || echo 0)
-          n=5; [ "${m:-99}" -le 15 ] && n=7; [ "$i" = 0 ] && [ "${m:-99}" = 0 ] && n=13; echo "Salles ouvertes : $n"; echo "liste=[$(seq -s, 1 $n)]" >> "$GITHUB_OUTPUT"
+          n=5; [ "${m:-99}" -le 15 ] && n=6; [ "$i" = 0 ] && [ "${m:-99}" = 0 ] && n=9; echo "Salles ouvertes : $n"; echo "liste=[$(seq -s, 1 $n)]" >> "$GITHUB_OUTPUT"
   # Hors de main : l'examen des inspecteurs, sur des textes écrits pour l'essai. Il ne touche pas à la base
   examen:
     if: github.ref != 'refs/heads/main'
