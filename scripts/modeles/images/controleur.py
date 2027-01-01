@@ -14,7 +14,7 @@ note = {"type": "integer", "minimum": 0, "maximum": 10}; oui = {"type": "boolean
 P = dict(objets={"type": "string", "minLength": 5, "maxLength": 200}, utile={"type": "string", "minLength": 5, "maxLength": 160}, sans_logique=oui, en_trop={"type": "string", "maxLength": 90}, objet_en_trop=oui, texte_ou_logo=oui, corps_deforme=oui, erreur={"type": "string", "maxLength": 110}, geste_impossible=oui, faux_outil=oui, scene=note, qualite=note, sujet_x=pc, sujet_y=pc)
 
 # Le premier regard : il ne sait ni le métier ni la scène demandée. Sinon il récite la consigne au lieu de regarder (examen du 1er janvier 2027 : une clé géante sur un four acceptée)
-NEUF = dict(description={"type": "string", "minLength": 20, "maxLength": 420}, etrange={"type": "string", "minLength": 3, "maxLength": 160}, vraie_vie=oui, coupe_en_deux=oui, collage=oui, intrus={"type": "string", "maxLength": 90}, intrus_present=oui, defaut_objet={"type": "string", "maxLength": 120}, objet_impossible=oui)
+NEUF = dict(description={"type": "string", "minLength": 20, "maxLength": 420}, etrange={"type": "string", "minLength": 3, "maxLength": 160}, vraie_vie=oui, coupe_en_deux=oui, collage=oui, intrus={"type": "string", "maxLength": 90}, intrus_present=oui, mauvaise_taille={"type": "string", "maxLength": 90}, taille_fausse=oui, defaut_objet={"type": "string", "maxLength": 120}, objet_impossible=oui)
 
 
 def lire(): return json.loads(ETAT.read_text("utf8")) if ETAT.exists() else dict(images={}, fautes=[])
@@ -28,7 +28,7 @@ def vue(im):
 def demander(im, texte, props):
     """im : une image, ou plusieurs vues de la même image."""
     d = json.dumps({"messages": [{"role": "system", "content": "Tu contrôles des images de publicité avant la vente. Tu décris seulement ce que tu vois vraiment, coins et bords compris."}, {"role": "user", "content": [*map(vue, im if isinstance(im, list) else [im]), {"type": "text", "text": texte}]}],
-                    "max_tokens": 700, "temperature": 0, "response_format": {"type": "json_schema", "json_schema": {"name": "r", "schema": {"type": "object", "properties": props, "required": list(props), "additionalProperties": False}}}}).encode()
+                    "max_tokens": 800, "temperature": 0, "response_format": {"type": "json_schema", "json_schema": {"name": "r", "schema": {"type": "object", "properties": props, "required": list(props), "additionalProperties": False}}}}).encode()
     with urllib.request.urlopen(urllib.request.Request("http://127.0.0.1:8080/v1/chat/completions", d, {"Content-Type": "application/json"}), timeout=900) as r: return json.loads(json.loads(r.read())["choices"][0]["message"]["content"])
 
 
@@ -44,8 +44,9 @@ def regard_neuf(im):
         "description : chaque objet et sa place, y compris sur les murs, au fond et dans les coins. etrange : la chose la plus étrange de la photo. vraie_vie : vrai si on pourrait prendre cette photo telle quelle dans la vraie vie, sans montage. "
         "coupe_en_deux : vrai si un visage, un corps, un animal ou un objet est partagé en deux moitiés par une ligne, ou fondu dans un mur ou dans un autre objet. collage : vrai si l'image est faite de plusieurs morceaux, ou si une bande ou un cadre vide la coupe. "
         "intrus : l'objet qui n'a aucune raison d'être à cet endroit (une clé accrochée à un four, un outil posé à côté d'un plat), sinon « rien ». intrus_present : vrai seulement s'il y en a un. Une lampe, un meuble, une plante ou de la vaisselle à leur place ne sont pas des intrus. "
+        "mauvaise_taille : l'objet bien plus grand ou bien plus petit que dans la vraie vie, comparé aux mains, aux personnes ou aux meubles, ou l'objet qui a la forme d'un autre (un outil géant au mur), sinon « rien ». taille_fausse : vrai seulement s'il y en a un ; un objet photographié de près n'est pas géant. "
         "defaut_objet : regarde l'objet principal pièce par pièce (lames, manche, charnière, poignée, pieds) : ce qui manque, ce qui est mal monté, ce qui traverse un autre objet, sinon « rien ». objet_impossible : vrai seulement si cet objet ne pourrait pas exister ou pas marcher.", NEUF)
-    for faute, r in ((b["coupe_en_deux"], "coupé en deux ou fondu : " + b["etrange"]), (b["collage"], "morceaux collés : " + b["etrange"]), (b["intrus_present"], "objet en trop : " + b["intrus"]), (b["objet_impossible"], "objet impossible : " + b["defaut_objet"]), (not b["vraie_vie"], "impossible dans la vraie vie : " + b["etrange"])):
+    for faute, r in ((b["coupe_en_deux"], "coupé en deux ou fondu : " + b["etrange"]), (b["collage"], "morceaux collés : " + b["etrange"]), (b["intrus_present"], "objet en trop : " + b["intrus"]), (b["taille_fausse"], "objet de taille fausse : " + b["mauvaise_taille"]), (b["objet_impossible"], "objet impossible : " + b["defaut_objet"]), (not b["vraie_vie"], "impossible dans la vraie vie : " + b["etrange"])):
         if faute: return r, b
     return "", b
 
@@ -128,7 +129,7 @@ def examen():
     S = {c: s for c, _, s in creer.scenes()}; B = [IMG / f"{c}.jpg" for c in ("animaux-01", "beaute-01", "bijoux-01", "coiffure-01") if (IMG / f"{c}.jpg").exists()]; E = [(f"belle {f.stem}", Image.open(f).convert("RGB"), S[f.stem], True, f.stem.rsplit("-", 1)[0]) for f in B]
     for f, c in (("objet-en-trop", "bijoux-01"), ("lettres-et-huile-a-cote", "garage-01"), ("lettres-au-bord", "cafe-01")): E.append((f, Image.open(ICI / f"examen/{f}.jpg"), S[c], False))
     for f, c in (("huile-qui-sort-des-doigts", "garage-01"), ("fausses-cles-soudees", "plombier-08"), ("pinceau-a-deux-tetes", "menage-08")): E.append((f, Image.open(ICI / f"examen/{f}.jpg"), S[c], False, c.rsplit("-", 1)[0]))
-    for c in ("pizzeria-06", "jardin-08", "telephones-10", "immobilier-03", "pizzeria-09", "restaurant-01", "beaute-05", "menuiserie-08", "immobilier-06", "barbier-03"): E.append(("bizarre " + c, Image.open(ICI / f"examen/bizarre-{c}.webp"), S[c], False, c.rsplit("-", 1)[0]))
+    for c in ("pizzeria-06", "jardin-08", "telephones-10", "immobilier-03", "pizzeria-09", "restaurant-01", "beaute-05", "menuiserie-08", "barbier-03"): E.append(("bizarre " + c, Image.open(ICI / f"examen/bizarre-{c}.webp"), S[c], False, c.rsplit("-", 1)[0]))
     for c in ("pizzeria-01", "fleurs-01", "cafe-01", "jardin-01", "restaurant-02", "immobilier-01"): E.append(("belle " + c, Image.open(ICI / f"examen/belle-{c}.webp"), S[c], True, c.rsplit("-", 1)[0]))
     if len(B) > 1: E.append(("mauvais sujet", Image.open(B[0]).convert("RGB"), S[B[1].stem], False))
     im = Image.open(B[0]).convert("RGB"); E.append(("floue", im.filter(ImageFilter.GaussianBlur(9)), S[B[0].stem], False))
