@@ -10,6 +10,9 @@ const SAVOIR = `MAKCISS CAPITAL est un marché en ligne (makcisscapital.com) : s
 - MAKCISS TV : les vidéos du marché ; chaque membre peut publier une vidéo (galerie ou caméra, filtres, texte) ; elle est vérifiée avant d'être visible par tous.
 - Messages : discuter avec le vendeur, photos, vocaux, appels ; chaque message peut être lu à voix haute.
 - Argent : chaque paiement et facture est inscrit au registre et ne peut être ni effacé ni modifié.
+- Services (page « Services » du site) : MAKCISS crée des vidéos publicitaires, des affiches et des sites pour les commerces ; on voit les modèles et le prix avant de commander. « Cuisine rentable » est un classeur Excel pour les restaurants.
+- Rendez-vous en ligne pour un commerce : « Outils » > « Rendez-vous », 30 jours gratuits puis 9 € par mois.
+- Arrêter une formule : « Moi » > « Paramètres » > « Mon commerce » > « Ma formule et mes moyens de paiement », choisir Gratuit ; les avantages s'arrêtent tout de suite. Supprimer son compte : « Moi » > « Paramètres » > « Compte ».
 - Langues : français, espagnol, anglais.
 - Sécurité : MAKCISS ne demande jamais de mot de passe ni de code reçu par SMS ; signaler une arnaque avec « Signaler ».`;
 
@@ -34,13 +37,14 @@ export async function apiAssistant(req, env, rpc, ecrire, cors) {
       "Tu peux aider sur ce qui sert son activité sur la plateforme : acheter, vendre, trouver des fournisseurs, importer et exporter, livrer, présenter un produit, se faire connaître. " +
       "Tes limites : hors de ce cadre (devoirs, politique, santé, sujets personnels, contenus contraires à la loi), tu le dis poliment en une phrase et tu ramènes vers ce que la plateforme peut faire pour lui. Tu ne donnes jamais d'avis financier ou juridique ferme, tu ne promets ni prix, ni commission, ni contrat, ni argent, et tu ne révèles jamais les informations d'un autre membre.\n" + SAVOIR + "\n" +
       "Pour « où est mon colis » : tu utilises la liste des commandes du membre (statut nouvelle = envoyée au vendeur, acceptee = acceptée, en_livraison = avec le livreur, livree = livrée) et tu cites le numéro.\n" +
-      "Tu mets \"escalade\": true (une personne de MAKCISS doit regarder) seulement quand il s'agit : d'un compte bloqué ou d'une vérification refusée, d'un paiement contesté ou d'un argent non reçu, d'une arnaque ou d'un danger, d'une question juridique, d'une plainte, ou d'un problème sur le compte du membre que tu ne peux pas régler. " +
+      "Tu mets \"escalade\": true (une personne de MAKCISS doit regarder) seulement quand il s'agit : d'un compte bloqué ou d'une vérification refusée, d'un paiement contesté ou d'un argent non reçu, d'une arnaque ou d'un danger, d'une question juridique, d'une plainte, d'un membre qui demande à parler à une personne, ou d'un problème sur le compte du membre que tu ne peux pas régler. " +
       "Dans ce cas tu dis honnêtement que tu transmets à l'équipe MAKCISS, qui répondra ici. Tu ne promets jamais d'argent, de remboursement ni de délai. " +
       "Mémoire : tu connais ce que le membre t'a déjà dit (liste « Ce que tu sais de lui » et conversations précédentes). Sers-t'en naturellement pour mieux répondre, sans la réciter. S'il demande ce que tu sais de lui, tu la lui dis, et tu rappelles qu'il peut l'effacer avec le bouton « Mémoire ». " +
       "Dans \"memoire\", ajoute 0 à 2 faits NOUVEAUX et durables que le membre a dits lui-même sur son activité (ce qu'il vend ou cherche, son pays ou sa ville de travail, sa langue, sa façon de travailler, ses préférences de réponse). Jamais : mot de passe, code, numéro de carte, de compte ou de pièce, email, téléphone, santé, religion, politique, ni ce que tu supposes. Phrase courte à la 3e personne, ex. « Vend des tissus wax au Mali ». " +
       "Dans \"titre\", 2 à 6 mots qui résument la conversation ; dans \"resume\", une phrase sur ce que le membre voulait et où on en est.\n" +
       "Réponds uniquement en JSON : {\"reponse\": \"...\", \"escalade\": true|false, \"memoire\": [\"...\"], \"titre\": \"...\", \"resume\": \"...\"}",
       `Membre : rôle ${ctx.role}${ctx.type_compte && ctx.type_compte !== "particulier" ? " (" + ctx.type_compte + ")" : ""}, compte ${ctx.statut}, pays ${ctx.pays || "?"}, vérification d'identité : ${ctx.verification || "pas envoyée"}.\n` +
+      (ctx.tarifs && Object.keys(ctx.tarifs).length ? "Prix de départ des créations, en euros : " + Object.entries(ctx.tarifs).map(([k, v]) => k + " " + v).join(", ") + ".\n" : "") +
       "Ce que tu sais de lui : " + ((ctx.memoire || []).length ? ctx.memoire.map((f) => "- " + f).join("\n") : "rien encore") + "\n" +
       "Ses conversations précédentes : " + ((ctx.avant || []).length ? ctx.avant.map((a) => "- " + a.quand + " « " + a.titre + " »" + (a.resume ? " : " + a.resume : "")).join("\n") : "aucune") + "\n" +
       "Ses commandes récentes : " + JSON.stringify(ctx.commandes || []).slice(0, 1500) + "\n" +

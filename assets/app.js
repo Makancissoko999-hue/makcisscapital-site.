@@ -502,7 +502,7 @@ function afficher() {
   if (vue === 'creation') { location.replace('video-pro.html' + (/^[0-9a-f-]{36}$/.test(id || '') ? '#' + id : '')); return; }
   if (vue === 'mon-site') { location.replace('mon-site.html' + (/^\d+$/.test(id || '') ? '#' + id : '')); return; }
   if ((PAS_ICI[espace()] || []).includes(vue)) { history.replaceState(null, '', '#' + maison); return afficher(); }
-  if (moi.role !== 'fondateur' && moi.statut !== 'actif' && !['profil', 'notifications'].includes(vue) && !(moi.statut === 'a_verifier' && ['outils', 'clients', 'catalogue', 'offre', 'produit', 'tv', 'vendeur'].includes(vue))) return vueVerification();
+  if (moi.role !== 'fondateur' && moi.statut !== 'actif' && !['profil', 'notifications', 'assistance'].includes(vue) && !(moi.statut === 'a_verifier' && ['outils', 'clients', 'catalogue', 'offre', 'produit', 'tv', 'vendeur'].includes(vue))) return vueVerification();
   const vues = {rendezvous: vueRendezVous, creer: vueCreer, clients: vueClients, outils: vueOutils, accueil: vueAccueil, assistance: vueAssistance, vendeur: vueVendeur, panier: vuePanier, demandes: vueDemandes, notifications: vueNotifications, catalogue: vueCatalogue, stock: vueStock, offre: vueOffre, produit: vueProduit, commandes: vueCommandes, messages: vueMessages, conversation: vueConversation, vendre: vueVendre, prive: vuePrive, profil: vueProfil, argent: vueArgent, portefeuille: vuePortefeuille, tv: vueTV, son: vueSon, affaires: vueAffaires, studio: vueStudio, createurs: vueCreateurs, piece: vueVerification, apercu: vueApercu, evenements: vueEvenements};
   (vues[vue] || vueCatalogue)(id);
 }
@@ -1719,7 +1719,8 @@ const SUGGESTIONS_ASSIST = [
   ['colis', 'Où est mon colis ?'], ['boutique', 'Comment vendre mes produits ?'], ['billet', 'Comment se passe le paiement ?'],
   ['usine', 'Trouver un fournisseur'], ['bouclier', 'Vérifier mon compte'], ['film', 'Publier une vidéo'],
 ];
-async function vueAssistance() {
+async function vueAssistance(voulue) {
+  if (/^[0-9a-f-]{36}$/i.test(voulue || '')) sessionStorage.setItem('mk-assist-conv', voulue); // la notification ouvre la bonne conversation
   let conv = sessionStorage.getItem('mk-assist-conv') || null, envoi = false;
   const choisir = id => { conv = id; id ? sessionStorage.setItem('mk-assist-conv', id) : sessionStorage.removeItem('mk-assist-conv'); };
   const fil = h('div', {class: 'assist-fil', 'aria-live': 'polite'}), etat = h('div', {class: 'assist-etat'}), panneau = h('div', {class: 'assist-panneau', hidden: true});
@@ -1859,9 +1860,11 @@ function blocAssistanceFondateur() {
         return h('details', {class: 'carte', open: f.a_traiter},
           h('summary', {class: 'ligne'}, h('strong', {}, f.nom || 'Membre'), h('span', {class: 'meta'}, ' · ' + f.role + (f.pays ? ' · ' + f.pays : '')), f.a_traiter ? h('span', {class: 'badge-confiance confiance-suspect'}, icone('main'), h('span', {}, 'À vous')) : null),
           h('div', {class: 'pile', style: 'margin-top:.6rem'}, ...f.messages.slice(-8).map(m => h('div', {class: 'msg-assist de-' + m.de}, h('span', {class: 'meta'}, m.de === 'membre' ? f.nom : m.de === 'fondateur' ? 'Vous' : 'IA' + (m.escalade ? ' · transmis' : '')), h('p', {}, m.texte)))),
-          t, h('button', {class: 'bouton bouton-petit bouton-plein', type: 'button', onclick: async () => {
+          t, h('button', {class: 'bouton bouton-petit bouton-plein', type: 'button', onclick: async e => {
+            if (!t.value.trim()) return t.focus();
+            const b = e.currentTarget; b.disabled = true;
             const {error} = await sb.rpc('assistance_repondre_fondateur', {p_profil: f.profil_id, p_texte: t.value});
-            if (error) return alert(error.message); toast('✅ Réponse envoyée'); charger();
+            b.disabled = false; if (error) return alert(erreurLisible(error)); toast('✅ Réponse envoyée'); charger();
           }}, ...texteAvecIcones('➤ Répondre')));
       }));
   }
@@ -5151,11 +5154,12 @@ async function vuePapiers() {
   if (dernier && dernier.statut === 'refusee') msg.append(alerte('Papiers refusés : ' + dernier.motif));
   coque('piece', [titre, h('div', {class: 'pile'}, etat, bon ? form : null)]);
 }
+const boutonAide = () => h('a', {class: 'bouton', href: '#assistance'}, iconePro('bouee'), 'Demander de l’aide');
 async function vueVerification() {
   if (moi.statut === 'actif' && espace() === 'livreur') return vuePapiers();
   if (moi.statut === 'a_verifier') { const {data: ok} = await sb.rpc('ma_naissance'); if (ok === false || espace() === 'acheteur') return vueNaissance(); }
   if (moi.statut === 'suspendu') return coque('verification', [h('div', {class: 'titre-vue'}, h('h1', {}, 'Compte suspendu')),
-    alerte('Ce compte est suspendu. Écrivez à contact@makcisscapital.com pour en connaître la raison.')]);
+    alerte('Ce compte est suspendu. Écrivez à contact@makcisscapital.com pour en connaître la raison.'), boutonAide()]);
   coque('verification', h('p', {class: 'meta'}, 'Chargement…'));
   const {data: vs} = await sb.from('verifications').select('*').eq('profil_id', moi.id).order('cree_le', {ascending: false}).limit(1);
   const derniere = vs && vs[0];
@@ -5170,10 +5174,10 @@ async function vueVerification() {
         h('h2', {}, 'Nous contrôlons votre pièce'),
         h('p', {}, NOM_DOC[derniere.type_document] + ' · ' + derniere.pays + ' · envoyé le ' + date(derniere.cree_le)),
         h('p', {class: 'meta'}, 'Dès que c’est validé, votre compte s’ouvre ici automatiquement.'), blocPush(),
-        h('button', {class: 'bouton bouton-indigo', onclick: () => demarrer()}, 'Actualiser'))]);
+        h('button', {class: 'bouton bouton-indigo', onclick: () => demarrer()}, 'Actualiser'), boutonAide())]);
   }
   const msg = h('div');
-  if (derniere && derniere.statut === 'refusee') msg.append(alerte('Votre dernière pièce a été refusée : ' + derniere.motif + '. Recommencez avec des photos nettes.'));
+  if (derniere && derniere.statut === 'refusee') msg.append(alerte('Votre dernière pièce a été refusée : ' + derniere.motif + '. Recommencez avec des photos nettes.'), boutonAide());
   const choixDoc = h('div', {class: 'choix-documents'}, DOCUMENTS.map(([k, l, ic], i) =>
     h('label', {class: 'case-document'}, h('input', {type: 'radio', name: 'type_document', value: k, required: true, checked: i === 0, class: 'sr-only'}), icone(ic), h('span', {}, l))));
   const form = h('form', {class: 'form carte form-identite', onsubmit: async ev => {
@@ -9027,7 +9031,7 @@ appliquerAffichage();
 const nomLangue = () => ({fr: 'Français', es: 'Español', en: 'English'})[(window.MakLangue && window.MakLangue.langue) || 'fr'];
 // Toutes les rubriques et toutes les lignes sont ici, une seule fois : le menu, les pages et la recherche lisent cette liste
 function rubriquesRegl() {
-  const F = moi.role === 'fondateur', V = moi.role === 'vendeur', es = espace(), livreur = es === 'livreur', client = es === 'acheteur', actif = F || moi.statut === 'actif', interdit = (PAS_ICI[es] || []).concat(F || actif ? [] : ['creer', 'commandes', 'portefeuille', 'affaires', 'createurs', 'messages', 'assistance']);
+  const F = moi.role === 'fondateur', V = moi.role === 'vendeur', es = espace(), livreur = es === 'livreur', client = es === 'acheteur', actif = F || moi.statut === 'actif', interdit = (PAS_ICI[es] || []).concat(F || actif ? [] : ['creer', 'commandes', 'portefeuille', 'affaires', 'createurs', 'messages']);
   const l = (ico, nom, aide, href, mots) => interdit.includes(href.slice(1).split('/')[0]) ? null : {ico, nom, aide, href, mots}, g = (ico, nom, aide, faire, mots) => ({ico, nom, aide, faire, mots});
   const R = [
     {cle: 'compte', ico: 'personne', nom: 'Compte', phrase: 'Votre photo, votre nom et vos coordonnées', groupes: [

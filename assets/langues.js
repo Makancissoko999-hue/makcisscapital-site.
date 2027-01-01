@@ -929,7 +929,7 @@
     ['Trouver un fournisseur', 'Encontrar un proveedor', 'Find a supplier'],
     ['Vérifier mon compte', 'Verificar mi cuenta', 'Verify my account'],
     ['L’assistant écrit', 'El asistente está escribiendo', 'The assistant is typing'],
-    ['Vos conversations', 'Tus conversaciones', 'Your conversations'],
+    ['Vos conversations', 'Tus conversaciones', 'Your conversations'], ['Demander de l’aide', 'Pedir ayuda', 'Ask for help'], ['MAKCISS vous a répondu', 'MAKCISS te ha respondido', 'MAKCISS replied to you'],
     ['Nouvelle conversation', 'Nueva conversación', 'New conversation'],
     ['Aucune conversation pour l’instant.', 'Todavía no hay conversaciones.', 'No conversations yet.'],
     ['Supprimer cette conversation', 'Eliminar esta conversación', 'Delete this conversation'],
