@@ -73,7 +73,8 @@ def images(memoire, now):
     if len(courtes) == 3 and now - heure(L[0]["created_at"]) < dt.timedelta(hours=6): return "prevenir", f"l'Agent Image s'arrête tout de suite, trois fois de suite (course {L[0]['id']})"
     # L'école ouvre moins de salles quand des images manquent. On attend qu'elle ait laissé la place : sinon les commandes des clients feraient la queue.
     E = [r for r in gh("actions/workflows/ecole.yml/runs?per_page=4")["workflow_runs"] if r["status"] != "completed"]; pris = sum(j["status"] != "completed" and j["name"].startswith("ecole") for r in E for j in gh(f"actions/runs/{r['id']}/jobs?per_page=50")["jobs"])
-    if pris > 6: print(f"Images : l'école occupe {pris} machines, l'Agent Image partira dès qu'elle passe à 6"); return None, ""
+    # Peu d'images à refaire (24 ou moins) : chaque part n'a qu'une ou deux images et rend vite la machine. Avant le 1er janvier 2027, dix images ont attendu deux jours pour rien.
+    if pris > 6 and len(manque) > 24: print(f"Images : l'école occupe {pris} machines, l'Agent Image partira dès qu'elle passe à 6"); return None, ""
     return "lancer", f"{len(manque)} images manquent"
 
 
