@@ -32,6 +32,7 @@ jobs:
           echo "Agents autorisés : $r"
           [ "$r" = "true" ] && echo "oui=1" >> "$GITHUB_OUTPUT" || true
       - uses: actions/checkout@v4
+        with: {ref: "${{ github.ref }}"}   # la copie du moment, pas celle de l'heure où il a pris son tour
         if: steps.marche.outputs.oui == '1'
       # Le code vient du coffre privé (clé en lecture seule). Si le coffre ne répond pas, l'original d'ici prend le relais.
       - name: Ouvrir le coffre

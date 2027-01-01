@@ -5,6 +5,7 @@
 // Appelé par GitHub seulement (identité OIDC signée : dépôt, branche et fichier exacts).
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { createRemoteJWKSet, jwtVerify } from "npm:jose@5";
+import { fautePub, partieLibre, textePropre } from "./controle.js";
 
 const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
 const CLES = createRemoteJWKSet(new URL("https://token.actions.githubusercontent.com/.well-known/jwks"));
@@ -13,7 +14,7 @@ const CF_COMPTE = Deno.env.get("CLOUDFLARE_ACCOUNT_ID") ?? "";
 const CF_JETON = Deno.env.get("CLOUDFLARE_API_TOKEN") ?? "";
 const CF = Boolean(CF_COMPTE && CF_JETON);
 const CLE_TEXTE = Deno.env.get("ANTHROPIC_API_KEY") ?? "";
-const PAR_TOUR = 25; // on écrit tout le catalogue affilié en un passage (rattrapage) ; l'IA gratuite suffit largement
+const PAR_TOUR = 12; // chaque texte peut demander deux essais : au-delà, le passage serait coupé avant la fin. Le reste est fait au passage suivant
 type O = Record<string, any>;
 
 async function verifie(j: string | null): Promise<boolean> {
@@ -52,7 +53,7 @@ async function redacteur(systeme: string, demande: string, max = 1200): Promise<
 const SYSTEME =
   "Tu es le rédacteur publicitaire de MAKCISS CAPITAL. Tu écris la publicité d'un produit PARTENAIRE : le client achète chez le partenaire " +
   "et MAKCISS peut toucher une commission. Tes textes sont courts, vivants et honnêtes : jamais de promesse ni de prix qui ne sont pas dans la fiche, " +
-  "jamais de faux avis. N'écris jamais le mot WhatsApp dans un texte : pour commander, on dit MAKCISS CAPITAL. Écris en français. Réponds UNIQUEMENT en JSON valide.";
+  "jamais de faux avis. Jamais « notre » ni « nos » : le produit appartient au partenaire. Jamais de promesse de santé, de minceur ou de jeunesse, jamais « secret », « de confiance » ou « meilleur ». Aucun chiffre absent de la fiche. N'écris jamais le mot WhatsApp dans un texte : pour commander, on dit MAKCISS CAPITAL. Écris en français. Réponds UNIQUEMENT en JSON valide.";
 
 Deno.serve(async (req) => {
   if (req.method !== "POST") return new Response("Méthode refusée", { status: 405 });
@@ -72,7 +73,9 @@ Deno.serve(async (req) => {
 
     const { data: dejaIa } = await sb.from("prive_brouillons_pub").select("texte").is("produit_id", null).eq("source", "ia").eq("statut", "a_publier");
     const faits = new Set((dejaIa ?? []).map((b: O) => String(b.texte)));
-    const aFaire = prods.filter((p: O) => p.lien && ![...faits].some((t) => t.includes(p.lien))).slice(0, PAR_TOUR);
+    const ficheDe = (p: O) => ({ titre: p.titre, description: p.description, prix: p.prix, devise: p.devise, partenaire: p.partenaire_nom });
+    // Un texte déjà écrit mais fautif est refait : il ne compte pas comme fait
+    const manquants = prods.filter((p: O) => p.lien && ![...faits].some((t) => t.includes(p.lien) && t.startsWith("Publicité") && !fautePub(partieLibre(t), ficheDe(p)))), reste = manquants.length, aFaire = manquants.slice(0, PAR_TOUR);
     console.log("annonceur-affilies diag", JSON.stringify({ cf: CF, cleTexte: Boolean(CLE_TEXTE), prods: prods.length, dejaIa: faits.size, aFaire: aFaire.length }));
     if (!aFaire.length) return Response.json({ rien: "tout est déjà rédigé par l'IA" });
 
@@ -85,14 +88,20 @@ Deno.serve(async (req) => {
       try {
         const prix = p.prix != null ? `${p.prix} ${p.devise ?? "EUR"}` : "voir chez le partenaire";
         const fiche = `Produit : ${p.titre}\nDescription : ${(p.description ?? "").slice(0, 500)}\nPrix : ${prix}\nPartenaire : ${p.partenaire_nom ?? "partenaire"}\nCatégorie : ${p.categorie ?? ""}\nPays : ${(p.pays ?? []).join(", ")}`;
+        let bon = "", mots = "", refus: string | null = null;
+        for (let essai = 0; essai < 2 && !bon; essai++) {
         const brut = await redacteur(SYSTEME + savoir,
-          `Écris la publicité de ce produit partenaire :\n${fiche}\n\nRéponds en JSON : {"tiktok": "texte TikTok/Instagram avec emojis, accroche forte, 3 à 5 lignes", "facebook": "texte Facebook un peu plus complet", "whatsapp": "message WhatsApp court", "hashtags": "8 hashtags séparés par des espaces, ciblés (voyage si c'est une eSIM)"}`,
+          (refus ? `Ton premier texte a été refusé : ${refus}. Corrige cela.\n\n` : "") + `Écris la publicité de ce produit partenaire :\n${fiche}\n\nRéponds en JSON : {"tiktok": "texte TikTok/Instagram avec emojis, accroche forte, 3 à 5 lignes", "facebook": "texte Facebook un peu plus complet", "whatsapp": "message WhatsApp court", "hashtags": "8 hashtags séparés par des espaces, ciblés (voyage si c'est une eSIM)"}`,
           1200);
         const json = JSON.parse(brut.slice(brut.indexOf("{"), brut.lastIndexOf("}") + 1)) as O;
-        const texte = String(json.tiktok ?? "").trim() + "\n\n" +
+        const t = String(json.tiktok ?? "").trim(); refus = fautePub(t, ficheDe(p)); if (!refus) bon = t;
+        mots = String(json.hashtags ?? "").split(/\s+/).map((h) => h.replace(/^#*/, "")).filter((h) => h && !fautePub("#".repeat(25) + " " + h, ficheDe(p))).map((h) => "#" + h).join(" ");
+        }
+        if (!bon) { bon = textePropre(ficheDe(p)); console.log("annonceur-affilies refus", p.id, refus); }
+        // La mention « Publicité » passe en premier : le lecteur doit la voir tout de suite
+        const texte = "Publicité · lien partenaire (" + (p.partenaire_nom ?? "partenaire") + ")\n\n" + bon + "\n\n" +
           "Commander ici : " + p.lien + "\n\n" +
-          String(json.hashtags ?? "").trim() + "\n\n" +
-          "Publicité · lien partenaire (" + (p.partenaire_nom ?? "partenaire") + ")\n" +
+          (mots ? mots + "\n\n" : "") +
           "Visuel à joindre : " + (p.image ?? "(aucune image)");
         // Remplace l'ancien brouillon « manuel » de ce produit, s'il y en a un
         const { data: vieux } = await sb.from("prive_brouillons_pub").select("id, texte").is("produit_id", null).eq("statut", "a_publier");
@@ -105,6 +114,6 @@ Deno.serve(async (req) => {
     }
     // sb.rpc() n'a pas de .catch : une alerte ratée est ignorée avec then(ok, erreur)
     if (pannes.length) await sb.rpc("alerter", { p_agent: "annonceur-affilies", p_gravite: "attention", p_titre: "Annonceur affiliés : " + pannes.length + " texte(s) en échec", p_detail: pannes.join(" · ").slice(0, 900), p_type: "annonces", p_id: null, p_empreinte: "annonceur-affilies-" + new Date().toISOString().slice(0, 10) }).then(() => {}, () => {});
-    return Response.json({ ecrits, restants: prods.length - faits.size - ecrits, pannes: pannes.length });
+    return Response.json({ ecrits, restants: reste - ecrits, pannes: pannes.length });
   } catch (e) { console.error("annonceur-affilies", (e as Error).message.slice(0, 150)); return new Response("Erreur", { status: 500 }); }
 });

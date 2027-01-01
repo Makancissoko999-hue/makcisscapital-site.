@@ -25,6 +25,9 @@ const langueDe = (t) => Object.entries(MOTS).map(([k, r]) => [k, (t.match(r) || 
 // Ce qu'un programme peut prouver, il le prouve : l'IA n'est pas crue sur parole
 // Fautes trouvées en relisant les vrais travaux : [mots de l'annonce, mots faux, langue du travail, ce qu'il faut écrire]. On en ajoute à chaque faute trouvée.
 const PIEGES = [
+  [/bennes? à ordures/i, /^(?!.*(camion|véhicule|châssis|balayeuse)).*$/i, "fr", "Ici, la catégorie « bennes à ordures » veut dire des camions-poubelles : écris « camion-poubelle »"],
+  [/bennes? à ordures/i, /^(?!.*(cami[oó]n|vehículo|chasis|barredora)).*$/i, "es", "En espagnol, écris « camión de basura »"],
+  [/bennes? à ordures/i, /^(?!.*(truck|lorr|vehicle|chassis|sweeper)).*$/i, "en", "En anglais, écris « garbage truck »"],
   [/papier hygi/i, /toallas? higi|compresas?/i, "es", "En espagnol, papier hygiénique se dit « papel higiénico »"],
   [/quatre-quatre|véhicul|vehicul|voiture|camion/i, /\bboats?\b|\bships?\b|\bvessels?\b/i, "en", "Ce sont des véhicules de route, pas des bateaux"],
   [/quatre-quatre|véhicul|vehicul|voiture|camion/i, /patrullero|lancha|barco|buque/i, "es", "Ce sont des véhicules de route, pas des bateaux"],
@@ -35,7 +38,14 @@ const PIEGES = [
   [/défenses d'accostage/i, /defen[cs]es?\b/i, "en", "En anglais, défenses d'accostage se dit « fenders »"],
   [/réverbère|alumbrado|éclairage public/i, /bâtons?/i, "fr", "Dis « mâts », pas « bâtons »"],
   [/^france – .*\blocation\b|^belgique – .*\blocation\b|\balquiler\b|\barrendamiento\b|\bnoleggio\b|\bvermietung\b/i, /^(?!.*(locat|louer|loué)).*$/i, "fr", "C'est une location : écris-le"]];
+// Trouvé le 01/01/2027 : « Chaises de bureau pour une mairie » pour des canapés en Lituanie. L'IA avait recopié l'exemple, et ajouté des mairies et des hôpitaux que rien ne dit.
+const LIEUX = [
+  [/mairie|commune\b/i, /mairie|[ck]ommun|ville|ayunt|munic|concel|stadt|städt|gemeinde|magistrat|landkreis|markt|gmin|miast|miejsk|obec|obc[ei]|měst|mest[oa]|opčin|općin|občin|grad|primări|primari|comun|oraș|општин|общин|δημο|δήμο|önkorm|város|savivald|pašvald|vald|kunta|kaupun|stad|gemeente|câmara|\bcity|town|county|council|diputa/i, "une mairie"],
+  [/hôpital|hospitali/i, /hosp|hôp|ospedal|klini|clini|sz?pital|krank|nemocn|kórház|bolni|болни|лечебн|νοσοκ|ligon|slimnīc|haigla|sairaa|hyvinvoint|sjukhus|sygehus|ziekenh|sant[éeà]|salud|sanit|zdrow|zdrav|health|medic|medyc|mediz|onkol|dental|dentair|ambul/i, "un hôpital"]];
 export function verifier(m, e, o) {
+  const dit = [e.titre, e.contrat, e.acheteur].filter(Boolean).join(" ");
+  if (/^chaises de bureau pour une mairie/i.test(o.fr) && !/krzes|chaise|silla|stuhl|stühl|sedi[ae]|scaun|židl|stolič|szék|chair|stoel|stol/i.test(dit)) return "Tu as recopié l'exemple : lis le vrai titre";
+  const lieu = LIEUX.find(([a, b]) => a.test(o.fr) && !b.test(dit)); if (lieu) return "Rien ne dit que c'est pour " + lieu[2] + " : enlève-le";
   const T = [o.fr, o.es, o.en], la = nombres(e), faux = nombres(o).filter((n) => n.length > 1 && !la.includes(n));
   if (T.some((x) => x.trim().length < 8)) return "Travail trop court";
   if (faux.length) return "Chiffre absent des données : " + faux[0];
@@ -68,11 +78,14 @@ export async function sansPreuve(trop, entree) {
   const r = await penser("Tu es un traducteur exact des langues européennes." + REGLES, D({ titre: entree.titre || entree.contrat, acheteur: entree.acheteur }) + "Pour chaque mot de cette liste, cherche dans le titre ou l'acheteur les mots qui veulent dire la même chose, dans n'importe quelle langue : " + JSON.stringify(trop) + ". extrait : recopie exactement ces mots du titre ou de l'acheteur, sans les traduire ; écris « rien » si aucun mot ne le dit. traduction : ce que veut dire cet extrait en français. meme_sens : vrai seulement si l'extrait dit bien la même chose que le mot.", 300, obj({ preuves: l(obj({ mot: s(60), extrait: s(90), traduction: s(90), meme_sens: { type: "boolean" } }), trop.length, trop.length) }));
   return trop.filter((x, i) => { const p = r.preuves[i], e = net(p && p.extrait), dit = racines(p && p.traduction); if (MODE === "essai") console.log("PREUVE " + JSON.stringify({ ajout: x, ...p })); return !(p && p.meme_sens && e.length > 2 && source.includes(e) && racines(x).some((m) => dit.includes(m))); });
 }
+// Trouvé le 01/01/2027 : « Machines à imprimer » accepté comme « Chaussures pour une mairie ». Si le travail n'a aucun mot du titre, il faut une preuve avant de dire oui.
+export const sansMotCommun = (sortie, entree) => { const t = racines(entree.titre || entree.contrat); return !racines(sortie.fr).some((m) => t.includes(m)); };
 // Le relecteur lit d'abord le titre tout seul et dit ce qu'il comprend. Ensuite seulement, il voit le travail et compare.
 export async function relire(t) {
   const lu = await penser("Tu lis des avis de marchés publics européens dans toutes les langues." + REGLES, D(t.entree) + "En français, en 15 mots au plus : quel objet ou quel travail est acheté, et pour quel lieu ou quel usage ?", 90, obj({ objet: s(140) }));
   const c = await penser("Tu es un relecteur sévère et juste." + REGLES, D(t.entree) + "Ta propre lecture : " + lu.objet + "\n\n<travail>\n" + JSON.stringify({ fr: t.sortie.fr, es: t.sortie.es, en: t.sortie.en }, null, 1) + "\n</travail>\n\nTravaille dans cet ordre. objets_titre : chaque objet ou travail acheté d'après le titre, un par un. objets_travail : chaque objet ou travail nommé dans le travail, un par un. en_trop : les objets de objets_travail qui n'ont aucun équivalent dans objets_titre (liste vide s'il n'y en a pas ; un lieu ou un usage comme « une commune » ou « un hôpital » ne compte pas). es_juste : l'espagnol dit la même chose que le français, avec de vrais mots espagnols. en_juste : pareil pour l'anglais. francais_juste : chaque mot de fr est un vrai mot français. meme_objet : fr désigne l'objet principal du titre. raison : la plus grosse faute en une phrase, ou « rien ». Regarde chaque mot relié par « et » : « véhicules et bornes de recharge » pour un titre qui dit seulement « véhicules » a « bornes de recharge » en trop.", 330, obj({ objets_titre: l(s(60), 1, 6), objets_travail: l(s(60), 1, 6), en_trop: l(s(60), 0, 4), es_juste: { type: "boolean" }, en_juste: { type: "boolean" }, francais_juste: { type: "boolean" }, meme_objet: { type: "boolean" }, raison: s(150) }));
   const reste = c.meme_objet && c.es_juste && c.en_juste && c.francais_juste ? vraimentEnTrop(c.en_trop, t.entree, t.sortie) : c.en_trop.slice(0, 0), trop = reste.length ? await sansPreuve(reste, t.entree) : reste;
+  if (c.meme_objet && c.es_juste && c.en_juste && c.francais_juste && !trop.length && sansMotCommun(t.sortie, t.entree)) { const objet = t.sortie.fr.replace(/ pour .*$/i, "").replace(/\.$/, ""); if ((await sansPreuve([objet], t.entree)).length) return { bon: false, raison: "Aucun mot du titre ne dit « " + objet.slice(0, 80) + " »", lu: lu.objet }; }
   return { bon: c.meme_objet && c.es_juste && c.en_juste && c.francais_juste && !trop.length, raison: trop.length ? "En trop : " + trop.join(", ") : c.raison, lu: lu.objet };
 }
 if (MODE === "semer") { console.log("Nouveaux travaux :", await base({ action: "semer" })); process.exit(0); }

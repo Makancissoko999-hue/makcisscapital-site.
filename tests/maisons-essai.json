@@ -196,5 +196,59 @@
     "b"
    ]
   }
+ },
+ {
+  "metier": "radar",
+  "attendu": false,
+  "entree": {
+   "titre": "Allemagne – Machines à imprimer – Hochleistungsendlosdruckstraßen Dataport",
+   "acheteur": "Dataport AöR"
+  },
+  "sortie": {
+   "fr": "Chaussures.",
+   "es": "Zapatos.",
+   "en": "Shoes for work.",
+   "pour_qui": "Vendeur ou fabricant.",
+   "mots": [
+    "a",
+    "b"
+   ]
+  }
+ },
+ {
+  "metier": "radar",
+  "attendu": true,
+  "entree": {
+   "titre": "Pologne – Caméscopes – Dostawa zdalnie sterowanych kamer typu PTZ w zestawach z teleprompterami",
+   "acheteur": ""
+  },
+  "sortie": {
+   "fr": "Caméras PTZ avec téléprompteurs.",
+   "es": "Cámaras PTZ con teleprompters.",
+   "en": "PTZ cameras with teleprompters.",
+   "pour_qui": "Vendeur ou fabricant.",
+   "mots": [
+    "a",
+    "b"
+   ]
+  }
+ },
+ {
+  "metier": "radar",
+  "attendu": true,
+  "entree": {
+   "titre": "Hongrie – Articles de salle de bains et de cuisine – Vízvezeték-szerelési anyagok beszerzése",
+   "acheteur": ""
+  },
+  "sortie": {
+   "fr": "Matériel de plomberie.",
+   "es": "Material de fontanería.",
+   "en": "Plumbing supplies.",
+   "pour_qui": "Vendeur ou fabricant.",
+   "mots": [
+    "a",
+    "b"
+   ]
+  }
  }
 ]
