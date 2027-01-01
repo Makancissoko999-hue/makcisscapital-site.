@@ -1,0 +1,32 @@
+{
+ "burger-10_1": {
+  "bonne": true,
+  "x": 45,
+  "y": 58
+ },
+ "garage-03_3": {
+  "bonne": true,
+  "x": 50,
+  "y": 50
+ },
+ "vetements-07_1": {
+  "bonne": true,
+  "x": 50,
+  "y": 48
+ },
+ "garage-01_4": {
+  "bonne": false,
+  "raison": "l’huile sort des doigts : impossible",
+  "scene": "One clear unlabelled bottle filled with golden motor oil standing upright on a dark reflective surface, light glowing through the oil"
+ },
+ "plombier-08_2": {
+  "bonne": false,
+  "raison": "fausses clés soudées entre elles, aucun plombier ne les reconnaît",
+  "scene": "One single large adjustable spanner in polished steel lying diagonally on a plain blue surface, hard light, crisp shadow"
+ },
+ "menage-08_1": {
+  "bonne": false,
+  "raison": "pinceau de peintre à deux têtes au lieu d’un vrai nettoyage",
+  "scene": "A hand in a yellow rubber cleaning glove wiping a white skirting board with a folded microfibre cloth, close-up, plain mint wall"
+ }
+}
