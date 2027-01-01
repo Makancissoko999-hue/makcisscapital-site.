@@ -47,7 +47,8 @@ MAX_PAR_PASSAGE = 60
 # Décision du fondateur (30/12) : publier jusqu'à la limite des réseaux, avec des vidéos professionnelles. Au plus 60 vidéos de produits par jour (vingt produits, trois langues) :
 # d'abord les produits nouveaux ou au prix changé, puis les anciennes vidéos simples, remplacées peu à peu par le modèle professionnel (décision du 29/12).
 PRODUITS_PAR_JOUR = 60
-MODELE = 13                                                                   # 13 : la nouvelle voix (30/12) ; 12 : le modèle professionnel, scripts/video_pro/produits. Les vidéos d'un ancien numéro sont refaites, quelques-unes par jour
+PARTENAIRES_A_L_ANTENNE = 60   # produits partenaires gardés en vidéo. Une seule publication par jour : 60 suffisent, et le site reste sous la limite de poids (panne du 1er janvier 2027)
+MODELE = 14                                                                   # 14 : plus de mention « IA » à l'image (1er janvier 2027) ; 13 : la nouvelle voix (30/12) ; 12 : le modèle professionnel, scripts/video_pro/produits. Les vidéos d'un ancien numéro sont refaites, quelques-unes par jour
 DUREE_PASSAGE = 70 * 60                                                     # on s'arrête avant la limite de GitHub : ce qui est monté est toujours enregistré
 # Qualité : une photo n'est jamais agrandie plus de 1,4 fois, et une photo trop petite n'est pas filmée
 PHOTO_MINI, AGRANDIR_MAX = 500, 1.4
@@ -864,8 +865,12 @@ def main():
     place_de = {cle_affilie(p): i for i, p in enumerate(affilies_src) if p.get("prix")}
     # Ce qui n'est plus vrai s'en va : anciennes vidéos sans voix, produit retiré, ancien prix. Le journal vit ailleurs : scripts/journal
     vivants = {cle_produit(p) for p in en_vente}
+    # Les anciennes vidéos simples (modèle 11) s'en vont. Ceux qui ont déjà une vidéo professionnelle restent ; les suivants complètent, dans l'ordre des numéros
+    pro = {e["id"][8:-3] for e in index if e["type"] == "affilie" and (e.get("modele") or 0) >= 13}
+    utiles = [p for p in affilies_src if p.get("prix")]; gardes = {p["id"] for p in sorted(utiles, key=lambda p: cle_affilie(p) not in pro)[:PARTENAIRES_A_L_ANTENNE]}
+    affilies_src = [p for p in utiles if p["id"] in gardes]
     vivants_aff = {cle_affilie(p) for p in affilies_src if (p.get("image") or "").strip() and (p.get("lien") or "").strip() and p.get("devise") == "EUR"}
-    vrai = lambda e: bool(e.get("voix")) and "MAXIS" not in e.get("hashtags", "") and (e["type"] == "maison" or (e["type"] == "produit" and e["id"][8:-3] in vivants) or (e["type"] == "affilie" and e["id"][8:-3] in vivants_aff))
+    vrai = lambda e: bool(e.get("voix")) and "MAXIS" not in e.get("hashtags", "") and (e["type"] == "maison" or (e["type"] == "produit" and e["id"][8:-3] in vivants) or (e["type"] == "affilie" and (e.get("modele") or 0) >= 13 and e["id"][8:-3] in vivants_aff))
     # Décision du fondateur (24/12) : pas de nouvelle vidéo de produit sans lien à commission. Les produits déjà filmés restent refaits et publiés.
     filmes = {e.get("produit_id") for e in index if e["type"] == "produit"}
     try:
