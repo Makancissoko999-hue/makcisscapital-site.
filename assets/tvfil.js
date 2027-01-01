@@ -29,8 +29,7 @@
     info.appendChild(plus); info.appendChild(detail);
   }
   function partager(titre, url) {
-    if (navigator.share) navigator.share({title: titre, text: titre + ' — MAKCISS TV', url: url}).catch(function () {});
-    else window.open('https://wa.me/?text=' + encodeURIComponent(titre + ' — MAKCISS TV ' + url), '_blank', 'noopener');
+    window.MakPartage.ouvrir({titre: titre, lien: url, texte: titre + ' — MAKCISS TV'});
   }
 
   function carte(o, app) {

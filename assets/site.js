@@ -285,11 +285,10 @@ document.addEventListener('click', function (e) { var a = window.MK_ORIGINE && e
   function prixUnite(x) { return prixNet(x.prix, x.devise) + (!x.unite || /^(pi[èe]ce|unité)s?$/i.test(x.unite) ? '' : ' / ' + x.unite); }
   function boutonsPartage(lien, texte) {
     var z = el('div', 'partage');
-    var w = el('a', 'bouton bouton-whatsapp', 'Partager sur WhatsApp'); z.dire = function (t) { texte = t; w.href = 'https://wa.me/?text=' + encodeURIComponent(t + ' ' + lien); }; z.dire(texte); w.target = '_blank'; w.rel = 'noopener'; z.appendChild(w);
-    var f = el('a', 'bouton bouton-ligne-sombre', 'Facebook'); f.href = 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(lien); f.target = '_blank'; f.rel = 'noopener'; z.appendChild(f);
-    var c = el('button', 'bouton bouton-ligne-sombre', navigator.share ? 'Partager…' : 'Copier le lien'); c.type = 'button';
-    c.addEventListener('click', function () { if (navigator.share) navigator.share({title: texte, url: lien}).catch(function () {}); else if (navigator.clipboard) navigator.clipboard.writeText(lien).then(function () { c.textContent = 'Lien copié'; }); });
-    z.appendChild(c); return z;
+    // Une seule touche : la feuille commune montre tous les chemins. Une page écrite avant elle garde le partage du téléphone.
+    var b = el('button', 'bouton bouton-ligne-sombre', 'Partager'); b.type = 'button'; z.dire = function (t) { texte = t; };
+    b.addEventListener('click', function () { if (window.MakPartage) window.MakPartage.ouvrir({titre: texte, lien: lien, texte: texte}); else if (navigator.share) navigator.share({title: texte, url: lien}).catch(function () {}); else if (navigator.clipboard) navigator.clipboard.writeText(lien).then(function () { b.textContent = 'Lien copié'; }); });
+    z.appendChild(b); return z;
   }
   // Le panneau publicitaire. Sans compte, et sur l'accueil : seulement nos services. Dans le catalogue, un membre voit aussi les produits.
   (function () { var une = document.getElementById('alaune'); if (une && window.MakAlaUne && (!membre() || !document.getElementById('chez-partenaires'))) window.MakAlaUne.poser(une, {visiteur: !membre(), retenir: retenir}); })();
