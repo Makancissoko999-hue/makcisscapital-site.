@@ -419,7 +419,7 @@ async function ouvrirApplication() {
   if (error) { racine.replaceChildren(ecranProfilBloque(error)); return; }
   moi = data;
   if (!await reglesAcceptees()) return afficherRegles();
-  sb.rpc('appareil_signaler', {p_genre: estIOS() ? 'iphone' : /Android/.test(navigator.userAgent) ? 'android' : 'ordinateur', p_installee: estInstallee()}).then(() => {}, () => {});
+  sb.rpc('appareil_signaler', {p_genre: estIOS() ? 'iphone' : /Android/.test(navigator.userAgent) ? 'android' : 'ordinateur', p_installee: estInstallee(), p_langue: (window.MakLangue || {}).langue || 'fr'}).then(() => {}, () => {});
   if (retourAchat()) return;
   // Un achat ou un site l'attend, mais le compte est neuf : on lui demande tout de suite sa date de naissance, puis il y retourne
   try { if (moi.statut === 'a_verifier' && espace() === 'acheteur' && localStorage.getItem('mk-retour')) history.replaceState(null, '', '#verification'); } catch (e) {}
