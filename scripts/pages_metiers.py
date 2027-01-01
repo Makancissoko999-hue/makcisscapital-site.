@@ -168,6 +168,19 @@ def liens_metiers(M, l, sauf=None):
     return '<ul class="pgm-metiers">' + "".join(f'<li><a href="{adresse(m["cle"], l)}"><img src="modeles/{m["idees"][0]["cle"]}-p.webp" alt="" loading="lazy" width="72" height="72"><span>{e(m["noms"][l])}</span></a></li>' for m in M if m["cle"] != sauf) + "</ul>"
 
 
+# Le classeur « Cuisine rentable » : proposé aux métiers qui servent des plats. Caché tant que la base ne dit pas « en vente ».
+CLASSEUR = {"fr": ("Vos plats vous rapportent-ils assez ?", "« Cuisine rentable » est un classeur Excel. Il calcule le vrai coût de chaque plat et montre lequel corriger d’abord.", "Voir le classeur"),
+            "es": ("¿Tus platos te dejan lo suficiente?", "«Cocina rentable» es un libro de Excel. Calcula el coste real de cada plato y muestra cuál corregir primero.", "Ver el libro"),
+            "en": ("Do your dishes earn you enough?", "“Profitable Kitchen” is an Excel workbook. It works out the real cost of each dish and shows which one to fix first.", "See the workbook")}
+
+
+def classeur(cle, l):
+    if cle not in ("restaurant", "pizzeria", "burger", "cafe"):
+        return ""
+    a, b, c = CLASSEUR[l]
+    return f'\n<section class="section" data-numerique="cuisine" hidden><div class="contenu etroit"><h2>{a}</h2><p class="pgm-large">{b}</p><p class="pgm-boutons"><a class="bouton bouton-ligne-sombre" href="cuisine-rentable.html?l={l}">{c} · <span data-nu-prix></span></a></p></div></section>'
+
+
 def une_page(m, M, l):
     t, (slug, nom, pourquoi) = T[l], METIERS[m["cle"]][LANGUES.index(l)]
     sites = [i for i in m["idees"] if forme(i["cle"]) == "site"][:3]
@@ -191,7 +204,7 @@ def une_page(m, M, l):
 <section class="section section-claire"><div class="contenu"><h2>{t["deja"]}</h2><p class="pgm-large">{t["dejap"]}</p><ul class="pgm-services">{"".join(f"<li><strong>{e(a)}</strong><span>{e(b)}</span></li>" for a, b in services[:8])}</ul></div></section>
 <section class="section"><div class="contenu"><h2>{t["prix"]}</h2><p class="pgm-large">{t["prixp"]}</p><ul class="pgm-niveaux">{niveaux}</ul></div></section>
 <section class="section section-claire"><div class="contenu"><h2>{t["comment"]}</h2><ol class="pgm-pas">{"".join(f"<li><strong>{a}</strong><p>{b}</p></li>" for a, b in t["pas"])}</ol></div></section>
-<section class="section"><div class="contenu etroit"><h2>{t["q"]}</h2><div class="questions">{"".join(f"<details><summary>{a}</summary><p>{b}</p></details>" for a, b in t["faq"])}</div><p class="pgm-aussi">{t["aussi"]} <a class="lien-fort" href="services.html#creations">{t["aussil"]}</a></p></div></section>
+<section class="section"><div class="contenu etroit"><h2>{t["q"]}</h2><div class="questions">{"".join(f"<details><summary>{a}</summary><p>{b}</p></details>" for a, b in t["faq"])}</div><p class="pgm-aussi">{t["aussi"]} <a class="lien-fort" href="services.html?l={l}#creations">{t["aussil"]}</a></p></div></section>{classeur(m["cle"], l)}
 <section class="section section-claire"><div class="contenu"><h2>{t["autres"]}</h2>{liens_metiers(M, l, m["cle"])}</div></section>
 </div>"""
     f = adresse(m["cle"], l)

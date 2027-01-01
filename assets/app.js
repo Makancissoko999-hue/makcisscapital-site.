@@ -499,6 +499,7 @@ function afficher() {
   const [vue, id] = (ancre || maison).split('/');
   if (vue === 'exemple') return vueExemple(id);
   if (vue === 'ma-boutique') { location.replace('ma-boutique.html' + (/^\d+$/.test(id || '') ? '#' + id : '')); return; }
+  if (vue === 'creation') { location.replace('video-pro.html' + (/^[0-9a-f-]{36}$/.test(id || '') ? '#' + id : '')); return; }
   if (vue === 'mon-site') { location.replace('mon-site.html' + (/^\d+$/.test(id || '') ? '#' + id : '')); return; }
   if ((PAS_ICI[espace()] || []).includes(vue)) { history.replaceState(null, '', '#' + maison); return afficher(); }
   if (moi.role !== 'fondateur' && moi.statut !== 'actif' && !['profil', 'notifications'].includes(vue) && !(moi.statut === 'a_verifier' && ['outils', 'clients', 'catalogue', 'offre', 'produit', 'tv', 'vendeur'].includes(vue))) return vueVerification();
@@ -1017,6 +1018,9 @@ function blocAchatsPartenaires() {
   const lire = async () => {
     const {data, error} = await sb.from('achats_partenaires').select('*').order('ouvert_le', {ascending: false}).limit(100);
     if (error || !data || !data.length) return z.replaceChildren();
+    // Le titre dans la langue du client : le partenaire l’écrit souvent en espagnol
+    const {data: T} = await sb.from('produits_partenaires').select('id, titre, titre_fr, titre_en, titre_es').in('id', [...new Set(data.map(a => a.produit_id).filter(Boolean))]);
+    data.forEach(a => { const t = (T || []).find(x => x.id === a.produit_id); if (t) a.titre = enMaLangue(t).titre; });
     const mobile = estIOS() || /Android/.test(navigator.userAgent);
     z.replaceChildren(h('h2', {class: 'titre-section-prive'}, 'Achats chez nos partenaires'), ...data.map(a => { const fini = a.statut === 'achete', esim = /esim/i.test(a.titre);
       return h('article', {class: 'carte recu-partenaire'}, h('div', {class: 'achat-ligne'}, imageOffre(a), h('div', {}, h('strong', {}, a.titre), h('span', {class: 'meta'}, 'Vendu par ' + a.partenaire_nom + ' · ' + quandCourt(a.achete_le || a.ouvert_le)), a.prix ? h('span', {class: 'meta'}, 'Prix affiché : ' + argent(a.prix, a.devise)) : null), h('span', {class: 'pastille-resume' + (fini ? ' avis-sure' : '')}, fini ? 'Acheté' : 'À confirmer')),
@@ -1549,10 +1553,22 @@ function blocVentesMakciss() {
   }
   charger(); return z;
 }
+// Vidéos, affiches, sites et classeur commandés chez MAKCISS : chaque commande se retrouve ici, avec ce qu'il reste à faire
+const NOMS_CREATION = {affiche: 'Affiche', numerique: 'Classeur', site: 'Site', automatisation: 'Automatisation'};
+const ETATS_CREATION = {nouvelle: ['Nous préparons votre devis', 'sablier'], devis: ['À accepter', 'cloche'], acceptee: ['À payer', 'billet'], payee: ['En création', 'sablier'], livree: ['Prêt à ouvrir', 'ok'], terminee: ['Terminé', 'ok'], annulee: ['Annulé', 'croix'], refusee: ['Pas accepté', 'croix']};
+function blocCreations() {
+  const z = h('div');
+  sb.rpc('mes_creations').then(({data: l, error}) => {
+    if (error || !l || !l.length) return; const vives = l.filter(c => !['annulee', 'refusee'].includes(c.statut)), autres = l.filter(c => !vives.includes(c));
+    const ligne = c => { const [t, ico] = ETATS_CREATION[c.statut] || [c.statut, 'sablier']; return lignePrive(ico, NOMS_CREATION[c.offre] || 'Vidéo', [h('span', {}, t), ' · n° ' + c.numero + (c.prix ? ' · ' + argent(c.prix, 'EUR') : '')], undefined, {href: 'video-pro.html#' + c.jeton}); };
+    z.style.marginBottom = '16px'; z.replaceChildren(h('section', {class: 'carte pile'}, h('h2', {}, 'Mes créations'), vives.length ? h('div', {class: 'liste-prive'}, vives.map(ligne)) : null, autres.length ? h('details', {}, h('summary', {}, 'Annulées'), h('div', {class: 'liste-prive'}, autres.map(ligne))) : null));
+  });
+  return z;
+}
 async function vueCommandes(numero) {
   const zone = h('div', {class: 'pile'});
   coque('commandes', [h('div', {class: 'titre-vue'}, h('h1', {}, moi.role === 'livreur' ? '🛵 Mes courses' : moi.role === 'fondateur' ? '📦 Toutes les commandes' : VEND_EN_GROS() ? '🏭 Mes commandes en gros' : moi.role === 'vendeur' ? '📦 Mes ventes' : '📦 Mes achats'),
-    moi.role === 'client' ? h('a', {class: 'bouton bouton-petit bouton-indigo', href: '#panier'}, '🛒 Panier') : null), moi.role === 'vendeur' ? blocVentesMakciss() : null, zone, blocAchatsPartenaires()]);
+    moi.role === 'client' ? h('a', {class: 'bouton bouton-petit bouton-indigo', href: '#panier'}, '🛒 Panier') : null), moi.role === 'vendeur' ? blocVentesMakciss() : null, moi.role === 'fondateur' || moi.role === 'livreur' ? null : blocCreations(), zone, blocAchatsPartenaires()]);
   const {data, error} = await sb.from('commandes').select('*, produit:produits(titre, unite, photos), client:contacts_profils!commandes_client_id_fkey(nom), vendeur:contacts_profils!commandes_vendeur_id_fkey(nom, entreprise), livreur:contacts_profils!commandes_livreur_id_fkey(nom), paiements(statut)').order('cree_le', {ascending: false});
   if (error) return zone.replaceChildren(alerte(error.message));
   if (!data.length) return zone.replaceChildren(videEspace('commandes'));
@@ -3023,7 +3039,7 @@ async function vueArgent() {
     h('ul', {}, f.avantages.map(a => h('li', {}, a))),
     f.code === actuelle ? h('span', {class: 'etat etat-service'}, 'Votre formule') :
       h('button', {class: 'bouton bouton-petit bouton-plein', onclick: async () => {
-        if (!confirm('Passer à la formule ' + f.nom + (Number(f.prix_eur) ? ' ? Elle s’ouvre dès que MAKCISS a reçu votre paiement.' : ' ?'))) return;
+        if (!confirm(enLangue(Number(f.prix_eur) ? 'Demander cette formule ? Elle s’ouvre dès que MAKCISS a reçu votre paiement.' : 'Revenir à la formule gratuite ? Vos avantages s’arrêtent tout de suite. Si le mois est déjà payé, vous pouvez rouvrir la même formule ce mois-ci sans repayer.'))) return;
         const {error} = await sb.rpc('choisir_formule', {p_code: f.code});
         if (error) return msg.replaceChildren(alerte(erreurLisible(error)));
         vueArgent();
@@ -3039,7 +3055,13 @@ async function vueArgent() {
         factures.some(f => f.statut === 'declaree') ? h('p', {class: 'meta'}, 'En vérification par MAKCISS : ' + totaux(factures.filter(f => f.statut === 'declaree'))) : null),
       ...(factures.length ? factures.slice(0, 50).map(f => h('article', {class: 'carte facture'},
         f.statut === 'a_payer' ? h('input', {type: 'checkbox', checked: true, 'aria-label': 'Inclure ' + f.numero, onchange: e => e.target.checked ? coches.add(f.id) : coches.delete(f.id)}) : h('span'),
-        h('div', {}, h('strong', {}, f.libelle), h('p', {class: 'meta'}, f.numero + ' · ' + date(f.cree_le) + (f.taux ? ' · ' + String(f.taux).replace('.', ',') + ' % de ' + argent(f.base, f.devise) : '') + (f.reference_paiement ? ' · réf. ' + f.reference_paiement : ''))),
+        h('div', {}, h('strong', {}, f.libelle), h('p', {class: 'meta'}, f.numero + ' · ' + date(f.cree_le) + (f.taux ? ' · ' + String(f.taux).replace('.', ',') + ' % de ' + argent(f.base, f.devise) : '') + (f.reference_paiement ? ' · réf. ' + f.reference_paiement : '')),
+          f.statut === 'a_payer' && f.type === 'abonnement' && f.formule && f.formule !== actuelle ? h('button', {type: 'button', class: 'bouton bouton-petit', style: 'margin-top:.5rem', onclick: async () => {
+            if (!confirm(enLangue('Annuler cette demande ? Rien ne vous sera demandé.'))) return;
+            const {error} = await sb.rpc('choisir_formule', {p_code: actuelle});
+            if (error) return msg.replaceChildren(alerte(erreurLisible(error)));
+            vueArgent();
+          }}, 'Annuler la demande') : null),
         h('div', {class: 'facture-droite'}, h('strong', {}, argent(f.montant, f.devise)), h('span', {class: 'etat ' + (f.statut === 'payee' ? 'etat-service' : f.statut === 'annulee' ? 'etat-reserve' : 'etat-construction')}, ETATS_FACT[f.statut]))))
         : [vide('Aucune facture', 'Quand une de vos ventes est livrée, la commission MAKCISS apparaît ici.')]),
       aPayer.length ? h('div', {class: 'carte form'}, h('p', {}, 'Après avoir payé avec un des moyens ci-dessous, indiquez la référence de votre paiement :'), ref, errFact,
@@ -4195,8 +4217,8 @@ function signalerVideo(v) {
 // Acheter depuis une vidéo : le produit, son prix et ses avis, puis la commande. Un seul chemin.
 async function articlesTV(videos) {
   const P = [...new Set(videos.map(v => v.produit_id).filter(Boolean))], X = [...new Set(videos.map(v => v.partenaire_produit_id).filter(Boolean))], A = {};
-  const [a, b] = await Promise.all([P.length ? sb.from('produits').select('*').eq('statut', 'publie').in('id', P) : {data: []}, X.length ? sb.from('produits_partenaires').select('id,titre,prix,devise,image,partenaire_nom').eq('statut', 'publie').in('id', X) : {data: []}]);
-  (a.data || []).forEach(p => { A[p.id] = {genre: 'produit', p}; }); (b.data || []).forEach(p => { A[p.id] = {genre: 'partenaire', p}; }); return A;
+  const [a, b] = await Promise.all([P.length ? sb.from('produits').select('*').eq('statut', 'publie').in('id', P) : {data: []}, X.length ? sb.from('produits_partenaires').select('id,titre,titre_fr,titre_en,titre_es,prix,devise,image,partenaire_nom').eq('statut', 'publie').in('id', X) : {data: []}]);
+  (a.data || []).forEach(p => { A[p.id] = {genre: 'produit', p}; }); (b.data || []).forEach(p => { A[p.id] = {genre: 'partenaire', p: enMaLangue(p)}; }); return A;
 }
 const imageArticle = a => { const src = a.genre === 'partenaire' ? a.p.image : a.p.photos && a.p.photos[0] ? photoPublique(a.p.photos[0]) : null; return src ? h('img', {src, alt: '', loading: 'lazy', referrerpolicy: 'no-referrer', onerror: e => e.target.replaceWith(h('span', {class: 'tv-article-vide'}, iconePro('colis')))}) : h('span', {class: 'tv-article-vide'}, iconePro('colis')); };
 const epuise = p => p.stock_disponible != null && p.stock_disponible <= 0;
@@ -8034,6 +8056,9 @@ function vueCreer(quoi) { coque('creer', [h('div', {class: 'titre-vue'}, h('h1',
 // ---------- Rendez-vous : la page de réservation du commerce, son agenda, ses rappels ----------
 const SITE_PUBLIC = 'https://makcisscapital.com/', JOURS_RDV = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'];
 const RAPPEL_RDV = {fr: (n, c, q, l) => `Bonjour ${n}, rappel de votre rendez-vous chez ${c} : ${q}. Pour le voir ou l’annuler : ${l}`, es: (n, c, q, l) => `Hola ${n}, le recordamos su cita en ${c}: ${q}. Para verla o anularla: ${l}`, en: (n, c, q, l) => `Hello ${n}, a reminder of your appointment at ${c}: ${q}. To see or cancel it: ${l}`};
+const ANNULE_RDV = {fr: (n, c, q, l) => `Bonjour ${n}, votre rendez-vous chez ${c} (${q}) est annulé. Nous en sommes désolés. Pour choisir une autre heure : ${l}`, es: (n, c, q, l) => `Hola ${n}, su cita en ${c} (${q}) queda anulada. Lo sentimos. Para elegir otra hora: ${l}`, en: (n, c, q, l) => `Hello ${n}, your appointment at ${c} (${q}) is cancelled. We are sorry. To choose another time: ${l}`};
+// WhatsApp veut l'indicatif du pays : un numéro écrit sans lui prend celui du commerce
+const numeroWa = (tel, fuseau) => { const n = String(tel).replace(/[^\d+]/g, ''), i = /Paris/.test(fuseau) ? '33' : /Madrid|Canary|Ceuta/.test(fuseau) ? '34' : /Brussels/.test(fuseau) ? '32' : ''; if (/^(\+|00)/.test(n)) return n.replace(/^(\+|00)/, ''); return i && n.length <= 10 ? i + n.replace(/^0/, '') : n; };
 async function vueRendezVous() {
   const z = h('div', {class: 'pile rdv-pro'}, h('p', {class: 'meta'}, 'Chargement…')); coque('outils', [h('div', {class: 'titre-vue'}, h('h1', {}, 'Rendez-vous')), z]);
   if (!['vendeur', 'fondateur'].includes(moi.role)) return z.replaceChildren(vide('Cet agenda est pour les commerces', 'Un salon ou un atelier y reçoit ses réservations. Vous avez un commerce ? Demandez à MAKCISS de changer votre compte.', h('a', {class: 'bouton bouton-plein', href: '#assistance'}, 'Écrire à MAKCISS')));
@@ -8049,10 +8074,12 @@ async function vueRendezVous() {
     const quand = (d, o) => new Intl.DateTimeFormat(document.documentElement.lang || 'fr', {timeZone: a.fuseau, ...o}).format(new Date(d)), jour = d => new Intl.DateTimeFormat('en-CA', {timeZone: a.fuseau}).format(new Date(d));
     const agir = async (id, action, p) => { const {error} = await sb.rpc('rdv_decider', {p_id: id, p_action: action, p: p || {}}); if (error) { toast(erreurLisible(error)); return false; } charger(); return true; };
     const ligne = r => { const passe = new Date(r.debut) < Date.now() + 9e5, vivant = r.statut === 'confirme', ETAT = {confirme: ['fait', 'Confirmé'], venu: ['bien', 'Venu'], absent: ['voir', 'Absent'], annule_client: ['neutre', 'Annulé par le client'], annule_commerce: ['neutre', 'Annulé']}[r.statut];
-      const rappeler = () => { const q = new Intl.DateTimeFormat(r.langue, {timeZone: a.fuseau, weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit'}).format(new Date(r.debut)); open('https://wa.me/' + r.telephone.replace(/^\+|^00/, '').replace(/^([67]\d{8})$/, '34$1') + '?text=' + encodeURIComponent(RAPPEL_RDV[r.langue](r.nom, a.commerce, q, SITE_PUBLIC + 'rendez-vous.html#r/' + r.jeton)), '_blank', 'noopener'); agir(r.id, 'rappele'); };
-      return h('article', {class: 'carte rdv-ligne' + (vivant ? '' : ' rdv-fini')}, h('strong', {class: 'rdv-heure', 'data-langue-fixe': ''}, quand(r.debut, {hour: '2-digit', minute: '2-digit'})), h('div', {}, h('strong', {'data-langue-fixe': ''}, r.nom), h('p', {class: 'meta', 'data-langue-fixe': ''}, r.prestation + (r.prix == null ? '' : ' · ' + argent(r.prix, 'EUR'))), etatGe(ETAT[0], ETAT[1]), r.rappel_le && vivant ? h('span', {class: 'meta'}, 'Rappel envoyé') : null),
+      const ecrire = (texte, l) => { const q = new Intl.DateTimeFormat(r.langue, {timeZone: a.fuseau, weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit'}).format(new Date(r.debut)); open('https://wa.me/' + numeroWa(r.telephone, a.fuseau) + '?text=' + encodeURIComponent(texte[r.langue](r.nom, a.commerce, q, l)), '_blank', 'noopener'); };
+      const rappeler = () => { ecrire(RAPPEL_RDV, SITE_PUBLIC + 'rendez-vous.html#r/' + r.jeton); agir(r.id, 'rappele'); };
+      return h('article', {class: 'carte rdv-ligne' + (vivant || (r.statut === 'annule_commerce' && !passe) ? '' : ' rdv-fini')}, h('strong', {class: 'rdv-heure', 'data-langue-fixe': ''}, quand(r.debut, {hour: '2-digit', minute: '2-digit'})), h('div', {}, h('strong', {'data-langue-fixe': ''}, r.nom), h('p', {class: 'meta', 'data-langue-fixe': ''}, r.prestation + (r.prix == null ? '' : ' · ' + argent(r.prix, 'EUR'))), etatGe(ETAT[0], ETAT[1]), r.rappel_le && vivant ? h('span', {class: 'meta'}, 'Rappel envoyé') : null),
         h('div', {class: 'actions'}, vivant && !passe && r.telephone ? h('button', {type: 'button', class: 'bouton bouton-petit', onclick: rappeler}, iconePro('bulle'), 'Rappeler') : null, vivant && passe ? h('button', {type: 'button', class: 'bouton bouton-petit bouton-plein', onclick: () => agir(r.id, 'venu')}, 'Venu') : null, vivant && passe ? h('button', {type: 'button', class: 'bouton bouton-petit', onclick: () => agir(r.id, 'absent')}, 'Absent') : null,
-          vivant && !passe ? h('button', {type: 'button', class: 'bouton bouton-petit', onclick: () => { if (confirm('Annuler ce rendez-vous ? Prévenez aussi votre client.')) agir(r.id, 'annuler'); }}, 'Annuler') : null)); };
+          vivant && !passe ? h('button', {type: 'button', class: 'bouton bouton-petit', onclick: () => { if (confirm((window.MakLangue && MakLangue.t('Annuler ce rendez-vous ?')) || 'Annuler ce rendez-vous ?')) agir(r.id, 'annuler'); }}, 'Annuler') : null,
+          r.statut === 'annule_commerce' && !passe && r.telephone ? h('button', {type: 'button', class: 'bouton bouton-petit bouton-plein', onclick: () => ecrire(ANNULE_RDV, lien)}, iconePro('bulle'), 'Prévenir le client') : null)); };
     const auj = jour(Date.now()), parJour = {}; l.filter(r => jour(r.debut) >= auj || r.statut === 'confirme').forEach(r => (parJour[jour(r.debut)] = parJour[jour(r.debut)] || []).push(r));
     const f = {n: h('input', {maxlength: 80, required: true, autocomplete: 'off'}), t: h('input', {type: 'tel', maxlength: 20}), p: h('select', {'data-langue-fixe': ''}, a.prestations.map((x, i) => h('option', {value: i}, x.nom))), d: h('input', {type: 'datetime-local', required: true, step: 300})};
     z.replaceChildren(...[

@@ -232,7 +232,7 @@ document.addEventListener('click', function (e) { var a = window.MK_ORIGINE && e
   function boiteCompte(titre, texte) {
     var f = el('div', 'outil'), garder = function () { try { localStorage.setItem('mk-retour', JSON.stringify({ou: location.pathname + location.search + (location.hash.length > 1 ? location.hash : '#reserver'), le: Date.now()})); } catch (e) { /* mémoire fermée */ } };
     f.id = 'reserver'; f.appendChild(el('h2', null, titre)); f.appendChild(el('p', 'meta', texte));
-    var b = el('div', 'boutons'), c = el('a', 'bouton bouton-plein', 'Se connecter'), n = el('a', 'bouton bouton-indigo', 'Créer mon compte'); c.href = '/app.html'; n.href = '/app.html#inscription-client'; c.onclick = n.onclick = garder; b.appendChild(c); b.appendChild(n); f.appendChild(b); return f;
+    var b = el('div', 'boutons'), c = el('a', 'bouton bouton-indigo', 'Se connecter'), n = el('a', 'bouton bouton-plein', 'Créer mon compte'); c.href = '/app.html'; n.href = '/app.html#inscription-client'; c.onclick = n.onclick = garder; b.appendChild(n); b.appendChild(c); f.appendChild(b); return f;
   }
   // Un membre reste un membre sur toutes les pages : son espace en haut, et un vrai retour là d'où il vient
   (function () {
@@ -981,6 +981,8 @@ document.addEventListener('click', function (e) { var a = window.MK_ORIGINE && e
   // Service vidéo : la commande, puis le suivi (devis, contrat, paiement, livraison) avec le lien privé du client
   // Produit numérique : la vente s'ouvre seulement si la base dit « en vente »
   document.querySelectorAll('[data-capture]').forEach(function (m) { var l = document.documentElement.lang; m.src = 'assets/numerique/' + m.dataset.capture + '-' + (l === 'es' || l === 'en' ? l : 'fr') + '.webp'; });
+  // Les pages qui mènent au classeur : la porte s'ouvre seulement si la base dit « en vente »
+  document.querySelectorAll('[data-numerique]').forEach(function (z) { if (!window.supabase || !window.MAKCISS_CONFIG) return; sbPublic().rpc('numerique_lire', {p_cle: z.dataset.numerique}).then(function (r) { if (r.error || !r.data) return; z.querySelector('[data-nu-prix]').textContent = Number(r.data.prix).toLocaleString(document.documentElement.lang, {style: 'currency', currency: 'EUR'}); z.hidden = false; }); });
   var nuF = document.getElementById('numerique-form');
   if (nuF && window.supabase && window.MAKCISS_CONFIG) (function () {
     var LN = document.documentElement.lang, i = LN === 'es' ? 1 : LN === 'en' ? 2 : 0, g = ['fr', 'es', 'en'][i], sbN = membre() ? sbCompte() : sbPublic(), msg = document.getElementById('numerique-message');
@@ -1146,13 +1148,19 @@ document.addEventListener('click', function (e) { var a = window.MK_ORIGINE && e
       f.addEventListener('submit', function (e) { e.preventDefault(); b.disabled = true; msg.textContent = ''; rpc('rdv_prendre', {p: {slug: cle, prestation: choix.prestation, debut: choix.debut, nom: n.value, telephone: tl.value, accord: ok.checked, langue: LD, site: piege.value}}).then(function (r) { b.disabled = false; if (r.error) { msg.textContent = dire(r.error); return; } lien = r.data.jeton; if (!demo) history.replaceState(null, '', '#r/' + lien); voir(false, true); }); });
       z.appendChild(f); z.scrollIntoView({behavior: 'smooth', block: 'start'}); n.focus({preventScroll: true});
     }
+    function calendrier() { // un fichier que tous les agendas de téléphone savent ouvrir
+      var h = function (d) { return new Date(d).toISOString().replace(/[-:]|\.\d{3}/g, ''); }, s = function (x) { return String(x || '').replace(/([\\,;])/g, '\\$1').replace(/\r?\n/g, ' '); }, url = demo ? '' : 'https://makcisscapital.com/rendez-vous.html#r/' + lien;
+      var L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//MAKCISS CAPITAL//Rendez-vous//FR', 'BEGIN:VEVENT', 'UID:' + lien + '@makcisscapital.com', 'DTSTAMP:' + h(Date.now()), 'DTSTART:' + h(info.debut), 'DTEND:' + h(+new Date(info.debut) + (info.minutes || 30) * 6e4), 'SUMMARY:' + s(info.prestation + ' · ' + info.commerce), 'LOCATION:' + s(info.adresse), 'DESCRIPTION:' + s(url), 'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + s(info.commerce), 'TRIGGER:-PT2H', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'];
+      var a = el('a'); a.href = URL.createObjectURL(new Blob([L.join('\r\n') + '\r\n'], {type: 'text/calendar;charset=utf-8'})); a.download = 'rendez-vous.ics'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 6e4);
+    }
     function voir(annuler, neuf) {
       rpc('rdv_lien', {p_jeton: lien, p_annuler: !!annuler}).then(function (r) {
         if (r.error) { c.textContent = t('Ce rendez-vous n’existe plus.', 'Esta cita ya no existe.', 'This appointment no longer exists.'); return; } info = r.data; tete();
         c.appendChild(el('p', 'rdv-etat', info.statut === 'confirme' ? t('Rendez-vous confirmé', 'Cita confirmada', 'Appointment confirmed') : info.statut === 'venu' ? t('Merci de votre visite', 'Gracias por su visita', 'Thank you for your visit') : info.statut === 'absent' ? t('Rendez-vous passé', 'Cita pasada', 'Past appointment') : t('Rendez-vous annulé', 'Cita anulada', 'Appointment cancelled')));
         c.appendChild(el('p', 'rdv-quand', fmt(info.debut, {weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit'}))); c.appendChild(el('p', null, info.prestation + (prix(info.prix) ? ' · ' + prix(info.prix) : '')));
-        if (info.annulable) { if (neuf) c.appendChild(el('p', 'meta', t('Gardez cette page : elle permet d’annuler.', 'Guarde esta página: permite anular.', 'Keep this page: you can cancel from it.'))); var z = el('div', 'boutons'); z.appendChild(bouton(t('Annuler ce rendez-vous', 'Anular esta cita', 'Cancel this appointment'), 'bouton', function (e) { if (confirm(t('Annuler ce rendez-vous ?', '¿Anular esta cita?', 'Cancel this appointment?'))) { e.target.disabled = true; voir(true); } })); c.appendChild(z); }
-        appel(); pied(); });
+        if (info.annulable) { if (neuf) c.appendChild(el('p', 'meta', t('Gardez le lien : il permet de voir ou d’annuler.', 'Guarde el enlace: permite ver o anular.', 'Keep the link: use it to view or cancel.'))); var z = el('div', 'boutons');
+          z.appendChild(bouton(t('Ajouter à mon agenda', 'Añadir a mi calendario', 'Add to my calendar'), 'bouton bouton-plein', calendrier)); if (!demo) { var wa = el('a', 'bouton', t('M’envoyer le lien', 'Enviarme el enlace', 'Send me the link')); wa.href = 'https://wa.me/?text=' + encodeURIComponent(info.commerce + ' · ' + fmt(info.debut, {weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit'}) + ' · https://makcisscapital.com/rendez-vous.html#r/' + lien); wa.target = '_blank'; wa.rel = 'noopener'; z.appendChild(wa); } z.appendChild(bouton(t('Annuler ce rendez-vous', 'Anular esta cita', 'Cancel this appointment'), 'bouton', function (e) { if (confirm(t('Annuler ce rendez-vous ?', '¿Anular esta cita?', 'Cancel this appointment?'))) { e.target.disabled = true; voir(true); } })); c.appendChild(z); }
+        appel(); pied(); if (neuf) { scrollTo(0, 0); var titre = c.querySelector('.rdv-etat'); titre.tabIndex = -1; titre.focus({preventScroll: true}); } });
     }
     c.textContent = '…'; if (lien) voir(false); else rpc('agenda_public', {p_slug: cle}).then(function (r) { if (r.error) { c.textContent = ''; c.appendChild(el('p', null, t('Cette page n’existe pas. Vérifiez le lien.', 'Esta página no existe. Compruebe el enlace.', 'This page does not exist. Check the link.'))); return; } info = r.data; etapes(); });
   })();
