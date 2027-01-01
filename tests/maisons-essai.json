@@ -1,6 +1,24 @@
 [
  {
   "metier": "radar",
+  "attendu": false,
+  "entree": {
+   "titre": "Hongrie – Véhicules à moteur – Elektromos gépjárművek beszerzése 2026",
+   "acheteur": ""
+  },
+  "sortie": {
+   "fr": "Véhicules électriques et bornes de recharge.",
+   "es": "Vehículos eléctricos y puntos de recarga.",
+   "en": "Electric vehicles and charging stations.",
+   "pour_qui": "Vendeur ou fabricant.",
+   "mots": [
+    "a",
+    "b"
+   ]
+  }
+ },
+ {
+  "metier": "radar",
   "attendu": true,
   "entree": {
    "titre": "Allemagne – Papier pour photocopie – Beschaffung von Recyclingpapier für die allgemeine Verwaltung und Schulen der Stadt Mönchengladbach",
@@ -57,24 +75,6 @@
   "metier": "radar",
   "attendu": true,
   "entree": {
-   "titre": "Roumanie – Verre – Elemente vitrate pentru autobuze",
-   "acheteur": ""
-  },
-  "sortie": {
-   "fr": "Verre pour autobus.",
-   "es": "Vidrio para autobuses.",
-   "en": "Glass for buses.",
-   "pour_qui": "Vendeur ou fabricant.",
-   "mots": [
-    "a",
-    "b"
-   ]
-  }
- },
- {
-  "metier": "radar",
-  "attendu": true,
-  "entree": {
    "titre": "Lituanie – Sources d'alimentation électrique ininterruptible – Nepertraukiamo maitinimo šaltiniai (UPS) LAN aktyviai įrangai",
    "acheteur": ""
   },
@@ -109,24 +109,6 @@
  },
  {
   "metier": "radar",
-  "attendu": true,
-  "entree": {
-   "titre": "Lituanie – Articles textiles ménagers – Antklodės ir pagalvės",
-   "acheteur": ""
-  },
-  "sortie": {
-   "fr": "Couvertures et oreillers.",
-   "es": "Mantas y almohadas.",
-   "en": "Blankets and pillows.",
-   "pour_qui": "Vendeur ou fabricant.",
-   "mots": [
-    "a",
-    "b"
-   ]
-  }
- },
- {
-  "metier": "radar",
   "attendu": false,
   "entree": {
    "titre": "Allemagne – Pompes à chaleur – 10062071 - Wärmepumpen",
@@ -147,13 +129,13 @@
   "metier": "radar",
   "attendu": false,
   "entree": {
-   "titre": "Pologne – Réactifs de laboratoire – Dostawa odczynników oraz tabletek solnych",
+   "titre": "Pologne – Mobilier de bureau – Dostawa krzeseł biurowych dla urzędu miasta",
    "acheteur": ""
   },
   "sortie": {
-   "fr": "Réactifs de laboratoire et microscopes.",
-   "es": "Reactivos de laboratorio y microscopios.",
-   "en": "Laboratory reagents and microscopes.",
+   "fr": "Chaises de bureau et ordinateurs pour une mairie.",
+   "es": "Sillas de oficina y ordenadores para un ayuntamiento.",
+   "en": "Office chairs and computers for a town hall.",
    "pour_qui": "Vendeur ou fabricant.",
    "mots": [
     "a",
@@ -165,13 +147,13 @@
   "metier": "radar",
   "attendu": false,
   "entree": {
-   "titre": "Roumanie – Verre – Elemente vitrate pentru autobuze",
+   "titre": "Allemagne – Vêtements de travail – Lieferung von Arbeitskleidung für den Bauhof",
    "acheteur": ""
   },
   "sortie": {
-   "fr": "Verre et pneus pour autobus.",
-   "es": "Vidrio y neumáticos para autobuses.",
-   "en": "Glass and tyres for buses.",
+   "fr": "Vêtements de travail et casques de chantier.",
+   "es": "Ropa de trabajo y cascos de obra.",
+   "en": "Workwear and construction helmets.",
    "pour_qui": "Vendeur ou fabricant.",
    "mots": [
     "a",
@@ -181,15 +163,15 @@
  },
  {
   "metier": "radar",
-  "attendu": false,
+  "attendu": true,
   "entree": {
-   "titre": "Chypre – Balayeuses – ΠΡΟΜΗΘΕΙΑ ΚΑΙ ΣΥΝΤΗΡΗΣΗ ΔΥΟ ΚΑΙΝΟΥΡΓΙΩΝ ΑΥΤΟΚΙΝΟΥΜΕΝΩΝ ΣΑΡΩΘΡΩΝ",
+   "titre": "Tchéquie – Ordinateurs et imprimantes – Dodávka počítačů, tiskáren a monitorů pro školu",
    "acheteur": ""
   },
   "sortie": {
-   "fr": "Balayeuses autonomes.",
-   "es": "Barreras autónomas.",
-   "en": "Self-propelled sweepers.",
+   "fr": "Ordinateurs, imprimantes et écrans pour une école.",
+   "es": "Ordenadores, impresoras y pantallas para una escuela.",
+   "en": "Computers, printers and screens for a school.",
    "pour_qui": "Vendeur ou fabricant.",
    "mots": [
     "a",
@@ -199,15 +181,15 @@
  },
  {
   "metier": "radar",
-  "attendu": false,
+  "attendu": true,
   "entree": {
-   "titre": "Hongrie – Véhicules à moteur – Elektromos gépjárművek beszerzése 2026",
+   "titre": "Grèce – Produits laitiers – ΠΡΟΜΗΘΕΙΑ ΓΑΛΑΚΤΟΣ ΚΑΙ ΤΥΡΙΟΥ ΓΙΑ ΤΟ ΝΟΣΟΚΟΜΕΙΟ",
    "acheteur": ""
   },
   "sortie": {
-   "fr": "Véhicules électriques et bornes de recharge.",
-   "es": "Vehículos eléctricos y puntos de recarga.",
-   "en": "Electric vehicles and charging stations.",
+   "fr": "Lait et fromage pour un hôpital.",
+   "es": "Leche y queso para un hospital.",
+   "en": "Milk and cheese for a hospital.",
    "pour_qui": "Vendeur ou fabricant.",
    "mots": [
     "a",
