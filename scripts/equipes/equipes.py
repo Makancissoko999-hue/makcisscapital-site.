@@ -28,7 +28,9 @@ def mission(equipe, de, pour, titre, pourquoi, statut="faite", resultat="", preu
     MISSIONS.append(dict(equipe=equipe, de=de, pour=pour, titre=titre[:140], pourquoi=pourquoi[:400], statut=statut, resultat=resultat[:400], preuves=preuves or [])); print(f"[{equipe}] {de} → {pour} · {titre} · {statut} · {resultat}")
 
 # Ce que l'Atelier sait fabriquer. Une nouvelle recette = un fichier qui fabrique, un fichier qui refait les comptes, une ligne ici, et « recette » dans besoins.json.
-RECETTES = {"cuisine": dict(fabrique="cuisine", controle="controle_cuisine", fichiers=["cuisine.py"]), "stock": dict(fabrique="stock", controle="controle_stock", fichiers=["stock.py", "classeur.py"])}
+RECETTES = {"cuisine": dict(fabrique="cuisine", controle="controle_cuisine", fichiers=["cuisine.py"]), "stock": dict(fabrique="stock", controle="controle_stock", fichiers=["stock.py", "classeur.py"]),
+            "fidelite": dict(fabrique="fidelite", controle="controle_fidelite", fichiers=["fidelite.py", "classeur.py"])}
+ATTENTE_MAX = 3   # produits prêts sans réponse du fondateur : au-delà, l'Atelier arrête d'en ajouter
 def version(cle):
     r = RECETTES[cle]; m = __import__(r["fabrique"]); return m.VERSION + "-" + hashlib.sha256(b"".join(open(os.path.join(ICI, f), "rb").read() for f in r["fichiers"])).hexdigest()[:8]
 
@@ -58,16 +60,17 @@ def eclaireur(faits):
 # 2. Le Stratège : une note expliquée, un seul produit à la fois, et le bon endroit pour le vendre.
 def stratege(etudes, faits):
     for e in etudes:
+        if e.get("repere") and not ("vu le" in e["repere"] and "(" in e["repere"]): print("repère sans source datée, ignoré :", e["cle"]); e["repere"] = None   # un prix sans source et sans date n'est jamais montré
         n = e["installations"]; e["points"] = dict(usage=round(min(35, 7 * max(0, math.log10(n + 1) - 1.5))), interet=round(min(15, 5 * max(0, math.log10(e["lectures"] + 1) - 1))), chez_nous=min(25, e["chez_nous"]), clients=min(25, round(e["commerces"] / 16))); e["note"] = sum(e["points"].values())
         e["decision"] = "Atelier" if e["recette"] in RECETTES else "À apprendre"
     etudes.sort(key=lambda e: -e["note"]); faisables = [e for e in etudes if e["recette"] in RECETTES]; faits_p = faits.get("produits") or {}
     attend = [e for e in faisables if (faits_p.get(e["recette"]) or {}).get("statut") == "prete"]; neufs = [e for e in faisables if e["recette"] not in faits_p]; changes = [e for e in faisables if e["recette"] in faits_p and e not in attend and faits_p[e["recette"]].get("statut") == "en_vente" and faits_p[e["recette"]].get("empreinte") != version(e["recette"])]
-    # Un seul produit à la fois : une version améliorée d'abord, puis le meilleur produit pas encore fabriqué. Rien de neuf tant que le fondateur n'a pas décidé du précédent
-    choix = changes[0] if changes else attend[0] if attend else neufs[0] if neufs else faisables[0] if faisables else None
+    # Un seul produit par passage : une version améliorée d'abord, puis le meilleur pas encore fabriqué. Un produit sans réponse ne bloque plus les autres, mais jamais plus de trois en attente
+    choix = changes[0] if changes else neufs[0] if neufs and len(attend) < ATTENTE_MAX else attend[0] if attend else neufs[0] if neufs else faisables[0] if faisables else None
     if choix:
         b = next(x for x in B["besoins"] if x["cle"] == choix["cle"]); p = b["prix_conseille"]; choix["prix_conseille"] = p; choix["lieux"] = []
         for l in B["lieux_vente"]: net = round(p * (1 - l["pct"] / 100) - l["fixe"], 2); choix["lieux"].append(dict(cle=l["cle"], nom=l["nom"], reste=net if "fichier" in l["pour"] else None, regle=l["regle"], qui=l["qui"], source=l["source"], vu=l["vu"]))
-        choix["quantite"] = "Un seul produit, en 3 langues. C’est un fichier : pas de stock, pas d’achat. Le suivant est fabriqué quand vous avez décidé pour celui-ci."
+        choix["quantite"] = "Un seul produit, en 3 langues. C’est un fichier : pas de stock, pas d’achat. Trois produits au plus attendent votre réponse en même temps."
         mission("marche", "Stratège des produits", "Atelier numérique", "Fabriquer : " + choix["nom"], f"Note {choix['note']} sur 100. " + ("Il attend votre décision." if choix in attend else "Meilleure note parmi ce que l’Atelier sait fabriquer et n’a pas encore fait." if choix in neufs else "Ce que l’Atelier sait faire est déjà fabriqué : il vérifie que tout est à jour.") + f" {choix['gratuit'] or ''}", "faite", "Prix conseillé : " + str(p) + " €. " + (choix["repere"] or ""))
     apprendre = next((e for e in etudes if e["recette"] not in RECETTES), None)
     if apprendre: mission("marche", "Stratège des produits", "École des agents", "Apprendre à fabriquer : " + apprendre["nom"], f"C’est le besoin le mieux noté parmi ceux qu’on ne sait pas faire ({apprendre['note']} sur 100) : l’Atelier ne sait pas encore le faire bien.", "a_faire", "Pas de fabrication tant que la méthode n’existe pas")
@@ -86,7 +89,7 @@ def atelier(choix, faits):
     c = controle.controler(d)
     if not c["ok"]: mission("atelier", "Contrôleur de l’Atelier", "Atelier numérique", "Refusé : à refaire", "Le résultat ne correspond pas au calcul fait à part.", "a_faire", " · ".join(c["fautes"][:4])); return None
     mission("atelier", "Contrôleur de l’Atelier", "Fondateur", nom + " attend votre accord", "Tous les comptes ont été refaits à part, sans aucune différence.", "attend_fondateur", f"{c['controles']} contrôles, 0 faute")
-    return dict(cle=cle, empreinte=empreinte, version=fabrique.VERSION, noms={lg: t["nom"] for lg, t in fabrique.T.items()}, prix_conseille=choix["prix_conseille"], controle=dict(controles=c["controles"], fautes=0), fichiers=fichiers, dossier=d)
+    return dict(cle=cle, empreinte=empreinte, version=fabrique.VERSION, noms={lg: t["nom"] for lg, t in fabrique.T.items()}, prix_conseille=choix["prix_conseille"], controle=dict(controles=c["controles"], fautes=0), fichiers=fichiers, dossier=d, fiche=getattr(fabrique, "FICHE", None))
 
 # 5. L'équipe Clients : d'où viennent les gens, et où parler de nous ?
 def clients(faits):
