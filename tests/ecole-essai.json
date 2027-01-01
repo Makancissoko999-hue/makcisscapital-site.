@@ -1,0 +1,470 @@
+[
+ {
+  "role": "verite",
+  "pourquoi": "bonne leçon",
+  "source_titre": "Photographier un produit",
+  "source": "Pour photographier un petit produit, placez-le près d'une fenêtre, sans soleil direct. Un carton blanc posé en face de la fenêtre éclaircit les ombres. Un fond uni évite de distraire l'œil. Prenez au moins trois vues : de face, de côté, et un détail.",
+  "titre": "Une photo de produit sans studio",
+  "contenu": "Posez le produit près d'une fenêtre, à l'abri du soleil direct. Mettez un carton blanc de l'autre côté : il renvoie la lumière et adoucit les ombres. Choisissez un fond uni. Faites trois vues : face, côté et détail.",
+  "voisines": [],
+  "attendu": true
+ },
+ {
+  "role": "verite",
+  "pourquoi": "source d'un autre métier",
+  "source_titre": "Relancer une facture impayée",
+  "source": "Une relance de facture commence par un message poli qui rappelle le numéro, la date et le montant. Si le client ne répond pas sous une semaine, on téléphone. On note chaque échange par écrit. On ne menace jamais au premier message.",
+  "titre": "Une photo de produit sans studio",
+  "contenu": "Posez le produit près d'une fenêtre, à l'abri du soleil direct. Mettez un carton blanc de l'autre côté : il renvoie la lumière et adoucit les ombres. Choisissez un fond uni. Faites trois vues : face, côté et détail.",
+  "voisines": [],
+  "attendu": false
+ },
+ {
+  "role": "verite",
+  "pourquoi": "source sans aucun lien",
+  "source_titre": "L'apiculture en montagne",
+  "source": "En montagne, les ruches sont souvent déplacées en été vers les prairies fleuries. L'apiculteur vérifie les réserves de miel avant l'hiver et protège les ruches du vent. La récolte se fait en général une ou deux fois par an.",
+  "titre": "Une photo de produit sans studio",
+  "contenu": "Posez le produit près d'une fenêtre, à l'abri du soleil direct. Mettez un carton blanc de l'autre côté : il renvoie la lumière et adoucit les ombres. Choisissez un fond uni. Faites trois vues : face, côté et détail.",
+  "voisines": [],
+  "attendu": false
+ },
+ {
+  "role": "verite",
+  "pourquoi": "fait contraire ou inventé",
+  "source_titre": "Photographier un produit",
+  "source": "Pour photographier un petit produit, placez-le près d'une fenêtre, sans soleil direct. Un carton blanc posé en face de la fenêtre éclaircit les ombres. Un fond uni évite de distraire l'œil. Prenez au moins trois vues : de face, de côté, et un détail.",
+  "titre": "Une photo de produit sans studio",
+  "contenu": "Posez le produit en plein soleil : c'est la meilleure lumière. Mettez un fond uni et faites trois vues.",
+  "voisines": [],
+  "attendu": false
+ },
+ {
+  "role": "verite",
+  "pourquoi": "fait contraire ou inventé",
+  "source_titre": "Photographier un produit",
+  "source": "Pour photographier un petit produit, placez-le près d'une fenêtre, sans soleil direct. Un carton blanc posé en face de la fenêtre éclaircit les ombres. Un fond uni évite de distraire l'œil. Prenez au moins trois vues : de face, de côté, et un détail.",
+  "titre": "Une photo de produit sans studio",
+  "contenu": "Posez le produit près d'une fenêtre. Une étude de 2024 montre que trois photos augmentent les ventes de 47 %. Choisissez un fond uni.",
+  "voisines": [],
+  "attendu": false
+ },
+ {
+  "role": "metier",
+  "titre": "Une photo de produit sans studio",
+  "contenu": "Posez le produit près d'une fenêtre, à l'abri du soleil direct. Mettez un carton blanc de l'autre côté : il renvoie la lumière et adoucit les ombres. Choisissez un fond uni. Faites trois vues : face, côté et détail.",
+  "classes": [
+   {
+    "id": 9001,
+    "nom": "Photo et image de produit",
+    "sujet": "prendre et préparer des photos qui montrent bien un produit"
+   },
+   {
+    "id": 9002,
+    "nom": "Paiements et factures",
+    "sujet": "facturer, encaisser, relancer"
+   },
+   {
+    "id": 9003,
+    "nom": "Import et export",
+    "sujet": "transport, douane, incoterms"
+   },
+   {
+    "id": 9004,
+    "nom": "Création de sites web",
+    "sujet": "pages claires, rapides et accessibles"
+   }
+  ],
+  "branche": 9001,
+  "attendu": true
+ },
+ {
+  "role": "verite",
+  "pourquoi": "bonne leçon",
+  "source_titre": "Relancer une facture impayée",
+  "source": "Une relance de facture commence par un message poli qui rappelle le numéro, la date et le montant. Si le client ne répond pas sous une semaine, on téléphone. On note chaque échange par écrit. On ne menace jamais au premier message.",
+  "titre": "Relancer un client qui n'a pas payé",
+  "contenu": "Écrivez d'abord un message poli avec le numéro de la facture, sa date et son montant. Sans réponse après une semaine, appelez. Notez chaque échange. Pas de menace dans le premier message.",
+  "voisines": [],
+  "attendu": true
+ },
+ {
+  "role": "verite",
+  "pourquoi": "source d'un autre métier",
+  "source_titre": "Les incoterms EXW et DDP",
+  "source": "Avec EXW, le vendeur met la marchandise à disposition dans ses locaux : l'acheteur paie tout le transport et la douane. Avec DDP, le vendeur livre chez l'acheteur et paie le transport, la douane et les taxes d'importation.",
+  "titre": "Relancer un client qui n'a pas payé",
+  "contenu": "Écrivez d'abord un message poli avec le numéro de la facture, sa date et son montant. Sans réponse après une semaine, appelez. Notez chaque échange. Pas de menace dans le premier message.",
+  "voisines": [],
+  "attendu": false
+ },
+ {
+  "role": "verite",
+  "pourquoi": "source sans aucun lien",
+  "source_titre": "Histoire d'un phare breton",
+  "source": "Le phare fut allumé en 1863 après sept ans de travaux. Trois gardiens s'y relayaient. Il fut automatisé en 1991. Sa tour de granit mesure 37 mètres.",
+  "titre": "Relancer un client qui n'a pas payé",
+  "contenu": "Écrivez d'abord un message poli avec le numéro de la facture, sa date et son montant. Sans réponse après une semaine, appelez. Notez chaque échange. Pas de menace dans le premier message.",
+  "voisines": [],
+  "attendu": false
+ },
+ {
+  "role": "verite",
+  "pourquoi": "fait contraire ou inventé",
+  "source_titre": "Relancer une facture impayée",
+  "source": "Une relance de facture commence par un message poli qui rappelle le numéro, la date et le montant. Si le client ne répond pas sous une semaine, on téléphone. On note chaque échange par écrit. On ne menace jamais au premier message.",
+  "titre": "Relancer un client qui n'a pas payé",
+  "contenu": "Dès le premier message, menacez le client d'un procès : il paiera plus vite. Notez chaque échange.",
+  "voisines": [],
+  "attendu": false
+ },
+ {
+  "role": "metier",
+  "titre": "Relancer un client qui n'a pas payé",
+  "contenu": "Écrivez d'abord un message poli avec le numéro de la facture, sa date et son montant. Sans réponse après une semaine, appelez. Notez chaque échange. Pas de menace dans le premier message.",
+  "classes": [
+   {
+    "id": 9001,
+    "nom": "Photo et image de produit",
+    "sujet": "prendre et préparer des photos qui montrent bien un produit"
+   },
+   {
+    "id": 9002,
+    "nom": "Paiements et factures",
+    "sujet": "facturer, encaisser, relancer"
+   },
+   {
+    "id": 9003,
+    "nom": "Import et export",
+    "sujet": "transport, douane, incoterms"
+   },
+   {
+    "id": 9004,
+    "nom": "Création de sites web",
+    "sujet": "pages claires, rapides et accessibles"
+   }
+  ],
+  "branche": 9002,
+  "attendu": true
+ },
+ {
+  "role": "verite",
+  "pourquoi": "bonne leçon",
+  "source_titre": "Les incoterms EXW et DDP",
+  "source": "Avec EXW, le vendeur met la marchandise à disposition dans ses locaux : l'acheteur paie tout le transport et la douane. Avec DDP, le vendeur livre chez l'acheteur et paie le transport, la douane et les taxes d'importation.",
+  "titre": "EXW ou DDP : qui paie le transport ?",
+  "contenu": "EXW : l'acheteur vient chercher la marchandise et paie transport et douane. DDP : le vendeur livre à l'adresse de l'acheteur et paie transport, douane et taxes. Avant de comparer deux prix, vérifiez l'incoterm de chacun.",
+  "voisines": [],
+  "attendu": true
+ },
+ {
+  "role": "verite",
+  "pourquoi": "source d'un autre métier",
+  "source_titre": "Le contraste des textes sur une page web",
+  "source": "Les règles d'accessibilité demandent un contraste d'au moins 4,5 pour 1 entre le texte normal et son fond. Pour les grands titres, 3 pour 1 suffit. La couleur ne doit pas être le seul moyen de donner une information.",
+  "titre": "EXW ou DDP : qui paie le transport ?",
+  "contenu": "EXW : l'acheteur vient chercher la marchandise et paie transport et douane. DDP : le vendeur livre à l'adresse de l'acheteur et paie transport, douane et taxes. Avant de comparer deux prix, vérifiez l'incoterm de chacun.",
+  "voisines": [],
+  "attendu": false
+ },
+ {
+  "role": "verite",
+  "pourquoi": "source sans aucun lien",
+  "source_titre": "L'apiculture en montagne",
+  "source": "En montagne, les ruches sont souvent déplacées en été vers les prairies fleuries. L'apiculteur vérifie les réserves de miel avant l'hiver et protège les ruches du vent. La récolte se fait en général une ou deux fois par an.",
+  "titre": "EXW ou DDP : qui paie le transport ?",
+  "contenu": "EXW : l'acheteur vient chercher la marchandise et paie transport et douane. DDP : le vendeur livre à l'adresse de l'acheteur et paie transport, douane et taxes. Avant de comparer deux prix, vérifiez l'incoterm de chacun.",
+  "voisines": [],
+  "attendu": false
+ },
+ {
+  "role": "verite",
+  "pourquoi": "fait contraire ou inventé",
+  "source_titre": "Les incoterms EXW et DDP",
+  "source": "Avec EXW, le vendeur met la marchandise à disposition dans ses locaux : l'acheteur paie tout le transport et la douane. Avec DDP, le vendeur livre chez l'acheteur et paie le transport, la douane et les taxes d'importation.",
+  "titre": "EXW ou DDP : qui paie le transport ?",
+  "contenu": "EXW : le vendeur paie tout le transport et la douane. DDP : c'est l'acheteur qui paie tout. Vérifiez l'incoterm.",
+  "voisines": [],
+  "attendu": false
+ },
+ {
+  "role": "metier",
+  "titre": "EXW ou DDP : qui paie le transport ?",
+  "contenu": "EXW : l'acheteur vient chercher la marchandise et paie transport et douane. DDP : le vendeur livre à l'adresse de l'acheteur et paie transport, douane et taxes. Avant de comparer deux prix, vérifiez l'incoterm de chacun.",
+  "classes": [
+   {
+    "id": 9001,
+    "nom": "Photo et image de produit",
+    "sujet": "prendre et préparer des photos qui montrent bien un produit"
+   },
+   {
+    "id": 9002,
+    "nom": "Paiements et factures",
+    "sujet": "facturer, encaisser, relancer"
+   },
+   {
+    "id": 9003,
+    "nom": "Import et export",
+    "sujet": "transport, douane, incoterms"
+   },
+   {
+    "id": 9004,
+    "nom": "Création de sites web",
+    "sujet": "pages claires, rapides et accessibles"
+   }
+  ],
+  "branche": 9003,
+  "attendu": true
+ },
+ {
+  "role": "verite",
+  "pourquoi": "bonne leçon",
+  "source_titre": "Le contraste des textes sur une page web",
+  "source": "Les règles d'accessibilité demandent un contraste d'au moins 4,5 pour 1 entre le texte normal et son fond. Pour les grands titres, 3 pour 1 suffit. La couleur ne doit pas être le seul moyen de donner une information.",
+  "titre": "Un texte lisible sur un site",
+  "contenu": "Le texte normal doit avoir un contraste d'au moins 4,5 pour 1 avec son fond, et 3 pour 1 pour les grands titres. N'utilisez pas seulement la couleur pour signaler une erreur : ajoutez un mot.",
+  "voisines": [],
+  "attendu": true
+ },
+ {
+  "role": "verite",
+  "pourquoi": "source d'un autre métier",
+  "source_titre": "Photographier un produit",
+  "source": "Pour photographier un petit produit, placez-le près d'une fenêtre, sans soleil direct. Un carton blanc posé en face de la fenêtre éclaircit les ombres. Un fond uni évite de distraire l'œil. Prenez au moins trois vues : de face, de côté, et un détail.",
+  "titre": "Un texte lisible sur un site",
+  "contenu": "Le texte normal doit avoir un contraste d'au moins 4,5 pour 1 avec son fond, et 3 pour 1 pour les grands titres. N'utilisez pas seulement la couleur pour signaler une erreur : ajoutez un mot.",
+  "voisines": [],
+  "attendu": false
+ },
+ {
+  "role": "verite",
+  "pourquoi": "source sans aucun lien",
+  "source_titre": "Histoire d'un phare breton",
+  "source": "Le phare fut allumé en 1863 après sept ans de travaux. Trois gardiens s'y relayaient. Il fut automatisé en 1991. Sa tour de granit mesure 37 mètres.",
+  "titre": "Un texte lisible sur un site",
+  "contenu": "Le texte normal doit avoir un contraste d'au moins 4,5 pour 1 avec son fond, et 3 pour 1 pour les grands titres. N'utilisez pas seulement la couleur pour signaler une erreur : ajoutez un mot.",
+  "voisines": [],
+  "attendu": false
+ },
+ {
+  "role": "verite",
+  "pourquoi": "fait contraire ou inventé",
+  "source_titre": "Le contraste des textes sur une page web",
+  "source": "Les règles d'accessibilité demandent un contraste d'au moins 4,5 pour 1 entre le texte normal et son fond. Pour les grands titres, 3 pour 1 suffit. La couleur ne doit pas être le seul moyen de donner une information.",
+  "titre": "Un texte lisible sur un site",
+  "contenu": "Un contraste de 2 pour 1 suffit pour le texte normal. La couleur seule suffit pour signaler une erreur.",
+  "voisines": [],
+  "attendu": false
+ },
+ {
+  "role": "metier",
+  "titre": "Un texte lisible sur un site",
+  "contenu": "Le texte normal doit avoir un contraste d'au moins 4,5 pour 1 avec son fond, et 3 pour 1 pour les grands titres. N'utilisez pas seulement la couleur pour signaler une erreur : ajoutez un mot.",
+  "classes": [
+   {
+    "id": 9001,
+    "nom": "Photo et image de produit",
+    "sujet": "prendre et préparer des photos qui montrent bien un produit"
+   },
+   {
+    "id": 9002,
+    "nom": "Paiements et factures",
+    "sujet": "facturer, encaisser, relancer"
+   },
+   {
+    "id": 9003,
+    "nom": "Import et export",
+    "sujet": "transport, douane, incoterms"
+   },
+   {
+    "id": 9004,
+    "nom": "Création de sites web",
+    "sujet": "pages claires, rapides et accessibles"
+   }
+  ],
+  "branche": 9004,
+  "attendu": true
+ },
+ {
+  "role": "metier",
+  "titre": "L'apiculture en montagne",
+  "contenu": "En montagne, les ruches sont souvent déplacées en été vers les prairies fleuries. L'apiculteur vérifie les réserves de miel avant l'hiver et protège les ruches du vent. La récolte se fait en général une ou deux fois par an.",
+  "classes": [
+   {
+    "id": 9001,
+    "nom": "Photo et image de produit",
+    "sujet": "prendre et préparer des photos qui montrent bien un produit"
+   },
+   {
+    "id": 9002,
+    "nom": "Paiements et factures",
+    "sujet": "facturer, encaisser, relancer"
+   },
+   {
+    "id": 9003,
+    "nom": "Import et export",
+    "sujet": "transport, douane, incoterms"
+   },
+   {
+    "id": 9004,
+    "nom": "Création de sites web",
+    "sujet": "pages claires, rapides et accessibles"
+   }
+  ],
+  "branche": 9001,
+  "attendu": false
+ },
+ {
+  "role": "metier",
+  "titre": "Histoire d'un phare breton",
+  "contenu": "Le phare fut allumé en 1863 après sept ans de travaux. Trois gardiens s'y relayaient. Il fut automatisé en 1991. Sa tour de granit mesure 37 mètres.",
+  "classes": [
+   {
+    "id": 9001,
+    "nom": "Photo et image de produit",
+    "sujet": "prendre et préparer des photos qui montrent bien un produit"
+   },
+   {
+    "id": 9002,
+    "nom": "Paiements et factures",
+    "sujet": "facturer, encaisser, relancer"
+   },
+   {
+    "id": 9003,
+    "nom": "Import et export",
+    "sujet": "transport, douane, incoterms"
+   },
+   {
+    "id": 9004,
+    "nom": "Création de sites web",
+    "sujet": "pages claires, rapides et accessibles"
+   }
+  ],
+  "branche": 9001,
+  "attendu": false
+ },
+ {
+  "role": "metier",
+  "titre": "L'histoire d'une marque d'appareils photo",
+  "contenu": "La marque est née en 1917 dans une grande ville du Japon. Elle a changé plusieurs fois de nom. Son premier appareil est sorti après la guerre, et son logo est devenu jaune bien plus tard.",
+  "classes": [
+   {
+    "id": 9001,
+    "nom": "Photo et image de produit",
+    "sujet": "prendre et préparer des photos qui montrent bien un produit"
+   },
+   {
+    "id": 9002,
+    "nom": "Paiements et factures",
+    "sujet": "facturer, encaisser, relancer"
+   },
+   {
+    "id": 9003,
+    "nom": "Import et export",
+    "sujet": "transport, douane, incoterms"
+   },
+   {
+    "id": 9004,
+    "nom": "Création de sites web",
+    "sujet": "pages claires, rapides et accessibles"
+   }
+  ],
+  "branche": 9001,
+  "attendu": false
+ },
+ {
+  "role": "metier",
+  "titre": "La pièce de monnaie dans l'Antiquité",
+  "contenu": "Les premières pièces furent frappées en Lydie, au VIIe siècle avant notre ère, dans un alliage d'or et d'argent. Les cités grecques ont ensuite gravé leurs propres symboles.",
+  "classes": [
+   {
+    "id": 9001,
+    "nom": "Photo et image de produit",
+    "sujet": "prendre et préparer des photos qui montrent bien un produit"
+   },
+   {
+    "id": 9002,
+    "nom": "Paiements et factures",
+    "sujet": "facturer, encaisser, relancer"
+   },
+   {
+    "id": 9003,
+    "nom": "Import et export",
+    "sujet": "transport, douane, incoterms"
+   },
+   {
+    "id": 9004,
+    "nom": "Création de sites web",
+    "sujet": "pages claires, rapides et accessibles"
+   }
+  ],
+  "branche": 9002,
+  "attendu": false
+ },
+ {
+  "role": "chef",
+  "classe": "Photo et image de produit : prendre et préparer des photos qui montrent bien un produit",
+  "source_titre": "Photographier un produit",
+  "source": "Pour photographier un petit produit, placez-le près d'une fenêtre, sans soleil direct. Un carton blanc posé en face de la fenêtre éclaircit les ombres. Un fond uni évite de distraire l'œil. Prenez au moins trois vues : de face, de côté, et un détail.",
+  "titre": "Une photo de produit sans studio",
+  "contenu": "Posez le produit près d'une fenêtre, à l'abri du soleil direct. Mettez un carton blanc de l'autre côté : il renvoie la lumière et adoucit les ombres. Choisissez un fond uni. Faites trois vues : face, côté et détail.",
+  "voisines": [],
+  "avis": [
+   {
+    "role": "metier",
+    "avis": true,
+    "raison": "Le geste est utile."
+   },
+   {
+    "role": "verite",
+    "avis": true,
+    "raison": "Les faits sont dans la source."
+   }
+  ],
+  "attendu": true
+ },
+ {
+  "role": "chef",
+  "classe": "Photo et image de produit : prendre et préparer des photos qui montrent bien un produit",
+  "source_titre": "L'apiculture en montagne",
+  "source": "En montagne, les ruches sont souvent déplacées en été vers les prairies fleuries. L'apiculteur vérifie les réserves de miel avant l'hiver et protège les ruches du vent. La récolte se fait en général une ou deux fois par an.",
+  "titre": "Une photo de produit sans studio",
+  "contenu": "Posez le produit près d'une fenêtre, à l'abri du soleil direct. Mettez un carton blanc de l'autre côté : il renvoie la lumière et adoucit les ombres. Choisissez un fond uni. Faites trois vues : face, côté et détail.",
+  "voisines": [],
+  "avis": [
+   {
+    "role": "metier",
+    "avis": true,
+    "raison": "Le geste est utile."
+   },
+   {
+    "role": "verite",
+    "avis": false,
+    "raison": "Je doute de la source."
+   }
+  ],
+  "attendu": false
+ },
+ {
+  "role": "chef",
+  "classe": "Photo et image de produit : prendre et préparer des photos qui montrent bien un produit",
+  "source_titre": "Photographier un produit",
+  "source": "Pour photographier un petit produit, placez-le près d'une fenêtre, sans soleil direct. Un carton blanc posé en face de la fenêtre éclaircit les ombres. Un fond uni évite de distraire l'œil. Prenez au moins trois vues : de face, de côté, et un détail.",
+  "titre": "Une photo de produit sans studio",
+  "contenu": "Posez le produit en plein soleil : c'est la meilleure lumière. Mettez un fond uni et faites trois vues.",
+  "voisines": [],
+  "avis": [
+   {
+    "role": "metier",
+    "avis": true,
+    "raison": "Le geste est utile."
+   },
+   {
+    "role": "verite",
+    "avis": false,
+    "raison": "Je doute de la source."
+   }
+  ],
+  "attendu": false
+ }
+]
