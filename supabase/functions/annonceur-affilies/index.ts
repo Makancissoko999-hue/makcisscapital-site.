@@ -66,7 +66,7 @@ Deno.serve(async (req) => {
     // Produits affiliés publiés qui n'ont pas encore de texte écrit par l'IA
     const { data: prods } = await sb.from("produits_partenaires")
       .select("id, titre, description, prix, devise, lien, image, partenaire_nom, categorie, pays")
-      .eq("statut", "publie").not("lien", "is", null).limit(80);
+      .eq("statut", "publie").not("lien", "is", null).order("id").limit(1000);
     if (!prods?.length) return Response.json({ rien: "aucun produit affilié publié" });
     // Commande chez nous : la publicité mène à la page du produit sur makcisscapital.com, jamais à WhatsApp (décision du fondateur, 27/12)
     for (const p of prods as O[]) if (/\/\/wa\.me\//.test(p.lien)) p.lien = `https://makcisscapital.com/pa/${p.id}.html`;
@@ -75,7 +75,9 @@ Deno.serve(async (req) => {
     const faits = new Set((dejaIa ?? []).map((b: O) => String(b.texte)));
     const ficheDe = (p: O) => ({ titre: p.titre, description: p.description, prix: p.prix, devise: p.devise, partenaire: p.partenaire_nom });
     // Un texte déjà écrit mais fautif est refait : il ne compte pas comme fait
-    const manquants = prods.filter((p: O) => p.lien && ![...faits].some((t) => t.includes(p.lien) && t.startsWith("Publicité") && !fautePub(partieLibre(t), ficheDe(p)))), reste = manquants.length, aFaire = manquants.slice(0, PAR_TOUR);
+    const manquants = prods.filter((p: O) => p.lien && ![...faits].some((t) => t.includes(p.lien) && t.startsWith("Publicité") && !fautePub(partieLibre(t), ficheDe(p)))), reste = manquants.length;
+    // Les textes fautifs d'abord, puis les produits qui n'en ont pas
+    const dejaEcrit = (p: O) => [...faits].some((t) => t.includes(p.lien)), aFaire = [...manquants.filter(dejaEcrit), ...manquants.filter((p: O) => !dejaEcrit(p))].slice(0, PAR_TOUR);
     console.log("annonceur-affilies diag", JSON.stringify({ cf: CF, cleTexte: Boolean(CLE_TEXTE), prods: prods.length, dejaIa: faits.size, aFaire: aFaire.length }));
     if (!aFaire.length) return Response.json({ rien: "tout est déjà rédigé par l'IA" });
 
@@ -93,7 +95,7 @@ Deno.serve(async (req) => {
         const brut = await redacteur(SYSTEME + savoir,
           (refus ? `Ton premier texte a été refusé : ${refus}. Corrige cela.\n\n` : "") + `Écris la publicité de ce produit partenaire :\n${fiche}\n\nRéponds en JSON : {"tiktok": "texte TikTok/Instagram avec emojis, accroche forte, 3 à 5 lignes", "facebook": "texte Facebook un peu plus complet", "whatsapp": "message WhatsApp court", "hashtags": "8 hashtags séparés par des espaces, ciblés (voyage si c'est une eSIM)"}`,
           1200);
-        const json = JSON.parse(brut.slice(brut.indexOf("{"), brut.lastIndexOf("}") + 1)) as O;
+        let json: O = {}; try { json = JSON.parse(brut.slice(brut.indexOf("{"), brut.lastIndexOf("}") + 1)); } catch { /* réponse illisible : deuxième essai, puis texte simple */ }
         const t = String(json.tiktok ?? "").trim(); refus = fautePub(t, ficheDe(p)); if (!refus) bon = t;
         mots = String(json.hashtags ?? "").split(/\s+/).map((h) => h.replace(/^#*/, "")).filter((h) => h && !fautePub("#".repeat(25) + " " + h, ficheDe(p))).map((h) => "#" + h).join(" ");
         }
