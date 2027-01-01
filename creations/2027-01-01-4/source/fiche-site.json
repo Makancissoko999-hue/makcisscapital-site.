@@ -1,0 +1,242 @@
+{
+ "modele": "vitrine",
+ "exemple": true,
+ "nom": "Taller Hilván",
+ "langues": [
+  "es",
+  "fr",
+  "en"
+ ],
+ "palette": "prune",
+ "lettres": "douce",
+ "mise": "cote",
+ "tel": "600 000 000",
+ "whatsapp": "",
+ "fuseau": "Europe/Madrid",
+ "horaires": [
+  [
+   "09:30-14:00",
+   "17:00-20:30"
+  ],
+  [
+   "09:30-14:00",
+   "17:00-20:30"
+  ],
+  [
+   "09:30-14:00",
+   "17:00-20:30"
+  ],
+  [
+   "09:30-14:00",
+   "17:00-20:30"
+  ],
+  [
+   "09:30-14:00",
+   "17:00-20:30"
+  ],
+  [
+   "10:00-14:00"
+  ],
+  []
+ ],
+ "url": "https://makcisscapital.com/sites/2027-01-01-4/",
+ "sources_photos": [
+  "https://www.rawpixel.com/image/9067038/sewing-machine",
+  "https://stocksnap.io/photo/linen-fabric-KXTLKQCVOS"
+ ],
+ "credit_photo": {
+  "es": "Fotos libres de derechos",
+  "fr": "Photos libres de droits",
+  "en": "Royalty-free photos"
+ },
+ "photos": {
+  "une": {
+   "fichier": "une.jpg",
+   "large": 1700
+  },
+  "detail": {
+   "fichier": "detail.jpg",
+   "large": 1300
+  },
+  "partage": {
+   "fichier": "une.jpg",
+   "large": 1200
+  }
+ },
+ "textes": {
+  "es": {
+   "metier": "costura y arreglos",
+   "titre": "Te coso lo que te rompiste",
+   "accroche": "No te preocupes, lo arreglamos sin prisas y sin miedo a manchas.",
+   "alt_une": "costura y arreglos",
+   "alt_detail": "costura y arreglos",
+   "services": [
+    [
+     "Arreglo de pantalones",
+     "Te coso los bordes, ajusto las costuras y te devuelvo el pantalón como nuevo. Incluye lav,",
+     "15 €"
+    ],
+    [
+     "Arreglo de camisas",
+     "Te coso los puños, los pliegues y los botones. Incluye lav, planchado y devolución.",
+     "10 €"
+    ],
+    [
+     "Arreglo de chaquetas",
+     "Te coso los bolsillos, los puños y las costuras. Incluye lav, planchado y devolución.",
+     "20 €"
+    ],
+    [
+     "Arreglo de zapatos",
+     "Te coso los cordones, los forros y los remaches. Incluye lav, planchado y devolución.",
+     "12 €"
+    ],
+    [
+     "Arreglo de bolsos",
+     "Te coso los asas, los cierres y los remaches. Incluye lav, planchado y devolución.",
+     "15 €"
+    ]
+   ],
+   "note_prix": "Precios de ejemplo.",
+   "maison": [
+    "El taller de Hilván",
+    "Llegas con lo que te rompiste. Lo meto en la máquina, lo doy vuelta con el paño, lo coso, lo plancho y te lo devuelvo.",
+    "No hay nada que no se pueda arreglar. Solo necesitas decirme qué te rompiste."
+   ],
+   "questions": [
+    [
+     "¿Cuándo puedo venir?",
+     "Lunes a viernes de 10 a 14 y de 16 a 20. Sábados de 10 a 14."
+    ],
+    [
+     "¿Cuánto cuesta?",
+     "Desde 10 euros. Los precios están en la web o en el local."
+    ],
+    [
+     "¿Qué debo llevar?",
+     "Lleva la ropa que quieres arreglar y un paño para limpiarla."
+    ]
+   ],
+   "adresse": [
+    "Calle del Ejemplo, 8",
+    "11400 Jerez de la Frontera"
+   ]
+  },
+  "fr": {
+   "metier": "couture et retouches",
+   "titre": "Je répare ce que vous avez cassé",
+   "accroche": "Ne vous inquiétez pas, je le répare sans pression et sans crainte de taches.",
+   "alt_une": "Machine à coudre ancienne sur socle en bois.",
+   "alt_detail": "Texture de tissu sombre, détail de couture ou retouches.",
+   "services": [
+    [
+     "Réparation de pantalons",
+     "Je couse les ourlets, ajuste les coutures et vous rends le pantalon comme neuf. Inclut le洗",
+     "15 €"
+    ],
+    [
+     "Réparation de chemises",
+     "Je couse les manches, les plis et les boutons. Inclut le洗, le repassage et la restitution.",
+     "10 €"
+    ],
+    [
+     "Réparation de vestes",
+     "Je couse les poches, les manches et les coutures. Inclut le洗, le repassage et la restaure.",
+     "20 €"
+    ],
+    [
+     "Réparation de chaussures",
+     "Je couse les lacets, les doublures et les œillets. Inclut le洗, le repassage et la restaure",
+     "12 €"
+    ],
+    [
+     "Réparation de sacs",
+     "Je couse les anses, les fermetures et les œillets. Inclut le洗, le repassage et la restaure",
+     "15 €"
+    ]
+   ],
+   "note_prix": "Prix d’exemple.",
+   "maison": [
+    "L'atelier de Hilván",
+    "Vous arrivez avec ce que vous avez cassé. Je le mets dans la machine, je le retourne avec le torchon, je le couse, je le repasse et je vous le rends.",
+    "Il n’y a rien que l’on ne puisse réparer. Il vous suffit de me dire ce que vous avez cassé."
+   ],
+   "questions": [
+    [
+     "Quand puis-je venir?",
+     "Lundi à vendredi de 10h à 14h et de 16h à 20h. Samedi de 10h à 14h."
+    ],
+    [
+     "Combien coûte-t-il?",
+     "À partir de 10 euros. Les prix sont sur le site ou dans l'atelier."
+    ],
+    [
+     "Qu’est-ce que je dois apporter?",
+     "Apportez la tenue que vous souhaitez réparer et un torchon pour la nettoyer."
+    ]
+   ],
+   "adresse": [
+    "Calle del Ejemplo, 8",
+    "11400 Jerez de la Frontera"
+   ]
+  },
+  "en": {
+   "metier": "sewing and alterations",
+   "titre": "I’ll mend what you’ve broken",
+   "accroche": "Don’t worry, we’ll fix it slowly and without fear of stains.",
+   "alt_une": "sewing and alterations",
+   "alt_detail": "sewing and alterations",
+   "services": [
+    [
+     "Pants repair",
+     "I’ll stitch the hems, adjust the seams and return your pants as good as new. Includes wash",
+     "15 €"
+    ],
+    [
+     "Shirt repair",
+     "I’ll mend the cuffs, pleats and buttons. Includes wash, ironing and return.",
+     "10 €"
+    ],
+    [
+     "Jacket repair",
+     "I’ll mend the pockets, cuffs and seams. Includes wash, ironing and return.",
+     "20 €"
+    ],
+    [
+     "Shoe repair",
+     "I’ll mend the laces, linings and rivets. Includes wash, ironing and return.",
+     "12 €"
+    ],
+    [
+     "Bag repair",
+     "I’ll mend the straps, zips and rivets. Includes wash, ironing and return.",
+     "15 €"
+    ]
+   ],
+   "note_prix": "Sample prices.",
+   "maison": [
+    "Hilván’s Workshop",
+    "You come with what’s broken. I put it in the machine, turn it over with a cloth, stitch it, iron it and return it to you.",
+    "Nothing can’t be fixed. You just need to tell me what’s broken."
+   ],
+   "questions": [
+    [
+     "When can I come?",
+     "Monday to Friday 10am to 2pm and 4pm to 8pm. Saturdays 10am to 2pm."
+    ],
+    [
+     "How much does it cost?",
+     "From €10. Prices are on the website or in the shop."
+    ],
+    [
+     "What should I bring?",
+     "Bring the clothes you want mending and a cloth to clean them."
+    ]
+   ],
+   "adresse": [
+    "Calle del Ejemplo, 8",
+    "11400 Jerez de la Frontera"
+   ]
+  }
+ }
+}
