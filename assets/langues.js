@@ -2,6 +2,9 @@
 // La langue du téléphone est détectée ; le choix du visiteur est gardé. Les textes non traduits restent en français.
 (function () {
   var T = [
+    ["Ouvrir mon site","Abrir mi web","Open my website"],
+    ["Essai de 7 jours, gratuit","Prueba de 7 días, gratis","7-day free trial"],
+    ["Gratuit, sans carte bancaire. Après la confirmation de votre email, vous ouvrez votre site.","Gratis, sin tarjeta. Después de confirmar tu correo, abres tu web.","Free, no bank card. After confirming your email, you open your website."],
     ['Vendre — MAKCISS CAPITAL', 'Vender — MAKCISS CAPITAL', 'Sell — MAKCISS CAPITAL'],
     ['Livrer — MAKCISS CAPITAL', 'Repartir — MAKCISS CAPITAL', 'Deliver — MAKCISS CAPITAL'],
     ['Comment faire — MAKCISS CAPITAL', 'Cómo funciona — MAKCISS CAPITAL', 'How it works — MAKCISS CAPITAL'],
