@@ -1101,8 +1101,10 @@ f"""{tete("Supprimer mon compte", "Votre compte et vos données sont effacés so
     <p>Écrivez à <a href="mailto:{EMAIL}?subject=Supprimer%20mon%20compte">{EMAIL}</a> depuis l’email de votre compte.</p>
     <h2>Ce qui est effacé</h2>
     <p>Votre profil, vos coordonnées, votre photo, vos produits, vos vidéos, les photos de votre pièce d’identité et les fichiers envoyés dans vos messages. Votre compte est fermé pour toujours et rendu anonyme : une ligne technique sans votre nom ni votre email reste, car les factures et les commandes y sont rattachées.</p>
+    <p>Votre site, votre boutique, votre agenda de rendez-vous et les photos envoyées pour vos créations sont aussi effacés. Téléchargez vos affiches et vos vidéos avant.</p>
     <h2>Ce qui est gardé</h2>
     <p>Les factures, les reçus de paiement, les photos de livraison et le mandat de facturation signé, pendant la durée légale. Le texte des messages déjà envoyés reste chez les personnes qui les ont reçus ; vos photos, vocaux et documents envoyés sont retirés. Notre registre protégé, qui sert à prouver les échanges en cas de fraude ou de litige, garde aussi ces messages, l’historique des commandes avec leur adresse, les moyens de paiement indiqués par le vendeur et celui de la vérification d’identité avec le nom vérifié, mais jamais les photos.</p>
+    <p>Pour une création payée, nous gardons le contrat et le prix pendant la durée légale.</p>
   </div>
 </section>""")
 
