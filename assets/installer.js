@@ -6,6 +6,8 @@
   window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); window.MakInstaller = e; });
   var vu = function () { try { return localStorage.getItem('mk-install-ferme'); } catch (e) { return null; } };
   if (vu() && Date.now() - Number(vu()) < 7 * 864e5) return;
+  // À la première visite, rien ne cache les boutons du site : on propose l'application à qui revient un autre jour
+  try { var debut = Number(localStorage.getItem('mk-premiere-visite')); if (!debut) { localStorage.setItem('mk-premiere-visite', String(Date.now())); return; } if (Date.now() - debut < 12 * 36e5) return; } catch (e) { return; }
   var L = (window.MakLangue && window.MakLangue.langue) || 'fr';
   var T = {
     fr: ['Installer MAKCISS', 'L’application sur votre écran d’accueil, comme les autres.', 'Installer', 'Sur iPhone : touchez Partager (carré avec une flèche) puis « Sur l’écran d’accueil ».', 'Plus tard'],
