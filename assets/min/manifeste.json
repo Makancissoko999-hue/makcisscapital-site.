@@ -1,7 +1,7 @@
 {
- "app.js": "assets/min/app.5b3e0c57b6.js",
- "site.js": "assets/min/site.07284b66a9.js",
- "langues.js": "assets/min/langues.f82bf25eae.js",
+ "app.js": "assets/min/app.a180ada7d8.js",
+ "site.js": "assets/min/site.54963dbea2.js",
+ "langues.js": "assets/min/langues.2d8278aaf3.js",
  "tvfil.js": "assets/min/tvfil.0ba630912b.js",
  "outils.js": "assets/min/outils.ad8081c41b.js",
  "atelier.js": "assets/min/atelier.8ca0368ce8.js",
@@ -17,7 +17,7 @@
  "creations.js": "assets/min/creations.dd7a8d8987.js",
  "effets.js": "assets/min/effets.d7782c84ee.js",
  "app.css": "assets/min/app.00f0cf11af.css",
- "theme.css": "assets/min/theme.9b166748fd.css",
+ "theme.css": "assets/min/theme.5f68c9c43e.css",
  "style.css": "assets/min/style.563285d31d.css",
  "sobre.css": "assets/min/sobre.c7e2785c73.css",
  "polices/polices.css": "assets/min/polices.ab39ed0837.css"
