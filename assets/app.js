@@ -1659,6 +1659,8 @@ function carteCommande(c, livreurs) {
       : h('p', {class: 'meta'}, 'Le vendeur n’a pas indiqué de moyen de paiement : demandez-lui dans « Discuter ».')));
     actions.unshift(zonePaie);
   }
+  const conteste = !paie && (c.paiements || []).some(p => p.statut === 'conteste');
+  if (moi.id === c.client_id && (paie === 'confirme' || conteste) && !['refusee', 'annulee'].includes(c.statut)) actions.push(h('button', {type: 'button', class: 'bouton bouton-petit', onclick: () => problemeCommande(c, conteste)}, iconePro('alerte'), 'Un problème ?'));
   if (moi.id === c.client_id && c.statut === 'livree') {
     const zoneAvis = h('div');
     sb.from('avis').select('note').eq('commande_id', c.id).then(({data}) => zoneAvis.replaceChildren(data && data.length
@@ -2948,6 +2950,24 @@ function formAvis(c, apres) {
     h('input', {name: 'commentaire', maxlength: 500, placeholder: 'Un mot sur le produit et le vendeur (facultatif)'}), msg,
     h('button', {class: 'bouton bouton-petit bouton-indigo', type: 'submit'}, 'Envoyer mon avis'));
   return form;
+}
+// L'acheteur a payé et quelque chose ne va pas : MAKCISS et le vendeur le savent en même temps
+const PROBLEMES_CMD = {pas_recu: 'Colis pas reçu', abime: 'Produit abîmé ou incomplet', different: 'Produit différent de l’annonce', paiement: 'J’ai payé, mais le vendeur dit non'};
+function problemeCommande(c, conteste) {
+  const msg = h('div', {'aria-live': 'polite'}), choix = Object.entries(PROBLEMES_CMD).filter(([k]) => conteste ? k === 'paiement' : k !== 'paiement' && !(k !== 'pas_recu' && c.statut === 'acceptee'));
+  const form = h('form', {class: 'form', onsubmit: async ev => {
+    ev.preventDefault(); const f = new FormData(form), b = form.querySelector('[type=submit]'); b.disabled = true;
+    const {data, error} = await sb.rpc('signaler_commande', {p_commande: c.id, p_motif: f.get('motif'), p_details: f.get('details') || ''});
+    if (error) { b.disabled = false; return msg.replaceChildren(alerte(erreurLisible(error))); }
+    form.replaceChildren(alerte(data && data.vendeur ? 'C’est envoyé. MAKCISS et le vendeur sont prévenus.' : 'C’est envoyé. MAKCISS est prévenu.', 'ok'),
+      h('p', {class: 'meta'}, 'Gardez vos preuves : reçu de paiement, photos, messages.'),
+      data && data.conversation ? h('a', {class: 'bouton bouton-plein', href: '#conversation/' + data.conversation, onclick: () => d.close()}, 'Ouvrir la discussion') : null);
+  }}, h('p', {class: 'meta'}, 'Votre message part à MAKCISS et au vendeur.'),
+    h('fieldset', {class: 'motifs'}, h('legend', {}, 'Quel est le problème ?'), choix.map(([k, l], i) => h('label', {}, h('input', {type: 'radio', name: 'motif', value: k, required: true, checked: i === 0}), l))),
+    h('label', {}, 'Expliquez en quelques mots (facultatif)', h('textarea', {name: 'details', rows: 3, maxlength: 800})),
+    h('p', {class: 'aide'}, 'MAKCISS ne garde pas l’argent : un remboursement vient du vendeur. N’écrivez jamais un mot de passe ou un numéro de carte.'), msg,
+    h('button', {class: 'bouton bouton-plein', type: 'submit'}, 'Envoyer'));
+  const d = feuille('Un problème avec cette commande ?', form);
 }
 const MOTIFS = {arnaque: 'Arnaque ou tentative d’escroquerie', faux_produit: 'Faux produit ou photo trompeuse', comportement: 'Comportement insultant ou menaçant', autre: 'Autre problème'};
 function boutonSignaler(cible, zone) {

@@ -136,6 +136,9 @@ button.bouton{cursor:pointer;font:inherit;font-weight:700}
 .bouton-signaler { background: #FBEAEA; color: #9B2C2C; }
 .motifs { border: 0; padding: 0; margin: 0; display: grid; gap: .4rem; }
 .motifs label { display: flex; gap: .5rem; align-items: center; font-weight: 500; }
+.form .motifs label { display: flex; flex-direction: row; justify-content: flex-start; min-height: 44px; font-weight: 500; }
+.form .motifs input[type=radio] { width: 20px; height: 20px; min-height: 0; flex: none; margin: 0; }
+.form .motifs legend { font-weight: 700; padding: 0; }
 
 /* ---------- Appels vidéo ---------- */
 .zone-video:empty { display: none; }
