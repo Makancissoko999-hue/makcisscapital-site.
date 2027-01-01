@@ -63,7 +63,7 @@ def main(jour, lg, cle):
     d, rate = fb.controler(so); rate = [r for r in rate if r not in ("15 à 20 secondes", "silence")]
     if rate or not 15 <= d <= 34: print("REFUSÉE", d, rate); return 3
     lien = f"https://makcisscapital.com/services.html?l={lg}&g={g}"; corps = "\n\n".join([acc, dits[1], dits[2], dits[3], dits[4], "👉 " + lien, f"({x['exemple']}. {x['ia']} : {os.environ.get('CREDIT', '')}.)", {"fr": "#commerce #publicite #petitcommerce #MAKCISSCAPITAL", "es": "#negocio #publicidad #pequeñocomercio #Jerez #MAKCISSCAPITAL", "en": "#smallbusiness #advertising #marketing #MAKCISSCAPITAL"}[lg]])
-    (dos / "fiche.json").write_text(json.dumps(dict(titre=f"{x['genre'][g]} : {acc} en {x['nom']}"[:120], genre="video", commerce="MAKCISS CAPITAL", prix_conseille=f"{PRIX[g]['simple']} €", legende=corps, fichier="creation.mp4", note=f"Publicité de nos créations ({g}), modèle {i['cle']}. Musique libre : {os.environ.get('CREDIT', '')}"), ensure_ascii=False), "utf8"); print("BONNE", cle, d, "s", i["cle"]); return 0
+    (dos / "fiche.json").write_text(json.dumps(dict(titre=f"{x['genre'][g]} : {acc} en {x['nom']}"[:120], genre="video", commerce="MAKCISS CAPITAL", prix_conseille=f"{PRIX[g]['simple']} €", legende=corps, fichier="creation.mp4", note=f"Logo MAKCISS. Publicité de nos créations ({g}), modèle {i['cle']}. Musique libre : {os.environ.get('CREDIT', '')}"), ensure_ascii=False), "utf8"); print("BONNE", cle, d, "s", i["cle"]); return 0
 
 
 if __name__ == "__main__": A = [a for a in sys.argv[1:] if a != "--essai"]; sys.exit(main(int(A[0]), A[1], A[2]))

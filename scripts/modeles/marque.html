@@ -1,0 +1,9 @@
+<!doctype html><html><head><meta charset="utf-8"><base href="/"><style>
+/* Le cadre de marque de nos affiches : la création en grand, notre logo et notre adresse dessous. ?f=chemin de l'image */
+*{margin:0;box-sizing:border-box}body{width:540px;height:675px;background:#0d1230;overflow:hidden;position:relative;font-family:MBricolage,sans-serif;color:#fff}
+#f{position:absolute;left:24px;top:14px;width:492px;height:615px;object-fit:cover;border-radius:10px}
+.m{position:absolute;left:24px;right:24px;bottom:7px;height:32px;display:flex;align-items:center;gap:9px;font-size:16px;font-weight:750;letter-spacing:.01em}.m img{width:30px;height:30px;border-radius:7px}.m span{margin-left:auto;color:#ffbf3c;font-weight:650}
+</style><script src="assets/modeles.js"></script></head><body><img id="f"><div class="m"><img src="assets/logo.svg">MAKCISS CAPITAL<span>makcisscapital.com</span></div><script>
+window.MakModeles&&MakModeles.css();const q=new URLSearchParams(location.search).get('f'),i=document.getElementById('f');if(/^\/modeles\/[\w/.-]+$/.test(q||''))i.src=q;
+window.pret=Promise.all([...document.images].map(x=>x.decode())).then(()=>document.fonts.load('750 16px MBricolage')).then(()=>document.fonts.ready).then(()=>1);
+</script></body></html>
