@@ -1,0 +1,242 @@
+{
+ "modele": "vitrine",
+ "exemple": true,
+ "nom": "Pantalla Nueva",
+ "langues": [
+  "es",
+  "fr",
+  "en"
+ ],
+ "palette": "encre",
+ "lettres": "franche",
+ "mise": "plein",
+ "tel": "600 000 000",
+ "whatsapp": "",
+ "fuseau": "Europe/Madrid",
+ "horaires": [
+  [
+   "09:30-14:00",
+   "17:00-20:30"
+  ],
+  [
+   "09:30-14:00",
+   "17:00-20:30"
+  ],
+  [
+   "09:30-14:00",
+   "17:00-20:30"
+  ],
+  [
+   "09:30-14:00",
+   "17:00-20:30"
+  ],
+  [
+   "09:30-14:00",
+   "17:00-20:30"
+  ],
+  [
+   "10:00-14:00"
+  ],
+  []
+ ],
+ "url": "https://makcisscapital.com/sites/2027-01-01-3/",
+ "sources_photos": [
+  "https://commons.wikimedia.org/wiki/File:Colored_pen_and_smartphone_on_a_table_(Unsplash_36nRvt6EP2I).jpg",
+  "https://commons.wikimedia.org/wiki/File:Smartphone_photographer_(Unsplash).jpg"
+ ],
+ "credit_photo": {
+  "es": "Fotos libres de derechos",
+  "fr": "Photos libres de droits",
+  "en": "Royalty-free photos"
+ },
+ "photos": {
+  "une": {
+   "fichier": "une.jpg",
+   "large": 1700
+  },
+  "detail": {
+   "fichier": "detail.jpg",
+   "large": 1300
+  },
+  "partage": {
+   "fichier": "une.jpg",
+   "large": 1200
+  }
+ },
+ "textes": {
+  "es": {
+   "metier": "reparación de móviles",
+   "titre": "Pon la pantalla, nosotros la ponemos",
+   "accroche": "En Pantalla Nueva, no te la quitamos. Solo la cambiamos si es necesario. Jerez de la Frontera.",
+   "alt_une": "reparación de móviles",
+   "alt_detail": "reparación de móviles",
+   "services": [
+    [
+     "Cambio de pantalla",
+     "Pantalla LCD, cristal, botón de encendido. Todo incluido. No más de 45 minutos.",
+     "55 €"
+    ],
+    [
+     "Cambio de batería",
+     "Batería original. No más de 30 minutos. No incluye pantalla ni otros daños.",
+     "25 €"
+    ],
+    [
+     "Cambio de cargador",
+     "Cargador original. No incluye pantalla ni otros daños. No más de 20 minutos.",
+     "15 €"
+    ],
+    [
+     "Cambio de cable",
+     "Cable original. No incluye pantalla ni otros daños. No más de 20 minutos.",
+     "15 €"
+    ],
+    [
+     "Cambio de carcasa",
+     "Carcasa original. No incluye pantalla ni otros daños. No más de 30 minutos.",
+     "25 €"
+    ]
+   ],
+   "note_prix": "Precios de ejemplo.",
+   "maison": [
+    "Cómo trabajamos aquí",
+    "Traes el móvil. Nos dices qué quieres.",
+    "Lo revisamos. Si no es lo que quieres, te lo decimos."
+   ],
+   "questions": [
+    [
+     "¿Cuánto cuesta?",
+     "Cada servicio tiene un precio. Lo vemos en el sitio. No más de 55€."
+    ],
+    [
+     "¿Cuándo puedo venir?",
+     "De lunes a viernes, de 9 a 14. También por cita."
+    ],
+    [
+     "¿Qué debo llevar?",
+     "El móvil. Y el teléfono. No necesitas nada más."
+    ]
+   ],
+   "adresse": [
+    "Calle del Ejemplo, 8",
+    "11400 Jerez de la Frontera"
+   ]
+  },
+  "fr": {
+   "metier": "réparation de téléphones",
+   "titre": "Pon la pantalla, nosotros la ponemos",
+   "accroche": "En Pantalla Nueva, ne la retirons pas. Nous la remplaçons seulement si nécessaire. Jerez de la Frontera.",
+   "alt_une": "Main tenant smartphone devant lumières floutées.",
+   "alt_detail": "Personne prenant une photo avec son téléphone portable.",
+   "services": [
+    [
+     "Remplacement d'écran",
+     "Écran LCD, verre, bouton d'alimentation. Tout inclus. Moins de 45 minutes.",
+     "55 €"
+    ],
+    [
+     "Remplacement de batterie",
+     "Batterie originale. Moins de 30 minutes. Ne comprend pas l'écran ni d'autres dommages.",
+     "25 €"
+    ],
+    [
+     "Remplacement de chargeur",
+     "Chargeur original. Ne comprend pas l'écran ni d'autres dommages. Moins de 20 minutes.",
+     "15 €"
+    ],
+    [
+     "Remplacement de câble",
+     "Câble original. Ne comprend pas l'écran ni d'autres dommages. Moins de 20 minutes.",
+     "15 €"
+    ],
+    [
+     "Remplacement de coque",
+     "Coque originale. Ne comprend pas l'écran ni d'autres dommages. Moins de 30 minutes.",
+     "25 €"
+    ]
+   ],
+   "note_prix": "Prix d’exemple.",
+   "maison": [
+    "Comment travaillons-nous ici",
+    "Vous apportez votre téléphone. Vous nous dites ce que vous souhaitez.",
+    "Nous le vérifions. Si ce n'est pas ce que vous voulez, nous vous le disons."
+   ],
+   "questions": [
+    [
+     "Combien coûte-t-il ?",
+     "Chaque service a un prix. Vous le voyez sur place. Pas plus de 55 €."
+    ],
+    [
+     "Quand puis-je venir ?",
+     "Du lundi au vendredi, de 9h à 14h. Aussi sur rendez-vous."
+    ],
+    [
+     "Qu'est-ce que je dois apporter ?",
+     "Votre téléphone. Et le téléphone. Vous n'avez besoin de rien d'autre."
+    ]
+   ],
+   "adresse": [
+    "Calle del Ejemplo, 8",
+    "11400 Jerez de la Frontera"
+   ]
+  },
+  "en": {
+   "metier": "phone repair",
+   "titre": "We put the screen on, we put it on for you",
+   "accroche": "At Pantalla Nueva, we don’t take your screen away. We only replace it if needed. Jerez de la Frontera.",
+   "alt_une": "phone repair",
+   "alt_detail": "phone repair",
+   "services": [
+    [
+     "Screen replacement",
+     "LCD screen, glass, power button. Everything included. No more than 45 minutes.",
+     "55 €"
+    ],
+    [
+     "Battery replacement",
+     "Original battery. No more than 30 minutes. Does not include screen or other damage.",
+     "25 €"
+    ],
+    [
+     "Charger replacement",
+     "Original charger. Does not include screen or other damage. No more than 20 minutes.",
+     "15 €"
+    ],
+    [
+     "Cable replacement",
+     "Original cable. Does not include screen or other damage. No more than 20 minutes.",
+     "15 €"
+    ],
+    [
+     "Case replacement",
+     "Original case. Does not include screen or other damage. No more than 30 minutes.",
+     "25 €"
+    ]
+   ],
+   "note_prix": "Sample prices.",
+   "maison": [
+    "How we work here",
+    "You bring your phone. You tell us what you need.",
+    "We check it. If it’s not what you want, we’ll tell you."
+   ],
+   "questions": [
+    [
+     "How much does it cost?",
+     "Each service has a price. You’ll see it on the website. No more than 55€."
+    ],
+    [
+     "When can I come?",
+     "Monday to Friday, 9am to 2pm. Also by appointment."
+    ],
+    [
+     "What do I need to bring?",
+     "Your phone. And that’s it. You don’t need anything else."
+    ]
+   ],
+   "adresse": [
+    "Calle del Ejemplo, 8",
+    "11400 Jerez de la Frontera"
+   ]
+  }
+ }
+}
