@@ -1,0 +1,49 @@
+{
+ "regles": [
+  "Un seul sujet, un vrai objet que les gens du métier utilisent vraiment.",
+  "Avant d'écrire, répondre à : que se passe-t-il, et à quoi ça sert pour ce métier ? Sans réponse claire, on change de scène.",
+  "Décrire l'objet par ses parties visibles, pas seulement par son nom : l'IA ne connaît pas bien les outils.",
+  "Un geste simple et fini, ou pas de geste. Une main au plus, qui touche vraiment l'objet au bon endroit.",
+  "Préférer le résultat du travail (un sol brillant, une table en bois, un robinet neuf) à un outil compliqué.",
+  "L'originalité vient de la lumière, de la couleur et du cadrage, jamais d'un objet qui n'existe pas.",
+  "Jamais un mot à double sens ni un mot de studio : l'IA dessine ce qu'elle lit."
+ ],
+ "pieges": {
+  "key light": "l'IA dessine une clé",
+  "hex key": "l'IA dessine des clés de porte",
+  "rim light": "l'IA dessine une jante ou un cadre",
+  "spotlight": "l'IA dessine une lampe",
+  "softbox": "l'IA dessine le studio",
+  "backlight": "l'IA dessine une lampe",
+  "camera": "l'IA dessine un appareil photo",
+  "lens": "l'IA dessine un objectif",
+  "frame": "l'IA dessine un cadre",
+  "levitating": "objet sans raison"
+ },
+ "metiers": {
+  "coiffure": "ciseaux fins à deux anneaux, peigne, sèche-cheveux, fauteuil, miroir, cheveux sains",
+  "barbier": "tondeuse, blaireau rond, rasoir droit, serviette chaude posée à plat, fauteuil en cuir",
+  "beaute": "pot de crème, pinceau de maquillage, serviettes, pierres chaudes, peau nette",
+  "restaurant": "assiette dressée, poêle, paella dans sa grande poêle plate, table mise, verres",
+  "pizzeria": "pizza ronde, pelle plate sous la pizza, four à bois avec flammes au fond, boîte en carton sans dessin",
+  "burger": "burger complet, frites, plancha, sac en papier sans dessin",
+  "cafe": "tasse, porte-filtre, pichet à lait, grains, croissant",
+  "boulangerie": "pain, croissant, farine, panier, vitrine",
+  "epicerie": "fruits et légumes entiers, caisse en bois, panier",
+  "vetements": "vêtement plié ou suspendu, cintre, portant, couture droite et régulière",
+  "chaussures": "paire complète et identique, semelle, lacets, forme en bois, marteau de cordonnier à tête ronde",
+  "bijoux": "bague, collier, montre, pince fine, écrin, loupe",
+  "fleurs": "bouquet, vase, tige coupée en bas et jamais près de la fleur, sécateur",
+  "garage": "pneu, disque de frein rond et plat, bidon d'huile, capot ouvert, voiture propre",
+  "telephones": "téléphone, écran seul, petite pince, chiffon doux, petit pinceau fin, pas de circuit lumineux",
+  "renovation": "rouleau de peinture, truelle, carrelage posé, mur propre, niveau à bulle",
+  "plombier": "robinet, clé à molette d'un seul bloc avec une mâchoire réglable, tuyau, siphon en forme de U, ventouse à manche en bois",
+  "menuiserie": "rabot tenu à plat sur la planche, copeau de bois, mètre ruban, assemblage, meuble fini",
+  "menage": "chiffon en microfibre plat contre la surface, gant en caoutchouc, seau, balai, surface brillante. Jamais un pinceau de peinture",
+  "sport": "barre, haltère, tapis, kettlebell, chaussures",
+  "immobilier": "maison, entrée lumineuse, clé dans la serrure, carton, salon vide",
+  "jardin": "tondeuse à quatre roues avec guidon et bac, sécateur fermé sur une petite branche, arrosoir, plante en pot",
+  "animaux": "chien ou chat bien formé, brosse, serviette, baignoire",
+  "deco": "canapé, lampe, vase, tapis, table"
+ }
+}

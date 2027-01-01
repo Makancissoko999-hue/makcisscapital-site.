@@ -22,11 +22,126 @@
  "plombier-08_2": {
   "bonne": false,
   "raison": "fausses clés soudées entre elles, aucun plombier ne les reconnaît",
-  "scene": "One single large adjustable spanner in polished steel lying diagonally on a plain blue surface, hard light, crisp shadow"
+  "scene": "One large adjustable wrench made of a single piece of polished steel, one movable jaw and a long smooth handle, lying flat alone on a plain blue surface"
  },
  "menage-08_1": {
   "bonne": false,
   "raison": "pinceau de peintre à deux têtes au lieu d’un vrai nettoyage",
-  "scene": "A hand in a yellow rubber cleaning glove wiping a white skirting board with a folded microfibre cloth, close-up, plain mint wall"
+  "scene": "Close-up of a hand in a yellow rubber glove pressing a flat folded white microfibre cloth along the top of a white skirting board, clean shiny floor, pale mint wall"
+ },
+ "pizzeria-06": {
+  "bonne": false,
+  "raison": "une clé dessinée sur le four",
+  "scene": "A round margherita pizza resting on a flat metal peel at the mouth of a dark brick oven, real wood flames burning at the back"
+ },
+ "pizzeria-09": {
+  "bonne": false,
+  "raison": "une clé géante sur le mur",
+  "scene": "Three friends laughing on a sofa in the evening, sharing one large pizza from a plain cardboard box on a low table, warm living room"
+ },
+ "restaurant-01": {
+  "bonne": false,
+  "raison": "une clé posée à côté de la paella",
+  "scene": "Seen from above, a wide flat black pan full of golden paella rice with red prawns, mussels and lemon wedges, light steam, dark slate table, nothing else"
+ },
+ "chaussures-08_1": {
+  "bonne": false,
+  "raison": "une clé dans la chaussure",
+  "scene": "Close-up of a classic brown leather shoe lying on its side on a wooden workbench, showing its brand new stitched leather sole"
+ },
+ "menuiserie-08": {
+  "bonne": false,
+  "raison": "la planche est devenue une clé",
+  "scene": "One thick oak plank on a workbench with several thin curled wood shavings lying on top of it, beautiful visible grain, warm light from the side"
+ },
+ "beaute-05": {
+  "bonne": false,
+  "raison": "un cadre marron coupe le visage",
+  "scene": "Close-up of one woman's closed eyelid with soft golden eyeshadow and long natural lashes, dewy skin filling the whole picture"
+ },
+ "menuiserie-06": {
+  "bonne": false,
+  "raison": "une équerre qui n'existe pas",
+  "scene": "A yellow tape measure pulled out straight along a light wooden plank with a simple pencil lying next to it, seen from above"
+ },
+ "jardin-02": {
+  "bonne": false,
+  "raison": "une machine inconnue au lieu d'une tondeuse",
+  "scene": "A classic red lawn mower with four wheels and a long handle standing on a freshly cut green lawn, tall wild grass behind it, blue sky"
+ },
+ "jardin-08": {
+  "bonne": false,
+  "raison": "un sécateur planté dans la branche",
+  "scene": "A hand holding pruning shears with the two blades closing around one thin green twig of a rose bush, garden softly blurred behind"
+ },
+ "telephones-10": {
+  "bonne": false,
+  "raison": "une brosse de bain sur un clavier",
+  "scene": "A hand wiping the black screen of an open laptop with a flat soft grey cloth, plain blue wall behind"
+ },
+ "immobilier-03": {
+  "bonne": false,
+  "raison": "un visage coupé en deux dans la façade",
+  "scene": "A modern white house with large windows at dusk, warm lights on inside, deep blue evening sky, quiet empty garden"
+ },
+ "bijoux-08": {
+  "bonne": false,
+  "raison": "la bague est collée sur la main",
+  "scene": "One diamond ring held upright by the tip of fine steel tweezers, plain black background, the stone sparkling, no hand"
+ },
+ "vetements-08": {
+  "bonne": false,
+  "raison": "une aiguille nouée au tissu",
+  "scene": "Extreme close-up of two perfectly straight parallel rows of orange stitching on dark blue denim fabric"
+ },
+ "menage-05": {
+  "bonne": false,
+  "raison": "le gant ne touche rien",
+  "scene": "A spotless white kitchen sink and a shining chrome tap reflecting the morning light, one clean folded cloth beside it"
+ },
+ "plombier-03": {
+  "bonne": false,
+  "raison": "une roue rouge qui ne tient à rien",
+  "scene": "A simple red lever valve fitted in the middle of a straight copper water pipe fixed along a clean white wall"
+ },
+ "barbier-03": {
+  "bonne": false,
+  "raison": "une main tient un outil dans la vapeur",
+  "scene": "A relaxed man lying back in a leather barber chair, eyes closed, a folded white hot towel resting over his cheeks and chin, soft steam"
+ },
+ "telephones-01": {
+  "bonne": false,
+  "raison": "un circuit lumineux qui n'existe pas",
+  "scene": "Two gloved hands placing a clean new glass screen onto an open smartphone lying flat on a tidy white workbench"
+ },
+ "fleurs-03": {
+  "bonne": false,
+  "raison": "la tulipe est coupée près de la fleur",
+  "scene": "Five fresh tulips lying side by side on a pale yellow surface, their long green stems cut cleanly at an angle at the bottom ends"
+ },
+ "renovation-09": {
+  "bonne": false,
+  "raison": "le toit semble prendre feu",
+  "scene": "Rain falling on a brand new dark tiled roof, water running down the tiles into a clean metal gutter, grey stormy sky"
+ },
+ "menuiserie-03": {
+  "bonne": false,
+  "raison": "un flacon frotté sur le bois",
+  "scene": "A hand sliding a folded cotton cloth along a walnut board, the oiled half dark and shiny, the other half still pale and dry"
+ },
+ "plombier-09": {
+  "bonne": false,
+  "raison": "une ventouse en tube de métal",
+  "scene": "A classic plunger with a red rubber cup and a wooden handle standing upright on a clean white floor beside a white kitchen cabinet"
+ },
+ "immobilier-06": {
+  "bonne": false,
+  "raison": "la clé est plantée dans la poignée",
+  "scene": "A bright green front door standing wide open onto a sunny empty hallway with a light wooden floor"
+ },
+ "plombier-06": {
+  "bonne": false,
+  "raison": "le chronomètre est fondu dans la clé",
+  "scene": "A smiling plumber in a clean dark blue uniform standing at a front door, holding a closed metal toolbox by its handle"
  }
 }
