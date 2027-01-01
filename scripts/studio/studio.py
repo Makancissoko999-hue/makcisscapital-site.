@@ -30,6 +30,14 @@ def plus_vieux(options, faits, cle):
 def groupe(m): return next((k for k, w in X["conseil"]["groupes"].items() if m in w), "")
 
 
+def retirees():
+    """Les modèles que le fondateur a retirés du site (bouton « retirer ») : leurs photos ne servent plus dans nos films ni nos affiches."""
+    import urllib.request
+    r = urllib.request.Request("https://enwpmycfpbuavyvihiov.supabase.co/rest/v1/rpc/idees_lecons", data=b"{}", headers={"apikey": "sb_publishable_SpeotWapYAw7NnPf1fwngw_2QrM_8Ei", "Content-Type": "application/json", "User-Agent": "MAKCISS-studio"})
+    try: return {x["cle"] for x in json.load(urllib.request.urlopen(r, timeout=10))["retirees"]}
+    except Exception as e: print("modèles retirés illisibles :", repr(e), file=sys.stderr); return set()
+
+
 def choisir(faits):
     gagne = aime(faits, "histoire", HISTOIRES) if random.random() < .35 else None
     h = arg("histoire") or gagne or plus_vieux(HISTOIRES, faits, "histoire")
@@ -37,7 +45,7 @@ def choisir(faits):
     m = arg("metier") or prefere or plus_vieux(libres, faits, "metier")
     proches = [f["style"] for f in faits[-3:]] + [f["style"] for f in faits if f["metier"] == m][-1:]
     s = arg("style") or plus_vieux([x for x in STYLES if x not in proches] or list(STYLES), faits, "style")
-    I = {i["cle"]: i for i in D[m]["idees"] if (R / i["photo"]["f"]).exists()}; prises = []
+    non = retirees(); I = {i["cle"]: i for i in D[m]["idees"] if (R / i["photo"]["f"]).exists()}; I = {k: i for k, i in I.items() if k not in non} if len(I.keys() - non) >= 5 else I; prises = []
     for _ in range(5 if h == "conseil" else 2):
         libres = [k for k in I if k not in prises]; prises.append(plus_vieux(libres, faits, "photos"))
     memes = [f for f in faits if f["metier"] == m and f["histoire"] == h]; G = groupe(m); deja = [f for f in faits if f["histoire"] == h and (h != "conseil" or groupe(f["metier"]) == G)]
