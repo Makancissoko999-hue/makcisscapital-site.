@@ -221,6 +221,33 @@
    "v": 0,
    "musique": "Wallpaper",
    "le": "2027-01-01T15:32:21Z"
+  },
+  {
+   "histoire": "affiche",
+   "metier": "coiffure",
+   "style": "etiquette",
+   "photos": [
+    "coiffure-06",
+    "coiffure-01"
+   ],
+   "v": 0,
+   "musique": "Carefree",
+   "le": "2027-01-01T15:39:32Z"
+  },
+  {
+   "histoire": "conseil",
+   "metier": "chaussures",
+   "style": "affiche",
+   "photos": [
+    "chaussures-04",
+    "chaussures-06",
+    "chaussures-08",
+    "chaussures-02",
+    "chaussures-03"
+   ],
+   "v": 0,
+   "musique": "Funkorama",
+   "le": "2027-01-01T15:42:32Z"
   }
  ]
 }
