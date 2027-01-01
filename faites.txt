@@ -33,3 +33,4 @@ animaux-08_1
 garage-08_1
 garage-09_1
 garage-10_1
+garage-03_4
