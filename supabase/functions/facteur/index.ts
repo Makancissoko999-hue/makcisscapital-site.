@@ -3,6 +3,7 @@
 // Ensuite le Radar VIP : envoie la confirmation d'inscription, puis les achats publics ouverts du secteur choisi.
 // Écrit SEULEMENT aux personnes qui se sont inscrites et ont confirmé. Le plafond (60 emails par 24 h) est tenu par la base.
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { e, habiller } from "./modele.ts";
 const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
 const CLE = Deno.env.get("RESEND_API_KEY") ?? "";
 const DE = Deno.env.get("MAKCISS_EXPEDITEUR") || "MAKCISS CAPITAL <contact@makcisscapital.com>";
@@ -11,7 +12,6 @@ type Achat = { id: string; titre: string; acheteur: string; date_limite: string 
 type Lettre = { id: string; jeton: string; email: string; langue: "fr" | "es" | "en"; genre: "confirmation" | "alerte"; vip: boolean; secteur: string; pays: string; offre: { ouvert: boolean; prix: number }; achats: Achat[] };
 const SECTEURS_ES: Record<string, string> = { "Automobile et pièces": "Automoción y recambios", "Électronique": "Electrónica e informática", "Maison et mobilier": "Hogar y mobiliario", "Machines et équipements": "Maquinaria y equipos", "Matériaux de construction": "Materiales de construcción", "Agroalimentaire": "Alimentación", "Textile et mode": "Textil y ropa", "Agriculture et matières premières": "Agricultura y materias primas", "Cosmétiques et beauté": "Higiene y belleza" };
 const SECTEURS_EN: Record<string, string> = { "Automobile et pièces": "Vehicles and parts", "Électronique": "Electronics and IT", "Maison et mobilier": "Home and furniture", "Machines et équipements": "Machinery and equipment", "Matériaux de construction": "Building materials", "Agroalimentaire": "Food", "Textile et mode": "Textiles and clothing", "Agriculture et matières premières": "Agriculture and raw materials", "Cosmétiques et beauté": "Hygiene and beauty" };
-const e = (t: unknown) => String(t ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const lienSur = (u: string, l: string) => /^https:\/\//.test(u) ? u.replace("ted.europa.eu/fr/", "ted.europa.eu/" + l + "/") : PAGE;
 
 function ecrire(m: Lettre) {
@@ -19,21 +19,21 @@ function ecrire(m: Lettre) {
   const url = (a: string) => PAGE + "?a=" + a + l + "#" + m.jeton;
   const date = (d: string | null) => d ? new Date(d + "T12:00:00Z").toLocaleDateString(t("fr-FR", "es-ES", "en-GB"), { day: "numeric", month: "long", year: "numeric" }) : t("non indiquée", "no indicada", "not stated");
   const ACH = t("Acheteur", "Comprador", "Buyer"), FIN = t("Date limite", "Fecha límite", "Deadline");
-  let objet: string, blocs: string[], texte: string[];
+  let objet: string, blocs: string[], texte: string[], bouton: [string, string] | undefined;
   if (m.genre === "confirmation") {
     objet = t("Confirmez vos alertes : ", "Confirma tus alertas: ", "Confirm your alerts: ") + s + " · " + m.pays;
     const p = t("Quelqu’un a demandé à recevoir sur cet email les achats publics ouverts : " + s + ", " + m.pays + ". Si c’est vous, confirmez avec le bouton. Sinon, ne faites rien : nous effacerons votre email.",
       "Alguien ha pedido recibir en este email las compras públicas abiertas: " + s + ", " + m.pays + ". Si has sido tú, confirma con el botón. Si no, no hagas nada: borraremos tu email.",
       "Someone asked to receive open public purchases at this email: " + s + ", " + m.pays + ". If it was you, confirm with the button. If not, do nothing: we will erase your email.");
-    const b = t("Confirmer", "Confirmar", "Confirm");
-    blocs = ["<p>" + e(p) + "</p>", `<p><a href="${e(url("confirmer"))}" style="display:inline-block;background:#1B2150;color:#fff;padding:12px 22px;border-radius:999px;text-decoration:none;font-weight:bold">${b}</a></p>`];
+    const b = t("Confirmer", "Confirmar", "Confirm"); bouton = [b, url("confirmer")];
+    blocs = ["<p style=\"margin:0\">" + e(p) + "</p>"];
     texte = [p, b + " : " + url("confirmer")];
   } else {
     const n = m.achats.length;
     objet = n + t(" achat(s) public(s) ouvert(s) : ", " compra(s) pública(s) abierta(s): ", " open public purchase(s): ") + s + " · " + m.pays;
     const p = t("Ces administrations cherchent un fournisseur maintenant. Les conditions complètes sont dans l’avis officiel.", "Estas administraciones buscan proveedor ahora. Las condiciones completas están en el anuncio oficial.", "These public bodies are looking for a supplier now. The full conditions are in the official notice.");
     const voir = t("Voir l’avis officiel", "Ver el anuncio oficial", "See the official notice");
-    blocs = ["<p>" + e(p) + "</p>", ...m.achats.map((a) => `<div style="border-top:1px solid #ddd;padding:14px 0"><strong>${e(a.simple || a.titre)}</strong><br>${a.simple ? e(a.titre) + "<br>" : ""}${ACH} : ${e(a.acheteur || "—")}<br>${FIN} : ${e(date(a.date_limite))}<br><a href="${e(lienSur(a.lien, m.langue))}">${voir}</a></div>`)];
+    blocs = ["<p style=\"margin:0 0 12px\">" + e(p) + "</p>", ...m.achats.map((a) => `<div style="border-top:1px solid #ddd;padding:14px 0"><strong>${e(a.simple || a.titre)}</strong><br>${a.simple ? e(a.titre) + "<br>" : ""}${ACH} : ${e(a.acheteur || "—")}<br>${FIN} : ${e(date(a.date_limite))}<br><a href="${e(lienSur(a.lien, m.langue))}">${voir}</a></div>`)];
     texte = [p, ...m.achats.map((a) => (a.simple ? a.simple + "\n" : "") + a.titre + "\n" + ACH + " : " + (a.acheteur || "—") + "\n" + FIN + " : " + date(a.date_limite) + "\n" + lienSur(a.lien, m.langue))];
     if (m.achats.some((a) => a.simple)) { const ia = t("Les phrases simples sont écrites par une IA, puis relues par une autre. L’avis officiel fait foi.", "Las frases sencillas las escribe una IA y otra las revisa. Solo el anuncio oficial es válido.", "The plain sentences are written by an AI and checked by another. Only the official notice is binding."); blocs.push(`<p style="font-size:13px;color:#555">${e(ia)}</p>`); texte.push(ia); }
     if (!m.vip && m.offre?.ouvert) {
@@ -44,7 +44,7 @@ function ecrire(m: Lettre) {
   const stop = url("arreter"), pied = t("Vous recevez ce message car cet email a été inscrit sur makcisscapital.com. Source des achats : avis publics officiels (TED, AchatsCanada). MAKCISS CAPITAL n’est pas une administration.", "Recibes este mensaje porque alguien inscribió este email en makcisscapital.com. Fuente de las compras: anuncios públicos oficiales (TED, CanadaBuys). MAKCISS CAPITAL no es una administración.", "You receive this message because this email was registered on makcisscapital.com. Source of the purchases: official public notices (TED, CanadaBuys). MAKCISS CAPITAL is not a public body.");
   const fin = t("Ne plus recevoir et effacer mon email", "Dejar de recibir y borrar mi email", "Stop receiving and erase my email");
   return { objet: objet.slice(0, 150), stop, texte: texte.join("\n\n") + "\n\n—\n" + pied + "\n" + fin + " : " + stop,
-    html: `<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#1B2150;max-width:600px">${blocs.join("")}<hr style="border:0;border-top:1px solid #ddd;margin:24px 0"><p style="font-size:12px;color:#666">${e(pied)}<br><a href="${e(stop)}">${fin}</a></p></div>` };
+    html: habiller({ langue: m.langue, image: "recherche", titre: objet, apercu: t("Vos alertes d’achats publics", "Tus alertas de compras públicas", "Your public purchase alerts"), corps: blocs.join(""), bouton, pied: `${e(pied)}<br><a href="${e(stop)}" style="color:#15204B">${fin}</a>` }) };
 }
 
 type Etape = { cle: string; genre: "etape" | "recue"; quoi: "creation" | "produit"; etape: string; numero: number; jeton: string; email: string; langue: "fr" | "es" | "en"; montant: number | null; devise: string; suivi: string | null };
@@ -65,10 +65,11 @@ function ecrireEtape(m: Etape) {
   if (m.etape === "envoyee" && m.suivi) L.push(t("Numéro de suivi : ", "Número de seguimiento: ", "Tracking number: ") + m.suivi);
   const b = t("Ouvrir ma page", "Abrir mi página", "Open my page"), pied = t("Vous recevez cet email car cette adresse a été donnée pour une commande sur makcisscapital.com.", "Recibes este email porque esta dirección se dio para un pedido en makcisscapital.com.", "You receive this email because this address was given for an order on makcisscapital.com.");
   return { objet: titre + " · " + N, texte: [titre, ...L, b + " : " + lien, "MAKCISS CAPITAL\n" + pied].join("\n\n"),
-    html: `<div style="font-family:Arial,sans-serif;font-size:16px;line-height:1.5;color:#1B2150;max-width:600px"><p style="font-weight:bold;color:#8a6a00">MAKCISS CAPITAL</p><h1 style="font-size:22px;margin:0 0 4px">${e(titre)}</h1><p style="margin:0;color:#555">${e(t("Commande ", "Pedido ", "Order ") + N)}</p>${L.map((x) => "<p>" + e(x) + "</p>").join("")}<p><a href="${e(lien)}" style="display:inline-block;background:#1B2150;color:#fff;padding:12px 22px;border-radius:999px;text-decoration:none;font-weight:bold">${b}</a></p><hr style="border:0;border-top:1px solid #ddd;margin:24px 0"><p style="font-size:12px;color:#666">${e(pied)}</p></div>` };
+    html: habiller({ langue: m.langue, image: ({ recue: "colis", devis: "argent", acceptee: "ok", non_recu: "argent", payee: "argent", envoyee: "camion", livree: "ok", refusee: "alerte" } as Record<string, string>)[m.etape] ?? "colis", titre, sur: t("Commande ", "Pedido ", "Order ") + N, apercu: corps, corps: L.map((x, k) => `<p style="margin:${k ? 12 : 0}px 0 0">${k ? "<strong>" + e(x) + "</strong>" : e(x)}</p>`).join(""), bouton: [b, lien], pied: e(pied) }) };
 }
 // Le commerçant apprend qu'on lui demande quelque chose. Ni nom ni texte du client ici : il les lit dans son espace.
-type Pro = { cle: string; sujet: string; email: string; lien: string; langue: "fr" | "es" | "en" };
+type Pro = { cle: string; sujet: string; email: string; lien: string; langue: "fr" | "es" | "en"; mots?: [string, string][] | null };
+// Un texte donné par la base (table courrier_mots) passe avant ceux d'ici : un nouvel email ne demande plus de changer ce fichier
 const PROS: Record<string, [string, string][]> = {
   commande: [["Vous avez une nouvelle commande", "Un client attend votre réponse. Ouvrez la commande pour voir les produits et le jour choisi."], ["Tienes un nuevo pedido", "Un cliente espera tu respuesta. Abre el pedido para ver los productos y el día elegido."], ["You have a new order", "A customer is waiting for your answer. Open the order to see the products and the chosen day."]],
   reservation: [["Vous avez une nouvelle réservation", "Un client attend votre réponse. Ouvrez la demande pour voir le jour et l’heure."], ["Tienes una nueva reserva", "Un cliente espera tu respuesta. Abre la solicitud para ver el día y la hora."], ["You have a new booking", "A customer is waiting for your answer. Open the request to see the day and time."]],
@@ -94,18 +95,19 @@ const PROS: Record<string, [string, string][]> = {
   message: [["Vous avez un message non lu", "Quelqu’un vous a écrit sur MAKCISS CAPITAL. Ouvrez la discussion pour lire et répondre."], ["Tienes un mensaje sin leer", "Alguien te ha escrito en MAKCISS CAPITAL. Abre la conversación para leer y responder."], ["You have an unread message", "Someone wrote to you on MAKCISS CAPITAL. Open the chat to read and reply."]],
   appel: [["Vous avez un appel manqué", "Quelqu’un vous a appelé sur MAKCISS CAPITAL. Ouvrez la discussion pour rappeler ou répondre."], ["Tienes una llamada perdida", "Alguien te ha llamado en MAKCISS CAPITAL. Abre la conversación para devolver la llamada o responder."], ["You have a missed call", "Someone called you on MAKCISS CAPITAL. Open the chat to call back or reply."]],
 };
+const IMAGE: Record<string, string> = { commande: "colis", reservation: "rdv", cadeau: "cadeau", annulee: "alerte", rdv: "rdv", rdv_annule: "rdv", a_confirmer: "colis", a_envoyer: "camion", paiement: "argent", achat_paye: "argent", achat_conteste: "alerte", achat_route: "camion", achat_arrete: "alerte", achat_a_payer: "argent", achat_recu: "colis", achat_retard: "camion", identite_ok: "papiers", identite_non: "papiers", assistance: "aide", agenda_fin: "rdv", agenda_ferme: "rdv", message: "message", appel: "appel" };
 function ecrirePro(m: Pro) {
-  const i = m.langue === "es" ? 1 : m.langue === "en" ? 2 : 0, t = (...x: string[]) => x[i], [titre, corps] = PROS[m.sujet][i], p = /^#(ma-boutique|mon-site)\/(\d+)$/.exec(m.lien), q = i ? "?l=" + m.langue : "";
+  const i = m.langue === "es" ? 1 : m.langue === "en" ? 2 : 0, t = (...x: string[]) => x[i], [titre, corps] = (m.mots ?? PROS[m.sujet])[i], p = /^#(ma-boutique|mon-site)\/(\d+)$/.exec(m.lien), q = i ? "?l=" + m.langue : "";
   const lien = "https://makcisscapital.com/" + (p ? p[1] + ".html" + q + "#" + p[2] : "app.html" + q + (/^#[a-z]+(\/[0-9a-f-]{36})?$/.test(m.lien) ? m.lien : ""));
   const chat = m.sujet === "message" || m.sujet === "appel", b = chat ? t("Ouvrir la discussion", "Abrir la conversación", "Open the chat") : t("Ouvrir mon espace", "Abrir mi espacio", "Open my space"), pied = chat ? t("Vous recevez un seul email, jusqu’à ce que vous lisiez vos messages. Vous avez un compte MAKCISS CAPITAL.", "Recibes un solo email hasta que leas tus mensajes. Tienes una cuenta en MAKCISS CAPITAL.", "You receive a single email until you read your messages. You have a MAKCISS CAPITAL account.") : /^(identite|assistance)/.test(m.sujet) ? t("Vous recevez cet email car vous avez un compte MAKCISS CAPITAL.", "Recibes este email porque tienes una cuenta en MAKCISS CAPITAL.", "You receive this email because you have a MAKCISS CAPITAL account.") : t("Vous recevez cet email car vous achetez, vendez ou prenez des rendez-vous avec MAKCISS CAPITAL.", "Recibes este email porque compras, vendes o das citas con MAKCISS CAPITAL.", "You receive this email because you buy, sell or take appointments with MAKCISS CAPITAL.");
   return { objet: titre, texte: [titre, corps, b + " : " + lien, "MAKCISS CAPITAL\n" + pied].join("\n\n"),
-    html: `<div style="font-family:Arial,sans-serif;font-size:16px;line-height:1.5;color:#1B2150;max-width:600px"><p style="font-weight:bold;color:#8a6a00">MAKCISS CAPITAL</p><h1 style="font-size:22px;margin:0 0 4px">${e(titre)}</h1><p>${e(corps)}</p><p><a href="${e(lien)}" style="display:inline-block;background:#1B2150;color:#fff;padding:12px 22px;border-radius:999px;text-decoration:none;font-weight:bold">${b}</a></p><hr style="border:0;border-top:1px solid #ddd;margin:24px 0"><p style="font-size:12px;color:#666">${e(pied)}</p></div>` };
+    html: habiller({ langue: m.langue, image: IMAGE[m.sujet] ?? (/^remb_/.test(m.sujet) ? "argent" : "cloche"), titre, apercu: corps, corps: `<p style="margin:0">${e(corps)}</p>`, bouton: [b, lien], pied: e(pied) }) };
 }
 type Prete = { cle: string; genre: string; email: string; objet: string; texte: string; html: string };
 // Les lettres du client, puis celles du commerçant. Une panne d'un côté n'arrête pas l'autre.
 async function etapes(): Promise<{ n: number; faute: string | null }> {
   const A = await sb.rpc("courrier_etapes", { p_max: 10 }), B = await sb.rpc("courrier_pros", { p_max: 10 });
-  const P: Prete[] = [...((A.data ?? []) as Etape[]).filter((m) => MOTS[m.etape]).map((m) => ({ cle: m.cle, genre: m.genre as string, email: m.email, ...ecrireEtape(m) })), ...((B.data ?? []) as Pro[]).filter((m) => PROS[m.sujet]).map((m) => ({ cle: m.cle, genre: "commerce", email: m.email, ...ecrirePro(m) }))];
+  const P: Prete[] = [...((A.data ?? []) as Etape[]).filter((m) => MOTS[m.etape]).map((m) => ({ cle: m.cle, genre: m.genre as string, email: m.email, ...ecrireEtape(m) })), ...((B.data ?? []) as Pro[]).filter((m) => m.mots ?? PROS[m.sujet]).map((m) => ({ cle: m.cle, genre: "commerce", email: m.email, ...ecrirePro(m) }))];
   let n = 0, faute: string | null = (A.error ?? B.error)?.message.slice(0, 80) ?? null;
   for (const m of P) {
     try {

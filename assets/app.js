@@ -15,7 +15,8 @@ const libelleRole = m => !m ? '' : m.role === 'fondateur' ? ROLES.fondateur : ([
 const ETAPES_SUIVI = {commandee: 'Commande passée', acceptee: 'Paiement reçu par le vendeur', refusee: 'Refusée par le vendeur', annulee: 'Annulée', livreur: 'Livreur désigné', telephone_confirme: 'Téléphone du client confirmé', pris_en_charge: 'Colis parti', en_route: 'En route', position: 'Position du livreur', arrive_ville: 'Arrivé dans votre ville', tentative: 'Tentative de livraison (absent)', incident: 'Souci signalé', livree: 'Livré'};
 // Où en est l'argent d'une commande : null (rien), 'declare' (le client dit avoir payé), 'confirme' (le vendeur l'a reçu)
 const paieCmd = c => { const l = (c.paiements || []).map(p => p.statut); return l.includes('confirme') ? 'confirme' : l.includes('declare') ? 'declare' : null; };
-const etatCmd = c => !['nouvelle', 'acceptee'].includes(c.statut) ? ETATS_CMD[c.statut] : {confirme: 'Payée, à envoyer', declare: 'Paiement à vérifier'}[paieCmd(c)] || 'À payer';
+const rembCmd = c => { const l = (c.remboursements || []).slice().sort((a, b) => a.declare_le < b.declare_le ? 1 : -1); return l.find(r => r.statut !== 'pas_recu') || l[0] || null; };
+const etatCmd = c => (r => r && r.statut !== 'pas_recu' ? (r.statut === 'recu' ? 'Remboursée' : 'Remboursement à vérifier') : null)(rembCmd(c)) || (!['nouvelle', 'acceptee'].includes(c.statut) ? ETATS_CMD[c.statut] : {confirme: 'Payée, à envoyer', declare: 'Paiement à vérifier'}[paieCmd(c)] || 'À payer');
 const ETATS_CMD = {nouvelle: 'À payer', acceptee: 'Payée, à envoyer', refusee: 'Refusée', en_livraison: 'En livraison', livree: 'Livrée', annulee: 'Annulée'};
 const ETATS_PROD = {brouillon: 'Brouillon', en_verification: 'En vérification', publie: 'Publié', retire: 'Retiré'};
 
@@ -281,7 +282,8 @@ const versionEnLigne = async () => { const t = await (await fetch('app.html?maj=
 
 sb.auth.onAuthStateChange((evt, session) => {
   if (EST_APERCU) return;
-  if (evt === 'PASSWORD_RECOVERY') return afficherNouveauMotDePasse();
+  // Hors de cet appel : la connexion attend la fin de cette fonction avant de répondre à une autre demande
+  if (evt === 'PASSWORD_RECOVERY') return void setTimeout(nouveauMotDePasse, 0);
   // Un écran n'appartient qu'à un seul compte : si le compte change, tout est effacé et rechargé
   if (evt === 'SIGNED_OUT' && moi && !moi.visiteur) return location.replace(location.pathname);
   if (evt === 'SIGNED_IN' && moi && !moi.visiteur) { if (session && session.user.id !== moi.id) location.replace(location.pathname); return; }
@@ -305,12 +307,19 @@ async function seDeconnecter() {
   try { const a = await monAppareil(); if (a && a.abo) await sb.rpc('oublier_appareil', {p_endpoint: a.abo.endpoint}); if (a) (await a.reg.getNotifications()).forEach(n => n.close()); } catch (e) {}
   sb.auth.signOut({scope: 'local'});
 }
+// Compte avec la double protection : le mot de passe ne change qu'après le code de l'application
+async function nouveauMotDePasse() {
+  const {data: n} = await sb.auth.mfa.getAuthenticatorAssuranceLevel().catch(() => ({}));
+  return n && n.currentLevel === 'aal1' && n.nextLevel === 'aal2' ? afficherCodeConnexion(afficherNouveauMotDePasse) : afficherNouveauMotDePasse();
+}
 function afficherNouveauMotDePasse() {
   const msg = h('div');
   const form = h('form', {class: 'form', onsubmit: async ev => {
     ev.preventDefault();
     const {error} = await sb.auth.updateUser({password: new FormData(form).get('motdepasse')});
     if (error) return msg.replaceChildren(alerte(erreurLisible(error)));
+    // Quelqu'un d'autre connaissait peut-être l'ancien mot de passe : les autres appareils sont déconnectés
+    await sb.auth.signOut({scope: 'others'}).catch(() => {});
     msg.replaceChildren(alerte('Mot de passe changé. Vous êtes connecté.', 'ok'));
     setTimeout(() => { location.hash = 'catalogue'; demarrer(); }, 1200);
   }}, msg,
@@ -656,24 +665,35 @@ function choixMetier(prevu) {
   setTimeout(regler, 0); return zone;
 }
 const BOITES_MAIL = {'gmail.com': ['Ouvrir Gmail', 'https://mail.google.com/'], 'outlook.com': ['Ouvrir Outlook', 'https://outlook.live.com/mail/'], 'hotmail.com': ['Ouvrir Outlook', 'https://outlook.live.com/mail/'], 'yahoo.com': ['Ouvrir Yahoo', 'https://mail.yahoo.com/'], 'yahoo.fr': ['Ouvrir Yahoo', 'https://mail.yahoo.com/']};
+// Le code reçu par email : on le recopie ici, sans quitter la page. Il ouvre la même porte que le bouton de l'email.
+function saisieCode(email, type, fini) {
+  const msg = h('div', {'aria-live': 'polite'}), champ = h('input', {name: 'code', class: 'champ-code', required: true, inputmode: 'numeric', autocomplete: 'one-time-code', maxlength: 12, placeholder: '000000', 'data-pas-traduire': ''}), b = h('button', {type: 'submit', class: 'bouton bouton-plein'}, 'Valider le code');
+  return h('form', {class: 'form saisie-code', onsubmit: async e => {
+    e.preventDefault(); const token = champ.value.replace(/\D/g, ''); if (!/^\d{6,10}$/.test(token)) return msg.replaceChildren(alerte('Recopiez tous les chiffres du code.', 'info'));
+    b.disabled = true; msg.replaceChildren();
+    const {error} = await sb.auth.verifyOtp({email, token, type: typeof type === 'function' ? type() : type}).catch(x => ({error: x}));
+    if (error) { b.disabled = false; champ.select(); return msg.replaceChildren(alerte(/fetch|network|load failed/i.test(error.message || '') ? 'Connexion impossible. Vérifiez internet puis réessayez.' : error.status === 429 ? 'Trop d’essais. Attendez un peu, puis recommencez.' : 'Ce code ne marche pas. Vérifiez les chiffres, ou demandez un nouvel email.')); }
+    if (fini) fini();
+  }}, h('label', {}, 'Code reçu par email', champ), msg, b);
+}
 // Mot de passe oublié, ou entrer avec un lien : on demande l'email ici, et la réponse s'affiche au même endroit
 function demanderLien(genre, form) {
-  const oubli = genre === 'oublie', deja = form.querySelector('input[name=email]').value.trim(), champ = h('input', {name: 'email', type: 'email', required: true, autocomplete: 'email', inputmode: 'email', value: deja}), msg = h('div', {'aria-live': 'polite'}), bt = h('button', {type: 'submit', class: 'bouton bouton-plein'}, 'Envoyer le lien');
+  const oubli = genre === 'oublie', deja = form.querySelector('input[name=email]').value.trim(), champ = h('input', {name: 'email', type: 'email', required: true, autocomplete: 'email', inputmode: 'email', value: deja}), msg = h('div', {'aria-live': 'polite'}), bt = h('button', {type: 'submit', class: 'bouton bouton-plein'}, 'Recevoir le code');
   const f = h('form', {class: 'form', onsubmit: async e => {
     e.preventDefault(); const email = champ.value.trim(); bt.disabled = true; bt.textContent = 'Envoi…'; msg.replaceChildren();
     const error = await compte(genre, {email}).then(() => null, x => x); if (!f.isConnected) return;
-    if (error) { bt.disabled = false; bt.textContent = 'Envoyer le lien'; return msg.replaceChildren(alerte(erreurLisible(error))); }
+    if (error) { bt.disabled = false; bt.textContent = 'Recevoir le code'; return msg.replaceChildren(alerte(erreurLisible(error))); }
     form.querySelector('input[name=email]').value = email; const site = BOITES_MAIL[(email.split('@')[1] || '').toLowerCase()];
-    f.replaceWith(h('div', {class: 'pile entree-email'}, h('span', {class: 'entree-email-ico'}, iconePro('courrier')), h('strong', {}, 'Ouvrez vos emails'), h('p', {}, 'Si un compte existe avec ', h('strong', {'data-pas-traduire': ''}, email), ', le lien vient de partir. Regardez aussi dans les spams.'), site ? h('a', {class: 'bouton bouton-plein', href: site[1], target: '_blank', rel: 'noopener'}, site[0]) : null,
+    f.replaceWith(h('div', {class: 'pile entree-email'}, h('span', {class: 'entree-email-ico'}, iconePro('courrier')), h('strong', {}, 'Ouvrez vos emails'), h('p', {}, 'Si un compte existe avec ', h('strong', {'data-pas-traduire': ''}, email), ', un code vient de partir. Regardez aussi dans les spams.'), saisieCode(email, oubli ? 'recovery' : 'magiclink', () => d.close()), site ? h('a', {class: 'bouton bouton-plein', href: site[1], target: '_blank', rel: 'noopener'}, site[0]) : null,
       h('p', {class: 'aide'}, 'Rien après 2 minutes ? Cet email n’a sans doute pas de compte.'), h('button', {type: 'button', class: 'bouton', onclick: () => { d.close(); history.replaceState(null, '', '#inscription'); afficherConnexion('inscription'); }}, 'Créer un compte')));
-  }}, h('p', {}, oubli ? 'Écrivez votre email. Vous recevez un lien pour choisir un nouveau mot de passe.' : 'Écrivez votre email. Vous recevez un lien : touchez-le et vous êtes dans votre compte.'), h('label', {}, 'Email', champ), msg, bt);
+  }}, h('p', {}, oubli ? 'Écrivez votre email. Vous recevez un code pour choisir un nouveau mot de passe.' : 'Écrivez votre email. Vous recevez un code pour entrer dans votre compte.'), h('label', {}, 'Email', champ), msg, bt);
   const d = feuille(oubli ? 'Mot de passe oublié' : 'Entrer sans mot de passe', f); if (!deja) champ.focus();
 }
 // Après l'inscription : une seule chose à faire, ouvrir ses emails
 function apresInscription(email) {
-  const m = h('div'), site = BOITES_MAIL[email.split('@')[1]?.toLowerCase()];
-  const encore = h('button', {type: 'button', class: 'bouton', onclick: async () => { encore.disabled = true; const e = await compte('renvoyer', {email, modele: modeleAttendu()}).then(() => null, x => x); m.replaceChildren(alerte(e ? erreurLisible(e) : 'Un nouvel email est parti.', e ? undefined : 'ok')); setTimeout(() => { encore.disabled = false; }, 30000); }}, 'Renvoyer l’email');
-  document.querySelector('.accueil-connexion').replaceChildren(h('section', {class: 'accueil-formulaire carte pile entree-email'}, h('span', {class: 'entree-email-ico'}, iconePro('courrier')), h('h1', {}, 'Ouvrez vos emails'), h('p', {}, 'Nous avons écrit à ', h('strong', {'data-pas-traduire': ''}, email), '. Touchez « Confirmer mon compte » : vous entrez directement.'), site ? h('a', {class: 'bouton bouton-indigo', href: site[1], target: '_blank', rel: 'noopener'}, site[0]) : null, m, encore, h('p', {class: 'aide'}, 'Rien reçu ? Regardez dans les indésirables (spam).'), h('button', {type: 'button', class: 'bascule', onclick: () => afficherConnexion('inscription')}, 'Mon email est faux, recommencer')));
+  let type = 'signup'; const m = h('div'), site = BOITES_MAIL[email.split('@')[1]?.toLowerCase()];
+  const encore = h('button', {type: 'button', class: 'bouton', onclick: async () => { encore.disabled = true; const e = await compte('renvoyer', {email, modele: modeleAttendu()}).then(() => null, x => x); m.replaceChildren(alerte(e ? erreurLisible(e) : 'Un nouvel email est parti.', e ? undefined : 'ok')); if (!e) type = 'magiclink'; setTimeout(() => { encore.disabled = false; }, 30000); }}, 'Renvoyer l’email');
+  document.querySelector('.accueil-connexion').replaceChildren(h('section', {class: 'accueil-formulaire carte pile entree-email'}, h('span', {class: 'entree-email-ico'}, iconePro('courrier')), h('h1', {}, 'Ouvrez vos emails'), h('p', {}, 'Nous avons écrit à ', h('strong', {'data-pas-traduire': ''}, email), '. Recopiez le code ici, ou touchez le bouton dans l’email.'), saisieCode(email, () => type), site ? h('a', {class: 'bouton bouton-indigo', href: site[1], target: '_blank', rel: 'noopener'}, site[0]) : null, m, encore, h('p', {class: 'aide'}, 'Rien reçu ? Regardez dans les indésirables (spam).'), h('button', {type: 'button', class: 'bascule', onclick: () => afficherConnexion('inscription')}, 'Mon email est faux, recommencer')));
   window.scrollTo(0, 0);
 }
 function afficherConnexion(mode = 'connexion', message, rolePrevu) {
@@ -1580,7 +1600,7 @@ async function vueCommandes(numero) {
   const zone = h('div', {class: 'pile'});
   coque('commandes', [h('div', {class: 'titre-vue'}, h('h1', {}, moi.role === 'livreur' ? '🛵 Mes courses' : moi.role === 'fondateur' ? '📦 Toutes les commandes' : VEND_EN_GROS() ? '🏭 Mes commandes en gros' : moi.role === 'vendeur' ? '📦 Mes ventes' : '📦 Mes achats'),
     moi.role === 'client' ? h('a', {class: 'bouton bouton-petit bouton-indigo', href: '#panier'}, '🛒 Panier') : null), moi.role === 'vendeur' ? blocVentesMakciss() : null, moi.role === 'fondateur' || moi.role === 'livreur' ? null : blocCreations(), zone, blocAchatsPartenaires()]);
-  const {data, error} = await sb.from('commandes').select('*, produit:produits(titre, unite, photos), client:contacts_profils!commandes_client_id_fkey(nom), vendeur:contacts_profils!commandes_vendeur_id_fkey(nom, entreprise), livreur:contacts_profils!commandes_livreur_id_fkey(nom), paiements(statut)').order('cree_le', {ascending: false});
+  const {data, error} = await sb.from('commandes').select('*, produit:produits(titre, unite, photos), client:contacts_profils!commandes_client_id_fkey(nom), vendeur:contacts_profils!commandes_vendeur_id_fkey(nom, entreprise), livreur:contacts_profils!commandes_livreur_id_fkey(nom), paiements(statut), remboursements(id, statut, montant, devise, moyen, reference, raison, declare_le)').order('cree_le', {ascending: false});
   if (error) return zone.replaceChildren(alerte(error.message));
   if (!data.length) return zone.replaceChildren(videEspace('commandes'));
   let livreurs = [];
@@ -1616,7 +1636,8 @@ function carteCommande(c, livreurs) {
     if (error) return msg.replaceChildren(alerte(error.message));
     vueCommandes();
   }
-  const actions = [], paie = paieCmd(c);
+  const actions = [], paie = paieCmd(c), remb = rembCmd(c), rendu = remb && remb.statut !== 'pas_recu';
+  if (remb && [c.client_id, c.vendeur_id].includes(moi.id)) actions.push(blocRemboursement(c, remb, msg));
   if (moi.id === c.client_id && ['nouvelle', 'acceptee'].includes(c.statut) && !paie) actions.push(h('button', {class: 'bouton bouton-petit bouton-danger', onclick: () => confirm('Annuler cette commande ?') && changer({statut: 'annulee'})}, 'Annuler'));
   const attendArgent = ['nouvelle', 'acceptee'].includes(c.statut) && paie !== 'confirme';
   if (moi.id === c.livreur_id && c.statut === 'acceptee') actions.push(h('button', {class: 'bouton bouton-petit bouton-indigo', onclick: () => changer({statut: 'en_livraison'})}, 'Colis récupéré'));
@@ -1633,7 +1654,7 @@ function carteCommande(c, livreurs) {
   // Rien ne part avant l'argent : la base le refuse aussi
   if (moi.id === c.vendeur_id && attendArgent) actions.push(...(paie === 'declare' ? [h('a', {class: 'bouton bouton-petit bouton-plein', href: '#portefeuille'}, iconePro('billet'), 'Vérifier le paiement')]
     : [h('p', {class: 'meta'}, 'N’envoyez rien : le client n’a pas encore payé.'), c.statut === 'nouvelle' ? h('button', {class: 'bouton bouton-petit bouton-danger', onclick: () => confirm('Refuser cette commande ? Le client sera prévenu de ne pas payer.') && changer({statut: 'refusee'})}, 'Refuser') : null].filter(Boolean)));
-  if (moi.id === c.vendeur_id && c.statut === 'acceptee' && paie === 'confirme' && !c.livreur_id) actions.push(h('button', {class: 'bouton bouton-petit bouton-plein', onclick: async () => {
+  if (moi.id === c.vendeur_id && c.statut === 'acceptee' && paie === 'confirme' && !c.livreur_id && !rendu) actions.push(h('button', {class: 'bouton bouton-petit bouton-plein', onclick: async () => {
     const suivi = prompt('Numéro de suivi du colis (facultatif)'); if (suivi === null) return;
     const {error} = await sb.from('commandes').update({statut: 'en_livraison'}).eq('id', c.id);
     if (error) return msg.replaceChildren(alerte(erreurLisible(error)));
@@ -1659,6 +1680,7 @@ function carteCommande(c, livreurs) {
       : h('p', {class: 'meta'}, 'Le vendeur n’a pas indiqué de moyen de paiement : demandez-lui dans « Discuter ».')));
     actions.unshift(zonePaie);
   }
+  if (moi.id === c.vendeur_id && paie === 'confirme' && !rendu && ['acceptee', 'en_livraison', 'livree'].includes(c.statut)) actions.push(h('button', {type: 'button', class: 'bouton bouton-petit', onclick: () => rembourserClient(c)}, iconePro('billet'), 'Rembourser le client'));
   const conteste = !paie && (c.paiements || []).some(p => p.statut === 'conteste');
   if (moi.id === c.client_id && (paie === 'confirme' || conteste) && !['refusee', 'annulee'].includes(c.statut)) actions.push(h('button', {type: 'button', class: 'bouton bouton-petit', onclick: () => problemeCommande(c, conteste)}, iconePro('alerte'), 'Un problème ?'));
   if (moi.id === c.client_id && c.statut === 'livree') {
@@ -2096,7 +2118,7 @@ function ecranSimple(titre, contenu) {
     h('main', {class: 'app-corps', id: 'principal'}, h('div', {class: 'contenu'}, h('div', {class: 'titre-vue'}, h('h1', {}, titre)), contenu))));
 }
 function champCode() { return h('input', {name: 'code', inputmode: 'numeric', autocomplete: 'one-time-code', pattern: '[0-9]{6}', maxlength: 6, required: true, class: 'champ-code', 'aria-label': 'Code à 6 chiffres'}); }
-async function afficherCodeConnexion() {
+async function afficherCodeConnexion(suite = demarrer) {
   const msg = h('div'), code = champCode();
   const form = h('form', {class: 'form carte', onsubmit: async ev => {
     ev.preventDefault(); msg.replaceChildren();
@@ -2106,7 +2128,7 @@ async function afficherCodeConnexion() {
       if (!facteur) throw new Error('Aucune double protection trouvée.');
       const {error} = await sb.auth.mfa.challengeAndVerify({factorId: facteur.id, code: code.value.trim()});
       if (error) throw error;
-      demarrer();
+      suite();
     } catch (e) { msg.replaceChildren(alerte(/invalid|Invalid/.test(e.message) ? 'Code incorrect. Regardez l’application et réessayez.' : erreurLisible(e))); code.value = ''; code.focus(); }
   }}, h('div', {class: 'grand-picto', style: 'margin:0 auto'}, icone('bouclier')),
     h('p', {style: 'text-align:center'}, 'Ouvrez votre application d’authentification et écrivez le code à 6 chiffres de MAKCISS CAPITAL.'),
@@ -2950,6 +2972,31 @@ function formAvis(c, apres) {
     h('input', {name: 'commentaire', maxlength: 500, placeholder: 'Un mot sur le produit et le vendeur (facultatif)'}), msg,
     h('button', {class: 'bouton bouton-petit bouton-indigo', type: 'submit'}, 'Envoyer mon avis'));
   return form;
+}
+// Le vendeur rend l'argent lui-même, puis le déclare. L'acheteur dit s'il l'a reçu : alors seulement la commande est annulée.
+function blocRemboursement(c, r, msg) {
+  const dire = async recu => { if (!confirm(recu ? 'Vous avez bien reçu cet argent sur votre compte ?' : 'Avez-vous regardé votre compte ? MAKCISS et le vendeur seront prévenus.')) return;
+    const {error} = await sb.rpc('repondre_remboursement', {p_id: r.id, p_recu: recu}); if (error) return msg.replaceChildren(alerte(erreurLisible(error))); toast(recu ? 'Merci. La commande est terminée.' : 'C’est envoyé. MAKCISS et le vendeur sont prévenus.'); vueCommandes(c.numero); };
+  const client = moi.id === c.client_id, attente = r.statut === 'attente';
+  return h('div', {class: 'paiement-client'}, h('strong', {}, r.statut === 'recu' ? 'Remboursement terminé' : attente ? (client ? 'Le vendeur dit vous avoir remboursé' : 'Remboursement déclaré') : 'Remboursement non reçu'),
+    h('p', {class: 'meta'}, argent(r.montant, r.devise), ' · ', h('span', {}, r.moyen), ' · ', h('span', {}, r.reference)), r.raison ? h('p', {style: 'white-space:pre-line'}, r.raison) : null,
+    client && attente ? h('p', {}, 'Regardez votre compte, puis répondez.') : attente ? h('p', {class: 'meta'}, 'Le client doit dire si l’argent est arrivé. N’envoyez plus le colis.') : r.statut === 'pas_recu' ? h('p', {class: 'meta'}, client ? 'MAKCISS et le vendeur sont prévenus.' : 'Vérifiez votre envoi, puis déclarez-le de nouveau.') : null,
+    client && attente ? h('div', {class: 'actions'}, h('button', {type: 'button', class: 'bouton bouton-petit bouton-plein', onclick: () => dire(true)}, 'Argent reçu'), h('button', {type: 'button', class: 'bouton bouton-petit', onclick: () => dire(false)}, 'Rien reçu')) : null);
+}
+function rembourserClient(c) {
+  const msg = h('div', {'aria-live': 'polite'});
+  const form = h('form', {class: 'form', onsubmit: async ev => {
+    ev.preventDefault(); const f = new FormData(form), b = form.querySelector('[type=submit]'); b.disabled = true;
+    const {error} = await sb.rpc('rembourser_commande', {p_commande: c.id, p_moyen: f.get('moyen'), p_reference: f.get('reference'), p_raison: f.get('raison') || ''});
+    if (error) { b.disabled = false; return msg.replaceChildren(alerte(erreurLisible(error))); }
+    d.close(); toast('Remboursement déclaré. Le client est prévenu.'); vueCommandes(c.numero);
+  }}, h('p', {}, h('span', {}, 'À rendre au client :'), ' ', h('strong', {}, argent(c.quantite * c.prix_unitaire, c.devise))),
+    h('p', {class: 'aide'}, 'Envoyez d’abord l’argent vous-même. MAKCISS ne le fait pas à votre place. Ensuite, remplissez ceci.'),
+    h('label', {}, 'Comment avez-vous remboursé ?', h('input', {name: 'moyen', required: true, maxlength: 60, placeholder: 'Virement, Bizum…'})),
+    h('label', {}, 'Référence du remboursement', h('input', {name: 'reference', required: true, minlength: 4, maxlength: 120, autocomplete: 'off'})),
+    h('label', {}, 'Un mot pour le client (facultatif)', h('textarea', {name: 'raison', rows: 2, maxlength: 300})), msg,
+    h('button', {class: 'bouton bouton-plein', type: 'submit'}, 'J’ai rendu l’argent'));
+  const d = feuille('Rembourser le client', form);
 }
 // L'acheteur a payé et quelque chose ne va pas : MAKCISS et le vendeur le savent en même temps
 const PROBLEMES_CMD = {pas_recu: 'Colis pas reçu', abime: 'Produit abîmé ou incomplet', different: 'Produit différent de l’annonce', paiement: 'J’ai payé, mais le vendeur dit non'};

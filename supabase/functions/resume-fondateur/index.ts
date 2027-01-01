@@ -1,6 +1,7 @@
 // Résumé du matin pour le fondateur, par email : ce qui attend sa décision, avec un bouton qui ouvre directement
 // le bon endroit de l'application. Rien n'est envoyé à quelqu'un d'autre.
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { habiller } from "./modele.ts";
 
 const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
 const CLE = Deno.env.get("RESEND_API_KEY") ?? "";
@@ -54,16 +55,11 @@ Deno.serve(async (req) => {
   const missions = Number(r.missions_actives) ? `Missions d’hier : ${r.missions_atteintes} sur ${r.missions_actives} atteintes` : "";
   const jour = new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", timeZone: "Europe/Madrid" });
 
-  const html = `<div style="font-family:Arial,sans-serif;background:#F4F5F9;padding:18px"><div style="max-width:560px;margin:auto;background:#fff;border:1px solid #E3E6EF;border-radius:18px;padding:22px">
-    <p style="margin:0;font-size:13px;color:#6B7194">${jour}</p>
-    <h1 style="margin:6px 0 16px;font-size:22px;color:${NAVY}">Bonjour Mak, voici ta journée</h1>
-    ${lignes.length ? `<h2 style="font-size:16px;color:${NAVY};margin:0 0 6px">À faire</h2><table width="100%" cellspacing="0" cellpadding="0">${lignes.map((l) => ligne(l[1], l[0], l[2], l[3])).join("")}</table>`
+  const html = habiller({ langue: "fr", image: "cloche", titre: "Bonjour Mak, voici ta journée", sur: jour, apercu: lignes.length ? "Des choses attendent ta décision." : "Rien n’attend ta décision.", corps: `${lignes.length ? `<h2 style="font-size:16px;color:${NAVY};margin:0 0 6px">À faire</h2><table width="100%" cellspacing="0" cellpadding="0">${lignes.map((l) => ligne(l[1], l[0], l[2], l[3])).join("")}</table>`
       : `<p style="font-size:16px;background:#F3F4F8;border:1px solid #E3E6EF;border-radius:12px;padding:14px;color:${NAVY}">Rien n’attend ta décision. Les agents travaillent.</p>`}
     <h2 style="font-size:16px;color:${NAVY};margin:20px 0 6px">Les dernières 24 heures</h2>
     <p style="font-size:15px;line-height:1.8;margin:0;color:#2B3160">${r.membres_24h} nouveau(x) membre(s)<br>${r.commandes_24h} commande(s)<br>${r.actus_24h} actualité(s) publiée(s) sur MAKCISS TV<br>
-    ${missions ? missions + "<br>" : ""}${ko.length ? "Agent(s) en panne : " + ko.join(", ") : "Tous les agents sont à l’heure"}</p>
-    <p style="text-align:center;margin:24px 0 6px"><a href="https://makcisscapital.com/app.html#prive" style="background:${NAVY};color:#fff;text-decoration:none;font-weight:bold;font-size:16px;padding:13px 26px;border-radius:30px;display:inline-block">Ouvrir mon espace privé</a></p>
-    <p style="font-size:12px;color:#8A90AE;text-align:center;margin-top:18px">MAKCISS CAPITAL · résumé envoyé chaque matin au fondateur seulement</p></div></div>`;
+    ${missions ? missions + "<br>" : ""}${ko.length ? "Agent(s) en panne : " + ko.join(", ") : "Tous les agents sont à l’heure"}</p>`, bouton: ["Ouvrir mon espace privé", "https://makcisscapital.com/app.html#prive"], pied: "Résumé envoyé chaque matin au fondateur seulement." });
   const texte = `Bonjour Mak, voici ta journée (${jour}).\n\n` + (lignes.length ? lignes.map((l) => `${l[0]} ${l[2]} : ${APP}${l[3]}`).join("\n") : "Rien n’attend ta décision.")
     + `\n\n24 h : ${r.membres_24h} membre(s), ${r.commandes_24h} commande(s), ${r.actus_24h} actualité(s).\n${missions ? missions + "\n" : ""}${ko.length ? "Agents en panne : " + ko.join(", ") : "Tous les agents sont à l’heure."}`;
   const total = lignes.reduce((a, l) => a + Number(l[0]), 0);

@@ -1,6 +1,7 @@
 // Porte de l'atelier clients. GitHub fabrique, cette porte seule lit et écrit : la signature GitHub (OIDC), le dépôt, la branche et le fichier sont vérifiés.
 // GET ?fichier=JETON : le client ouvre sa vidéo ou son affiche (lien privé, renouvelé à chaque visite). Aucune décision d'argent ici.
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { e as net, habiller } from "./modele.ts";
 import { createRemoteJWKSet, jwtVerify } from "npm:jose@5";
 // Garde : si la base refuse une demande, l'erreur est notée et l'Agent Surveillant prévient. Avant, elle pouvait rester cachée.
 const garde = (agent: string) => async (u: RequestInfo | URL, o?: RequestInit): Promise<Response> => {
@@ -42,7 +43,7 @@ async function prevenir(c: { id: number; jeton: string; email: string | null; la
   const cle = `video-${c.id}-${c.version}`, { data: place } = await sb.rpc("reserver_envoi", { p_cle: cle, p_genre: "video", p_email: c.email }); if (place !== "ok") return String(place);
   const [objet, texte, bouton] = LETTRE[c.langue] ?? LETTRE.fr, lien = `${SITE}/video-pro.html#${c.jeton}`;
   const r = await fetch("https://api.resend.com/emails", { method: "POST", headers: { Authorization: "Bearer " + RESEND, "Content-Type": "application/json", "Idempotency-Key": cle }, signal: AbortSignal.timeout(20000),
-    body: JSON.stringify({ from: DE, to: [c.email], subject: objet, text: `${texte}\n\n${lien}\n\nMAKCISS CAPITAL`, html: `<div style="font-family:Arial,sans-serif;font-size:16px;line-height:1.5;color:#1B2150;max-width:600px"><p>${texte}</p><p><a href="${lien}" style="display:inline-block;background:#1B2150;color:#fff;padding:12px 22px;border-radius:999px;text-decoration:none;font-weight:bold">${bouton}</a></p><p style="font-size:13px;color:#666">MAKCISS CAPITAL</p></div>` }) });
+    body: JSON.stringify({ from: DE, to: [c.email], subject: objet, text: `${texte}\n\n${lien}\n\nMAKCISS CAPITAL`, html: habiller({ langue: LETTRE[c.langue] ? c.langue : "fr", image: "cadeau", titre: objet, apercu: texte, corps: `<p style="margin:0">${net(texte)}</p>`, bouton: [bouton, lien], pied: "MAKCISS CAPITAL" }) }) });
   if (!r.ok) { await sb.rpc("envoi_rate", { p_cle: cle, p_erreur: String(r.status), p_compte: r.status < 500 }); return "refus " + r.status; }
   await sb.rpc("envoi_parti", { p_cle: cle, p_ids: [] }); return "envoyé";
 }
