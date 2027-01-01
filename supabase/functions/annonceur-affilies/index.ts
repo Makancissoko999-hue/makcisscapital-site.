@@ -5,7 +5,7 @@
 // Appelé par GitHub seulement (identité OIDC signée : dépôt, branche et fichier exacts).
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { createRemoteJWKSet, jwtVerify } from "npm:jose@5";
-import { fautePub, motsCles, partieLibre, textePropre } from "./controle.js";
+import { fautePub, motsCles, partieLibre, sansMotsCles, textePropre } from "./controle.js";
 
 const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
 const CLES = createRemoteJWKSet(new URL("https://token.actions.githubusercontent.com/.well-known/jwks"));
@@ -96,7 +96,7 @@ Deno.serve(async (req) => {
           (refus ? `Ton premier texte a été refusé : ${refus}. Corrige cela.\n\n` : "") + `Écris la publicité de ce produit partenaire :\n${fiche}\n\nRéponds en JSON : {"tiktok": "texte TikTok/Instagram avec emojis, accroche forte, 3 à 5 lignes", "facebook": "texte Facebook un peu plus complet", "whatsapp": "message WhatsApp court", "hashtags": "8 hashtags séparés par des espaces, ciblés (voyage si c'est une eSIM)"}`,
           1200);
         let json: O = {}; try { json = JSON.parse(brut.slice(brut.indexOf("{"), brut.lastIndexOf("}") + 1)); } catch { /* réponse illisible : deuxième essai, puis texte simple */ }
-        const t = String(json.tiktok ?? "").trim(); refus = fautePub(t, ficheDe(p)); if (!refus) bon = t;
+        const t = sansMotsCles(json.tiktok ?? ""); refus = fautePub(t, ficheDe(p)); if (!refus) bon = t;
         mots = motsCles(json.hashtags, ficheDe(p));
         }
         if (!bon) { bon = textePropre(ficheDe(p)); console.log("annonceur-affilies refus", p.id, refus); }
