@@ -57,7 +57,7 @@ const SYSTEME =
 Deno.serve(async (req) => {
   if (req.method !== "POST") return new Response("Méthode refusée", { status: 405 });
   if (!(await verifie(req.headers.get("x-github-identite")))) return new Response("Refusé", { status: 401 });
-  if (!CF && !CLE_TEXTE) return Response.json({ arret: "IA non branchée" });
+  if (!CF && !CLE_TEXTE) { console.log("annonceur-affilies diag", JSON.stringify({ cf: CF, cleTexte: Boolean(CLE_TEXTE) })); return Response.json({ arret: "IA non branchée" }); }
   try {
     const { data: ok } = await sb.rpc("agents_autorises");
     if (ok !== true) return Response.json({ arret: true });
@@ -73,6 +73,7 @@ Deno.serve(async (req) => {
     const { data: dejaIa } = await sb.from("prive_brouillons_pub").select("texte").is("produit_id", null).eq("source", "ia").eq("statut", "a_publier");
     const faits = new Set((dejaIa ?? []).map((b: O) => String(b.texte)));
     const aFaire = prods.filter((p: O) => p.lien && ![...faits].some((t) => t.includes(p.lien))).slice(0, PAR_TOUR);
+    console.log("annonceur-affilies diag", JSON.stringify({ cf: CF, cleTexte: Boolean(CLE_TEXTE), prods: prods.length, dejaIa: faits.size, aFaire: aFaire.length }));
     if (!aFaire.length) return Response.json({ rien: "tout est déjà rédigé par l'IA" });
 
     // La mémoire de l'École : les leçons prouvées du métier guident l'écriture. Une panne ici ne bloque pas le travail
@@ -102,7 +103,8 @@ Deno.serve(async (req) => {
         ecrits++;
       } catch (e) { pannes.push((p.titre ?? "?") + " : " + String((e as Error).message).slice(0, 100)); }
     }
-    if (pannes.length) await sb.rpc("alerter", { p_agent: "annonceur-affilies", p_gravite: "attention", p_titre: "Annonceur affiliés : " + pannes.length + " texte(s) en échec", p_detail: pannes.join(" · ").slice(0, 900), p_type: "annonces", p_id: null, p_empreinte: "annonceur-affilies-" + new Date().toISOString().slice(0, 10) }).catch(() => {});
+    // sb.rpc() n'a pas de .catch : une alerte ratée est ignorée avec then(ok, erreur)
+    if (pannes.length) await sb.rpc("alerter", { p_agent: "annonceur-affilies", p_gravite: "attention", p_titre: "Annonceur affiliés : " + pannes.length + " texte(s) en échec", p_detail: pannes.join(" · ").slice(0, 900), p_type: "annonces", p_id: null, p_empreinte: "annonceur-affilies-" + new Date().toISOString().slice(0, 10) }).then(() => {}, () => {});
     return Response.json({ ecrits, restants: prods.length - faits.size - ecrits, pannes: pannes.length });
   } catch (e) { console.error("annonceur-affilies", (e as Error).message.slice(0, 150)); return new Response("Erreur", { status: 500 }); }
 });
