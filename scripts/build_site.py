@@ -240,7 +240,7 @@ def page(fichier, titre, description, corps):
       </div>
     </div>
     <div class="pied-bas">
-      <span>© 2026 MAKCISS CAPITAL</span>
+      <span>© {__import__("datetime").date.today().year} MAKCISS CAPITAL</span>
       <nav aria-label="Informations"><a href="mentions-legales.html">Mentions légales</a><a href="conditions.html">Règles</a><a href="confidentialite.html">Confidentialité</a></nav>
       <span>Ce site n’utilise aucun cookie de suivi.</span>
     </div>

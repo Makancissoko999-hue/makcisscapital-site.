@@ -2,6 +2,44 @@
 // La langue du téléphone est détectée ; le choix du visiteur est gardé. Les textes non traduits restent en français.
 (function () {
   var T = [
+    ['Vendre — MAKCISS CAPITAL', 'Vender — MAKCISS CAPITAL', 'Sell — MAKCISS CAPITAL'],
+    ['Livrer — MAKCISS CAPITAL', 'Repartir — MAKCISS CAPITAL', 'Deliver — MAKCISS CAPITAL'],
+    ['Comment faire — MAKCISS CAPITAL', 'Cómo funciona — MAKCISS CAPITAL', 'How it works — MAKCISS CAPITAL'],
+    ['Catalogue — MAKCISS CAPITAL', 'Catálogo — MAKCISS CAPITAL', 'Catalogue — MAKCISS CAPITAL'],
+    ['Acheter — MAKCISS CAPITAL', 'Comprar — MAKCISS CAPITAL', 'Buy — MAKCISS CAPITAL'],
+    ['Je cherche un produit — MAKCISS CAPITAL', 'Busco un producto — MAKCISS CAPITAL', 'I am looking for a product — MAKCISS CAPITAL'],
+    ['Contact — MAKCISS CAPITAL', 'Contacto — MAKCISS CAPITAL', 'Contact — MAKCISS CAPITAL'],
+    ['Format JSON', 'Formato JSON', 'JSON format'],
+    ['MAKCISS CAPITAL : un tronc commun, plusieurs branches. Notre vision, nos règles et nos projets.', 'MAKCISS CAPITAL: un tronco común, varias ramas. Nuestra visión, nuestras reglas y nuestros proyectos.', 'MAKCISS CAPITAL: one shared trunk, several branches. Our vision, our rules and our projects.'],
+    ['Un site avec vos prix et vos réservations, que vous changez depuis votre téléphone. Essai gratuit de 7 jours, sans carte bancaire.', 'Una web con tus precios y tus reservas, que cambias desde tu teléfono. Prueba gratis de 7 días, sin tarjeta bancaria.', 'A website with your prices and bookings that you change from your phone. Free 7-day trial, no bank card.'],
+    ['Vidéos, affiches et sites pour votre commerce — MAKCISS CAPITAL', 'Vídeos, carteles y webs para tu comercio — MAKCISS CAPITAL', 'Videos, posters and websites for your business — MAKCISS CAPITAL'],
+    ['Des vidéos, des affiches et des sites, avec un prix clair avant de commander. Vous envoyez vos photos, nous créons. En français, espagnol et anglais.', 'Vídeos, carteles y webs, con un precio claro antes de pedir. Tú envías tus fotos y nosotros creamos. En español, inglés y francés.', 'Videos, posters and websites, with a clear price before you order. You send your photos, we create. In English, Spanish and French.'],
+    ['Le tableau de bord du classeur', 'El panel del libro de Excel', 'The workbook dashboard'],
+    ['La feuille Décisions du classeur', 'La hoja Decisiones del libro', 'The workbook’s Decisions sheet'],
+    ['La feuille Hausse de prix du classeur', 'La hoja Subida de precios del libro', 'The workbook’s Price rise sheet'],
+    ['Cuisine rentable, le classeur des restaurants — MAKCISS CAPITAL', 'Cocina rentable, el Excel de los restaurantes — MAKCISS CAPITAL', 'Profitable Kitchen, the Excel workbook for restaurants — MAKCISS CAPITAL'],
+    ['Le vrai coût de chaque plat, le prix minimum, les allergènes et l’effet d’une hausse de prix. Un classeur Excel en français, espagnol et anglais.', 'El coste real de cada plato, el precio mínimo, los alérgenos y el efecto de una subida de precios. Un libro de Excel en español, inglés y francés.', 'The real cost of each dish, the minimum price, allergens and the effect of a price rise. An Excel workbook in English, Spanish and French.'],
+    ['Le stock de chaque produit, quoi racheter et en quelle quantité, et les produits qui dorment. Un classeur Excel en français, espagnol et anglais.', 'El stock de cada producto, qué volver a comprar y en qué cantidad, y los productos parados. Un libro de Excel en español, inglés y francés.', 'The stock of each product, what to reorder and how much, and the products that do not sell. An Excel workbook in English, Spanish and French.'],
+    ['Devenez vendeur partenaire : vous gardez votre stock, nous vous amenons des acheteurs du monde entier, contre une commission sur les ventes réelles.', 'Hazte vendedor asociado: tú guardas tu stock y nosotros buscamos compradores en varios países, a cambio de una comisión sobre las ventas reales.', 'Become a partner seller: you keep your stock, we look for buyers in several countries, for a commission on real sales.'],
+    ['Votre commerce dans votre téléphone — MAKCISS CAPITAL', 'Tu comercio en tu teléfono — MAKCISS CAPITAL', 'Your business in your phone — MAKCISS CAPITAL'],
+    ['Carnet de ventes, reçus, dettes des clients, convertisseur, bénéfice et appels dans une seule application. Gratuit pour commencer.', 'Libreta de ventas, recibos, deudas de clientes, conversor, beneficio y llamadas en una sola aplicación. Gratis para empezar.', 'Sales log, receipts, customer debts, currency converter, profit and calls in one app. Free to start.'],
+    ['Rendez-vous en ligne pour votre commerce — MAKCISS CAPITAL', 'Citas en línea para tu comercio — MAKCISS CAPITAL', 'Online booking for your business — MAKCISS CAPITAL'],
+    ['Vos clients réservent seuls, jour et nuit. Page de réservation en français, espagnol et anglais. 30 jours gratuits, puis 9 € par mois, sans commission.', 'Tus clientes reservan solos, de día y de noche. Página de reservas en español, inglés y francés. 30 días gratis y después 9 € al mes, sin comisión.', 'Your customers book by themselves, day and night. Booking page in English, Spanish and French. 30 days free, then €9 a month, no commission.'],
+    ['Radar des achats publics — MAKCISS CAPITAL', 'Radar de compras públicas — MAKCISS CAPITAL', 'Public purchases radar — MAKCISS CAPITAL'],
+    ['Des administrations cherchent un fournisseur maintenant. Choisissez votre secteur et votre pays : nos radars vous préviennent par email, gratuitement.', 'Hay administraciones que buscan un proveedor ahora mismo. Elige tu sector y tu país: nuestros radares te avisan por email, gratis.', 'Public bodies are looking for a supplier right now. Choose your sector and country: our radars alert you by email, for free.'],
+    ['Vendre du matériel : trouver un acheteur — MAKCISS CAPITAL', 'Vender maquinaria y equipos: encontrar comprador — MAKCISS CAPITAL', 'Sell equipment: find a buyer — MAKCISS CAPITAL'],
+    ['Écrivez ce que vous vendez et voyez combien d’achats ouverts le cherchent. Machines, véhicules, mobilier, matériaux : MAKCISS cherche l’acheteur pour vous.', 'Escribe lo que vendes y mira cuántas compras abiertas lo buscan. Máquinas, vehículos, mobiliario, materiales: MAKCISS busca al comprador por ti.', 'Type what you sell and see how many open purchases are looking for it. Machines, vehicles, furniture, materials: MAKCISS looks for the buyer for you.'],
+    ['Devenez livreur partenaire : recevez des livraisons près de chez vous et confirmez chaque remise par une photo.', 'Hazte repartidor asociado: recibe entregas cerca de ti y confirma cada una con una foto.', 'Become a partner driver: get deliveries near you and confirm each one with a photo.'],
+    ['Exemples en images et à écouter : acheter, vendre et livrer sur MAKCISS CAPITAL, étape par étape.', 'Ejemplos con imágenes y audio: comprar, vender y repartir en MAKCISS CAPITAL, paso a paso.', 'Examples with pictures and audio: buying, selling and delivering on MAKCISS CAPITAL, step by step.'],
+    ['Les produits de nos partenaires : maison, sport, outils, vêtements. Vous achetez chez le vendeur, qui livre.', 'Los productos de nuestros socios: hogar, deporte, herramientas, ropa. Compras al vendedor, que te lo envía.', 'Products from our partners: home, sport, tools, clothing. You buy from the seller, who delivers.'],
+    ['Trouvez le fournisseur qu’il vous faut, partout dans le monde. Déposez votre besoin, nous cherchons et vérifions pour vous.', 'Encuentra el proveedor que necesitas, en cualquier parte del mundo. Deja tu necesidad: buscamos y comprobamos por ti.', 'Find the supplier you need, anywhere in the world. Post your need: we search and check for you.'],
+    ['Dites ce que vous cherchez : nos agents cherchent un vendeur ou un fournisseur et nous vous répondons. Gratuit, sans compte.', 'Di lo que buscas: nuestros agentes buscan un vendedor o un proveedor y te respondemos. Gratis, sin cuenta.', 'Say what you are looking for: our agents look for a seller or a supplier and we reply to you. Free, no account.'],
+    ['Collaborer avec MAKCISS CAPITAL', 'Colaborar con MAKCISS CAPITAL', 'Work with MAKCISS CAPITAL'],
+    ['Plateformes, usines, transporteurs, marques, services de paiement : travaillons ensemble. Flux catalogue ouvert, vendeurs vérifiés.', 'Plataformas, fábricas, transportistas, marcas, servicios de pago: trabajemos juntos. Catálogo abierto, vendedores verificados.', 'Platforms, factories, carriers, brands, payment services: let’s work together. Open catalogue feed, verified sellers.'],
+    ['Outils gratuits pour vendre : convertisseur, bénéfice, reçu — MAKCISS CAPITAL', 'Herramientas gratis para vender: conversor, beneficio, recibo — MAKCISS CAPITAL', 'Free selling tools: converter, profit, receipt — MAKCISS CAPITAL'],
+    ['Convertir euros et francs CFA, calculer son bénéfice, faire un reçu à envoyer au client, trouver qui achète. Outils gratuits pour commerçants.', 'Convertir euros y francos CFA, calcular tu beneficio, hacer un recibo para el cliente, encontrar quién compra. Herramientas gratis para comerciantes.', 'Convert euros and CFA francs, work out your profit, make a receipt for your customer, find who is buying. Free tools for shopkeepers.'],
+    ['Contacter MAKCISS CAPITAL : déposer une demande, écrire par email.', 'Contactar con MAKCISS CAPITAL: dejar una solicitud, escribir por email.', 'Contact MAKCISS CAPITAL: send a request, write by email.'],
+    ['À propos — MAKCISS CAPITAL', 'Quiénes somos — MAKCISS CAPITAL', 'About us — MAKCISS CAPITAL'],
     ['Lu sur internet', 'Leído en internet', 'Read online'],
     ['Nos leçons', 'Nuestras lecciones', 'Our lessons'],
     ['Votre connexion a expiré', 'Tu sesión ha caducado', 'Your session has expired'],
@@ -4110,6 +4148,8 @@
   var CHOIX = {fr: 'Français', es: 'Español', en: 'English'};
   function langue() {
     var fixe = document.documentElement.getAttribute('data-langue'); if (CHOIX[fixe]) return fixe; // page écrite dans une seule langue
+    // Un moteur de recherche se présente en anglais : il lit la page dans la langue où elle est écrite. Les pages ES et EN existent à part.
+    if (/bot\b|crawl|spider|slurp|facebookexternalhit/i.test(navigator.userAgent)) return 'fr';
     try { var u = new URLSearchParams(location.search).get('l'); if (u && CHOIX[u]) return u; } catch (e) {} // lien d’une publicité : la page s’ouvre dans la langue de l’annonce
     try { var l = localStorage.getItem('mk-langue'); if (CHOIX[l]) return l; } catch (e) {}
     var n = (navigator.language || 'fr').slice(0, 2);
@@ -4134,7 +4174,7 @@
   };
   window.MK_TEL_BON = function (n) { return /^\+[1-9]\d{7,14}$/.test(n); };
   window.MK_CLAIR = function (m) { if (typeof m !== 'string' || m.length > 600 || /[éèàçêù’]/.test(m)) return m; for (var i = 0; i < CLAIR.length; i++) if (CLAIR[i][0].test(m)) { if (window.console) console.warn('MAKCISS :', m); return CLAIR[i][1]; } return m; };
-  window.MakLangue = {langue: L, t: function (x) { return L === 'fr' ? null : tr(x); }, choisir: function (l) { try { localStorage.setItem('mk-langue', l); } catch (e) {} var u = new URL(location.href); if (u.searchParams.has('l')) { u.searchParams.delete('l'); history.replaceState(null, '', u.href); } if (/^\/p\/[0-9a-f-]{36}-es\.html$/.test(location.pathname) && l !== 'es') { location.href = location.pathname.replace('-es.html', '.html'); return; } location.reload(); }};
+  window.MakLangue = {langue: L, t: function (x) { return L === 'fr' ? null : tr(x); }, choisir: function (l) { try { localStorage.setItem('mk-langue', l); } catch (e) {} var u = new URL(location.href); if (u.searchParams.has('l')) { u.searchParams.delete('l'); history.replaceState(null, '', u.href); } var j = document.querySelector('link[rel="alternate"][hreflang="' + l + '"]'), c = j && new URL(j.href).pathname; if (c && c.replace(/index\.html$/, '') !== location.pathname.replace(/index\.html$/, '')) { location.href = c + u.search + location.hash; return; } if (/^\/p\/[0-9a-f-]{36}-es\.html$/.test(location.pathname) && l !== 'es') { location.href = location.pathname.replace('-es.html', '.html'); return; } location.reload(); }};
   if (L !== 'fr' && window.MAK_RAYONS) window.MAK_RAYONS.mots.forEach(function (x) { D[x[0]] = x[col]; });
   if (L !== 'fr') T.forEach(function (x) { D[x[0]] = x[col]; });
 

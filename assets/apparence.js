@@ -8,6 +8,8 @@
   function contraste(c) { var l = rvb(c).map(function (v) { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }); return 1.05 / (.2126 * l[0] + .7152 * l[1] + .0722 * l[2] + .05); }
   // Les textes et les photos changés à la main. On retrouve chaque texte par ses mots d'origine : la page elle-même ne change jamais, tout peut revenir en arrière.
   var PAGE = (location.pathname.split('/').pop() || 'index.html'), TEXTES = null, IMAGES = []; if (PAGE.indexOf('.') < 0) PAGE += '.html';
+  // Les pages espagnoles et anglaises suivent les changements faits sur la page française
+  var LG = R.getAttribute('data-langue'), SUITE = /^(es|en)$/.test(LG || '') && PAGE.match(/^(?:(es|en)|([a-z-]+)-(es|en))\.html$/); if (SUITE) PAGE = (SUITE[2] || 'index') + '.html';
   var PHOTO = /^https:\/\/enwpmycfpbuavyvihiov\.supabase\.co\/storage\/v1\/object\/public\/produits\/[\w\/.-]+$/;
   function net(t) { return t.replace(/\s+/g, ' ').trim(); }
   function relever() {
@@ -17,6 +19,7 @@
   }
   function poserPage(p) {
     var T = (p && p.textes) || {}, I = (p && p.images) || {};
+    if (SUITE && window.MakLangue) { var V = {}; Object.keys(T).forEach(function (k) { V[net(window.MakLangue.t(k) || k)] = typeof T[k] === 'string' ? window.MakLangue.t(T[k]) || T[k] : T[k]; }); T = V; }
     relever().forEach(function (x) { var neuf = Object.prototype.hasOwnProperty.call(T, x.t) && typeof T[x.t] === 'string' ? T[x.t] : null;
       if (neuf) { if (x.mis !== neuf) { x.mis = neuf; x.n.nodeValue = x.brut.replace(/^(\s*)[\s\S]*?(\s*)$/, function (m, d, f) { return d + neuf + f; }); } } else if (x.mis) { x.mis = null; x.n.nodeValue = x.brut; } });
     IMAGES.forEach(function (x) { var neuf = Object.prototype.hasOwnProperty.call(I, x.src) && PHOTO.test(I[x.src]) ? I[x.src] : null;

@@ -22,6 +22,10 @@
     {
       "source": "/sitemap-boutiques.xml",
       "destination": "/api/boutique?plan=1"
+    },
+    {
+      "source": "/:page([a-z][a-z-]+)",
+      "destination": "/:page.html"
     }
   ],
   "functions": {
