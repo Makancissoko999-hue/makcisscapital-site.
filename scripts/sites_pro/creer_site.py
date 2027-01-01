@@ -142,12 +142,13 @@ def presenter(so, cle, nom, metier):
     x = instantiateVariableFont(TTFont(ICI / "polices" / "schibsted-grotesk-latin-wght-normal.woff2"), {"wght": 800}); x.flavor = None; x.save(so / "t.ttf")
     c = Image.new("RGB", (1080, 1350), (14, 22, 56)); d = ImageDraw.Draw(c); d.text((70, 70), "Un site pour votre", font=pol(74), fill="white"); d.text((70, 150), "commerce", font=pol(74), fill="white")
     c.paste(V["pc"].resize((1010, 631), Image.LANCZOS), (70, 275)); tel = V["tel"].resize((300, 649), Image.LANCZOS); k = Image.new("L", tel.size, 0); ImageDraw.Draw(k).rounded_rectangle((0, 0, 299, 648), 32, fill=255); d.rounded_rectangle((690, 630, 1010, 1299), 42, fill=(6, 10, 26)); c.paste(tel, (700, 640), k)
-    d.text((70, 1010), nom, font=pol(58), fill="white"); d.text((70, 1086), "Exemple :", font=pol(32), fill=(201, 207, 234)); d.text((70, 1126), metier, font=pol(32), fill=(201, 207, 234)); d.text((70, 1244), "makcisscapital.com", font=pol(38), fill=(224, 161, 0)); c.save(so / "creation.jpg", quality=90)
+    d.text((70, 1010), nom, font=pol(58), fill="white"); d.text((70, 1086), "Exemple :", font=pol(32), fill=(201, 207, 234)); d.text((70, 1126), metier, font=pol(32), fill=(201, 207, 234)); logo = Image.open(Path(__file__).resolve().parents[2] / "assets/icone-192.png").convert("RGBA").resize((88, 88), Image.LANCZOS); rond = Image.new("L", (88, 88), 0); ImageDraw.Draw(rond).rounded_rectangle((0, 0, 87, 87), 20, fill=255); c.paste(logo.convert("RGB"), (70, 1206), rond)
+    d.text((178, 1206), "MAKCISS CAPITAL", font=pol(36), fill="white"); d.text((178, 1250), "makcisscapital.com", font=pol(34), fill=(224, 161, 0)); c.save(so / "creation.jpg", quality=90)
     V["pc"].resize((1200, 750), Image.LANCZOS).save(so / "apercu.jpg", quality=82); (so / "t.ttf").unlink()
 
 
 def fiche(cle, titre, metier, note):
-    return {"titre": titre, "genre": "site", "commerce": metier, "prix_conseille": "149 €", "fichier": "creation.jpg", "note": note,
+    return {"titre": titre, "genre": "site", "commerce": metier, "prix_conseille": "149 €", "fichier": "creation.jpg", "note": "Logo MAKCISS. " + note,
             "legende": f"Un site clair, des prix lisibles, un bouton pour écrire : voilà un exemple pour ce métier : {metier}. (Commerce imaginaire.)\n\nVous avez un commerce ? Votre site, prêt en quelques minutes. Essai de 7 jours gratuit, sans carte bancaire.\nPour en parler : makcisscapital.com/contact.html\n\n#siteweb #commerce #{re.sub(r'[^a-zàâçéèêëîïôûùüÿœ]', '', metier.split(' ')[0].lower())}",
             "legende_es": "Una web clara, precios a la vista y un botón para escribir. (Negocio imaginario.)\n\n¿Tienes un negocio? Tu web, lista en unos minutos. Prueba gratis de 7 días, sin tarjeta.\nmakcisscapital.com/contact.html", "legende_en": "A clear website, visible prices and one button to write. (Imaginary business.)\n\nmakcisscapital.com/contact.html"}
 
