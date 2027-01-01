@@ -173,6 +173,35 @@ function videIcones(ico, titre, etapes, action) {
       lien ? h('a', {href: lien}, h('span', {class: 'etape-ico', 'aria-hidden': 'true'}, i), h('span', {}, (k + 1) + '. ' + t), h('span', {class: 'etape-fleche', 'aria-hidden': 'true'}, '›'))
         : [h('span', {class: 'etape-ico', 'aria-hidden': 'true'}, i), h('span', {}, (k + 1) + '. ' + t)]))), action || null);
 }
+// Un dossier : fermé, une ligne claire (quoi, pour qui, où ça en est). Ouvert, tout est dedans. Le contenu se fabrique au premier toucher : la page reste légère.
+const DOSSIERS_OUVERTS = new Set();
+function dossier(ico, titre, resume, etat, corps, cle) {
+  const z = h('div', {class: 'dossier-corps'}); let plein = false;
+  const remplir = () => { if (!plein) { plein = true; z.replaceChildren(...[].concat(typeof corps === 'function' ? corps() : corps).flat().filter(Boolean)); } };
+  const d = h('details', {class: 'dossier', ontoggle: e => { if (e.target !== d) return; if (d.open) remplir(); if (cle) DOSSIERS_OUVERTS[d.open ? 'add' : 'delete'](cle); }},
+    h('summary', {}, h('span', {class: 'sect-ico'}, iconePro(ico)), h('span', {class: 'ligne-prive-texte'}, h('strong', {}, titre), resume ? h('span', {class: 'meta'}, resume) : null), etat || null, h('span', {class: 'chevron', 'aria-hidden': 'true'}, '›')), z);
+  if (cle && DOSSIERS_OUVERTS.has(cle)) { remplir(); d.open = true; }
+  return d;
+}
+// La règle du rangement, pour tout l'espace privé : plusieurs longues cartes à la suite se ferment. On voit leur titre, on touche, elles s'ouvrent. Rien n'est retiré.
+const CARTES_LONGUES = '.carte,.carte-offre,.ge-agent,.at-carte', RANGEES = new WeakSet();
+function fermerLonguesCartes(m) {
+  const parents = new Set(); m.querySelectorAll(CARTES_LONGUES).forEach(c => parents.add(c.parentElement));
+  for (const p of parents) {
+    const l = [...p.children].filter(c => c.matches(CARTES_LONGUES) && !c.matches('.vide,.vide-icones,.ligne,details,a,button,[data-ouvert]') && !c.closest('dialog,[role=dialog]')), H = new Map(l.map(c => [c, RANGEES.has(c) ? 1e3 : c.offsetHeight]));
+    const long = l.filter(c => H.get(c) > 340), liste = l.length >= 6 ? l.filter(c => H.get(c) > 170) : [], aFermer = liste.length >= 6 ? liste : long.length >= 2 ? long : [];
+    for (const c of aFermer) {
+      if (RANGEES.has(c) || c.contains(document.activeElement)) continue;
+      const t = [...c.querySelectorAll('h2,h3,h4,strong')].find(x => x.textContent.trim().length > 2); if (!t) continue;
+      const nom = t.textContent.trim(), dit = [...c.querySelectorAll('.meta,p,small')].map(x => t.contains(x) || x.contains(t) ? '' : x.textContent.trim()).find(x => x.length > 2), pil = c.querySelector('.etat,.tc-etat,.badge-statut'), cle = location.hash + '|' + nom;
+      const ouvrir = oui => { c.classList.toggle('pliee', !oui); b.setAttribute('aria-expanded', String(oui)); DOSSIERS_OUVERTS[oui ? 'add' : 'delete'](cle); };
+      const b = h('button', {type: 'button', class: 'pliee-tete', onclick: () => ouvrir(c.classList.contains('pliee'))}, h('span', {class: 'ligne-prive-texte'}, h('strong', {}, nom), dit ? h('span', {class: 'meta'}, dit.length > 90 ? dit.slice(0, 88) + '…' : dit) : null), pil && !t.contains(pil) ? pil : null, h('span', {class: 'chevron', 'aria-hidden': 'true'}, '›'));
+      t.classList.add('pliee-titre'); RANGEES.add(c); c.classList.add('pliable'); c.prepend(b); ouvrir(DOSSIERS_OUVERTS.has(cle));
+    }
+  }
+}
+{ let prevu = 0; const A_RANGER = /^#(prive|clients|profil|agents|argent|produits|securite)/;
+  new MutationObserver(() => { if (prevu || !moi || moi.role !== 'fondateur' || !A_RANGER.test(location.hash)) return; prevu = requestAnimationFrame(() => { prevu = 0; try { fermerLonguesCartes(racine); } catch (e) { /* le rangement ne bloque jamais une page */ } }); }).observe(racine, {childList: true, subtree: true}); }
 // Une longue liste s’affiche par paquets : la page s’ouvre vite, et le bouton montre la suite
 function parPaquets(liste, carte, pas = 15) {
   const boite = h('div', {class: 'pile'}), plus = h('button', {type: 'button', class: 'bouton', onclick: () => suite()}); let vus = 0;
@@ -373,7 +402,7 @@ function retourAchat() {
   if (!moi || moi.statut !== 'actif') return false;
   try {
     const r = JSON.parse(localStorage.getItem('mk-retour') || 'null'); if (!r) return false; localStorage.removeItem('mk-retour');
-    if (Date.now() - r.le > 864e5 || !/^\/(p\/[0-9a-f-]{36}(-es)?\.html|produit\.html|reservation\.html|services\.html|mon-site\.html|ma-boutique\.html|cuisine-rentable\.html|video-pro\.html|app\.html(?=#(offre\/[0-9a-f-]{36}|panier|catalogue|tv)$))([?#][\w=&?#.%\/+-]*)?$/.test(r.ou)) return false;
+    if (Date.now() - r.le > 864e5 || !/^\/(p\/[0-9a-f-]{36}(-es)?\.html|produit\.html|reservation\.html|services\.html|mon-site\.html|ma-boutique\.html|cuisine-rentable\.html|stock-clair\.html|video-pro\.html|app\.html(?=#(offre\/[0-9a-f-]{36}|panier|catalogue|tv)$))([?#][\w=&?#.%\/+-]*)?$/.test(r.ou)) return false;
     if (r.ou.startsWith('/app.html')) { history.replaceState(null, '', r.ou.slice(9)); return false; }
     location.replace(r.ou); return true;
   } catch (e) { return false; }
@@ -4027,7 +4056,7 @@ function blocAffairesFondateur() {
     z.append(h('strong', {}, 'Après l’appel'), note, h('div', {class: 'boutons'}, ...[['oui', 'pouce', 'Intéressé'], ['rappeler', 'sablier', 'À rappeler'], ['non', 'croix', 'Non'], ['mauvais', 'alerte', 'Mauvais numéro']].map(([r, i, t]) => h('button', {type: 'button', class: 'bouton bouton-petit', onclick: () => dire(r)}, iconePro(i), t))));
     return z;
   }
-  function carteAffaire(a) {
+  function dedansAffaire(a) {
     const msg = h('div');
     const qui = a.genre === 'demande' ? 'Acheteur : ' + (a.acheteur || '—') + ' · Vendeur : ' + (a.vendeur || '—')
       : 'Acheteur public : ' + (a.acheteur_public || '—') + ' · ' + (a.vendeur ? 'Vendeur MAKCISS : ' + a.vendeur : 'Fournisseur à inviter : ' + a.fournisseur_nom);
@@ -4075,23 +4104,27 @@ function blocAffairesFondateur() {
             const {error} = await sb.rpc('refuser_affaire', {p_affaire: a.id}); if (error) return msg.replaceChildren(alerte(error.message)); charger();
           }}, 'Refuser l’affaire')));
     });
-    return h('article', {class: 'carte affaire'},
-      h('div', {class: 'ligne'}, h('strong', {}, a.titre), h('span', {class: 'etat etat-' + (a.envoi_non_prouve || a.etape.startsWith('brouillon') ? 'attente' : ['conclue', 'gagnee'].includes(a.etape) ? 'ok' : '')}, a.envoi_non_prouve ? 'Envoi non prouvé' : ETAPES[a.etape] || a.etape)),
-      h('p', {class: 'meta'}, qui), a.lien ? h('a', {class: 'meta', href: a.lien, target: '_blank', rel: 'noopener'}, 'Voir l’avis officiel') : null,
-      a.analyse_ia ? h('div', {class: 'analyse-ia analyse-' + a.analyse_ia.decision},
-        h('strong', {}, {envoyer: '✅ Analyse IA : sûre et bénéfique', a_verifier: '⚠️ Analyse IA : à vérifier par vous', bloquee: '⛔ Analyse IA : bloquée'}[a.analyse_ia.decision] + ' · bénéfice ' + a.analyse_ia.benefice + ' · risque ' + a.analyse_ia.risque),
-        h('ul', {}, (a.analyse_ia.pour || []).map(t => h('li', {class: 'pour'}, '+ ' + t)), (a.analyse_ia.contre || []).map(t => h('li', {class: 'contre'}, '− ' + t)))) : null,
-      a.email_envoye ? h('p', {class: 'meta'}, '📨 Envoyée automatiquement à ' + a.email_envoye + ' le ' + new Date(a.envoye_auto_le).toLocaleString(LOC, {dateStyle: 'short', timeStyle: 'short'})) : null,
+    const appel = blocAppel(a), accord = blocAccord(a), fiche = blocFiche(a), c = a.contact || {}, k = a.accord, ia = a.analyse_ia, brouillons = (a.messages || []).some(m => m.statut === 'brouillon'), ou = (t, i, r, x) => x ? dossier(i, t, r, null, x, a.id + t) : null;
+    return [
+      h('p', {class: 'dossier-titre'}, a.titre), h('p', {class: 'meta'}, qui), a.lien ? h('a', {class: 'lien-fort', href: a.lien, target: '_blank', rel: 'noopener'}, 'Voir l’avis officiel') : null,
+      a.email_envoye ? h('p', {class: 'meta'}, 'Envoyée automatiquement à ' + a.email_envoye + ' le ' + new Date(a.envoye_auto_le).toLocaleString(LOC, {dateStyle: 'short', timeStyle: 'short'})) : null,
       a.envoi_non_prouve ? h('p', {class: 'meta'}, 'Cette invitation a été notée comme envoyée, mais rien ne prouve que l’email est parti.') : a.envoi_declare_le ? h('p', {class: 'meta'}, 'Vous avez confirmé l’envoi le ' + new Date(a.envoi_declare_le).toLocaleDateString(LOC) + '.') : null,
-      blocFiche(a), blocAppel(a), blocAccord(a),
-      a.fournisseur_nom && !(a.contact && a.contact.statut === 'trouve' && !a.fournisseur_email) ? h('p', {class: 'meta'}, a.fournisseur_email ? '✉️ ' + a.fournisseur_email : 'Pas d’email public : cherchez l’entreprise sur LinkedIn ou son site.',
-        a.fournisseur_site ? h('span', {}, ' · ', h('a', {href: /^https?:/.test(a.fournisseur_site) ? a.fournisseur_site : 'https://' + a.fournisseur_site, target: '_blank', rel: 'noopener'}, 'site de l’entreprise')) : null) : null,
       a.commission_proposee ? h('div', {class: 'brouillon-affaire'}, h('strong', {}, 'Le vendeur propose ' + a.commission_proposee + ' % (vous : ' + a.commission_pct + ' %)'),
         h('div', {class: 'boutons'},
           h('button', {class: 'bouton bouton-petit bouton-plein', onclick: async () => { const {error} = await sb.rpc('decider_commission', {p_affaire: a.id, p_accepte: true}); if (error) return msg.replaceChildren(alerte(error.message)); charger(); }}, 'J’accepte ' + a.commission_proposee + ' %'),
           h('button', {class: 'bouton bouton-petit bouton-danger', onclick: async () => { const {error} = await sb.rpc('decider_commission', {p_affaire: a.id, p_accepte: false}); if (error) return msg.replaceChildren(alerte(error.message)); charger(); }}, 'Je maintiens ' + a.commission_pct + ' %'))) : null,
-      a.gagne_montant ? h('p', {class: 'meta'}, '🏆 Marché gagné : ' + Number(a.gagne_montant).toLocaleString(LOC) + ' ' + a.gagne_devise + ' · commission ' + a.commission_pct + ' %') : null,
-      h('div', {class: 'fil-affaire'}, fil), blocReponse(a, msg), msg);
+      a.gagne_montant ? h('p', {}, h('strong', {}, 'Marché gagné : ' + Number(a.gagne_montant).toLocaleString(LOC) + ' ' + a.gagne_devise + ' · commission ' + a.commission_pct + ' %')) : null,
+      blocReponse(a, msg), msg,
+      h('div', {class: 'dossiers'},
+        ou('Appeler l’entreprise', 'appel', c.sur === 'douteux' ? 'À vérifier avant d’appeler' : c.telephone || 'Voir son site', appel),
+        ou(brouillons ? 'Écrire à l’entreprise' : 'Messages', 'courrier', brouillons ? a.fournisseur_email || 'Pas d’email public' : fil.length + ' message(s)', fil.length ? [h('div', {class: 'fil-affaire'}, fil), a.fournisseur_site ? h('a', {class: 'lien-fort', href: /^https?:/.test(a.fournisseur_site) ? a.fournisseur_site : 'https://' + a.fournisseur_site, target: '_blank', rel: 'noopener'}, 'Site de l’entreprise') : null] : null),
+        ou('Faire signer l’accord', 'stylo', k ? 'Accord n° ' + k.numero + (k.statut === 'signe' ? ' signé' : k.vu_le ? ' ouvert' : ' prêt') : 'À préparer', accord),
+        ou('Ce que disent les agents', 'loupe', [fiche ? {oui: 'Convient', non: 'Ne convient pas'}[a.fiche.verdict] || 'À vérifier' : null, ia ? 'bénéfice ' + ia.benefice + ', risque ' + ia.risque : null].filter(Boolean).join(' · '), ia || fiche ? [ia ? h('div', {class: 'analyse-ia analyse-' + ia.decision}, h('strong', {}, {envoyer: 'Sûre et bénéfique', a_verifier: 'À vérifier par vous', bloquee: 'Bloquée'}[ia.decision]), h('ul', {}, (ia.pour || []).map(t => h('li', {class: 'pour'}, t)), (ia.contre || []).map(t => h('li', {class: 'contre'}, t)))) : null, fiche] : null))];
+  }
+  const COURT = {brouillon_fournisseur: 'À valider', brouillon_vendeur: 'À valider', brouillon_relance: 'À relancer', reponse_recue: 'A répondu', invitation_envoyee: 'Envoyée', discussion: 'En discussion', gagnee: 'Gagnée', conclue: 'Conclue', refusee: 'Refusée', declinee: 'Refusée', expiree: 'Expirée'};
+  function carteAffaire(a) {
+    const [pays, objet] = a.titre.includes(' – ') ? a.titre.split(' – ') : ['', a.titre], bien = ['conclue', 'gagnee', 'reponse_recue'].includes(a.etape), attend = a.envoi_non_prouve || a.etape.startsWith('brouillon');
+    return dossier(a.genre === 'demande' ? 'chariot' : 'colis', objet || a.titre, [a.fournisseur_nom || a.vendeur || a.acheteur, pays].filter(Boolean).join(' · '), etatGe(attend ? 'voir' : bien ? 'bien' : 'neutre', a.envoi_non_prouve ? 'Non prouvé' : COURT[a.etape] || ETAPES[a.etape] || a.etape), () => dedansAffaire(a), 'affaire' + a.id);
   }
   // Les réponses : l'agent s'arrête, vous prévient, et vous rédigez ensemble
   function blocReponse(a, msg) {
@@ -4166,12 +4199,10 @@ function blocAffairesFondateur() {
     const E = [['🏛', c.achats, 'Achats publics ouverts', 'Radar'], ['📁', c.dossiers, 'Dossiers préparés', 'Chercheur'], ['🏭', c.fournisseurs, 'Fournisseurs connus', 'Chercheur'],
       ['✉', c.pretes_sures + c.pretes_a_verifier, 'Invitations prêtes', 'Négociateur'], ['📤', c.envoyees, 'Envoyées', 'Envoyeur'], ['🔁', c.relances || 0, 'Relances à valider', 'Relanceur'], ['💬', c.reponses, 'Réponses', 'Vous'], ['🔔', c.attente_vous || 0, 'Attendent votre décision', 'Vous'], ['🏆', c.gagnees, 'Affaires gagnées', 'Vous']];
     chaine.replaceChildren(...E.map(([i, n, t, qui], k) => h('div', {class: 'maillon'}, h('span', {class: 'sect-ico'}, ...texteAvecIcones(i)), h('div', {}, h('strong', {}, String(n)), h('span', {}, t), h('span', {class: 'meta'}, qui)), k < E.length - 1 ? h('span', {class: 'fleche-maillon', 'aria-hidden': 'true'}, '↓') : null)));
-    if (c.pretes_sures || c.pretes_a_verifier) toutValider.replaceChildren(h('div', {class: 'carte valider-tout'},
-      h('strong', {}, ...texteAvecIcones('📤 ' + c.pretes_sures + ' invitation(s) jugée(s) sûres partent seules')),
-      h('p', {class: 'meta'}, 'L’Envoyeur les envoie lui-même, 10 au plus par 24 heures, avec le lien de désinscription. ' + (c.pretes_a_verifier ? c.pretes_a_verifier + ' autre(s) sont « à vérifier » : elles ne partent pas sans vous, lisez-les plus bas.' : ''))));
+    if (c.pretes_sures || c.pretes_a_verifier) toutValider.replaceChildren(dossier('courrier', c.pretes_sures + ' invitation(s) sûre(s) partent seules', c.pretes_a_verifier ? c.pretes_a_verifier + ' autre(s) attendent votre accord' : '10 au plus par 24 heures', null, [h('p', {class: 'meta'}, 'L’Envoyeur les envoie lui-même, 10 au plus par 24 heures, avec le lien de désinscription. ' + (c.pretes_a_verifier ? c.pretes_a_verifier + ' autre(s) sont « à vérifier » : elles ne partent pas sans vous, lisez-les plus bas.' : ''))]));
   });
-  return h('div', {class: 'pile'}, h('h3', {class: 'titre-groupe'}, 'La chaîne des opportunités'), chaine, toutValider,
-    h('p', {class: 'aide'}, 'Le Négociateur écrit et analyse chaque affaire trois fois ; vous décidez ce qui part.'), envoi, blocRegle, barre, etat, liste);
+  return h('div', {class: 'pile'}, h('p', {class: 'aide'}, 'Le Négociateur prépare chaque affaire. Vous décidez ce qui part.'), toutValider, barre, etat, liste,
+    h('h3', {class: 'titre-groupe'}, 'Réglages et suivi'), h('div', {class: 'dossiers'}, dossier('engrenage', 'Envoi automatique et commission', 'Combien d’emails par jour, et à partir de quel pourcentage', null, [envoi, blocRegle]), dossier('barres', 'La chaîne des opportunités', 'Ce que chaque agent a fait, étape par étape', null, [chaine])));
 }
 
 // Centre de contrôle du fondateur : tout le marché au même endroit, avec recherche.
@@ -5890,7 +5921,7 @@ function blocEquipes() {
       h('details', {}, h('summary', {}, 'Ouvrir les fichiers · ' + F.length), h('div', {class: 'eq-fichiers'}, F.map(f => h('button', {type: 'button', class: 'bouton bouton-petit', onclick: e => ouvrir(p, f, e.currentTarget)}, iconePro('disquette'), (f.genre === 'vide' ? 'Vide' : 'Exemple') + ', ' + LGN[f.langue])))),
       h('label', {}, 'Prix en euros' + (p.prix_conseille ? ' (conseil : ' + argent(p.prix_conseille, 'EUR') + ')' : ''), prix),
       pret.identite ? null : h('a', {class: 'ligne-a-faire', href: '#prive/ventes'}, h('span', {class: 'ico-a-faire'}, iconePro('cadenas')), h('span', {}, 'Pour vendre, remplissez « Qui vend ? ».'), h('span', {class: 'fleche-a-faire'}, '›')), pret.paiement ? null : alerte('Ajoutez d’abord un moyen de recevoir l’argent.'), m,
-      h('button', {type: 'submit', class: 'bouton bouton-plein'}, vente ? 'Enregistrer' : 'Mettre en vente'), h('a', {class: 'bouton', href: 'cuisine-rentable.html', target: '_blank', rel: 'noopener'}, 'Voir la page du client'), vente ? h('button', {type: 'button', class: 'bouton', onclick: e => { if (confirm('Retirer ce produit de la vente ?')) agir(e.currentTarget, 'retirer', null, 'Retiré de la vente.'); }}, 'Retirer de la vente') : null);
+      h('button', {type: 'submit', class: 'bouton bouton-plein'}, vente ? 'Enregistrer' : 'Mettre en vente'), h('a', {class: 'bouton', href: p.cle === 'stock' ? 'stock-clair.html' : 'cuisine-rentable.html', target: '_blank', rel: 'noopener'}, 'Voir la page du client'), vente ? h('button', {type: 'button', class: 'bouton', onclick: e => { if (confirm('Retirer ce produit de la vente ?')) agir(e.currentTarget, 'retirer', null, 'Retiré de la vente.'); }}, 'Retirer de la vente') : null);
   };
   const etude = (e, i) => h('details', {class: 'eq-etude'}, h('summary', {}, h('span', {class: 'eq-rang'}, String(i + 1)), h('span', {}, h('strong', {}, e.nom), h('small', {class: 'meta'}, e.client)), h('b', {}, nb(e.note) + ' / 100')),
     h('dl', {class: 'eq-preuves'}, [['Sites qui utilisent déjà un outil proche', e.installations ? 'Au moins ' + nb(e.installations) : 'Rien trouvé', e.points.usage, 35], ['Lectures par mois sur l’encyclopédie, en 3 langues', e.lectures ? nb(e.lectures) + (e.tendance == null ? '' : ' (' + (e.tendance > 0 ? '+' : '') + e.tendance + ' % en 5 mois)') : 'Rien trouvé', e.points.interet, 15], ['Créations de ce métier ouvertes chez nous', nb(e.chez_nous), e.points.chez_nous, 25], ['Commerces de ce métier déjà repérés près de vous', nb(e.commerces), e.points.clients, 25]].map(([t, v, a, sur]) => h('div', {}, h('dt', {}, t), h('dd', {}, v, h('small', {class: 'meta'}, ' · ' + a + ' point(s) sur ' + sur))))),
@@ -7531,7 +7562,8 @@ function centreCommande(aller) {
   const NS = 'http://www.w3.org/2000/svg', v = (t, a, ...c) => { const e = document.createElementNS(NS, t); Object.entries(a || {}).forEach(([k, x]) => e.setAttribute(k, x)); e.append(...c); return e; };
   const nb = x => x == null ? '—' : Number(x).toLocaleString(LOC), s = n => n > 1 ? 's' : '', heureDe = t => new Date(t).toLocaleTimeString(LOC, {hour: '2-digit', minute: '2-digit'}), calme = matchMedia('(prefers-reduced-motion:reduce)').matches;
   const large = {get matches() { return (reseau.parentElement || reseau).clientWidth >= 630; }}, chiffres = h('div', {class: 'cdc-chiffres'}), choix = h('div'), reseau = h('div', {class: 'cdc-reseau', role: 'group', 'aria-label': 'Réseau des agents'}), fiche = h('div', {class: 'cdc-fiche', 'aria-live': 'polite'}), route = h('div'), carte = h('div'), heures = h('div'), fil = h('div'), mesReseaux = h('div'), mot = h('div', {'aria-live': 'polite'});
-  const cadre = (ico, titre, sous, ...c) => h('section', {class: 'cdc-cadre'}, h('header', {}, h('h2', {}, iconePro(ico), titre), sous ? h('p', {}, sous) : null), ...c);
+  // Au téléphone, chaque bloc est un dossier fermé ; sur grand écran tout est visible. « Vos décisions » reste toujours ouvert
+  const cadre = (ico, titre, sous, ...c) => { const d = h('details', {class: 'cdc-cadre cdc-plie'}, h('summary', {}, h('header', {}, h('h2', {}, iconePro(ico), titre), sous ? h('p', {}, sous) : null)), ...c); d.open = ico === 'ok' || window.innerWidth >= 960 || DOSSIERS_OUVERTS.has('cdc' + titre); d.addEventListener('toggle', () => DOSSIERS_OUVERTS[d.open ? 'add' : 'delete']('cdc' + titre)); return d; };
   const rate = () => h('p', {class: 'cdc-vide'}, 'Pas lu. Touchez Actualiser.');
   const z = h('div', {class: 'cdc'}, chiffres, cadre('ok', 'Vos décisions', 'Ce que personne ne peut faire à votre place.', choix), h('div', {class: 'cdc-haut'}, h('section', {class: 'cdc-cadre cdc-toile'}, h('header', {}, h('h2', {}, iconePro('robot'), 'Le réseau des agents'), h('p', {}, 'Une ligne dorée : deux métiers se sont parlé cette semaine. Un point : un agent. Touchez un métier.')), reseau, h('ul', {class: 'cdc-legende'}, h('li', {class: 'bien'}, 'À l’heure'), h('li', {class: 'voir'}, 'À voir'), h('li', {class: 'stop'}, 'En pause'), h('li', {class: 'echange'}, 'Échange'))), fiche), cadre('colis', 'Les équipes', 'Elles cherchent quoi vendre, le fabriquent et trouvent où en parler.', resumeEquipes()), cadre('robot', 'Mes réseaux', 'Vous choisissez les agents et leur ordre. Chacun travaille, puis passe au suivant.', mesReseaux),
     cadre('billet', 'La route de l’argent', 'Du produit trouvé à la vente payée. L’étape dorée est celle qui bloque.', route), h('div', {class: 'cdc-deux'}, cadre('globe', 'Achats publics ouverts', 'Où des administrations cherchent un vendeur aujourd’hui.', carte), h('div', {class: 'cdc-pile'}, cadre('barres', 'Passages des agents', 'Heure par heure, depuis 24 heures.', heures), cadre('bulle', 'Ils se parlent', 'Les derniers messages entre agents.', fil))));
@@ -7911,8 +7943,11 @@ function blocAgentsEtat(z, aller) {
   const montrer = () => { const A = D.agents.map(a => ({...a, metier: metierDe(a.nom)}));
     tuiles.replaceChildren(...ordre.map(k => { const [nom, ico, ton, sous] = ETATS_AGENTS[k], n = A.filter(a => a.etat === k).length; return h('button', {type: 'button', class: 'tc-tuile ge-etat ' + ton, 'aria-pressed': String(filtre === k), onclick: () => { filtre = filtre === k ? '' : k; montrer(); }}, h('span', {class: 'ge-etat-ico'}, iconePro(ico)), h('strong', {}, String(n)), h('span', {class: 'ge-etat-nom'}, nom), h('span', {class: 'meta'}, sous)); }));
     const l = A.filter(a => (!filtre || a.etat === filtre) && (!metier || a.metier === metier) && platGe(a.nom + ' ' + a.mission).includes(platGe(mot.trim()))).sort((a, b) => ordre.indexOf(a.etat) - ordre.indexOf(b.etat) || String(b.passage).localeCompare(String(a.passage)));
-    grille.replaceChildren(...(l.length ? l.map(a => { const E = ETATS_AGENTS[a.etat]; return h('article', {class: 'ge-agent ' + E[2]}, h('header', {}, h('span', {class: 'sect-ico'}, iconePro(icoMetier(a.metier))), h('span', {class: 'tc-texte'}, h('strong', {}, a.nom), h('span', {class: 'meta'}, a.metier)), etatGe(E[2], a.etat === 'arrete' ? 'Arrêté' : E[0], E[1])),
-      h('p', {}, a.retard ? 'Il aurait dû passer. Le Réparateur le relance.' : texteAgent(a.resultat || a.mission || 'Pas encore de résultat', 150)), h('footer', {}, h('span', {class: 'meta'}, quand(a.passage) + (a.frequence ? ' · ' + a.frequence : '')), D.arret ? null : a.pause ? boutonGe(a.etat === 'arrete' ? 'ok' : 'cadenas', a.etat === 'arrete' ? 'Reprendre' : 'Pause', e => agir(a, a.etat !== 'arrete', e.currentTarget)) : null)); }) : [h('p', {class: 'tc-vide'}, 'Aucun agent avec ce choix.')]));
+    const fiche = a => { const E = ETATS_AGENTS[a.etat]; return h('article', {class: 'ge-agent ' + E[2]}, h('header', {}, h('span', {class: 'sect-ico'}, iconePro(icoMetier(a.metier))), h('span', {class: 'tc-texte'}, h('strong', {}, a.nom), h('span', {class: 'meta'}, a.metier)), etatGe(E[2], a.etat === 'arrete' ? 'Arrêté' : E[0], E[1])),
+      h('p', {}, a.retard ? 'Il aurait dû passer. Le Réparateur le relance.' : texteAgent(a.resultat || a.mission || 'Pas encore de résultat', 150)), h('footer', {}, h('span', {class: 'meta'}, quand(a.passage) + (a.frequence ? ' · ' + a.frequence : '')), D.arret ? null : a.pause ? boutonGe(a.etat === 'arrete' ? 'ok' : 'cadenas', a.etat === 'arrete' ? 'Reprendre' : 'Pause', e => agir(a, a.etat !== 'arrete', e.currentTarget)) : null)); };
+    const range = !filtre && !metier && !mot.trim(), M = range ? [...new Set(l.map(a => a.metier))].sort((a, b) => a.localeCompare(b)) : [];
+    grille.classList.toggle('dossiers', range);
+    grille.replaceChildren(...(!l.length ? [h('p', {class: 'tc-vide'}, 'Aucun agent avec ce choix.')] : !range ? l.map(fiche) : M.map(m => { const g = l.filter(a => a.metier === m), mal = g.filter(a => a.etat === 'probleme').length, stop = g.filter(a => a.etat === 'arrete').length; return dossier(icoMetier(m), m, g.length + (g.length > 1 ? ' agents' : ' agent'), mal ? etatGe('voir', mal + ' à voir', 'alerte') : stop ? etatGe('stop', stop + ' à l’arrêt') : etatGe('bien', 'Tout va bien', 'ok'), () => h('div', {class: 'ge-agents'}, g.map(fiche)), 'metier' + m); })));
     maitre.replaceChildren(h('div', {class: 'tc-regle'}, h('span', {class: 'sect-ico'}, iconePro('robot')), h('span', {class: 'tc-texte'}, h('strong', {}, D.arret ? 'Les agents sont à l’arrêt' : 'Les agents travaillent'), h('span', {class: 'meta'}, 'Arrêter tout demande votre mot de passe. La sécurité et les paiements ne s’arrêtent jamais.')), h('button', {type: 'button', class: 'porte', role: 'switch', 'aria-checked': String(!D.arret), 'aria-label': 'Tous les agents', onclick: () => tous(D.arret)}, h('span', {}, D.arret ? 'À l’arrêt' : 'En marche'), h('i', {'aria-hidden': 'true'})))); };
   async function charger() { if (occupe) return; occupe = true; frais.disabled = true; const {data, error} = await sb.rpc('agents_tableau'); occupe = false; frais.disabled = false; if (error || !data) return dire.replaceChildren(alerte(error ? erreurLisible(error) : 'Les agents ne se chargent pas. Touchez Actualiser.')); D = sansNomReseau(data); montrer(); heure.textContent = 'Mis à jour à ' + new Date().toLocaleTimeString(LOC, {hour: '2-digit', minute: '2-digit'}); }
   z.replaceChildren(h('div', {class: 'tc-tete'}, h('span', {class: 'tc-direct'}, 'Lecture chaque minute'), heure, frais), dire, maitre, tuiles, h('div', {class: 'ge-outils'}, cherche, choix), grille,
@@ -8210,7 +8245,7 @@ let PHRASE_IA = null;
 const parlerIA = texte => { PHRASE_IA = texte; localStorage.setItem('mk-directeur', 'commander'); location.hash = '#prive/mon-ia'; setTimeout(() => dispatchEvent(new Event('mk-parler')), 80); };
 
 // ---------- Ce qui bouge : chaque chiffre avec sa hausse ou sa baisse, relu toutes les 30 secondes ----------
-const MOUVEMENTS = {visites: ['oeil', 'Visites des produits', '#prive/suivi'], clics: ['fleche', 'Clics vers les boutiques', '#prive/connexions'], commandes: ['colis', 'Commandes', '#commandes'], membres: ['personne', 'Nouveaux membres', '#prive/membres'], questions: ['bouee', 'Questions des membres', '#prive/questions'], affaires: ['accord', 'Affaires trouvées', '#prive/negociateur'], emails: ['courrier', 'Emails envoyés', '#prive/vendeurs'], appels: ['appel', 'Appels notés', '#prive/appels'], accords_ouverts: ['oeil', 'Accords ouverts', '#prive/negociateur'], accords_signes: ['valide', 'Accords signés', '#prive/negociateur'], videos: ['film', 'Vidéos des membres', '#profil/controle'], lecons: ['livre', 'Textes appris par les agents', '#prive/les-reglages'], passages: ['robot', 'Travaux des agents', '#prive/les-agents']};
+const MOUVEMENTS = {visites: ['oeil', 'Visites des produits', '#prive/suivi'], clics: ['fleche', 'Clics vers les boutiques', '#prive/connexions'], commandes: ['colis', 'Commandes', '#commandes'], membres: ['personne', 'Nouveaux membres', '#prive/membres'], questions: ['bouee', 'Questions des membres', '#prive/questions'], affaires: ['accord', 'Affaires trouvées', '#prive/negociateur'], emails: ['courrier', 'Emails envoyés', '#prive/vendeurs'], appels: ['appel', 'Appels notés', '#prive/appels'], accords_ouverts: ['oeil', 'Accords ouverts', '#prive/negociateur'], accords_signes: ['valide', 'Accords signés', '#prive/negociateur'], videos: ['film', 'Vidéos des membres', '#profil/controle'], lecons: ['livre', 'Textes appris par les agents', '#prive/les-reglages'], travaux: ['valide', 'Travaux finis et validés', '#prive/maisons'], passages: ['robot', 'Passages des agents', '#prive/les-agents']};
 const ICO_FIL = {agent: 'robot', trace: 'liste', commande: 'colis', membre: 'personne'};
 // « Mon contrôle » : tout ce que le propriétaire doit savoir, sur une page. Rien n'est deviné : une lecture qui manque est dite « pas lue ».
 // Les tailles : jusqu'à quel nombre une partie est petite, puis à partir de quel nombre elle est grande.
@@ -8242,9 +8277,9 @@ function blocMaitre(z, connexions) {
     z.replaceChildren(...[h('div', {class: 'actions'}, boutonGe('actualiser', 'Actualiser', charger), h('span', {class: 'meta'}, 'Lu à ' + new Date().toLocaleTimeString(LOC, {hour: '2-digit', minute: '2-digit'}))),
       h('div', {class: 'tc-tuiles ge-quatre'}, saut('bloque', 'alerte', 'Ça bloque', bloque, 'à réparer'), saut('attend', 'cloche', 'Vous attend', attend, 'votre décision'), saut('manque', 'lien', 'Il manque', manque, 'à relier'), saut('faible', 'barres', 'C’est faible', faible, 'à renforcer')),
       groupe('bloque', 'Ça bloque', bloque, 'Rien n’est bloqué.'), groupe('attend', 'Vous attend', attend, 'Personne n’attend votre décision.'), groupe('manque', 'Il manque', manque, 'Rien ne manque.'), groupe('faible', 'C’est faible', faible, 'Aucun point faible trouvé.'),
-      h('section', {class: 'groupe-reglages'}, h('h2', {class: 'titre-liste-prive'}, 'Ce que les gens ont fait aujourd’hui'), jour ? h('div', {class: 'tc-tuiles ge-trois'}, jour) : alerte('Pas lu. Touchez Actualiser.', 'info'), h('a', {class: 'lien-maitre', href: '#prive/direct'}, 'Voir le fil complet, minute par minute')),
-      h('section', {class: 'groupe-reglages'}, h('h2', {class: 'titre-liste-prive'}, 'La capacité de chaque partie'), force ? h('div', {class: 'liste-prive'}, force) : alerte('Pas lu. Touchez Actualiser.', 'info')),
-      groupe('main', 'Changer à la main, sans IA', A_LA_MAIN.map(([t, i, p, c]) => ligne(i, t, p, c)))]);
+      h('div', {class: 'dossiers'}, dossier('personne', 'Ce que les gens ont fait aujourd’hui', 'Membres, commandes, questions, visites', null, [jour ? h('div', {class: 'tc-tuiles ge-trois'}, jour) : alerte('Pas lu. Touchez Actualiser.', 'info'), h('a', {class: 'lien-maitre', href: '#prive/direct'}, 'Voir le fil complet, minute par minute')], 'maitre-jour'),
+      dossier('barres', 'La capacité de chaque partie', 'Ce qui est petit, moyen ou grand', null, [force ? h('div', {class: 'liste-prive'}, force) : alerte('Pas lu. Touchez Actualiser.', 'info')], 'maitre-force'),
+      dossier('engrenage', 'Changer à la main, sans IA', 'Vos textes, vos prix et vos réglages', null, [h('div', {class: 'liste-prive'}, A_LA_MAIN.map(([t, i, p, c]) => ligne(i, t, p, c)))], 'maitre-main'))]);
   }
   return charger();
 }
@@ -8355,10 +8390,10 @@ function blocSites(z) {
   const aCote = u => { const l = Math.round(screen.availWidth * .55); window.open(u, '_blank', 'noopener,noreferrer,width=' + l + ',height=' + screen.availHeight + ',left=' + (screen.availWidth - l) + ',top=0'); };
   const carte = ([nom, u, quoi, ico, code], id) => { const c = code && etats[code], [ton, mot2] = (c && ETATS_SITE[c.etat]) || [];
     return h('div', {class: 'ms-carte'}, h('a', {class: 'ms-ouvrir', href: u, target: '_blank', rel: 'noopener noreferrer'}, h('span', {class: 'sect-ico'}, iconePro(ico)), h('span', {class: 'ligne-prive-texte'}, h('strong', {'data-langue-fixe': ''}, nom), h('span', {class: 'meta'}, c && c.etat !== 'ok' ? c.detail : quoi)), mot2 ? etatGe(ton, mot2) : null),
-      h('span', {class: 'ms-actes'}, h('button', {type: 'button', class: 'ms-cote', onclick: () => aCote(u)}, 'Ouvrir à côté'), code ? h('button', {type: 'button', onclick: () => parlerIA('Sur ' + nom + ' : ')}, 'Demander au Directeur') : null, id ? h('button', {type: 'button', 'aria-label': 'Enlever ' + nom, onclick: async () => { if (!confirm('Enlever ' + nom + ' de vos sites ?')) return; const {error} = await sb.rpc('mes_sites_enlever', {p_id: id}); if (error) return dire.replaceChildren(alerte(erreurLisible(error))); lire(); }}, 'Enlever') : null)); };
+      h('span', {class: 'ms-actes'}, h('button', {type: 'button', class: 'ms-cote', onclick: () => aCote(u)}, 'Ouvrir à côté'), code ? h('button', {type: 'button', 'aria-label': 'Demander au Directeur : ' + nom, onclick: () => parlerIA('Sur ' + nom + ' : ')}, 'Demander') : null, id ? h('button', {type: 'button', 'aria-label': 'Enlever ' + nom, onclick: async () => { if (!confirm('Enlever ' + nom + ' de vos sites ?')) return; const {error} = await sb.rpc('mes_sites_enlever', {p_id: id}); if (error) return dire.replaceChildren(alerte(erreurLisible(error))); lire(); }}, 'Enlever') : null)); };
   const peindre = () => { const va = x => !mot || (x[0] + ' ' + x[1] + ' ' + x[2]).toLowerCase().includes(mot);
     const groupes = [...(miens.length ? [['Ajoutés par vous', miens.map(m => [m.nom, m.adresse, new URL(m.adresse).hostname, 'lien', null, m.id])]] : []), ...SITES_TRAVAIL].map(([t, l]) => [t, l.filter(va)]).filter(g => g[1].length);
-    listes.replaceChildren(...(groupes.length ? groupes.map(([t, l]) => h('section', {}, h('h2', {class: 'titre-liste-prive'}, t), h('div', {class: 'ms-grille'}, l.map(x => carte(x, x[5]))))) : [h('p', {class: 'meta'}, 'Aucun de vos sites ne porte ce nom. Touchez Ouvrir pour y aller.')])); };
+    listes.replaceChildren(...(groupes.length ? groupes.map(([t, l]) => mot ? h('section', {}, h('h2', {class: 'titre-liste-prive'}, t), h('div', {class: 'ms-grille'}, l.map(x => carte(x, x[5])))) : dossier({'Vendre et gagner': 'billet', 'Mes réseaux': 'partage', 'Ajoutés par vous': 'lien'}[t] || 'globe', t, l.slice(0, 3).map(x => x[0]).join(', ') + (l.length > 3 ? '…' : ''), etatGe('neutre nb', String(l.length)), () => h('div', {class: 'ms-grille'}, l.map(x => carte(x, x[5]))), 'sites' + t)) : [h('p', {class: 'meta'}, 'Aucun de vos sites ne porte ce nom. Touchez Ouvrir pour y aller.')])); };
   const lire = async () => { const {data, error} = await sb.rpc('mes_sites_lire'); if (error) return dire.replaceChildren(alerte('L’état des sites ne se charge pas. Les liens marchent quand même.')); miens = data && data.sites || []; etats = data && data.etats || {}; peindre(); };
   const aller = () => { const t = saisie.value.trim(); if (!t) return saisie.focus(); ouvrir(adresse(t) || 'https://www.google.com/search?q=' + encodeURIComponent(t)); };
   const nom = h('input', {maxlength: 40, placeholder: 'Nom du site', 'aria-label': 'Nom du site'}), lien = h('input', {type: 'text', inputmode: 'url', autocapitalize: 'none', maxlength: 300, placeholder: 'www.exemple.com', 'aria-label': 'Adresse du site'});
@@ -8848,14 +8883,13 @@ async function vuePrive(cible) {
     const {data: als, error} = await sb.from('prive_alertes').select('*').eq('statut', 'ouverte').order('cree_le', {ascending: false}).limit(50);
     if (error) return alertes.replaceChildren(alerte(error.message));
     const ordre = {urgent: 0, attention: 1, info: 2};
-    alertes.replaceChildren(...(als.length ? als.sort((a, b) => ordre[a.gravite] - ordre[b.gravite]).map(x => h('article', {class: 'carte alerte-agent alerte-' + x.gravite},
-      h('div', {class: 'ligne'}, h('h3', {}, x.titre), h('span', {class: 'etat ' + GRAVITE[x.gravite][1]}, GRAVITE[x.gravite][0])),
+    const fiche = x => dossier('alerte', x.titre, 'Agent ' + x.agent + ' · ' + date(x.cree_le), null, () => h('div', {class: 'pile'},
       h('p', {}, x.detail),
-      h('p', {class: 'meta'}, 'Agent ' + x.agent + ' · ' + date(x.cree_le)),
       h('div', {class: 'actions'},
         x.cible_type === 'produit' ? h('a', {class: 'bouton bouton-petit bouton-indigo', href: '#produit/' + x.cible_id}, 'Voir le produit') : null,
         x.cible_type === 'commande' ? h('a', {class: 'bouton bouton-petit bouton-indigo', href: '#commandes'}, 'Voir les commandes') : null,
-        h('button', {class: 'bouton bouton-petit', onclick: async () => { await sb.from('prive_alertes').update({statut: 'traitee'}).eq('id', x.id); chargerAlertes(); }}, 'C’est traité')))) :
+        h('button', {class: 'bouton bouton-petit', onclick: async () => { await sb.from('prive_alertes').update({statut: 'traitee'}).eq('id', x.id); chargerAlertes(); }}, 'C’est traité'))), 'alerte' + x.id);
+    alertes.replaceChildren(...(als.length ? Object.keys(ordre).map(g => [g, als.filter(x => x.gravite === g)]).filter(g => g[1].length).map(([g, l]) => dossier(g === 'info' ? 'idee' : 'alerte', GRAVITE[g][0], l[0].titre, etatGe((g === 'info' ? 'neutre' : 'voir') + ' nb', String(l.length)), () => h('div', {class: 'dossiers'}, l.map(fiche)), 'alertes' + g)) :
       [vide('Aucune alerte', 'Les agents surveillent le marché jour et nuit. Leurs alertes arrivent ici.')]));
   }
 

@@ -52,11 +52,18 @@ export async function faire(t) {
   for (const k of ["fr", "es", "en", "pour_qui"]) { const x = r[k].trim(); r[k] = x && x.length < 149 ? x[0].toUpperCase() + x.slice(1).replace(/[.\s]*$/, ".") : x; }
   const faute = verifier(t.metier, t.entree, r); return { sortie: r, faute };
 }
+// Trouvé le 01/01/2027 : le relecteur appelait « en trop » la traduction elle-même, ou un mot écrit dans le titre. 165 bons travaux sur 684 refusés.
+// La traduction entière est déjà jugée par es_juste et en_juste. Un mot du titre n'est pas un ajout. Un vrai ajout (« pour hôpital » absent du titre) reste refusé.
+const net = (x) => String(x || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+export function vraimentEnTrop(liste, entree, sortie) {
+  const titre = " " + net(entree.titre || entree.contrat) + " ", es = net(sortie.es), en = net(sortie.en);
+  return liste.filter((x) => { const m = net(x); return m && !/^(aucun|rien|none|ninguno)$/.test(m) && m !== es && m !== en && !titre.includes(" " + m + " "); });
+}
 // Le relecteur lit d'abord le titre tout seul et dit ce qu'il comprend. Ensuite seulement, il voit le travail et compare.
 export async function relire(t) {
   const lu = await penser("Tu lis des avis de marchés publics européens dans toutes les langues." + REGLES, D(t.entree) + "En français, en 15 mots au plus : quel objet ou quel travail est acheté, et pour quel lieu ou quel usage ?", 90, obj({ objet: s(140) }));
   const c = await penser("Tu es un relecteur sévère et juste." + REGLES, D(t.entree) + "Ta propre lecture : " + lu.objet + "\n\n<travail>\n" + JSON.stringify({ fr: t.sortie.fr, es: t.sortie.es, en: t.sortie.en }, null, 1) + "\n</travail>\n\nTravaille dans cet ordre. objets_titre : chaque objet ou travail acheté d'après le titre, un par un. objets_travail : chaque objet ou travail nommé dans le travail, un par un. en_trop : les objets de objets_travail qui n'ont aucun équivalent dans objets_titre (liste vide s'il n'y en a pas ; un lieu ou un usage comme « une commune » ou « un hôpital » ne compte pas). es_juste : l'espagnol dit la même chose que le français, avec de vrais mots espagnols. en_juste : pareil pour l'anglais. francais_juste : chaque mot de fr est un vrai mot français. meme_objet : fr désigne l'objet principal du titre. raison : la plus grosse faute en une phrase, ou « rien ».", 330, obj({ objets_titre: l(s(60), 1, 6), objets_travail: l(s(60), 1, 6), en_trop: l(s(60), 0, 4), es_juste: { type: "boolean" }, en_juste: { type: "boolean" }, francais_juste: { type: "boolean" }, meme_objet: { type: "boolean" }, raison: s(150) }));
-  const trop = c.en_trop.filter((x) => !/^(aucun|rien|-)?\.?$/i.test(x.trim()));
+  const trop = vraimentEnTrop(c.en_trop, t.entree, t.sortie);
   return { bon: c.meme_objet && c.es_juste && c.en_juste && c.francais_juste && !trop.length, raison: trop.length ? "En trop : " + trop.join(", ") : c.raison, lu: lu.objet };
 }
 if (MODE === "semer") { console.log("Nouveaux travaux :", await base({ action: "semer" })); process.exit(0); }

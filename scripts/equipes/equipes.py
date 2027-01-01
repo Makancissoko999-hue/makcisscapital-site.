@@ -27,6 +27,11 @@ def base(corps):
 def mission(equipe, de, pour, titre, pourquoi, statut="faite", resultat="", preuves=None):
     MISSIONS.append(dict(equipe=equipe, de=de, pour=pour, titre=titre[:140], pourquoi=pourquoi[:400], statut=statut, resultat=resultat[:400], preuves=preuves or [])); print(f"[{equipe}] {de} → {pour} · {titre} · {statut} · {resultat}")
 
+# Ce que l'Atelier sait fabriquer. Une nouvelle recette = un fichier qui fabrique, un fichier qui refait les comptes, une ligne ici, et « recette » dans besoins.json.
+RECETTES = {"cuisine": dict(fabrique="cuisine", controle="controle_cuisine", fichiers=["cuisine.py"]), "stock": dict(fabrique="stock", controle="controle_stock", fichiers=["stock.py", "classeur.py"])}
+def version(cle):
+    r = RECETTES[cle]; m = __import__(r["fabrique"]); return m.VERSION + "-" + hashlib.sha256(b"".join(open(os.path.join(ICI, f), "rb").read() for f in r["fichiers"])).hexdigest()[:8]
+
 # 1. L'Éclaireur : que cherchent les gens ? Trois sources ouvertes et officielles, plus nos propres visiteurs.
 def eclaireur(faits):
     hier = datetime.date.today().replace(day=1) - datetime.timedelta(days=1); fin = hier.strftime("%Y%m%d"); debut = (hier.replace(day=1) - datetime.timedelta(days=150)).replace(day=1).strftime("%Y%m%d"); etudes, lus = [], 0
@@ -54,30 +59,34 @@ def eclaireur(faits):
 def stratege(etudes, faits):
     for e in etudes:
         n = e["installations"]; e["points"] = dict(usage=round(min(35, 7 * max(0, math.log10(n + 1) - 1.5))), interet=round(min(15, 5 * max(0, math.log10(e["lectures"] + 1) - 1))), chez_nous=min(25, e["chez_nous"]), clients=min(25, round(e["commerces"] / 16))); e["note"] = sum(e["points"].values())
-        e["decision"] = "Atelier" if e["recette"] else "À apprendre"
-    etudes.sort(key=lambda e: -e["note"]); faisables = [e for e in etudes if e["recette"]]; choix = faisables[0] if faisables else None; premier = etudes[0]
+        e["decision"] = "Atelier" if e["recette"] in RECETTES else "À apprendre"
+    etudes.sort(key=lambda e: -e["note"]); faisables = [e for e in etudes if e["recette"] in RECETTES]; faits_p = faits.get("produits") or {}
+    attend = [e for e in faisables if (faits_p.get(e["recette"]) or {}).get("statut") == "prete"]; neufs = [e for e in faisables if e["recette"] not in faits_p]; changes = [e for e in faisables if e["recette"] in faits_p and e not in attend and faits_p[e["recette"]].get("statut") == "en_vente" and faits_p[e["recette"]].get("empreinte") != version(e["recette"])]
+    # Un seul produit à la fois : une version améliorée d'abord, puis le meilleur produit pas encore fabriqué. Rien de neuf tant que le fondateur n'a pas décidé du précédent
+    choix = changes[0] if changes else attend[0] if attend else neufs[0] if neufs else faisables[0] if faisables else None
     if choix:
         b = next(x for x in B["besoins"] if x["cle"] == choix["cle"]); p = b["prix_conseille"]; choix["prix_conseille"] = p; choix["lieux"] = []
         for l in B["lieux_vente"]: net = round(p * (1 - l["pct"] / 100) - l["fixe"], 2); choix["lieux"].append(dict(cle=l["cle"], nom=l["nom"], reste=net if "fichier" in l["pour"] else None, regle=l["regle"], qui=l["qui"], source=l["source"], vu=l["vu"]))
-        choix["quantite"] = "Un seul produit, en 3 langues. C’est un fichier : pas de stock, pas d’achat. Pas de deuxième produit avant 30 visites sur celui-ci, ou 14 jours."
-        mission("marche", "Stratège des produits", "Atelier numérique", "Fabriquer : " + choix["nom"], f"Note {choix['note']} sur 100, meilleure note parmi ce que l’Atelier sait déjà fabriquer. {choix['gratuit'] or ''}", "faite", "Prix conseillé : " + str(p) + " €. " + (choix["repere"] or ""))
-    if premier is not choix: mission("marche", "Stratège des produits", "École des agents", "Apprendre à fabriquer : " + premier["nom"], f"C’est le besoin le mieux noté ({premier['note']} sur 100), mais l’Atelier ne sait pas encore le faire bien.", "a_faire", "Pas de fabrication tant que la méthode n’existe pas")
+        choix["quantite"] = "Un seul produit, en 3 langues. C’est un fichier : pas de stock, pas d’achat. Le suivant est fabriqué quand vous avez décidé pour celui-ci."
+        mission("marche", "Stratège des produits", "Atelier numérique", "Fabriquer : " + choix["nom"], f"Note {choix['note']} sur 100. " + ("Il attend votre décision." if choix in attend else "Meilleure note parmi ce que l’Atelier sait fabriquer et n’a pas encore fait." if choix in neufs else "Ce que l’Atelier sait faire est déjà fabriqué : il vérifie que tout est à jour.") + f" {choix['gratuit'] or ''}", "faite", "Prix conseillé : " + str(p) + " €. " + (choix["repere"] or ""))
+    apprendre = next((e for e in etudes if e["recette"] not in RECETTES), None)
+    if apprendre: mission("marche", "Stratège des produits", "École des agents", "Apprendre à fabriquer : " + apprendre["nom"], f"C’est le besoin le mieux noté parmi ceux qu’on ne sait pas faire ({apprendre['note']} sur 100) : l’Atelier ne sait pas encore le faire bien.", "a_faire", "Pas de fabrication tant que la méthode n’existe pas")
     return choix
 
 # 3 et 4. L'Atelier fabrique, un autre programme contrôle. Une seule faute : rien ne part.
 def atelier(choix, faits):
-    import cuisine, controle_cuisine
-    empreinte = cuisine.VERSION + "-" + hashlib.sha256(open(os.path.join(ICI, "cuisine.py"), "rb").read()).hexdigest()[:8]; ancien = (faits.get("produits") or {}).get("cuisine") or {}
-    if ancien.get("empreinte") == empreinte: mission("atelier", "Atelier numérique", "Contrôleur de l’Atelier", "« Cuisine rentable » est déjà à jour", "Le même fichier existe déjà : le refaire ne servirait à rien.", "faite", "Version " + empreinte); return None
+    cle = choix["recette"]; fabrique, controle = __import__(RECETTES[cle]["fabrique"]), __import__(RECETTES[cle]["controle"]); nom = "« " + fabrique.T["fr"]["nom"] + " »"
+    empreinte = version(cle); ancien = (faits.get("produits") or {}).get(cle) or {}
+    if ancien.get("empreinte") == empreinte: mission("atelier", "Atelier numérique", "Contrôleur de l’Atelier", nom + " est déjà à jour", "Le même fichier existe déjà : le refaire ne servirait à rien.", "faite", "Version " + empreinte); return None
     d = tempfile.mkdtemp(); fichiers = []
-    for lg in cuisine.T:
+    for lg in fabrique.T:
         for rempli in (True, False):
-            n = cuisine.nom_fichier(lg, rempli); f = os.path.join(d, n); cuisine.fabriquer(lg, rempli, f); cuisine.figer(f); fichiers.append(dict(nom=n, langue=lg, genre="exemple" if rempli else "vide", taille=os.path.getsize(f)))
-    mission("atelier", "Atelier numérique", "Contrôleur de l’Atelier", "« Cuisine rentable » fabriqué", "Demande du Stratège.", "faite", "6 fichiers : 3 langues, un exemple rempli et un classeur vide")
-    c = controle_cuisine.controler(d)
+            n = fabrique.nom_fichier(lg, rempli); f = os.path.join(d, n); fabrique.fabriquer(lg, rempli, f); fabrique.figer(f); fichiers.append(dict(nom=n, langue=lg, genre="exemple" if rempli else "vide", taille=os.path.getsize(f)))
+    mission("atelier", "Atelier numérique", "Contrôleur de l’Atelier", nom + " fabriqué", "Demande du Stratège.", "faite", "6 fichiers : 3 langues, un exemple rempli et un classeur vide")
+    c = controle.controler(d)
     if not c["ok"]: mission("atelier", "Contrôleur de l’Atelier", "Atelier numérique", "Refusé : à refaire", "Le résultat ne correspond pas au calcul fait à part.", "a_faire", " · ".join(c["fautes"][:4])); return None
-    mission("atelier", "Contrôleur de l’Atelier", "Fondateur", "« Cuisine rentable » attend votre accord", "Tous les comptes ont été refaits à part, sans aucune différence.", "attend_fondateur", f"{c['controles']} contrôles, 0 faute")
-    return dict(cle="cuisine", empreinte=empreinte, version=cuisine.VERSION, noms={lg: t["nom"] for lg, t in cuisine.T.items()}, prix_conseille=choix["prix_conseille"], controle=dict(controles=c["controles"], fautes=0), fichiers=fichiers, dossier=d)
+    mission("atelier", "Contrôleur de l’Atelier", "Fondateur", nom + " attend votre accord", "Tous les comptes ont été refaits à part, sans aucune différence.", "attend_fondateur", f"{c['controles']} contrôles, 0 faute")
+    return dict(cle=cle, empreinte=empreinte, version=fabrique.VERSION, noms={lg: t["nom"] for lg, t in fabrique.T.items()}, prix_conseille=choix["prix_conseille"], controle=dict(controles=c["controles"], fautes=0), fichiers=fichiers, dossier=d)
 
 # 5. L'équipe Clients : d'où viennent les gens, et où parler de nous ?
 def clients(faits):

@@ -1003,11 +1003,11 @@ document.addEventListener('click', function (e) { var a = window.MK_ORIGINE && e
     var LN = document.documentElement.lang, i = LN === 'es' ? 1 : LN === 'en' ? 2 : 0, g = ['fr', 'es', 'en'][i], sbN = membre() ? sbCompte() : sbPublic(), msg = document.getElementById('numerique-message');
     sbN.rpc('numerique_lire', {p_cle: nuF.dataset.cle}).then(function (r) {
       if (r.error || !r.data) { document.querySelector('.nu-ferme').hidden = false; return; }
-      document.querySelector('[data-nu-prix]').textContent = Number(r.data.prix).toLocaleString(LN, {style: 'currency', currency: 'EUR', minimumFractionDigits: r.data.prix % 1 ? 2 : 0}); document.querySelectorAll('.nu-vente').forEach(function (x) { x.hidden = false; }); window.MK_PAS('idee', 'cuisine-01');
+      document.querySelector('[data-nu-prix]').textContent = Number(r.data.prix).toLocaleString(LN, {style: 'currency', currency: 'EUR', minimumFractionDigits: r.data.prix % 1 ? 2 : 0}); document.querySelectorAll('.nu-vente').forEach(function (x) { x.hidden = false; }); window.MK_PAS('idee', nuF.dataset.cle + '-01');
       if (!membre()) nuF.replaceWith(boiteCompte(['Un compte gratuit pour acheter', 'Una cuenta gratuita para comprar', 'A free account to buy'][i], ['Vos fichiers et votre contrat restent dans votre compte.', 'Tus archivos y tu contrato quedan en tu cuenta.', 'Your files and contract stay in your account.'][i]));
     });
     nuF.addEventListener('submit', function (e) { e.preventDefault(); var v = new FormData(nuF), b = nuF.querySelector('[type=submit]'); b.disabled = true; msg.textContent = '';
-      sbN.rpc('numerique_commander', {p: {cle: nuF.dataset.cle, langue: g, commerce: v.get('commerce'), nom: v.get('nom'), email: v.get('email'), pays: v.get('pays'), accord: v.get('accord') === 'on', site: v.get('site')}}).then(function (r) { if (r.error) { b.disabled = false; msg.textContent = clair(r.error.message); return; } window.MK_PAS('commande', 'cuisine-01'); location.href = 'video-pro.html#' + r.data.jeton; }); });
+      sbN.rpc('numerique_commander', {p: {cle: nuF.dataset.cle, langue: g, commerce: v.get('commerce'), nom: v.get('nom'), email: v.get('email'), pays: v.get('pays'), accord: v.get('accord') === 'on', site: v.get('site')}}).then(function (r) { if (r.error) { b.disabled = false; msg.textContent = clair(r.error.message); return; } window.MK_PAS('commande', nuF.dataset.cle + '-01'); location.href = 'video-pro.html#' + r.data.jeton; }); });
   })();
   var vpF = document.getElementById('video-form');
   if (vpF && window.supabase && window.MAKCISS_CONFIG) (function () {
