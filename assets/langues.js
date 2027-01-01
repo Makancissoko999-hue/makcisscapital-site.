@@ -3574,6 +3574,7 @@
     ["Europe (autres pays)", "Europa (otros países)", "Europe (other countries)"],
     ["Afrique (autres pays)", "África (otros países)", "Africa (other countries)"],
     ["Facture MAKCISS", "Factura de MAKCISS", "MAKCISS invoice"],
+    ["Email, pour suivre votre commande (facultatif)", "Email, para seguir tu pedido (opcional)", "Email, to follow your order (optional)"],
     // Formulaire partenaire et petits messages du site public
     ["Organisation", "Organización", "Organisation"],
     ["Une plateforme ou marketplace", "Una plataforma o marketplace", "A platform or marketplace"],
