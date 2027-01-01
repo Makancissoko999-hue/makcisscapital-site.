@@ -26,6 +26,8 @@ for (const t of ["Une soupe aux légumes prête en 5 minutes. 🍲 47,99 € che
 test("mot-clé collé : santé", !!fautePub("Un shampooing doux pour les cheveux fins #CheveuxSains", F));
 test("mot-clé collé : bien-être", motsCles("#BienEtre #PrixCompetitif #CheveuxFins", F) === "#CheveuxFins");
 test("mots-clés retirés du texte", sansMotsCles("Partez tranquille ! 🌍 #eSIM #Voyage\n\nPrêt ? #Go") === "Partez tranquille ! 🌍\n\nPrêt ?");
+test("livraison rapide", !!fautePub("Achetez en ligne maintenant et profitez de la livraison rapide", F));
+test("corps parfait", !!fautePub("Profitez de la crème pour un corps parfait chaque jour", F));
 test("recette du succès", !!fautePub("Découvrez la recette du succès pour un teint uni et mat", F));
 test("mots-clés", motsCles("#Soupe, #soupe #de #pour #Santé #BienEtre #Légumes", F) === "#soupe #Légumes");
 test("partie libre", partieLibre("Publicité · lien partenaire (X)\n\nBonjour\n\nCommander ici : https://a.b/12\n\nVisuel à joindre : z9.jpg") === "Bonjour");

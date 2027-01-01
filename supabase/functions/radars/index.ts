@@ -314,7 +314,7 @@ async function radarCanada(): Promise<Agent> {
 
 // Veille : derniers titres de sources officielles (lien d'origine, rien n'est réécrit)
 const SOURCES = [
-  ["Organisation mondiale du commerce", "https://www.wto.org/library/rss/latest_news_e.xml"],
+  ["Organisation mondiale du commerce", "https://www.wto.org/library/rss/latest_news_f.xml"],
 ];
 const nettoyer = (s: string) => s.replace(/<!\[CDATA\[|\]\]>/g, "").replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/&#039;|&apos;/g, "’").replace(/&quot;/g, "\"").replace(/\s+/g, " ").trim();
 function balise(bloc: string, nom: string) {
