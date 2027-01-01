@@ -814,3 +814,7 @@ body.mt-ouvert{overflow:hidden}.mt{position:fixed;inset:0;z-index:400;display:gr
 .offre-essai{display:flex;gap:.5rem;align-items:flex-start;margin:0}.offre-essai svg{flex:none;width:1.3rem;height:1.3rem}.offre-essai.voir{font-weight:700}
 
 .nu-vues{display:grid;gap:2rem}.nu-vues figure{margin:0}.nu-vues img{width:100%;height:auto;border:1px solid #D5DAE8;border-radius:14px;background:#fff}.nu-vues figcaption{margin-top:.6rem}
+/* Réponse du formulaire partenaire : on voit tout de suite si c’est parti ou non */
+#partenaire-msg.alerte{padding:.85rem 1rem;border-radius:.6rem;margin-bottom:1rem;font-weight:600;background:#FFF4D6;color:#6B4700}
+#partenaire-msg.alerte-erreur{background:#FDECEA;color:#8E2A22}
+#partenaire-msg.alerte-ok{background:#E3F1EA;color:#14532D}
