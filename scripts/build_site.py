@@ -760,7 +760,7 @@ PAGES["services.html"] = ("Vidéos, affiches et sites pour votre commerce — MA
     <label>Un lien pour vous connaître (facultatif)<input name="lien" type="url" maxlength="500" placeholder="https://"></label>
     <div class="materiel-deux"><label>Votre commerce<input name="commerce" required minlength="2" maxlength="120" autocomplete="organization"></label><label>Votre pays<input name="pays" required minlength="2" maxlength="60" autocomplete="country-name"></label></div>
     <label>Votre nom<input name="nom" required minlength="2" maxlength="80" autocomplete="name"></label>
-    <label>Téléphone (WhatsApp)<input name="telephone" type="tel" maxlength="30" autocomplete="tel"></label><label>Ou email<input name="email" type="email" maxlength="160" autocomplete="email"></label>
+    <label>Téléphone avec l’indicatif (WhatsApp)<input name="telephone" type="tel" maxlength="30" autocomplete="tel" placeholder="+34 600 000 000"></label><label>Ou email<input name="email" type="email" maxlength="160" autocomplete="email"></label>
     <label class="materiel-case"><input name="accord" type="checkbox" required><span>MAKCISS peut me répondre.</span></label>
     <label class="materiel-piege" aria-hidden="true">Site<input name="site" tabindex="-1" autocomplete="off"></label>
     <button class="bouton bouton-plein" type="submit">Demander mon devis</button><p id="projet-message" role="alert"></p>
@@ -839,7 +839,7 @@ f"""<div id="video-suivi" hidden></div><div id="video-vente">
     <label>Pour quelle date ? (facultatif)<input name="date_voulue" type="date"></label>
     <div class="materiel-deux"><label>Votre commerce<input name="commerce" required minlength="2" maxlength="120" autocomplete="organization"></label><label>Votre pays<input name="pays" required minlength="2" maxlength="60" autocomplete="country-name"></label></div>
     <label>Votre nom<input name="nom" required minlength="2" maxlength="80" autocomplete="name"></label>
-    <label>Téléphone (WhatsApp)<input name="telephone" type="tel" maxlength="30" autocomplete="tel"></label>
+    <label>Téléphone avec l’indicatif (WhatsApp)<input name="telephone" type="tel" maxlength="30" autocomplete="tel" placeholder="+34 600 000 000"></label>
     <label>Ou email<input name="email" type="email" maxlength="160" autocomplete="email"></label>
     <label class="materiel-case"><input name="accord" type="checkbox" required><span>J’ai le droit d’utiliser ces images, et MAKCISS peut me répondre.</span></label>
     <label class="materiel-piege" aria-hidden="true">Site<input name="site" tabindex="-1" autocomplete="off"></label>
@@ -939,7 +939,7 @@ f"""{tete("Collaborons", "Vous avez quelque chose à vendre, à transporter, à 
         <h2>Proposer une collaboration</h2>
         <div id="partenaire-msg" aria-live="polite"></div>
         <div class="materiel-deux"><label>Organisation<input name="organisation" required minlength="2" maxlength="120" autocomplete="organization"></label><label>Votre nom<input name="contact_nom" required minlength="2" maxlength="120" autocomplete="name"></label></div>
-        <div class="materiel-deux"><label>Email<input name="email" type="email" required maxlength="160" autocomplete="email"></label><label>Téléphone (facultatif)<input name="telephone" type="tel" maxlength="40" autocomplete="tel"></label></div>
+        <div class="materiel-deux"><label>Email<input name="email" type="email" required maxlength="160" autocomplete="email"></label><label>Téléphone (facultatif)<input name="telephone" type="tel" maxlength="40" autocomplete="tel" placeholder="+34 600 000 000"></label></div>
         <div class="materiel-deux"><label>Pays<input name="pays" maxlength="80" autocomplete="country-name"></label><label>Site ou page (facultatif)<input name="site" maxlength="200" placeholder="https://"></label></div>
         <label>Vous êtes
           <select name="type" required>
