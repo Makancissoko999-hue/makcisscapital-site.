@@ -38,9 +38,15 @@ def avis_main(): return json.loads((ICI / "avis.json").read_text("utf8"))
 METHODE = json.loads((ICI / "methode.json").read_text("utf8"))
 
 
+METIERS_A_CLES = ("garage", "immobilier", "plombier", "renovation")
+def cle_sans_raison(vu, metier):
+    """L'IA qui dessine met souvent une clé de porte n'importe où : sur un four, un mur, un morceau de bois. Hors des métiers à clés, c'est toujours une faute."""
+    return bool(metier) and metier not in METIERS_A_CLES and bool(re.search(r"\bclés?\b(?! (à |anglaise|plate|allen|usb))", re.sub(r"(sans|aucune?|pas de) [^,.]*", "", vu.lower())))
+
+
 def regard_neuf(im):
     """Renvoie (ce qui cloche ou "", ce qu'il a vu). L'image entière, puis le haut et le bas agrandis : les intrus sont souvent petits, sur un mur ou dans un coin."""
-    l, h = im.size; b = demander([im, im.crop((0, 0, l, h * 11 // 20)), im.crop((0, h * 9 // 20, l, h))], "Voici une photo, puis sa moitié haute agrandie, puis sa moitié basse agrandie. Une machine l'a peut-être fabriquée, avec des erreurs. Cherche-les comme un inspecteur. "
+    l, h = im.size; b = demander([im, im.crop((0, 0, l, h * 11 // 20)), im.crop((0, h * 9 // 20, l, h)), im.crop((l // 5, h // 4, l * 4 // 5, h * 3 // 4))], "Voici une photo, puis sa moitié haute agrandie, puis sa moitié basse agrandie, puis son centre agrandi. Une machine l'a peut-être fabriquée, avec des erreurs. Cherche-les comme un inspecteur. "
         "description : chaque objet et sa place, y compris sur les murs, au fond et dans les coins. etrange : la chose la plus étrange de la photo. vraie_vie : vrai si on pourrait prendre cette photo telle quelle dans la vraie vie, sans montage. "
         "coupe_en_deux : vrai si un visage, un corps, un animal ou un objet est partagé en deux moitiés par une ligne, ou fondu dans un mur ou dans un autre objet. collage : vrai si l'image est faite de plusieurs morceaux, ou si une bande ou un cadre vide la coupe. "
         "intrus : l'objet qui n'a aucune raison d'être à cet endroit (une clé accrochée à un four, un outil posé à côté d'un plat), sinon « rien ». intrus_present : vrai seulement s'il y en a un. Une lampe, un meuble, une plante ou de la vaisselle à leur place ne sont pas des intrus. "
@@ -56,6 +62,7 @@ def juger(im, scene, metier=""):
     im = im.convert("RGB"); g = im.convert("L").resize((400, 500)); nettete = max(sum(v * v for v in l) / len(l) for l in [[p - 128 for p in g.filter(ImageFilter.Kernel((3, 3), (0, 1, 0, 1, -4, 1, 0, 1, 0), 1, 128)).crop((x, y, x + 100, y + 100)).getdata()] for x in range(0, 400, 100) for y in range(0, 500, 100)])
     if nettete < 25: return "image floue ou vide", dict(nettete=round(nettete))
     faute, b = regard_neuf(im)
+    if not faute and cle_sans_raison(b["description"], metier): faute = "clé sans raison : " + b["etrange"]
     if faute: return faute, dict(neuf=b, nettete=round(nettete), sujet_x=50, sujet_y=50)
     a = demander(im, f"Cette photo est pour ce métier : {metier or 'commerce'}. Un premier inspecteur y a vu : « {b['description']} ». On avait demandé cette scène : « {scene} ».\nobjets : la liste de tout ce que tu vois, coin par coin. utile : réponds comme à un client qui demande « que se passe-t-il ici, et à quoi ça sert ? ». sans_logique : vrai si cette réponse n'a pas de sens pour quelqu'un du métier, ou si l'objet n'existe pas dans la vraie vie. en_trop : l'objet qui n'a rien à faire dans cette scène (appareil photo collé dans un coin, membre en plus, objet flottant sans raison), sinon « rien ». objet_en_trop : vrai seulement s'il y en a un. "
         "texte_ou_logo : il y a un mot, des lettres, des chiffres, une marque, un logo ou un filigrane, même petit, coupé, flou ou illisible. corps_deforme : une main, un visage, un corps ou un animal est mal formé (doigts en trop, bras impossible, yeux de travers). erreur : ce qui ferait rire quelqu'un du métier (un liquide versé à côté, un outil tenu à l'envers, un objet fondu dans un autre), sinon « rien ». geste_impossible : vrai seulement s'il y a une telle erreur. faux_outil : vrai si une personne de ce métier ne reconnaîtrait pas son vrai outil ou son vrai produit (outils soudés entre eux, clés de porte à la place de clés de plombier, pinceau à deux têtes, liquide qui sort des doigts). scene : l'image montre bien le sujet demandé (0 à 10). "
