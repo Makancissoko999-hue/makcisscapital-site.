@@ -57,6 +57,8 @@ jobs:
           pkill llama-server || true; python3 scripts/modeles/images/controleur.py ranger; F=$(cat "$RUNNER_TEMP/rangees.txt"); [ -n "$F" ] || exit 0
           pip install -q playwright; python3 -m playwright install --with-deps chromium > /dev/null; python3 -m http.server 8098 > /dev/null 2>&1 & sleep 1; python3 scripts/modeles/styliste.py; V=$(echo $F $(cat "$RUNNER_TEMP/stylees.txt") | tr ' ' '\n' | sort -u); python3 scripts/modeles/vignettes.py $V
           python3 scripts/modeles/social.py $F
+          # L'accueil montre six de ces sites : si leur photo change, l'accueil change aussi. Sinon une vieille photo y reste.
+          for s in $(sed -n 's/^SITES = //p' scripts/modeles/accueil.py | grep -o '[a-z]*-[0-9]*'); do if echo " $F " | tr '\n' ' ' | grep -q " $s "; then python3 scripts/modeles/accueil.py; break; fi; done
           git config user.name "Agent Contrôleur"; git config user.email "agents@makcisscapital.com"
-          git add data/modeles.json data/modeles-photos.json data/social.json modeles; git diff --cached --quiet && exit 0; git commit -qm "Créations : $(echo $F | wc -w) image(s) moderne(s)"
+          git add data/modeles.json data/modeles-photos.json data/social.json modeles assets/accueil; git diff --cached --quiet && exit 0; git commit -qm "Créations : $(echo $F | wc -w) image(s) moderne(s)"
           bash scripts/enregistrer.sh
