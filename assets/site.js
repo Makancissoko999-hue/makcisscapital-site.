@@ -982,13 +982,13 @@ document.addEventListener('click', function (e) { var a = window.MK_ORIGINE && e
   // Produit numérique : la vente s'ouvre seulement si la base dit « en vente »
   document.querySelectorAll('[data-capture]').forEach(function (m) { var l = document.documentElement.lang; m.src = 'assets/numerique/' + m.dataset.capture + '-' + (l === 'es' || l === 'en' ? l : 'fr') + '.webp'; });
   // Les pages qui mènent au classeur : la porte s'ouvre seulement si la base dit « en vente »
-  document.querySelectorAll('[data-numerique]').forEach(function (z) { if (!window.supabase || !window.MAKCISS_CONFIG) return; sbPublic().rpc('numerique_lire', {p_cle: z.dataset.numerique}).then(function (r) { if (r.error || !r.data) return; z.querySelector('[data-nu-prix]').textContent = Number(r.data.prix).toLocaleString(document.documentElement.lang, {style: 'currency', currency: 'EUR'}); z.hidden = false; }); });
+  document.querySelectorAll('[data-numerique]').forEach(function (z) { if (!window.supabase || !window.MAKCISS_CONFIG) return; sbPublic().rpc('numerique_lire', {p_cle: z.dataset.numerique}).then(function (r) { if (r.error || !r.data) return; z.querySelector('[data-nu-prix]').textContent = Number(r.data.prix).toLocaleString(document.documentElement.lang, {style: 'currency', currency: 'EUR', minimumFractionDigits: r.data.prix % 1 ? 2 : 0}); z.hidden = false; }); });
   var nuF = document.getElementById('numerique-form');
   if (nuF && window.supabase && window.MAKCISS_CONFIG) (function () {
     var LN = document.documentElement.lang, i = LN === 'es' ? 1 : LN === 'en' ? 2 : 0, g = ['fr', 'es', 'en'][i], sbN = membre() ? sbCompte() : sbPublic(), msg = document.getElementById('numerique-message');
     sbN.rpc('numerique_lire', {p_cle: nuF.dataset.cle}).then(function (r) {
       if (r.error || !r.data) { document.querySelector('.nu-ferme').hidden = false; return; }
-      document.querySelector('[data-nu-prix]').textContent = Number(r.data.prix).toLocaleString(LN, {style: 'currency', currency: 'EUR'}); document.querySelectorAll('.nu-vente').forEach(function (x) { x.hidden = false; }); window.MK_PAS('idee', 'cuisine-01');
+      document.querySelector('[data-nu-prix]').textContent = Number(r.data.prix).toLocaleString(LN, {style: 'currency', currency: 'EUR', minimumFractionDigits: r.data.prix % 1 ? 2 : 0}); document.querySelectorAll('.nu-vente').forEach(function (x) { x.hidden = false; }); window.MK_PAS('idee', 'cuisine-01');
       if (!membre()) nuF.replaceWith(boiteCompte(['Un compte gratuit pour acheter', 'Una cuenta gratuita para comprar', 'A free account to buy'][i], ['Vos fichiers et votre contrat restent dans votre compte.', 'Tus archivos y tu contrato quedan en tu cuenta.', 'Your files and contract stay in your account.'][i]));
     });
     nuF.addEventListener('submit', function (e) { e.preventDefault(); var v = new FormData(nuF), b = nuF.querySelector('[type=submit]'); b.disabled = true; msg.textContent = '';

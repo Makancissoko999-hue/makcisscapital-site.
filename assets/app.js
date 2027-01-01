@@ -5370,12 +5370,14 @@ function blocSuppression() {
   const date = d => new Date(d + 'T12:00:00').toLocaleDateString('fr-FR', {day: 'numeric', month: 'long', year: 'numeric'});
   const agir = async (bouton, nom) => { bouton.disabled = true; const {error} = await sb.rpc(nom); bouton.disabled = false; if (error) return msg.replaceChildren(alerte(erreurLisible(error))); charger(); };
   async function charger() {
-    const {data, error} = await sb.from('demandes_suppression').select('prevue_le').eq('profil_id', moi.id).maybeSingle();
+    const [{data, error}, {data: bloque}] = await Promise.all([sb.from('demandes_suppression').select('prevue_le').eq('profil_id', moi.id).maybeSingle(), sb.rpc('mes_obstacles')]);
     if (error) return z.replaceChildren(alerte(erreurLisible(error)));
     msg.replaceChildren();
+    const reste = (bloque || []).length ? h('div', {class: 'pile'}, h('p', {}, h('strong', {}, 'À terminer avant l’effacement')), h('ul', {}, bloque.map(x => h('li', {}, x)))) : '';
     z.replaceChildren(...(data
-      ? [alerte('Suppression demandée. Votre compte et vos données seront effacés au plus tard le ' + date(data.prevue_le) + '.', 'info'), msg, h('button', {type: 'button', class: 'bouton', onclick: e => agir(e.currentTarget, 'annuler_suppression_compte')}, 'Garder mon compte')]
-      : [h('p', {}, 'Sous 30 jours, votre compte sera fermé et rendu anonyme. Vos coordonnées, vos produits, les photos de votre pièce d’identité et les fichiers envoyés dans vos messages seront effacés. Les factures, les preuves de paiement et de livraison, le texte des messages et l’historique des commandes et de la vérification (sans les photos) restent dans notre registre protégé contre la fraude. Vous pouvez annuler avant.'), msg,
+      ? [alerte('Suppression demandée. Votre compte et vos données seront effacés au plus tard le ' + date(data.prevue_le) + '.', 'info'), reste, msg, h('button', {type: 'button', class: 'bouton', onclick: e => agir(e.currentTarget, 'annuler_suppression_compte')}, 'Garder mon compte')]
+      : [h('p', {}, 'Sous 30 jours, votre compte sera fermé et rendu anonyme. Vos coordonnées, vos produits, les photos de votre pièce d’identité et les fichiers envoyés dans vos messages seront effacés. Les factures, les preuves de paiement et de livraison, le texte des messages et l’historique des commandes et de la vérification (sans les photos) restent dans notre registre protégé contre la fraude. Vous pouvez annuler avant.'),
+        h('p', {}, 'Votre site, votre boutique et votre agenda ferment aussi. Téléchargez vos créations avant.'), reste, msg,
         h('button', {type: 'button', class: 'bouton bouton-danger', onclick: e => { if (confirm('Demander la suppression de votre compte ?')) agir(e.currentTarget, 'demander_suppression_compte'); }}, 'Supprimer mon compte')]));
   }
   charger(); return z;
