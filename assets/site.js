@@ -7,21 +7,23 @@ window.MK_CANAL = (/[?&]s=(whatsapp|facebook|instagram|tiktok|telegram|google|pi
 // Sans publicité dans l'adresse, on note seulement le nom du site d'où vient la visite (Google, Fiverr…), jamais la page ni la personne.
 window.MK_ORIGINE = window.MK_CANAL || (function () { try { var h = document.referrer && new URL(document.referrer).hostname.replace(/^www\./, ''); if (!h || /(^|\.)makcisscapital\.com$/.test(h) || h === location.hostname) return ''; var c = [['google', /(^|\.)google\./], ['bing', /(^|\.)bing\.com$/], ['facebook', /(^|\.)facebook\.com$/], ['instagram', /(^|\.)instagram\.com$/], ['tiktok', /(^|\.)tiktok\.com$/], ['youtube', /(^|\.)youtube\.com$/], ['pinterest', /(^|\.)pinterest\./], ['linkedin', /(^|\.)linkedin\.com$|^lnkd\.in$/], ['telegram', /(^|\.)telegram\.org$|^t\.me$/], ['whatsapp', /(^|\.)whatsapp\.com$|^wa\.me$/], ['fiverr', /(^|\.)fiverr\.com$/], ['gumroad', /(^|\.)gumroad\.com$/], ['etsy', /(^|\.)etsy\.com$/], ['hotmart', /(^|\.)hotmart\.com$/]].filter(function (x) { return x[1].test(h); })[0]; return c ? c[0] : 'autre'; } catch (e) { return ''; } })();
 window.MK_ROBOT = navigator.webdriver || /bot|crawl|spider|slurp|preview|headless|lighthouse|facebookexternalhit/i.test(navigator.userAgent);
+// Un robot charge la page mais ne la touche pas : rien n'est compté avant le premier geste d'une personne (toucher, défiler, clavier). Le fondateur ne compte pas ses propres visites.
+window.MK_HUMAIN = (function () { var G = ['pointerdown', 'pointermove', 'touchstart', 'wheel', 'keydown'], attente = [], oui = false, rien = window.MK_ROBOT; try { rien = rien || !!localStorage.getItem('mk-maison'); } catch (e) { /* mémoire fermée */ }
+  function geste(e) { if (oui || !e.isTrusted) return; oui = true; G.forEach(function (g) { removeEventListener(g, geste, true); }); attente.splice(0).forEach(function (f) { f(); }); }
+  if (!rien) G.forEach(function (g) { addEventListener(g, geste, {capture: true, passive: true}); });
+  // Toucher l'aperçu d'un site (une page dans la page) compte aussi : la page perd alors la main au profit de l'aperçu
+  if (!rien) addEventListener('blur', function (e) { setTimeout(function () { if (document.activeElement && document.activeElement.tagName === 'IFRAME') geste(e); }, 0); });
+  return function (f) { if (rien) return; if (oui) f(); else attente.push(f); }; })();
 window.MK_PAS = function (etape, idee) {
-  var v = etape + '/' + (idee || ''), D = window.MK_PAS, C = window.MAKCISS_CONFIG; D.vus = D.vus || {}; if (!window.MK_ORIGINE || !C || D.vus[v] || window.MK_ROBOT) return; D.vus[v] = 1;
-  fetch(C.supabaseUrl + '/rest/v1/rpc/parcours_pas', {method: 'POST', keepalive: true, headers: {'Content-Type': 'application/json', apikey: C.supabaseAnonKey}, body: JSON.stringify({p_canal: window.MK_ORIGINE, p_etape: etape, p_idee: idee || ''})}).catch(function () {});
+  var v = etape + '/' + (idee || ''), D = window.MK_PAS, C = window.MAKCISS_CONFIG; D.vus = D.vus || {}; if (!window.MK_ORIGINE || !C || D.vus[v]) return; D.vus[v] = 1;
+  window.MK_HUMAIN(function () { fetch(C.supabaseUrl + '/rest/v1/rpc/parcours_pas', {method: 'POST', keepalive: true, headers: {'Content-Type': 'application/json', apikey: C.supabaseAnonKey}, body: JSON.stringify({p_canal: window.MK_ORIGINE, p_etape: etape, p_idee: idee || '', p_humain: true})}).catch(function () {}); });
 };
 if (!/(^\/p\/|produit\.html)/.test(location.pathname)) window.MK_PAS('visite');
 // Le réseau d'où vient la visite suit jusqu'à l'essai : sinon on ne sait jamais quelle publicité a donné un client
 document.addEventListener('click', function (e) { var a = window.MK_ORIGINE && e.target.closest && e.target.closest('a[href*="mon-site.html?idee="]'); if (a && !/[?&]s=/.test(a.getAttribute('href'))) a.setAttribute('href', a.getAttribute('href') + '&s=' + window.MK_ORIGINE); }, true);
 // Pages lues : un nombre par page et par jour, sans nom ni cookie. Toutes les pages publiques comptent, sauf l'espace membre. L'Agent Boussole s'en sert pour choisir le travail.
-// Un robot charge la page mais ne la touche pas : la visite compte au premier geste d'une personne (toucher, défiler, clavier).
 (function () { var C = window.MAKCISS_CONFIG, a = location.pathname.replace(/\.html$/, '').replace(/(^|\/)index$/, '$1').replace(/(.)\/$/, '$1'), m = a === '/' ? 'accueil' : /^\/(p|pa)\/./.test(a) ? a.split('/')[1] : (a.match(/^\/((?:marches|metiers)\/[a-z0-9-]{1,90}|[a-z][a-z0-9-]{1,39})$/) || [])[1]; if (!C || !m || m === 'app' || document.querySelector('[data-perdue]') || window.MK_ROBOT) return;
-  try { if (localStorage.getItem('mk-maison')) return; } catch (e) {} // le fondateur ne compte pas ses propres visites
-  var G = ['pointerdown', 'pointermove', 'touchstart', 'wheel', 'keydown'], fait = false;
-  function compter(e) { if (fait || !e.isTrusted) return; fait = true; G.forEach(function (g) { removeEventListener(g, compter, true); });
-  fetch(C.supabaseUrl + '/rest/v1/rpc/visite_page', {method: 'POST', keepalive: true, headers: {'Content-Type': 'application/json', apikey: C.supabaseAnonKey}, body: JSON.stringify({p_page: m, p_canal: window.MK_ORIGINE || '', p_humain: true})}).catch(function () {}); }
-  G.forEach(function (g) { addEventListener(g, compter, {capture: true, passive: true}); }); })();
+  window.MK_HUMAIN(function () { fetch(C.supabaseUrl + '/rest/v1/rpc/visite_page', {method: 'POST', keepalive: true, headers: {'Content-Type': 'application/json', apikey: C.supabaseAnonKey}, body: JSON.stringify({p_page: m, p_canal: window.MK_ORIGINE || '', p_humain: true})}).catch(function () {}); }); })();
 // Page introuvable : on montre la bonne porte selon l'adresse demandée
 (function () { var z = document.querySelectorAll('[data-perdue]'), d = location.pathname.split('/')[1]; [].forEach.call(z, function (x) { x.hidden = x.dataset.perdue !== d; }); })();
 // Les prix écrits sur les pages viennent de la base : quand le fondateur les change, ils changent ici. Un lot n'est montré que s'il coûte moins cher que les vidéos séparées.
@@ -533,7 +535,7 @@ document.addEventListener('click', function (e) { var a = window.MK_ORIGINE && e
       var partage = boutonsPartage(fiche.getAttribute('data-id') ? location.origin + location.pathname : location.origin + '/produit.html?id=' + p.id, p.titre + ', ' + prixNet(p.prix, p.devise) + ' sur MAKCISS CAPITAL');
       var desc = el('p', 'fiche-description', p.description || ''); if (p.description) info.appendChild(desc);
       var lg = window.MakLangue && window.MakLangue.langue; if (lg === 'es') sbf.rpc('produit_traduit', {p_id: p.id, p_langue: lg}).then(function (r) { if (!r.data) return; partage.dire(r.data.titre + ', ' + prixNet(p.prix, p.devise) + ' en MAKCISS CAPITAL'); info.querySelector('h1').textContent = r.data.titre; document.title = r.data.titre + ' — MAKCISS CAPITAL'; desc.textContent = p.nonVendu ? r.data.description.split('\n\n')[0] : r.data.description + '\n\nEnvío incluido a España. Tienes 14 días desde la recepción para cambiar de opinión.'; });
-      var canal = new URLSearchParams(location.search).get('s') || 'site'; if (codeCreateur) sbf.rpc('createur_clic', {p_code: codeCreateur}).then(function () {}); if (canal !== 'site') sbf.rpc('visite_canal', {p_produit: p.id, p_canal: canal}).then(function () {});
+      var canal = new URLSearchParams(location.search).get('s') || 'site'; if (codeCreateur) window.MK_HUMAIN(function () { sbf.rpc('createur_clic', {p_code: codeCreateur}).then(function () {}); }); if (canal !== 'site') window.MK_HUMAIN(function () { sbf.rpc('visite_canal', {p_produit: p.id, p_canal: canal, p_humain: true}).then(function () {}); });
       var actions = el('div', 'boutons');
       // Produit vendu par MAKCISS : réservation avec un compte, rien à payer avant l'accord
       // MAKCISS n'a pas de stock : ses fiches ne se commandent pas tant qu'un vendeur n'est pas trouvé
