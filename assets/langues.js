@@ -871,6 +871,28 @@
     ["Retrait impossible. Réessayez.", "No se ha podido retirar. Inténtalo de nuevo.", "Could not withdraw it. Try again."],
     ["Copier mon lien privé", "Copiar mi enlace privado", "Copy my private link"],
     ["Copiez ce lien", "Copia este enlace", "Copy this link"],
+    ["C’est trop long. Réessayez dans un instant.", "Tarda demasiado. Inténtalo de nuevo en un momento.", "This is taking too long. Try again in a moment."],
+    ["Connexion impossible. Vérifiez internet puis réessayez.", "No hay conexión. Comprueba internet e inténtalo de nuevo.", "Cannot connect. Check your internet and try again."],
+    ["Connexion impossible. Vérifiez internet, puis touchez encore le lien reçu par email.", "No hay conexión. Comprueba internet y vuelve a tocar el enlace del email.", "Cannot connect. Check your internet, then tap the email link again."],
+    ["Trop d’essais. Attendez quelques minutes puis réessayez.", "Demasiados intentos. Espera unos minutos e inténtalo de nuevo.", "Too many attempts. Wait a few minutes and try again."],
+    ["Choisissez un mot de passe différent de l’ancien.", "Elige una contraseña distinta de la anterior.", "Choose a password different from the old one."],
+    ["Choisissez un mot de passe plus difficile à deviner.", "Elige una contraseña más difícil de adivinar.", "Choose a password that is harder to guess."],
+    ["Ce code ou ce lien ne marche plus. Demandez-en un autre.", "Este código o enlace ya no funciona. Pide otro.", "This code or link no longer works. Ask for a new one."],
+    ["Votre connexion a expiré. Reconnectez-vous.", "Tu sesión ha caducado. Inicia sesión de nuevo.", "Your session has expired. Sign in again."],
+    ["Votre compte ne permet pas encore cette action.", "Tu cuenta todavía no permite esta acción.", "Your account does not allow this action yet."],
+    ["C’est déjà enregistré.", "Ya está guardado.", "This is already saved."],
+    ["Une information n’est pas acceptée. Vérifiez puis réessayez.", "Un dato no es válido. Compruébalo e inténtalo de nuevo.", "Something you entered is not accepted. Check it and try again."],
+    ["Ce fichier est trop lourd ou son format n’est pas accepté.", "Este archivo pesa demasiado o su formato no se acepta.", "This file is too large or its format is not accepted."],
+    ["Un problème est survenu. Réessayez dans un instant.", "Ha habido un problema. Inténtalo de nuevo en un momento.", "Something went wrong. Try again in a moment."],
+    ["Ce lien ne marche plus. Touchez « Mot de passe oublié » pour en recevoir un autre.", "Este enlace ya no funciona. Toca «¿Olvidaste la contraseña?» para recibir otro.", "This link no longer works. Tap “Forgot password?” to get a new one."],
+    ["Écrivez un email correct", "Escribe un email correcto", "Write a valid email"],
+    ["Trop de demandes aujourd’hui. Réessayez demain.", "Demasiadas solicitudes hoy. Inténtalo mañana.", "Too many requests today. Try again tomorrow."],
+    ["L’email n’est pas parti. Réessayez dans un instant.", "El email no ha salido. Inténtalo de nuevo en un momento.", "The email was not sent. Try again in a moment."],
+    ["L’envoi d’emails est en panne. Réessayez plus tard", "El envío de emails no funciona ahora. Inténtalo más tarde", "Email sending is down. Try again later"],
+    ["Le mot de passe est trop long : 72 caractères au maximum.", "La contraseña es demasiado larga: 72 caracteres como máximo.", "The password is too long: 72 characters maximum."],
+    ["Réessayez dans un instant", "Inténtalo de nuevo en un momento", "Try again in a moment"],
+    ["Il faut avoir 18 ans et respecter", "Hay que tener 18 años y respetar", "You must be 18 and follow"],
+    ["les règles du site", "las normas del sitio", "the site rules"],
     ["Demande reçue", "Solicitud recibida", "Request received"],
     ["Nos agents cherchent. Nous vous répondons si nous trouvons quelque chose qui convient.", "Nuestros agentes están buscando. Te respondemos si encontramos algo adecuado.", "Our agents are searching. We will reply if we find something suitable."],
     ["Votre demande est vue seulement par MAKCISS et effacée après 180 jours. Nous ne pouvons pas promettre de trouver.", "Tu solicitud solo la ve MAKCISS y se borra después de 180 días. No podemos prometer que lo encontremos.", "Your request is seen only by MAKCISS and deleted after 180 days. We cannot promise to find it."],
@@ -3324,6 +3346,13 @@
   }
   var L = langue(), col = L === 'es' ? 1 : 2, D = {};
   document.documentElement.lang = L;
+  // Une erreur technique (internet coupé, base de données) arrive en anglais : la personne lit une phrase simple, le détail reste dans la console
+  var CLAIR = [[/statement timeout|canceling statement/i, 'C’est trop long. Réessayez dans un instant.'], [/failed to fetch|load failed|networkerror|network request failed|fetch failed|signal is aborted|timed out/i, 'Connexion impossible. Vérifiez internet puis réessayez.'],
+    [/rate limit|too many requests/i, 'Trop d’essais. Attendez quelques minutes puis réessayez.'], [/should be different from the old/i, 'Choisissez un mot de passe différent de l’ancien.'], [/password is known|weak password|easy to guess/i, 'Choisissez un mot de passe plus difficile à deviner.'],
+    [/token has expired|otp.*(expired|invalid)|invalid.*otp/i, 'Ce code ou ce lien ne marche plus. Demandez-en un autre.'], [/\bjwt\b|refresh token|auth session missing|session.*not found/i, 'Votre connexion a expiré. Reconnectez-vous.'],
+    [/row-level security|permission denied/i, 'Votre compte ne permet pas encore cette action.'], [/duplicate key/i, 'C’est déjà enregistré.'], [/violates .*constraint|invalid input syntax|null value in column|value too long|out of range/i, 'Une information n’est pas acceptée. Vérifiez puis réessayez.'],
+    [/payload too large|exceeded the maximum|mime type/i, 'Ce fichier est trop lourd ou son format n’est pas accepté.'], [/schema cache|could not find the|json object requested|unexpected token|unexpected end of json|internal server error|bad gateway|service unavailable/i, 'Un problème est survenu. Réessayez dans un instant.']];
+  window.MK_CLAIR = function (m) { if (typeof m !== 'string' || m.length > 600 || /[éèàçêù’]/.test(m)) return m; for (var i = 0; i < CLAIR.length; i++) if (CLAIR[i][0].test(m)) { if (window.console) console.warn('MAKCISS :', m); return CLAIR[i][1]; } return m; };
   window.MakLangue = {langue: L, t: function (x) { return L === 'fr' ? null : tr(x); }, choisir: function (l) { try { localStorage.setItem('mk-langue', l); } catch (e) {} var u = new URL(location.href); if (u.searchParams.has('l')) { u.searchParams.delete('l'); history.replaceState(null, '', u.href); } if (/^\/p\/[0-9a-f-]{36}-es\.html$/.test(location.pathname) && l !== 'es') { location.href = location.pathname.replace('-es.html', '.html'); return; } location.reload(); }};
   if (L !== 'fr' && window.MAK_RAYONS) window.MAK_RAYONS.mots.forEach(function (x) { D[x[0]] = x[col]; });
   if (L !== 'fr') T.forEach(function (x) { D[x[0]] = x[col]; });
