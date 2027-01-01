@@ -456,6 +456,7 @@ async function ouvrirApplication() {
   const {data, error} = await sb.from('profils').select('*').eq('id', session.user.id).single();
   if (error) { racine.replaceChildren(ecranProfilBloque(error)); return; }
   moi = data;
+  try { if (moi.role === 'fondateur') localStorage.setItem('mk-maison', '1'); } catch (e) {} // ses propres visites ne comptent pas
   if (!await reglesAcceptees()) return afficherRegles();
   sb.rpc('appareil_signaler', {p_genre: estIOS() ? 'iphone' : /Android/.test(navigator.userAgent) ? 'android' : 'ordinateur', p_installee: estInstallee(), p_langue: (window.MakLangue || {}).langue || 'fr'}).then(() => {}, () => {});
   if (retourAchat()) return;
@@ -5984,7 +5985,7 @@ function blocMarcheCache() {
       h('label', {}, 'Le fournisseur', nom), h('label', {}, 'Ses produits, dans sa langue', prod), h('label', {}, 'La commission qu’il accepte, en %', pct), h('button', {type: 'submit', class: 'bouton bouton-plein'}, iconePro('stylo'), 'Préparer l’accord'), er, h('p', {class: 'aide'}, 'C’est un modèle simple, pas un avis d’avocat. Faites-le lire à votre gestor avant la première signature.'))); };
   const dossierF = m => h('details', {}, h('summary', {}, '1. Parler d’abord à un fournisseur'), h('div', {class: 'pile'}, h('p', {}, m.nb ? 'Commencez par ceux de la liste au-dessus. Demandez la commission, la zone de livraison et la commande minimum.' : 'Aucun fournisseur sûr repéré dans ce pays. N’appelez pas encore l’entreprise.'), m.nb ? boiteTexte('Le texte pour le fournisseur', texteF(m)) : null, accordF(m)));
   const choix = (nom, k, L) => h('label', {}, nom, h('select', {onchange: e => { F[k] = e.target.value; charger(); }}, h('option', {value: ''}, 'Tous'), L.map(([v, t]) => h('option', {value: v, selected: F[k] === v}, t))));
-  async function charger() { const [{data: d, error}, {data: AC}] = await Promise.all([sb.rpc('marche_cache_lire', {p_garde: F.garde, p_pays: F.pays || null, p_metier: F.metier || null}), F.garde ? sb.rpc('accords_cadre_fondateur') : {data: null}]); if (error) return z.replaceChildren(alerte(erreurLisible(error)));
+  async function charger() { const [{data: d, error}, {data: AC}] = await Promise.all([sb.rpc('marche_cache_lire', {p_garde: F.garde, p_pays: F.pays || null, p_metier: F.metier || null}), F.garde ? sb.rpc('accords_cadre_fondateur') : {data: null}]); if (error) return z.replaceChildren(alerte(erreurLisible(error))); if (!d) return z.replaceChildren(alerte('Rien pour ce choix. L’agent lit de nouveaux contrats chaque jour.', 'info'));
     z.replaceChildren(...[h('p', {class: 'aide'}, 'Ces entreprises viennent de gagner un contrat public. Pour le réaliser, elles doivent acheter. L’agent lit seulement les avis officiels et n’écrit à personne.'), d.agent && d.agent.statut !== 'ok' ? alerte(d.agent.resultat) : null,
       h('div', {class: 'studio-puces'}, [[false, 'À regarder · ' + d.total], [true, 'Gardées · ' + d.gardes]].map(([v, t]) => h('button', {type: 'button', class: 'puce' + (F.garde === v ? ' actif' : ''), 'aria-pressed': String(F.garde === v), onclick: () => { F.garde = v; charger(); }}, t))),
       d.pays.length ? h('div', {class: 'form'}, choix('Pays', 'pays', d.pays.map(([c, n]) => [c, nomP(c) + ' · ' + n])), choix('Métier', 'metier', d.metiers.map(m => [m, m]))) : null,

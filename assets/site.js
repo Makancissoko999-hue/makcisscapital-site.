@@ -14,12 +14,13 @@ window.MK_PAS = function (etape, idee) {
 if (!/(^\/p\/|produit\.html)/.test(location.pathname)) window.MK_PAS('visite');
 // Le réseau d'où vient la visite suit jusqu'à l'essai : sinon on ne sait jamais quelle publicité a donné un client
 document.addEventListener('click', function (e) { var a = window.MK_ORIGINE && e.target.closest && e.target.closest('a[href*="mon-site.html?idee="]'); if (a && !/[?&]s=/.test(a.getAttribute('href'))) a.setAttribute('href', a.getAttribute('href') + '&s=' + window.MK_ORIGINE); }, true);
-// Pages lues par marché ou par métier : un nombre par jour, sans nom ni cookie. L'Agent Boussole s'en sert pour choisir le travail.
+// Pages lues : un nombre par page et par jour, sans nom ni cookie. Toutes les pages publiques comptent, sauf l'espace membre. L'Agent Boussole s'en sert pour choisir le travail.
 // Un robot charge la page mais ne la touche pas : la visite compte au premier geste d'une personne (toucher, défiler, clavier).
-(function () { var C = window.MAKCISS_CONFIG, m = location.pathname.match(/^\/((?:marches|metiers)\/[a-z0-9-]{1,90}?)(?:\.html)?$/); if (!C || !m || m[1].slice(-6) === '/index' || navigator.webdriver || window.MK_ROBOT) return;
+(function () { var C = window.MAKCISS_CONFIG, a = location.pathname.replace(/\.html$/, '').replace(/(^|\/)index$/, '$1').replace(/(.)\/$/, '$1'), m = a === '/' ? 'accueil' : /^\/(p|pa)\/./.test(a) ? a.split('/')[1] : (a.match(/^\/((?:marches|metiers)\/[a-z0-9-]{1,90}|[a-z][a-z0-9-]{1,39})$/) || [])[1]; if (!C || !m || m === 'app' || document.querySelector('[data-perdue]') || window.MK_ROBOT) return;
+  try { if (localStorage.getItem('mk-maison')) return; } catch (e) {} // le fondateur ne compte pas ses propres visites
   var G = ['pointerdown', 'pointermove', 'touchstart', 'wheel', 'keydown'], fait = false;
   function compter(e) { if (fait || !e.isTrusted) return; fait = true; G.forEach(function (g) { removeEventListener(g, compter, true); });
-  fetch(C.supabaseUrl + '/rest/v1/rpc/visite_page', {method: 'POST', keepalive: true, headers: {'Content-Type': 'application/json', apikey: C.supabaseAnonKey}, body: JSON.stringify({p_page: m[1], p_canal: window.MK_ORIGINE || '', p_humain: true})}).catch(function () {}); }
+  fetch(C.supabaseUrl + '/rest/v1/rpc/visite_page', {method: 'POST', keepalive: true, headers: {'Content-Type': 'application/json', apikey: C.supabaseAnonKey}, body: JSON.stringify({p_page: m, p_canal: window.MK_ORIGINE || '', p_humain: true})}).catch(function () {}); }
   G.forEach(function (g) { addEventListener(g, compter, {capture: true, passive: true}); }); })();
 // Page introuvable : on montre la bonne porte selon l'adresse demandée
 (function () { var z = document.querySelectorAll('[data-perdue]'), d = location.pathname.split('/')[1]; [].forEach.call(z, function (x) { x.hidden = x.dataset.perdue !== d; }); })();
