@@ -508,7 +508,12 @@ PAGES["boutique.html"] = ("Boutique — MAKCISS CAPITAL",
 
 PAGES["404.html"] = ("Page introuvable — MAKCISS CAPITAL",
 "Cette page n’existe pas ou a été déplacée.",
-f"""{tete("Page introuvable", "Cette page n’existe pas ou a été déplacée.", '<div class="boutons"><a class="bouton bouton-plein" href="/">Retour à l’accueil</a></div>')}""")
+f"""{tete("Page introuvable", "Cette page n’existe pas ou a été déplacée.", '<div class="boutons"><a class="bouton bouton-plein" href="/">Retour à l’accueil</a></div>')}
+<section class="section section-claire"><div class="contenu etroit">
+  <div data-perdue="marches" hidden><h2>Ce marché a peut-être changé</h2><p>Une page de marché s’affiche quand au moins 5 achats publics sont ouverts.</p><p><a class="lien-fort" href="marches/">Voir tous les marchés</a></p></div>
+  <div data-perdue="p" hidden><h2>Ce produit n’est plus en vente</h2><p><a class="lien-fort" href="catalogue.html">Voir les produits en vente</a></p></div>
+  <div data-perdue="metiers" hidden><h2>Un site pour votre commerce</h2><p><a class="lien-fort" href="services.html?g=site">Voir les modèles de sites</a></p></div>
+</div></section>""")
 
 PAGES["acheter.html"] = ("Acheter — MAKCISS CAPITAL",
 "Trouvez le fournisseur qu’il vous faut, partout dans le monde. Déposez votre besoin, nous cherchons et vérifions pour vous.",
