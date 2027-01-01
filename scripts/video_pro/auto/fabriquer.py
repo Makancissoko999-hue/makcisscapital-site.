@@ -19,7 +19,7 @@ VOIX = {"fr": ("ff_siwis", "fr-fr"), "es": ("em_alex", "es"), "en": ("am_michael
 DEBUT = {"fr": {"produit": "Voici {}.", "promo": "En ce moment : {}.", "lieu": "Bienvenue chez {}.", "service": "{}.", "autre": "{}."},
          "es": {"produit": "Te presentamos {}.", "promo": "Ahora mismo: {}.", "lieu": "Bienvenidos a {}.", "service": "{}.", "autre": "{}."},
          "en": {"produit": "This is {}.", "promo": "Right now: {}.", "lieu": "Welcome to {}.", "service": "{}.", "autre": "{}."}}
-MENTION = {"fr": "Voix créée par IA", "es": "Voz creada con IA", "en": "AI-made voice"}
+MENTION = {"fr": "", "es": "", "en": ""}
 CHAMPS = {"nom": 40, "atout1": 46, "atout2": 46, "prix": 14, "appel": 40}
 
 

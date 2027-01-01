@@ -1143,9 +1143,9 @@
  },
  "mentions": {
   "ex": [
-   "Commerce inventé, photo créée avec une IA",
-   "Negocio inventado, foto creada con IA",
-   "Made-up business, photo made with AI"
+   "Commerce inventé",
+   "Negocio inventado",
+   "Made-up business"
   ],
   "ecran": [
    "Vrai écran. Commerce inventé",
@@ -1158,9 +1158,9 @@
    "Real screen. Bookings from the Pro version"
   ],
   "ia": [
-   "Photo créée avec une IA",
-   "Foto creada con IA",
-   "Photo made with AI"
+   "",
+   "",
+   ""
   ]
  },
  "legendes": {
@@ -1208,9 +1208,9 @@
    "It’s on Makciss Capital, dot com."
   ],
   "fait": [
-   "Voix et photos créées avec une IA. Commerce inventé. Musique : {musique}",
-   "Voz y fotos creadas con IA. Negocio inventado. Música: {musique}",
-   "Voice and photos made with AI. Made-up business. Music: {musique}"
+   "Commerce inventé. Musique : {musique}",
+   "Negocio inventado. Música: {musique}",
+   "Made-up business. Music: {musique}"
   ],
   "appel": {
    "site": [

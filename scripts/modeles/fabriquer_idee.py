@@ -7,7 +7,7 @@ R = Path(__file__).resolve().parents[2]; sys.path[:0] = [str(Path(__file__).reso
 from teintes import teintes
 from PIL import Image, ImageOps
 F = 30; NOMS = {"fr": ["Affiche A4", "Publication", "Story", "Liste de prix", "Carte cadeau", "Carte de visite", "Vidéo", "Vidéo pour Instagram et Facebook", "Vidéo écran large", "Vidéo sans la voix", "Image de couverture"], "es": ["Cartel A4", "Publicación", "Story", "Lista de precios", "Tarjeta regalo", "Tarjeta de visita", "Vídeo", "Vídeo para Instagram y Facebook", "Vídeo pantalla ancha", "Vídeo sin la voz", "Imagen de portada"], "en": ["A4 poster", "Post", "Story", "Price list", "Gift card", "Business card", "Video", "Video for Instagram and Facebook", "Widescreen video", "Video without the voice", "Cover image"]}
-LANGUES = {"fr": "français", "es": "español", "en": "English"}; IA = {"fr": "Voix créée par IA", "es": "Voz creada con IA", "en": "AI-made voice"}; MUS = {"fr": "Musique", "es": "Música", "en": "Music"}
+LANGUES = {"fr": "français", "es": "español", "en": "English"}; MUS = {"fr": "Musique", "es": "Música", "en": "Music"}
 # format : (largeur CSS, hauteur CSS, échelle, taille du fichier)
 TAILLE = {"a4": (827, 1170, 3, (2480, 3508)), "affiche": (540, 675, 2, (1080, 1350)), "video": (540, 960, 2, (1080, 1920)), "carte": (510, 330, 3, (1530, 990)), "ecran": (960, 540, 2, (1920, 1080))}
 
@@ -75,7 +75,7 @@ def main(dos):
                 continue
             import fabriquer as fb
             import numpy as np
-            credit = os.environ.get("CREDIT", ""); d["credit"] = (f"{MUS[lg]} : {credit}. " if credit else "") + IA[lg]
+            credit = os.environ.get("CREDIT", ""); d["credit"] = f"{MUS[lg]} : {credit}." if credit else ""
             if niv != "simple" and MUSIQUE:   # les coupes tombent sur les temps de la musique
                 import rythme; d["tempo"] = rythme.preparer(MUSIQUE, dos / "musique-prete.wav", 38); os.environ["MUSIQUE"] = str(dos / "musique-prete.wav")
             g = page(d, f"MakModeles.creer(d,'video','{niv}')", "video"); D = g.evaluate("R.duree"); S = g.evaluate("R.scenes||null"); de = {"fr": "à partir de", "es": "desde", "en": "from"}[lg]; pr = f"{d['service']}" + (f", {de} {d['prix']}" if re.match(r"\s*\d", d["prix"] or "") else "")
