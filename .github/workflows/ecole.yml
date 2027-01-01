@@ -21,7 +21,7 @@ permissions:
   actions: write
 
 concurrency:
-  group: ecole
+  group: "ecole${{ github.ref != 'refs/heads/main' && '-essai' || '' }}"
   cancel-in-progress: false
 
 jobs:
@@ -38,6 +38,22 @@ jobs:
           i=$(gh api "repos/$R/actions/workflows/images.yml/runs?per_page=5" --jq '[.workflow_runs[]|select(.status!="completed")]|length' || echo 0)
           m=$(curl -fsS "https://raw.githubusercontent.com/$R/claude/chef-memoire/chef.json" | jq -r '.images.manquent // 0' || echo 0)
           n=5; [ "${m:-99}" -le 15 ] && n=7; [ "$i" = 0 ] && [ "${m:-99}" = 0 ] && n=13; echo "Salles ouvertes : $n"; echo "liste=[$(seq -s, 1 $n)]" >> "$GITHUB_OUTPUT"
+  # Hors de main : l'examen des inspecteurs, sur des textes écrits pour l'essai. Il ne touche pas à la base
+  examen:
+    if: github.ref != 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy: {fail-fast: false, matrix: {salle: [1, 2, 3, 4]}}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with: {path: ia, key: qwen3vl-8b-q4-1, fail-on-cache-miss: true}
+      - env: {ESSAI: tests/ecole-essai.json, SALLES: "4", SALLE: "${{ matrix.salle }}"}
+        run: |
+          S=$(find ia/bin -name llama-server | head -1); chmod +x "$S"; export LD_LIBRARY_PATH=$(dirname "$S")
+          "$S" -m ia/m.gguf -c 8192 -np 1 -t $(nproc) --host 127.0.0.1 --port 8080 > /tmp/ia.log 2>&1 &
+          for i in $(seq 1 90); do curl -fs http://127.0.0.1:8080/health > /dev/null && break; sleep 2; done
+          node scripts/ecole.mjs
   # Le Bibliothécaire travaille à part : s'il ne trouve plus rien, il passe au rouge et le Chef d'atelier le voit. La classe continue.
   bibliotheque:
     runs-on: ubuntu-24.04
