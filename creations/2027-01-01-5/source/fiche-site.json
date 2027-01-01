@@ -1,0 +1,242 @@
+{
+ "modele": "vitrine",
+ "exemple": true,
+ "nom": "Fontanería Cauce",
+ "langues": [
+  "es",
+  "fr",
+  "en"
+ ],
+ "palette": "mer",
+ "lettres": "franche",
+ "mise": "large",
+ "tel": "600 000 000",
+ "whatsapp": "",
+ "fuseau": "Europe/Madrid",
+ "horaires": [
+  [
+   "09:30-14:00",
+   "17:00-20:30"
+  ],
+  [
+   "09:30-14:00",
+   "17:00-20:30"
+  ],
+  [
+   "09:30-14:00",
+   "17:00-20:30"
+  ],
+  [
+   "09:30-14:00",
+   "17:00-20:30"
+  ],
+  [
+   "09:30-14:00",
+   "17:00-20:30"
+  ],
+  [
+   "10:00-14:00"
+  ],
+  []
+ ],
+ "url": "https://makcisscapital.com/sites/2027-01-01-5/",
+ "sources_photos": [
+  "https://www.rawpixel.com/image/6077486/dsc09616",
+  "https://commons.wikimedia.org/wiki/File:Water_on_tap_(Unsplash).jpg"
+ ],
+ "credit_photo": {
+  "es": "Fotos libres de derechos",
+  "fr": "Photos libres de droits",
+  "en": "Royalty-free photos"
+ },
+ "photos": {
+  "une": {
+   "fichier": "une.jpg",
+   "large": 1700
+  },
+  "detail": {
+   "fichier": "detail.jpg",
+   "large": 1300
+  },
+  "partage": {
+   "fichier": "une.jpg",
+   "large": 1200
+  }
+ },
+ "textes": {
+  "es": {
+   "metier": "fontanería",
+   "titre": "El grifo se pone en marcha en 30 minutos",
+   "accroche": "No esperes a que se rompa. Ven, lo arreglamos antes de que se lleve el agua.",
+   "alt_une": "fontanería",
+   "alt_detail": "fontanería",
+   "services": [
+    [
+     "Reparación grifos",
+     "Grifos que gotean, que no salen, que se atascan. Lo arreglamos con herramientas de verdad,",
+     "45 €"
+    ],
+    [
+     "Instalación grifos",
+     "Grifos nuevos, tuberías, válvulas, todo lo que necesites. Lo instalamos sin romper más de ",
+     "80 €"
+    ],
+    [
+     "Reparación sanitarios",
+     "Inodoro que no vacía, lavabo que no drena. Lo desbloqueamos o lo cambiamos. ",
+     "65 €"
+    ],
+    [
+     "Reparación calderas",
+     "Calderas que no encienden, que no calientan. Lo revisamos y lo arreglamos. ",
+     "120 €"
+    ],
+    [
+     "Reparación fregaderos",
+     "Fregaderos que no se vacían, que no se abren. Lo desbloqueamos o lo cambiamos. ",
+     "70 €"
+    ]
+   ],
+   "note_prix": "Precios de ejemplo.",
+   "maison": [
+    "¿Cómo trabajamos aquí?",
+    "Llama, te llamo en 30 minutos. Si no te puedo llamar, te dejo un número para que llames.",
+    "Te veo en casa, te pongo el grifo en marcha, te dejo un recibo y me voy."
+   ],
+   "questions": [
+    [
+     "¿Cuánto cuesta?",
+     "Cuesta lo que te digo. No te pongo precios por teléfono. Te lo digo cuando te veo en casa."
+    ],
+    [
+     "¿Cuándo me llamas?",
+     "En 30 minutos. Si no te puedo llamar, te dejo un número para que llames."
+    ],
+    [
+     "¿Qué llevo?",
+     "Nada. Te llevo yo todo lo que necesito. Solo te pido que me abres la puerta."
+    ]
+   ],
+   "adresse": [
+    "Calle del Ejemplo, 8",
+    "11400 Jerez de la Frontera"
+   ]
+  },
+  "fr": {
+   "metier": "plombier",
+   "titre": "Le robinet est réparé en 30 minutes",
+   "accroche": "Ne attends pas qu’il se casse. Viens, nous le réparons avant qu’il ne s’arrête.",
+   "alt_une": "Baignoire avec douche à l'italienne, vasque et miroir.",
+   "alt_detail": "Tuyau d'eau avec goutte, arrière-plan flou, naturel.",
+   "services": [
+    [
+     "Réparation robinets",
+     "Robinet qui goutte, qui ne sort pas, qui se bouchent. Nous le réparons avec des outils de真",
+     "45 €"
+    ],
+    [
+     "Installation robinets",
+     "Robinet neufs, tuyaux, vannes, tout ce que vous avez besoin. Nous les installons sans détr",
+     "80 €"
+    ],
+    [
+     "Réparation sanitaire",
+     "Wc qui ne vide pas, lavabo qui ne dégorge. Nous le débouchons ou le remplaçons.",
+     "65 €"
+    ],
+    [
+     "Réparation chaudières",
+     "Chaudières qui ne s’allument pas, qui ne chauffent pas. Nous les inspectons et les répar",
+     "120 €"
+    ],
+    [
+     "Réparation évier",
+     "Évier qui ne vide pas, qui ne s’ouvre pas. Nous le débouchons ou le remplaçons.",
+     "70 €"
+    ]
+   ],
+   "note_prix": "Prix d’exemple.",
+   "maison": [
+    "Comment travaillons-nous ici?",
+    "Appelez-moi, je vous appelle dans 30 minutes. Si je ne peux pas vous appeler, je vous laisse un numéro pour que vous appeliez.",
+    "Je vous vois à la maison, je mets le robinet en marche, je vous laisse une facture et je m’en vais."
+   ],
+   "questions": [
+    [
+     "Combien coûte cela?",
+     "Cela coûte ce que je vous dis. Je ne donne pas de prix au téléphone. Je vous le dis quand je vous vois à la maison."
+    ],
+    [
+     "Quand me téléphonez-vous?",
+     "Dans 30 minutes. Si je ne peux pas vous appeler, je vous laisse un numéro pour que vous appeliez."
+    ],
+    [
+     "Qu’est-ce que vous apportez?",
+     "Rien. Je vous apporte tout ce dont vous avez besoin. Je vous demande seulement de m’ouvrir la porte."
+    ]
+   ],
+   "adresse": [
+    "Calle del Ejemplo, 8",
+    "11400 Jerez de la Frontera"
+   ]
+  },
+  "en": {
+   "metier": "plumber",
+   "titre": "The tap is fixed in 30 minutes",
+   "accroche": "Don't wait until it breaks. Come on, we fix it before the water's gone.",
+   "alt_une": "plumber",
+   "alt_detail": "plumber",
+   "services": [
+    [
+     "Tap repairs",
+     "Leaky taps, taps that won't turn, blocked taps. We fix them with real tools,",
+     "45 €"
+    ],
+    [
+     "Tap installations",
+     "New taps, pipes, valves, whatever you need. We install it without breaking more ",
+     "80 €"
+    ],
+    [
+     "Sanitary repairs",
+     "Toilet that won't flush, sink that won't drain. We unblock it or replace it. ",
+     "65 €"
+    ],
+    [
+     "Boiler repairs",
+     "Boilers that won't start, won't heat. We check and fix it. ",
+     "120 €"
+    ],
+    [
+     "Sink repairs",
+     "Sinks that won't drain, won't open. We unblock them or replace them. ",
+     "70 €"
+    ]
+   ],
+   "note_prix": "Sample prices.",
+   "maison": [
+    "How do we work here?",
+    "Call me, I'll call you in 30 minutes. If I can't call you, I'll leave you a number to call.",
+    "I'll come to your home, fix the tap, leave you a receipt and go."
+   ],
+   "questions": [
+    [
+     "How much does it cost?",
+     "It costs what I tell you. I don't give phone prices. I tell you when I'm at your home."
+    ],
+    [
+     "When do you call?",
+     "In 30 minutes. If I can't call you, I'll leave you a number to call."
+    ],
+    [
+     "What do you bring?",
+     "Nothing. I bring everything I need. Just let me in."
+    ]
+   ],
+   "adresse": [
+    "Calle del Ejemplo, 8",
+    "11400 Jerez de la Frontera"
+   ]
+  }
+ }
+}
