@@ -1414,7 +1414,7 @@ async function vuePortefeuille() {
   const dessiner = () => {
     const l = ops.filter(o => !filtre.value || o.type === filtre.value);
     liste.replaceChildren(...(l.length ? l.map(o => h('article', {class: 'carte ligne-portefeuille'},
-      h('div', {class: 'ligne'}, h('div', {}, h('h3', {}, o.titre), h('p', {class: 'meta'}, (o.numero || '') + ' · ' + date(o.quand) + ' · ' + o.etat)), h('strong', {}, o.montant)),
+      h('div', {class: 'ligne'}, h('div', {}, h('h3', {}, ...o.titre.split(' · ').flatMap((t, i) => i ? [' · ', h('span', {}, t)] : [h('span', {}, t)])), h('p', {class: 'meta'}, (o.numero || '') + ' · ' + date(o.quand) + ' · ', h('span', {}, o.etat))), h('strong', {}, o.montant)),
       h('div', {class: 'actions'}, o.paye ? h('button', {class: 'bouton bouton-petit bouton-indigo', type: 'button', onclick: () => recu(o)}, '🧾 Reçu') : h('p', {class: 'meta'}, ['Refusée', 'Annulée'].includes(o.etat) ? 'Pas de reçu : rien n’a été payé.' : 'Le reçu arrive quand le paiement est confirmé.')))) :
       [vide('Aucune opération pour l’instant', 'Vos achats, ventes, paiements et factures apparaîtront ici, avec un reçu pour chacun.', h('a', {class: 'bouton bouton-indigo', href: '#catalogue'}, 'Voir le catalogue'))]));
   };
@@ -1518,15 +1518,16 @@ async function recu(o) {
        ['Payé par', o.c && o.c.client ? o.c.client.nom : ''], ['Reçu par', o.c && o.c.vendeur ? (o.c.vendeur.entreprise || o.c.vendeur.nom) : ''], ['Déclaré le', date(x.declare_le)], ['État', o.etat], ['Réponse du vendeur le', x.repondu_le ? date(x.repondu_le) : '']]
     : [['Objet', x.libelle || x.type], ['Base', x.base != null ? argent(x.base, x.devise) : ''], ['Taux', x.taux != null ? String(x.taux).replace('.', ',') + ' %' : ''], ['Montant', argent(x.montant, x.devise)], ['État', o.etat], ['Référence de paiement', x.reference_paiement || ''], ['Payée le', x.payee_le ? date(x.payee_le) : '']];
   const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+  const tl = s => (window.MakLangue && window.MakLangue.t(String(s))) || s, lg = window.MakLangue ? window.MakLangue.langue : 'fr';
   const w = window.open('', '_blank');
   if (!w) return alert('Autorisez l’ouverture de fenêtres pour voir le reçu.');
-  w.document.write('<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Reçu ' + esc(o.numero) + '</title>' +
+  w.document.write('<!doctype html><html lang="' + lg + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + tl({commande: 'Reçu de commande', paiement: 'Reçu de paiement', facture: 'Reçu de facture'}[o.type]) + ' ' + esc(o.numero) + '</title>' +
     '<style>body{font-family:system-ui,sans-serif;max-width:640px;margin:24px auto;padding:0 16px;color:#0E1433}h1{font-size:1.3rem;margin:0}.marque{color:#B07A00;font-weight:800;letter-spacing:.04em}table{width:100%;border-collapse:collapse;margin:18px 0}td{padding:8px 4px;border-bottom:1px solid #E3E6F0;vertical-align:top}td:first-child{color:#5A6080;width:42%}.emp{font-family:monospace;font-size:.72rem;word-break:break-all;background:#F4F5FA;padding:10px;border-radius:8px}.n{color:#5A6080;font-size:.8rem}button{font:inherit;padding:10px 16px;border:0;border-radius:999px;background:#0E1433;color:#fff;margin-top:14px}@media print{button{display:none}}</style></head><body>' +
-    '<p class="marque">MAKCISS CAPITAL</p><h1>Reçu ' + ({commande: 'de commande', paiement: 'de paiement', facture: 'de facture'}[o.type]) + ' ' + esc(o.numero) + '</h1><p class="n">Émis le ' + esc(date(o.quand)) + '</p>' +
-    '<table>' + lignes.filter(l => l[1] !== '').map(l => '<tr><td>' + esc(l[0]) + '</td><td>' + esc(l[1]) + '</td></tr>').join('') + '</table>' +
-    (r ? '<p><strong>Inscrit au registre inaltérable</strong> — inscription n° ' + r.numero + ' du ' + esc(date(r.quand)) + '</p><p class="emp">Empreinte : ' + esc(r.empreinte) + '</p><p class="n">Cette empreinte prouve que l’opération n’a pas été modifiée. Toute retouche casserait la chaîne du registre.</p>'
-       : '<p class="n">Opération antérieure au registre : elle y sera inscrite à sa prochaine mise à jour. Elle ne peut déjà plus être supprimée.</p>') +
-    '<button onclick="print()">Imprimer ou enregistrer en PDF</button></body></html>');
+    '<p class="marque">MAKCISS CAPITAL</p><h1>' + tl({commande: 'Reçu de commande', paiement: 'Reçu de paiement', facture: 'Reçu de facture'}[o.type]) + ' ' + esc(o.numero) + '</h1><p class="n">' + tl('Émis le') + ' ' + esc(date(o.quand)) + '</p>' +
+    '<table>' + lignes.filter(l => l[1] !== '').map(l => '<tr><td>' + esc(tl(l[0])) + '</td><td>' + esc(['État', 'Paiement', 'Moyen'].includes(l[0]) ? tl(l[1]) : l[1]) + '</td></tr>').join('') + '</table>' +
+    (r ? '<p><strong>' + tl('Inscrit au registre inaltérable') + '</strong> · ' + tl('inscription n°') + ' ' + r.numero + ' · ' + esc(date(r.quand)) + '</p><p class="emp">' + tl('Empreinte :') + ' ' + esc(r.empreinte) + '</p><p class="n">' + tl('Cette empreinte prouve que l’opération n’a pas été modifiée. Toute retouche casserait la chaîne du registre.') + '</p>'
+       : '<p class="n">' + tl('Opération antérieure au registre : elle y sera inscrite à sa prochaine mise à jour. Elle ne peut déjà plus être supprimée.') + '</p>') +
+    '<button onclick="print()">' + tl('Imprimer ou enregistrer en PDF') + '</button></body></html>');
   w.document.close();
 }
 
