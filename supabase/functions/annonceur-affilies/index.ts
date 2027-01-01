@@ -57,7 +57,7 @@ const SYSTEME =
 Deno.serve(async (req) => {
   if (req.method !== "POST") return new Response("Méthode refusée", { status: 405 });
   if (!(await verifie(req.headers.get("x-github-identite")))) return new Response("Refusé", { status: 401 });
-  if (!CF && !CLE_TEXTE) return Response.json({ arret: "IA non branchée" });
+  if (!CF && !CLE_TEXTE) { console.log("annonceur-affilies diag", JSON.stringify({ cf: CF, cleTexte: Boolean(CLE_TEXTE) })); return Response.json({ arret: "IA non branchée" }); }
   try {
     const { data: ok } = await sb.rpc("agents_autorises");
     if (ok !== true) return Response.json({ arret: true });
@@ -73,15 +73,19 @@ Deno.serve(async (req) => {
     const { data: dejaIa } = await sb.from("prive_brouillons_pub").select("texte").is("produit_id", null).eq("source", "ia").eq("statut", "a_publier");
     const faits = new Set((dejaIa ?? []).map((b: O) => String(b.texte)));
     const aFaire = prods.filter((p: O) => p.lien && ![...faits].some((t) => t.includes(p.lien))).slice(0, PAR_TOUR);
+    console.log("annonceur-affilies diag", JSON.stringify({ cf: CF, cleTexte: Boolean(CLE_TEXTE), prods: prods.length, dejaIa: faits.size, aFaire: aFaire.length }));
     if (!aFaire.length) return Response.json({ rien: "tout est déjà rédigé par l'IA" });
 
+    // La mémoire de l'École : les leçons prouvées du métier guident l'écriture. Une panne ici ne bloque pas le travail
+    const { data: s } = await sb.rpc("ecole_savoir", { p_classes: [3, 4, 9, 36, 47, 67], p_nombre: 5 });
+    const savoir = s ? "\n\nCe que notre École a appris (des conseils, jamais des faits à citer) :\n" + String(s).slice(0, 2500) : "";
     let ecrits = 0;
     const pannes: string[] = [];
     for (const p of aFaire) {
       try {
         const prix = p.prix != null ? `${p.prix} ${p.devise ?? "EUR"}` : "voir chez le partenaire";
         const fiche = `Produit : ${p.titre}\nDescription : ${(p.description ?? "").slice(0, 500)}\nPrix : ${prix}\nPartenaire : ${p.partenaire_nom ?? "partenaire"}\nCatégorie : ${p.categorie ?? ""}\nPays : ${(p.pays ?? []).join(", ")}`;
-        const brut = await redacteur(SYSTEME,
+        const brut = await redacteur(SYSTEME + savoir,
           `Écris la publicité de ce produit partenaire :\n${fiche}\n\nRéponds en JSON : {"tiktok": "texte TikTok/Instagram avec emojis, accroche forte, 3 à 5 lignes", "facebook": "texte Facebook un peu plus complet", "whatsapp": "message WhatsApp court", "hashtags": "8 hashtags séparés par des espaces, ciblés (voyage si c'est une eSIM)"}`,
           1200);
         const json = JSON.parse(brut.slice(brut.indexOf("{"), brut.lastIndexOf("}") + 1)) as O;
@@ -99,7 +103,8 @@ Deno.serve(async (req) => {
         ecrits++;
       } catch (e) { pannes.push((p.titre ?? "?") + " : " + String((e as Error).message).slice(0, 100)); }
     }
-    if (pannes.length) await sb.rpc("alerter", { p_agent: "annonceur-affilies", p_gravite: "attention", p_titre: "Annonceur affiliés : " + pannes.length + " texte(s) en échec", p_detail: pannes.join(" · ").slice(0, 900), p_type: "annonces", p_id: null, p_empreinte: "annonceur-affilies-" + new Date().toISOString().slice(0, 10) }).catch(() => {});
+    // sb.rpc() n'a pas de .catch : une alerte ratée est ignorée avec then(ok, erreur)
+    if (pannes.length) await sb.rpc("alerter", { p_agent: "annonceur-affilies", p_gravite: "attention", p_titre: "Annonceur affiliés : " + pannes.length + " texte(s) en échec", p_detail: pannes.join(" · ").slice(0, 900), p_type: "annonces", p_id: null, p_empreinte: "annonceur-affilies-" + new Date().toISOString().slice(0, 10) }).then(() => {}, () => {});
     return Response.json({ ecrits, restants: prods.length - faits.size - ecrits, pannes: pannes.length });
   } catch (e) { console.error("annonceur-affilies", (e as Error).message.slice(0, 150)); return new Response("Erreur", { status: 500 }); }
 });

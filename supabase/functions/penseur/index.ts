@@ -25,7 +25,10 @@ async function permis(j: string | null) {
 Deno.serve(async (req) => {
   if (req.method !== "POST") return new Response("Méthode refusée", { status: 405 });
   if (!(await permis(req.headers.get("x-github-identite")))) return new Response("Refusé", { status: 401 });
-  const d: O = await req.json().catch(() => ({})), systeme = String(d.systeme ?? "").slice(0, 12000), demande = String(d.demande ?? "").slice(0, 60000), role = ["juger", "reparer"].includes(d.role) ? d.role : "inventer"; if (!systeme || !demande) return Response.json({ erreur: "vide" }, { status: 400 });
+  const d: O = await req.json().catch(() => ({})), base = String(d.systeme ?? "").slice(0, 12000), demande = String(d.demande ?? "").slice(0, 60000), role = ["juger", "reparer"].includes(d.role) ? d.role : "inventer"; if (!base || !demande) return Response.json({ erreur: "vide" }, { status: 400 });
+  // La mémoire de l'École : celui qui invente lit d'abord les leçons prouvées de la publicité. Une panne ici ne bloque pas le travail
+  let savoir = ""; if (role === "inventer") { const { data: s } = await sb.rpc("ecole_savoir", { p_classes: [3, 9, 36, 37, 39, 67, 101, 103] }); if (s) savoir = "\n\nCe que notre École a appris (des conseils, jamais des faits à citer) :\n" + String(s).slice(0, 4000); }
+  const systeme = base + savoir;
   const { data: C } = await sb.from("pilote_cerveaux").select("id,fournisseur,cle,modeles").eq("actif", true).in("fournisseur", Object.keys(BASES)); const essais: string[] = [];
   const fin = Date.now() + 130000; // le serveur coupe à 150 secondes : on répond avant
   // Celui qui juge n'est pas celui qui invente, quand il y en a deux
