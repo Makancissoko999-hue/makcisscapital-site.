@@ -536,14 +536,14 @@ document.addEventListener('click', function (e) { var a = window.MK_ORIGINE && e
       // MAKCISS n'a pas de stock : ses fiches ne se commandent pas tant qu'un vendeur n'est pas trouvé
       sbf.rpc('pas_en_vente', {p_produit: p.id}).then(function (n) { if (n.data === true) {
         var av = el('div', 'outil'); av.appendChild(el('h2', null, 'Pas encore en vente')); av.appendChild(el('p', 'meta', 'Nous cherchons un vendeur pour ce produit. Dites-nous qu’il vous intéresse.'));
-        var jv = el('a', 'bouton bouton-plein', 'Ce produit m’intéresse'); jv.href = 'je-cherche.html'; av.appendChild(jv); actions.replaceWith(av);
+        var jv = el('a', 'bouton bouton-plein', 'Ce produit m’intéresse'); jv.href = 'je-cherche.html#' + encodeURIComponent(p.titre); av.appendChild(jv); actions.replaceWith(av);
         p.nonVendu = true; desc.textContent = desc.textContent.split('\n\n')[0]; [liv, moyens, vend, info.querySelector('.fiche-stock')].forEach(function (x) { if (x) x.remove(); });
         var g = document.getElementById('garantie'); if (g) g.remove(); var ac = document.querySelector('.barre-achat'); if (ac) ac.remove(); return; }
       sbf.rpc('vente_directe', {p_produit: p.id}).then(function (r) { if (r.data !== true) return;
         sbf.rpc('paiement_ouvert', {p_produit: p.id}).then(function (o) {
           if (o.data !== false) return ouvrirReservation(p, canal, actions);
           var av = el('div', 'outil'); av.appendChild(el('h2', null, 'Bientôt disponible dans votre pays')); av.appendChild(el('p', 'meta', 'Le paiement n’est pas encore ouvert pour ce pays. Dites-nous que ce produit vous intéresse : nous vous écrirons.'));
-          var jv = el('a', 'bouton bouton-plein', 'Ce produit m’intéresse'); jv.href = 'je-cherche.html'; av.appendChild(jv); actions.replaceWith(av);
+          var jv = el('a', 'bouton bouton-plein', 'Ce produit m’intéresse'); jv.href = 'je-cherche.html#' + encodeURIComponent(p.titre); av.appendChild(jv); actions.replaceWith(av);
         }); });
       });
       var cmd = el('a', 'bouton bouton-plein', 'Commander'); cmd.href = 'app.html#produit/' + p.id; actions.appendChild(cmd);
@@ -891,12 +891,12 @@ document.addEventListener('click', function (e) { var a = window.MK_ORIGINE && e
           suivi.appendChild(el('p', 'resultat', String(d.acheteurs.length)));
           suivi.appendChild(el('p', null, d.acheteurs.length ? 'achats ouverts correspondent à votre matériel (30 affichés au plus)' : 'Aucun achat ouvert pour l’instant. L’agent continue de chercher.'));
           var ul = el('ul', 'materiel-liste');
-          d.acheteurs.forEach(function (a) { ul.appendChild(el('li', null, [a.pays ? nomPays(a.pays) : null, a.secteur, a.fin ? '→ ' + jour(a.fin) : null].filter(Boolean).join(' · '))); });
+          d.acheteurs.forEach(function (a) { var li = el('li'); [a.pays ? nomPays(a.pays) : null, a.secteur, a.fin ? '→ ' + jour(a.fin) : null].filter(Boolean).forEach(function (x, i) { if (i) li.appendChild(document.createTextNode(' · ')); li.appendChild(el('span', null, x)); }); ul.appendChild(li); });
           suivi.appendChild(ul);
         }
         if (['nouveau', 'actif', 'refuse'].indexOf(d.statut) >= 0) {
           var b = el('button', 'bouton', 'Retirer mon matériel'); b.type = 'button';
-          b.addEventListener('click', function () { if (!confirm('Retirer ce matériel et effacer vos coordonnées ?')) return; b.disabled = true; sbm.rpc('retirer_materiel', {p_jeton: jeton}).then(function () { montrerSuivi(jeton); }); });
+          b.addEventListener('click', function () { if (!confirm('Retirer ce matériel et effacer vos coordonnées ?')) return; b.disabled = true; sbm.rpc('retirer_materiel', {p_jeton: jeton}).then(function (x) { if (x.error) { b.disabled = false; return alert('Retrait impossible. Réessayez.'); } var g = document.getElementById('materiel-garde'); if (g) g.remove(); montrerSuivi(jeton); }); });
           suivi.appendChild(b);
         }
       });
@@ -919,15 +919,17 @@ document.addEventListener('click', function (e) { var a = window.MK_ORIGINE && e
     });
     matF.addEventListener('submit', function (e) {
       e.preventDefault(); var f = new FormData(matF), p = {}, m = document.getElementById('mat-message'), b = matF.querySelector('button[type=submit]');
-      f.forEach(function (v, k) { p[k] = v; }); p.accord = matF.accord.checked; p.envoi_direct = matF.envoi_direct.checked; if (refAnnonce) p.ref = refAnnonce;
+      f.forEach(function (v, k) { p[k] = v; }); p.accord = matF.accord.checked; p.envoi_direct = matF.envoi_direct.checked; p.langue = document.documentElement.lang; if (refAnnonce) p.ref = refAnnonce;
       b.disabled = true; m.textContent = '';
       sbm.rpc('deposer_materiel', {p: p}).then(function (r) {
         b.disabled = false;
         if (r.error) { m.textContent = r.error.message; return; }
         if (!r.data.jeton) return;
         history.replaceState(null, '', '#suivi=' + r.data.jeton); montrerSuivi(r.data.jeton); window.scrollTo(0, 0);
-        var g = el('p', 'encadre', 'C’est déposé. Gardez l’adresse de cette page : c’est votre lien privé pour suivre ou retirer votre matériel.');
-        suivi.parentNode.insertBefore(g, suivi);
+        var g = el('div', 'encadre'), cop = el('button', 'bouton bouton-plein', 'Copier mon lien privé'); cop.type = 'button'; g.id = 'materiel-garde';
+        g.appendChild(el('p', null, 'C’est déposé. Gardez l’adresse de cette page : c’est votre lien privé pour suivre ou retirer votre matériel.'));
+        cop.addEventListener('click', function () { var dit = function () { cop.textContent = 'Lien copié'; }; if (navigator.share && window.matchMedia('(pointer:coarse)').matches) navigator.share({title: 'MAKCISS CAPITAL', url: location.href}).catch(function () {}); else if (navigator.clipboard) navigator.clipboard.writeText(location.href).then(dit, function () { prompt('Copiez ce lien', location.href); }); else prompt('Copiez ce lien', location.href); });
+        g.appendChild(cop); suivi.parentNode.insertBefore(g, suivi);
       });
     });
   }
@@ -957,11 +959,14 @@ document.addEventListener('click', function (e) { var a = window.MK_ORIGINE && e
   if (besF && window.supabase && window.MAKCISS_CONFIG) {
     try { if (location.hash.length > 1) besF.mot.value = decodeURIComponent(location.hash.slice(1)).slice(0, 80); } catch (e) {}
     besF.addEventListener('submit', function (e) {
-      e.preventDefault(); var p = {}, m = document.getElementById('besoin-message'), b = besF.querySelector('button[type=submit]'); new FormData(besF).forEach(function (v, k) { p[k] = v; }); p.accord = besF.accord.checked;
+      e.preventDefault(); var p = {}, m = document.getElementById('besoin-message'), b = besF.querySelector('button[type=submit]'); new FormData(besF).forEach(function (v, k) { p[k] = v; }); p.accord = besF.accord.checked; p.langue = document.documentElement.lang;
       if (!p.telephone.trim() && !p.email.trim()) { m.textContent = 'Laissez un téléphone ou un email.'; return; }
       b.disabled = true; m.textContent = '';
       sbPublic().rpc('deposer_besoin', {p: p}).then(function (r) { b.disabled = false; if (r.error) { m.textContent = r.error.message; return; }
-        var ok = el('div', 'outil'); ok.setAttribute('role', 'status'); ok.appendChild(el('h2', null, 'Demande reçue')); ok.appendChild(el('p', null, 'Nos agents cherchent. Nous vous répondons si nous trouvons quelque chose qui convient.')); besF.replaceWith(ok); });
+        var ok = el('div', 'outil'); ok.setAttribute('role', 'status'); ok.appendChild(el('h2', null, 'Demande reçue')); ok.appendChild(el('p', null, 'Nos agents cherchent. Nous vous répondons si nous trouvons quelque chose qui convient.'));
+        // Ce que nous avons déjà se montre tout de suite : la personne n'attend pas une réponse pour rien
+        var l = (r.data && r.data.produits) || []; if (l.length) { var dz = el('h3', null, 'Déjà chez nous'); dz.style.margin = '1.2rem 0 .6rem'; ok.appendChild(dz); var ul = el('ul', 'materiel-liste'); l.forEach(function (x) { var li = el('li'), a = el('a', null, x.titre + (x.prix != null ? ' · ' + prixNet(x.prix, x.devise || 'EUR') : '')); a.href = x.lien; li.appendChild(a); ul.appendChild(li); }); ok.appendChild(ul); }
+        var vp = el('a', 'bouton bouton-plein', 'Voir les produits'); vp.style.marginTop = '1rem'; vp.href = 'catalogue.html'; ok.appendChild(vp); besF.replaceWith(ok); ok.scrollIntoView({block: 'center'}); });
     });
   }
   // Le marché des créations, sur la page des services

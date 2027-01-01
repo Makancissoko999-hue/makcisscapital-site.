@@ -702,7 +702,7 @@ f"""{tete("Dites ce que vous cherchez", "Nos agents cherchent pour vous. Gratuit
       <label>Livré dans quel pays ?<input name="pays" required maxlength="60" autocomplete="country-name"></label>
     </div>
     <label>Votre nom<input name="nom" required maxlength="80" autocomplete="name"></label>
-    <label>Téléphone (WhatsApp)<input name="telephone" type="tel" maxlength="30" autocomplete="tel" placeholder="+34 600 000 000"></label>
+    <label>Téléphone avec l’indicatif (WhatsApp)<input name="telephone" type="tel" maxlength="30" autocomplete="tel" placeholder="+34 600 000 000"></label>
     <label>Ou email<input name="email" type="email" maxlength="160" autocomplete="email"></label>
     <label class="materiel-case"><input name="accord" type="checkbox" required><span>MAKCISS peut me répondre au sujet de cette demande.</span></label>
     <label class="materiel-piege" aria-hidden="true">Site<input name="site" tabindex="-1" autocomplete="off"></label>
