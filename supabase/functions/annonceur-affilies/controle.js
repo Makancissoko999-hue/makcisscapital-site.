@@ -2,7 +2,7 @@
 // Trouvé le 01/01/2027 : « protégez-vous contre les maladies » pour un jus, « notre soupe » pour un produit d'une autre marque, des prix faux. Interdit et dangereux.
 const INTERDITS = [
   [/immunit|maladi|guéri|soign(?:e|er|ez) (?:vos|votre|les)|maigri|minceur|perte de poids|perdre du poids|perdez|brûle|détox|cancer|diab[eè]t|tension artérielle/iu, "Aucune promesse de santé"],
-  [/(?<!\p{L})(?:saine?s?|santé|équilibrée?s?|rajeuni\p{L}*|anti-?âge|anti-?rides|miracle|💉)(?!\p{L})/iu, "Aucune promesse de santé ou de jeunesse"],
+  [/(?<!\p{L})(?:saine?s?|santé|bien-?[êe]tre\p{L}*|équilibrée?s?|rajeuni\p{L}*|anti-?âge|anti-?rides|miracle|💉)(?!\p{L})/iu, "Aucune promesse de santé ou de jeunesse"],
   [/(?<!\p{L})(?:notre|nos)(?!\p{L})(?! (?:site|page|partenaire)(?!\p{L}))/iu, "Le produit n'est pas à nous : n'écris pas « notre » ni « nos »"],
   [/commission/iu, "Ne parle pas de commission dans l'accroche"],
   [/(?<!\p{L})secrets?(?!\p{L})/iu, "N'écris pas « secret »"],
@@ -18,6 +18,8 @@ export function fautePub(texte, fiche) {
   const source = nombres([fiche.titre, fiche.description, fiche.prix].join(" ")), faux = nombres(libre).find((n) => !source.includes(n));
   return faux ? "Chiffre absent de la fiche : " + faux : null;
 }
+// Les mots-clés : sans virgule, sans doublon, sans petit mot vide (« de », « pour »), huit au plus
+export const motsCles = (t, fiche) => [...new Map(String(t || "").split(/[\s,;]+/).map((h) => h.replace(/^#+|[.!]+$/g, "")).filter((h) => h.length > 3 && !/^(pour|avec|dans|sans|votre|vous|cette|plus)$/i.test(h) && !fautePub("#".repeat(25) + " " + h, fiche)).map((h) => [h.toLowerCase(), "#" + h])).values()].slice(0, 8).join(" ");
 // Si l'IA échoue deux fois, un texte simple et vrai vaut mieux qu'un beau texte faux
 export const textePropre = (f) => `${f.titre}\n${f.prix != null ? `Prix : ${String(Number(f.prix).toFixed(2)).replace(".", ",")} ${f.devise || "EUR"}.\n` : ""}En vente chez ${f.partenaire || "un partenaire"}. Tous les détails sont sur la page.`;
 // La partie écrite par l'IA, sans le lien ni la mention légale
