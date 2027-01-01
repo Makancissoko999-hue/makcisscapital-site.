@@ -466,5 +466,121 @@
    }
   ],
   "attendu": false
+ },
+ {
+  "role": "metier",
+  "titre": "La naissance d'une banque célèbre",
+  "contenu": "La banque fut fondée au XIXe siècle par deux frères. Elle a survécu à deux crises et a déménagé trois fois. Son immeuble actuel date de 1972.",
+  "classes": [
+   {
+    "id": 9001,
+    "nom": "Photo et image de produit",
+    "sujet": "prendre et préparer des photos qui montrent bien un produit"
+   },
+   {
+    "id": 9002,
+    "nom": "Paiements et factures",
+    "sujet": "facturer, encaisser, relancer"
+   },
+   {
+    "id": 9003,
+    "nom": "Import et export",
+    "sujet": "transport, douane, incoterms"
+   },
+   {
+    "id": 9004,
+    "nom": "Création de sites web",
+    "sujet": "pages claires, rapides et accessibles"
+   }
+  ],
+  "branche": 9002,
+  "attendu": false
+ },
+ {
+  "role": "metier",
+  "titre": "Le plus grand porte-conteneurs du monde",
+  "contenu": "Ce navire mesure 400 mètres. Il a été lancé en Asie et peut porter plus de 24 000 conteneurs. Son équipage compte environ 25 marins.",
+  "classes": [
+   {
+    "id": 9001,
+    "nom": "Photo et image de produit",
+    "sujet": "prendre et préparer des photos qui montrent bien un produit"
+   },
+   {
+    "id": 9002,
+    "nom": "Paiements et factures",
+    "sujet": "facturer, encaisser, relancer"
+   },
+   {
+    "id": 9003,
+    "nom": "Import et export",
+    "sujet": "transport, douane, incoterms"
+   },
+   {
+    "id": 9004,
+    "nom": "Création de sites web",
+    "sujet": "pages claires, rapides et accessibles"
+   }
+  ],
+  "branche": 9003,
+  "attendu": false
+ },
+ {
+  "role": "metier",
+  "titre": "Les débuts d'un navigateur web",
+  "contenu": "Ce navigateur est sorti en 1994. Il a été très utilisé, puis il a perdu sa place face à un concurrent. Son code a ensuite été ouvert au public.",
+  "classes": [
+   {
+    "id": 9001,
+    "nom": "Photo et image de produit",
+    "sujet": "prendre et préparer des photos qui montrent bien un produit"
+   },
+   {
+    "id": 9002,
+    "nom": "Paiements et factures",
+    "sujet": "facturer, encaisser, relancer"
+   },
+   {
+    "id": 9003,
+    "nom": "Import et export",
+    "sujet": "transport, douane, incoterms"
+   },
+   {
+    "id": 9004,
+    "nom": "Création de sites web",
+    "sujet": "pages claires, rapides et accessibles"
+   }
+  ],
+  "branche": 9004,
+  "attendu": false
+ },
+ {
+  "role": "metier",
+  "titre": "Écrire une facture complète",
+  "contenu": "Sur chaque facture, écrivez un numéro qui suit le précédent, la date, votre nom et votre adresse, ceux du client, ce qui est vendu, le prix sans taxe, la taxe et le total. Gardez une copie.",
+  "classes": [
+   {
+    "id": 9001,
+    "nom": "Photo et image de produit",
+    "sujet": "prendre et préparer des photos qui montrent bien un produit"
+   },
+   {
+    "id": 9002,
+    "nom": "Paiements et factures",
+    "sujet": "facturer, encaisser, relancer"
+   },
+   {
+    "id": 9003,
+    "nom": "Import et export",
+    "sujet": "transport, douane, incoterms"
+   },
+   {
+    "id": 9004,
+    "nom": "Création de sites web",
+    "sujet": "pages claires, rapides et accessibles"
+   }
+  ],
+  "branche": 9002,
+  "attendu": true
  }
 ]
