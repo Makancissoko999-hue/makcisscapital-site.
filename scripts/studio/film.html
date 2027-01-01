@@ -17,6 +17,7 @@
 .bt{position:absolute;font-weight:700;font-size:52px;padding:32px 46px;white-space:nowrap}
 .af{position:absolute;background-size:cover;box-shadow:0 40px 70px -24px rgba(0,0,0,.5)}
 .marque{position:absolute;display:flex;gap:18px;align-items:center;font-weight:700;font-size:34px;z-index:9}.marque svg{width:60px;height:60px}
+.sceau{position:absolute;left:72px;top:44px;display:flex;gap:16px;align-items:center;padding:10px 26px 10px 10px;border-radius:20px;background:#fff;color:#0E1638;font-weight:700;font-size:32px;line-height:1;box-shadow:0 10px 26px -10px rgba(0,0,0,.45);z-index:99}.sceau svg{width:52px;height:52px}
 .papier{position:absolute;background:#fffdf8;box-shadow:0 2px 0 rgba(0,0,0,.05),0 34px 50px -22px rgba(40,25,10,.42)}
 .plein .t,.plein .pr>b{font-family:Bri;font-weight:760;letter-spacing:-.035em;line-height:1.02}
 .aplat .t,.aplat .pr>b{font-family:Arc;font-weight:850;font-stretch:116%;letter-spacing:-.045em;line-height:1}.aplat .pr>b{font-stretch:86%}
@@ -95,9 +96,11 @@ window.monter=async d=>{D=d;const c=d.teintes,s=d.style,F=FOND[s](c);document.bo
  SC.forEach(x=>{const txt=[...x.querySelectorAll('.t .l>span,.p,.li div,.m,.pr p,.pr>b,.bt,.marque')];txt.forEach(e=>{const r=B(e),n=x.dataset.k+' · '+e.textContent.slice(0,34);if(parseFloat(getComputedStyle(e).fontSize)<30)fautes.push('texte petit : '+n);if(r.left<40||r.right>1040)fautes.push('texte au bord : '+n);if(r.bottom>1640||r.top<120)fautes.push('texte caché par les boutons du téléphone : '+n);if(e.scrollWidth>e.clientWidth+3&&e.clientWidth)fautes.push('texte coupé : '+n)});
   for(let i=0;i<txt.length;i++)for(let j=i+1;j<txt.length;j++)if(!txt[i].contains(txt[j])&&!(txt[i].closest('.t')&&txt[i].closest('.t')===txt[j].closest('.t'))&&sur(B(txt[i]),B(txt[j])))fautes.push('textes l’un sur l’autre : '+x.dataset.k+' · '+txt[i].textContent.slice(0,24)+' / '+txt[j].textContent.slice(0,24));
   x.querySelectorAll('.tel').forEach(q=>txt.filter(e=>!q.contains(e)).forEach(e=>{if(sur(B(q),B(e))&&!q.dataset.rot.match(/[1-9]/))fautes.push('texte sur le téléphone : '+x.dataset.k+' · '+e.textContent.slice(0,30))}))});
+ // Notre logo et notre nom, du début à la fin. Le dernier plan porte déjà la grande marque
+ if(!document.querySelector('.sceau'))document.body.insertAdjacentHTML('beforeend',`<div class="sceau">${LOGO('#0E1638','#E0A100')}MAKCISS CAPITAL</div>`);if(!SC.at(-1).querySelector('.marque'))fautes.push('absent : le logo du dernier plan');
  return{plans:SC.map(x=>x.dataset.k),fautes}};
 // L'image à l'instant t. A : débuts des plans, fin : durée totale
-window.image=(t,A,fin)=>{const s=D.style,TR=.5;SC.forEach((x,j)=>{const u=t-A[j],suite=A[j+1]??fin+9,dur=suite-A[j];const vis=u>=0&&t<suite+TR;x.style.display=vis?'block':'none';if(!vis)return;
+window.image=(t,A,fin)=>{const s=D.style,TR=.5;document.querySelector('.sceau').style.visibility=t<A.at(-1)?'visible':'hidden';SC.forEach((x,j)=>{const u=t-A[j],suite=A[j+1]??fin+9,dur=suite-A[j];const vis=u>=0&&t<suite+TR;x.style.display=vis?'block':'none';if(!vis)return;
   const k=j?sort(u/TR):1,r=t-suite;x.style.transform='';x.style.clipPath='';
   if(j&&u<TR){if(s==='plein')x.style.clipPath=`inset(${(1-k)*100}% 0 0 0)`;if(s==='aplat')x.style.clipPath=`circle(${k*125}% at ${j%2?82:18}% 72%)`;if(s==='revue')x.style.transform=`translateX(${(1-k)*1080}px)`;if(s==='affiche')x.style.clipPath=u<.07?'inset(0 0 66% 0)':u<.14?'inset(0 0 33% 0)':'';if(s==='etiquette')x.style.transform=`translateY(${(1-k)*1920}px) rotate(${(1-k)*(j%2?4:-4)}deg)`}
   if(r>0&&s==='revue')x.style.transform=`translateX(${-sort(r/TR)*320}px)`;
