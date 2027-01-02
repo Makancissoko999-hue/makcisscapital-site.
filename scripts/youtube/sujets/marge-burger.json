@@ -26,7 +26,7 @@
   {"photo": "burger-08", "fond": "#111214", "titre": "Et si la viande augmente ?", "pas": [
    {"dit": "Maintenant, la viande augmente de dix pour cent. Cela fait dix-sept centimes de plus par assiette.", "ligne": ["Par assiette", "0,17 €"]},
    {"dit": "Avec quatre-vingt-quinze burgers par semaine, vous perdez seize euros.", "ligne": ["Par semaine", "16 €"]},
-   {"dit": "Sur un an, c'est plus de huit cents euros.", "gros": "− 800 € par an"}]},
+   {"dit": "Sur un an, c'est plus de huit cents euros.", "gros": "− 800 €", "note": "Et même un peu plus, sur un an"}]},
   {"photo": "burger-07", "fond": "#C9CCCB", "titre": "Comparez toute la carte", "pas": [
    {"dit": "Faites le même calcul pour chaque plat, puis comparez."},
    {"dit": "Un plat très commandé peut laisser peu.", "ligne": ["Tortilla · 80 ventes", "3,59 €"]},
