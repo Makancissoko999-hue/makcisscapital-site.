@@ -1,0 +1,2134 @@
+{
+"images": {
+"coiffure-01": {
+"k": 0,
+"x": 42,
+"y": 45,
+"etat": "bonne",
+"raison": ""
+},
+"barbier-01": {
+"k": 0,
+"x": 48,
+"y": 45,
+"etat": "bonne",
+"raison": ""
+},
+"beaute-01": {
+"k": 0,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": ""
+},
+"burger-01": {
+"k": 0,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": ""
+},
+"cafe-01": {
+"k": 1,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": "",
+"raisons": [
+"texte ou logo visible"
+]
+},
+"boulangerie-01": {
+"k": 0,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": ""
+},
+"chaussures-01": {
+"k": 0,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": ""
+},
+"bijoux-01": {
+"k": 0,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": ""
+},
+"garage-01": {
+"k": 5,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": "",
+"raisons": [
+"texte ou logo visible",
+"texte ou logo visible",
+"texte ou logo visible",
+"texte ou logo visible",
+"l’huile sort des doigts : impossible"
+],
+"scene": "One clear unlabelled bottle filled with golden motor oil standing upright on a dark reflective surface, light glowing through the oil"
+},
+"animaux-01": {
+"k": 0,
+"x": 48,
+"y": 45,
+"etat": "bonne",
+"raison": ""
+},
+"coiffure-02": {
+"k": 0,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": ""
+},
+"coiffure-03": {
+"k": 0,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": ""
+},
+"barbier-02": {
+"k": 0,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": ""
+},
+"barbier-03": {
+"k": 2,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": "",
+"raisons": [
+"une main tient un outil dans la vapeur",
+"objet impossible : rien"
+],
+"scene": "A folded white cotton hot towel resting flat on a dark leather barber chair headrest, warm morning sunlight, simple wood wall background."
+},
+"beaute-02": {
+"k": 0,
+"x": 62,
+"y": 52,
+"etat": "bonne",
+"raison": ""
+},
+"beaute-03": {
+"k": 0,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": ""
+},
+"restaurant-01": {
+"k": 1,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": "",
+"raisons": [
+"une clé posée à côté de la paella"
+],
+"scene": "Seen from above, a wide flat black pan full of golden paella rice with red prawns, mussels and lemon wedges, light steam, dark slate table, nothing else"
+},
+"restaurant-02": {
+"k": 1,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": "",
+"raisons": [
+"texte ou logo visible"
+]
+},
+"pizzeria-01": {
+"k": 0,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": ""
+},
+"pizzeria-02": {
+"k": 0,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": ""
+},
+"burger-02": {
+"k": 0,
+"x": 48,
+"y": 62,
+"etat": "bonne",
+"raison": ""
+},
+"cafe-02": {
+"k": 0,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": ""
+},
+"boulangerie-02": {
+"k": 0,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": ""
+},
+"epicerie-01": {
+"k": 0,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": ""
+},
+"epicerie-02": {
+"k": 0,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": ""
+},
+"vetements-01": {
+"k": 0,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": ""
+},
+"chaussures-02": {
+"k": 0,
+"x": 48,
+"y": 42,
+"etat": "bonne",
+"raison": ""
+},
+"bijoux-02": {
+"k": 0,
+"x": 57,
+"y": 48,
+"etat": "bonne",
+"raison": ""
+},
+"fleurs-01": {
+"k": 0,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": ""
+},
+"fleurs-02": {
+"k": 0,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": ""
+},
+"garage-02": {
+"k": 0,
+"x": 50,
+"y": 45,
+"etat": "bonne",
+"raison": ""
+},
+"telephones-01": {
+"k": 1,
+"x": 65,
+"y": 55,
+"etat": "refaire",
+"raison": "ne montre pas la scène demandée",
+"raisons": [
+"un circuit lumineux qui n'existe pas",
+"ne montre pas la scène demandée"
+],
+"scene": "A smooth rectangular black glass phone screen rests flat on a textured navy blue microfiber cloth, its polished surface reflecting a clean streak of cool daylight."
+},
+"telephones-02": {
+"k": 0,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": ""
+},
+"renovation-01": {
+"k": 0,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": ""
+},
+"renovation-02": {
+"k": 0,
+"x": 92,
+"y": 48,
+"etat": "bonne",
+"raison": ""
+},
+"plombier-01": {
+"k": 0,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": ""
+},
+"plombier-02": {
+"k": 0,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": ""
+},
+"menuiserie-01": {
+"k": 0,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": ""
+},
+"menuiserie-02": {
+"k": 0,
+"x": 72,
+"y": 42,
+"etat": "bonne",
+"raison": ""
+},
+"menage-01": {
+"k": 0,
+"x": 65,
+"y": 55,
+"etat": "bonne",
+"raison": ""
+},
+"menage-02": {
+"k": 0,
+"x": 45,
+"y": 45,
+"etat": "bonne",
+"raison": ""
+},
+"sport-01": {
+"k": 0,
+"x": 50,
+"y": 45,
+"etat": "bonne",
+"raison": ""
+},
+"immobilier-01": {
+"k": 0,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": ""
+},
+"immobilier-02": {
+"k": 2,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": "",
+"raisons": [
+"texte ou logo visible",
+"texte ou logo visible"
+],
+"scene": "A tiny plain wooden house model balanced on a simple wooden balance beam against a vibrant blue backdrop, playful minimalist concept."
+},
+"jardin-01": {
+"k": 0,
+"x": 75,
+"y": 55,
+"etat": "bonne",
+"raison": ""
+},
+"jardin-02": {
+"k": 1,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": "",
+"raisons": [
+"une machine inconnue au lieu d'une tondeuse"
+],
+"scene": "A classic red lawn mower with four wheels and a long handle standing on a freshly cut green lawn, tall wild grass behind it, blue sky"
+},
+"animaux-02": {
+"k": 0,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": ""
+},
+"deco-01": {
+"k": 0,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": ""
+},
+"coiffure-04": {
+"k": 0,
+"x": 47,
+"y": 37,
+"etat": "bonne",
+"raison": ""
+},
+"coiffure-05": {
+"k": 0,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": ""
+},
+"coiffure-06": {
+"k": 0,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": ""
+},
+"barbier-04": {
+"k": 0,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": ""
+},
+"barbier-05": {
+"k": 0,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": ""
+},
+"barbier-06": {
+"k": 0,
+"x": 48,
+"y": 48,
+"etat": "bonne",
+"raison": ""
+},
+"barbier-07": {
+"k": 0,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": ""
+},
+"beaute-04": {
+"k": 0,
+"x": 50,
+"y": 45,
+"etat": "bonne",
+"raison": ""
+},
+"beaute-05": {
+"k": 1,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": "",
+"raisons": [
+"un cadre marron coupe le visage"
+],
+"scene": "Close-up of one woman's closed eyelid with soft golden eyeshadow and long natural lashes, dewy skin filling the whole picture"
+},
+"beaute-06": {
+"k": 0,
+"x": 68,
+"y": 58,
+"etat": "bonne",
+"raison": ""
+},
+"beaute-07": {
+"k": 0,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": ""
+},
+"restaurant-03": {
+"k": 0,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": ""
+},
+"restaurant-04": {
+"k": 0,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": ""
+},
+"restaurant-05": {
+"k": 0,
+"x": 52,
+"y": 63,
+"etat": "bonne",
+"raison": ""
+},
+"restaurant-06": {
+"k": 0,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": ""
+},
+"pizzeria-03": {
+"k": 0,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": ""
+},
+"pizzeria-04": {
+"k": 0,
+"x": 54,
+"y": 38,
+"etat": "bonne",
+"raison": ""
+},
+"pizzeria-05": {
+"k": 0,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": ""
+},
+"burger-03": {
+"k": 0,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": ""
+},
+"burger-04": {
+"k": 0,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": ""
+},
+"burger-05": {
+"k": 0,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": ""
+},
+"burger-06": {
+"k": 0,
+"x": 52,
+"y": 53,
+"etat": "bonne",
+"raison": ""
+},
+"cafe-03": {
+"k": 0,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": ""
+},
+"cafe-04": {
+"k": 0,
+"x": 48,
+"y": 45,
+"etat": "bonne",
+"raison": ""
+},
+"cafe-05": {
+"k": 0,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": ""
+},
+"cafe-06": {
+"k": 0,
+"x": 42,
+"y": 55,
+"etat": "bonne",
+"raison": ""
+},
+"cafe-07": {
+"k": 0,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": ""
+},
+"cafe-08": {
+"k": 0,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": ""
+},
+"boulangerie-03": {
+"k": 0,
+"x": 48,
+"y": 52,
+"etat": "bonne",
+"raison": ""
+},
+"boulangerie-04": {
+"k": 0,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": ""
+},
+"boulangerie-05": {
+"k": 0,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": ""
+},
+"boulangerie-06": {
+"k": 0,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": ""
+},
+"epicerie-03": {
+"k": 0,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": ""
+},
+"epicerie-04": {
+"k": 0,
+"x": 37,
+"y": 52,
+"etat": "bonne",
+"raison": ""
+},
+"epicerie-05": {
+"k": 0,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": ""
+},
+"epicerie-06": {
+"k": 0,
+"x": 50,
+"y": 45,
+"etat": "bonne",
+"raison": ""
+},
+"epicerie-07": {
+"k": 0,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": ""
+},
+"vetements-02": {
+"k": 0,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": ""
+},
+"vetements-03": {
+"k": 1,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": "",
+"raisons": [
+"texte ou logo visible"
+]
+},
+"vetements-04": {
+"k": 0,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": ""
+},
+"chaussures-03": {
+"k": 0,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": ""
+},
+"chaussures-04": {
+"k": 2,
+"x": 47,
+"y": 52,
+"etat": "bonne",
+"raison": "",
+"raisons": [
+"texte ou logo visible",
+"texte ou logo visible"
+],
+"scene": "Pair of sleek monochrome yellow fabric sneakers resting against a smooth coral wall, relaxed post-workout mood, soft warm light."
+},
+"chaussures-05": {
+"k": 0,
+"x": 48,
+"y": 52,
+"etat": "bonne",
+"raison": ""
+},
+"chaussures-06": {
+"k": 0,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": ""
+},
+"bijoux-03": {
+"k": 0,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": ""
+},
+"bijoux-04": {
+"k": 0,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": ""
+},
+"bijoux-05": {
+"k": 0,
+"x": 37,
+"y": 45,
+"etat": "bonne",
+"raison": ""
+},
+"fleurs-03": {
+"k": 1,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": "",
+"raisons": [
+"la tulipe est coupée près de la fleur"
+],
+"scene": "Five fresh tulips lying side by side on a pale yellow surface, their long green stems cut cleanly at an angle at the bottom ends"
+},
+"fleurs-04": {
+"k": 0,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": ""
+},
+"fleurs-05": {
+"k": 0,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": ""
+},
+"garage-03": {
+"k": 5,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": "",
+"raisons": [
+"texte ou logo visible",
+"texte ou logo visible",
+"texte ou logo visible",
+"texte ou logo visible",
+"texte ou logo visible"
+],
+"scene": "A flat round metal brake disc with a shiny silver surface and small ventilation holes, resting flat on a vivid yellow backdrop under strong sunlight."
+},
+"garage-04": {
+"k": 2,
+"x": 49,
+"y": 55,
+"etat": "bonne",
+"raison": "",
+"raisons": [
+"texte ou logo visible",
+"texte ou logo visible"
+],
+"scene": "A sleek unbranded retro car hood featuring a plain beige adhesive bandage, isolated against a smooth solid mint background."
+},
+"garage-05": {
+"k": 0,
+"x": 50,
+"y": 45,
+"etat": "bonne",
+"raison": ""
+},
+"telephones-03": {
+"k": 0,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": ""
+},
+"telephones-04": {
+"k": 0,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": ""
+},
+"telephones-05": {
+"k": 0,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": ""
+},
+"telephones-06": {
+"k": 0,
+"x": 50,
+"y": 45,
+"etat": "bonne",
+"raison": ""
+},
+"telephones-07": {
+"k": 0,
+"x": 52,
+"y": 42,
+"etat": "bonne",
+"raison": ""
+},
+"coiffure-07": {
+"k": 0,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": ""
+},
+"pizzeria-06": {
+"k": 1,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": "",
+"raisons": [
+"une clé dessinée sur le four"
+],
+"scene": "A round margherita pizza resting on a flat metal peel at the mouth of a dark brick oven, real wood flames burning at the back"
+},
+"epicerie-08": {
+"k": 0,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": ""
+},
+"vetements-05": {
+"k": 0,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": ""
+},
+"bijoux-06": {
+"k": 0,
+"x": 75,
+"y": 55,
+"etat": "bonne",
+"raison": ""
+},
+"garage-06": {
+"k": 0,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": ""
+},
+"renovation-03": {
+"k": 0,
+"x": 52,
+"y": 53,
+"etat": "bonne",
+"raison": ""
+},
+"renovation-04": {
+"k": 0,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": ""
+},
+"renovation-05": {
+"k": 0,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": ""
+},
+"renovation-06": {
+"k": 0,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": ""
+},
+"plombier-03": {
+"k": 1,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": "",
+"raisons": [
+"une roue rouge qui ne tient à rien"
+],
+"scene": "A simple red lever valve fitted in the middle of a straight copper water pipe fixed along a clean white wall"
+},
+"plombier-04": {
+"k": 0,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": ""
+},
+"plombier-05": {
+"k": 0,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": ""
+},
+"plombier-06": {
+"k": 1,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": "",
+"raisons": [
+"le chronomètre est fondu dans la clé"
+],
+"scene": "A smiling plumber in a clean dark blue uniform standing at a front door, holding a closed metal toolbox by its handle"
+},
+"plombier-07": {
+"k": 0,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": ""
+},
+"plombier-08": {
+"k": 3,
+"x": 50,
+"y": 50,
+"etat": "refaire",
+"raison": "texte ou logo visible",
+"raisons": [
+"texte ou logo visible",
+"texte ou logo visible",
+"fausses clés soudées entre elles, aucun plombier ne les reconnaît",
+"texte ou logo visible"
+],
+"scene": "A gleaming new curved chrome tap mounted on a spotless smooth white ceramic surface under soft bright natural light."
+},
+"menuiserie-03": {
+"k": 1,
+"x": 48,
+"y": 45,
+"etat": "bonne",
+"raison": "",
+"raisons": [
+"un flacon frotté sur le bois"
+],
+"scene": "A hand sliding a folded cotton cloth along a walnut board, the oiled half dark and shiny, the other half still pale and dry"
+},
+"menuiserie-04": {
+"k": 0,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": ""
+},
+"menuiserie-05": {
+"k": 0,
+"x": 49,
+"y": 49,
+"etat": "bonne",
+"raison": ""
+},
+"menuiserie-06": {
+"k": 1,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": "",
+"raisons": [
+"une équerre qui n'existe pas"
+],
+"scene": "A yellow tape measure pulled out straight along a light wooden plank with a simple pencil lying next to it, seen from above"
+},
+"menage-03": {
+"k": 0,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": ""
+},
+"menage-04": {
+"k": 0,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": ""
+},
+"menage-05": {
+"k": 1,
+"x": 48,
+"y": 45,
+"etat": "bonne",
+"raison": "",
+"raisons": [
+"le gant ne touche rien"
+],
+"scene": "A spotless white kitchen sink and a shining chrome tap reflecting the morning light, one clean folded cloth beside it"
+},
+"sport-02": {
+"k": 0,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": ""
+},
+"sport-03": {
+"k": 0,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": ""
+},
+"sport-04": {
+"k": 0,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": ""
+},
+"immobilier-03": {
+"k": 1,
+"x": 50,
+"y": 40,
+"etat": "bonne",
+"raison": "",
+"raisons": [
+"un visage coupé en deux dans la façade"
+],
+"scene": "A modern white house with large windows at dusk, warm lights on inside, deep blue evening sky, quiet empty garden"
+},
+"immobilier-04": {
+"k": 0,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": ""
+},
+"immobilier-05": {
+"k": 0,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": ""
+},
+"immobilier-06": {
+"k": 1,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": "",
+"raisons": [
+"la clé est plantée dans la poignée"
+],
+"scene": "A bright green front door standing wide open onto a sunny empty hallway with a light wooden floor"
+},
+"immobilier-07": {
+"k": 0,
+"x": 60,
+"y": 45,
+"etat": "bonne",
+"raison": ""
+},
+"jardin-03": {
+"k": 0,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": ""
+},
+"jardin-04": {
+"k": 0,
+"x": 52,
+"y": 52,
+"etat": "bonne",
+"raison": ""
+},
+"jardin-05": {
+"k": 0,
+"x": 52,
+"y": 58,
+"etat": "bonne",
+"raison": ""
+},
+"jardin-06": {
+"k": 0,
+"x": 47,
+"y": 45,
+"etat": "bonne",
+"raison": ""
+},
+"animaux-03": {
+"k": 0,
+"x": 48,
+"y": 45,
+"etat": "bonne",
+"raison": ""
+},
+"animaux-04": {
+"k": 0,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": ""
+},
+"animaux-05": {
+"k": 0,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": ""
+},
+"animaux-06": {
+"k": 0,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": ""
+},
+"deco-02": {
+"k": 0,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": ""
+},
+"deco-03": {
+"k": 0,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": ""
+},
+"deco-04": {
+"k": 0,
+"x": 42,
+"y": 45,
+"etat": "bonne",
+"raison": ""
+},
+"coiffure-08": {
+"k": 0,
+"x": 48,
+"y": 45,
+"etat": "bonne",
+"raison": ""
+},
+"coiffure-09": {
+"k": 0,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": ""
+},
+"coiffure-10": {
+"k": 0,
+"x": 50,
+"y": 45,
+"etat": "bonne",
+"raison": ""
+},
+"barbier-08": {
+"k": 0,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": ""
+},
+"barbier-09": {
+"k": 0,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": ""
+},
+"beaute-08": {
+"k": 0,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": ""
+},
+"beaute-09": {
+"k": 0,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": ""
+},
+"restaurant-07": {
+"k": 0,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": ""
+},
+"restaurant-08": {
+"k": 0,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": ""
+},
+"restaurant-09": {
+"k": 0,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": ""
+},
+"pizzeria-07": {
+"k": 0,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": ""
+},
+"pizzeria-08": {
+"k": 0,
+"x": 49,
+"y": 50,
+"etat": "bonne",
+"raison": ""
+},
+"burger-07": {
+"k": 0,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": ""
+},
+"burger-08": {
+"k": 0,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": ""
+},
+"cafe-09": {
+"k": 0,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": ""
+},
+"cafe-10": {
+"k": 0,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": ""
+},
+"boulangerie-07": {
+"k": 0,
+"x": 50,
+"y": 45,
+"etat": "bonne",
+"raison": ""
+},
+"boulangerie-08": {
+"k": 0,
+"x": 45,
+"y": 55,
+"etat": "bonne",
+"raison": ""
+},
+"epicerie-09": {
+"k": 0,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": ""
+},
+"chaussures-07": {
+"k": 0,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": ""
+},
+"chaussures-08": {
+"k": 3,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": "",
+"raisons": [
+"texte ou logo visible",
+"une clé dans la chaussure",
+"texte ou logo visible"
+],
+"scene": "A classic brown polished leather dress shoe stands upright on a rustic oak table, showing its smooth stitched sole edge, lit by warm morning sun."
+},
+"bijoux-07": {
+"k": 0,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": ""
+},
+"bijoux-08": {
+"k": 1,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": "",
+"raisons": [
+"la bague est collée sur la main"
+],
+"scene": "One diamond ring held upright by the tip of fine steel tweezers, plain black background, the stone sparkling, no hand"
+},
+"telephones-08": {
+"k": 0,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": ""
+},
+"renovation-07": {
+"k": 0,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": ""
+},
+"plombier-09": {
+"k": 1,
+"x": 47,
+"y": 48,
+"etat": "bonne",
+"raison": "",
+"raisons": [
+"une ventouse en tube de métal"
+],
+"scene": "A classic plunger with a red rubber cup and a wooden handle standing upright on a clean white floor beside a white kitchen cabinet"
+},
+"plombier-10": {
+"k": 0,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": ""
+},
+"menuiserie-07": {
+"k": 0,
+"x": 45,
+"y": 55,
+"etat": "bonne",
+"raison": ""
+},
+"menuiserie-08": {
+"k": 1,
+"x": 49,
+"y": 49,
+"etat": "bonne",
+"raison": "",
+"raisons": [
+"la planche est devenue une clé"
+],
+"scene": "One thick oak plank on a workbench with several thin curled wood shavings lying on top of it, beautiful visible grain, warm light from the side"
+},
+"menage-06": {
+"k": 0,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": ""
+},
+"menage-07": {
+"k": 0,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": ""
+},
+"sport-05": {
+"k": 0,
+"x": 75,
+"y": 45,
+"etat": "bonne",
+"raison": ""
+},
+"sport-06": {
+"k": 0,
+"x": 40,
+"y": 35,
+"etat": "bonne",
+"raison": ""
+},
+"sport-07": {
+"k": 1,
+"x": 49,
+"y": 49,
+"etat": "bonne",
+"raison": "",
+"raisons": [
+"texte ou logo visible"
+]
+},
+"immobilier-08": {
+"k": 0,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": ""
+},
+"jardin-07": {
+"k": 0,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": ""
+},
+"jardin-08": {
+"k": 1,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": "",
+"raisons": [
+"un sécateur planté dans la branche"
+],
+"scene": "A hand holding pruning shears with the two blades closing around one thin green twig of a rose bush, garden softly blurred behind"
+},
+"animaux-07": {
+"k": 0,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": ""
+},
+"deco-05": {
+"k": 0,
+"x": 62,
+"y": 55,
+"etat": "bonne",
+"raison": ""
+},
+"deco-06": {
+"k": 0,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": ""
+},
+"deco-07": {
+"k": 0,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": ""
+},
+"barbier-10": {
+"k": 0,
+"x": 50,
+"y": 40,
+"etat": "bonne",
+"raison": ""
+},
+"beaute-10": {
+"k": 0,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": ""
+},
+"restaurant-10": {
+"k": 0,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": ""
+},
+"pizzeria-09": {
+"k": 1,
+"x": 50,
+"y": 50,
+"etat": "refaire",
+"raison": "texte ou logo visible",
+"raisons": [
+"une clé géante sur le mur",
+"texte ou logo visible"
+],
+"scene": "A round baked pizza inside an open plain cardboard box on a dark wooden table, warm overhead light, close-up shot."
+},
+"pizzeria-10": {
+"k": 0,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": ""
+},
+"burger-09": {
+"k": 0,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": ""
+},
+"burger-10": {
+"k": 1,
+"x": 49,
+"y": 49,
+"etat": "bonne",
+"raison": "",
+"raisons": [
+"texte ou logo visible"
+]
+},
+"boulangerie-09": {
+"k": 0,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": ""
+},
+"boulangerie-10": {
+"k": 0,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": ""
+},
+"epicerie-10": {
+"k": 0,
+"x": 83,
+"y": 48,
+"etat": "bonne",
+"raison": ""
+},
+"vetements-06": {
+"k": 0,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": ""
+},
+"vetements-07": {
+"k": 3,
+"x": 50,
+"y": 50,
+"etat": "refaire",
+"raison": "texte ou logo visible",
+"raisons": [
+"texte ou logo visible",
+"texte ou logo visible",
+"texte ou logo visible",
+"texte ou logo visible"
+],
+"scene": "A plain sage green chunky knit sweater hanging on a smooth wooden hanger against a bare pale pink wall in gentle morning sunlight."
+},
+"vetements-08": {
+"k": 1,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": "",
+"raisons": [
+"une aiguille nouée au tissu"
+],
+"scene": "Extreme close-up of two perfectly straight parallel rows of orange stitching on dark blue denim fabric"
+},
+"vetements-09": {
+"k": 0,
+"x": 47,
+"y": 45,
+"etat": "bonne",
+"raison": ""
+},
+"chaussures-09": {
+"k": 0,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": ""
+},
+"chaussures-10": {
+"k": 0,
+"x": 50,
+"y": 65,
+"etat": "bonne",
+"raison": ""
+},
+"bijoux-09": {
+"k": 0,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": ""
+},
+"bijoux-10": {
+"k": 0,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": ""
+},
+"fleurs-06": {
+"k": 0,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": ""
+},
+"fleurs-07": {
+"k": 0,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": ""
+},
+"fleurs-08": {
+"k": 0,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": ""
+},
+"fleurs-09": {
+"k": 0,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": ""
+},
+"garage-07": {
+"k": 0,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": ""
+},
+"garage-08": {
+"k": 2,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": "",
+"raisons": [
+"texte ou logo visible",
+"texte ou logo visible"
+],
+"scene": "A metallic round brake disc lying flat on a grey concrete floor, bright overhead light, top-down shot, clean workshop."
+},
+"garage-09": {
+"k": 1,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": "",
+"raisons": [
+"texte ou logo visible"
+]
+},
+"telephones-09": {
+"k": 0,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": ""
+},
+"telephones-10": {
+"k": 1,
+"x": 50,
+"y": 50,
+"etat": "refaire",
+"raison": "texte ou logo visible",
+"raisons": [
+"une brosse de bain sur un clavier",
+"texte ou logo visible"
+],
+"scene": "A hand holding a small folded grey cloth wipes the smooth dark glass screen of a smartphone lying flat on a bright blue table."
+},
+"renovation-08": {
+"k": 0,
+"x": 65,
+"y": 45,
+"etat": "bonne",
+"raison": ""
+},
+"renovation-09": {
+"k": 1,
+"x": 47,
+"y": 42,
+"etat": "bonne",
+"raison": "",
+"raisons": [
+"le toit semble prendre feu"
+],
+"scene": "Rain falling on a brand new dark tiled roof, water running down the tiles into a clean metal gutter, grey stormy sky"
+},
+"renovation-10": {
+"k": 0,
+"x": 50,
+"y": 75,
+"etat": "bonne",
+"raison": ""
+},
+"menuiserie-09": {
+"k": 0,
+"x": 45,
+"y": 40,
+"etat": "bonne",
+"raison": ""
+},
+"menuiserie-10": {
+"k": 0,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": ""
+},
+"menage-08": {
+"k": 2,
+"x": 35,
+"y": 55,
+"etat": "bonne",
+"raison": "",
+"raisons": [
+"texte ou logo visible",
+"texte ou logo visible"
+]
+},
+"menage-09": {
+"k": 0,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": ""
+},
+"menage-10": {
+"k": 0,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": ""
+},
+"sport-08": {
+"k": 0,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": ""
+},
+"sport-09": {
+"k": 0,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": ""
+},
+"sport-10": {
+"k": 0,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": ""
+},
+"immobilier-09": {
+"k": 0,
+"x": 48,
+"y": 38,
+"etat": "bonne",
+"raison": ""
+},
+"immobilier-10": {
+"k": 0,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": ""
+},
+"vetements-10": {
+"k": 0,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": ""
+},
+"fleurs-10": {
+"k": 0,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": ""
+},
+"garage-10": {
+"k": 2,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": "",
+"raisons": [
+"texte ou logo visible",
+"texte ou logo visible"
+],
+"scene": "An empty asphalt road curving smoothly through golden rolling hills under the soft warm light of an early sunrise."
+},
+"jardin-09": {
+"k": 0,
+"x": 70,
+"y": 55,
+"etat": "bonne",
+"raison": ""
+},
+"jardin-10": {
+"k": 0,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": ""
+},
+"animaux-08": {
+"k": 2,
+"x": 25,
+"y": 65,
+"etat": "bonne",
+"raison": "",
+"raisons": [
+"texte ou logo visible",
+"texte ou logo visible"
+],
+"scene": "A dog's dark paw resting gently on a plain wooden floor, soft warm morning light, close-up shot, simple background"
+},
+"animaux-09": {
+"k": 0,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": ""
+},
+"animaux-10": {
+"k": 0,
+"x": 49,
+"y": 49,
+"etat": "bonne",
+"raison": ""
+},
+"deco-08": {
+"k": 0,
+"x": 50,
+"y": 50,
+"etat": "bonne",
+"raison": ""
+},
+"deco-09": {
+"k": 0,
+"x": 48,
+"y": 45,
+"etat": "bonne",
+"raison": ""
+},
+"deco-10": {
+"k": 0,
+"x": 65,
+"y": 55,
+"etat": "bonne",
+"raison": ""
+}
+},
+"fautes": [
+{
+"raison": "texte ou logo visible",
+"scene": "hand pouring silky milk into a ceramic cup making latte art, sunlit oak counter"
+},
+{
+"raison": "texte ou logo visible",
+"scene": "golden motor oil flowing in a thin glossy stream into the round open filler neck of a clean modern engine, close-up, dramatic light"
+},
+{
+"raison": "texte ou logo visible",
+"scene": "chef's hands plating a colourful modern dish under a warm lamp in an open kitchen"
+},
+{
+"raison": "texte ou logo visible",
+"scene": "golden motor oil flowing in a thin glossy stream into the round open filler neck of a clean modern engine, close-up, dramatic light"
+},
+{
+"raison": "texte ou logo visible",
+"scene": "small architectural model of a house on kitchen scales, humorous, blue backdrop"
+},
+{
+"raison": "texte ou logo visible",
+"scene": "neatly folded stack of heavy cotton t-shirts in earth tones, hard light showing the texture, sand backdrop"
+},
+{
+"raison": "texte ou logo visible",
+"scene": "feet in colourful cushioned running shoes resting high on a wall, relaxed, coral backdrop"
+},
+{
+"raison": "texte ou logo visible",
+"scene": "single new car tyre standing upright with a pressure gauge, hard shadow, yellow backdrop"
+},
+{
+"raison": "texte ou logo visible",
+"scene": "small vintage hatchback with a plaster bandage on its bonnet, humorous, mint backdrop"
+},
+{
+"raison": "texte ou logo visible",
+"scene": "set of polished wrenches arranged by size on a blue backdrop, hard light"
+},
+{
+"raison": "texte ou logo visible",
+"scene": "feet in colourful cushioned running shoes resting high on a wall, relaxed, coral backdrop"
+},
+{
+"raison": "texte ou logo visible",
+"scene": "cobbler's hands stitching a leather sole, close-up, warm workshop light"
+},
+{
+"raison": "texte ou logo visible",
+"scene": "Golden motor oil pouring from a plain glass bottle into a dark engine hole, bright sun lighting the smooth metallic surface"
+},
+{
+"raison": "texte ou logo visible",
+"scene": "single new car tyre standing upright with a pressure gauge, hard shadow, yellow backdrop"
+},
+{
+"raison": "texte ou logo visible",
+"scene": "small vintage hatchback with a plaster bandage on its bonnet, humorous, mint backdrop"
+},
+{
+"raison": "texte ou logo visible",
+"scene": "two friends high-fiving after training, laughing, sweaty, urban rooftop"
+},
+{
+"raison": "texte ou logo visible",
+"scene": "small architectural model of a house on kitchen scales, humorous, blue backdrop"
+},
+{
+"raison": "texte ou logo visible",
+"scene": "neon-lit burger bar counter at night seen from the street, single customer from behind, rainy reflections"
+},
+{
+"raison": "texte ou logo visible",
+"scene": "chunky soft knitted jumper in pistachio floating as if worn by an invisible person, pale pink backdrop"
+},
+{
+"raison": "texte ou logo visible",
+"scene": "mechanic showing a worn brake disc to a customer, clean modern workshop, friendly"
+},
+{
+"raison": "texte ou logo visible",
+"scene": "car wing mirror covered in white foam and rainbow bubbles, blue backdrop"
+},
+{
+"raison": "texte ou logo visible",
+"scene": "small brush cleaning the corner of a skirting board, macro, sharp light, mint backdrop"
+},
+{
+"raison": "texte ou logo visible",
+"scene": "A thick glossy stream of amber motor oil pouring into a blank featureless metal opening, bright sunlight casting crisp highlights on the liquid."
+},
+{
+"raison": "texte ou logo visible",
+"scene": "A pristine black car tire standing upright on a seamless bright yellow surface, casting a strong crisp shadow under harsh direct lighting."
+},
+{
+"raison": "texte ou logo visible",
+"scene": "open road through golden hills seen above an steering wheel, sunrise"
+},
+{
+"raison": "texte ou logo visible",
+"scene": "set of polished wrenches arranged by size on a blue backdrop, hard light"
+},
+{
+"raison": "texte ou logo visible",
+"scene": "hand gently holding a dog's paw, close-up, soft light"
+},
+{
+"raison": "texte ou logo visible",
+"scene": "chunky soft knitted jumper in pistachio floating as if worn by an invisible person, pale pink backdrop"
+},
+{
+"raison": "texte ou logo visible",
+"scene": "A brand new black car tyre standing upright on a solid yellow background under harsh direct sunlight casting a sharp shadow."
+},
+{
+"raison": "texte ou logo visible",
+"scene": "mechanic showing a worn brake disc to a customer, clean modern workshop, friendly"
+},
+{
+"raison": "texte ou logo visible",
+"scene": "open road through golden hills seen above an steering wheel, sunrise"
+},
+{
+"raison": "texte ou logo visible",
+"scene": "small brush cleaning the corner of a skirting board, macro, sharp light, mint backdrop"
+},
+{
+"raison": "texte ou logo visible",
+"scene": "hand gently holding a dog's paw, close-up, soft light"
+},
+{
+"raison": "une main tient un outil dans la vapeur",
+"scene": "warm towel steaming on a man's face in a leather barber chair, straight razor on a tray, amber light"
+},
+{
+"raison": "un cadre marron coupe le visage",
+"scene": "close-up of an eye with subtle golden glitter eyeshadow and dewy skin, bronze backdrop"
+},
+{
+"raison": "une clé posée à côté de la paella",
+"scene": "overhead of a sizzling seafood paella with red prawns, mussels and lemon in a wide black pan, steam, dark slate table"
+},
+{
+"raison": "une clé dessinée sur le four",
+"scene": "pizza sliding on a metal peel into a glowing wood-fired oven, embers"
+},
+{
+"raison": "une clé géante sur le mur",
+"scene": "friends on a sofa at night sharing pizza by the light of a television, cosy modern living room"
+},
+{
+"raison": "une aiguille nouée au tissu",
+"scene": "extreme macro of precise double stitching on indigo fabric with a needle and orange thread"
+},
+{
+"raison": "une clé dans la chaussure",
+"scene": "cobbler's hands stitching a leather sole, close-up, warm workshop light"
+},
+{
+"raison": "la bague est collée sur la main",
+"scene": "macro of tweezers placing a small diamond in a ring setting under a loupe, black background"
+},
+{
+"raison": "la tulipe est coupée près de la fleur",
+"scene": "tulips being cut diagonally with sharp secateurs, water drops flying, pale yellow backdrop"
+},
+{
+"raison": "l’huile sort des doigts : impossible",
+"scene": "A heavy drop of translucent amber liquid falling onto a smooth polished chrome surface, bright sunlight creating sharp glossy highlights."
+},
+{
+"raison": "texte ou logo visible",
+"scene": "A brand new black car tyre standing upright on a solid yellow background under harsh direct sunlight casting a sharp shadow."
+},
+{
+"raison": "un circuit lumineux qui n'existe pas",
+"scene": "gloved fingers lifting a new smartphone screen with tweezers, glowing circuit board, orange edge light"
+},
+{
+"raison": "une brosse de bain sur un clavier",
+"scene": "open laptop being cleaned with a soft brush, dust particles sparkling, blue backdrop"
+},
+{
+"raison": "le toit semble prendre feu",
+"scene": "heavy rain bouncing off a brand new dark tiled roof, dramatic sky"
+},
+{
+"raison": "une roue rouge qui ne tient à rien",
+"scene": "bright red water valve wheel on a white pipe, a hand turning it, white backdrop"
+},
+{
+"raison": "le chronomètre est fondu dans la clé",
+"scene": "plumber's hand holding a wrench and a stopwatch, clean uniform sleeve, orange backdrop"
+},
+{
+"raison": "fausses clés soudées entre elles, aucun plombier ne les reconnaît",
+"scene": "Five sleek unmarked chrome hex keys arranged neatly in a row on a vivid blue surface under crisp bright sunlight."
+},
+{
+"raison": "une ventouse en tube de métal",
+"scene": "kitchen sink full of soapy water with a plunger standing in it, dinner table set behind"
+},
+{
+"raison": "un flacon frotté sur le bois",
+"scene": "hand rubbing oil into a wooden board, the grain turning rich, close-up, warm light"
+},
+{
+"raison": "une équerre qui n'existe pas",
+"scene": "folding ruler and pencil forming a perfect right angle on a plank, yellow backdrop"
+},
+{
+"raison": "la planche est devenue une clé",
+"scene": "plank of oak being planed, long curled shaving flying, warm side light"
+},
+{
+"raison": "le gant ne touche rien",
+"scene": "gleaming white kitchen with a hand in a pink glove making a sparkle on the tap"
+},
+{
+"raison": "un visage coupé en deux dans la façade",
+"scene": "same modern facade split in two halves, morning light on one side and night on the other"
+},
+{
+"raison": "la clé est plantée dans la poignée",
+"scene": "hand with a key opening a bright green door, light coming through"
+},
+{
+"raison": "une machine inconnue au lieu d'une tondeuse",
+"scene": "small lawnmower facing a wall of giant wild grass taller than it, humorous, sky blue backdrop"
+},
+{
+"raison": "un sécateur planté dans la branche",
+"scene": "sharp secateurs cutting a green branch, clean cut, macro, white backdrop"
+},
+{
+"raison": "objet impossible : rien",
+"scene": "A relaxed man lying back in a leather barber chair, eyes closed, a folded white hot towel resting over his cheeks and chin, soft steam"
+},
+{
+"raison": "texte ou logo visible",
+"scene": "A soft pistachio green knitted sweater laid neatly on a smooth pale pink backdrop, warm natural light highlighting the rich woolen texture."
+},
+{
+"raison": "texte ou logo visible",
+"scene": "Close-up of a classic brown leather shoe lying on its side on a wooden workbench, showing its brand new stitched leather sole"
+},
+{
+"raison": "texte ou logo visible",
+"scene": "Three friends laughing on a sofa in the evening, sharing one large pizza from a plain cardboard box on a low table, warm living room"
+},
+{
+"raison": "texte ou logo visible",
+"scene": "A soft pistachio green knitted sweater folded neatly on a smooth pale pink wooden table, warm morning light highlighting the woolen texture."
+},
+{
+"raison": "ne montre pas la scène demandée",
+"scene": "Two gloved hands placing a clean new glass screen onto an open smartphone lying flat on a tidy white workbench"
+},
+{
+"raison": "texte ou logo visible",
+"scene": "A hand wiping the black screen of an open laptop with a flat soft grey cloth, plain blue wall behind"
+},
+{
+"raison": "texte ou logo visible",
+"scene": "One large adjustable wrench made of a single piece of polished steel, one movable jaw and a long smooth handle, lying flat alone on a plain blue surface"
+}
+]
+}
