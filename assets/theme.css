@@ -1632,3 +1632,30 @@ div.tc-tuile{cursor:default}div.tc-tuile:hover{border-color:var(--trait)}
 .cdc .cdc-plie{margin:0}.cdc-plie>summary{display:flex;align-items:center;justify-content:space-between;gap:.8rem;min-height:44px;cursor:pointer;list-style:none}.cdc-plie>summary::-webkit-details-marker{display:none}.cdc-plie>summary::after{content:"›";flex:none;font-size:1.5rem;line-height:1;transition:transform .15s}.cdc-plie[open]>summary::after{transform:rotate(90deg)}.cdc-plie>summary:focus-visible{outline:3px solid #E0A100;outline-offset:3px}
 .ge-agents.dossiers{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr));align-items:start}.dossier-corps>.ge-agents{grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr))}
 .dossier>summary>.nb{justify-content:center;min-width:1.9rem;box-sizing:border-box}.bloc-securite{margin-bottom:.8rem}
+/* Centre de commande : quatre onglets et la réparation à la main */
+.cdc [hidden]{display:none!important}
+.cdc-onglets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:6px;border:1px solid var(--l);border-radius:18px;background:var(--c)}
+.cdc-onglets button{display:flex;align-items:center;justify-content:center;gap:8px;min-width:0;min-height:48px;padding:6px 8px;border:0;border-radius:13px;background:none;color:var(--d);font:inherit;font-weight:700;cursor:pointer}
+.cdc-onglets button:hover{background:#1D2862;color:var(--t)}
+.cdc-onglets button[aria-selected=true]{background:var(--t);color:#0E1433}
+.cdc-onglets button:focus-visible{outline:3px solid #E0A100;outline-offset:2px}
+.cdc-onglets svg{width:19px;height:19px;margin:0;stroke:currentColor}
+.cdc-onglets b{min-width:22px;padding:1px 6px;border-radius:99px;background:var(--r);color:#1A0806;font-size:.8rem;line-height:1.5;text-align:center}
+#cdc-o-choix b{background:var(--o);color:#0E1433}
+.cdc-soins{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:14px;align-items:start}
+.cdc-soin{border-left:4px solid var(--r)!important}
+.cdc-soin.tard{border-left-color:var(--j)!important}
+.cdc-soin.stop{border-left-color:#8E98C4!important}
+.cdc-soin>header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px}
+.cdc-etat{padding:3px 11px;border-radius:99px;background:var(--r);color:#1A0806;font-size:.85rem}
+.tard .cdc-etat{background:var(--j);color:#0E1433}
+.stop .cdc-etat{background:#8E98C4;color:#0E1433}
+.cdc-soin .cdc-quoi{margin:8px 0 0;color:var(--t);font-weight:600}
+.cdc-soin .cdc-quand{margin:2px 0 0;color:var(--d);font-size:.9rem}
+.cdc-soin h3{margin:14px 0 4px;color:var(--o);font-size:1rem}
+.cdc-soin ol{list-style:decimal;margin:0 0 12px;padding-left:1.4rem;color:var(--t)}
+.cdc-soin li{margin:0 0 5px;padding:0;list-style:decimal}
+.cdc-soin li::marker{color:var(--o);font-weight:700}
+.cdc-soin .cdc-actes .cdc-actes{display:contents}
+.cdc-soin a.cdc-acte{text-decoration:none}
+@media (max-width:640px){.cdc-onglets button{flex-direction:column;gap:2px;position:relative;min-height:58px;padding:6px 2px;font-size:.8125rem}.cdc-onglets b{position:absolute;top:2px;right:6px}}
