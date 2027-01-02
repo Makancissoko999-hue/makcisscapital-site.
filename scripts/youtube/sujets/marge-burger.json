@@ -1,0 +1,45 @@
+{
+ "cle": "marge-burger", "langue": "fr", "produit": "cuisine",
+ "titre": "Prix d'un plat : combien il vous reste vraiment ? (calcul en 3 étapes)",
+ "calcul": {"prix": 13.5, "tva": 10, "ingredients": [1.70, 0.45, 0.35, 0.27, 0.45], "hausse": 10, "ventes": 95},
+ "miniature": {"photo": "burger-04", "fond": "#F9C81C", "petit": "Vendu 13,50 €", "gros": "Et pour vous ?"},
+ "scenes": [
+  {"photo": "burger-02", "fond": "#F2B4C6", "titre": "Il vous reste combien ?", "pas": [
+   {"dit": "Ce burger, avec ses frites, est vendu treize euros cinquante.", "gros": "13,50 €"},
+   {"dit": "Savez-vous combien il vous en reste vraiment ?"}]},
+  {"photo": "burger-06", "fond": "#6E655C", "num": "1", "titre": "Enlevez la TVA", "pas": [
+   {"dit": "D'abord, enlevez la TVA. Cet argent n'est pas à vous."},
+   {"dit": "À dix pour cent, on divise par un virgule dix.", "ligne": ["13,50 € ÷ 1,10", ""]},
+   {"dit": "Il reste douze euros vingt-sept.", "gros": "12,27 €"}]},
+  {"photo": "burger-03", "fond": "#EFE3C6", "num": "2", "titre": "Comptez une assiette", "pas": [
+   {"dit": "Ensuite, comptez chaque ingrédient, pour une seule assiette."},
+   {"dit": "La viande, un euro soixante-dix.", "ligne": ["Viande", "1,70 €"]},
+   {"dit": "Le pain, quarante-cinq centimes.", "ligne": ["Pain", "0,45 €"]},
+   {"dit": "Le fromage, trente-cinq centimes.", "ligne": ["Fromage", "0,35 €"]},
+   {"dit": "Les légumes et la sauce, vingt-sept centimes.", "ligne": ["Légumes et sauce", "0,27 €"]},
+   {"dit": "Et les frites, quarante-cinq centimes.", "ligne": ["Frites", "0,45 €"]},
+   {"dit": "Total : trois euros vingt-deux.", "total": ["Total", "3,22 €"]}]},
+  {"photo": "burger-04", "fond": "#F9C81C", "num": "3", "titre": "Regardez ce qui reste", "pas": [
+   {"dit": "Douze euros vingt-sept, moins trois euros vingt-deux.", "ligne": ["12,27 € − 3,22 €", ""]},
+   {"dit": "Ce burger vous laisse neuf euros et cinq centimes.", "gros": "9,05 €"},
+   {"dit": "Attention, ce n'est pas encore votre bénéfice. Avec cet argent, vous payez aussi les salaires, le loyer et l'énergie.", "note": "Avant les salaires, le loyer et l'énergie"}]},
+  {"photo": "burger-08", "fond": "#111214", "titre": "Et si la viande augmente ?", "pas": [
+   {"dit": "Maintenant, la viande augmente de dix pour cent. Cela fait dix-sept centimes de plus par assiette.", "ligne": ["Par assiette", "0,17 €"]},
+   {"dit": "Avec quatre-vingt-quinze burgers par semaine, vous perdez seize euros.", "ligne": ["Par semaine", "16 €"]},
+   {"dit": "Sur un an, c'est plus de huit cents euros.", "gros": "− 800 € par an"}]},
+  {"photo": "burger-07", "fond": "#C9CCCB", "titre": "Comparez toute la carte", "pas": [
+   {"dit": "Faites le même calcul pour chaque plat, puis comparez."},
+   {"dit": "Un plat très commandé peut laisser peu.", "ligne": ["Tortilla · 80 ventes", "3,59 €"]},
+   {"dit": "Un plat que personne ne regarde peut laisser beaucoup.", "ligne": ["Cabillaud · 28 ventes", "11,00 €"]},
+   {"dit": "C'est celui-là qu'il faut proposer en salle.", "note": "Ce qui reste par assiette"}]},
+  {"photo": "burger-01", "fond": "#0E43A3", "titre": "Demain matin, un seul plat", "pas": [
+   {"dit": "Demain matin, prenez un seul plat."},
+   {"dit": "Enlevez la TVA.", "ligne": ["1. Enlevez la TVA", ""]},
+   {"dit": "Comptez les ingrédients.", "ligne": ["2. Comptez les ingrédients", ""]},
+   {"dit": "Et regardez ce qui reste.", "ligne": ["3. Regardez ce qui reste", ""]}]},
+  {"ecran": "assets/numerique/decisions-fr", "fond": "#15204B", "fin": true, "titre": "Cuisine rentable", "pas": [
+   {"dit": "Pour le faire sur toute votre carte, nous avons préparé un classeur : Cuisine rentable."},
+   {"dit": "Dix-neuf euros, une seule fois. Le lien est sous la vidéo.", "gros": "19 €", "note": "Classeur Excel. Le lien est sous la vidéo."}]}
+ ],
+ "mention": "Prix donnés en exemple, TVA à 10 %. Nous ne promettons pas de gains."
+}
