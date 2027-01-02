@@ -930,5 +930,179 @@
   ],
   "branche": 9016,
   "attendu": true
+ },
+ {
+  "role": "metier",
+  "titre": "Relire un devis avant de signer",
+  "contenu": "Lisez d'abord le prix total, puis ce qu'il contient. Cherchez la durée, le délai et les frais en plus. Si une phrase n'est pas claire, demandez qu'elle soit réécrite. Ne signez jamais le jour même sous la pression.",
+  "classes": [
+   {
+    "id": 9011,
+    "nom": "Contrats",
+    "sujet": "lire et écrire un accord clair"
+   },
+   {
+    "id": 9012,
+    "nom": "Sauvegardes et reprise",
+    "sujet": "ne jamais perdre les données"
+   },
+   {
+    "id": 9014,
+    "nom": "Performance",
+    "sujet": "rendre tout plus rapide"
+   },
+   {
+    "id": 9016,
+    "nom": "Direction",
+    "sujet": "donner les priorités, suivre le travail et rendre compte"
+   }
+  ],
+  "branche": 9011,
+  "attendu": true
+ },
+ {
+  "role": "metier",
+  "titre": "Se taire après le prix",
+  "contenu": "Annoncez votre prix, puis attendez. Ne le justifiez pas tout de suite. Laissez le client parler : sa première question vous dit ce qui le gêne vraiment. Répondez à cette question, pas à une autre.",
+  "classes": [
+   {
+    "id": 9013,
+    "nom": "Négociation",
+    "sujet": "proposer, écouter, relancer et écrire un accord"
+   },
+   {
+    "id": 9014,
+    "nom": "Performance",
+    "sujet": "rendre tout plus rapide"
+   },
+   {
+    "id": 9016,
+    "nom": "Direction",
+    "sujet": "donner les priorités, suivre le travail et rendre compte"
+   },
+   {
+    "id": 9002,
+    "nom": "Paiements et factures",
+    "sujet": "facturer, encaisser, relancer"
+   }
+  ],
+  "branche": 9013,
+  "attendu": true
+ },
+ {
+  "role": "metier",
+  "titre": "Essayer une restauration",
+  "contenu": "Choisissez un fichier important. Rétablissez-le depuis la copie, dans un autre dossier. Ouvrez-le et comparez-le avec l'original. Notez la date et le temps que cela a pris.",
+  "classes": [
+   {
+    "id": 9012,
+    "nom": "Sauvegardes et reprise",
+    "sujet": "ne jamais perdre les données"
+   },
+   {
+    "id": 9013,
+    "nom": "Négociation",
+    "sujet": "proposer, écouter, relancer et écrire un accord"
+   },
+   {
+    "id": 9015,
+    "nom": "Agents IA",
+    "sujet": "créer, organiser et guider des agents qui travaillent"
+   },
+   {
+    "id": 9001,
+    "nom": "Photo et image de produit",
+    "sujet": "prendre et préparer des photos qui montrent bien un produit"
+   }
+  ],
+  "branche": 9012,
+  "attendu": true
+ },
+ {
+  "role": "metier",
+  "titre": "Garder en mémoire ce qui ne change pas",
+  "contenu": "Le logo et les couleurs d'un site changent rarement. Demandez au navigateur de les garder un mois. La deuxième visite s'ouvre alors beaucoup plus vite. Changez le nom du fichier quand vous le modifiez.",
+  "classes": [
+   {
+    "id": 9014,
+    "nom": "Performance",
+    "sujet": "rendre tout plus rapide"
+   },
+   {
+    "id": 9015,
+    "nom": "Agents IA",
+    "sujet": "créer, organiser et guider des agents qui travaillent"
+   },
+   {
+    "id": 9001,
+    "nom": "Photo et image de produit",
+    "sujet": "prendre et préparer des photos qui montrent bien un produit"
+   },
+   {
+    "id": 9003,
+    "nom": "Import et export",
+    "sujet": "transport, douane, incoterms"
+   }
+  ],
+  "branche": 9014,
+  "attendu": true
+ },
+ {
+  "role": "metier",
+  "titre": "La négociation de la paix",
+  "contenu": "Après la guerre, les pays se sont réunis pendant six mois pour négocier la paix. Le traité a été signé dans un château. Un bon négociateur peut s'inspirer de cette grande rencontre.",
+  "classes": [
+   {
+    "id": 9013,
+    "nom": "Négociation",
+    "sujet": "proposer, écouter, relancer et écrire un accord"
+   },
+   {
+    "id": 9014,
+    "nom": "Performance",
+    "sujet": "rendre tout plus rapide"
+   },
+   {
+    "id": 9016,
+    "nom": "Direction",
+    "sujet": "donner les priorités, suivre le travail et rendre compte"
+   },
+   {
+    "id": 9002,
+    "nom": "Paiements et factures",
+    "sujet": "facturer, encaisser, relancer"
+   }
+  ],
+  "branche": 9013,
+  "attendu": false
+ },
+ {
+  "role": "metier",
+  "titre": "Les moteurs de course",
+  "contenu": "Un moteur de course gagne en performance grâce à un mélange plus riche et un turbo plus gros. Le mécanicien règle l'allumage sur un banc. Il change les bougies après chaque course.",
+  "classes": [
+   {
+    "id": 9014,
+    "nom": "Performance",
+    "sujet": "rendre tout plus rapide"
+   },
+   {
+    "id": 9015,
+    "nom": "Agents IA",
+    "sujet": "créer, organiser et guider des agents qui travaillent"
+   },
+   {
+    "id": 9001,
+    "nom": "Photo et image de produit",
+    "sujet": "prendre et préparer des photos qui montrent bien un produit"
+   },
+   {
+    "id": 9003,
+    "nom": "Import et export",
+    "sujet": "transport, douane, incoterms"
+   }
+  ],
+  "branche": 9014,
+  "attendu": false
  }
 ]
