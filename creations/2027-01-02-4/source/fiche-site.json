@@ -1,0 +1,242 @@
+{
+ "modele": "vitrine",
+ "exemple": true,
+ "nom": "Carpintería Veta",
+ "langues": [
+  "es",
+  "fr",
+  "en"
+ ],
+ "palette": "pin",
+ "lettres": "douce",
+ "mise": "cote",
+ "tel": "600 000 000",
+ "whatsapp": "",
+ "fuseau": "Europe/Madrid",
+ "horaires": [
+  [
+   "09:30-14:00",
+   "17:00-20:30"
+  ],
+  [
+   "09:30-14:00",
+   "17:00-20:30"
+  ],
+  [
+   "09:30-14:00",
+   "17:00-20:30"
+  ],
+  [
+   "09:30-14:00",
+   "17:00-20:30"
+  ],
+  [
+   "09:30-14:00",
+   "17:00-20:30"
+  ],
+  [
+   "10:00-14:00"
+  ],
+  []
+ ],
+ "url": "https://makcisscapital.com/sites/2027-01-02-4/",
+ "sources_photos": [
+  "https://www.flickr.com/photos/140612216@N06/50342164161",
+  "https://stocksnap.io/photo/red-door-E5E961B098"
+ ],
+ "credit_photo": {
+  "es": "Fotos libres de derechos",
+  "fr": "Photos libres de droits",
+  "en": "Royalty-free photos"
+ },
+ "photos": {
+  "une": {
+   "fichier": "une.jpg",
+   "large": 1700
+  },
+  "detail": {
+   "fichier": "detail.jpg",
+   "large": 1300
+  },
+  "partage": {
+   "fichier": "une.jpg",
+   "large": 1200
+  }
+ },
+ "textes": {
+  "es": {
+   "metier": "carpintería",
+   "titre": "Te lo cortamos en el centro de la mesa",
+   "accroche": "Carpintería Veta. Jerez de la Frontera. Tú pides, nosotros lo hacemos. Sin prisas. Sin sorpresas.",
+   "alt_une": "carpintería",
+   "alt_detail": "carpintería",
+   "services": [
+    [
+     "Cortes y montajes",
+     "Cortes de madera, montajes de muebles, puertas y ventanas. Incluye transporte y desmontaje",
+     "120 €"
+    ],
+    [
+     "Reparación de muebles",
+     "Reparación de muebles de madera. Incluye pintura y barniz si lo pides.",
+     "80 €"
+    ],
+    [
+     "Cerrajería básica",
+     "Cerrajería básica: puertas, tiradores, cerraduras. No incluye llaves ni montaje de cerradu",
+     "60 €"
+    ],
+    [
+     "Corte de madera",
+     "Corte de madera en cualquier medida. Incluye transporte y desmontaje.",
+     "100 €"
+    ],
+    [
+     "Montaje de muebles",
+     "Montaje de muebles de cualquier tamaño. Incluye transporte y desmontaje.",
+     "150 €"
+    ]
+   ],
+   "note_prix": "Precios de ejemplo.",
+   "maison": [
+    "¿Cómo trabajamos aquí?",
+    "Te llamamos. Nos dices qué quieres. Nos dices dónde. Nos dices cuándo. Nos dices cómo quieres que lo hagamos.",
+    "Vamos a tu casa o a tu local. Lo medimos. Lo cortamos. Lo montamos. Lo dejamos limpio. Te lo dejamos listo. No te lo quitamos. No te lo dejamos en el suelo."
+   ],
+   "questions": [
+    [
+     "¿Cuándo puedo venir?",
+     "Lunes a viernes de 9 a 14 y de 16 a 20. Sábados de 9 a 14. No trabajamos domingos ni festivos."
+    ],
+    [
+     "¿Cuánto cuesta?",
+     "Cada trabajo tiene un precio. Te lo decimos cuando lo veas. No te lo decimos antes. No te lo decimos por teléfono. Te lo decimos en persona."
+    ],
+    [
+     "¿Qué debo llevar?",
+     "No necesitas llevar nada. Nosotros traemos todo lo que necesitamos. Solo necesitas decirnos dónde lo quieres. Y cuándo."
+    ]
+   ],
+   "adresse": [
+    "Calle del Ejemplo, 8",
+    "11400 Jerez de la Frontera"
+   ]
+  },
+  "fr": {
+   "metier": "menuiserie",
+   "titre": "Nous le coupions au milieu de la table",
+   "accroche": "Menuiserie Veta. Jerez de la Frontera. Vous demandez, nous le faisons. Sans hâte. Sans surprises.",
+   "alt_une": "Deux embouts orange avec capuchons noirs, isolés sur fond blanc.",
+   "alt_detail": "Porte en bois rouge avec poignée et serrure métalliques.",
+   "services": [
+    [
+     "Coupes et montages",
+     "Coupes de bois, montages de meubles, portes et fenêtres. Inclut transport et démontage",
+     "120 €"
+    ],
+    [
+     "Réparation de meubles",
+     "Réparation de meubles en bois. Inclut peinture et vernis si vous le demandez.",
+     "80 €"
+    ],
+    [
+     "Menuiserie basique",
+     "Menuiserie basique : portes, poignées, serrures. Ne comprend pas les clés ni l'assemblage",
+     "60 €"
+    ],
+    [
+     "Coupes de bois",
+     "Coupes de bois en toutes mesures. Inclut transport et démontage.",
+     "100 €"
+    ],
+    [
+     "Montage de meubles",
+     "Montage de meubles de toute taille. Inclut transport et démontage.",
+     "150 €"
+    ]
+   ],
+   "note_prix": "Prix d’exemple.",
+   "maison": [
+    "Comment travaillons-nous ici?",
+    "Nous vous appelons. Vous nous dites ce que vous voulez. Vous nous dites où. Vous nous dites quand. Vous nous dites comment vous voulez que nous le fassions.",
+    "Nous allons chez vous ou dans votre local. Nous mesurons. Nous le coupions. Nous le montons. Nous le laissons propre. Nous vous le laissons prêt. Nous ne le retirons pas."
+   ],
+   "questions": [
+    [
+     "Quand puis-je venir?",
+     "Lundi à vendredi de 9 à 14 et de 16 à 20. Samedi de 9 à 14. Nous ne travaillons pas dimanche ni jours fériés."
+    ],
+    [
+     "Combien coûte?",
+     "Chaque travail a un prix. Nous vous le disons quand vous le voyez. Nous ne vous le disons pas avant. Nous ne vous le disons pas par téléphone. Nous vous le disons en face"
+    ],
+    [
+     "Qu'est-ce que je dois apporter?",
+     "Vous n'avez rien à apporter. Nous apportons tout ce dont nous avons besoin. Vous nous devez seulement dire où vous voulez que cela soit. Et quand."
+    ]
+   ],
+   "adresse": [
+    "Calle del Ejemplo, 8",
+    "11400 Jerez de la Frontera"
+   ]
+  },
+  "en": {
+   "metier": "carpentry",
+   "titre": "We cut it right in the middle of the table",
+   "accroche": "Carpentry Veta. Jerez de la Frontera. You ask, we do it. No rush. No surprises.",
+   "alt_une": "carpentry",
+   "alt_detail": "carpentry",
+   "services": [
+    [
+     "Cuts and assemblies",
+     "Wood cutting, furniture, door and window assembly. Includes transport and disassembly",
+     "120 €"
+    ],
+    [
+     "Furniture repair",
+     "Wooden furniture repair. Includes paint and varnish if requested.",
+     "80 €"
+    ],
+    [
+     "Basic locksmithing",
+     "Basic locksmithing: doors, handles, locks. Does not include keys or lock installation",
+     "60 €"
+    ],
+    [
+     "Wood cutting",
+     "Wood cutting in any size. Includes transport and disassembly.",
+     "100 €"
+    ],
+    [
+     "Furniture assembly",
+     "Assembly of furniture of any size. Includes transport and disassembly.",
+     "150 €"
+    ]
+   ],
+   "note_prix": "Sample prices.",
+   "maison": [
+    "How do we work here?",
+    "We call you. You tell us what you want. You tell us where. You tell us when. You tell us how you want it done.",
+    "We go to your home or business. We measure. We cut. We assemble. We leave it clean. We leave it ready. We don’t take it away. We don’t leave it on the floor."
+   ],
+   "questions": [
+    [
+     "When can I come?",
+     "Monday to Friday, 9am to 2pm and 4pm to 8pm. Saturdays 9am to 2pm. We don’t work Sundays or public holidays."
+    ],
+    [
+     "How much does it cost?",
+     "Each job has a price. We tell you when you see it. We don’t tell you before. We don’t tell you over the phone. We tell you in person."
+    ],
+    [
+     "What do I need to bring?",
+     "You don’t need to bring anything. We bring everything we need. You just need to tell us where you want it. And when."
+    ]
+   ],
+   "adresse": [
+    "Calle del Ejemplo, 8",
+    "11400 Jerez de la Frontera"
+   ]
+  }
+ }
+}
