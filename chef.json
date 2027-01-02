@@ -1,0 +1,1210 @@
+{
+"signales": {},
+"gestes": [
+{
+"quand": "2026-12-30T06:09",
+"agent": "Agent Penseur (idées sans fin)",
+"geste": "lancer",
+"pourquoi": "passage de 30/12 01:18 manqué"
+},
+{
+"quand": "2026-12-30T06:09",
+"agent": "Agent Tri des appels (IA libre)",
+"geste": "lancer",
+"pourquoi": "passage de 30/12 00:29 manqué"
+},
+{
+"quand": "2026-12-30T08:45",
+"agent": "Agent À la une (textes de publicité, IA libre)",
+"geste": "lancer",
+"pourquoi": "passage de 30/12 04:26 manqué"
+},
+{
+"quand": "2026-12-30T08:45",
+"agent": "Agent Créateur de sites",
+"geste": "lancer",
+"pourquoi": "passage de 30/12 06:19 manqué"
+},
+{
+"quand": "2026-12-30T08:45",
+"agent": "Agent Contrôleur (il regarde chaque image)",
+"geste": "relancer",
+"pourquoi": "52661700054"
+},
+{
+"quand": "2026-12-30T08:45",
+"agent": "Agent Image (images modernes, IA libre)",
+"geste": "lancer",
+"pourquoi": "98 images manquent"
+},
+{
+"quand": "2026-12-30T08:45",
+"agent": "Agent Publicitaire (nos créations, trois langues)",
+"geste": "lancer",
+"pourquoi": "passage de 30/12 04:43 manqué"
+},
+{
+"quand": "2026-12-30T09:43",
+"agent": "Cerveau des agents (IA libre)",
+"geste": "lancer",
+"pourquoi": "passage de 30/12 05:13 manqué"
+},
+{
+"quand": "2026-12-30T09:43",
+"agent": "Modifications de Mon IA",
+"geste": "lancer",
+"pourquoi": "passage de 30/12 08:10 manqué"
+},
+{
+"quand": "2026-12-30T09:43",
+"agent": "Agent Radar",
+"geste": "lancer",
+"pourquoi": "passage de 30/12 05:17 manqué"
+},
+{
+"quand": "2026-12-30T09:43",
+"agent": "Usine à vidéos (IA)",
+"geste": "lancer",
+"pourquoi": "passage de 30/12 05:17 manqué"
+},
+{
+"quand": "2026-12-30T14:01",
+"agent": "Agent Affiliation (catalogues officiels)",
+"geste": "lancer",
+"pourquoi": "passage de 30/12 09:17 manqué"
+},
+{
+"quand": "2026-12-30T14:01",
+"agent": "Agents (Actualités, Radar Monde, Devises)",
+"geste": "lancer",
+"pourquoi": "passage de 30/12 09:41 manqué"
+},
+{
+"quand": "2026-12-30T14:01",
+"agent": "Agent Annonceur affiliés (textes de pub IA)",
+"geste": "lancer",
+"pourquoi": "passage de 30/12 09:20 manqué"
+},
+{
+"quand": "2026-12-30T14:01",
+"agent": "Agent Créateur de sites",
+"geste": "lancer",
+"pourquoi": "passage de 30/12 12:19 manqué"
+},
+{
+"quand": "2026-12-30T14:01",
+"agent": "Grand Cerveau (mémoire et idées, IA libre)",
+"geste": "lancer",
+"pourquoi": "passage de 30/12 09:43 manqué"
+},
+{
+"quand": "2026-12-30T14:01",
+"agent": "Modifications de Mon IA",
+"geste": "lancer",
+"pourquoi": "passage de 30/12 12:30 manqué"
+},
+{
+"quand": "2026-12-30T14:01",
+"agent": "Agent Pages Partenaires (une page par produit LR)",
+"geste": "lancer",
+"pourquoi": "passage de 30/12 09:23 manqué"
+},
+{
+"quand": "2026-12-30T14:01",
+"agent": "Agent Tri des appels (IA libre)",
+"geste": "lancer",
+"pourquoi": "passage de 30/12 08:29 manqué"
+},
+{
+"quand": "2026-12-30T14:01",
+"agent": "Agent Vidéos TikTok Shop (prêtes à filmer)",
+"geste": "lancer",
+"pourquoi": "passage de 30/12 09:40 manqué"
+},
+{
+"quand": "2026-12-30T16:39",
+"agent": "Agent Annonces (vidéos FR ES EN)",
+"geste": "lancer",
+"pourquoi": "passage de 30/12 10:37 manqué"
+},
+{
+"quand": "2026-12-30T16:39",
+"agent": "Agent Créateur de sites",
+"geste": "lancer",
+"pourquoi": "passage de 30/12 14:19 manqué"
+},
+{
+"quand": "2026-12-30T16:39",
+"agent": "Agent Réalisateur (il améliore les films)",
+"geste": "lancer",
+"pourquoi": "passage de 30/12 10:37 manqué"
+},
+{
+"quand": "2026-12-30T17:29",
+"agent": "Cerveau des agents (IA libre)",
+"geste": "lancer",
+"pourquoi": "passage de 30/12 13:13 manqué"
+},
+{
+"quand": "2026-12-30T17:29",
+"agent": "Agent Contrôleur (il regarde chaque image)",
+"geste": "lancer",
+"pourquoi": "passage de 30/12 12:52 manqué"
+},
+{
+"quand": "2026-12-30T17:29",
+"agent": "Agent Image (images modernes, IA libre)",
+"geste": "lancer",
+"pourquoi": "11 images manquent"
+},
+{
+"quand": "2026-12-30T17:29",
+"agent": "Journal de MAKCISS TV",
+"geste": "lancer",
+"pourquoi": "passage de 30/12 15:23 manqué"
+},
+{
+"quand": "2026-12-30T17:29",
+"agent": "Modifications de Mon IA",
+"geste": "lancer",
+"pourquoi": "passage de 30/12 15:50 manqué"
+},
+{
+"quand": "2026-12-30T17:29",
+"agent": "Agent Penseur (idées sans fin)",
+"geste": "lancer",
+"pourquoi": "passage de 30/12 13:18 manqué"
+},
+{
+"quand": "2026-12-30T21:49",
+"agent": "Agent Créateur de sites",
+"geste": "lancer",
+"pourquoi": "passage de 30/12 20:19 manqué"
+},
+{
+"quand": "2026-12-30T21:49",
+"agent": "Journal de MAKCISS TV",
+"geste": "lancer",
+"pourquoi": "passage de 30/12 18:23 manqué"
+},
+{
+"quand": "2026-12-30T21:49",
+"agent": "Agent Tri des appels (IA libre)",
+"geste": "lancer",
+"pourquoi": "passage de 30/12 16:29 manqué"
+},
+{
+"quand": "2026-12-30T22:53",
+"agent": "Agent Affiliation (catalogues officiels)",
+"geste": "lancer",
+"pourquoi": "passage de 30/12 18:17 manqué"
+},
+{
+"quand": "2026-12-30T22:53",
+"agent": "Agents (Actualités, Radar Monde, Devises)",
+"geste": "lancer",
+"pourquoi": "passage de 30/12 18:41 manqué"
+},
+{
+"quand": "2026-12-30T22:53",
+"agent": "Grand Cerveau (mémoire et idées, IA libre)",
+"geste": "lancer",
+"pourquoi": "passage de 30/12 18:43 manqué"
+},
+{
+"quand": "2026-12-30T22:53",
+"agent": "Agent Réalisateur (il améliore les films)",
+"geste": "lancer",
+"pourquoi": "passage de 30/12 18:37 manqué"
+},
+{
+"quand": "2026-12-31T02:58",
+"agent": "Agent Créateur de sites",
+"geste": "lancer",
+"pourquoi": "passage de 31/12 01:19 manqué"
+},
+{
+"quand": "2026-12-31T02:58",
+"agent": "Journal de MAKCISS TV",
+"geste": "lancer",
+"pourquoi": "passage de 31/12 00:23 manqué"
+},
+{
+"quand": "2026-12-31T05:31",
+"agent": "Agent Affiliation (catalogues officiels)",
+"geste": "lancer",
+"pourquoi": "passage de 31/12 00:17 manqué"
+},
+{
+"quand": "2026-12-31T05:31",
+"agent": "Agents (Actualités, Radar Monde, Devises)",
+"geste": "lancer",
+"pourquoi": "passage de 31/12 00:41 manqué"
+},
+{
+"quand": "2026-12-31T05:31",
+"agent": "Agent Client mystère (il achète et vérifie nos créations)",
+"geste": "lancer",
+"pourquoi": "passage de 31/12 01:23 manqué"
+},
+{
+"quand": "2026-12-31T05:31",
+"agent": "Agent Créateur de sites",
+"geste": "lancer",
+"pourquoi": "passage de 31/12 03:47 manqué"
+},
+{
+"quand": "2026-12-31T05:31",
+"agent": "Grand Cerveau (mémoire et idées, IA libre)",
+"geste": "lancer",
+"pourquoi": "passage de 31/12 00:43 manqué"
+},
+{
+"quand": "2026-12-31T05:31",
+"agent": "Journal de MAKCISS TV",
+"geste": "lancer",
+"pourquoi": "passage de 31/12 03:23 manqué"
+},
+{
+"quand": "2026-12-31T05:31",
+"agent": "Modifications de Mon IA",
+"geste": "lancer",
+"pourquoi": "passage de 31/12 04:00 manqué"
+},
+{
+"quand": "2026-12-31T05:31",
+"agent": "Agent Pages Partenaires (une page par produit LR)",
+"geste": "lancer",
+"pourquoi": "passage de 31/12 00:23 manqué"
+},
+{
+"quand": "2026-12-31T05:31",
+"agent": "Agent Pages (une page par produit)",
+"geste": "lancer",
+"pourquoi": "passage de 31/12 03:38 manqué"
+},
+{
+"quand": "2026-12-31T05:31",
+"agent": "Agent Penseur (idées sans fin)",
+"geste": "lancer",
+"pourquoi": "passage de 31/12 01:18 manqué"
+},
+{
+"quand": "2026-12-31T05:31",
+"agent": "Agent Tri des appels (IA libre)",
+"geste": "lancer",
+"pourquoi": "passage de 31/12 00:29 manqué"
+},
+{
+"quand": "2026-12-31T08:05",
+"agent": "Cerveau des agents (IA libre)",
+"geste": "lancer",
+"pourquoi": "passage de 31/12 03:13 manqué"
+},
+{
+"quand": "2026-12-31T08:05",
+"agent": "Agent Créateur de sites",
+"geste": "lancer",
+"pourquoi": "passage de 31/12 06:19 manqué"
+},
+{
+"quand": "2026-12-31T08:05",
+"agent": "Équipes (marché, atelier, clients)",
+"geste": "lancer",
+"pourquoi": "passage de 31/12 03:47 manqué"
+},
+{
+"quand": "2026-12-31T08:05",
+"agent": "Agent Contrôleur (il regarde chaque image)",
+"geste": "lancer",
+"pourquoi": "passage de 31/12 03:52 manqué"
+},
+{
+"quand": "2026-12-31T08:05",
+"agent": "Maisons (les agents au travail, IA libre)",
+"geste": "lancer",
+"pourquoi": "passage de 31/12 06:19 manqué"
+},
+{
+"quand": "2026-12-31T08:05",
+"agent": "Modifications de Mon IA",
+"geste": "lancer",
+"pourquoi": "passage de 31/12 06:30 manqué"
+},
+{
+"quand": "2026-12-31T08:05",
+"agent": "Agent Réalisateur (il améliore les films)",
+"geste": "lancer",
+"pourquoi": "passage de 31/12 02:37 manqué"
+},
+{
+"quand": "2026-12-31T10:40",
+"agent": "Agent À la une (textes de publicité, IA libre)",
+"geste": "lancer",
+"pourquoi": "passage de 31/12 04:26 manqué"
+},
+{
+"quand": "2026-12-31T10:40",
+"agent": "Agent Créateur de sites",
+"geste": "lancer",
+"pourquoi": "passage de 31/12 08:19 manqué"
+},
+{
+"quand": "2026-12-31T10:40",
+"agent": "Agent Publicitaire (nos créations, trois langues)",
+"geste": "lancer",
+"pourquoi": "passage de 31/12 04:43 manqué"
+},
+{
+"quand": "2026-12-31T10:40",
+"agent": "Agent Radar",
+"geste": "lancer",
+"pourquoi": "passage de 31/12 05:17 manqué"
+},
+{
+"quand": "2026-12-31T10:40",
+"agent": "Usine à vidéos (IA)",
+"geste": "lancer",
+"pourquoi": "passage de 31/12 05:17 manqué"
+},
+{
+"quand": "2026-12-31T10:40",
+"agent": "Essais vidéos TikTok",
+"geste": "lancer",
+"pourquoi": "passage de 31/12 05:47 manqué"
+},
+{
+"quand": "2026-12-31T11:26",
+"agent": "Journal de MAKCISS TV",
+"geste": "lancer",
+"pourquoi": "passage de 31/12 09:23 manqué"
+},
+{
+"quand": "2026-12-31T11:26",
+"agent": "Modifications de Mon IA",
+"geste": "lancer",
+"pourquoi": "passage de 31/12 09:50 manqué"
+},
+{
+"quand": "2026-12-31T15:52",
+"agent": "Agent Affiliation (catalogues officiels)",
+"geste": "lancer",
+"pourquoi": "passage de 31/12 09:17 manqué"
+},
+{
+"quand": "2026-12-31T15:52",
+"agent": "Agent Annonces (vidéos FR ES EN)",
+"geste": "lancer",
+"pourquoi": "passage de 31/12 10:37 manqué"
+},
+{
+"quand": "2026-12-31T15:52",
+"agent": "Agent Annonceur affiliés (textes de pub IA)",
+"geste": "lancer",
+"pourquoi": "passage de 31/12 09:20 manqué"
+},
+{
+"quand": "2026-12-31T15:52",
+"agent": "Cerveau des agents (IA libre)",
+"geste": "lancer",
+"pourquoi": "passage de 31/12 11:13 manqué"
+},
+{
+"quand": "2026-12-31T15:52",
+"agent": "Agent Créateur de sites",
+"geste": "lancer",
+"pourquoi": "passage de 31/12 14:19 manqué"
+},
+{
+"quand": "2026-12-31T15:52",
+"agent": "Grand Cerveau (mémoire et idées, IA libre)",
+"geste": "lancer",
+"pourquoi": "passage de 31/12 09:43 manqué"
+},
+{
+"quand": "2026-12-31T15:52",
+"agent": "Journal de MAKCISS TV",
+"geste": "lancer",
+"pourquoi": "passage de 31/12 12:23 manqué"
+},
+{
+"quand": "2026-12-31T15:52",
+"agent": "Maisons (les agents au travail, IA libre)",
+"geste": "lancer",
+"pourquoi": "passage de 31/12 14:19 manqué"
+},
+{
+"quand": "2026-12-31T15:52",
+"agent": "Modifications de Mon IA",
+"geste": "lancer",
+"pourquoi": "passage de 31/12 14:20 manqué"
+},
+{
+"quand": "2026-12-31T15:52",
+"agent": "Agent Pages (une page par produit)",
+"geste": "lancer",
+"pourquoi": "passage de 31/12 14:08 manqué"
+},
+{
+"quand": "2026-12-31T15:52",
+"agent": "Agent Réalisateur (il améliore les films)",
+"geste": "lancer",
+"pourquoi": "passage de 31/12 10:37 manqué"
+},
+{
+"quand": "2026-12-31T15:52",
+"agent": "Agent Tri des appels (IA libre)",
+"geste": "lancer",
+"pourquoi": "passage de 31/12 08:29 manqué"
+},
+{
+"quand": "2026-12-31T15:52",
+"agent": "Agent Vidéos TikTok Shop (prêtes à filmer)",
+"geste": "lancer",
+"pourquoi": "passage de 31/12 09:40 manqué"
+},
+{
+"quand": "2026-12-31T18:28",
+"agent": "Agent Créateur de sites",
+"geste": "lancer",
+"pourquoi": "passage de 31/12 16:19 manqué"
+},
+{
+"quand": "2026-12-31T18:28",
+"agent": "Agent Contrôleur (il regarde chaque image)",
+"geste": "lancer",
+"pourquoi": "passage de 31/12 12:52 manqué"
+},
+{
+"quand": "2026-12-31T18:28",
+"agent": "Maisons (les agents au travail, IA libre)",
+"geste": "lancer",
+"pourquoi": "passage de 31/12 16:49 manqué"
+},
+{
+"quand": "2026-12-31T18:28",
+"agent": "Agent Penseur (idées sans fin)",
+"geste": "lancer",
+"pourquoi": "passage de 31/12 13:18 manqué"
+},
+{
+"quand": "2026-12-31T18:28",
+"agent": "Agent Publicitaire (nos créations, trois langues)",
+"geste": "lancer",
+"pourquoi": "passage de 31/12 13:43 manqué"
+},
+{
+"quand": "2026-12-31T18:28",
+"agent": "Studio (vidéos professionnelles)",
+"geste": "lancer",
+"pourquoi": "passage de 31/12 13:47 manqué"
+},
+{
+"quand": "2026-12-31T18:28",
+"agent": "Studio (carrousels professionnels)",
+"geste": "lancer",
+"pourquoi": "passage de 31/12 13:33 manqué"
+},
+{
+"quand": "2026-12-31T21:02",
+"agent": "Journal de MAKCISS TV",
+"geste": "lancer",
+"pourquoi": "passage de 31/12 18:23 manqué"
+},
+{
+"quand": "2026-12-31T21:02",
+"agent": "Modifications de Mon IA",
+"geste": "lancer",
+"pourquoi": "passage de 31/12 19:30 manqué"
+},
+{
+"quand": "2026-12-31T21:02",
+"agent": "Agent Pages (une page par produit)",
+"geste": "lancer",
+"pourquoi": "passage de 31/12 19:08 manqué"
+},
+{
+"quand": "2026-12-31T21:02",
+"agent": "Contrôle de la mise en ligne",
+"geste": "relancer",
+"pourquoi": "53031190267"
+},
+{
+"quand": "2026-12-31T21:02",
+"agent": "Usine à vidéos (IA)",
+"geste": "lancer",
+"pourquoi": "passage de 31/12 15:17 manqué"
+},
+{
+"quand": "2026-12-31T23:37",
+"agent": "Agents (Actualités, Radar Monde, Devises)",
+"geste": "lancer",
+"pourquoi": "passage de 31/12 18:41 manqué"
+},
+{
+"quand": "2026-12-31T23:37",
+"agent": "Cerveau des agents (IA libre)",
+"geste": "lancer",
+"pourquoi": "passage de 31/12 19:13 manqué"
+},
+{
+"quand": "2026-12-31T23:37",
+"agent": "Agent Créateur de sites",
+"geste": "lancer",
+"pourquoi": "passage de 31/12 21:19 manqué"
+},
+{
+"quand": "2026-12-31T23:37",
+"agent": "Grand Cerveau (mémoire et idées, IA libre)",
+"geste": "lancer",
+"pourquoi": "passage de 31/12 18:43 manqué"
+},
+{
+"quand": "2026-12-31T23:37",
+"agent": "Maisons (les agents au travail, IA libre)",
+"geste": "lancer",
+"pourquoi": "passage de 31/12 21:49 manqué"
+},
+{
+"quand": "2026-12-31T23:37",
+"agent": "Agent Pages Partenaires (une page par produit LR)",
+"geste": "lancer",
+"pourquoi": "passage de 31/12 18:23 manqué"
+},
+{
+"quand": "2026-12-31T23:37",
+"agent": "Agent Pages (une page par produit)",
+"geste": "lancer",
+"pourquoi": "passage de 31/12 21:38 manqué"
+},
+{
+"quand": "2026-12-31T23:37",
+"agent": "Agent Réalisateur (il améliore les films)",
+"geste": "lancer",
+"pourquoi": "passage de 31/12 18:37 manqué"
+},
+{
+"quand": "2027-01-01T00:02",
+"agent": "Contrôle de la mise en ligne",
+"geste": "relancer",
+"pourquoi": "53054304145"
+},
+{
+"quand": "2027-01-01T02:11",
+"agent": "Agent Contrôleur (il regarde chaque image)",
+"geste": "lancer",
+"pourquoi": "passage de 31/12 21:52 manqué"
+},
+{
+"quand": "2027-01-01T02:11",
+"agent": "Journal de MAKCISS TV",
+"geste": "lancer",
+"pourquoi": "passage de 01/01 00:23 manqué"
+},
+{
+"quand": "2027-01-01T02:11",
+"agent": "Modifications de Mon IA",
+"geste": "lancer",
+"pourquoi": "passage de 01/01 00:40 manqué"
+},
+{
+"quand": "2027-01-01T04:46",
+"agent": "Agent Affiliation (catalogues officiels)",
+"geste": "lancer",
+"pourquoi": "passage de 01/01 00:17 manqué"
+},
+{
+"quand": "2027-01-01T04:46",
+"agent": "Agents (Actualités, Radar Monde, Devises)",
+"geste": "lancer",
+"pourquoi": "passage de 01/01 00:41 manqué"
+},
+{
+"quand": "2027-01-01T04:46",
+"agent": "Agent Créateur de sites",
+"geste": "lancer",
+"pourquoi": "passage de 01/01 02:19 manqué"
+},
+{
+"quand": "2027-01-01T04:46",
+"agent": "Grand Cerveau (mémoire et idées, IA libre)",
+"geste": "lancer",
+"pourquoi": "passage de 01/01 00:43 manqué"
+},
+{
+"quand": "2027-01-01T04:46",
+"agent": "Maisons (les agents au travail, IA libre)",
+"geste": "lancer",
+"pourquoi": "passage de 01/01 02:49 manqué"
+},
+{
+"quand": "2027-01-01T04:46",
+"agent": "Agent Pages Partenaires (une page par produit LR)",
+"geste": "lancer",
+"pourquoi": "passage de 01/01 00:23 manqué"
+},
+{
+"quand": "2027-01-01T04:46",
+"agent": "Agent Pages (une page par produit)",
+"geste": "lancer",
+"pourquoi": "passage de 01/01 03:08 manqué"
+},
+{
+"quand": "2027-01-01T06:30",
+"agent": "Atelier clients",
+"geste": "lancer",
+"pourquoi": "passage de 01/01 04:51 manqué"
+},
+{
+"quand": "2027-01-01T06:30",
+"agent": "Cerveau des agents (IA libre)",
+"geste": "lancer",
+"pourquoi": "passage de 01/01 01:13 manqué"
+},
+{
+"quand": "2027-01-01T06:30",
+"agent": "Agent Client mystère (il achète et vérifie nos créations)",
+"geste": "lancer",
+"pourquoi": "passage de 01/01 01:23 manqué"
+},
+{
+"quand": "2027-01-01T06:30",
+"agent": "Journal de MAKCISS TV",
+"geste": "lancer",
+"pourquoi": "passage de 01/01 04:41 manqué"
+},
+{
+"quand": "2027-01-01T06:30",
+"agent": "Modifications de Mon IA",
+"geste": "lancer",
+"pourquoi": "passage de 01/01 05:00 manqué"
+},
+{
+"quand": "2027-01-01T06:30",
+"agent": "Agent Penseur (idées sans fin)",
+"geste": "lancer",
+"pourquoi": "passage de 01/01 01:18 manqué"
+},
+{
+"quand": "2027-01-01T09:55",
+"agent": "Agent À la une (textes de publicité, IA libre)",
+"geste": "lancer",
+"pourquoi": "passage de 01/01 04:26 manqué"
+},
+{
+"quand": "2027-01-01T09:55",
+"agent": "Agent Contrôleur (il regarde chaque image)",
+"geste": "lancer",
+"pourquoi": "passage de 01/01 03:52 manqué"
+},
+{
+"quand": "2027-01-01T09:55",
+"agent": "Modifications de Mon IA",
+"geste": "lancer",
+"pourquoi": "passage de 01/01 08:20 manqué"
+},
+{
+"quand": "2027-01-01T09:55",
+"agent": "Agent Publicitaire (nos créations, trois langues)",
+"geste": "lancer",
+"pourquoi": "passage de 01/01 04:43 manqué"
+},
+{
+"quand": "2027-01-01T09:55",
+"agent": "Agent Radar",
+"geste": "lancer",
+"pourquoi": "passage de 01/01 05:17 manqué"
+},
+{
+"quand": "2027-01-01T09:55",
+"agent": "Agent Réalisateur (il améliore les films)",
+"geste": "lancer",
+"pourquoi": "passage de 01/01 02:37 manqué"
+},
+{
+"quand": "2027-01-01T09:55",
+"agent": "Studio (vidéos professionnelles)",
+"geste": "lancer",
+"pourquoi": "passage de 01/01 05:47 manqué"
+},
+{
+"quand": "2027-01-01T09:55",
+"agent": "Studio (carrousels professionnels)",
+"geste": "lancer",
+"pourquoi": "passage de 01/01 04:33 manqué"
+},
+{
+"quand": "2027-01-01T09:55",
+"agent": "Agent Tri des appels (IA libre)",
+"geste": "lancer",
+"pourquoi": "passage de 01/01 04:29 manqué"
+},
+{
+"quand": "2027-01-01T09:55",
+"agent": "Usine à vidéos (IA)",
+"geste": "lancer",
+"pourquoi": "passage de 01/01 05:17 manqué"
+},
+{
+"quand": "2027-01-01T09:55",
+"agent": "Essais vidéos TikTok",
+"geste": "lancer",
+"pourquoi": "passage de 01/01 05:47 manqué"
+},
+{
+"quand": "2027-01-01T12:30",
+"agent": "Journal de MAKCISS TV",
+"geste": "lancer",
+"pourquoi": "passage de 01/01 10:41 manqué"
+},
+{
+"quand": "2027-01-01T12:30",
+"agent": "Maisons (les agents au travail, IA libre)",
+"geste": "lancer",
+"pourquoi": "passage de 01/01 10:49 manqué"
+},
+{
+"quand": "2027-01-01T12:30",
+"agent": "Agent Pages (une page par produit)",
+"geste": "lancer",
+"pourquoi": "passage de 01/01 10:38 manqué"
+},
+{
+"quand": "2027-01-01T15:06",
+"agent": "Agent Affiliation (catalogues officiels)",
+"geste": "lancer",
+"pourquoi": "passage de 01/01 09:17 manqué"
+},
+{
+"quand": "2027-01-01T15:06",
+"agent": "Agent Annonces (vidéos FR ES EN)",
+"geste": "lancer",
+"pourquoi": "passage de 01/01 10:37 manqué"
+},
+{
+"quand": "2027-01-01T15:06",
+"agent": "Cerveau des agents (IA libre)",
+"geste": "lancer",
+"pourquoi": "passage de 01/01 09:13 manqué"
+},
+{
+"quand": "2027-01-01T15:06",
+"agent": "Agent Créateur de sites",
+"geste": "lancer",
+"pourquoi": "passage de 01/01 13:19 manqué"
+},
+{
+"quand": "2027-01-01T15:06",
+"agent": "Grand Cerveau (mémoire et idées, IA libre)",
+"geste": "lancer",
+"pourquoi": "passage de 01/01 09:43 manqué"
+},
+{
+"quand": "2027-01-01T15:06",
+"agent": "Modifications de Mon IA",
+"geste": "lancer",
+"pourquoi": "passage de 01/01 13:30 manqué"
+},
+{
+"quand": "2027-01-01T15:06",
+"agent": "Agent Réalisateur (il améliore les films)",
+"geste": "lancer",
+"pourquoi": "passage de 01/01 10:37 manqué"
+},
+{
+"quand": "2027-01-01T15:06",
+"agent": "Studio (vidéos professionnelles)",
+"geste": "relancer",
+"pourquoi": "53154498804"
+},
+{
+"quand": "2027-01-01T15:06",
+"agent": "Agent Vidéos TikTok Shop (prêtes à filmer)",
+"geste": "lancer",
+"pourquoi": "passage de 01/01 09:40 manqué"
+},
+{
+"quand": "2027-01-01T17:44",
+"agent": "Agent Créateur de sites",
+"geste": "lancer",
+"pourquoi": "passage de 01/01 15:19 manqué"
+},
+{
+"quand": "2027-01-01T17:44",
+"agent": "Agent Contrôleur (il regarde chaque image)",
+"geste": "lancer",
+"pourquoi": "passage de 01/01 12:52 manqué"
+},
+{
+"quand": "2027-01-01T17:44",
+"agent": "Modifications de Mon IA",
+"geste": "lancer",
+"pourquoi": "passage de 01/01 16:10 manqué"
+},
+{
+"quand": "2027-01-01T17:44",
+"agent": "Agent Penseur (idées sans fin)",
+"geste": "lancer",
+"pourquoi": "passage de 01/01 13:18 manqué"
+},
+{
+"quand": "2027-01-01T17:44",
+"agent": "Agent Publicitaire (nos créations, trois langues)",
+"geste": "lancer",
+"pourquoi": "passage de 01/01 13:43 manqué"
+},
+{
+"quand": "2027-01-01T20:18",
+"agent": "Agent Créateur de sites",
+"geste": "lancer",
+"pourquoi": "passage de 01/01 18:19 manqué"
+},
+{
+"quand": "2027-01-01T20:18",
+"agent": "Agent Image (images modernes, IA libre)",
+"geste": "lancer",
+"pourquoi": "6 images manquent"
+},
+{
+"quand": "2027-01-01T20:18",
+"agent": "Journal de MAKCISS TV",
+"geste": "lancer",
+"pourquoi": "passage de 01/01 18:23 manqué"
+},
+{
+"quand": "2027-01-01T20:18",
+"agent": "Maisons (les agents au travail, IA libre)",
+"geste": "lancer",
+"pourquoi": "passage de 01/01 18:19 manqué"
+},
+{
+"quand": "2027-01-01T20:18",
+"agent": "Agent Pages (une page par produit)",
+"geste": "lancer",
+"pourquoi": "passage de 01/01 18:38 manqué"
+},
+{
+"quand": "2027-01-01T20:18",
+"agent": "Usine à vidéos (IA)",
+"geste": "lancer",
+"pourquoi": "passage de 01/01 15:17 manqué"
+},
+{
+"quand": "2027-01-01T21:51",
+"agent": "Atelier clients",
+"geste": "lancer",
+"pourquoi": "passage de 01/01 20:21 manqué"
+},
+{
+"quand": "2027-01-01T21:51",
+"agent": "Modifications de Mon IA",
+"geste": "lancer",
+"pourquoi": "passage de 01/01 20:20 manqué"
+},
+{
+"quand": "2027-01-01T21:51",
+"agent": "Agent Tri des appels (IA libre)",
+"geste": "lancer",
+"pourquoi": "passage de 01/01 16:29 manqué"
+},
+{
+"quand": "2027-01-02T01:27",
+"agent": "Agent Image (images modernes, IA libre)",
+"geste": "lancer",
+"pourquoi": "24 images manquent"
+},
+{
+"quand": "2027-01-02T02:28",
+"agent": "Atelier clients",
+"geste": "lancer",
+"pourquoi": "passage de 02/01 00:51 manqué"
+},
+{
+"quand": "2027-01-02T02:28",
+"agent": "Agent Créateur de sites",
+"geste": "lancer",
+"pourquoi": "passage de 02/01 00:19 manqué"
+},
+{
+"quand": "2027-01-02T02:28",
+"agent": "Journal de MAKCISS TV",
+"geste": "lancer",
+"pourquoi": "passage de 02/01 00:23 manqué"
+},
+{
+"quand": "2027-01-02T02:28",
+"agent": "Maisons (les agents au travail, IA libre)",
+"geste": "lancer",
+"pourquoi": "passage de 02/01 00:49 manqué"
+},
+{
+"quand": "2027-01-02T02:28",
+"agent": "Modifications de Mon IA",
+"geste": "lancer",
+"pourquoi": "passage de 02/01 00:50 manqué"
+},
+{
+"quand": "2027-01-02T06:37",
+"agent": "Agents (Actualités, Radar Monde, Devises)",
+"geste": "lancer",
+"pourquoi": "passage de 02/01 00:41 manqué"
+},
+{
+"quand": "2027-01-02T06:37",
+"agent": "Cerveau des agents (IA libre)",
+"geste": "lancer",
+"pourquoi": "passage de 02/01 01:13 manqué"
+},
+{
+"quand": "2027-01-02T06:37",
+"agent": "Agent Client mystère (il achète et vérifie nos créations)",
+"geste": "lancer",
+"pourquoi": "passage de 02/01 01:23 manqué"
+},
+{
+"quand": "2027-01-02T06:37",
+"agent": "Grand Cerveau (mémoire et idées, IA libre)",
+"geste": "lancer",
+"pourquoi": "passage de 02/01 00:43 manqué"
+},
+{
+"quand": "2027-01-02T06:37",
+"agent": "Agent Image (images modernes, IA libre)",
+"geste": "lancer",
+"pourquoi": "3 images manquent"
+},
+{
+"quand": "2027-01-02T06:37",
+"agent": "Journal de MAKCISS TV",
+"geste": "lancer",
+"pourquoi": "passage de 02/01 04:41 manqué"
+},
+{
+"quand": "2027-01-02T06:37",
+"agent": "Modifications de Mon IA",
+"geste": "lancer",
+"pourquoi": "passage de 02/01 05:00 manqué"
+},
+{
+"quand": "2027-01-02T06:37",
+"agent": "Agent Pages Partenaires (une page par produit LR)",
+"geste": "lancer",
+"pourquoi": "passage de 02/01 00:23 manqué"
+},
+{
+"quand": "2027-01-02T06:37",
+"agent": "Agent Pages (une page par produit)",
+"geste": "lancer",
+"pourquoi": "passage de 02/01 04:38 manqué"
+},
+{
+"quand": "2027-01-02T06:37",
+"agent": "Agent Penseur (idées sans fin)",
+"geste": "lancer",
+"pourquoi": "passage de 02/01 01:18 manqué"
+},
+{
+"quand": "2027-01-02T06:37",
+"agent": "Contrôle de la mise en ligne",
+"geste": "lancer",
+"pourquoi": "passage de 02/01 00:37 manqué"
+},
+{
+"quand": "2027-01-02T06:37",
+"agent": "Agent Réalisateur (il améliore les films)",
+"geste": "lancer",
+"pourquoi": "passage de 02/01 02:37 manqué"
+},
+{
+"quand": "2027-01-02T06:37",
+"agent": "Agent Tri des appels (IA libre)",
+"geste": "lancer",
+"pourquoi": "passage de 02/01 00:29 manqué"
+},
+{
+"quand": "2027-01-02T09:11",
+"agent": "Agent À la une (textes de publicité, IA libre)",
+"geste": "lancer",
+"pourquoi": "passage de 02/01 04:26 manqué"
+},
+{
+"quand": "2027-01-02T09:11",
+"agent": "Agent Créateur de sites",
+"geste": "lancer",
+"pourquoi": "passage de 02/01 07:19 manqué"
+},
+{
+"quand": "2027-01-02T09:11",
+"agent": "Équipes (marché, atelier, clients)",
+"geste": "lancer",
+"pourquoi": "passage de 02/01 03:47 manqué"
+},
+{
+"quand": "2027-01-02T09:11",
+"agent": "Agent Contrôleur (il regarde chaque image)",
+"geste": "lancer",
+"pourquoi": "passage de 02/01 03:52 manqué"
+},
+{
+"quand": "2027-01-02T09:11",
+"agent": "Maisons (les agents au travail, IA libre)",
+"geste": "lancer",
+"pourquoi": "passage de 02/01 07:19 manqué"
+},
+{
+"quand": "2027-01-02T09:11",
+"agent": "Modifications de Mon IA",
+"geste": "lancer",
+"pourquoi": "passage de 02/01 07:40 manqué"
+},
+{
+"quand": "2027-01-02T09:11",
+"agent": "Agent Publicitaire (nos créations, trois langues)",
+"geste": "lancer",
+"pourquoi": "passage de 02/01 04:43 manqué"
+},
+{
+"quand": "2027-01-02T09:11",
+"agent": "Studio (carrousels professionnels)",
+"geste": "lancer",
+"pourquoi": "passage de 02/01 04:33 manqué"
+},
+{
+"quand": "2027-01-02T09:29",
+"agent": "Atelier clients",
+"geste": "lancer",
+"pourquoi": "passage de 02/01 07:51 manqué"
+},
+{
+"quand": "2027-01-02T09:29",
+"agent": "Agent Radar",
+"geste": "lancer",
+"pourquoi": "passage de 02/01 05:17 manqué"
+},
+{
+"quand": "2027-01-02T09:29",
+"agent": "Usine à vidéos (IA)",
+"geste": "lancer",
+"pourquoi": "passage de 02/01 05:17 manqué"
+},
+{
+"quand": "2027-01-02T11:45",
+"agent": "Agent Image (images modernes, IA libre)",
+"geste": "lancer",
+"pourquoi": "5 images manquent"
+},
+{
+"quand": "2027-01-02T11:45",
+"agent": "Modifications de Mon IA",
+"geste": "lancer",
+"pourquoi": "passage de 02/01 10:10 manqué"
+},
+{
+"quand": "2027-01-02T11:45",
+"agent": "Studio (vidéos professionnelles)",
+"geste": "lancer",
+"pourquoi": "passage de 02/01 05:47 manqué"
+},
+{
+"quand": "2027-01-02T11:45",
+"agent": "Essais vidéos TikTok",
+"geste": "lancer",
+"pourquoi": "passage de 02/01 05:47 manqué"
+},
+{
+"quand": "2027-01-02T14:22",
+"agent": "Agents (Actualités, Radar Monde, Devises)",
+"geste": "lancer",
+"pourquoi": "passage de 02/01 09:41 manqué"
+},
+{
+"quand": "2027-01-02T14:22",
+"agent": "Cerveau des agents (IA libre)",
+"geste": "lancer",
+"pourquoi": "passage de 02/01 09:13 manqué"
+},
+{
+"quand": "2027-01-02T14:22",
+"agent": "Grand Cerveau (mémoire et idées, IA libre)",
+"geste": "lancer",
+"pourquoi": "passage de 02/01 09:43 manqué"
+},
+{
+"quand": "2027-01-02T14:22",
+"agent": "Journal de MAKCISS TV",
+"geste": "lancer",
+"pourquoi": "passage de 02/01 12:23 manqué"
+},
+{
+"quand": "2027-01-02T14:22",
+"agent": "Maisons (les agents au travail, IA libre)",
+"geste": "lancer",
+"pourquoi": "passage de 02/01 12:49 manqué"
+},
+{
+"quand": "2027-01-02T14:22",
+"agent": "Modifications de Mon IA",
+"geste": "lancer",
+"pourquoi": "passage de 02/01 12:50 manqué"
+},
+{
+"quand": "2027-01-02T14:22",
+"agent": "Agent Pages Partenaires (une page par produit LR)",
+"geste": "lancer",
+"pourquoi": "passage de 02/01 09:23 manqué"
+},
+{
+"quand": "2027-01-02T14:22",
+"agent": "Agent Pages (une page par produit)",
+"geste": "lancer",
+"pourquoi": "passage de 02/01 12:38 manqué"
+},
+{
+"quand": "2027-01-02T14:22",
+"agent": "Agent Tri des appels (IA libre)",
+"geste": "lancer",
+"pourquoi": "passage de 02/01 08:29 manqué"
+},
+{
+"quand": "2027-01-02T14:22",
+"agent": "Agent Vidéos TikTok Shop (prêtes à filmer)",
+"geste": "lancer",
+"pourquoi": "passage de 02/01 09:40 manqué"
+},
+{
+"quand": "2027-01-02T16:30",
+"agent": "Agent Annonces (vidéos FR ES EN)",
+"geste": "lancer",
+"pourquoi": "passage de 02/01 10:37 manqué"
+},
+{
+"quand": "2027-01-02T16:30",
+"agent": "Agent Créateur de sites",
+"geste": "lancer",
+"pourquoi": "passage de 02/01 14:19 manqué"
+},
+{
+"quand": "2027-01-02T16:30",
+"agent": "Modifications de Mon IA",
+"geste": "lancer",
+"pourquoi": "passage de 02/01 15:00 manqué"
+},
+{
+"quand": "2027-01-02T16:30",
+"agent": "Contrôle de la mise en ligne",
+"geste": "relancer",
+"pourquoi": "53309322522"
+},
+{
+"quand": "2027-01-02T16:30",
+"agent": "Agent Réalisateur (il améliore les films)",
+"geste": "lancer",
+"pourquoi": "passage de 02/01 10:37 manqué"
+}
+],
+"images": {
+"manquent": 0,
+"faites": 307
+},
+"dernier_tour": "2027-01-02T16:30"
+}
