@@ -20,3 +20,4 @@ menuiserie-09
 boulangerie-10
 menuiserie-10
 menuiserie-03_1
+menuiserie-06_1
