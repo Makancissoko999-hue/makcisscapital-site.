@@ -582,5 +582,353 @@
   ],
   "branche": 9002,
   "attendu": true
+ },
+ {
+  "role": "metier",
+  "titre": "Le contrat social expliqué",
+  "contenu": "Pour Rousseau, chaque citoyen donne ses droits à la communauté et reçoit la liberté civile. Le contrat social fonde la souveraineté du peuple. Un bon agent comprend ainsi que tout contrat repose sur la reconnaissance de chacun.",
+  "classes": [
+   {
+    "id": 9011,
+    "nom": "Contrats",
+    "sujet": "lire et écrire un accord clair"
+   },
+   {
+    "id": 9012,
+    "nom": "Sauvegardes et reprise",
+    "sujet": "ne jamais perdre les données"
+   },
+   {
+    "id": 9013,
+    "nom": "Négociation",
+    "sujet": "proposer, écouter, relancer et écrire un accord"
+   },
+   {
+    "id": 9014,
+    "nom": "Performance",
+    "sujet": "rendre tout plus rapide"
+   }
+  ],
+  "branche": 9011,
+  "attendu": false
+ },
+ {
+  "role": "metier",
+  "titre": "Un contrat de vente sans surprise",
+  "contenu": "Écrivez le nom des deux parties, le produit, la quantité, le prix et la date de livraison. Ajoutez qui paie le transport et ce qui se passe en cas de retard. Relisez chaque chiffre avec le client avant la signature, puis donnez un exemplaire à chacun.",
+  "classes": [
+   {
+    "id": 9011,
+    "nom": "Contrats",
+    "sujet": "lire et écrire un accord clair"
+   },
+   {
+    "id": 9012,
+    "nom": "Sauvegardes et reprise",
+    "sujet": "ne jamais perdre les données"
+   },
+   {
+    "id": 9013,
+    "nom": "Négociation",
+    "sujet": "proposer, écouter, relancer et écrire un accord"
+   },
+   {
+    "id": 9014,
+    "nom": "Performance",
+    "sujet": "rendre tout plus rapide"
+   }
+  ],
+  "branche": 9011,
+  "attendu": true
+ },
+ {
+  "role": "metier",
+  "titre": "La procédure de sauvegarde au tribunal",
+  "contenu": "Une entreprise en difficulté peut demander une sauvegarde au tribunal de commerce français. Le juge ouvre une période d'observation et les dettes sont gelées. Un agent doit connaître cette sauvegarde pour protéger une entreprise.",
+  "classes": [
+   {
+    "id": 9012,
+    "nom": "Sauvegardes et reprise",
+    "sujet": "ne jamais perdre les données"
+   },
+   {
+    "id": 9013,
+    "nom": "Négociation",
+    "sujet": "proposer, écouter, relancer et écrire un accord"
+   },
+   {
+    "id": 9014,
+    "nom": "Performance",
+    "sujet": "rendre tout plus rapide"
+   },
+   {
+    "id": 9015,
+    "nom": "Agents IA",
+    "sujet": "créer, organiser et guider des agents qui travaillent"
+   }
+  ],
+  "branche": 9012,
+  "attendu": false
+ },
+ {
+  "role": "metier",
+  "titre": "Trois copies de vos fichiers",
+  "contenu": "Gardez trois copies de vos données, sur deux supports différents, dont une hors du bureau. Une fois par mois, ouvrez une copie au hasard pour vérifier qu'elle marche. Une copie jamais essayée ne compte pas.",
+  "classes": [
+   {
+    "id": 9012,
+    "nom": "Sauvegardes et reprise",
+    "sujet": "ne jamais perdre les données"
+   },
+   {
+    "id": 9013,
+    "nom": "Négociation",
+    "sujet": "proposer, écouter, relancer et écrire un accord"
+   },
+   {
+    "id": 9014,
+    "nom": "Performance",
+    "sujet": "rendre tout plus rapide"
+   },
+   {
+    "id": 9015,
+    "nom": "Agents IA",
+    "sujet": "créer, organiser et guider des agents qui travaillent"
+   }
+  ],
+  "branche": 9012,
+  "attendu": true
+ },
+ {
+  "role": "metier",
+  "titre": "La persuasion dans un roman anglais",
+  "contenu": "Dans ce roman, l'héroïne refuse un mariage parce qu'une amie l'a persuadée. Huit ans plus tard, elle regrette. Dans le commerce aussi, les acheteurs ont des convictions et des peurs, et un bon agent le sait.",
+  "classes": [
+   {
+    "id": 9013,
+    "nom": "Négociation",
+    "sujet": "proposer, écouter, relancer et écrire un accord"
+   },
+   {
+    "id": 9014,
+    "nom": "Performance",
+    "sujet": "rendre tout plus rapide"
+   },
+   {
+    "id": 9015,
+    "nom": "Agents IA",
+    "sujet": "créer, organiser et guider des agents qui travaillent"
+   },
+   {
+    "id": 9016,
+    "nom": "Direction",
+    "sujet": "donner les priorités, suivre le travail et rendre compte"
+   }
+  ],
+  "branche": 9013,
+  "attendu": false
+ },
+ {
+  "role": "metier",
+  "titre": "Demander une contrepartie",
+  "contenu": "Ne baissez jamais un prix sans rien demander. Si le client veut dix pour cent de moins, proposez-le contre une commande plus grande ou un paiement immédiat. Écrivez ensuite l'accord le jour même.",
+  "classes": [
+   {
+    "id": 9013,
+    "nom": "Négociation",
+    "sujet": "proposer, écouter, relancer et écrire un accord"
+   },
+   {
+    "id": 9014,
+    "nom": "Performance",
+    "sujet": "rendre tout plus rapide"
+   },
+   {
+    "id": 9015,
+    "nom": "Agents IA",
+    "sujet": "créer, organiser et guider des agents qui travaillent"
+   },
+   {
+    "id": 9016,
+    "nom": "Direction",
+    "sujet": "donner les priorités, suivre le travail et rendre compte"
+   }
+  ],
+  "branche": 9013,
+  "attendu": true
+ },
+ {
+  "role": "metier",
+  "titre": "La performance au théâtre",
+  "contenu": "Une performance est une œuvre jouée en direct par un artiste devant un public. Elle est née dans les années 1950. Un agent qui vend des spectacles doit savoir que chaque performance est unique.",
+  "classes": [
+   {
+    "id": 9014,
+    "nom": "Performance",
+    "sujet": "rendre tout plus rapide"
+   },
+   {
+    "id": 9015,
+    "nom": "Agents IA",
+    "sujet": "créer, organiser et guider des agents qui travaillent"
+   },
+   {
+    "id": 9016,
+    "nom": "Direction",
+    "sujet": "donner les priorités, suivre le travail et rendre compte"
+   },
+   {
+    "id": 9011,
+    "nom": "Contrats",
+    "sujet": "lire et écrire un accord clair"
+   }
+  ],
+  "branche": 9014,
+  "attendu": false
+ },
+ {
+  "role": "metier",
+  "titre": "Alléger les images d'une page",
+  "contenu": "Une page lente vient souvent d'images trop lourdes. Réduisez chaque photo à la taille affichée, choisissez un format léger et chargez seulement celles qui sont visibles. Mesurez le temps d'ouverture avant et après.",
+  "classes": [
+   {
+    "id": 9014,
+    "nom": "Performance",
+    "sujet": "rendre tout plus rapide"
+   },
+   {
+    "id": 9015,
+    "nom": "Agents IA",
+    "sujet": "créer, organiser et guider des agents qui travaillent"
+   },
+   {
+    "id": 9016,
+    "nom": "Direction",
+    "sujet": "donner les priorités, suivre le travail et rendre compte"
+   },
+   {
+    "id": 9011,
+    "nom": "Contrats",
+    "sujet": "lire et écrire un accord clair"
+   }
+  ],
+  "branche": 9014,
+  "attendu": true
+ },
+ {
+  "role": "metier",
+  "titre": "Le statut de l'agent commercial",
+  "contenu": "L'agent commercial négocie des contrats au nom d'une entreprise, qui le paie à la commission. Il est indépendant et n'a pas de stock. Il doit s'inscrire sur un registre avant de commencer.",
+  "classes": [
+   {
+    "id": 9015,
+    "nom": "Agents IA",
+    "sujet": "créer, organiser et guider des agents qui travaillent"
+   },
+   {
+    "id": 9016,
+    "nom": "Direction",
+    "sujet": "donner les priorités, suivre le travail et rendre compte"
+   },
+   {
+    "id": 9011,
+    "nom": "Contrats",
+    "sujet": "lire et écrire un accord clair"
+   },
+   {
+    "id": 9012,
+    "nom": "Sauvegardes et reprise",
+    "sujet": "ne jamais perdre les données"
+   }
+  ],
+  "branche": 9015,
+  "attendu": false
+ },
+ {
+  "role": "metier",
+  "titre": "Donner une mission claire à un agent IA",
+  "contenu": "Écrivez une seule mission par agent, avec ce qu'il reçoit, ce qu'il doit rendre et quand il s'arrête. Donnez un exemple de bon résultat. Vérifiez ses dix premiers résultats avant de le laisser travailler seul.",
+  "classes": [
+   {
+    "id": 9015,
+    "nom": "Agents IA",
+    "sujet": "créer, organiser et guider des agents qui travaillent"
+   },
+   {
+    "id": 9016,
+    "nom": "Direction",
+    "sujet": "donner les priorités, suivre le travail et rendre compte"
+   },
+   {
+    "id": 9011,
+    "nom": "Contrats",
+    "sujet": "lire et écrire un accord clair"
+   },
+   {
+    "id": 9012,
+    "nom": "Sauvegardes et reprise",
+    "sujet": "ne jamais perdre les données"
+   }
+  ],
+  "branche": 9015,
+  "attendu": true
+ },
+ {
+  "role": "metier",
+  "titre": "Un directeur de cinéma célèbre",
+  "contenu": "Ce directeur de théâtre et de cinéma a monté plus de quarante pièces. Il a reçu un grand prix en 1962. Sa façon de diriger les acteurs inspire encore les chefs d'entreprise.",
+  "classes": [
+   {
+    "id": 9016,
+    "nom": "Direction",
+    "sujet": "donner les priorités, suivre le travail et rendre compte"
+   },
+   {
+    "id": 9011,
+    "nom": "Contrats",
+    "sujet": "lire et écrire un accord clair"
+   },
+   {
+    "id": 9012,
+    "nom": "Sauvegardes et reprise",
+    "sujet": "ne jamais perdre les données"
+   },
+   {
+    "id": 9013,
+    "nom": "Négociation",
+    "sujet": "proposer, écouter, relancer et écrire un accord"
+   }
+  ],
+  "branche": 9016,
+  "attendu": false
+ },
+ {
+  "role": "metier",
+  "titre": "Trois priorités par jour",
+  "contenu": "Chaque matin, choisissez trois travaux qui font avancer le résultat de la semaine. Donnez un responsable et une heure de fin à chacun. Le soir, notez ce qui est fini et ce qui bloque, puis prévenez l'équipe.",
+  "classes": [
+   {
+    "id": 9016,
+    "nom": "Direction",
+    "sujet": "donner les priorités, suivre le travail et rendre compte"
+   },
+   {
+    "id": 9011,
+    "nom": "Contrats",
+    "sujet": "lire et écrire un accord clair"
+   },
+   {
+    "id": 9012,
+    "nom": "Sauvegardes et reprise",
+    "sujet": "ne jamais perdre les données"
+   },
+   {
+    "id": 9013,
+    "nom": "Négociation",
+    "sujet": "proposer, écouter, relancer et écrire un accord"
+   }
+  ],
+  "branche": 9016,
+  "attendu": true
  }
 ]
