@@ -24,3 +24,4 @@ immobilier-10
 immobilier-02_2
 barbier-03_1
 immobilier-03_1
+immobilier-06_1
