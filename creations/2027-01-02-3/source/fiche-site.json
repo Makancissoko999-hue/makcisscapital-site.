@@ -1,0 +1,242 @@
+{
+ "modele": "vitrine",
+ "exemple": true,
+ "nom": "Obras Nivel",
+ "langues": [
+  "es",
+  "fr",
+  "en"
+ ],
+ "palette": "acier",
+ "lettres": "franche",
+ "mise": "large",
+ "tel": "600 000 000",
+ "whatsapp": "",
+ "fuseau": "Europe/Madrid",
+ "horaires": [
+  [
+   "09:30-14:00",
+   "17:00-20:30"
+  ],
+  [
+   "09:30-14:00",
+   "17:00-20:30"
+  ],
+  [
+   "09:30-14:00",
+   "17:00-20:30"
+  ],
+  [
+   "09:30-14:00",
+   "17:00-20:30"
+  ],
+  [
+   "09:30-14:00",
+   "17:00-20:30"
+  ],
+  [
+   "10:00-14:00"
+  ],
+  []
+ ],
+ "url": "https://makcisscapital.com/sites/2027-01-02-3/",
+ "sources_photos": [
+  "https://stocksnap.io/photo/hammer-tool-XQWS5SOONG",
+  "https://stocksnap.io/photo/bricks-wall-4YCB0VAY1L"
+ ],
+ "credit_photo": {
+  "es": "Fotos libres de derechos",
+  "fr": "Photos libres de droits",
+  "en": "Royalty-free photos"
+ },
+ "photos": {
+  "une": {
+   "fichier": "une.jpg",
+   "large": 1700
+  },
+  "detail": {
+   "fichier": "detail.jpg",
+   "large": 1300
+  },
+  "partage": {
+   "fichier": "une.jpg",
+   "large": 1200
+  }
+ },
+ "textes": {
+  "es": {
+   "metier": "albañilería y reformas",
+   "titre": "Pon el yeso, nosotros lo nivelamos",
+   "accroche": "No te preocupes por el yeso. Nosotros lo nivelamos. En Jerez de la Frontera, con Obras Nivel.",
+   "alt_une": "albañilería y reformas",
+   "alt_detail": "albañilería y reformas",
+   "services": [
+    [
+     "Nivelación de suelo",
+     "Nivelamos el suelo con yeso. Incluye desmontaje, aplicación y lijado final.",
+     "350 €"
+    ],
+    [
+     "Reforma de paredes",
+     "Quitamos el viejo revestimiento, ponemos el nuevo y pintamos. Incluye aislamiento y acabat",
+     "480 €"
+    ],
+    [
+     "Instalación de fontanería",
+     "Instalamos tuberías y grifería. Incluye conexión y prueba de presión.",
+     "290 €"
+    ],
+    [
+     "Cambio de puertas",
+     "Quitamos la vieja y ponemos la nueva. Incluye montaje y ajuste.",
+     "170 €"
+    ],
+    [
+     "Pintura de paredes",
+     "Pintamos las paredes con pintura mate. Incluye preparación y acabado.",
+     "120 €"
+    ]
+   ],
+   "note_prix": "Precios de ejemplo.",
+   "maison": [
+    "¿Cómo trabajamos en Obras Nivel?",
+    "Nos llamas. Nos dices qué quieres hacer. Nos dices dónde. Nos dices cuándo. Nos dices qué tienes. Nos dices qué no tienes.",
+    "Vamos a verlo. No te preocupes, no te metemos en el taller. Solo miramos, medimos y te decimos lo que cuesta y cuándo lo hacemos."
+   ],
+   "questions": [
+    [
+     "¿Cuánto cuesta?",
+     "Te lo decimos en el momento de la visita. No te metemos en cuentas. Solo te decimos lo que necesitas."
+    ],
+    [
+     "¿Cuándo puedo venir?",
+     "Te lo decimos en el momento de la visita. No te metemos en calendarios. Solo te decimos cuándo lo hacemos."
+    ],
+    [
+     "¿Qué debo llevar?",
+     "No llevas nada. Nosotros traemos todo. Solo necesitas que te dejemos hacer el trabajo."
+    ]
+   ],
+   "adresse": [
+    "Calle del Ejemplo, 8",
+    "11400 Jerez de la Frontera"
+   ]
+  },
+  "fr": {
+   "metier": "maçonnerie et rénovation",
+   "titre": "Pon le plâtre, nous le nivellons",
+   "accroche": "Ne vous inquiétez pas du plâtre. Nous le nivellons. À Jerez de la Frontera, avec Obras Nivel.",
+   "alt_une": "Marteau en gros plan, détails métalliques visibles.",
+   "alt_detail": "Mur en briques rouges, texture ancienne, détails visibles.",
+   "services": [
+    [
+     "Nivelation du sol",
+     "Nous nivellons le sol avec du plâtre. Inclut le démontage, l'application et le ponçage de ",
+     "350 €"
+    ],
+    [
+     "Réforme des murs",
+     "Nous enlevons l'ancien revêtement, installons le nouveau et peignons. Inclut l'isolation",
+     "480 €"
+    ],
+    [
+     "Installation de plomberie",
+     "Nous installons les tuyaux et les robinetteries. Inclut la connexion et la pression de",
+     "290 €"
+    ],
+    [
+     "Changement de portes",
+     "Nous enlevons l'ancienne et installons la nouvelle. Inclut l'installation et l'ajustement.",
+     "170 €"
+    ],
+    [
+     "Peinture des murs",
+     "Nous peignons les murs avec de la peinture mate. Inclut la préparation et l'achèvement.",
+     "120 €"
+    ]
+   ],
+   "note_prix": "Prix d’exemple.",
+   "maison": [
+    "Comment travaillons-nous à Obras Nivel?",
+    "Vous nous appelez. Vous nous dites ce que vous voulez faire. Vous nous dites où. Vous nous dites quand. Vous nous dites ce que vous avez. Vous nous dites ce que vous n'avez pas.",
+    "Nous venons le voir. Ne vous inquiétez pas, nous ne vous mettons pas dans l'atelier. Nous regardons, mesurons et vous disons combien cela coûte et quand nous le ferons."
+   ],
+   "questions": [
+    [
+     "Combien coûte?",
+     "Nous vous le disons au moment de la visite. Nous ne vous mettons pas dans les comptes. Nous vous disons simplement ce dont vous avez besoin."
+    ],
+    [
+     "Quand puis-je venir?",
+     "Nous vous le disons au moment de la visite. Nous ne vous mettons pas dans les calendriers. Nous vous disons simplement quand nous le ferons."
+    ],
+    [
+     "Qu'est-ce que je dois apporter?",
+     "Vous n'avez rien à apporter. Nous apportons tout. Vous devez simplement nous laisser faire le travail."
+    ]
+   ],
+   "adresse": [
+    "Calle del Ejemplo, 8",
+    "11400 Jerez de la Frontera"
+   ]
+  },
+  "en": {
+   "metier": "building and renovation",
+   "titre": "Put the plaster, we’ll level it",
+   "accroche": "Don’t worry about the plaster. We’ll level it. In Jerez de la Frontera, with Obras Nivel.",
+   "alt_une": "building and renovation",
+   "alt_detail": "building and renovation",
+   "services": [
+    [
+     "Floor levelling",
+     "We level the floor with plaster. Includes dismantling, application and final sanding.",
+     "350 €"
+    ],
+    [
+     "Wall renovation",
+     "We remove the old cladding, install the new and paint. Includes insulation and finishing.",
+     "480 €"
+    ],
+    [
+     "Plumbing installation",
+     "We install pipes and taps. Includes connection and pressure test.",
+     "290 €"
+    ],
+    [
+     "Door replacement",
+     "We remove the old one and install the new. Includes fitting and adjustment.",
+     "170 €"
+    ],
+    [
+     "Wall painting",
+     "We paint the walls with matt paint. Includes preparation and finishing.",
+     "120 €"
+    ]
+   ],
+   "note_prix": "Sample prices.",
+   "maison": [
+    "How do we work at Obras Nivel?",
+    "You call us. You tell us what you want to do. You tell us where. You tell us when. You tell us what you have. You tell us what you don’t have.",
+    "We come to see it. Don’t worry, we don’t take you into the workshop. We just look, measure and tell you how much it costs and when we’ll do it."
+   ],
+   "questions": [
+    [
+     "How much does it cost?",
+     "We tell you at the time of the visit. We don’t get you into accounts. We just tell you what you need."
+    ],
+    [
+     "When can I come?",
+     "We tell you at the time of the visit. We don’t get you into calendars. We just tell you when we’ll do it."
+    ],
+    [
+     "What should I bring?",
+     "You don’t need to bring anything. We bring everything. You just need to let us do the job."
+    ]
+   ],
+   "adresse": [
+    "Calle del Ejemplo, 8",
+    "11400 Jerez de la Frontera"
+   ]
+  }
+ }
+}
