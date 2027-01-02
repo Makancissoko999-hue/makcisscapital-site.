@@ -248,6 +248,30 @@
    "v": 0,
    "musique": "Funkorama",
    "le": "2027-01-01T15:42:32Z"
+  },
+  {
+   "histoire": "site",
+   "metier": "deco",
+   "style": "plein",
+   "photos": [
+    "deco-08",
+    "deco-05"
+   ],
+   "v": 0,
+   "musique": "Life of Riley",
+   "le": "2027-01-02T11:49:08Z"
+  },
+  {
+   "histoire": "affiche",
+   "metier": "fleurs",
+   "style": "revue",
+   "photos": [
+    "fleurs-08",
+    "fleurs-02"
+   ],
+   "v": 0,
+   "musique": "Bossa Antigua",
+   "le": "2027-01-02T11:53:32Z"
   }
  ]
 }
