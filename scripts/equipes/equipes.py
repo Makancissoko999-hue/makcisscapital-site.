@@ -112,6 +112,8 @@ def clients(faits):
     else: mission("clients", "Éclaireur de clients", "Planificateur de publicité", "Publier davantage sur " + m["nom"], f"{m['nom']} amène {round(100 * m['visites'] / total)} % des visites connues.", "a_faire", f"{m['interesses']} personne(s) ont ouvert une création")
     faibles = [x for x in lieux if x["publications"] >= 10 and x["visites"] * 10 < x["publications"]]
     if faibles: mission("clients", "Planificateur de publicité", "Agent Publicitaire", "Changer la façon de publier sur " + ", ".join(x["nom"] for x in faibles), "Beaucoup de publications, presque aucune visite.", "a_faire", " · ".join(f"{x['nom']} : {x['publications']} publications, {x['visites']} visite(s)" for x in faibles))
+    # Rien à changer est aussi une réponse. Sans elle, le Planificateur ne laisse aucune trace et passe pour un agent en retard (vu le 2 janvier 2027)
+    else: mission("clients", "Planificateur de publicité", "Éclaireur de clients", "Rien à changer aujourd’hui", "Aucun réseau n’a dix publications presque sans visite.", "faite", f"{len(lieux)} réseaux relus · {sum(x['publications'] for x in lieux)} publication(s), {total} visite(s)")
     return lieux
 
 if __name__ == "__main__":
